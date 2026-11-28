@@ -1,19 +1,19 @@
 {
- "generated": 1795890424,
+ "generated": 1795910373,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 233,
+   "derived": 243,
    "pending": 0,
-   "read_share": 0.936,
+   "read_share": 0.934,
    "no_verdict_data": false,
    "no_read_why": {
-    "no_market_at_line": 7,
+    "no_market_at_line": 8,
     "read_too_old": 8
    },
    "cells": {
     "agree": {
-     "rows": 40,
+     "rows": 41,
      "plays": 1,
      "rows_clv": 23,
      "games_clv": 21,
@@ -40,11 +40,11 @@
      "roi": -0.14793
     },
     "none": {
-     "rows": 134,
+     "rows": 142,
      "plays": 0,
-     "rows_clv": 37,
-     "games_clv": 26,
-     "clv": -0.00226,
+     "rows_clv": 40,
+     "games_clv": 28,
+     "clv": -0.00142,
      "rows_roi": 125,
      "roi": -0.06449
     }
@@ -53,38 +53,38 @@
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.01604,
-      "lo": -0.03384,
-      "hi": 0.07935,
-      "lo95": -0.02454,
-      "hi95": 0.06351
+      "diff": 0.01519,
+      "lo": -0.03463,
+      "hi": 0.08,
+      "lo95": -0.02521,
+      "hi95": 0.06299
      },
      "n": [
       23,
-      37
+      40
      ],
      "games": [
       21,
-      26
+      28
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.00986,
-      "lo": -0.06873,
-      "hi": 0.03962,
-      "lo95": -0.05558,
-      "hi95": 0.03009
+      "diff": -0.01071,
+      "lo": -0.07011,
+      "hi": 0.039,
+      "lo95": -0.0558,
+      "hi95": 0.02941
      },
      "n": [
       19,
-      37
+      40
      ],
      "games": [
       19,
-      26
+      28
      ],
      "verdict": "underpowered"
     }
@@ -92,13 +92,13 @@
    "note": "plays-only counts are in cells[*].plays and carry no verdict"
   },
   "nfl": {
-   "derived": 98,
+   "derived": 101,
    "pending": 0,
-   "read_share": 0.296,
+   "read_share": 0.297,
    "no_verdict_data": false,
    "no_read_why": {
     "no_market_at_line": 24,
-    "read_too_old": 45
+    "read_too_old": 47
    },
    "cells": {
     "agree": {
@@ -129,7 +129,7 @@
      "roi": 0.52057
     },
     "none": {
-     "rows": 8,
+     "rows": 9,
      "plays": 0,
      "rows_clv": 1,
      "games_clv": 1,
