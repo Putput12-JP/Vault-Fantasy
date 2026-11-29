@@ -1,16 +1,16 @@
 {
- "generated": "2026-11-28T15:13:59.125710+00:00",
- "version": 100,
+ "generated": "2026-11-29T21:15:42.045421+00:00",
+ "version": 101,
  "method": "ridge logistic: const, logit(model), logit(market), proj gap; live rows x3",
  "weights": [
-  -0.0492,
-  0.0836,
-  0.6515,
-  0.0296
+  -0.0497,
+  0.0814,
+  0.6596,
+  0.0271
  ],
  "trained_on": {
   "replay": 14669,
-  "live": 7057,
+  "live": 7237,
   "live_weeks": [
    "2026-1",
    "2026-2",
@@ -29,33 +29,33 @@
  "walk_forward": {
   "overall": {
    "stack": {
-    "n": 6524,
-    "hit": 0.5281
+    "n": 6704,
+    "hit": 0.5274
    },
    "model_alone": {
-    "n": 6524,
-    "hit": 0.5187
+    "n": 6704,
+    "hit": 0.518
    },
    "market_alone": {
-    "n": 6524,
-    "hit": 0.5101
+    "n": 6704,
+    "hit": 0.5095
    }
   },
   "bands": [
    {
     "conf": 0.55,
-    "n": 1440,
-    "hit": 0.5764,
-    "predicted": 0.5854,
-    "overs": 470,
+    "n": 1476,
+    "hit": 0.5779,
+    "predicted": 0.5853,
+    "overs": 481,
     "verified": true
    },
    {
     "conf": 0.6,
-    "n": 388,
-    "hit": 0.5619,
-    "predicted": 0.6287,
-    "overs": 96,
+    "n": 394,
+    "hit": 0.5635,
+    "predicted": 0.6285,
+    "overs": 99,
     "verified": false
    },
    {
@@ -109,8 +109,8 @@
     "hit": 0.5091
    },
    "12": {
-    "n": 257,
-    "hit": 0.5681
+    "n": 437,
+    "hit": 0.5423
    }
   }
  },
