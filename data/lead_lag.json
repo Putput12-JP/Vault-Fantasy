@@ -1,8 +1,8 @@
 {
- "tape_through": 1795921106,
+ "tape_through": 1795921707,
  "games": 868,
- "rows": 193922,
- "pinnacle_median_gap_min": 89.4,
+ "rows": 193958,
+ "pinnacle_median_gap_min": 89.3,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
   "lag": "minutes to the first book row at or past the new level (moneyline: half the move)",
@@ -630,47 +630,67 @@
   },
   "nfl": {
    "tot": {
-    "events": 16,
+    "events": 17,
     "by_book": {
      "DraftKings": {
-      "n": 14,
+      "n": 15,
       "led": 1,
-      "not_followed": 6,
-      "followed": 7
+      "not_followed": 7,
+      "followed": 7,
+      "pct_led": 0.067,
+      "pct_not_followed": 0.467,
+      "pct_followed_within_15": 0.0,
+      "pct_followed_within_60": 0.067
      },
      "FanDuel": {
-      "n": 14,
+      "n": 15,
       "led": 0,
-      "not_followed": 9,
-      "followed": 5
+      "not_followed": 10,
+      "followed": 5,
+      "pct_led": 0.0,
+      "pct_not_followed": 0.667,
+      "pct_followed_within_15": 0.0,
+      "pct_followed_within_60": 0.133
      },
      "BetMGM": {
-      "n": 14,
+      "n": 15,
       "led": 0,
-      "not_followed": 8,
-      "followed": 6
+      "not_followed": 9,
+      "followed": 6,
+      "pct_led": 0.0,
+      "pct_not_followed": 0.6,
+      "pct_followed_within_15": 0.0,
+      "pct_followed_within_60": 0.133
      },
      "BetRivers": {
-      "n": 14,
+      "n": 15,
       "led": 1,
-      "not_followed": 8,
-      "followed": 5
+      "not_followed": 9,
+      "followed": 5,
+      "pct_led": 0.067,
+      "pct_not_followed": 0.6,
+      "pct_followed_within_15": 0.0,
+      "pct_followed_within_60": 0.067
      },
      "bet365": {
-      "n": 14,
+      "n": 15,
       "led": 2,
-      "not_followed": 9,
-      "followed": 3
+      "not_followed": 10,
+      "followed": 3,
+      "pct_led": 0.133,
+      "pct_not_followed": 0.667,
+      "pct_followed_within_15": 0.0,
+      "pct_followed_within_60": 0.067
      },
      "US books (all five)": {
-      "n": 70,
+      "n": 75,
       "led": 4,
-      "not_followed": 40,
+      "not_followed": 45,
       "followed": 26,
-      "pct_led": 0.057,
-      "pct_not_followed": 0.571,
+      "pct_led": 0.053,
+      "pct_not_followed": 0.6,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.1,
+      "pct_followed_within_60": 0.093,
       "median_min": 370.0,
       "p25_min": 40.1,
       "p75_min": 940.0,
@@ -703,8 +723,8 @@
      "BetRivers": {
       "n": 13,
       "led": 2,
-      "not_followed": 5,
-      "followed": 6
+      "not_followed": 3,
+      "followed": 8
      },
      "bet365": {
       "n": 13,
@@ -715,17 +735,17 @@
      "US books (all five)": {
       "n": 65,
       "led": 7,
-      "not_followed": 36,
-      "followed": 22,
+      "not_followed": 34,
+      "followed": 24,
       "pct_led": 0.108,
-      "pct_not_followed": 0.554,
+      "pct_not_followed": 0.523,
       "pct_followed_within_15": 0.0,
       "pct_followed_within_60": 0.123,
       "median_min": 260.1,
       "p25_min": 20.1,
       "p75_min": 660.1,
       "within_15": 0.0,
-      "within_60": 0.364
+      "within_60": 0.333
      }
     }
    },
