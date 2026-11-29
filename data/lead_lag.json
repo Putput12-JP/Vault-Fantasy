@@ -1,8 +1,8 @@
 {
- "tape_through": 1795929483,
+ "tape_through": 1795930068,
  "games": 877,
- "rows": 194472,
- "pinnacle_median_gap_min": 89.2,
+ "rows": 194517,
+ "pinnacle_median_gap_min": 89.1,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
   "lag": "minutes to the first book row at or past the new level (moneyline: half the move)",
@@ -423,17 +423,17 @@
     }
    },
    "sp": {
-    "events": 247,
+    "events": 248,
     "by_book": {
      "DraftKings": {
-      "n": 247,
+      "n": 248,
       "led": 73,
-      "not_followed": 73,
+      "not_followed": 74,
       "followed": 101,
-      "pct_led": 0.296,
-      "pct_not_followed": 0.296,
-      "pct_followed_within_15": 0.049,
-      "pct_followed_within_60": 0.162,
+      "pct_led": 0.294,
+      "pct_not_followed": 0.298,
+      "pct_followed_within_15": 0.048,
+      "pct_followed_within_60": 0.161,
       "median_min": 99.8,
       "p25_min": 29.9,
       "p75_min": 380.2,
@@ -441,14 +441,14 @@
       "within_60": 0.396
      },
      "FanDuel": {
-      "n": 247,
+      "n": 248,
       "led": 62,
-      "not_followed": 81,
+      "not_followed": 82,
       "followed": 104,
-      "pct_led": 0.251,
-      "pct_not_followed": 0.328,
-      "pct_followed_within_15": 0.061,
-      "pct_followed_within_60": 0.146,
+      "pct_led": 0.25,
+      "pct_not_followed": 0.331,
+      "pct_followed_within_15": 0.06,
+      "pct_followed_within_60": 0.145,
       "median_min": 140.0,
       "p25_min": 30.2,
       "p75_min": 391.5,
@@ -456,14 +456,14 @@
       "within_60": 0.346
      },
      "BetMGM": {
-      "n": 247,
-      "led": 80,
+      "n": 248,
+      "led": 81,
       "not_followed": 73,
       "followed": 94,
-      "pct_led": 0.324,
-      "pct_not_followed": 0.296,
-      "pct_followed_within_15": 0.045,
-      "pct_followed_within_60": 0.142,
+      "pct_led": 0.327,
+      "pct_not_followed": 0.294,
+      "pct_followed_within_15": 0.044,
+      "pct_followed_within_60": 0.141,
       "median_min": 99.8,
       "p25_min": 30.1,
       "p75_min": 369.7,
@@ -471,12 +471,12 @@
       "within_60": 0.372
      },
      "BetRivers": {
-      "n": 247,
+      "n": 248,
       "led": 64,
-      "not_followed": 82,
+      "not_followed": 83,
       "followed": 101,
-      "pct_led": 0.259,
-      "pct_not_followed": 0.332,
+      "pct_led": 0.258,
+      "pct_not_followed": 0.335,
       "pct_followed_within_15": 0.016,
       "pct_followed_within_60": 0.113,
       "median_min": 228.0,
@@ -486,14 +486,14 @@
       "within_60": 0.277
      },
      "bet365": {
-      "n": 247,
-      "led": 79,
+      "n": 248,
+      "led": 80,
       "not_followed": 73,
       "followed": 95,
-      "pct_led": 0.32,
-      "pct_not_followed": 0.296,
+      "pct_led": 0.323,
+      "pct_not_followed": 0.294,
       "pct_followed_within_15": 0.069,
-      "pct_followed_within_60": 0.15,
+      "pct_followed_within_60": 0.149,
       "median_min": 90.2,
       "p25_min": 29.9,
       "p75_min": 390.6,
@@ -501,14 +501,14 @@
       "within_60": 0.389
      },
      "US books (all five)": {
-      "n": 1235,
-      "led": 358,
-      "not_followed": 382,
+      "n": 1240,
+      "led": 360,
+      "not_followed": 385,
       "followed": 495,
       "pct_led": 0.29,
-      "pct_not_followed": 0.309,
+      "pct_not_followed": 0.31,
       "pct_followed_within_15": 0.048,
-      "pct_followed_within_60": 0.143,
+      "pct_followed_within_60": 0.142,
       "median_min": 120.0,
       "p25_min": 30.1,
       "p75_min": 400.4,
@@ -705,8 +705,8 @@
      "DraftKings": {
       "n": 13,
       "led": 2,
-      "not_followed": 7,
-      "followed": 4
+      "not_followed": 6,
+      "followed": 5
      },
      "FanDuel": {
       "n": 13,
@@ -735,17 +735,17 @@
      "US books (all five)": {
       "n": 65,
       "led": 7,
-      "not_followed": 32,
-      "followed": 26,
+      "not_followed": 31,
+      "followed": 27,
       "pct_led": 0.108,
-      "pct_not_followed": 0.492,
+      "pct_not_followed": 0.477,
       "pct_followed_within_15": 0.0,
       "pct_followed_within_60": 0.123,
       "median_min": 260.1,
       "p25_min": 20.1,
-      "p75_min": 759.9,
+      "p75_min": 800.0,
       "within_15": 0.0,
-      "within_60": 0.308
+      "within_60": 0.296
      }
     }
    },
