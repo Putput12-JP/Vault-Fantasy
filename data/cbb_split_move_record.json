@@ -1,11 +1,11 @@
 {
- "generated": 1795993064,
+ "generated": 1795993622,
  "prereg": "docs/cbb-split-move-prereg.md",
- "locked_counted": 506,
+ "locked_counted": 507,
  "locked_not_counted": 32,
  "spread": {
   "treat": {
-   "logged": 9,
+   "logged": 10,
    "graded": 8,
    "w": 3,
    "l": 5,
@@ -24,38 +24,38 @@
   },
   "split_only": {
    "logged": 12,
-   "graded": 9,
-   "w": 6,
+   "graded": 10,
+   "w": 7,
    "l": 3,
    "p": 0,
-   "roi": 0.2757,
+   "roi": 0.3382,
    "roi_ci95": [
-    -0.3617,
-    0.716
+    -0.237,
+    0.9036
    ],
-   "clv_n": 8,
-   "clv_mean": 0.375,
+   "clv_n": 9,
+   "clv_mean": 0.3333,
    "clv_ci95": [
     0.0,
-    1.0
+    0.8889
    ]
   },
   "move_only": {
    "logged": 140,
-   "graded": 97,
-   "w": 54,
+   "graded": 99,
+   "w": 56,
    "l": 42,
    "p": 1,
-   "roi": 0.0774,
+   "roi": 0.0948,
    "roi_ci95": [
-    -0.1119,
-    0.2678
+    -0.0938,
+    0.2831
    ],
-   "clv_n": 93,
-   "clv_mean": 0.0054,
+   "clv_n": 95,
+   "clv_mean": 0.0,
    "clv_ci95": [
-    -0.0806,
-    0.086
+    -0.0895,
+    0.0789
    ]
   },
   "none": 155,
@@ -63,21 +63,21 @@
  },
  "total": {
   "rlm": {
-   "logged": 206,
-   "graded": 157,
+   "logged": 207,
+   "graded": 159,
    "w": 76,
-   "l": 81,
+   "l": 83,
    "p": 0,
-   "roi": -0.0774,
+   "roi": -0.089,
    "roi_ci95": [
-    -0.2237,
-    0.0699
+    -0.2332,
+    0.0659
    ],
-   "clv_n": 152,
-   "clv_mean": 0.0461,
+   "clv_n": 154,
+   "clv_mean": 0.0325,
    "clv_ci95": [
-    -0.0658,
-    0.1612
+    -0.0812,
+    0.1461
    ]
   }
  }
