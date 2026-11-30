@@ -319,7 +319,8 @@ by event and start, since same-start games come out in a hash-seed order in both
 | `v2.sides[<side>]` | per side: holders, money, past winners, losing record, and (NBA, NFL) holders whose CLV tier at the cut beats, loses to or is even with the close, plus `few`; college is all `few` |
 | `v2.conflict`, `v2.lead`, `v2.past_winners_for` | the shown side against the other side(s); the largest past-winner wallet; every past-winner wallet on the side (the card's `list` keeps the top 4) |
 | `v2.price_src`, `v2.pm` | whether `sf.all.price` is Polymarket's displayed price (`pm`) or Pinnacle's vig-included price (`pin`), with its time and age. Never a price you pay |
-| `v2.exec` | best US book on the same line (DraftKings, FanDuel, BetMGM, BetRivers, bet365), Kalshi, Novig, Pinnacle, from the book tape, each with its last-change time and age (tape rows are written on change: "unchanged since", never "read at"). Reads stop at the cut. No Polymarket ask is stored, so there is no `pm_ask` yet |
+| `v2.exec` | best US book on the same line (DraftKings, FanDuel, BetMGM, BetRivers, bet365), Kalshi, Novig, Pinnacle, from the book tape, each with its last-change time and age (tape rows are written on change: "unchanged since", never "read at"). Reads stop at the cut |
+| `v2.pm_ask` | `{px, t, since_min}` or `null` with `v2.pm_ask_why` (`not_logged` for a card built before the capture, `gamma_no_book`, `no_ask` for a bestAsk of exactly 1 or a zero bid, `crossed_book`, `side_unmapped`, `after_asof`). The cost of buying the shown side on Polymarket as Gamma reported it at the scan's last price read at or before the cut: outcome 0 pays `bestAsk`, outcome 1 pays `1 - bestBid`. Forward only (no past play has one, nothing is inferred from the displayed price). One fact line in the card's Price section; never a tier, grade, size, gap or EV input, and not in the share image. Evidence: `docs/sharps-v2-pmask-splits-note.md` |
 | `v2.vs_fair` | `sf.all.signals.ev` plus the Pinnacle row time and ticket line, with the reason when not readable |
 | `splits` | Action Network public split joined by `vault.key`, both sides as stored (live) or the last history row at or before the cut with the other side 100 minus it, marked `comp` (frozen). Absent when the feed has none, never 0. Context only |
 | top `v2_slate`, `v2_plays`, `v2_tier_record` | live only: shown plays by tier, wallets that are past winners on 2 or more shown plays, field list (`v2_plays.shadow` names the shadow rule and its sizes), and the per-tier forward record when `--v2-tier-record` is given |
@@ -562,6 +563,6 @@ publish. Context only: a record, not a signal.
   flat-1u reference only and is not pooled.
 - Voided plays are left out. Variant `all` only.
 
-**Not built yet (forward only, said explicitly):** `exec.pm_ask` (needs `bestBid` and `bestAsk` in the holders scan, spec D-P1); the grader's
-`pinclose` rows, per-tier `cards_record.json` sections and `v2_tier_record.json` (the builder already reads that file when present); a one-time splits
-backfill from `state.json` (spec D-P4); the splits and tape quotes of games already pruned from `sharp-data`. Tests: `python3 -m unittest tests.test_sharps_v2_plays`.
+**Not built yet (forward only, said explicitly):** the grader's
+`pinclose` rows, per-tier `cards_record.json` sections and `v2_tier_record.json` (the builder already reads that file when present); a splits
+backfill (spec D-P4, evaluated and dropped 2026-11-30: no play is still inside the 7 day `state.json` window, `docs/sharps-v2-pmask-splits-note.md`); the splits and tape quotes of games already pruned from `sharp-data`. Tests: `python3 -m unittest tests.test_sharps_v2_plays`.
