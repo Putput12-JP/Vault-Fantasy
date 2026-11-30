@@ -515,7 +515,8 @@ class Pricer:
 
     def game_minutes_gp2(self, team, g, status, cache, starters=None):
         """{pid: minutes} from the GP2 shadow (scripts/minutes_gp2.py, docs/minutes-gp2.md): the minutes GBM plus the team's confirmed five when it is
-        posted (about 30 minutes before tip). Same Out set, margin and candidates as game_minutes_gbm. Never priced."""
+        posted (about 30 minutes before tip). Same Out set and market-spread margin as game_minutes_gbm (the backtest used the game model's margin); candidates are the
+        roster, and unlike game_minutes_gbm it does not honour cand_override (replay and parity tests). Never priced."""
         GB = (self.state or {}).get('gbm')
         if not GB or not GP2.load_model():
             return {}
