@@ -119,8 +119,13 @@ class KeyframeCarries(unittest.TestCase):
         self.assertEqual(st.m["c1"]["px_hist"], [(5, [0.6, 0.4])])
 
 
-KF = lambda ba=None, outs=("A", "B"), ba_t=CUT - 120, extra=None: {"mk": {"m1": dict({"outs": list(outs), "px": [0.55, 0.45], "px_t": CUT - 120},
-                                                                                     **({} if ba is False else {"ba": ba, "ba_t": ba_t}), **(extra or {})}}}
+def KF(ba=None, outs=("A", "B"), ba_t=CUT - 120, extra=None):
+    """A keyframe with one moneyline market m1; ba False = the key is absent (a keyframe from before the capture)."""
+    mk = {"outs": list(outs), "px": [0.55, 0.45], "px_t": CUT - 120}
+    if ba is not False:
+        mk["ba"], mk["ba_t"] = ba, ba_t
+    mk.update(extra or {})
+    return {"mk": {"m1": mk}}
 
 
 def sf(side="A"):
