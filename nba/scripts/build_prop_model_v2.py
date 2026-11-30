@@ -36,8 +36,13 @@ from build_prop_model import (BASE, COMBO, MARKETS, COUNT_MKTS, RATE_ALPHA, PRIO
 
 SEASONS = [2022, 2023, 2024, 2025, 2026]
 FIT, TEST = 2025, 2026
-OUT_JSON = os.path.join(C.HERE, '..', 'data', 'prop_model_v2.json')
-OUT_MD = os.path.join(C.HERE, '..', 'docs', 'prop-model-v2.md')
+LIVE_JSON = os.path.join(C.HERE, '..', 'data', 'prop_model_v2.json')
+_OUTDIR = os.environ.get('PROP_V2_OUT')            # docs/minutes-gp2-phase5.md: a variant run writes here, never over the live file
+OUT_JSON = os.path.join(_OUTDIR, 'prop_model_v2.json') if _OUTDIR else LIVE_JSON
+OUT_MD = os.path.join(_OUTDIR, 'prop-model-v2.md') if _OUTDIR else os.path.join(C.HERE, '..', 'docs', 'prop-model-v2.md')
+_PMO = os.environ.get('PROP_V2_PM_OVERRIDE')       # {game id: {athlete id: minutes}}: replaces each candidate's projected minutes (GP) after the walk's own rescale
+PM_OVERRIDE = {int(g): {int(a): float(m) for a, m in d.items()} for g, d in json.load(open(_PMO)).items()} if _PMO else None
+FROZEN = json.load(open(os.environ['PROP_V2_FROZEN'])) if os.environ.get('PROP_V2_FROZEN') else None   # use this file's stacker, variance and calibration instead of refitting
 FEAT = ['opp', 'pace', 'market', 'shooting', 'season', 'home', 'b2b', 'scale', 'const']
 A_DEF, A_PACE, A_PCT, A_VOL = 0.06, 0.08, 0.02, 0.10      # EWMA speeds: defense, pace / scoring, shooting %, minutes volatility
 SHRINK = {'p3': 150.0, 'p2': 100.0, 'ft': 60.0}            # attempts of league-average shooting mixed into each %
@@ -49,7 +54,7 @@ def team_min():
     season (report-based, the live regime). Falls back to v1's played-only value (251.6) until main() has run.
     docs/leakage-audit-2026-10-06.md, addendum 8 and 9."""
     try:
-        return json.load(open(OUT_JSON))['team_min']
+        return json.load(open(LIVE_JSON))['team_min']
     except Exception:
         return json.load(open(V1.OUT_JSON))['team_min']
 
@@ -271,6 +276,9 @@ def walk(box, inj, margins, mm, casc, team_min, lines, base='v2', mv3=None, rv3=
                 if tot > 0 and len(pm) >= 7:
                     f = team_min / tot
                     pm = {a: min(48.0, m * f) for a, m in pm.items()}
+                if PM_OVERRIDE is not None and g['game_id'] in PM_OVERRIDE:
+                    ov = PM_OVERRIDE[g['game_id']]
+                    pm = {a: ov.get(a, m) for a, m in pm.items()}
                 if dress is not None:      # every candidate's projected minutes and whether he dressed (nba/scripts/build_dress_table.py)
                     dress.extend((g['season'], pm[r['athlete_id']], bool(r['played'])) for r in cand)
                 if pool is not None:       # rotation-minutes test (docs/rotation-minutes-test.md): every candidate's as-of state, whether or not he dressed
@@ -444,16 +452,16 @@ def main():
     test = [r for r in recs if r['season'] == TEST]
     print(f'player-games: fit {len(fit):,}  test {len(test):,}', flush=True)
 
-    stk = fit_stacker(fit)
+    stk = FROZEN['stacker'] if FROZEN else fit_stacker(fit)
     for s, v in stk.items():
         print(f'  stacker {s:4s}', ' '.join(f'{f}={b:+.3f}(t{t:+.1f})' for f, b, t in zip(FEAT, v['beta'], v['t'])), flush=True)
-    V1v = fit_var(fit, mu1, False)
-    V2v = fit_var(fit, lambda r: mu2(r, stk), True)
+    V1v = FROZEN['variance']['v1'] if FROZEN else fit_var(fit, mu1, False)
+    V2v = FROZEN['variance']['v2'] if FROZEN else fit_var(fit, lambda r: mu2(r, stk), True)
     models = {
         'v1': (mu1, V1v, False),
         'v2': (lambda r: mu2(r, stk), V2v, True),
-        'v2_mean_only': (lambda r: mu2(r, stk), fit_var(fit, lambda r: mu2(r, stk), False), False),
-        'v1_mean_v2_spread': (mu1, fit_var(fit, mu1, True), True),
+        'v2_mean_only': (lambda r: mu2(r, stk), FROZEN['variance']['v2_mean_only'] if FROZEN else fit_var(fit, lambda r: mu2(r, stk), False), False),
+        'v1_mean_v2_spread': (mu1, FROZEN['variance']['v1_mean_v2_spread'] if FROZEN else fit_var(fit, mu1, True), True),
     }
 
     res = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'team_min': team_min, 'features': FEAT,
@@ -513,7 +521,7 @@ def main():
             for x in espn.get(('2025', mkt, 'open'), []):
                 ex = (minrate(x['r'], mkt) * x['r']['sdm']) ** 2 if wm else 0.0
                 pts.append((p_over(mkt, mf(x['r'])[mkt], x['L'], V, ex), 1 if x['over'] else 0))
-            cal[mkt] = pav(pts)
+            cal[mkt] = FROZEN['calibration'][name][mkt] if FROZEN else pav(pts)
         res['calibration'][name] = cal
 
         def prob(x, mkt):
