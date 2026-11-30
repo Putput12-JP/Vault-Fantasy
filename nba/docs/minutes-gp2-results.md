@@ -51,5 +51,5 @@ Bias correction table (band_bigmargin: mean residual): {'4_1': -0.293, '2_1': 0.
 
 ## Rule
 
-- GS: 1_played_gain PASS, 2_top8_bias FAIL, 3_props PASS, 4_cuts PASS, 5_expected PASS -> **DO NOT REGISTER**
-- GB: 1_played_gain FAIL, 2_top8_bias FAIL, 3_props FAIL, 4_cuts FAIL, 5_expected FAIL -> **DO NOT REGISTER**
+- GS: 1_played_gain PASS, 2_top8_bias PASS, 3_props PASS, 4_cuts PASS, 5_expected PASS -> **REGISTER AS SHADOW**
+- GB: 1_played_gain FAIL, 2_top8_bias PASS, 3_props FAIL, 4_cuts FAIL, 5_expected FAIL -> **DO NOT REGISTER**

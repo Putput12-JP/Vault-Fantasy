@@ -55,3 +55,9 @@ At the owner's instruction, rule 2 is re-registered with the bake-off's toleranc
 (this is the rule `minutes-bakeoff.md` used). This was changed after the first run showed GS missing the strict version by 0.025 minutes, so it is a post-hoc loosening and is
 labelled as one. Rules 1, 3, 4 and 5 are unchanged. The script is rerun with the amended rule; nothing else about the candidates or the data changes.
 GS is then registered as a **never-priced shadow** (conditional minutes from a refit GS model, logged beside GP in the Minutes record), with the forward rule above.
+
+## Shadow registered, 2026-11-30 (Central)
+With the amended rule GS passes all five (`minutes-gp2-results.md`). It is wired as a never-priced shadow: `scripts/minutes_gp2.py` (stdlib scorer, missing-lineup aware),
+`scripts/export_minutes_gp2.py` (fit on 2023-2026, parity with LightGBM 1.6e-11 with the lineup known and 1.4e-11 with it missing) writing `data/minutes_gp2_model.json`,
+`pricing.game_minutes_gp2`, ledger raw slot 12 and ledger column 16, and a per-day `gp2` block (GP2 against GP on the same players). `check_pricing_regression.py` shows the example board, v2 minutes and v3 minutes identical to main.
+Forward read: one read on or after 20 live days and 3,000 player-games, GP2 against GP on the Minutes record, same five rules, scored on the last pre-tip row (so the lineup is in when it was posted). Start: first daily run after merge.

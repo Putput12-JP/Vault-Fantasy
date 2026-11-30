@@ -370,13 +370,14 @@ def minutes_log(board, now):
             five = fives.get(team)
             shadow = {}
             for name, fn in (('v3', lambda: pr.game_minutes_v3(team, g, status, cache, starters=five)),     # shadow, never priced
-                             ('gbm', lambda: pr.game_minutes_gbm(team, g, status, cache))):                  # shadow (gradient-boosted minutes), never priced
+                             ('gbm', lambda: pr.game_minutes_gbm(team, g, status, cache)),                   # shadow (gradient-boosted minutes), never priced
+                             ('gp2', lambda: pr.game_minutes_gp2(team, g, status, cache, starters=five))):   # shadow (GBM + confirmed lineup, docs/minutes-gp2.md), never priced
                 try:
                     shadow[name] = fn() or {}
                 except Exception as e:                      # a shadow model failing must not take the priced minutes with it
                     PX.row_error(f"minutes {name} {g['id']}|{team}", e)
                     shadow[name] = {}
-            v3, gb = shadow['v3'], shadow['gbm']
+            v3, gb, g2 = shadow['v3'], shadow['gbm'], shadow['gp2']
             try:
                 gm = pr.game_minutes(team, g, status, cache)
             except Exception as e:
@@ -400,7 +401,8 @@ def minutes_log(board, now):
                                round(eb[pid], 2) if pid in eb else None,
                                round(rt[pid]['min'], 2) if pid in rt else None, rt[pid]['size'] if pid in rt else None, rt[pid]['tgn'] if pid in rt else None,
                                rt[pid]['rank'] if pid in rt else None,
-                               round(G['min'], 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None]       # GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
+                               round(G['min'], 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
+                               round(g2[pid], 2) if pid in g2 else None]       # slot 12: GP2 conditional minutes (shadow). GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
                     meta[k] = {'game': str(g['id']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': pid,
                                'player': names.get(pid, str(pid)), 'team': team}
                 except Exception as e:                      # one player's bad field skips that player, not the game
@@ -502,7 +504,8 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                                            round(pre[-1][5], 1) if len(pre[-1]) > 5 and pre[-1][5] is not None else None,
                                            round(pre[-1][6], 1) if len(pre[-1]) > 9 and pre[-1][6] is not None else None, pre[-1][7] if len(pre[-1]) > 9 else None,
                                            pre[-1][8] if len(pre[-1]) > 9 else None, pre[-1][9] if len(pre[-1]) > 9 else None,
-                                           round(pre[-1][10], 1) if len(pre[-1]) > 11 and pre[-1][10] is not None else None, pre[-1][11] if len(pre[-1]) > 11 else None])
+                                           round(pre[-1][10], 1) if len(pre[-1]) > 11 and pre[-1][10] is not None else None, pre[-1][11] if len(pre[-1]) > 11 else None,
+                                           round(pre[-1][12], 1) if len(pre[-1]) > 12 and pre[-1][12] is not None else None])      # col 16: GP2 shadow conditional minutes
     for d, rows in per_day.items():
         played = [r for r in rows if r[5] != 'did not play']
         err = [r[3] - r[4] for r in played]
@@ -515,6 +518,7 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
         rts = [r for r in played if len(r) > 13 and r[10] is not None]          # the rotation-minutes shadow (C3), with v2 on the same players
         gps = [r for r in played if len(r) > 15 and r[14] is not None]          # GP, the priced minutes from 2026-10-29, with v2 on the same players
         gp_dnp = [r for r in rows if len(r) > 15 and r[14] is not None and r[5] == 'did not play']
+        g2s = [r for r in played if len(r) > 16 and r[16] is not None and r[14] is not None]     # GP2 shadow, with GP on the same players
         top8 = {}
         for bname, f in (('size_le_12', lambda z: z <= 12), ('size_13_14', lambda z: 13 <= z <= 14), ('size_ge_15', lambda z: z >= 15)):
             sel = [r for r in rts if r[13] is not None and r[13] <= 8 and r[11] is not None and f(r[11])]
@@ -528,6 +532,12 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                           'miss8_v2': sum(abs(r[3] - r[4]) >= 8 for r in gps), 'miss8_gp': sum(abs(r[14] - r[4]) >= 8 for r in gps),
                           'dnp': len(gp_dnp), 'dnp_min_v2': round(sum(r[3] for r in gp_dnp), 1), 'dnp_min_gp': round(sum(r[14] for r in gp_dnp), 1),
                           'exp_mae_gp': round(sum(abs(r[15] * r[14] - r[4]) for r in gps + gp_dnp) / (len(gps) + len(gp_dnp)), 3) if gps else None},
+                   'gp2': {'n': len(g2s), 'starters': sum(r[7] for r in g2s),
+                           'mae_gp': round(sum(abs(r[14] - r[4]) for r in g2s) / len(g2s), 3) if g2s else None,
+                           'mae_gp2': round(sum(abs(r[16] - r[4]) for r in g2s) / len(g2s), 3) if g2s else None,
+                           'bias_gp': round(sum(r[14] - r[4] for r in g2s) / len(g2s), 3) if g2s else None,
+                           'bias_gp2': round(sum(r[16] - r[4] for r in g2s) / len(g2s), 3) if g2s else None,
+                           'miss8_gp': sum(abs(r[14] - r[4]) >= 8 for r in g2s), 'miss8_gp2': sum(abs(r[16] - r[4]) >= 8 for r in g2s)},
                    'blend': {'n': len(ebs), 'mae_v2': round(sum(abs(e) for e in eb_old) / len(eb_old), 3) if eb_old else None,
                              'mae_blend': round(sum(abs(e) for e in eb_new) / len(eb_new), 3) if eb_new else None},
                    'gbm': {'n': len(gbs), 'mae_v2': round(sum(abs(e) for e in e2g) / len(e2g), 3) if e2g else None,

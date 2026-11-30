@@ -216,15 +216,15 @@
  "rule": {
   "GS": {
    "1_played_gain": true,
-   "2_top8_bias": false,
+   "2_top8_bias": true,
    "3_props": true,
    "4_cuts": true,
    "5_expected": true,
-   "REGISTER": false
+   "REGISTER": true
   },
   "GB": {
    "1_played_gain": false,
-   "2_top8_bias": false,
+   "2_top8_bias": true,
    "3_props": false,
    "4_cuts": false,
    "5_expected": false,

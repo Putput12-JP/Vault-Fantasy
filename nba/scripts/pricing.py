@@ -13,6 +13,7 @@ minutes, same-position players NB times more). The page does this for any team t
 import json, math, os, re, sys
 import consensus as CE
 import minutes_gbm as MG
+import minutes_gp2 as GP2
 import rotation_minutes as RM
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -509,6 +510,36 @@ class Pricer:
                 continue
             x = MG.features(p, a, rot, out, tip, ctx, 1 if team == g['home'] else 0, margin, p['pos'])
             pm[a] = max(0.0, min(48.0, MG.predict(x)))
+        cache[key] = pm
+        return pm
+
+    def game_minutes_gp2(self, team, g, status, cache, starters=None):
+        """{pid: minutes} from the GP2 shadow (scripts/minutes_gp2.py, docs/minutes-gp2.md): the minutes GBM plus the team's confirmed five when it is
+        posted (about 30 minutes before tip). Same Out set, margin and candidates as game_minutes_gbm. Never priced."""
+        GB = (self.state or {}).get('gbm')
+        if not GB or not GP2.load_model():
+            return {}
+        key = ('gmg2', team, str(g['id']), bool(starters))
+        if key in cache:
+            return cache[key]
+        if not hasattr(self, '_gbm_pl'):
+            self._gbm_pl = {int(a): MG.from_export(r) for a, r in GB['players'].items()}
+        pl, tip = self._gbm_pl, g['tip']
+        out_ids = {a for a, stt in status.items() if stt in ('Out', 'Doubtful', 'Inactive')}
+        rot = MG.rotation(pl, team, tip)
+        out = {a for a in rot if a in out_ids}
+        ctx = MG.team_context(GB['team_tips'].get(team, []), tip)
+        sp = g.get('blow_spread3', g.get('spread'))
+        margin = -sp if sp is not None else None
+        roster = {x['id'] for x in self.D['teams'].get(team, {}).get('players', [])}
+        roster |= {a for a, p in pl.items() if p['team'] == team and p['last'] >= tip - 30 * 86400}
+        pm = {}
+        for a in sorted(roster):
+            p = pl.get(a)
+            if not p or a in out_ids or p['n'] < 5:
+                continue
+            x = MG.features(p, a, rot, out, tip, ctx, 1 if team == g['home'] else 0, margin, p['pos']) + GP2.lineup_features(a, starters)
+            pm[a] = max(0.0, min(48.0, GP2.predict(x)))
         cache[key] = pm
         return pm
 
