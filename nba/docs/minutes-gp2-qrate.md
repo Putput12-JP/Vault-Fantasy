@@ -36,3 +36,10 @@ Tables: [minutes-gp2-qrate-results.md](minutes-gp2-qrate-results.md), `data/minu
 - It still fails as written. Calibration misses 0.08 in both directions (0.096 and 0.101), and the Questionable **starter** rate moved 17.2 points between seasons (47.9% on 96 rows in 2024-25, 65.1% on 215 in 2025-26; limit 0.15). Non-starters are stable (41.0% and 42.4%).
 - Reading: C3's error on Questionable rows is 25 to 37 points; any plain rate cuts it to about 10. The rate itself is the unstable part, and starters' rate rests on 96 and 215 rows. I did not loosen the rule a second time.
 - Open decision for the owner: register a forward-only shadow with a pooled rate (about 50% by role, from both seasons) as an explicit choice, not as a pass. The forward read (150 Questionable pool rows, rules 1 to 4) would settle it.
+
+## Shadow registered by owner decision, 2026-11-30 (Central) (not a pass)
+The test above did not pass as written (rules 2 and 5). At the owner's instruction a **forward-only shadow** is registered anyway, as an explicit choice. Frozen now, before any live row is scored:
+- Q P(plays) for a Questionable player = **0.598 if his starter-rate is 0.5 or more, 0.420 otherwise** (pooled raw rates, both seasons: 311 starter rows, 274 other rows). No shrinkage, no refit.
+- Logged beside C3's P(plays) for Questionable rows only (ledger raw slot 13, ledger column 17, per-day `qrate` block). Never priced; no gate or display reads it.
+- Forward read: one read on or after 20 live days and 150 Questionable pool rows, Q against C3, rules 1 to 4 (rule 5 is replaced by this being a frozen constant). Questionable rows that leave the pool before tip are excluded, as in the backtest.
+Start: first daily run after merge.
