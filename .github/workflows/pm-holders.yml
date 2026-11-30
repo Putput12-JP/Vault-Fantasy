@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Unit tests
-        run: python3 -m unittest tests.test_pm_holders tests.test_pm_ledger
+        run: python3 -m unittest tests.test_pm_holders tests.test_pm_ledger tests.test_sharps_v2_pm_ask
       # The worktree is `pmdata`, not `data`: the repo already has a data/ folder, and git refuses to put a worktree on it.
       - name: Check out pm-holders-data
         run: |

@@ -246,7 +246,7 @@ def exec_block(rows, g, norm, line, pin_odds, asof):
       kalshi   moneyline only: Kalshi's home contract [bid, ask]; cost of the side = ask if home, 1 - bid if away
       novig    Novig's quote (px / nsp / ntot, the line must equal the ticket's): cost as for Kalshi
       pin      Pinnacle's price for the side (the card's pinnacle_odds) and the time of the tape row it came from
-    Polymarket's displayed price is never copied in here, and no best ask is stored anywhere yet (spec D-P1), so `pm_ask` is absent.
+    Polymarket's displayed price is never copied in here; the Polymarket ask is its own key (`pm_ask`, below), never part of `exec`.
     A malformed row (too short, a None where a number belongs) is skipped, never indexed blind."""
     out = {"asof": asof}
     books = _by_book(rows, asof)
@@ -296,6 +296,35 @@ def exec_block(rows, g, norm, line, pin_odds, asof):
         if r:
             out["pin"] = {"odds": pin_odds, "t": r["t"]}
     return out
+
+
+def pm_ask(sf, kf, asof):
+    """-> (block, why). The cost of BUYING the shown side on Polymarket as Gamma reported it at the keyframe's last price row (stored by the holders
+    scan since the capture shipped; docs/sharps-v2-pmask-splits-note.md). `ba` is [bestBid, bestAsk] of the FIRST outcome's token, so the ask of
+    outcome 0 is bestAsk and the ask of outcome 1 is 1 - bestBid (the two books mirror; the same arithmetic as the Kalshi and Novig lines). A
+    price at or past the ends (a bestAsk of 1 is Gamma's own "nothing to buy") is no ask, never 100c. Forward only: a keyframe written before the
+    capture has no `ba`, and nothing is inferred from the displayed price. Context only: not a tier, grade, size, edge or gap. Reads stop at `asof`.
+    block = {px, t, since_min}; why (block None) = side_unmapped | not_logged | gamma_no_book | no_ask | crossed_book | after_asof."""
+    mk = ((kf or {}).get("mk") or {}).get((sf or {}).get("cid")) or {}
+    outs = mk.get("outs") or []
+    if (sf or {}).get("side") not in outs:
+        return None, "side_unmapped"
+    if "ba" not in mk:
+        return None, "not_logged"
+    ba, t = mk["ba"], mk.get("ba_t")
+    if not isinstance(ba, (list, tuple)):
+        return None, "gamma_no_book"
+    if len(ba) != 2 or not _n(ba[0]) or not _n(ba[1]) or not _n(t):
+        return None, "gamma_no_book"
+    bid, ask = ba
+    if t > asof:
+        return None, "after_asof"
+    if ask < bid:
+        return None, "crossed_book"
+    px = ask if outs.index(sf["side"]) == 0 else 1.0 - bid
+    if not 0 < px < 1:
+        return None, "no_ask"
+    return {"px": round(px, 4), "t": t, "since_min": _since(asof, t)}, None
 
 
 def vs_fair(sf, rows, g, asof):
@@ -398,6 +427,9 @@ def market_v2(sport, g, m, ws, cls, kf, asof, norms, rows=None, game=None, feed_
             if src == "pm":
                 v2["pm"] = {"px": sf["price"], "t": sf.get("price_t"), "since_min": _since(asof, sf.get("price_t")), "kind": "displayed"}
         v2["exec"] = exec_block(rows, g, norms.get(side), sf.get("line"), sf.get("pinnacle_odds"), asof)
+        v2["pm_ask"], why = pm_ask(sf, kf, asof)     # forward only: absent history is not_logged, never an inferred price
+        if why:
+            v2["pm_ask_why"] = why
         v2["vs_fair"] = vs_fair(sf, rows, g, asof)
         try:                                    # the market-move flags: context, additive, and a failure drops them for this card only
             v2["flags"], v2["series"] = F.flags_block(rows, g, norms.get(side), asof, sport, heartbeat)

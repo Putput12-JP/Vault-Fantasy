@@ -249,7 +249,10 @@
   /* extra price lines, each only when plays-data publishes the field */
   function execLines(sf, fair, o) {
     var L = [], ex = sf.exec || {}, t;
-    if (ex.pm_ask && isNum(ex.pm_ask.px)) { t = ct.time(ex.pm_ask.t, true); L.push('Polymarket ask ' + fmt.cents(ex.pm_ask.px) + (t ? ' (' + t + ')' : '')); }
+    if (ex.pm_ask && isNum(ex.pm_ask.px)) {
+      if (isNum(ex.pm_ask.since_min)) { var pa = pmAskText(ex.pm_ask, !!(o && o.frozen)); if (pa) L.push(pa); }   /* the stored v2.pm_ask: read time and age rule */
+      else { t = ct.time(ex.pm_ask.t, true); L.push('Polymarket ask ' + fmt.cents(ex.pm_ask.px) + (t ? ' (' + t + ')' : '')); }
+    }
     if (ex.us_best && isNum(ex.us_best.odds)) {
       t = ct.time(ex.us_best.t, true);
       L.push('Best US book on this line: ' + (ex.us_best.odds > 0 ? '+' : '') + Math.round(ex.us_best.odds) + (ex.us_best.book ? ' at ' + ex.us_best.book : '') + (t ? ' (' + t + ')' : ''));
@@ -521,6 +524,20 @@
     if (!w) return isNum(m) ? ageWords(m) : null;
     if (isNum(m) && m > 720) return 'last changed ' + w + ', ' + Math.round(m / 60) + ' hours before ' + (frozen ? 'the freeze' : 'this read');
     return 'unchanged since ' + w + (isNum(m) ? ' (' + ageWords(m) + ')' : '');
+  }
+  /* ---- Polymarket ask: v2.pm_ask {px, t, since_min}, the cost of BUYING this side as Polymarket's API reported it at the scan's last price read (forward only: a play frozen
+     before the capture has none and the line is simply absent). A fact line in the Price section and nothing else: no gap, no EV, no tier, no grade, no size, not in the share image.
+     The "N min old" wording only while the read is 30 minutes old or less and the card is live; a frozen or older read is the plain value with its date. A price outside (0, 1) or a
+     malformed read gives nothing, never a guess. */
+  var PM_ASK_FRESH_MIN = 30;
+  function pmAskOf(p) {
+    var m = mktOf(p.game, p.g), a = m && m.v2 && m.v2.pm_ask;
+    return isObj(a) && validP(a.px) && isNum(a.t) ? a : null;
+  }
+  function pmAskText(a, frozen) {
+    if (!isObj(a) || !validP(a.px) || !isNum(a.t)) return null;
+    var fresh = !frozen && isNum(a.since_min) && a.since_min <= PM_ASK_FRESH_MIN;
+    return 'Polymarket ask ' + fmt.cents(a.px) + ', read ' + (fresh ? ct.time(a.t, true) + ' (' + ageWords(a.since_min) + ')' : ct.md(a.t) + ', ' + ct.time(a.t, true));
   }
   /* the Novig line of the Price section: "Novig 73.5c (-277), unchanged since 6:42 PM CT (14 min old); 0.5% below Pinnacle's fair price, before fees". o: { fresh, frozen }. */
   function novigText(nv, fair, o) {
@@ -1052,7 +1069,7 @@
     vsFairCell: vsFairCell, splitCell: splitCell, walletsCell: walletsCell, sizeCell: sizeCell,
     flagsOf: flagsOf, flagChips: flagChips, chipsHtml: chipsHtml, movesOf: movesOf, chartPoints: chartPoints, stepPath: stepPath, extremes: extremes, seriesOf: seriesOf,
     chartTable: chartTable, moneyOf: moneyOf, sideRows: sideRows, limitMoney: limitMoney, takeaway: takeaway, limitLine: limitLine, fullChips: fullChips, writeupHtml: writeupHtml, mgMoveSentence: mgMoveSentence, tileFacts: tileFacts, spreadOf: spreadOf, spreadWindow: spreadWindow, limitRow: limitRow, detailFor: detailFor, whyToggle: whyToggle, alertCardHtml: alertCardHtml, shareDataOf: shareDataOf, shareButtonHtml: shareButtonHtml, booksUsed: booksUsed,
-    rowHtml: rowHtml, theadHtml: theadHtml, priceHtml: priceHtml, COLS: COLS, novigGap: novigGap, gapTxt: gapTxt, gapWords: gapWords, gapPct: gapPct, novigAge: novigAge, novigTile: novigTile, novigSentence: novigSentence, novigText: novigText, novigOf: novigOf, vsFairOf: vsFairOf, priceChips: priceChips, priceWhy: priceWhy, PRICE_WHY: PRICE_WHY, mgOf: mgOf, mgChipHtml: mgChipHtml, mgBadgeHtml: mgBadgeHtml, mgSentence: mgSentence, mgWhy: mgWhy, MGC: MGC,
+    rowHtml: rowHtml, theadHtml: theadHtml, priceHtml: priceHtml, COLS: COLS, novigGap: novigGap, gapTxt: gapTxt, gapWords: gapWords, gapPct: gapPct, novigAge: novigAge, novigTile: novigTile, novigSentence: novigSentence, novigText: novigText, novigOf: novigOf, pmAskOf: pmAskOf, pmAskText: pmAskText, vsFairOf: vsFairOf, priceChips: priceChips, priceWhy: priceWhy, PRICE_WHY: PRICE_WHY, mgOf: mgOf, mgChipHtml: mgChipHtml, mgBadgeHtml: mgBadgeHtml, mgSentence: mgSentence, mgWhy: mgWhy, MGC: MGC,
     marketOrder: marketOrder, dateWords: dateWords, eyebrowOf: eyebrowOf, sideLabelWords: sideLabelWords, BOOKS: BOOKS
   };
 
@@ -1188,6 +1205,8 @@
     if (isNum(p.cut)) when.push('freezes ' + ct.time(p.cut, true));
     var nv = novigOf(p), exSf = sf;
     if (nv && !(sf.exec && sf.exec.novig)) exSf = Object.assign({}, sf, { exec: Object.assign({}, sf.exec || {}, { novig: nv.nv }) });   /* the Novig quote lives on v2.exec, the other price lines on sf */
+    var pa = pmAskOf(p);
+    if (pa && !(sf.exec && sf.exec.pm_ask)) exSf = Object.assign({}, exSf, { exec: Object.assign({}, exSf.exec || {}, { pm_ask: pa }) });   /* the ask lives on v2, the other price lines on sf */
     var ex = execLines(exSf, vsFairOf(p), { fresh: !!(nv && nv.fresh), frozen: !!p.game.frozen });
     return line + (when.length ? '<p class="sv2-sp-note">' + esc(when.join(', ')) + '</p>' : '') +
       (ex.length ? '<ul class="sv2-sp-ex">' + ex.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '');
