@@ -41,7 +41,7 @@ snapshot, so no state lives outside the day folder.
 Game window: 9am ET until the last tip of the day. Every 5 min inside 3h of a tip, else every 15.
 Injury parsing needs pdfplumber (pip install pdfplumber); without it that source is skipped.
 """
-import datetime as dt, json, os, re, subprocess, sys, threading, time, traceback
+import datetime as dt, glob, json, os, re, subprocess, sys, threading, time, traceback
 from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 from zoneinfo import ZoneInfo
@@ -670,6 +670,30 @@ class Day:
                         last[r['k']] = r['v']
                         first.setdefault(r['k'], r['v'])
 
+    def seed_from_previous(self, src):
+        """A new ET day starts with an empty `last`, so a row that was live at the end of yesterday and is gone at today's first poll got no null (it was never in
+        today's `last`): 46 minutes rows in 2026-10-20 to 2026-11-29 (docs/minutes-silent-drops.md). When today has no file for `src` yet, carry yesterday's final state in,
+        so those drops are written as nulls. Unchanged rows are then not re-logged on the new day (a reader merges the day folders anyway, as load_src does)."""
+        if os.path.exists(os.path.join(self.dir, src + '.jsonl')) or self.last.get(src):
+            return 0
+        root = os.path.dirname(self.dir)
+        prev = sorted(d for d in glob.glob(os.path.join(root, '20*')) if os.path.basename(d) < os.path.basename(self.dir) and os.path.exists(os.path.join(d, src + '.jsonl')))
+        if not prev:
+            return 0
+        state = {}
+        for line in open(os.path.join(prev[-1], src + '.jsonl')):
+            try:
+                r = json.loads(line)
+                r['k'], r['v']
+            except (ValueError, KeyError, TypeError):
+                continue
+            if r['v'] is None:
+                state.pop(r['k'], None)
+            else:
+                state[r['k']] = r['v']
+        self.last[src] = state
+        return len(state)
+
     def append(self, name, recs):
         if recs:
             with self.lock, open(os.path.join(self.dir, name), 'a') as f:
@@ -1090,6 +1114,7 @@ def shadow(root, day, board, now, polls):
             mrows, mmeta = ledger.minutes_log(board, now)      # the Minutes Lab's record
             rec['minutes'] = len(mrows)
             counts['minutes'] = by_game(mmeta)
+            day.seed_from_previous('minutes')                    # a row that left the pool overnight still gets its null
             day.record('minutes', now, mrows, mmeta)
         stage('minutes', do_minutes)
         try:                                                    # the Game Simulation's pre-tip ranges (sim_record.py); never stops the ledger

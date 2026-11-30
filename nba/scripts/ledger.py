@@ -463,16 +463,56 @@ def wire_record(root, now, prev, rescan_days=3, games=None):
     return days
 
 
+SEED_FROM = '2026-12-01'       # first ET day folder written with Day.seed_from_previous (docs/minutes-silent-drops.md); earlier day folders began with an empty state
+
+
+def silent_drops(root, src, L, since):
+    """Keys live at the end of one day folder whose next folder's first poll (a full dump before SEED_FROM) does not have them, before their game's tip: they left the pool
+    overnight and no null was written (46 minutes rows, 2026-10-20 to 2026-11-29). Only transitions into a folder before SEED_FROM are read this way."""
+    days = sorted(os.path.basename(d) for d in glob.glob(os.path.join(root, 'snapshots', '20*')) if os.path.exists(os.path.join(d, f'{src}.jsonl')))
+    days = [d for d in days if d >= (dt.date.fromisoformat(since) - dt.timedelta(days=2)).isoformat()]
+    t0, dump, lastday = {}, {}, {}
+    for d in days:
+        rows = []
+        for line in open(os.path.join(root, 'snapshots', d, f'{src}.jsonl')):
+            try:
+                r = json.loads(line)
+                rows.append((r['t'], r['k']))
+            except (ValueError, KeyError, TypeError):
+                continue
+        if not rows:
+            continue
+        t0[d] = min(t for t, _ in rows)
+        dump[d] = {k for t, k in rows if t == t0[d]}
+        for t, k in rows:
+            lastday.setdefault(k, {})[t] = d
+    out = set()
+    for k, x in L.items():
+        m = x['meta']
+        if not m or k not in lastday:
+            continue
+        pre = [(t, v) for t, v in sorted(x['series']) if t < m['tip']]
+        if not pre or pre[-1][1] is None:
+            continue
+        d0 = lastday[k].get(pre[-1][0])
+        nxt = [d for d in days if d0 and d > d0 and d < SEED_FROM and d in t0 and t0[d] < m['tip']]
+        if nxt and k not in dump[nxt[0]]:
+            out.add(k)
+    return out
+
+
 def minutes_record(root, now, prev, rescan_days=3, games=None):
     """Per tip day: projected minutes (last value before tip) against the box score. Players who did not play are
     counted apart (books void their props; the backtest scored players who played). Days already final are kept."""
     days = dict(prev or {})
     since = tip_day(now - rescan_days * 86400)
-    stale = [d for d, v in days.items() if 'dropped' not in v]     # days written before the dropped-player fix: re-recorded once, so history restates itself
+    stale = [d for d, v in days.items() if 'silent' not in v]      # days written before the dropped-player and overnight-drop fixes: re-recorded once, so history restates itself
     if stale:                                                       # one day earlier: a game that tipped on D can be logged in D-1's folder
         since = min(since, str(dt.date.fromisoformat(min(stale)) - dt.timedelta(days=1)))
-    per_day, replayed, dropped = defaultdict(list), defaultdict(int), defaultdict(int)
-    for k, x in load_src(root, 'minutes', since).items():
+    per_day, replayed, dropped, silent_n = defaultdict(list), defaultdict(int), defaultdict(int), defaultdict(int)
+    L = load_src(root, 'minutes', since)
+    silent = silent_drops(root, 'minutes', L, since)
+    for k, x in L.items():
         m = x['meta']
         before = [v for t, v in sorted(x['series']) if m and t < m['tip']]
         pre = [v for v in before if v is not None]
@@ -483,8 +523,9 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
             continue
         meta = box_meta(root, m['game'])
         st = bx.get(int(m['pid']))
-        if before[-1] is None and not st and not DROPPED_AS_DNP:   # his last pre-tip row is a null (left the pool: ruled out, removed) and he did not play.
-            dropped[tip_day(m['tip'])] += 1                       # Counting his stale projection as "did not play" inflated ghost minutes and the DNP rate by band.
+        if (before[-1] is None or k in silent) and not st and not DROPPED_AS_DNP:   # his last pre-tip row is a null (left the pool: ruled out, removed) and he did not play.
+            dropped[tip_day(m['tip'])] += 1
+            silent_n[tip_day(m['tip'])] += 1 if k in silent and before[-1] is not None else 0                       # Counting his stale projection as "did not play" inflated ghost minutes and the DNP rate by band.
             continue                                              # A player dropped but who did play is still scored on his last projection.
         actual = st.get('minutes', 0.0) if st else 0.0
         reason = ''
@@ -529,7 +570,7 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
         for bname, f in (('size_le_12', lambda z: z <= 12), ('size_13_14', lambda z: 13 <= z <= 14), ('size_ge_15', lambda z: z >= 15)):
             sel = [r for r in rts if r[13] is not None and r[13] <= 8 and r[11] is not None and f(r[11])]
             top8[bname] = {'n': len(sel), 'bias_v2': round(sum(r[3] - r[4] for r in sel) / len(sel), 3) if sel else None, 'bias_rot': round(sum(r[10] - r[4] for r in sel) / len(sel), 3) if sel else None}
-        days[d] = {'n': len(played), 'dnp': len(rows) - len(played), 'dropped': dropped[d],
+        days[d] = {'n': len(played), 'dnp': len(rows) - len(played), 'dropped': dropped[d], 'silent': silent_n[d],
                    'rot': {'n': len(rts), 'mae_v2': round(sum(abs(r[3] - r[4]) for r in rts) / len(rts), 3) if rts else None,
                            'mae_rot': round(sum(abs(r[10] - r[4]) for r in rts) / len(rts), 3) if rts else None, 'top8': top8},
                    'gp': {'n': len(gps), 'mae_v2': round(sum(abs(r[3] - r[4]) for r in gps) / len(gps), 3) if gps else None,
@@ -563,6 +604,7 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                    'worst': sorted(rows, key=lambda r: -abs(r[3] - r[4]))[:12], **({'replay': replayed[d]} if replayed[d] else {})}
     for d in stale:                                                 # a stale day with no rows to re-record keeps its old content but stops being stale (else every settle run rereads from it)
         days[d].setdefault('dropped', 0)
+        days[d].setdefault('silent', 0)
     return days
 
 
