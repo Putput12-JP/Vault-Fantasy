@@ -28,3 +28,20 @@ Anything else (rate-free versions, other stats, different lead times) is context
 - The T-30 line contains news the model may already have (confirmed lineups feed GP at T-30), so a positive result can be "the market read the same lineup"; the second stage tells us whether GP2 removes it.
 - Selection: only rotation players with posted lines; lines are from the books ESPN lists, not a sharp book.
 - GP's own T-30 value is used, not the last pre-tip value the Minutes record scores, so numbers will differ from the record.
+
+## Results, 2026-11-30 (Central): dev window read once
+Script `scripts/test_minutes_market_gap.py`, numbers `data/minutes_market_gap.json`. **Not registered**: items 1 and 3 pass, item 2 (out-of-time gain) fails on t.
+
+| | |
+|---|---|
+| Scored rows (players who played, 2+ lines at T-30, rate available) | 2,955 in 228 games |
+| Slope of (actual minus GP) on gap | 0.289 per gap minute, game-clustered t 8.7 |
+| Correlation of gap with the miss | 0.182; gap sd 3.3 minutes |
+| Out of time: b fit on 1,382 rows through 11-12, scored on 1,573 rows after | b 0.284 |
+| MAE, GP vs GP + b x gap | 4.0882 vs 4.0404, gain 0.0506, t 1.72 (needed t >= 3) |
+| Bias, GP vs GP + b x gap | +0.206 vs -0.194 |
+
+- **The market line tells us something GP does not.** A strong, clean slope (t 8.7) on GP, the same direction and similar size (0.29 against 0.41) as the earlier test on v2: when the line implies more minutes than GP, players play more than GP says. It is a real signal.
+- **It is a small gain in minutes.** Using it as a correction takes MAE from 4.09 to 4.04 on the out-of-time half, a 0.05 gain that clears the size bar (0.03) but not the significance bar on 1,573 rows (t 1.72); it moves the bias from +0.21 to -0.19, so it overcorrects slightly in the second half.
+- **The caveats stated before the run apply.** The T-30 line can carry the same lineup news GP already has (confirmed lineups at T-30); the signal mixes minutes and per-minute rate; only players above about 20 minutes are covered.
+- **The confirm window does not open under the rule** (it opens only on a dev-window pass). Whether to read it anyway, from 2026-12-01 with b frozen at 0.289 and 1,500 rows, is the owner's call; the point estimate meets the size bar, so more rows could settle it.
