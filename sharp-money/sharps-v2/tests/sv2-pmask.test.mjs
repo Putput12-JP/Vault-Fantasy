@@ -70,6 +70,8 @@ console.log('the Price section');
   ok('the ask line carries no gap, fair, edge or fee wording', !/Polymarket ask[^.]*(above|below|fair|edge|EV|gap|fee)/i.test(withNv.replace(/Novig[\s\S]*$/, '')));
 }
 
+ok('pmAskOf: a stored ask reads, a price at 0 or 1, a string, no time or no block is null', P.pmAskOf(withAsk(ASK(0.44))).px === 0.44 && [ASK(1), ASK(0), ASK('0.4'), { px: 0.4 }, null].every((a) => P.pmAskOf(withAsk(a)) === null) && P.pmAskOf(play({})) === null);
+
 console.log('the legacy sf.exec shape still reads as before (no since_min)');
 {
   eq('legacy line', P.execLines({ exec: { pm_ask: { px: 0.56, t: 1795278420 } } })[0], 'Polymarket ask 56c (10:27 AM CT)');
