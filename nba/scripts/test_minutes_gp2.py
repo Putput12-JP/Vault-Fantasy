@@ -206,7 +206,7 @@ def main():
     for k in ('GS', 'GB'):
         x = m[k]
         r1 = x['gain_vs_G'] >= 0.05 and x['t'] >= 3
-        r2 = all(v['n'] < 500 or abs(v[k]) <= abs(v['G']) for v in b.values())
+        r2 = all(v['n'] < 500 or abs(v[k]) <= abs(v['G']) or abs(v[k]) <= 0.5 for v in b.values())   # amended 2026-11-30: bake-off tolerance (docs/minutes-gp2.md)
         r3 = all(res['props_mae'][s][k] <= res['props_mae'][s]['G'] for s in STATS)
         r4 = all(not (c[k]['t_vs_G'] <= -2.5) for c in res['cuts'].values())
         r5 = res['expected_mae_gp_form'][k] <= res['expected_mae_gp_form']['G']

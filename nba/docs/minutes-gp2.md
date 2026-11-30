@@ -49,3 +49,9 @@ Full tables: [minutes-gp2-results.md](minutes-gp2-results.md), `data/minutes_gp2
 - **Bias correction: no.** A band x blowout correction fit on training seasons makes MAE worse. The live over-projection (+0.53; stars +2.16) is not a fixed offset a calibration table can remove from this feature set.
 - **Confirmed lineup is the big lever.** Starter flips go from MAE 6.155 to 4.877 (t +15.5), 2+ teammates out 4.871 to 4.642, first game back 4.767 to 4.549. Caveat: history carries the lineup's final stamp (about 2.5 hours after tip), so this is an upper bound on a live T-30 pass; the live recorder measures the real gap.
 - **Not done:** market spread in training (two seasons of odds only), Phases 2 to 5.
+
+## Amendment, 2026-11-30 (Central), made after seeing the results above
+At the owner's instruction, rule 2 is re-registered with the bake-off's tolerance: in each 500+ bucket, top-8 |bias| must be no larger than G's **or** within 0.5 minutes
+(this is the rule `minutes-bakeoff.md` used). This was changed after the first run showed GS missing the strict version by 0.025 minutes, so it is a post-hoc loosening and is
+labelled as one. Rules 1, 3, 4 and 5 are unchanged. The script is rerun with the amended rule; nothing else about the candidates or the data changes.
+GS is then registered as a **never-priced shadow** (conditional minutes from a refit GS model, logged beside GP in the Minutes record), with the forward rule above.
