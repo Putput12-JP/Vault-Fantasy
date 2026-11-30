@@ -2,7 +2,7 @@
  "version": 1,
  "paper_only": true,
  "live_orders": false,
- "updated": "2026-11-29T23:11:06Z",
+ "updated": "2026-11-30T04:01:50Z",
  "bankroll_start": 1000.0,
  "cash": 847.84,
  "trades": [
@@ -15236,7 +15236,7 @@
    "pnl": null,
    "close_mid": null,
    "clv": null,
-   "mark_value": 44.5,
+   "mark_value": 45.835,
    "won": null,
    "exit_pnl_pc": null,
    "hold_status": "pending",
@@ -15299,7 +15299,7 @@
    "pnl": null,
    "close_mid": null,
    "clv": null,
-   "mark_value": 49.0,
+   "mark_value": 48.02,
    "won": null,
    "exit_pnl_pc": null,
    "hold_status": "pending",
@@ -25151,7 +25151,8 @@
       "first_seen_ts": 1795991684,
       "snaps": [
        "1795991684,0.5,0.56,3153.0,2120.62",
-       "1795993866,0.5,0.565,2350.0,171.06"
+       "1795993866,0.5,0.565,2350.0,171.06",
+       "1796011310,0.515,0.535,88.17,2564.92"
       ]
      },
      "kalshi": {
@@ -25199,7 +25200,8 @@
       "first_seen_ts": 1795991684,
       "snaps": [
        "1795991684,0.505,0.51,4506.07,2093.0",
-       "1795993866,0.5,0.51,4044.07,223.0"
+       "1795993866,0.5,0.51,4044.07,223.0",
+       "1796011310,0.49,0.51,4050.1,610.06"
       ]
      },
      "kalshi": {
@@ -25212,7 +25214,8 @@
       "first_seen_ts": 1795991684,
       "snaps": [
        "1795991684,0.49,0.5,30.0,",
-       "1795993866,0.49,0.5,30.0,"
+       "1795993866,0.49,0.5,30.0,",
+       "1796011310,0.49,0.51,2322.96,"
       ]
      },
      "entry_ts": 1795991684
@@ -31294,14 +31297,14 @@
      "kalshi_first_seen_ts": null,
      "kalshi_ticker": null,
      "kalshi_side": null,
-     "novig_snaps": 2,
+     "novig_snaps": 3,
      "kalshi_snaps": 0,
      "novig_last": {
-      "ts": 1795993866,
-      "bid": 0.5,
-      "ask": 0.565,
-      "ask_size": 2350.0,
-      "bid_size": 171.06
+      "ts": 1796011310,
+      "bid": 0.515,
+      "ask": 0.535,
+      "ask_size": 88.17,
+      "bid_size": 2564.92
      },
      "kalshi_last": null
     },
@@ -31325,25 +31328,25 @@
      "kalshi_first_seen_ts": 1795991684,
      "kalshi_ticker": "KXNCAAFSPREAD-26DEC05TOLBUFF-TOL8",
      "kalshi_side": "no",
-     "novig_snaps": 2,
-     "kalshi_snaps": 2,
+     "novig_snaps": 3,
+     "kalshi_snaps": 3,
      "novig_last": {
-      "ts": 1795993866,
-      "bid": 0.5,
+      "ts": 1796011310,
+      "bid": 0.49,
       "ask": 0.51,
-      "ask_size": 4044.07,
-      "bid_size": 223.0
+      "ask_size": 4050.1,
+      "bid_size": 610.06
      },
      "kalshi_last": {
-      "ts": 1795993866,
+      "ts": 1796011310,
       "bid": 0.49,
-      "ask": 0.5,
-      "ask_size": 30.0,
+      "ask": 0.51,
+      "ask_size": 2322.96,
       "bid_size": null
      }
     }
    ],
-   "updated": "2026-11-29T23:11:06Z",
+   "updated": "2026-11-30T04:01:50Z",
    "version": 1,
    "config": {
     "min_week": 7,
@@ -31357,7 +31360,7 @@
     "fees": 0
    },
    "last_run": {
-    "ts": "2026-11-29T23:11:06Z",
+    "ts": "2026-11-30T04:01:50Z",
     "notes": [],
     "novig_requests": 2,
     "novig_errors": 0
