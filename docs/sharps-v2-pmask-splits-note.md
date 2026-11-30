@@ -35,7 +35,7 @@ extra request.
   Mavericks at Nuggets moneyline: token 0 bid 0.27, ask 0.28 (Gamma: 0.27, 0.28); token 1 bid 0.72, ask 0.73. So for the second outcome the ask is
   `1 - bestBid` (the books mirror: 1 - 0.27 = 0.73). This is the same arithmetic the Kalshi and Novig lines already use ("1 minus the bid when the
   side is away").
-- Agreement with the live book: 100 game markets (NBA, NFL, CFB, CBB; moneyline, spread, total), Gamma against the CLOB top of book for token 0:
+- Match with the live book: 100 game markets (NBA, NFL, CFB, CBB; moneyline, spread, total), Gamma against the CLOB top of book for token 0:
   **88 of 100 identical on both bid and ask.** Of the 12 that differ, 5 are thin college books where Gamma shows an ask of 98c or 100c and the CLOB
   has no resting ask at all, and 7 differ by 1c to 2c (the Gamma row is older than the book: `updatedAt` was 55 s to 1,137 s old on those). On a
   normal row Gamma lags the book by 20 to 150 seconds. So the ask is "Polymarket's best ask as Gamma reported it at the read", not a quote you can lift.

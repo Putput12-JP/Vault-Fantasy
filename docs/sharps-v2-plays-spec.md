@@ -329,7 +329,7 @@ stay under 250 KB of compact JSON; `scripts/sharps_v2/check_size.py` gains a `--
 | `sides[].even`, `few` | **no, forward only** | the `mid` / `thin` split was never stored on a card |
 | `lead`, `past_winners_for` | top 4 only | the card's `list` keeps the 4 largest past-winner wallets per side (same known gap as `seas`) |
 | `lead.slate_plays`, `v2_slate` | live only by design | |
-| `splits` | yes for games still in `sharp-data` `state.json` | `state.json` `games[key].split` rows with `ts` <= cut: readable on 132 of 169 shown plays (NBA 41 of 50, NFL 18 of 19, CBB 43 of 52, CFB 30 of 48). `state.json` is a single force-pushed snapshot and prunes games, so the backfill must be taken once, now, into `pm_record/v2_tier/splits_backfill.json` (context only, no record reads it). The rest is forward only. |
+| `splits` | yes for games still in `sharp-data` `state.json` | `state.json` `games[key].split` rows with `ts` <= cut: readable on 132 of 169 shown plays (NBA 41 of 50, NFL 18 of 19, CBB 43 of 52, CFB 30 of 48). `state.json` is a single force-pushed snapshot and prunes games, and the 7-day window has since closed (2026-11-30 addendum in `sharps-v2-pmask-splits-note.md`: 0 recoverable), so no backfill is taken. Splits are forward only. |
 | `pinclose` | yes, 71 of 166 graded | tape rows at or before kickoff; 57 have no tape for the game (mostly CBB before Nov 19), 37 are off Pinnacle's main line, 1 side unmapped |
 | the **logged** tier (shadow log) | **no, forward only** | the log starts at registration; everything before is a derivation, marked `in_sample` |
 
@@ -479,4 +479,4 @@ Also:
   `v2` blocks and the log, but `v2_tier_record` stays empty and the page shows "Tier record: not logged yet".
 - **D-P3. 1u on Contested plays** (the page spec's D1). Not part of this spec. Removing a size would change the headline and need a
   CLAUDE.md change and a full re-derivation with old and new numbers.
-- **D-P4. Splits backfill.** (Dropped 2026-11-30: nothing recoverable remains, see the note.) Approve taking the one-time `state.json` snapshot now (it prunes); otherwise splits are forward only.
+- **D-P4. Splits backfill.** (Dropped 2026-11-30: nothing recoverable remains, see the note.) Splits are forward only.
