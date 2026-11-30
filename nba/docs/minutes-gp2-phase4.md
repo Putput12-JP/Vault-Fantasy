@@ -29,3 +29,18 @@ If a test fails, nothing is registered and the failing item is reported as it is
 
 ## Forward rule for anything registered
 Shadow only, never priced. Logged beside GP on the Minutes record; one read on or after 20 live days and 3,000 player-games, same four items.
+
+## Results, 2026-11-30 (Central)
+Tables: [minutes-gp2-phase4-results.md](minutes-gp2-phase4-results.md), `data/minutes_signals.json`, script `scripts/test_minutes_signals.py`. **None of the three registers.**
+
+| Test | Fit 2024-25, score 2025-26 (gain, t) | Fit 2025-26, score 2024-25 (gain, t) | Failed |
+|---|---|---|---|
+| 4a return ramp | +0.0059 (2.19) on 27,408 rows | +0.0014 (0.48) on 26,977 rows | item 1 both directions |
+| 4b game total | +0.0002 (0.06) | +0.0005 (0.13) | items 1 and 3 both directions (props worse, e.g. pts 4.5916 to 4.5988 in one) |
+| 4c market opening line | +0.0552 (4.53) on 4,965 rows | +0.0270 (1.87) on 8,091 rows | items 1, 3, 4 (one direction) and 1, 2, 3 (other) |
+
+- **4a Return ramp: nothing to gain.** The two features move MAE by 0.006 and 0.001 minutes, and first-game-back rows improve in one direction (4.845 to 4.812, t +1.91) and worsen in the other (4.681 to 4.693, t -0.81). The 3-season fit, as context, is flat (gain -0.0035 and +0.0017). The existing days-off, last-game and EWMA features already carry what a return counter adds.
+- **4b Game total: nothing.** The closing total is already reflected in the margin and pace is not what drives minutes; the candidate is level on MAE and slightly worse on pts, reb and ast.
+- **4c Market opening line: the only signal that moves anything, and it is unstable.** In one direction it cuts MAE by 0.055 (t 4.53) and the bias from -0.61 to -0.35; in the other the gain is 0.027 (t 1.87) and top-8 bias gets worse. It makes first-game-back rows worse in one direction (4.394 to 4.737, t -2.63) and better in the other (5.091 to 4.778, t +2.57), and props MAE is worse in both. Coverage is thin: an opening main line with our projection exists for only 29.6% (2024-25) and 18.0% (2025-26) of played rows, so the scored rows are a selected, higher-minutes subset. Opening lines are not the late information the earlier live test saw (it used the close), so this does not answer whether the late market adds to GP.
+- **Read.** After the lineup (phase 1), the remaining pre-tip minutes error is not explained by return counters or game total. The one open lead is the late market line, which this data cannot test (the file's current line is post-game for most rows); it needs a logged T-30 line, which the live recorder can provide.
+- **Not tested:** minutes restrictions (no history), trades and rookies (already covered).
