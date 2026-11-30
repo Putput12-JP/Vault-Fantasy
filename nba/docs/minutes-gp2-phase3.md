@@ -35,3 +35,22 @@ Pricing integration (expected minutes into the prop probability, JS twin, parity
 
 ## Forward rule for anything registered
 Shadow only, never priced; logged as P(exit) and the mixture's q10 and q50 on the Minutes record. One read on or after 20 live days and 3,000 player-games, M against B and Q, same items 1 to 5.
+
+## Results, 2026-11-30 (Central)
+Tables: [minutes-gp2-phase3-results.md](minutes-gp2-phase3-results.md), `data/minutes_dist.json`, script `scripts/test_minutes_dist.py`. **M is not registered**: items 1, 2, 3 and 5 pass in both holdouts; item 4 (props) fails in both.
+
+| | 2025-26 holdout (13,978 rows) | 2024-25 holdout (13,544 rows) |
+|---|---|---|
+| CRPS B / Q / M | 3.3472 / 3.3362 / 3.3287 | 3.3344 / 3.3179 / 3.3101 |
+| M vs B (t) | +0.0225 (3.75) | +0.0270 (4.88) |
+| M vs Q (t) | +0.0064 (3.26) | +0.0067 (3.55) |
+| Share under 0.4 x GP, B / Q / M (actual) | 3.5 / 4.3 / 6.8 (5.95) | 3.6 / 4.0 / 6.0 (5.60) |
+| Mean error, M (min) | +0.13 | -0.00 |
+| Props log loss B / Q / M | 0.61256 / 0.61276 / 0.61260 | 0.61248 / 0.61283 / 0.61251 |
+| M vs B props gain (t) | -0.00005 (-0.24) | +0.00001 (0.04) |
+
+- **The minutes distribution is better.** The mixture beats both the baseline and the plain quantile model on CRPS in both seasons, fixes the early-exit undercount (6.8% and 6.0% predicted against 5.95% and 5.60% actual; version 1 had 4.2% and 4.0%), keeps the mean, and is calibrated at q10 to q90 within 2 points (q10 runs 11.2 and 11.0).
+- **It does not improve prop probabilities.** Over all lines M, Q and B are indistinguishable (M vs B t -0.24 and 0.04); Q is slightly worse than B (t -0.93 and -1.51). On early-exit rows alone M gains 0.0119 and 0.0038 log loss per line (831 and 759 rows), and rank 6+ rows lose slightly. Under-side lines are worse for M and Q than for B (0.492 and 0.495 against 0.488).
+- **Why this contradicts version 1's prop gain (+0.0009, t 3.6).** Version 1 scored its tail against a baseline with a single point of minutes and a fitted negative-binomial dispersion, which has to absorb the minutes uncertainty. This test registered a stronger baseline (B carries an empirical minutes spread), and against it the prop gain from a better-shaped distribution is zero. Version 1's gain is mostly "carry a minutes spread at all", which the current pricing already does through its per-player volatility term; I did not re-score version 1 or loosen this rule.
+- **Read for pricing.** Phase 3 gives a better probability that a player leaves early, which matters for the display (an "early exit risk" flag) and for sizing, not for the over/under probability at the lines tested. A pricing integration is not justified by this result.
+- **Not done:** expected-minutes pricing into props beyond this layer, Phases 4 and 5.
