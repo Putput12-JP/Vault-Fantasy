@@ -26,3 +26,18 @@ If any item fails, the live stacker stays and the gap S0 minus B (what the misma
 
 ## Not tested here
 Per-stat re-selection of which stats are GO or WATCH; the Kalshi ROI blend (reported inside the run, not a gate); the v3 variants.
+
+## Results, 2026-11-30 (Central)
+Tables: [minutes-gp2-phase5-results.md](minutes-gp2-phase5-results.md), `data/minutes_phase5.json`, scripts `build_gp_pm_override.py` and `test_minutes_phase5.py`. The default run of `build_prop_model_v2.py` with the new hooks unset reproduced the committed `prop_model_v2.json` exactly (team minutes, MAE, RMSE, bias, ESPN, Kalshi, stacker, variance and calibration blocks all identical). **Not adopted**: items 1, 2 and 3 pass; item 4 fails on one market by 0.0008.
+
+| 2025-26 test (fit 2024-25) | B published (v2 minutes) | S0 live state (GP minutes, old fit) | S1 refit on GP minutes |
+|---|---|---|---|
+| Mean projection MAE, 8 markets | 3.4316 | 3.3933 | 3.3845 |
+| ESPN close lines, mean model log loss (8 markets) | 0.69435 | 0.69273 | 0.69201 |
+| Kalshi ladders, mean model log loss (4 markets) | 0.55173 | 0.55157 | 0.54707 |
+
+- **The mismatch cost is negative.** With the old stacker, GP minutes already beat v2 minutes (mean MAE 3.4316 to 3.3933, every market lower except 3pm flat), so the live state is better than the published record, not worse. The earlier worse lean record (53.0% to 51.5%) came from a hit-rate rule on projection-over-line, not from projection error.
+- **Refitting helps further, and is consistent.** S1 beats S0 on MAE in all eight markets (mean gain 0.0088), on Kalshi log loss in all four (mean gain 0.0045; pts 0.5557 to 0.5449) and on ESPN log loss in six of eight (mean gain 0.00071); on Kalshi S1's gap to the market narrows in every market (pts 0.0266 to 0.0158, 3pm to -0.0007).
+- **Why it still fails as registered.** Item 4 requires S1's log loss gap to the market to be no worse than S0's in every market with 500+ rows. ESPN assists (811 rows) has S0 +0.0043 and S1 +0.0051, a 0.0008 difference. The rule is not loosened here.
+- **Limits.** One test season, no paired t, one fit season; the GP for 2024-25 comes from a GBM fit on 2023-2024 with the C3 model that saw 2024-25. Kalshi is where the gain is, and it is the venue the live gate prices (only Kalshi, GO or WATCH stats).
+- **Not done (conditional on adoption):** replacing the live `prop_model_v2.json`, restating the lean backtest and the `backtests.json` signals (`minutes_basis`) on S1, and a shadow record beside the live one. Adoption would be its own PR with old and new numbers.
