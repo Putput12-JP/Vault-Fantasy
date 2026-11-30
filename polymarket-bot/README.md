@@ -1,0 +1,40 @@
+# Polymarket US bot
+
+Trades Vault's NBA prop plays on Polymarket US. **Dry run by default.** It never places an order unless all three of these are true: `--live` is on the command line, `live_allowed` is `true` in `polymarket-bot/config.json`, and `POLYMARKET_KEY_ID` / `POLYMARKET_SECRET_KEY` are set in your environment. Keys are never stored in the repo. The kill switch (`kill_switch` in the config or `POLYMARKET_BOT_KILL=1`) stops new orders in either mode.
+
+```bash
+python3 -m scripts.polymarket_bot            # dry run: public data only, logs what it would buy
+python3 -m scripts.polymarket_bot report     # record so far, settled from the Play ledger
+pip install polymarket-us                    # only needed for --live
+python3 -m scripts.polymarket_bot --live
+```
+
+## What it trades
+
+Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Plays page.
+
+| Trigger | Plays | Polymarket market | Record when wired (Nov 30 2026) |
+|---|---|---|---|
+| `rule_c` | untagged NBA prop Plays first seen from Nov 3 6 PM CT (nightly top 5, locked an hour before tip) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | 56-49, +5.5u, +5.2% on 105 settled, CLV +4.95% (in-sample record was +34.9% on 41) |
+| `aplus` | `nba-aplus` rule, stats `pts` and `pra` only | points, PRA | all stats 30-20, +11.7% on 50, CLV -5.6%; PRA 10-4 on 14; Pts none yet. PA and RA have no Polymarket market |
+
+Not wired: the 5/5 signal rule (`nba-sig5`), 3-4 on 7 settled. The A+ and signal rules sit on the minutes model refit on Nov 30; their registered forward read is Dec 22 (`nba/docs/signals-grades-forward-read.md`).
+
+## How a play becomes an order
+
+1. Polymarket lists "N or more" ladders. Over 16.5 is **Yes on 17+**; under 16.5 is **No on 17+**. Whole-number lines are skipped (a push cannot be expressed).
+2. The market is found by game start time and normalised player name, not by parsing slugs. Zero or more than one match: skip.
+3. **The price rule.** The play was logged at a price (for example bet365 -112 = 52.8%). The bot buys only while `ask + modelled fee` is at or under that logged probability, so the economics stay at or better than the record. No new threshold.
+4. Flat `unit_usd` per play (the record is flat 1u), whole contracts, walking the book as deep as that rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
+5. Caps (all in config, none fitted): per play, per market, per night (ET date), open exposure, and a 24-hour loss stop.
+
+## Fees: read this
+
+The quickstart says taker fee is `0.0695 x contracts x p x (1-p)` with a 70% API rebate through Dec 31 2026. The market objects carry `feeCoefficient` 0.11. The bot models `0.11 x p x (1-p) x 0.30` (the harsher coefficient, the rebate applied). At 50c that is about 0.8c a contract. **Check the commission on your first real fills before trusting either number.** Fills log the order and the raw response.
+
+## Known limits
+
+- The live path (`exec_live.py`) has not been run against the exchange. The order body follows the docs. If a response does not clearly list fills, the row is marked `unconfirmed` and the bot will not re-order that play until you look.
+- The bot reads published plays, so a play appears only after the ledger job writes it. Rule C plays lock about an hour before tip.
+- Polymarket prices are not the sportsbook prices the record was graded at. The price rule above is what protects against that, and it will skip many plays. A dry run shows how many.
+- Sharp money stays context only. This bot trades the rules above, never a wallet or line move.

@@ -1,0 +1,103 @@
+import json
+import os
+import tempfile
+import unittest
+from decimal import Decimal
+
+from scripts.polymarket_bot import config as C, engine, feed, ledger as L, match, pricing
+
+CFG = C.load(None)
+
+
+def play(rule=None, mkt='pts', first=1796000000, status='open', start=2000000000, line=9.5, side='over', p=0.6, pid='p1'):
+    return {'id': pid, 'kind': 'prop', 'sport': 'nba', 'rule': rule, 'firstSeen': first, 'status': status, 'start': start,
+            'first': {'price': {'p': p}}, 'prop': {'name': 'Jamal Murray', 'mkt': mkt, 'line': line, 'side': side}}
+
+
+class Match(unittest.TestCase):
+    def test_ladder(self):
+        self.assertEqual(match.ladder_n(16.5, 'over'), (17, 'YES'))
+        self.assertEqual(match.ladder_n(16.5, 'under'), (17, 'NO'))
+        self.assertIsNone(match.ladder_n(16.0, 'over')[0])
+
+    def test_names(self):
+        self.assertEqual(match.norm_name('Jaren Jackson Jr.'), 'jaren jackson')
+        self.assertEqual(match.norm_name('Nikola Jokić'), 'nikola jokic')
+
+    def test_find_market(self):
+        ms = [{'title': 'Jamal Murray 10+ points', 'sportsMarketType': 'basketball_player_points', 'status': 'MARKET_STATUS_OPEN'},
+              {'title': 'Jamal Murray 15+ points', 'sportsMarketType': 'basketball_player_points'},
+              {'title': 'Jamal Murray 10+ points + rebounds + assists',
+               'sportsMarketType': 'basketball_player_points_rebounds_assists'}]
+        self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pts', 10)), 1)
+        self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pra', 10)), 1)
+        self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pra', 15)), 0)
+
+
+class Triggers(unittest.TestCase):
+    def test_which_plays_trade(self):
+        self.assertEqual(feed.trigger_of(play(), CFG), 'rule_c')
+        self.assertIsNone(feed.trigger_of(play(first=1793000000), CFG))             # before rule C went live
+        self.assertEqual(feed.trigger_of(play('nba-aplus', 'pra'), CFG), 'aplus')
+        self.assertIsNone(feed.trigger_of(play('nba-aplus', 'pa'), CFG))            # no Polymarket market
+        self.assertIsNone(feed.trigger_of(play('nba-aplus', 'ra'), CFG))
+        self.assertIsNone(feed.trigger_of(play('nba-sig5', 'pts'), CFG))            # 3-4 on 7: not wired
+
+
+class Pricing(unittest.TestCase):
+    BOOK = {'marketData': {'offers': [{'px': {'value': '0.40'}, 'qty': '5'}, {'px': {'value': '0.45'}, 'qty': '100'}],
+                           'bids': [{'px': {'value': '0.60'}, 'qty': '50'}, {'px': {'value': '0.20'}, 'qty': '50'}]}}
+
+    def test_levels(self):
+        self.assertEqual(pricing.ask_levels(self.BOOK, 'YES')[0], (Decimal('0.40'), Decimal('5')))
+        no = pricing.ask_levels(self.BOOK, 'NO')
+        self.assertEqual(no[0], (Decimal('0.40'), Decimal('50')))                   # 1 - 0.60
+        self.assertEqual(no[1][0], Decimal('0.80'))
+
+    def test_plan_stops_at_logged_price(self):
+        fee = lambda px: pricing.fee_per_contract(px, 0.11, 0.7)
+        q, limit, avg, f, why = pricing.plan_fill(pricing.ask_levels(self.BOOK, 'YES'), 0.50, 10, 10, fee, .05, .95)
+        self.assertIsNone(why)
+        self.assertLessEqual(limit + fee(limit), 0.50)
+        q2 = pricing.plan_fill(pricing.ask_levels(self.BOOK, 'YES'), 0.39, 10, 10, fee, .05, .95)
+        self.assertEqual(q2[0], 0)
+
+    def test_fee(self):
+        self.assertAlmostEqual(pricing.fee_per_contract(0.5, 0.11, 0.7), 0.11 * 0.25 * 0.3)
+
+
+class Engine(unittest.TestCase):
+    def test_live_refused_without_config(self):
+        a = type('A', (), {'live': True, 'config': None, 'state': '/tmp/x', 'plays': None})()
+        self.assertEqual(engine.run(a), 2)
+
+    def test_settle_pnl_net_of_fee(self):
+        led = {'rows': {'dry|p1': {'mode': 'live', 'play_id': 'p1', 'filled': 10, 'avg_px': 0.4, 'avg_fee': 0.01,
+                                   'cost_usd': 4.1, 'trigger': 'rule_c'}}}
+        led['rows']['dry|p1']['mode'] = 'live'
+        L.settle(led, {'plays': {'p1': {'status': 'won'}}}, 'live')
+        self.assertAlmostEqual(led['rows']['dry|p1']['pnl_usd'], 10 * 0.6 - 0.1)
+
+    def test_decide_end_to_end(self):
+        ev = {'slug': 'nba-a-b', 'startTime': '2033-05-18T03:33:20Z'}
+        mk = {'title': 'Jamal Murray 10+ points', 'slug': 'm1', 'sportsMarketType': 'basketball_player_points',
+              'status': 'MARKET_STATUS_OPEN', 'feeCoefficient': 0.11}
+        book = {'marketData': {'offers': [{'px': {'value': '0.50'}, 'qty': '100'}], 'bids': []}}
+
+        def fetch(url):
+            return {'events': [ev]} if '/v2/leagues' in url else {'event': {'markets': [mk]}} if '/events/slug/' in url else book
+        start = match.iso_epoch(ev['startTime'])
+        p = play(start=start, line=9.5, p=0.6)
+        gw = engine.Gateway(fetch)
+        led = {'rows': {}}
+        row = engine.decide(p, 'rule_c', CFG, led, gw, start - 3600, 'dry', None)
+        self.assertEqual(row['action'], 'order')
+        self.assertLessEqual(row['cost_usd'], CFG['caps']['max_per_play_usd'])
+        halted = engine.decide(p, 'rule_c', CFG, led, gw, start - 3600, 'dry', 'kill switch')
+        self.assertEqual(halted['action'], 'skip')
+        late = engine.decide(p, 'rule_c', CFG, led, gw, start - 60, 'dry', None)
+        self.assertEqual(late['action'], 'skip')
+
+
+if __name__ == '__main__':
+    unittest.main()
