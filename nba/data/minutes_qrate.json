@@ -1,0 +1,116 @@
+{
+ "forward": {
+  "fit": 2025,
+  "test": 2026,
+  "q_rates_fit": {
+   "all": 0.4482758620689655,
+   "n": 174,
+   "starter": {
+    "n": 96,
+    "raw": 0.4792,
+    "shrunk": 0.4738
+   },
+   "other": {
+    "n": 78,
+    "raw": 0.4103,
+    "shrunk": 0.418
+   }
+  },
+  "q_rows_test": 411,
+  "q_games": 238,
+  "q_played": 0.5426,
+  "q_mean_c3": 0.7947,
+  "q_mean_q": 0.4472,
+  "q_brier_c3": 0.32012,
+  "q_brier_q": 0.25172,
+  "q_brier_gain": 0.0684,
+  "q_brier_t": 3.92,
+  "all_brier_c3": 0.09364,
+  "all_brier_q": 0.09283,
+  "all_brier_gain": 0.000816,
+  "all_brier_t": 2.97,
+  "exp_mae_c3": 5.1405,
+  "exp_mae_q": 5.1422,
+  "exp_gain": -0.0017,
+  "exp_t": -0.13,
+  "context": {
+   "Probable": {
+    "n": 157,
+    "played": 0.9299,
+    "mean_c3": 0.8841
+   },
+   "Available": {
+    "n": 1987,
+    "played": 0.8948,
+    "mean_c3": 0.8296
+   }
+  }
+ },
+ "backward": {
+  "fit": 2026,
+  "test": 2025,
+  "q_rates_fit": {
+   "all": 0.5425790754257908,
+   "n": 411,
+   "starter": {
+    "n": 215,
+    "raw": 0.6512,
+    "shrunk": 0.6419
+   },
+   "other": {
+    "n": 196,
+    "raw": 0.4235,
+    "shrunk": 0.4345
+   }
+  },
+  "q_rows_test": 174,
+  "q_games": 101,
+  "q_played": 0.4483,
+  "q_mean_c3": 0.8218,
+  "q_mean_q": 0.5489,
+  "q_brier_c3": 0.41768,
+  "q_brier_q": 0.26102,
+  "q_brier_gain": 0.15666,
+  "q_brier_t": 5.14,
+  "all_brier_c3": 0.09448,
+  "all_brier_q": 0.09369,
+  "all_brier_gain": 0.000798,
+  "all_brier_t": 4.38,
+  "exp_mae_c3": 5.0723,
+  "exp_mae_q": 5.0585,
+  "exp_gain": 0.0138,
+  "exp_t": 3.19,
+  "context": {
+   "Probable": {
+    "n": 76,
+    "played": 0.8553,
+    "mean_c3": 0.8869
+   },
+   "Available": {
+    "n": 2246,
+    "played": 0.8909,
+    "mean_c3": 0.8366
+   }
+  }
+ },
+ "rate_gap_between_seasons": {
+  "starter": 0.172,
+  "other": 0.0132
+ },
+ "rule": {
+  "forward": {
+   "1_q_brier": true,
+   "2_q_calibration": false,
+   "3_all_brier": true,
+   "4_expected": true
+  },
+  "backward": {
+   "1_q_brier": true,
+   "2_q_calibration": false,
+   "3_all_brier": true,
+   "4_expected": true
+  },
+  "5_rate_stable": false,
+  "REGISTER": false
+ }
+}
