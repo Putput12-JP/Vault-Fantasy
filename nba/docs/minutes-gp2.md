@@ -33,3 +33,19 @@ Otherwise nothing is registered. GO is context only (it measures skew; it is nev
 
 ## Forward rule for anything registered
 Shadow only, never priced. One read on or after 20 live days and 3,000 player-games, on the Minutes record, against GP, with the same rule above. Records that improve are flagged with their sample size.
+
+## Results, 2026-11-30 (Central)
+Full tables: [minutes-gp2-results.md](minutes-gp2-results.md), `data/minutes_gp2.json`. Script: `scripts/test_minutes_gp2.py`. G reproduces the bake-off exactly (conditional MAE 4.6359, GP form 4.6554, expected-minutes MAE 4.9829), which is the check that the harness is the same.
+
+| | MAE | Bias | Misses 8+ | Gain vs G | t |
+|---|---|---|---|---|---|
+| G (baseline) | 4.6359 | -0.004 | 16.5% | | |
+| GO (oracle-trained, shipped style) | 4.6527 | -0.288 | 16.5% | -0.0167 | -6.64 |
+| GS (G + confirmed lineup) | 4.4712 | +0.038 | 15.3% | +0.1647 | +18.52 |
+| GB (out-of-fold bias correction) | 4.6424 | +0.052 | 16.5% | -0.0065 | -5.31 |
+
+- **Rule outcome: neither GS nor GB is registered.** GS passes rules 1, 3, 4 and 5 (GP-form expected-minutes MAE 4.8102 vs 4.9829) and fails rule 2 by a hair: top-8 bias in the 13-14 pool bucket is +0.152 against G's +0.127; the other two buckets improve (-0.225 vs -0.384, -0.106 vs -0.107). The rule was written as "no larger than G's in every 500+ bucket", so it is a FAIL. The bake-off used a 0.5 minute tolerance there; I did not loosen it after seeing the result. Whether to re-register with that tolerance is the owner's call.
+- **Skew (Phase 0):** the oracle-trained model scored with serve-time Out loses 0.0167 minutes of MAE (t -6.6) and runs 0.29 low. Real but small; it does not explain the live +0.53 over-projection. The priced file also includes 2025-26 in its fit, so its held-out claims are void either way.
+- **Bias correction: no.** A band x blowout correction fit on training seasons makes MAE worse. The live over-projection (+0.53; stars +2.16) is not a fixed offset a calibration table can remove from this feature set.
+- **Confirmed lineup is the big lever.** Starter flips go from MAE 6.155 to 4.877 (t +15.5), 2+ teammates out 4.871 to 4.642, first game back 4.767 to 4.549. Caveat: history carries the lineup's final stamp (about 2.5 hours after tip), so this is an upper bound on a live T-30 pass; the live recorder measures the real gap.
+- **Not done:** market spread in training (two seasons of odds only), Phases 2 to 5.

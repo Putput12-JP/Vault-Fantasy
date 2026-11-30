@@ -53,7 +53,8 @@ import pricing as PX
 from nba_common import et, book_name
 
 TRACK_H = 24                 # only games tipping within this many hours are logged
-SETTLE_AFTER_S = 3 * 3600    # a game is checked for a final score this long after tip (an overtime or a delay is just not final yet: retried every poll)
+DROPPED_AS_DNP = False       # minutes record: True reproduces the old reading (a player dropped from the pool before tip counted as "did not play"), for the old-vs-new restatement
+SETTLE_AFTER_S = 3 * 3600   # a game is checked for a final score this long after tip (an overtime or a delay is just not final yet: retried every poll)
 MIN_BOX_MINUTES = 300        # a box with fewer player minutes than this is not a finished game's (see box())
 SUMMARY = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={}'
 try:
@@ -462,10 +463,14 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
     counted apart (books void their props; the backtest scored players who played). Days already final are kept."""
     days = dict(prev or {})
     since = tip_day(now - rescan_days * 86400)
-    per_day, replayed = defaultdict(list), defaultdict(int)
+    stale = [d for d, v in days.items() if 'dropped' not in v]     # days written before the dropped-player fix: re-recorded once, so history restates itself
+    if stale:
+        since = min(since, min(stale))
+    per_day, replayed, dropped = defaultdict(list), defaultdict(int), defaultdict(int)
     for k, x in load_src(root, 'minutes', since).items():
         m = x['meta']
-        pre = [v for t, v in sorted(x['series']) if v is not None and m and t < m['tip']]
+        before = [v for t, v in sorted(x['series']) if m and t < m['tip']]
+        pre = [v for v in before if v is not None]
         if not m or not pre or now < m['tip'] + SETTLE_AFTER_S or (games and not games(str(m['game']))):
             continue
         bx = box(root, m['game'])
@@ -473,6 +478,9 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
             continue
         meta = box_meta(root, m['game'])
         st = bx.get(int(m['pid']))
+        if before[-1] is None and not st and not DROPPED_AS_DNP:   # his last pre-tip row is a null (left the pool: ruled out, removed) and he did not play.
+            dropped[tip_day(m['tip'])] += 1                       # Counting his stale projection as "did not play" inflated ghost minutes and the DNP rate by band.
+            continue                                              # A player dropped but who did play is still scored on his last projection.
         actual = st.get('minutes', 0.0) if st else 0.0
         reason = ''
         if not st:
@@ -511,7 +519,7 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
         for bname, f in (('size_le_12', lambda z: z <= 12), ('size_13_14', lambda z: 13 <= z <= 14), ('size_ge_15', lambda z: z >= 15)):
             sel = [r for r in rts if r[13] is not None and r[13] <= 8 and r[11] is not None and f(r[11])]
             top8[bname] = {'n': len(sel), 'bias_v2': round(sum(r[3] - r[4] for r in sel) / len(sel), 3) if sel else None, 'bias_rot': round(sum(r[10] - r[4] for r in sel) / len(sel), 3) if sel else None}
-        days[d] = {'n': len(played), 'dnp': len(rows) - len(played),
+        days[d] = {'n': len(played), 'dnp': len(rows) - len(played), 'dropped': dropped[d],
                    'rot': {'n': len(rts), 'mae_v2': round(sum(abs(r[3] - r[4]) for r in rts) / len(rts), 3) if rts else None,
                            'mae_rot': round(sum(abs(r[10] - r[4]) for r in rts) / len(rts), 3) if rts else None, 'top8': top8},
                    'gp': {'n': len(gps), 'mae_v2': round(sum(abs(r[3] - r[4]) for r in gps) / len(gps), 3) if gps else None,
