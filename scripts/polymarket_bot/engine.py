@@ -3,6 +3,7 @@ then log a dry-run row or (only with --live, live_allowed and keys) place an IOC
 
     python3 -m scripts.polymarket_bot            # dry run, public data only, no keys
     python3 -m scripts.polymarket_bot report     # record so far, settled from the Play ledger
+    python3 -m scripts.polymarket_bot serve      # read-only local status for the Plays page
     python3 -m scripts.polymarket_bot --live     # real orders: see polymarket-bot/README.md first
 """
 import argparse
@@ -83,7 +84,8 @@ def decide(play, trg, cfg, led, gw, now, mode, halted):
         return dict(row, action='skip', why=halted)
     if room < 1:
         return dict(row, action='skip', why='cap reached')
-    qty, limit, avg, fee, why = pricing.plan_fill(levels, p_logged, cfg['unit_usd'], room, fee_fn,
+    stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
+    qty, limit, avg, fee, why = pricing.plan_fill(levels, p_logged, stake, room, fee_fn,
                                                   cfg['min_price'], cfg['max_price'])
     if why:
         best = levels[0] if levels else None
@@ -141,6 +143,7 @@ def run(args, fetch=get_json, now=None, placer=None):
             r.update(filled=fl[0], avg_px=round(fl[1], 4) if fl[0] else row['avg_px'])
             r['cost_usd'] = round(r['filled'] * (r['avg_px'] + row['avg_fee']), 2)
         led['rows'][key] = r
+    led['last_run'], led['last_mode'] = int(now), mode
     L.save(args.state, led)
     for r in out:
         print(('ORDER ' if r['action'] == 'order' else 'skip  ') + '%-8s %-22s %s %s %s %s' % (
@@ -167,10 +170,16 @@ def report(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='polymarket_bot')
-    ap.add_argument('cmd', nargs='?', default='run', choices=['run', 'report'])
+    ap.add_argument('cmd', nargs='?', default='run', choices=['run', 'report', 'serve'])
     ap.add_argument('--live', action='store_true')
     ap.add_argument('--config', default='polymarket-bot/config.json')
     ap.add_argument('--state', default=L.DEF)
     ap.add_argument('--plays', default=None, help='local v2_plays.json instead of the published one')
+    ap.add_argument('--port', type=int, default=8765)
+    ap.add_argument('--origin', action='append', default=[], help='extra site allowed to read the local status')
     args = ap.parse_args(argv)
+    if args.cmd == 'serve':
+        from .server import serve
+        serve(args.config, args.state, args.port, args.origin)
+        return 0
     return report(args) if args.cmd == 'report' else run(args)

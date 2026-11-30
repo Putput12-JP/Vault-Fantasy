@@ -25,8 +25,20 @@ Not wired: the 5/5 signal rule (`nba-sig5`), 3-4 on 7 settled. The A+ and signal
 1. Polymarket lists "N or more" ladders. Over 16.5 is **Yes on 17+**; under 16.5 is **No on 17+**. Whole-number lines are skipped (a push cannot be expressed).
 2. The market is found by game start time and normalised player name, not by parsing slugs. Zero or more than one match: skip.
 3. **The price rule.** The play was logged at a price (for example bet365 -112 = 52.8%). The bot buys only while `ask + modelled fee` is at or under that logged probability, so the economics stay at or better than the record. No new threshold.
-4. Flat `unit_usd` per play (the record is flat 1u), whole contracts, walking the book as deep as that rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
-5. Caps (all in config, none fitted): per play, per market, per night (ET date), open exposure, and a 24-hour loss stop.
+4. Flat staking: **1u = bankroll x 1%**. With the $1,000 bankroll in the config that is **$10**, held fixed as dollars and re-based by hand (monthly), so a losing streak does not shrink the unit mid-night. Rule C and A+ are both 1u (`weight` in the config). No ladder and no Kelly: the records are flat 1u, and the old 1u to 5u ladder did not predict results forward. Whole contracts, walking the book as deep as the price rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
+5. Caps, in units (converted to dollars from the unit): 1u per play, 1u per market, 5u per night (the nightly top 5), 10u open, and a 3u loss stop over 24 hours. Configuration, not fitted.
+
+## Keys and the Plays page
+
+Keys live on your machine only, in environment variables you set in your own shell. Do not put them in a file in the repo.
+
+```bash
+export POLYMARKET_KEY_ID=...        # from polymarket.us/developer; the secret is shown once
+export POLYMARKET_SECRET_KEY=...
+python3 -m scripts.polymarket_bot serve     # read-only status on 127.0.0.1:8765
+```
+
+`serve` returns the bot's state (unit, caps, last run, plays it bought or would buy, results) and nothing else: no keys, no raw orders or responses, no way to place or cancel. It binds to 127.0.0.1 and only vaultfantasy.com and local dev origins may read it from a browser (`--origin` adds one). The Plays page reads it to show bot status and "Your fills". Fills are not published to the repo: it is public, and your trades are yours. Safari blocks a secure page from reading localhost, so use Chrome or Firefox for that view.
 
 ## Fees: read this
 

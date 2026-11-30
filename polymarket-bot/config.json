@@ -1,9 +1,10 @@
 {
   "live_allowed": false,
   "kill_switch": false,
-  "unit_usd": 10,
+  "bankroll_usd": 1000,
+  "unit_pct": 0.01,
   "triggers": {
-    "rule_c": {"enabled": true},
-    "aplus": {"enabled": true, "markets": ["pts", "pra"]}
+    "rule_c": {"enabled": true, "weight": 1},
+    "aplus": {"enabled": true, "markets": ["pts", "pra"], "weight": 1}
   }
 }

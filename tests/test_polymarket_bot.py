@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from decimal import Decimal
 
-from scripts.polymarket_bot import config as C, engine, feed, ledger as L, match, pricing
+from scripts.polymarket_bot import config as C, engine, feed, ledger as L, match, pricing, server
 
 CFG = C.load(None)
 
@@ -99,6 +99,24 @@ class Engine(unittest.TestCase):
         self.assertEqual(halted['action'], 'skip')
         late = engine.decide(p, 'rule_c', CFG, led, gw, start - 60, 'dry', None)
         self.assertEqual(late['action'], 'skip')
+
+
+class Sizing(unittest.TestCase):
+    def test_unit_is_one_percent_of_bankroll(self):
+        self.assertEqual(CFG['unit_usd'], 10.0)
+        self.assertEqual(CFG['caps']['max_per_night_usd'], 50.0)
+        self.assertEqual(CFG['caps']['daily_loss_stop_usd'], 30.0)
+        big = C.load(None); big['bankroll_usd'] = 500
+        self.assertEqual(round(500 * big['unit_pct'], 2), 5.0)
+
+    def test_status_never_carries_orders_or_responses(self):
+        led = {'last_run': 1, 'rows': {'live|p': {'mode': 'live', 'play_id': 'p', 'filled': 3, 'cost_usd': 1.2,
+                                                'order': {'secret': 1}, 'response': {'x': 1}}}}
+        st = server.state(led, CFG)
+        self.assertNotIn('order', st['rows'][0])
+        self.assertNotIn('response', st['rows'][0])
+        self.assertEqual(st['unit_usd'], 10.0)
+        self.assertEqual(st['open_usd'], 1.2)
 
 
 if __name__ == '__main__':
