@@ -22,3 +22,26 @@ Expected sizes from the live tier frequencies: about 5 props at 5/5, 60 at 4+ wi
 
 ## Not tested here
 Exchange and ladder prices (Kalshi, Polymarket); lines from other books; the live clock `f` versus `c` distinction (closing lines only); 2024-25 (opening lines only, and the stacker's fit season).
+
+## Results, 2026-11-30 (Central)
+Tables: [signals-grades-backtest-2025-26-results.md](signals-grades-backtest-2025-26-results.md); numbers `data/signals_backtest_{new,old,report,validation}.json`; code `scripts/build_signals_backtest.py`.
+
+**Validation first (as registered).** On 12,526 live 2026-27 leans rows from the last 14 nights, the box-built logs and the live `Logs` agree on the minutes, opp and form checks in **100%** of rows and on the matchup check in 99.3% (87 differ). Two fixes were needed before that: the live gamelogs keep regular-season games only (preseason, play-in and playoffs are out) and only the current and previous season. The remaining matchup differences come from the live side (its position group is missing for some players and its allowed-per-game ranks use only currently rostered players).
+
+**Population, found while building and recorded before any outcome was read.** The 5,207 closing lines are 2025-10-23 to 2026-06-13, and about 70% of them are **play-in and playoff** lines (the closing-line flag exists mostly from April). A regular-season versus playoff split was added as context for that reason.
+
+**Primary read (new model, GP minutes and refit)**
+| Group | n | Won | Market expected | Edge (z) | Verdict under the rule |
+|---|---|---|---|---|---|
+| A+/A/A- together | 580 | 51.0% | 52.8% | -1.7 pts (-0.7) | **INCONCLUSIVE** |
+| 4+ agree, none against | 43 | 58.1% | 56.4% | +1.7 (0.2) | reported only (under 100) |
+| 5/5 agree, none against | 3 | | | | reported only |
+| A+ / A / A- | 71 / 152 / 357 | 53.5 / 51.3 / 50.4% | 55.9 / 53.7 / 51.8% | -2.4 / -2.4 / -1.3 | |
+| Strong tier | 163 | 64.4% | 56.8% | +7.6 (1.9) | |
+Old model on the same 5,207 lines (v2 minutes, pre-adoption fit): A+/A/A- 428 props, 55.6% against 52.4%, +3.2 pts (z 1.2). Report-based teammate-out version of the grade (new model): A+/A/A- 293 props, +0.5 pts (z 0.2).
+
+**What this says, and does not say**
+- **The backtest does not support the A grades on the new model; it does not reject them either.** 580 props cannot tell an edge of a few points from none (standard error about 2.4 points). 5/5 has 3 props and 4+/5 has 43, so nothing can be said about them from this data.
+- **The A-group edge moved from +3.2 pts (old model) to -1.7 (new).** The two groups are not the same props (the new model's levels differ), but the model's own side tells the same story on identical lines: overall model-side win rate against the market-expected rate is +0.8 pts (z 1.0, 52.9%) for the new model and +2.3 pts (z 3.0, 54.2%) for the old one. This is the known GP effect documented in [minutes-gp-promotion.md](minutes-gp-promotion.md): the old v2 minutes ran about 2 minutes low on rotation players, which made unders on closing lines look better than they were. A tier that scored well on the old model partly scored well on that bias.
+- **It disagrees with the live record**, where A+/A/A- is +4.4 pts (2,519 props, z 3.2) on GP minutes. The populations differ: the backtest is ESPN's books only and 70% playoff lines, the live record is regular season, with exchange and ladder prices and the best price across books. Neither is a clean test; the live record is the only one on the model as priced. The backtest is a caution, not a reversal.
+- No cut, weight or tier was changed. The A+/A/A- grades and the agree tiers stay as they are; the forward read (see the scope note) is what settles them.
