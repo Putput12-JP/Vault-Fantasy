@@ -9,7 +9,7 @@ a size. Times are Central. Nothing here edits a registered pre-registration or r
 | Item | Verdict |
 |---|---|
 | A. Polymarket ask (`v2.pm_ask`) | **Build, forward only.** The scan already fetches the one Gamma response that carries the best bid and best ask. No new request. No past play can be filled in. |
-| B. Splits backfill | **Build, partial.** 84 of the 211 frozen shown plays that lack a split can be recovered point in time today; 127 cannot. The recoverable number shrinks every day, so the backfill must run now. |
+| B. Splits backfill | **Dropped (see the addendum of 2026-11-30).** Written as "build, partial" on 2026-11-24 (84 of 211 recoverable, shrinking daily); by 2026-11-30 it recovers 0 plays. |
 
 ---
 
@@ -139,3 +139,27 @@ differs from the card's Vault start by more than an hour.
 Build: `scripts/sharps_v2/splits_backfill.py`, a fail-soft step in `pm-cards.yml` (the workflow that already has `pmdata` and the `sharp-data`
 snapshot checked out, and that pushes `pm_cards/` through `commit_push`), a Python and a JS merge reader, and the coverage report above, which the
 script recomputes.
+
+---
+
+## Addendum, 2026-11-30: B was evaluated and is moot; A goes ahead
+
+The original B analysis above is kept for the record. The backfill script was written and tested on 2026-11-24 (it recovered 84 of the 211 plays then,
+and reproduced the builder's own stored `splits` on 36 of 36 cards that had one). It was not run against the data branch and was never shipped. The
+note warned that the 7 day `state.json` horizon would close the window, and it did. The same script, dry-run on 2026-11-30 against `pm-holders-data`
+and the `sharp-data` `state.json` at origin:
+
+| 2026-11-30 | Shown frozen plays (variant all, `sf`) |
+|---|---|
+| Total | 359 |
+| `splits` on the card | 139 |
+| Recoverable from stored history at or before the cut | **0** |
+| Game already past the `state.json` window | 172 |
+| No Vault key on the card | 26 |
+| Pending (inside the window, nothing to read) | 22 |
+
+Every play frozen before the splits block shipped is now past the 7 day horizon, so there is nothing left to backfill and no side file, script,
+workflow step or reader for it is shipped. Coverage on new plays comes from the card's own `splits` block, written at the cut (forward). Plays frozen
+before it have no split and stay that way; nothing is inferred for them.
+
+Part A (the Polymarket ask) is unaffected and ships as described above, forward only.

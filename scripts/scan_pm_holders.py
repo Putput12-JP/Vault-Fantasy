@@ -16,7 +16,9 @@ not carry a rewritten state blob every cycle.
 Log rows (compact JSON, one per line):
   {"k":"cyc", ...}                      the cycle: start/end, requests, markets due/read, misses, thin reads, late reads, http stats
   {"k":"m","c":cid,"ev":slug,"mt","line","outs","tok","gst"}   market facts, on first sight or change
-  {"k":"p","c":cid,"t":T,"px":[p0,p1]}  Gamma outcome prices, on change, stamped when the fetch returned
+  {"k":"p","c":cid,"t":T,"px":[p0,p1],"ba":[bid,ask]|null}  Gamma outcome prices, on change, stamped when the fetch returned. `ba` is Gamma's
+    bestBid and bestAsk of the FIRST outcome's token, read in the same response (no extra request; docs/sharps-v2-pmask-splits-note.md). A row
+    written before this key existed has no `ba`; a Gamma market with no book logs `"ba": null`. It never changes when a row is logged.
   {"k":"r","c":cid,"rt":T,"n":[n0,n1],"lim":[b0,b1],"cf":{...}} every accepted holders read of a market (coverage proof)
   {"k":"h","c":cid,"o":oi,"w":wallet,"a":shares,"rt":T}           a holding that changed; a=0 means the wallet left
   {"k":"n","w":wallet,"n":name}         a wallet's display name, on change
@@ -57,6 +59,7 @@ THIN_MIN = 5                  # a token that held this many wallets and comes ba
 CYCLE_MAX = 15 * 60           # one cycle never runs longer than this (Client deadline)
 FAIL_RED = 6                  # this many failed cycles in a row turns the job red
 BRANCH = "pm-holders-data"
+NO_BA = "?"                   # a price row written before `ba` existed (not the same as "ba": null, which is Gamma having no book)
 
 
 def tier_every(to_start):
@@ -93,6 +96,7 @@ class State:
             if m is not None:
                 m["px"] = r["px"]
                 m["px_hist"].append((r["t"], r["px"]))
+                m.setdefault("ba_hist", []).append((r["t"], r["ba"] if "ba" in r else NO_BA))   # beside px_hist, never inside it: its readers unpack (t, px)
         elif k == "r":
             m = self.m.get(r["c"])
             if m is None:
@@ -230,6 +234,9 @@ def keyframe(st, ev, gst, now):
         px_t, px = pxs[-1] if pxs else (None, None)
         mk[c] = {"mt": m["mt"], "line": m.get("line"), "outs": m.get("outs"), "tok": m.get("tok"), "px": px, "px_t": px_t,
                  "read_rt": read_rt, "frz_lag": cut - read_rt, "lim": read_lim}
+        bas = [(t, ba) for t, ba in m.get("ba_hist") or [] if t <= cut]
+        if bas and bas[-1][1] != NO_BA:             # the ask of the SAME row the price comes from; a row from before `ba` existed adds no key
+            mk[c]["ba"], mk[c]["ba_t"] = bas[-1][1], bas[-1][0]
         read_times = [rt for rt, _ in pre]
         for key, changes in st.hist.items():
             if key[0] != c:
@@ -320,6 +327,18 @@ def market_rows(st, events, sport):
     return rows
 
 
+def best_ba(m):
+    """[bestBid, bestAsk] of the first outcome's token as Gamma reports them on the market, or None when either is missing or not a plain number
+    (never a 0 or a guess). The same response as outcomePrices: no extra request."""
+    out = []
+    for k in ("bestBid", "bestAsk"):
+        v = m.get(k)
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+            return None
+        out.append(float(v))
+    return out
+
+
 def price_rows(cli, st, cids, confirm=()):
     """Gamma prices (and game start, which can move) for the markets about to be read. A price is logged when it changes, and for the
     `confirm` markets (the freeze read) also when it has not, so the keyframe's price time is when it was last read. Each row is stamped when its batch returned;
@@ -345,7 +364,7 @@ def price_rows(cli, st, cids, confirm=()):
             except ValueError:
                 px = None
             if px and (px != cur.get("px") or c in confirm) and t <= (gst or cur.get("gst") or 0) - CUTOFF_SEC:
-                rows.append({"k": "p", "c": c, "t": t, "px": px})
+                rows.append({"k": "p", "c": c, "t": t, "px": px, "ba": best_ba(m)})
     return rows
 
 
