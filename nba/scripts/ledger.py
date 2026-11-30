@@ -50,6 +50,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import pricing as PX
+import minutes_gp2 as GP2
 from nba_common import et, book_name
 
 TRACK_H = 24                 # only games tipping within this many hours are logged
@@ -359,6 +360,7 @@ def minutes_log(board, now):
     if not pr.MM:
         return rows, meta
     status, cache = PX.status_from_board(board), {}
+    gbp = ((pr.state or {}).get('gbm') or {}).get('players') or {}      # per-player minutes state; field 5 = starter-rate EWMA (minutes_gbm.PLAYER_FIELDS)
     names = {int(k): v.get('nm') for k, v in pr.state['players'].items() if (v or {}).get('nm')}
     names.update({x['id']: x['name'] for T in pr.D['teams'].values() for x in T['players']})
     names.update({int(k): v[0] for k, v in (board.get('players') or {}).items() if v})
@@ -402,7 +404,8 @@ def minutes_log(board, now):
                                round(rt[pid]['min'], 2) if pid in rt else None, rt[pid]['size'] if pid in rt else None, rt[pid]['tgn'] if pid in rt else None,
                                rt[pid]['rank'] if pid in rt else None,
                                round(G['min'], 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
-                               round(g2[pid], 2) if pid in g2 else None]       # slot 12: GP2 conditional minutes (shadow). GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
+                               round(g2[pid], 2) if pid in g2 else None,
+                               GP2.q_plays(status.get(pid), ((gbp.get(str(pid)) or [None] * 6)[5]), None)]       # slot 12: GP2 conditional minutes (shadow); slot 13: Q P(plays) for Questionable players only (shadow). GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
                     meta[k] = {'game': str(g['id']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': pid,
                                'player': names.get(pid, str(pid)), 'team': team}
                 except Exception as e:                      # one player's bad field skips that player, not the game
@@ -505,7 +508,8 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                                            round(pre[-1][6], 1) if len(pre[-1]) > 9 and pre[-1][6] is not None else None, pre[-1][7] if len(pre[-1]) > 9 else None,
                                            pre[-1][8] if len(pre[-1]) > 9 else None, pre[-1][9] if len(pre[-1]) > 9 else None,
                                            round(pre[-1][10], 1) if len(pre[-1]) > 11 and pre[-1][10] is not None else None, pre[-1][11] if len(pre[-1]) > 11 else None,
-                                           round(pre[-1][12], 1) if len(pre[-1]) > 12 and pre[-1][12] is not None else None])      # col 16: GP2 shadow conditional minutes
+                                           round(pre[-1][12], 1) if len(pre[-1]) > 12 and pre[-1][12] is not None else None,      # col 16: GP2 shadow conditional minutes
+                                           pre[-1][13] if len(pre[-1]) > 13 else None])      # col 17: Q P(plays), Questionable players only (shadow)
     for d, rows in per_day.items():
         played = [r for r in rows if r[5] != 'did not play']
         err = [r[3] - r[4] for r in played]
@@ -518,6 +522,8 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
         rts = [r for r in played if len(r) > 13 and r[10] is not None]          # the rotation-minutes shadow (C3), with v2 on the same players
         gps = [r for r in played if len(r) > 15 and r[14] is not None]          # GP, the priced minutes from 2026-10-29, with v2 on the same players
         gp_dnp = [r for r in rows if len(r) > 15 and r[14] is not None and r[5] == 'did not play']
+        qrs = [r for r in rows if len(r) > 17 and r[17] is not None and r[15] is not None]     # Questionable players: Q's frozen rate against C3's P(plays), played or not
+        qy = [0.0 if r[5] == 'did not play' else 1.0 for r in qrs]
         g2s = [r for r in played if len(r) > 16 and r[16] is not None and r[14] is not None]     # GP2 shadow, with GP on the same players
         top8 = {}
         for bname, f in (('size_le_12', lambda z: z <= 12), ('size_13_14', lambda z: 13 <= z <= 14), ('size_ge_15', lambda z: z >= 15)):
@@ -532,6 +538,10 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                           'miss8_v2': sum(abs(r[3] - r[4]) >= 8 for r in gps), 'miss8_gp': sum(abs(r[14] - r[4]) >= 8 for r in gps),
                           'dnp': len(gp_dnp), 'dnp_min_v2': round(sum(r[3] for r in gp_dnp), 1), 'dnp_min_gp': round(sum(r[14] for r in gp_dnp), 1),
                           'exp_mae_gp': round(sum(abs(r[15] * r[14] - r[4]) for r in gps + gp_dnp) / (len(gps) + len(gp_dnp)), 3) if gps else None},
+                   'qrate': {'n': len(qrs), 'played': sum(qy),
+                             'brier_c3': round(sum((r[15] - y) ** 2 for r, y in zip(qrs, qy)) / len(qrs), 4) if qrs else None,
+                             'brier_q': round(sum((r[17] - y) ** 2 for r, y in zip(qrs, qy)) / len(qrs), 4) if qrs else None,
+                             'mean_c3': round(sum(r[15] for r in qrs) / len(qrs), 4) if qrs else None, 'mean_q': round(sum(r[17] for r in qrs) / len(qrs), 4) if qrs else None},
                    'gp2': {'n': len(g2s), 'starters': sum(r[7] for r in g2s),
                            'mae_gp': round(sum(abs(r[14] - r[4]) for r in g2s) / len(g2s), 3) if g2s else None,
                            'mae_gp2': round(sum(abs(r[16] - r[4]) for r in g2s) / len(g2s), 3) if g2s else None,
