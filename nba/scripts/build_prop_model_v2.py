@@ -439,12 +439,14 @@ def main():
     casc = json.load(open(os.path.join(C.HERE, '..', 'data', 'usage_cascade.json')))['stats']
     team_min = json.load(open(V1.OUT_JSON))['team_min']
     lines = C.closing_lines()
+    if PM_OVERRIDE is not None:       # GP minutes replace the walk's minutes; the team-minutes target stays the live v2 value (v2 minutes remain the ledger's column 0 and the fallback)
+        team_min = json.load(open(LIVE_JSON))['team_min']
     recs, ctx = walk(box, inj, margins, mm, casc, team_min, lines)
     # As-of candidates include players who end up not dressing, so 240 x (1 + their share) is the right target, not v1's
     # played-only 251.6. Ratio of actual to projected minutes on the FIT season only (the test season is not used).
     fit0 = [r for r in recs if r['season'] == FIT and r['pm'] > 0]
     ratio = sum(r['min'] for r in fit0) / sum(r['pm'] for r in fit0)
-    if abs(ratio - 1) > 0.003:
+    if PM_OVERRIDE is None and abs(ratio - 1) > 0.003:
         team_min = round(team_min * ratio, 1)
         print(f'team minutes target {json.load(open(V1.OUT_JSON))["team_min"]} -> {team_min} (as-of candidates, fit season {FIT})', flush=True)
         recs, ctx = walk(box, inj, margins, mm, casc, team_min, lines)
@@ -464,7 +466,7 @@ def main():
         'v1_mean_v2_spread': (mu1, FROZEN['variance']['v1_mean_v2_spread'] if FROZEN else fit_var(fit, mu1, True), True),
     }
 
-    res = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'team_min': team_min, 'features': FEAT,
+    res = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'minutes_basis': 'gp' if PM_OVERRIDE is not None else 'v2', 'team_min': team_min, 'features': FEAT,
            'stacker': stk, 'variance': {k: v[1] for k, v in models.items()}, 'mae': {}, 'espn': {}, 'kalshi': {},
            'blend_oos': {}, 'kalshi_bias': {}, 'calibration': {}}
     # projection accuracy, test season
