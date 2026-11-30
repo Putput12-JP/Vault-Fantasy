@@ -565,7 +565,8 @@ window.PBX = (() => {
       <p class="note">This season, ${PSIG.n.toLocaleString()} props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Rebuilt in-sample; forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
     </section>`;
   }
-  const recRow = (lbl, rc) => { const d = recDiff(rc), roi = recRoi(rc); return `<tr><td class="l">${lbl}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td></tr>`; };
+  const gfAttr = gf => gf ? ` class="gf" tabindex="0" role="button" data-gf="${esc(JSON.stringify(gf))}"` : '';
+  const recRow = (lbl, rc, gf) => { const d = recDiff(rc), roi = recRoi(rc); return `<tr${gfAttr(gf)}><td class="l">${lbl}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td></tr>`; };
   const REC_TH = '<thead><tr><th class="l"></th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th></tr></thead>';
   // Track Record card for the A+ to D grades (data/prop_grades.json): forward, rebuilt, both sides, by Signals agreement, by stat, and the two halves
   function gradeCard(el, stat){
@@ -574,61 +575,84 @@ window.PBX = (() => {
     const GS = ['A+', 'A', 'A-', 'B+', 'B', 'C', 'D'], GD = {'A+': '7+ points', 'A': '6 points', 'A-': '5 points', 'B+': '4 points', 'B': '3 points', 'C': '2 points', 'D': '0 or 1 point'};
     const fwd = g => sumRec(Object.entries(G.grade_days || {}).filter(([d]) => d >= GR_FWD).map(([, o]) => o[g])), has = GS.some(g => fwd(g)[0]);
     const wl = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]}` : '-';
-    const cell = rc => { if (!rc || !rc[0]) return '<td class="num muted">-</td>'; const roi = recRoi(rc);
-      return `<td class="num">${wl(rc)}<small> ${Math.round(rc[1] / rc[0] * 100)}%${roi == null ? '' : ` · <span class="${roi > 0 ? 'pos' : 'neg'}">${sgnPt(roi)}%</span>`}</small></td>`; };
+    const cell = (rc, gf) => { if (!rc || !rc[0]) return '<td class="num muted">-</td>'; const roi = recRoi(rc);
+      return `<td${gfAttr(gf).replace('class="gf"', 'class="num gf"') || ' class="num"'}>${wl(rc)}<small> ${Math.round(rc[1] / rc[0] * 100)}%${roi == null ? '' : ` · <span class="${roi > 0 ? 'pos' : 'neg'}">${sgnPt(roi)}%</span>`}</small></td>`; };
     const a = G.grade.A, ap = G.grade['A+'];
     if (stat) stat.textContent = `A+: ${wl(ap)}${recRoi(ap) != null ? `, ROI ${sgnPt(recRoi(ap))}%` : ''} · A: ${wl(a)}${recRoi(a) != null ? `, ROI ${sgnPt(recRoi(a))}%` : ''} (rebuilt, in-sample)`;
-    const grid = (cols, rowsK, get, head) => `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">${head}</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rowsK.map(g => `<tr><td class="l">${g[1]}</td>${cols.map(c => cell(get(g[0], c[0]))).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const grid = (cols, rowsK, get, head, spec) => `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">${head}</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rowsK.map(g => `<tr><td class="l">${g[1]}</td>${cols.map(c => cell(get(g[0], c[0]), spec && spec(g[0], c[0]))).join('')}</tr>`).join('')}</tbody></table></div>`;
     const gl = GS.map(g => [g, g]);
     const stats = [...new Set(Object.keys(G.stat || {}).map(k => k.split('|')[1]))].sort((x, y) => sumRec(GS.map(g => G.stat[`${g}|${y}`])).at(0) - sumRec(GS.map(g => G.stat[`${g}|${x}`])).at(0));
     const a3 = Object.entries(G.a3 || {}).sort((x, y) => y[1][0] - x[1][0]), a3t = sumRec(a3.map(z => z[1]));
     el.innerHTML = `<p class="hint tplain">Every prop gets one grade from three parts, as points for the over or the under: matchup (the opponent's rank against his position), projection (Props Sim level) and situation (projected minutes against his last 5, and a rotation teammate being out, which counts for the over only). The grade is the size of the total, on the side the points favour. The cuts were set by how often each grade should appear, never tuned on results. Records use the graded side at the last look before tip, against the no-vig market's chance, and ROI is at the best stored price when the graded side is also the model's side. They were rebuilt on ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props), so they are in-sample. The forward test started ${GR_FWD.slice(5).replace('-', '/')}. The rebuild counts a teammate as out when he had no game that night, which flatters that part a little; the live column reads the board's out tags.</p>
       <h3 class="sim-h">Forward, from ${GR_FWD.slice(5).replace('-', '/')} (the real test)</h3>
-      ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g))).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
+      ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g), {g, fwd: 1})).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
       <h3 class="sim-h">Rebuilt, by grade (in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g])).join('')}</tbody></table></div>
+      <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g], {g})).join('')}</tbody></table></div>
       <h3 class="sim-h">By side the grade points to</h3>
-      ${grid([['o', 'Over'], ['u', 'Under']], gl, (g, s) => G.side[`${g}|${s}`], 'Grade')}
+      ${grid([['o', 'Over'], ['u', 'Under']], gl, (g, s) => G.side[`${g}|${s}`], 'Grade', (g, s) => ({g, side: s}))}
       <h3 class="sim-h">By how many Signals checks agree with the model</h3>
-      ${grid([0, 1, 2, 3, 4, 5].map(k => [k, `${k} agree`]), gl, (g, k) => G.agree[`${g}|${k}`], 'Grade')}
+      ${grid([0, 1, 2, 3, 4, 5].map(k => [k, `${k} agree`]), gl, (g, k) => G.agree[`${g}|${k}`], 'Grade', (g, k) => ({g, k}))}
       <h3 class="sim-h">A+ and A with exactly 3 agreeing, by stat</h3>
-      <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${a3.map(([s, rc]) => recRow(esc(SLABEL[s] || s), rc)).join('')}${recRow('<b>All</b>', a3t)}</tbody></table></div>
+      <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${a3.map(([s, rc]) => recRow(esc(SLABEL[s] || s), rc, {gs: ['A+', 'A'], k: 3, stat: s})).join('')}${recRow('<b>All</b>', a3t, {gs: ['A+', 'A'], k: 3})}</tbody></table></div>
       <h3 class="sim-h">By stat, top three grades</h3>
-      ${grid(['A+', 'A', 'A-'].map(g => [g, g]), stats.map(s => [s, esc(SLABEL[s] || s)]), (s, g) => G.stat[`${g}|${s}`], 'Stat')}
+      ${grid(['A+', 'A', 'A-'].map(g => [g, g]), stats.map(s => [s, esc(SLABEL[s] || s)]), (s, g) => G.stat[`${g}|${s}`], 'Stat', (s, g) => ({g, stat: s}))}
       <h3 class="sim-h">First half and second half of the season</h3>
-      ${grid([['h1', `Before ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`], ['h2', `From ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`]], gl, (g, h) => G[h] && G[h][g], 'Grade')}
-      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way.</p>
-      <h3 class="sim-h">Plays by grade, open and past</h3>
+      ${grid([['h1', `Before ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`], ['h2', `From ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`]], gl, (g, h) => G[h] && G[h][g], 'Grade', (g, h) => ({g, half: h}))}
+      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way. Tap any record cell or row to list its plays at the bottom.</p>
+      <h3 class="sim-h gpl-top">Plays, open and past</h3>
       <div class="gpl"></div>`;
     gplDraw(el);
   }
-  // Plays under each grade: open ones from the live board (graded the same way as the Props column), past ones from prop_grades.json (settled, newest first)
-  const GPL = {g: 'A+', n: 25};
+  // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
+  // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.
+  const GPL = {f: {g: 'A+'}, n: 25, data: null, tried: false};
   const gplName = id => { const X = PIDX[id]; return X && X.p ? esc(X.p.name) : '#' + id; };
-  function gplOpen(){
+  const gplGrades = f => f.gs || (f.g ? [f.g] : ['A+', 'A', 'A-']);
+  const gplLabel = f => [gplGrades(f).join(' + '), f.side && (f.side === 'o' ? 'Over' : 'Under'), f.k != null && `${f.k} agree`, f.stat && (SLABEL[f.stat] || f.stat),
+    f.half && ((PSIG && PSIG.grade && PSIG.grade.half ? PSIG.grade.half.slice(5).replace('-', '/') : 'mid') + (f.half === 'h1' ? ' and before' : ' and after')), f.fwd && `forward from ${GR_FWD.slice(5).replace('-', '/')}`].filter(Boolean).join(' · ');
+  function gplHas(f, z, half){        // z: {g, side, stat, k, day} for a play, past or open
+    return gplGrades(f).includes(z.g) && (!f.side || f.side === z.side) && (f.k == null || f.k === z.k) && (!f.stat || f.stat === z.stat)
+      && (!f.half || (z.day == null ? false : f.half === 'h1' ? z.day < half : z.day >= half)) && (!f.fwd || z.day == null || z.day >= GR_FWD);
+  }
+  function gplOpen(f){
     const B = PS && PS.live || (typeof PB !== 'undefined' && PB && PB.live); if (!B || !(B.props || []).length || !ranks()) return [];
     const keep = PS.board; PS.board = B;                // pricing a row reads the board the Props tab is showing; borrow this one while the Track Record draws
     let rows; try{ GRK++; GST = statusFromBoard(B); GOUT = {}; rows = build(B).map(x => ({x, g: rowGrade(x)})); } catch(err){ return []; } finally { PS.board = keep; }
-    return rows.filter(z => z.g && z.g.over === (z.x.side === 'o') && ['A+', 'A', 'A-'].includes(z.g.g))
+    rows = rows.filter(z => z.g && z.g.over === (z.x.side === 'o') && gplGrades(f).includes(z.g.g));
+    if (f.half) return [];                              // an open play belongs to neither half yet
+    if (f.k != null) rows = rows.filter(z => { const all0 = (z.x.r._logs || (z.x.r._logs = logsOf(z.x.r))).all.filter(q => !q[4]), S = sigOf(z.x, all0, null);
+      return S && S.ms === (z.g.over ? 'O' : 'U') && S.kf === f.k; });
+    return rows.filter(z => (!f.side || f.side === z.x.side) && (!f.stat || f.stat === z.x.r.e.s))
       .sort((a, b) => (a.x.g ? a.x.g.tip : 0) - (b.x.g ? b.x.g.tip : 0) || a.x.r.e.p - b.x.r.e.p);
+  }
+  function gplLoad(el){
+    if (GPL.tried) return; GPL.tried = true;
+    fetch('data/prop_grade_plays.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { GPL.data = d; gplDraw(el); }).catch(() => { GPL.data = false; gplDraw(el); });
   }
   function gplDraw(el){
     const box = el.querySelector('.gpl'); if (!box) return;
-    if (!el._gpl){ el._gpl = 1; el.addEventListener('click', e => { const b = e.target.closest('[data-gpl]'), m = e.target.closest('[data-gplmore]');
-      if (b){ GPL.g = b.dataset.gpl; GPL.n = 25; gplDraw(el); } else if (m){ GPL.n += 50; gplDraw(el); } }); }
-    const G = PSIG && PSIG.grade, past = ((G && G.plays) || []).filter(z => z[7] === GPL.g), open = gplOpen().filter(z => z.g.g === GPL.g);
-    const tabs = ['A+', 'A', 'A-'].map(g => `<button type="button" data-gpl="${g}" aria-pressed="${GPL.g === g}">${g}</button>`).join('');
+    if (!el._gpl){ el._gpl = 1;
+      const pick = t => { const c = t.closest('[data-gf]'); if (!c) return false; try{ GPL.f = JSON.parse(c.dataset.gf); } catch(err){ return false; } GPL.n = 25; gplDraw(el);
+        el.querySelector('.gpl-top').scrollIntoView({block: 'start'}); return true; };
+      el.addEventListener('click', e => { if (pick(e.target)) return; const m = e.target.closest('[data-gplmore]'); if (m){ GPL.n += 50; gplDraw(el); } });
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-gf]')){ e.preventDefault(); pick(e.target); } }); }
+    gplLoad(el);
+    const f = GPL.f, half = PSIG && PSIG.grade && PSIG.grade.half, D = GPL.data;
+    el.querySelectorAll('[data-gf].gf-on').forEach(c => c.classList.remove('gf-on'));
+    el.querySelectorAll('[data-gf]').forEach(c => { if (c.dataset.gf === JSON.stringify(f)) c.classList.add('gf-on'); });
+    const past = D ? D.plays.filter(z => gplHas(f, {g: z[7], side: z[4], stat: z[2], k: z[8], day: z[0]}, half)) : [], open = gplOpen(f);
     const w = past.filter(z => z[5]).length, uu = past.filter(z => z[6] != null), un = uu.reduce((t, z) => t + z[6], 0);
-    const openRows = open.map(({x}) => `<tr><td class="l">${gplName(x.r.e.p)}<small>${x.r.team || ''}${x.opp ? ' vs ' + x.opp : ''}</small></td><td>${esc(SLABEL[x.r.e.s] || x.r.e.s)}</td><td>${x.side === 'o' ? 'Over' : 'Under'} ${x.r.line}</td><td class="num">${x.g ? clock(x.g.tip) + ' ' + TZL : '-'}</td></tr>`).join('');
-    const pastRows = past.slice(0, GPL.n).map(z => `<tr><td class="l">${gplName(z[1])}<small>${z[0].slice(5).replace('-', '/')}</small></td><td>${esc(SLABEL[z[2]] || z[2])}</td><td>${z[4] === 'o' ? 'Over' : 'Under'} ${z[3]}</td><td class="num"><span class="${z[5] ? 'pos' : 'neg'}">${z[5] ? 'Won' : 'Lost'}</span>${z[6] == null ? '' : `<small> ${sgnPt(z[6])}u</small>`}</td></tr>`).join('');
-    box.innerHTML = `<div class="seg" role="group" aria-label="Grade">${tabs}</div>
+    const openRows = open.map(({x, g}) => `<tr><td class="l">${gplName(x.r.e.p)}<small>${x.r.team || ''}${x.opp ? ' vs ' + x.opp : ''}</small></td><td>${esc(SLABEL[x.r.e.s] || x.r.e.s)}</td><td><b>${g.g}</b> ${x.side === 'o' ? 'Over' : 'Under'} ${x.r.line}</td><td class="num">${x.g ? clock(x.g.tip) + ' ' + TZL : '-'}</td></tr>`).join('');
+    const pastRows = past.slice(0, GPL.n).map(z => `<tr><td class="l">${gplName(z[1])}<small>${z[0].slice(5).replace('-', '/')}</small></td><td>${esc(SLABEL[z[2]] || z[2])}</td><td><b>${z[7]}</b> ${z[4] === 'o' ? 'Over' : 'Under'} ${z[3]}</td><td class="num"><span class="${z[5] ? 'pos' : 'neg'}">${z[5] ? 'Won' : 'Lost'}</span>${z[6] == null ? '' : `<small> ${sgnPt(z[6])}u</small>`}</td></tr>`).join('');
+    box.innerHTML = `<p class="gpl-f"><b>${esc(gplLabel(f))}</b>${JSON.stringify(f) !== JSON.stringify({gs: ['A+', 'A', 'A-']}) ? ` <button type="button" class="linkbtn" data-gf='${esc(JSON.stringify({gs: ['A+', 'A', 'A-']}))}'>All top grades</button>` : ''}</p>
       <h4 class="gpl-h">Open now <small>${open.length}</small></h4>
       ${open.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Stat</th><th>Play</th><th>Tip</th></tr></thead><tbody>${openRows}</tbody></table></div>`
-        : '<p class="hint">No open plays at this grade. They appear when the board has props that have not tipped yet.</p>'}
+        : '<p class="hint">No open plays for this cell. They appear when the board has props that have not tipped yet.</p>'}
       <h4 class="gpl-h">Past <small>${past.length ? `${w}-${past.length - w} · ${Math.round(w / past.length * 100)}%${uu.length ? ` · ${sgnPt(un)}u` : ''}` : ''}</small></h4>
-      ${past.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player · date</th><th>Stat</th><th>Play</th><th>Result</th></tr></thead><tbody>${pastRows}</tbody></table></div>
-        ${past.length > GPL.n ? `<p class="hint"><button type="button" class="linkbtn" data-gplmore="1">Show 50 more</button> (${GPL.n} of ${past.length})</p>` : ''}` : '<p class="hint">No settled plays at this grade.</p>'}
-      <p class="hint">Past plays are the rebuilt, in-sample ones: the graded side at the last look before tip. Units are at the best stored price, for plays where the graded side is also the model's side.</p>`;
+      ${D === null ? '<p class="hint">Loading plays.</p>' : D === false ? '<p class="hint">The play list is not in this build.</p>'
+        : past.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player · date</th><th>Stat</th><th>Play</th><th>Result</th></tr></thead><tbody>${pastRows}</tbody></table></div>
+        ${past.length > GPL.n ? `<p class="hint"><button type="button" class="linkbtn" data-gplmore="1">Show 50 more</button> (${GPL.n} of ${past.length})</p>` : ''}` : '<p class="hint">No settled plays for this cell.</p>'}
+      <p class="hint">Past plays are the rebuilt, in-sample ones: the graded side at the last look before tip. Units are at the best stored price, for plays where the graded side is also the model's side. The list matches the cell you tapped, so its record can differ from the cell by pushes.</p>`;
   }
   // Track Record card: each tier rebuilt (before the freeze) and forward, plus every check's record by side
   function trackCard(el, stat){
