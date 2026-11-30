@@ -25,7 +25,9 @@ Writes data/prop_grades.json:
    "agree": {"G|k": rec}   grade by how many of the 5 Signals checks agree with the model (when the graded side is the model's side),
    "stat": {"G|stat": rec} grade by stat, "a3": {stat: rec} A+ and A with exactly 3 agreeing, by stat,
    "grade_days": {day: {G: rec}},
-   "plays": [[day, pid, stat, line, "o"|"u", 1 win | 0 loss, units | null, grade]]  every settled A+, A and A- play, newest first (the Track Record play list)}
+   (every settled play goes to data/prop_grade_plays.json, a separate file the Track Record fetches when a record cell is tapped:
+   {"t", "half", "plays": [[day, pid, stat, line, "o"|"u", 1 win | 0 loss, units | null, grade, signals agreeing | null]]}, newest first.
+   The last field is only set when the graded side is also the model's side, the same rule the agree table uses.)}
   rec = [n, wins, market-expected wins, clustered standard error of (win - expected) per prop, priced n, units]
   units are only counted when the graded side is also the model's side (the stored price is the model's side). Pushes and voids are left out.
 
@@ -39,6 +41,7 @@ sys.path.insert(0, HERE)
 import build_prop_signals as S
 
 OUT = os.path.join(S.DATA, 'prop_grades.json')
+PLAYS = os.path.join(S.DATA, 'prop_grade_plays.json')
 GRADES = ('A+', 'A', 'A-', 'B+', 'B', 'C', 'D')
 LEVEL_PTS = {1: 1, 2: 1, 3: 2, 4: 3}
 MATE_MPG, MATE_BIG = 20.0, 28.0
@@ -129,22 +132,22 @@ def build():
                 a3[s_].add(win, exp, night, u)
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
-            if gr in ('A+', 'A', 'A-'):
-                plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr])
+            plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr, kf if same else None])
             n_rows += 1
     out = lambda dd: {k: v.out() for k, v in sorted(dd.items())}
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows, 'half': half,
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'mate': [MATE_MPG, MATE_BIG], 'grades': list(GRADES)},
             'grade': out(allr), 'side': out(side), 'agree': out(agree), 'stat': out(bystat), 'a3': out(a3), 'h1': out(h1), 'h2': out(h2),
-            'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())},
-            'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
+            'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())}}, \
+        {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
 def write():
-    rep = build()
-    tmp = OUT + '.tmp'
-    json.dump(rep, open(tmp, 'w'), separators=(',', ':'))
-    os.replace(tmp, OUT)
+    rep, plays = build()
+    for path, obj in ((OUT, rep), (PLAYS, plays)):
+        tmp = path + '.tmp'
+        json.dump(obj, open(tmp, 'w'), separators=(',', ':'))
+        os.replace(tmp, path)
     return rep
 
 
