@@ -2633,6 +2633,74 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .wr-s.out{color:var(--down);background:rgba(248,113,113,.14)}.wr-s.dbt{color:var(--warn);background:rgba(251,191,36,.14)}.wr-s.qst{color:var(--fg);background:color-mix(in srgb,var(--fg) 10%,transparent)}
 .wr-ar{color:var(--fg3);font-size:12px;margin:0 2px}.wr-sm{display:block;color:var(--fg3);font-size:11.5px;margin-top:3px}
 @media(max-width:520px){.wr-cols{grid-template-columns:1fr}}
+
+/* ── Plays page (#v-plays): open plays by day, settled record. Own prefix npl- ── */
+.npl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.npl-top .sp{margin-left:auto}
+.npl-unit{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 12px;border-radius:99px;border:1px solid var(--border2);background:var(--surface);font-size:12.5px;color:var(--fg3)}
+.npl-unit input{width:50px;height:24px;border:0;border-radius:6px;background:none;color:var(--fg);font:600 13px var(--font-mono,ui-monospace,monospace);text-align:right;padding:0 6px}
+.npl-unit input:focus{outline:1px solid var(--primary)}
+.npl-chip{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 12px;border-radius:99px;border:1px dashed var(--border2);font-size:12px;color:var(--fg2)}
+.npl-chip i{width:7px;height:7px;border-radius:50%;background:var(--fg3)}
+.npl-day{border-top:1px solid var(--border)}
+.npl-dh{display:flex;align-items:center;gap:10px;width:100%;padding:11px var(--pad);border:0;background:none;color:var(--fg);cursor:pointer;text-align:left;font:inherit}
+.npl-dh:focus-visible{outline:1px solid var(--primary);outline-offset:-2px}
+.npl-dh b{font-weight:600;font-size:14px}
+.npl-dh .c{font-size:12px;color:var(--fg3)}
+.npl-dh svg{width:14px;height:14px;margin-left:auto;color:var(--fg3);transition:transform 300ms var(--ease-rail,cubic-bezier(.65,0,.35,1))}
+.npl-day.open .npl-dh svg{transform:rotate(180deg)}
+.npl-db{display:grid;grid-template-rows:0fr;transition:grid-template-rows 300ms var(--ease-rail,cubic-bezier(.65,0,.35,1))}
+.npl-day.open .npl-db{grid-template-rows:1fr}
+.npl-db>div{overflow:hidden;min-height:0}
+@media(prefers-reduced-motion:reduce){.npl-db,.npl-dh svg{transition:none}}
+.npl-tip{padding:7px var(--pad);border-top:1px solid var(--border);background:var(--surface2);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg2)}
+.npl-cols,.npl-row{display:grid;grid-template-columns:minmax(200px,1.5fr) minmax(180px,1.3fr) 150px 130px 110px;gap:14px;align-items:center;padding:11px var(--pad)}
+.npl-cols{padding-top:6px;padding-bottom:8px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3)}
+.npl-row{border-top:1px solid var(--border)}
+.npl-who{display:flex;align-items:center;gap:11px;min-width:0}
+.npl-who b,.npl-play b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.npl-who small,.npl-play small,.npl-px small{display:block;font-size:12px;color:var(--fg3)}
+.npl-px b{font-size:15px;font-variant-numeric:tabular-nums}
+.npl-face{position:relative;width:38px;height:38px;border-radius:50%;overflow:hidden;background:var(--raised);flex:none;display:grid;place-items:center;font-size:12px;color:var(--fg3)}
+.npl-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.25);transform-origin:50% 10%}
+.npl-empty{padding:24px var(--pad);color:var(--fg3);text-align:center;font-size:13px}
+.npl-seg{overflow-x:auto;max-width:100%;scrollbar-width:none;flex-wrap:nowrap}
+.npl-seg::-webkit-scrollbar{display:none}
+.npl-seg button{white-space:nowrap}
+.npl-seg small{opacity:.6;margin-left:5px;font-size:10.5px}
+.npl-chart{padding:6px var(--pad) 4px;position:relative}
+.npl-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.npl-tt{position:absolute;top:6px;pointer-events:none;background:var(--raised);border:1px solid var(--border2);border-radius:8px;padding:6px 9px;font-size:11.5px;white-space:nowrap;opacity:0;transition:opacity 120ms}
+.npl-note{padding:0 var(--pad) 14px;font-size:12px;color:var(--fg3)}
+.npl-t{width:100%;border-collapse:collapse}
+.npl-t th{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3);text-align:right;padding:6px var(--pad);font-weight:600}
+.npl-t td{padding:9px var(--pad);border-top:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.npl-t th:first-child,.npl-t td:first-child{text-align:left}
+.npl-res{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;font:700 11px var(--font-mono,ui-monospace,monospace)}
+.npl-res.W{background:rgba(95,207,140,.16);color:var(--up)}.npl-res.L{background:rgba(236,127,127,.16);color:var(--down)}.npl-res.P{background:var(--raised);color:var(--fg3)}
+.npl-h{display:grid;grid-template-columns:48px minmax(150px,1.3fr) minmax(150px,1.2fr) 74px 80px 70px 84px 64px 28px;gap:12px;align-items:center;padding:9px var(--pad);border-top:1px solid var(--border);font-size:13px}
+.npl-h.hh{padding-top:6px;padding-bottom:6px;font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg3)}
+.npl-h .r{text-align:right}
+.npl-h .d{font-size:12px;color:var(--fg3);white-space:nowrap}
+.npl-h .pm,.npl-h .hm{display:none}
+.npl-more{display:block;width:100%;padding:12px;border:0;border-top:1px solid var(--border);background:none;color:var(--fg2);font-size:13px;cursor:pointer}
+.npl .pos{color:var(--up)}.npl .neg{color:var(--down)}.npl .dim{color:var(--fg3)}
+.npl-sec{margin-bottom:var(--gap,16px)}
+@media(max-width:820px){
+  .npl-cols{display:none}
+  .npl-row{grid-template-columns:1fr auto;grid-template-areas:"who px" "play tag";gap:6px 12px}
+  .npl-row .npl-who{grid-area:who}.npl-row .npl-px{grid-area:px;text-align:right}.npl-row .npl-play{grid-area:play}.npl-row .tg{grid-area:tag;justify-self:end}
+  .npl-row .bot{display:none}
+  .npl .okpi{display:none}
+  .npl-t .hm{display:none}
+  .npl-h.hh{display:none}
+  .npl-h{grid-template-columns:40px 1fr auto 24px;gap:8px;padding:10px 14px}
+  .npl-h .d{white-space:normal;line-height:1.2}
+  .npl-h .hp,.npl-h .hc,.npl-h .hb,.npl-h .hd,.npl-h .hu{display:none}
+  .npl-h .pm{display:block;font-size:11.5px;color:var(--fg3)}
+  .npl-h .hm{display:block;text-align:right;order:4}.npl-h .hm b{display:block;font-size:14px}.npl-h .hm small{font-size:11px;color:var(--fg3);white-space:nowrap}
+  .npl-h .npl-res{order:5}
+}
 </style>
 
 <div class="app" id="app">
@@ -3114,6 +3182,8 @@ rd-x.go>rd-n{opacity:1;transform:none}
     <footer id="gpfoot" hidden></footer>
     <main id="v-summary" class="sm" hidden></main>
     <footer id="smfoot" hidden></footer>
+    <main id="v-plays" class="npl" hidden></main>
+    <footer id="nplfoot" hidden></footer>
     <main id="v-matchups" hidden></main>
     <footer id="mufoot" hidden></footer>
     <main id="v-sharp" hidden>
@@ -3273,7 +3343,7 @@ let cur = store.get('nml-team');
 const hashT = location.hash.slice(1).toUpperCase();
 // Every page is its own menu item and hash. A page never hides another page behind an in-page tab strip: segmented
 // controls only narrow the list in front of you (stat, day, game, side). Different jobs are different pages.
-const VIEWS = ['summary', 'combo', 'bankroll', 'player', 'health', 'props', 'mybets', 'propboard', 'pairs', 'track', 'edges', 'tonight', 'wire', 'slate', 'matchups', 'lines', 'games', 'sharp', 'follow', 'wallets', 'tells', 'steam', 'sharps', 'backtests', 'finder', 'btlab', 'sim', 'propsim', 'control', 'profile', 'checks', 'pickrec'];
+const VIEWS = ['summary', 'plays', 'combo', 'bankroll', 'player', 'health', 'props', 'mybets', 'propboard', 'pairs', 'track', 'edges', 'tonight', 'wire', 'slate', 'matchups', 'lines', 'games', 'sharp', 'follow', 'wallets', 'tells', 'steam', 'sharps', 'backtests', 'finder', 'btlab', 'sim', 'propsim', 'control', 'profile', 'checks', 'pickrec'];
 const isTrack = v => v === 'track' || v === 'checks' || v === 'pickrec';
 const viewOf = h => h === 'WORKS' ? 'backtests' : h === 'COMBO' ? 'bankroll' : /^PLAYER\/\d+$/.test(h) ? 'player' : /^PROPBOARD\/\d+\/[A-Z0-9]+\/[OU]$/.test(h) ? 'propboard' : h === 'PLAYER' ? null : VIEWS.includes(h.toLowerCase()) ? h.toLowerCase() : null;
 let view = viewOf(hashT) || (hashT ? 'lab' : 'summary');   // no hash: the Summary is home; a team hash (#okc) is that team's Lab
@@ -3502,6 +3572,7 @@ const PAGES = [
     ['Sharp Price', SVG('<path d="m12 2 3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>'), 'Opens on Sharps: who holds each side on Polymarket. Pinnacle, Kalshi and Polymarket as the sharp anchor, line moves and sharp-account flow are the other tabs.', 'sharps'],
   ]],
   ['Betting', [
+    ['Plays', SVG('<path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 15 2 2 4-4"/>'), 'Open plays each day with their prices, and every settled play: record, units and dollars at your unit size.', 'plays'],
     ['Bankroll Builder', SVG('<path d="M3 20h18"/><path d="M6 20v-5M11 20v-9M16 20v-7M21 20V6"/><path d="m4 9 5-4 4 3 7-5"/>'), 'Short-priced unders (-110 to -220) at a price as good as or better than the market\'s fair price, tracked flat 1 unit on a $1,000 paper bankroll, plus two-leg combos built only from those picks (a shadow record).', 'bankroll'],
     ['My Bets', SVG('<path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21z"/><path d="M9 8h6M9 12h6"/>'), 'The bets you placed: results, closing-line value and where your edge is coming from.', 'mybets'],
     ['Track Record', SVG('<path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/>'), 'Shadow bets settled: ROI, closing-line value and each signal against its backtest.', 'track'],
@@ -3825,6 +3896,7 @@ function show(v){
   $('v-slate').hidden = $('sfoot').hidden = v !== 'slate' && v !== 'lines';
   $('v-games').hidden = $('gpfoot').hidden = v !== 'games';
   $('v-summary').hidden = $('smfoot').hidden = v !== 'summary';
+  $('v-plays').hidden = $('nplfoot').hidden = v !== 'plays';
   $('v-matchups').hidden = $('mufoot').hidden = v !== 'matchups';
   $('v-sharp').hidden = $('xfoot').hidden = v !== 'sharp';
   $('v-follow').hidden = $('fbfoot').hidden = v !== 'follow';
@@ -3841,6 +3913,13 @@ function show(v){
   $('mode').hidden = lab;
   renderNav();
   if (lab){ render(); return; }
+  if (v === 'plays'){
+    $('tname').textContent = 'Plays';
+    $('tsub').textContent = '';
+    renderPlays();
+    if (!SMP.tried) smLoadPlays();
+    return;
+  }
   if (v === 'summary'){
     renderSummary();
     if (!boardTried) loadBoard();
@@ -11500,9 +11579,9 @@ async function smLoadPlays(){
     if (window.V2Gates && window.V2Gates.setKalshiReads) window.V2Gates.setKalshiReads(k);
     const nba = L => Object.values((L && L.plays) || {}).filter(p => p.sport === 'nba');
     SMP.rows = nba(j); SMP.play = smPlaySet(SMP.rows, nba(q)); SMP.at = Date.now() / 1000;
-    if (view === 'summary') renderSummary(); else if (view === 'track') renderTrackFwd();
+    if (view === 'summary') renderSummary(); else if (view === 'plays') renderPlays(); else if (view === 'track') renderTrackFwd();
   } catch (e) { /* the page works without them */ }
-  clearTimeout(SMP.timer); SMP.timer = setTimeout(() => { if (view === 'summary') smLoadPlays(); else SMP.tried = false; }, 5 * 60 * 1000);
+  clearTimeout(SMP.timer); SMP.timer = setTimeout(() => { if (view === 'summary' || view === 'plays') smLoadPlays(); else SMP.tried = false; }, 5 * 60 * 1000);
 }
 const smName = p => p.kind === 'prop' ? `${p.prop.name} ${p.prop.side === 'over' ? 'Over' : 'Under'} ${p.prop.line} ${p.prop.label}` : (p.first && p.first.title) || '';
 const smShort = {Points: 'pts', Rebounds: 'reb', Assists: 'ast', '3-Pointers': '3PM', 'Pts + Reb + Ast': 'PRA', 'Pts + Reb': 'P+R', 'Pts + Ast': 'P+A', 'Reb + Ast': 'R+A', Steals: 'stl', Blocks: 'blk'};
@@ -11524,6 +11603,141 @@ const smStat = s => ({'3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'}
 const smSp = x => x == null ? DASH : x === 0 ? 'PK' : gpS(x);
 const smEx = p => (p.first.refs || []).find(r => r.n === 'Exchange') || (p.first.refs || [])[0] || {};
 let smF = null;                              // tile filter: null, 'A', 'plays', 'fu' or 'bets'
+
+// ── Plays page: open NBA prop plays by day and the settled record, from the same Play set as the Summary (SMP.play, sharp-data/v2_plays.json) ──
+// Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size typed on the page (saved in this browser).
+// A rule play (A+, Rebounds A, 5 of 5) keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it.
+const NPL = {f: 'all', unit: 10, dAll: false, hN: 12, closed: {}, opened: {}};
+try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
+const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['early', 'Before rule C']];
+const NPL_RN = Object.fromEntries(NPL_RULES);
+const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
+const NPL_NOTE = {
+  all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out.',
+  rule_c: 'Rule C was picked on in-sample data through Nov 2. Plays shown start Nov 3, so this is the forward record.',
+  'nba-aplus': 'A+ sits on the minutes model refit on Nov 30. Its registered forward read is Dec 22.',
+  'nba-sig5': 'Very few plays so far. Treat this as a count, not a record.',
+  early: 'Plays logged before rule C replaced the old price floor on Nov 3, rebuilt from stored fields (in-sample).'
+};
+const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
+const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');
+const nplBot = p => (nplRule(p) === 'rule_c' || nplRule(p) === 'nba-aplus') && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra');
+const nplDay = t => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t * 1000));
+const nplLbl = t => etFmt(t, {month: 'short', day: 'numeric'});
+const nplWd = t => etFmt(t, {weekday: 'short'});
+const nplClk = t => etFmt(t, {hour: 'numeric', minute: '2-digit'}).replace(':00', '') + ' ' + TZL;
+const nplS = (x, dp = 2) => (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x).toFixed(dp);
+const nplUsd = x => (x > 0 ? '+' : x < 0 ? MINUS : '') + '$' + Math.abs(x).toFixed(2);
+const nplC = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
+const nplAm = a => a == null ? '' : String(a > 0 ? '+' + a : a).replace('-', MINUS);
+const nplTxt = p => (p.prop.side === 'over' ? 'Over ' : 'Under ') + p.prop.line + ' ' + (NPL_LBL[p.prop.mkt] || p.prop.label || p.prop.mkt);
+const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
+const nplTag = p => { const r = nplRule(p); return `<span class="pill ${r === 'rule_c' ? 'ok' : r === 'nba-aplus' ? '' : r === 'early' ? '' : 'warn'}">${esc(NPL_RN[r] || r)}</span>`; };
+function nplStats(rs){
+  const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((a, r) => a + (r.units || 0), 0);
+  const cl = s.filter(r => r.clv != null);
+  return {n: s.length, w, l: s.length - w, u, roi: s.length ? u / s.length : null, clv: cl.length ? cl.reduce((a, r) => a + r.clv, 0) / cl.length : null, nclv: cl.length};
+}
+function renderPlays(){
+  const el = $('v-plays'), now = Date.now() / 1000;
+  if (!SMP.play){
+    el.innerHTML = `<section class="card"><div class="card-b"><p class="npl-empty">${SMP.tried && SMP.at ? 'No plays yet.' : 'Loading plays.'}</p></div></section>`;
+    return;
+  }
+  const all = SMP.play.filter(p => p.sport === 'nba' && p.kind === 'prop');
+  const chev = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
+  // open plays, grouped by day. Only today (or the soonest day with plays) starts open; a click is remembered while you stay on the page.
+  const open = all.filter(p => p.status === 'open' && p.start > now - 3 * 3600);
+  const byD = {}; open.forEach(p => (byD[nplDay(p.start)] = byD[nplDay(p.start)] || []).push(p));
+  const keys = Object.keys(byD).sort(), today = nplDay(now), first = byD[today] ? today : keys[0];
+  const days = keys.map(k => ({k, t: byD[k][0].start, ps: byD[k]}));
+  const lastT = days.length ? days[days.length - 1].t : now;
+  for (let i = 1; i <= 2; i++){ const t = lastT + 86400 * i; days.push({k: nplDay(t), t, ps: []}); }
+  const dayHtml = days.map(d => {
+    const on = d.k in NPL.opened ? NPL.opened[d.k] : d.k === first;
+    const byT = {}; d.ps.forEach(p => (byT[p.start] = byT[p.start] || []).push(p));
+    const body = d.ps.length ? Object.keys(byT).sort().map(t => `<div class="npl-tip">${nplClk(+t)}</div>` + byT[t].map(p => {
+      const px = p.first && p.first.price || {};
+      return `<div class="npl-row"><div class="npl-who">${nplFace(p)}<div><b>${esc(p.prop.name)}</b><small>${esc(smAb(p.prop.team))}</small></div></div>
+        <div class="npl-play"><b>${nplTxt(p)}</b><small>${esc(px.book || '')}</small></div>
+        <div class="npl-px"><b>${nplAm(px.am)}</b><small>${px.p ? (px.p * 100).toFixed(1) + '% implied' : ''}</small></div>
+        <div class="tg">${nplTag(p)}</div><div class="bot">${nplBot(p) ? '<span class="pill ok">Eligible</span>' : '<span class="pill">Not traded</span>'}</div></div>`;
+    }).join('')).join('') : '<div class="npl-empty">No plays yet. Rule C plays lock about an hour before each tip.</div>';
+    return `<div class="npl-day${on ? ' open' : ''}" data-d="${d.k}"><button type="button" class="npl-dh" aria-expanded="${on}"><b>${d.k === today ? 'Today' : nplWd(d.t)} · ${nplLbl(d.t)}</b><span class="c">${d.ps.length ? d.ps.length + (d.ps.length > 1 ? ' plays' : ' play') : 'none yet'}</span>${chev}</button><div class="npl-db"><div>${body}</div></div></div>`;
+  }).join('');
+  // record
+  const rs = all.filter(p => NPL.f === 'all' || nplRule(p) === NPL.f), st = nplStats(rs), U = NPL.unit;
+  const kpi = (l, v, h, c) => `<section class="card kpi"><div class="card-h"><h2>${l}</h2></div><div class="card-b"><p class="val ${c || ''}">${v}</p><p class="hint">${h}</p></div></section>`;
+  const kpis = kpi('Record', `${st.w}${MINUS}${st.l}`, st.n ? `${(st.w / st.n * 100).toFixed(1)}% on ${st.n} settled` : 'none settled') +
+    kpi('Units', st.n ? nplS(st.u, 1) + 'u' : '0u', st.n ? `${nplUsd(st.u * U)} at $${U} a unit` : 'flat 1u each', nplC(st.u)) +
+    kpi('ROI', st.roi == null ? DASH : nplS(st.roi * 100, 1) + '%', st.n < 100 ? `small sample, ${st.n} plays` : `${st.n} plays`, nplC(st.roi)) +
+    kpi('Avg CLV', st.clv == null ? DASH : nplS(st.clv * 100, 1) + '%', `${st.nclv} with a close`, nplC(st.clv));
+  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}<small>${nplStats(all.filter(p => k === 'all' || nplRule(p) === k)).n}</small></button>`).join('');
+  // by rule
+  const brow = ([k, n]) => { const s = nplStats(all.filter(p => nplRule(p) === k)); return `<tr><td>${n}${k === 'rule_c' || k === 'nba-aplus' ? ' <span class="pill ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`; };
+  const A = nplStats(all);
+  const byRule = NPL_RULES.filter(r => r[0] !== 'all').map(brow).join('') + `<tr><td><b>All</b></td><td>${A.w}${MINUS}${A.l}</td><td class="${nplC(A.u)}">${nplS(A.u, 1)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${A.n} plays</td></tr>`;
+  // by day
+  const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
+  sett.forEach(r => (m[nplDay(r.start)] = m[nplDay(r.start)] || []).push(r));
+  const dk = Object.keys(m).sort().reverse();
+  const byDay = (NPL.dAll ? dk : dk.slice(0, 7)).map(k => { const s = nplStats(m[k]); return `<tr><td>${nplLbl(m[k][0].start)}</td><td>${s.n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 2)}</td><td class="${nplC(s.u)}">${nplUsd(s.u * U)}</td><td class="${nplC(s.roi)}">${nplS(s.roi * 100, 0)}%</td></tr>`; }).join('') || `<tr><td colspan="6" class="npl-empty">No settled plays</td></tr>`;
+  // settled list
+  const done = rs.filter(r => r.status === 'won' || r.status === 'lost' || r.status === 'void').sort((a, b) => b.start - a.start);
+  const hist = done.slice(0, NPL.hN).map(p => {
+    const v = p.status === 'void', R = p.status === 'won' ? 'W' : p.status === 'lost' ? 'L' : 'P', cu = nplC(p.units);
+    const b0 = v ? '$0.00' : '$' + U.toFixed(2), b1 = v ? '$0.00' : '$' + (Number.isInteger(U) ? U : U.toFixed(2)), won = v ? '$0.00' : nplUsd((p.units || 0) * U);
+    return `<div class="npl-h"><span class="d">${nplLbl(p.start)}</span><span class="npl-who" style="gap:9px">${nplFace(p, 26)}<span style="min-width:0"><b style="font-weight:500">${esc(p.prop.name)}</b><span class="pm">${nplTxt(p)}</span></span></span><span class="hp">${nplTxt(p)}</span><span class="hb r dim">${p.actual != null ? 'actual ' + p.actual : ''}</span><span class="hc r ${nplC(p.clv)}">${p.clv != null ? 'CLV ' + nplS(p.clv * 100, 1) + '%' : ''}</span><span class="hd r dim">${b0}</span><span class="hd r ${cu}">${won}</span><span class="hu r ${cu}">${v ? 'void' : nplS(p.units, 2) + 'u'}</span><span class="npl-res ${R}" style="justify-self:end">${R}</span><span class="hm"><b class="${cu}">${v ? 'void' : won}</b><small>${v ? '' : b1 + ' bought · ' + nplS(p.units, 2) + 'u'}</small></span></div>`;
+  }).join('');
+  el.innerHTML = `
+    <div class="npl-top"><span class="sp"></span><label class="npl-unit" title="What 1 unit is worth to you. Saved in this browser.">1u = $<input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label><span class="npl-chip" title="Connecting an account comes next"><i></i>Polymarket not connected</span></div>
+    <section class="card npl-sec"><div class="card-h"><div><h2>Open plays</h2><p>${open.length} open · prices as logged when the play locked · times ${TZL}</p></div></div>
+      <div class="npl-cols"><span>Player</span><span>Play</span><span>Price</span><span>Rule</span><span>Bot</span></div>${dayHtml}</section>
+    <section class="card npl-sec"><div class="card-h"><h2>Track record</h2><div class="seg npl-seg" id="nplseg" role="group" aria-label="Rule">${seg}</div></div>
+      <div class="card-b" style="padding-bottom:6px"><div class="kpis">${kpis}</div></div>
+      <div class="npl-chart" id="nplchart"></div><div class="npl-note">${NPL_NOTE[NPL.f] || NPL_NOTE.all}</div></section>
+    <section class="card npl-sec"><div class="card-h"><div><h2>By rule</h2><p>Flat 1u at the logged price</p></div></div>
+      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${byRule}</tbody></table></section>
+    <section class="card npl-sec"><div class="card-h"><h2>By day</h2></div>
+      <table class="npl-t"><thead><tr><th>Day</th><th>Plays</th><th>W${MINUS}L</th><th>Units</th><th>Dollars</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
+      ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section>
+    <section class="card npl-sec"><div class="card-h"><h2>Settled plays</h2><p>${done.length} plays</p></div>
+      <div class="npl-h hh"><span>Day</span><span>Player</span><span>Play</span><span></span><span></span><span class="r">Bought</span><span class="r">Won</span><span class="r">Units</span><span></span></div>${hist}
+      ${done.length > NPL.hN ? `<button type="button" class="npl-more" id="nplmore">Show more (${done.length - NPL.hN} left)</button>` : ''}</section>`;
+  nplChart(rs);
+  $('nplfoot').hidden = false;
+  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the Polymarket bot is set up to trade (rule C and A+, points and PRA).</div>`;
+}
+function nplChart(rs){
+  const el = $('nplchart'), s = rs.filter(r => r.status === 'won' || r.status === 'lost').sort((a, b) => a.start - b.start);
+  if (s.length < 2){ el.innerHTML = '<div class="npl-empty">Not enough settled plays to draw a curve.</div>'; return; }
+  let c = 0; const pts = s.map((r, i) => (c += r.units || 0, {i: i + 1, u: c, t: r.start, r}));
+  const W = 1000, H = 240, pl = 44, pr = 8, pt = 10, pb = 24, ys = pts.map(p => p.u).concat(0), mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * .12 || 1, y0 = mn - pad, y1 = mx + pad;
+  const X = i => pl + (i - 1) / (pts.length - 1) * (W - pl - pr), Y = u => pt + (1 - (u - y0) / (y1 - y0)) * (H - pt - pb);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + X(p.i).toFixed(1) + ' ' + Y(p.u).toFixed(1)).join(''), last = pts[pts.length - 1], col = last.u >= 0 ? 'var(--up)' : 'var(--down)';
+  let g = ''; [mn, 0, mx].filter((v, i, a) => a.indexOf(v) === i).forEach(v => { g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 0 ? 'var(--border2)' : 'var(--border)'}"${v === 0 ? '' : ' stroke-dasharray="3 4"'}/><text x="${pl - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--fg3)">${nplS(v, 1)}</text>`; });
+  [pts[0], pts[Math.floor(pts.length / 2)], last].forEach((p, k) => { g += `<text x="${X(p.i)}" y="${H - 4}" text-anchor="${k === 0 ? 'start' : k === 2 ? 'end' : 'middle'}" font-size="11" fill="var(--fg3)">${nplLbl(p.t)}</text>`; });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" id="nplsvg" role="img" aria-label="Cumulative units over ${s.length} settled plays, ${nplS(last.u, 1)} units">${g}<path d="${path} L${X(last.i)} ${Y(0)} L${X(1)} ${Y(0)}Z" fill="${col}" opacity=".08"/><path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/><circle id="npldot" r="4.5" fill="${col}" stroke="var(--surface)" stroke-width="2" cx="${X(last.i)}" cy="${Y(last.u)}"/></svg><div class="npl-tt" id="npltt"></div>`;
+  const svg = $('nplsvg'), tt = $('npltt');
+  svg.onmousemove = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W; let i = Math.round((x - pl) / (W - pl - pr) * (pts.length - 1)); i = Math.max(0, Math.min(pts.length - 1, i)); const p = pts[i];
+    $('npldot').setAttribute('cx', X(p.i)); $('npldot').setAttribute('cy', Y(p.u));
+    tt.innerHTML = `${nplLbl(p.t)} · play ${p.i}<br><span class="${nplC(p.u)}">${nplS(p.u, 2)}u</span> · ${esc(p.r.prop.name)}`; tt.style.opacity = 1;
+    const b = el.getBoundingClientRect(); tt.style.left = Math.min(e.clientX - b.left + 12, b.width - 190) + 'px'; };
+  svg.onmouseleave = () => { tt.style.opacity = 0; };
+}
+$('v-plays').addEventListener('click', e => {
+  const d = e.target.closest('.npl-dh'), f = e.target.closest('#nplseg [data-f]');
+  if (d){ const day = d.parentNode, on = day.classList.toggle('open'); d.setAttribute('aria-expanded', on); NPL.opened[day.dataset.d] = on; return; }
+  if (f){ NPL.f = f.dataset.f; renderPlays(); return; }
+  if (e.target.closest('#nplmoreday')){ NPL.dAll = !NPL.dAll; renderPlays(); return; }
+  if (e.target.closest('#nplmore')){ NPL.hN += 20; renderPlays(); }
+});
+$('v-plays').addEventListener('input', e => {
+  if (e.target.id !== 'nplunit') return;
+  const v = parseFloat(e.target.value); if (!(v > 0)) return;
+  NPL.unit = v; try { localStorage.setItem('nba-plays-unit', String(v)); } catch (er) {}
+  const pos = e.target.selectionStart; renderPlays(); const i = $('nplunit'); if (i){ i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) {} }
+});
 
 // ── Favorite unders (fav_unders.py → track.json favu_locks / favu_days, docs/fav-unders.md) ──────────────────────────
 // A watch list, shadow-tracked, never a bet: the under on a player whose team is favored by 4.5 to 8.5, when the model's under chance is 5+ points
