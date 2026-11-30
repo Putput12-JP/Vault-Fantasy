@@ -1,0 +1,35 @@
+name: Test Sharps V2 page
+
+# Runs the Sharps / Following page tests (sharp-money/sharps-v2/tests/*.test.mjs): card layout and wording, Move grade, Novig, the Polymarket ask,
+# the record page, Share-as-image, table fit and the cache-key wiring. These were never run by a workflow before, so a page change could merge
+# with a failing test. Each file exits non-zero on a failed check. A few checks skip by design when the uncommitted _dev fixtures are absent.
+# A separate workflow so it does not edit test-sharp-v2.yml.
+
+on:
+  pull_request:
+    paths:
+      - 'sharp-money/sharps-v2/**'
+      - 'sharp-money/index.html'
+      - 'sharp-money/new/index.html'
+      - 'sharp-money/side-cards.js'
+      - '.github/workflows/test-sharps-v2-page.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: test-sharps-v2-page-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+      - name: Sharps V2 page tests
+        run: node --test sharp-money/sharps-v2/tests/*.test.mjs
