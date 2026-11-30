@@ -43,3 +43,15 @@ def predict(x, model=None):
             i = (l[i] if dl[i] else r[i]) if v != v else (l[i] if v <= t[i] else r[i])
         s += tr['v'][i]
     return s
+
+
+# Questionable play rate (docs/minutes-gp2-qrate.md, forward-only shadow registered by owner decision 2026-11-30): pooled raw rates, both seasons,
+# 311 starter rows and 274 other rows. Frozen: no shrinkage, no refit.
+Q_RATE = {'starter': 0.598, 'other': 0.420}
+
+
+def q_plays(status, st_rate, p):
+    """Q's P(plays): the frozen role rate for a Questionable player (starter-rate st_rate >= 0.5 is a starter), else None (the shadow only scores Questionable rows)."""
+    if status != 'Questionable':
+        return None
+    return Q_RATE['starter'] if st_rate is not None and st_rate >= 0.5 else Q_RATE['other']
