@@ -24,7 +24,8 @@ Writes data/prop_grades.json:
   {"t", "first", "through", "n", "half", "cuts", "grade": {G: rec}, "side": {"G|o": rec, "G|u": rec}, "h1": {G: rec}, "h2": {G: rec},
    "agree": {"G|k": rec}   grade by how many of the 5 Signals checks agree with the model (when the graded side is the model's side),
    "stat": {"G|stat": rec} grade by stat, "a3": {stat: rec} A+ and A with exactly 3 agreeing, by stat,
-   "grade_days": {day: {G: rec}}}
+   "grade_days": {day: {G: rec}},
+   "plays": [[day, pid, stat, line, "o"|"u", 1 win | 0 loss, units | null, grade]]  every settled A+, A and A- play, newest first (the Track Record play list)}
   rec = [n, wins, market-expected wins, clustered standard error of (win - expected) per prop, priced n, units]
   units are only counted when the graded side is also the model's side (the stored price is the model's side). Pushes and voids are left out.
 
@@ -72,6 +73,7 @@ def build():
     nights = sorted(days)
     half = nights[len(nights) // 2] if nights else None
     n_rows = 0
+    plays = []
     for day_s in nights:
         d = days[day_s]
         ix = {c: i for i, c in enumerate(d['cols'])}
@@ -127,12 +129,15 @@ def build():
                 a3[s_].add(win, exp, night, u)
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
+            if gr in ('A+', 'A', 'A-'):
+                plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr])
             n_rows += 1
     out = lambda dd: {k: v.out() for k, v in sorted(dd.items())}
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows, 'half': half,
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'mate': [MATE_MPG, MATE_BIG], 'grades': list(GRADES)},
             'grade': out(allr), 'side': out(side), 'agree': out(agree), 'stat': out(bystat), 'a3': out(a3), 'h1': out(h1), 'h2': out(h2),
-            'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())}}
+            'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())},
+            'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
 def write():

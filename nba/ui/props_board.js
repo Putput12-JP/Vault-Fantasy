@@ -597,7 +597,38 @@ window.PBX = (() => {
       ${grid(['A+', 'A', 'A-'].map(g => [g, g]), stats.map(s => [s, esc(SLABEL[s] || s)]), (s, g) => G.stat[`${g}|${s}`], 'Stat')}
       <h3 class="sim-h">First half and second half of the season</h3>
       ${grid([['h1', `Before ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`], ['h2', `From ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`]], gl, (g, h) => G[h] && G[h][g], 'Grade')}
-      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way.</p>`;
+      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way.</p>
+      <h3 class="sim-h">Plays by grade, open and past</h3>
+      <div class="gpl"></div>`;
+    gplDraw(el);
+  }
+  // Plays under each grade: open ones from the live board (graded the same way as the Props column), past ones from prop_grades.json (settled, newest first)
+  const GPL = {g: 'A+', n: 25};
+  const gplName = id => { const X = PIDX[id]; return X && X.p ? esc(X.p.name) : '#' + id; };
+  function gplOpen(){
+    const B = PS && PS.live || (typeof PB !== 'undefined' && PB && PB.live); if (!B || !(B.props || []).length || !ranks()) return [];
+    const keep = PS.board; PS.board = B;                // pricing a row reads the board the Props tab is showing; borrow this one while the Track Record draws
+    let rows; try{ GRK++; GST = statusFromBoard(B); GOUT = {}; rows = build(B).map(x => ({x, g: rowGrade(x)})); } catch(err){ return []; } finally { PS.board = keep; }
+    return rows.filter(z => z.g && z.g.over === (z.x.side === 'o') && ['A+', 'A', 'A-'].includes(z.g.g))
+      .sort((a, b) => (a.x.g ? a.x.g.tip : 0) - (b.x.g ? b.x.g.tip : 0) || a.x.r.e.p - b.x.r.e.p);
+  }
+  function gplDraw(el){
+    const box = el.querySelector('.gpl'); if (!box) return;
+    if (!el._gpl){ el._gpl = 1; el.addEventListener('click', e => { const b = e.target.closest('[data-gpl]'), m = e.target.closest('[data-gplmore]');
+      if (b){ GPL.g = b.dataset.gpl; GPL.n = 25; gplDraw(el); } else if (m){ GPL.n += 50; gplDraw(el); } }); }
+    const G = PSIG && PSIG.grade, past = ((G && G.plays) || []).filter(z => z[7] === GPL.g), open = gplOpen().filter(z => z.g.g === GPL.g);
+    const tabs = ['A+', 'A', 'A-'].map(g => `<button type="button" data-gpl="${g}" aria-pressed="${GPL.g === g}">${g}</button>`).join('');
+    const w = past.filter(z => z[5]).length, uu = past.filter(z => z[6] != null), un = uu.reduce((t, z) => t + z[6], 0);
+    const openRows = open.map(({x}) => `<tr><td class="l">${gplName(x.r.e.p)}<small>${x.r.team || ''}${x.opp ? ' vs ' + x.opp : ''}</small></td><td>${esc(SLABEL[x.r.e.s] || x.r.e.s)}</td><td>${x.side === 'o' ? 'Over' : 'Under'} ${x.r.line}</td><td class="num">${x.g ? clock(x.g.tip) + ' ' + TZL : '-'}</td></tr>`).join('');
+    const pastRows = past.slice(0, GPL.n).map(z => `<tr><td class="l">${gplName(z[1])}<small>${z[0].slice(5).replace('-', '/')}</small></td><td>${esc(SLABEL[z[2]] || z[2])}</td><td>${z[4] === 'o' ? 'Over' : 'Under'} ${z[3]}</td><td class="num"><span class="${z[5] ? 'pos' : 'neg'}">${z[5] ? 'Won' : 'Lost'}</span>${z[6] == null ? '' : `<small> ${sgnPt(z[6])}u</small>`}</td></tr>`).join('');
+    box.innerHTML = `<div class="seg" role="group" aria-label="Grade">${tabs}</div>
+      <h4 class="gpl-h">Open now <small>${open.length}</small></h4>
+      ${open.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Stat</th><th>Play</th><th>Tip</th></tr></thead><tbody>${openRows}</tbody></table></div>`
+        : '<p class="hint">No open plays at this grade. They appear when the board has props that have not tipped yet.</p>'}
+      <h4 class="gpl-h">Past <small>${past.length ? `${w}-${past.length - w} · ${Math.round(w / past.length * 100)}%${uu.length ? ` · ${sgnPt(un)}u` : ''}` : ''}</small></h4>
+      ${past.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player · date</th><th>Stat</th><th>Play</th><th>Result</th></tr></thead><tbody>${pastRows}</tbody></table></div>
+        ${past.length > GPL.n ? `<p class="hint"><button type="button" class="linkbtn" data-gplmore="1">Show 50 more</button> (${GPL.n} of ${past.length})</p>` : ''}` : '<p class="hint">No settled plays at this grade.</p>'}
+      <p class="hint">Past plays are the rebuilt, in-sample ones: the graded side at the last look before tip. Units are at the best stored price, for plays where the graded side is also the model's side.</p>`;
   }
   // Track Record card: each tier rebuilt (before the freeze) and forward, plus every check's record by side
   function trackCard(el, stat){
@@ -1479,5 +1510,6 @@ window.PBX = (() => {
     render(B){ if (!wired){ wire(); wired = true; } render(B); },
     trackCard,
     gradeCard,
+    gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); },
   };
 })();
