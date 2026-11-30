@@ -45,3 +45,13 @@ Script `scripts/test_minutes_market_gap.py`, numbers `data/minutes_market_gap.js
 - **It is a small gain in minutes.** Using it as a correction takes MAE from 4.09 to 4.04 on the out-of-time half, a 0.05 gain that clears the size bar (0.03) but not the significance bar on 1,573 rows (t 1.72); it moves the bias from +0.21 to -0.19, so it overcorrects slightly in the second half.
 - **The caveats stated before the run apply.** The T-30 line can carry the same lineup news GP already has (confirmed lineups at T-30); the signal mixes minutes and per-minute rate; only players above about 20 minutes are covered.
 - **The confirm window does not open under the rule** (it opens only on a dev-window pass). Whether to read it anyway, from 2026-12-01 with b frozen at 0.289 and 1,500 rows, is the owner's call; the point estimate meets the size bar, so more rows could settle it.
+
+## Confirm read registered by owner decision, 2026-11-30 (Central) (the rule's own gate did not open)
+The dev window did not pass item 2, so under the rule above the confirm window stays closed. At the owner's instruction one confirm read is registered anyway, as an explicit choice rather than a pass. Frozen now, before any confirm-window row is scored:
+- **b = 0.289** (the whole dev-window slope, 0.2887). No refit, no change to the quantities, the line floors, the clip at +-15 or the rate rule.
+- **Window**: tip days (Central) from 2026-12-01 on, up to the read date. **One read, on or after 1,500 scored rows** (the dev window scored about 95 per day, so about 16 days: on or after 2026-12-17).
+- **Rule**: MAE of GP + 0.289 x gap below GP's by at least 0.03 minutes with game-clustered paired t >= 3, and bias of the corrected value no larger than GP's in absolute value or within 0.3 minutes. A pass registers a **shadow guard** only (logged, never priced); anything else closes this line.
+- **Context, not a gate**: the same gap against GP2 (the lineup shadow, logged from the first daily run after 2026-11-30) on rows that carry it, reported as slope and MAE, to show whether confirmed lineups absorb the signal.
+- **How to run**: `git worktree add <dir> origin/nba-data` (it holds `snapshots/` and `results/`), then
+  `python3 nba/scripts/test_minutes_market_gap.py --min-root <dir> --espn-root <dir> --since 2026-12-01 --until <last tip day> --b 0.289`
+  which writes `data/minutes_market_gap_confirm.json` and reports `confirm_rule`. Do not run it before 1,500 rows exist; the coverage mode (`--coverage`) reads no outcomes and may be used to count rows.

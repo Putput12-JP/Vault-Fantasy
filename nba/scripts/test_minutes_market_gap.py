@@ -58,6 +58,10 @@ def load(min_root, espn_root, since, until):
         if v is None:
             continue
         r = {'game': str(m['game']), 'pid': int(m['pid']), 'tip': m['tip'], 'day': day_of(m['tip']), 'team': m['team'], 'gp': v[10], 'p_plays': v[11] if len(v) > 11 else None, 'L': {}}
+        r['gp2'] = None
+        for t, val in sorted(x['series']):
+            if t <= cut and val is not None and len(val) > 12 and val[12] is not None:
+                r['gp2'] = val[12]                                       # GP2 shadow (lineup-aware), logged from the first daily run after 2026-11-30
         for s in TYPE.values():
             ls = [last_before(ser, cut) for ser in lines.get((r['game'], r['pid'], s), {}).values()]
             ls = [z[0] for z in ls if z and z[0] is not None]
@@ -171,10 +175,24 @@ def outcome_mode(a, rows, cov):
     d, t, n = ct(test, lambda r: abs(r['y']) - abs(r['y'] - b * r['gap']))
     res['mae'] = {'gp': round(st.mean(abs(r['y']) for r in test), 4), 'gp_plus_b_gap': round(st.mean(abs(r['y'] - b * r['gap']) for r in test), 4), 'gain': round(d, 4), 't': round(t, 2)}
     res['bias'] = {'gp': round(st.mean(-r['y'] for r in test), 3), 'gp_plus_b_gap': round(st.mean(-(r['y'] - b * r['gap']) for r in test), 3)}
+    if a.b is not None:                                                       # confirm read: b frozen, rows >= 1,500, MAE gain >= 0.03 with t >= 3, bias not worse or within 0.3
+        res['confirm_rule'] = {'rows_ge_1500': len(out) >= 1500, 'gain_ge_0.03_t_ge_3': res['mae']['gain'] >= 0.03 and res['mae']['t'] >= 3,
+                               'bias_not_worse': abs(res['bias']['gp_plus_b_gap']) <= abs(res['bias']['gp']) or abs(res['bias']['gp_plus_b_gap']) <= 0.3}
+        res['confirm_rule']['REGISTER'] = all(res['confirm_rule'].values())
+    g2 = [r for r in out if r.get('gp2') is not None]                         # context only: the same gap against GP2 (does the lineup absorb it?)
+    if len(g2) >= 300:
+        for r in g2:
+            r['gap2'] = max(-15.0, min(15.0, r['gap'] + r['gp'] - r['gp2']))
+            r['y2'] = r['y'] + r['gp'] - r['gp2']
+        sx2 = sum(r['gap2'] ** 2 for r in g2)
+        b2 = sum(r['gap2'] * r['y2'] for r in g2) / sx2
+        d2, t2, _ = ct(g2, lambda r: abs(r['y2']) - abs(r['y2'] - (a.b if a.b is not None else b2) * r['gap2']))
+        res['context_vs_gp2'] = {'rows': len(g2), 'slope': round(b2, 4), 'mae_gp2': round(st.mean(abs(r['y2']) for r in g2), 4), 'mae_gp': round(st.mean(abs(r['y']) for r in g2), 4),
+                                 'gain_of_gap_on_gp2': round(d2, 4), 't': round(t2, 2)}
     res['rule'] = {'1_slope_positive_t3': bool(b_all > 0 and res['slope']['t'] and res['slope']['t'] >= 3), '2_out_of_time_gain': res['mae']['gain'] >= 0.03 and res['mae']['t'] >= 3,
                    '3_bias_not_worse': abs(res['bias']['gp_plus_b_gap']) <= abs(res['bias']['gp']) or abs(res['bias']['gp_plus_b_gap']) <= 0.3}
     res['rule']['REGISTER'] = all(res['rule'].values())
-    json.dump(res, open(os.path.join(HERE, '..', 'data', 'minutes_market_gap.json'), 'w'), indent=1, default=float)
+    json.dump(res, open(os.path.join(HERE, '..', 'data', 'minutes_market_gap_confirm.json' if a.b is not None else 'minutes_market_gap.json'), 'w'), indent=1, default=float)
     print(json.dumps(res, indent=1, default=float))
 
 
