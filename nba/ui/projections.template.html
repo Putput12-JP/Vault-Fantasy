@@ -148,6 +148,9 @@ main{display:flex;flex-direction:column;gap:24px;padding:24px}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
 table.tsim td{white-space:nowrap}
 .sim-h{margin:18px 0 2px;font-size:14px;font-weight:600}
+.gpl .seg{margin:8px 0 4px}
+.gpl-h{margin:14px 0 4px;font-size:13px;font-weight:600}
+.gpl-h small{font-weight:400;color:var(--fg3);margin-left:6px}
 table.tsim td.sub{font-size:11.5px;color:var(--fg3);padding-top:0;border-top:0;text-align:left;white-space:normal}
 table.tsim td small{display:block;color:var(--fg3);font-size:11.5px}
 #tsimcard .kpis{margin-bottom:var(--gap)}
@@ -4002,6 +4005,7 @@ function show(v){
     if (v === 'pickrec') $('tpkncard').open = true;
     renderTrack();
     if (!trackTried) loadTrack();
+    if (!boardTried) loadBoard();                    // the open plays under each grade come from the live board
     return;
   }
   $('tname').textContent = 'Data Health';
@@ -4909,6 +4913,7 @@ async function loadBoard(){
     await ssMerge(b);
     PS.live = b; PS.liveSig = sig; PS.liveAt = Date.now() / 1000; PS.liveFetched = true;
     if (view === 'props' || view === 'mybets' || view === 'propboard') renderProps();
+    if (isTrack(view) && window.PBX) PBX.gradePlays();
     if (view === 'edges') renderEdges();
     if (view === 'tonight') renderTonight();
     if (view === 'lab' && JSON.stringify((l => l && [l.ids, l.confirmed])(labLineup(cur))) !== labSig) render();
