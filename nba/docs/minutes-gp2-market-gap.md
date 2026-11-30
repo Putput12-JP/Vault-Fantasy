@@ -1,0 +1,30 @@
+# Minutes GP2 phase 4c, live: the T-30 market line against GP. Registered before the outcome mode ran
+
+Written 2026-11-30 (Central), before `scripts/test_minutes_market_gap.py` read a single box score. Results go to the bottom of this file and `data/minutes_market_gap.json`. Nothing here changes pricing.
+Why: [phase 4](minutes-gp2-phase4.md) could not test the late market (the backtest file's current line is post-game for most rows; the opening-line version was unstable and thinly covered).
+The live market-implied test in [minutes-autopsy-and-implied-results.md](minutes-autopsy-and-implied-results.md) passed against v2 minutes only (slope 0.41, t 8.1, 632 player-games) and was never repeated on GP.
+
+## Logging: no change was needed
+The live recorder already logs every pre-tip ESPN prop line change-only with its timestamp (`snapshots/<day>/espn.jsonl`, key `game|book|athlete|type|ord`, value `[line, price]`, meta carries the type name),
+and GP minutes with their timestamp (`minutes.jsonl`, row slot 10). The line and the GP value as of 30 minutes before tip are therefore read at analysis time from the series; nothing new is logged.
+Limits found in the coverage check (no outcomes read): 6,761 pool rows 2026-10-29 to 2026-11-29 have a GP value at T-30; 3,131 (46%) also have two or more of the pts, reb, ast main lines at T-30.
+Coverage by GP band, rows with 2+ lines: 28+ min 1,742 of 1,797; 22-28 904 of 1,135; 15-22 465 of 1,391; 8-15 20 of 1,430; 0-8 none. The test therefore speaks to players above about 20 minutes only.
+
+## Quantities (fixed now)
+- **GP**: last non-null GP minutes at or before tip minus 30 minutes. **y** = actual minutes minus GP, players who played.
+- **L_s**: median over books of the last `Total Points / Rebounds / Assists` line (ord 0) at or before tip minus 30 minutes; a stat counts only if the line is at least 4.5 (pts), 2.5 (reb), 1.5 (ast).
+- **rate_s**: the player's season-to-date stat per minute from box scores strictly before the game (3+ games and 60+ minutes); stats with a zero rate are skipped.
+- **implied** = mean over available stats of L_s / rate_s (need 2 or more); **gap** = implied minus GP, clipped to +-15.
+This mixes minutes and per-minute rate (a pass means the market knows something about our minutes or our rates, not that it knows minutes), exactly as the earlier note says.
+
+## Rule (fixed now). The market gap is registered as a shadow guard only if ALL hold on the dev window (tip days 2026-10-29 to 2026-11-29)
+1. Slope of y on gap (through the origin) is positive with game-clustered t >= 3.
+2. Out of time: b fit on tip days through 2026-11-12, then GP + b x gap scored on tip days after 2026-11-12: MAE gain over GP of at least 0.03 minutes with game-clustered paired t >= 3.
+3. Bias of GP + b x gap no larger in absolute value than GP's, or within 0.3 minutes.
+The dev window is read once. If it passes, the **confirm window** is tip days from 2026-12-01 on: b is frozen at the whole-dev-window value, and one read on or after 1,500 scored rows must show MAE gain >= 0.03 with t >= 3. Only a pass on both registers a guard; nothing is priced either way.
+Anything else (rate-free versions, other stats, different lead times) is context and not run before the read.
+
+## Known weaknesses, stated now
+- The T-30 line contains news the model may already have (confirmed lineups feed GP at T-30), so a positive result can be "the market read the same lineup"; the second stage tells us whether GP2 removes it.
+- Selection: only rotation players with posted lines; lines are from the books ESPN lists, not a sharp book.
+- GP's own T-30 value is used, not the last pre-tip value the Minutes record scores, so numbers will differ from the record.
