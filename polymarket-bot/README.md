@@ -15,7 +15,7 @@ Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Pl
 
 | Trigger | Plays | Polymarket market | Record when wired (Nov 30 2026) |
 |---|---|---|---|
-| `rule_c` | untagged NBA prop Plays first seen from Nov 3 6 PM CT (nightly top 5, locked an hour before tip) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | 56-49, +5.5u, +5.2% on 105 settled, CLV +4.95% (in-sample record was +34.9% on 41) |
+| `rule_c` | untagged NBA prop Plays first seen from Nov 3 6 PM CT, minus rows the nightly top-5 lock passed over (`capOut`) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | Play set (what the Summary and Plays page count): 51-48, +1.4u, +1.5% on 99 settled, CLV +4.9%. In-sample rebuild was 29-12, +34.9% on 41. The raw ledger rows including capOut read 56-49, +5.2% on 105, which overstates it |
 | `aplus` | `nba-aplus` rule, stats `pts` and `pra` only | points, PRA | all stats 30-20, +11.7% on 50, CLV -5.6%; PRA 10-4 on 14; Pts none yet. PA and RA have no Polymarket market |
 
 Not wired: the 5/5 signal rule (`nba-sig5`), 3-4 on 7 settled. The A+ and signal rules sit on the minutes model refit on Nov 30; their registered forward read is Dec 22 (`nba/docs/signals-grades-forward-read.md`).

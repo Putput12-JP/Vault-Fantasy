@@ -2,7 +2,7 @@
 
 Triggers, each with its own switch and its own tag in the bot ledger:
   rule_c  an untagged NBA prop Play first seen on or after the Nov 3 2026 6 PM CT go-live of rule C
-          (gates.js NBA_FAIR_SINCE). The nightly top-5 lock has already picked these.
+          (gates.js NBA_FAIR_SINCE), and not stamped capOut by the nightly top-5 lock (those are not Plays).
   aplus   the 'nba-aplus' rule, only for the stats listed in config (pts, pra by default).
 The 5/5 signal rule ('nba-sig5') is not wired: 3-4 on 7 settled plays is too few to trade.
 """
@@ -12,6 +12,8 @@ RULE_C_SINCE = 1793750400   # Nov 3 2026 6:00 PM Central, gates.js NBA_FAIR_SINC
 def trigger_of(play, cfg):
     """The trigger name this play qualifies under, or None."""
     if play.get('sport') != 'nba' or play.get('kind') != 'prop':
+        return None
+    if play.get('capOut'):                       # logged, then passed over by the nightly top-5 lock: not a Play
         return None
     rule = play.get('rule')
     mkt = (play.get('prop') or {}).get('mkt')

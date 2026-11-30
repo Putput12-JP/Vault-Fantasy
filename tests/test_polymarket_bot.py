@@ -42,6 +42,8 @@ class Triggers(unittest.TestCase):
         self.assertIsNone(feed.trigger_of(play('nba-aplus', 'pa'), CFG))            # no Polymarket market
         self.assertIsNone(feed.trigger_of(play('nba-aplus', 'ra'), CFG))
         self.assertIsNone(feed.trigger_of(play('nba-sig5', 'pts'), CFG))            # 3-4 on 7: not wired
+        out = play(); out['capOut'] = True
+        self.assertIsNone(feed.trigger_of(out, CFG))                                # passed over by the nightly cap
 
 
 class Pricing(unittest.TestCase):
