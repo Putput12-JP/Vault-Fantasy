@@ -427,6 +427,9 @@ def main():
         {'name': 'News reaction clock', 'area': 'Edges', 'due': '2026-11-17', 'doc': 'update-plan.md',
          'rule': 'Minutes from an injury or lineup status change to each venue moving, and the edge available inside that window.', 'status': 'Recorder is logging the data'}]
     out = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'doc': DOC,
+           'minutes_basis': ('GP minutes. Prop model v2\'s stacker, variance and calibration were refit on GP minutes (docs/minutes-gp2-adopt-refit.md); the ROI and edge series here are on that basis.'
+                             if (p2 or {}).get('minutes_basis') == 'gp' else
+                             'v2 minutes. Priced minutes became GP on 2026-10-29 (docs/minutes-bakeoff-results.md); the ROI and edge series here were not re-run on GP, see docs/minutes-gp-promotion.md.'),
            'signals': signals, 'trials': TRIALS, 'spread': SPREAD, 'liquidity': LIQUIDITY, 'gate': GATE, 'log': log, 'pending': pending, 'extra': extra, 'finder': finder, 'myth': myth, 'dont': dont, 'game': game, 'minutes': minutes, 'usage': usage, 'props': props, 'consensus': consensus,
            'test': {'seasons': 'fit 2024-25, test 2025-26', 'player_games': (pf or {}).get('n_test'), 'games': (game or {}).get('games')}}
     json.dump(out, open(OUT, 'w'), separators=(',', ':'))
