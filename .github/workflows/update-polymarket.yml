@@ -39,16 +39,16 @@ jobs:
             git add data/polymarket.json data/pm_signal_log.json
             git commit -m "polymarket: refresh NFL game markets [skip ci]"
             pushed=0
-            for i in 1 2 3; do
+            for i in 1 2 3 4 5 6 7 8; do
               if git pull --rebase --autostash origin main && git push; then pushed=1; break; fi
               # A conflicting rebase stops half-way: abort it so the next try (and the runner) starts clean.
               if [ -d "$(git rev-parse --git-path rebase-merge)" ] || [ -d "$(git rev-parse --git-path rebase-apply)" ]; then
                 git rebase --abort || true
               fi
-              echo "push race, retrying ($i)..."; sleep 3
+              echo "push race, retrying ($i)..."; sleep $((2 + RANDOM % 7))
             done
             if [ "$pushed" != 1 ]; then
-              echo "::error::git push failed after 3 tries; this run's data was NOT published."
+              echo "::error::git push failed after 8 tries; this run's data was NOT published."
               exit 1
             fi
           fi

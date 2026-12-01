@@ -38,7 +38,7 @@ Point-in-time rules
 
 usage: scan_pm_holders.py --out DIR --sports nba|nfl|cfb|cbb [--loop --max-minutes 330] [--commit] [--max-req 400] [--dry-run]
 """
-import argparse, bisect, datetime as dt, glob, gzip, json, math, os, subprocess, sys, time, urllib.parse
+import argparse, bisect, datetime as dt, glob, gzip, json, math, os, random, subprocess, sys, time, urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_pm_ledger import (Budget, Client, COND_BATCH, CUTOFF_SEC, FULL_GAME, GAME_TAG, GAMMA, GAMMA_BATCH, PMDataError, SERIES,  # noqa: E402
@@ -466,14 +466,19 @@ def commit_push(repo, folder, sports, msg):
     if git(repo, "diff", "--cached", "--quiet").returncode != 0:
         if git(repo, "commit", "-q", "-m", msg).returncode != 0:
             return False
-    for _ in range(4):
-        if git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}").returncode == 0:
+    for attempt in range(10):
+        pushed = git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}")
+        if pushed.returncode == 0:
             return True
+        print(f"::warning::push to {BRANCH} lost a race (try {attempt + 1}): {(pushed.stderr or '').strip()[-200:]}")
         # the other job pushed first: replay our commits on top (the jobs write disjoint folders, so this never conflicts)
-        if git(repo, "fetch", "-q", "origin", BRANCH).returncode == 0 and git(repo, "rebase", "-q", "FETCH_HEAD").returncode != 0:
-            git(repo, "rebase", "--abort")
-            return False
-        time.sleep(2)
+        if git(repo, "fetch", "-q", "origin", BRANCH).returncode == 0:
+            rb = git(repo, "rebase", "-q", "FETCH_HEAD")
+            if rb.returncode != 0:
+                print(f"::error::rebase onto {BRANCH} failed: {(rb.stderr or rb.stdout or '').strip()[-300:]}")
+                git(repo, "rebase", "--abort")
+                return False
+        time.sleep(1 + random.random() * 4)           # the cbb poll pushes this branch every ~8 s, so jitter the retry
     return False
 
 
