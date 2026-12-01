@@ -8,6 +8,7 @@ on:
     paths:
       - 'workers/sharp-refresh/**'
       - 'tests/sharp_refresh_price_jobs.test.mjs'
+      - 'tests/sharp_refresh_dispatch.test.mjs'
       - '.github/workflows/nfl-book-tape.yml'
       - '.github/workflows/update-props.yml'
       - '.github/workflows/update-prop-history.yml'
@@ -34,4 +35,4 @@ jobs:
         with:
           node-version: 20
       - name: Price-job schedule tests
-        run: node --test tests/sharp_refresh_price_jobs.test.mjs
+        run: node --test tests/sharp_refresh_price_jobs.test.mjs tests/sharp_refresh_dispatch.test.mjs

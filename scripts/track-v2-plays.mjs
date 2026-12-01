@@ -20,7 +20,9 @@
              and Novig moneyline mids; the Novig spread or total only at the exact line). The game tape stores a quote only when it changes, so the
              last row before kickoff stands as the close, provided the recorder wrote some row in the 2h before kickoff. A line that moved is
              never converted, the CLV is left empty. An exchange quote wider than 6 points is not a close.
-   NBA props (nba-live/board.json, read from <dir>/nba_board.json) are logged the same way. They settle from ESPN's box score (the same summary the NBA
+   NBA props (nba-live/board.json, read from <dir>/nba_board.json) are logged the same way. From GATES.NBA_T15_SINCE every NBA play (rule C, the tagged
+     rules, and NBA game lines) is shown pending until 15 minutes before THAT game's tip; the ledger writes it only then, at the takeable book price
+     on that run. A play that no longer qualifies at lock is not logged. They settle from ESPN's box score (the same summary the NBA
      ledger reads; a game that is not final, or whose box has under 300 player minutes, is not settled yet; a player with no minutes is void) and
      their CLV is the exchange read at the exact line from the last run before tip, kept on the row as `lastRead` and frozen as the close when the
      game starts. A read older than 3 hours, or at another line, is not a close.
@@ -32,9 +34,11 @@
    usage: node scripts/track-v2-plays.mjs --dir=sharp-out [--data=data] [--now=UNIX]
    ════════════════════════════════════════════════════════════════════════ */
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import { actualOf, overlayEspn } from './track-prop-plays.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '..');
@@ -382,9 +386,183 @@ export function tagNbaShop(L) {
   return n;
 }
 
+/* Re-read the live ledgers from sharp-data. Used at the start of a Sharp Money run and again immediately before the write, so a
+   short lock-only write (nba-snapshots) that lands during a long poll (for example fetchNbaBoxes) is not overwritten. A git failure
+   returns null and the caller keeps what it has. */
+export const LEDGER_FILES = ['v2_plays.json', 'v2_watch.json', 'v2_passed.json'];
+export function readSharpDataLedgers(root = ROOT) {
+  try { execSync('git fetch -q --depth=1 origin sharp-data', { cwd: root, stdio: 'pipe' }); } catch { return null }
+  const out = {};
+  for (const f of LEDGER_FILES) {
+    try {
+      const body = execSync('git show origin/sharp-data:' + f, { cwd: root, encoding: 'utf8', maxBuffer: 80 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+      if (body) out[f] = JSON.parse(body);
+    } catch { /* file missing on the branch, or git not available */ }
+  }
+  return Object.keys(out).length ? out : null;
+}
+export function refetchLedgers(dir, root = ROOT) {
+  const got = readSharpDataLedgers(root);
+  if (!got) return 0;
+  let n = 0;
+  for (const f of LEDGER_FILES) {
+    if (got[f]) { writeFileSync(resolve(dir, f), JSON.stringify(got[f])); n++; }
+  }
+  return n;
+}
+/* Graded fields a remote (or lock-log) row may already hold. A stale local open row must not keep these when the remote is settled. */
+export const GRADED_FIELDS = ['status', 'units', 'actual', 'close', 'clv', 'closeFrom', 'settledAt', 'voidWhy', 'regraded', 'actualSrc', 'statWeek'];
+const clone = x => JSON.parse(JSON.stringify(x));
+const isGraded = r => !!(r && SETTLED.has(r.status));
+/* Incoming locked rows keep their first-sight price. Graded fields on the incoming row win over a stale local open (or older grade).
+   Ids listed in L.merged (removed by mergeDupPicks) are never resurrected. A missing id is added only when it is not a same-pick
+   duplicate of a row already kept. */
+export function absorbLockedRows(L, incoming) {
+  if (!L || !L.plays || !incoming || !incoming.plays) return 0;
+  const tomb = { ...(L.merged || {}), ...(incoming.merged || {}) };
+  let n = 0;
+  for (const [id, row] of Object.entries(incoming.plays)) {
+    if (!row) continue;
+    if (tomb[id]) continue;                                      // a mergeDupPicks removal: do not bring the id back
+    const have = L.plays[id];
+    if (!have) {
+      const pk = rowPick(row), hit = pk && sameGame(pickIndex(L).get(pk), row.start);
+      if (hit) { (L.merged || (L.merged = {}))[id] = hit.id; continue; }
+      L.plays[id] = clone(row); n++; continue;
+    }
+    if (row.first) have.first = clone(row.first);
+    if (row.firstSeen != null) have.firstSeen = row.firstSeen;
+    if (isGraded(row)) for (const k of GRADED_FIELDS) if (row[k] !== undefined) have[k] = clone(row[k]);
+    n++;
+  }
+  return n;
+}
+/* Append-only T-15 lock log on nba-data (the long Sharp Money job never force-pushes that branch). First line for an id is the lock. */
+export const LOCK_LOG = 'v2_nba_locks.jsonl';
+export function parseLockLog(text) {
+  const by = new Map();
+  if (!text) return by;
+  for (const line of String(text).split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e && e.id && e.row && !by.has(e.id)) by.set(e.id, e);
+    } catch { /* a torn last line */ }
+  }
+  return by;
+}
+export function readLockLogFiles(...paths) {
+  const by = new Map();
+  for (const p of paths) {
+    if (!p) continue;
+    try {
+      if (!existsSync(p)) continue;
+      for (const [id, e] of parseLockLog(readFileSync(p, 'utf8'))) if (!by.has(id)) by.set(id, e);
+    } catch { /* a missing or unreadable fallback is skipped */ }
+  }
+  return by.size ? by : null;
+}
+export function lockLogFallbackPath() {
+  return process.env.V2_LOCK_LOG_FALLBACK || (process.env.RUNNER_TEMP ? resolve(process.env.RUNNER_TEMP, LOCK_LOG) : resolve(tmpdir(), LOCK_LOG));
+}
+export function readNbaDataLockLog(root = ROOT) {
+  try { execSync('git fetch -q --depth=1 origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return readLockLogFiles(lockLogFallbackPath()); }
+  try {
+    const body = execSync('git show origin/nba-data:' + LOCK_LOG, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    const remote = body ? parseLockLog(body) : new Map();
+    const fb = readLockLogFiles(lockLogFallbackPath());
+    if (fb) for (const [id, e] of fb) if (!remote.has(id)) remote.set(id, e);
+    return remote.size ? remote : null;
+  } catch { return readLockLogFiles(lockLogFallbackPath()); }
+}
+function resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch }) {
+  if (locks) return locks;
+  if (readLockLogFn) return readLockLogFn();
+  const files = [];
+  if (lockLogPath) files.push(lockLogPath);
+  files.push(lockLogFallbackPath());
+  const local = readLockLogFiles(...files);
+  if (local) return local;
+  if (!noRefetch) return readNbaDataLockLog();
+  return null;
+}
+/* Restore any lock-log row missing or repriced on the ledger. Never changes first-sight of a log row. Skips merge tombstones. */
+export function reassertFromLockLog(L, log) {
+  if (!L || !L.plays || !log) return 0;
+  const list = log instanceof Map ? [...log.values()] : Array.isArray(log) ? log : [...parseLockLog(typeof log === 'string' ? log : '').values()];
+  let n = 0;
+  const tomb = L.merged || {};
+  for (const e of list) {
+    const id = e.id, row = e.row; if (!id || !row || tomb[id]) continue;
+    const have = L.plays[id];
+    if (!have) {
+      const pk = rowPick(row), hit = pk && sameGame(pickIndex(L).get(pk), row.start);
+      if (hit) { (L.merged || (L.merged = {}))[id] = hit.id; continue; }
+      L.plays[id] = clone(row); n++; continue;
+    }
+    const want = row.first && row.first.price && row.first.price.p, got = have.first && have.first.price && have.first.price.p;
+    if (row.first && (got !== want || JSON.stringify(have.first) !== JSON.stringify(row.first))) {
+      have.first = clone(row.first); n++;
+    }
+    if (row.firstSeen != null && have.firstSeen !== row.firstSeen) { have.firstSeen = row.firstSeen; n++; }
+    if (isGraded(row)) for (const k of GRADED_FIELDS) if (row[k] !== undefined) have[k] = clone(row[k]);
+  }
+  return n;
+}
+/* After a merge, stamp capOut / rebCapOut so a night cannot officially exceed 5 gate or 3 reb-a. Pre-cut rows are left to capOut's old rule. */
+export function stampLedgerCaps(L) {
+  if (!L || !L.plays || !gates.capOut) return 0;
+  const rows = Object.values(L.plays);
+  const out = gates.capOut(rows);
+  let n = 0;
+  for (const r of rows) {
+    if (!out.has(r.id)) continue;
+    if (r.firstSeen != null && r.firstSeen < GATES.NBA_T15_SINCE) continue;
+    if (r.rule === 'nba-reb-a') { if (!r.rebCapOut) { r.rebCapOut = true; n++; } }
+    else if (r.sport === 'nba' && r.kind === 'prop' && !r.rule) { if (!r.capOut) { r.capOut = true; n++; } }
+  }
+  return n;
+}
+export function stampLedgerFile(file) {
+  const L = loadLedger(file);
+  stampLedgerCaps(L);
+  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  return L;
+}
+/* The long-job CLI: refetch, fetch boxes (slow), then re-read sharp-data and reassert locks BEFORE settle, then run and write.
+   If the re-read fails, the write is skipped (fail closed) so a stale ledger cannot overwrite a lock. */
+export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, lockLogPath = null, locks = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
+  if (!noRefetch && tier === 'play') refetchLedgersFn(dir);
+  const file = resolve(dir, ledgerFile(tier));
+  const prev = loadLedger(file);
+  const nbaBoxes = await fetchNbaBoxesFn(prev, nowS);
+  const nflSnaps = await fetchNflSnapsFn(prev, nowS);
+  const Lwork = loadLedger(file);
+  if (!noRefetch) {
+    let incoming;
+    if (readFreshFn) {
+      incoming = readFreshFn();
+      if (incoming == null) return { L: Lwork, file, added: [], out: { settled: 0, void: 0, regraded: 0, closed: 0 }, merged: 0, skippedWrite: true, error: 'could not re-read sharp-data' };
+    } else {
+      const got = readSharpDataLedgers();
+      if (!got) return { L: Lwork, file, added: [], out: { settled: 0, void: 0, regraded: 0, closed: 0 }, merged: 0, skippedWrite: true, error: 'could not re-read sharp-data' };
+      incoming = got[ledgerFile(tier)];
+    }
+    if (incoming) absorbLockedRows(Lwork, incoming);
+  }
+  const log = resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch });
+  if (log) reassertFromLockLog(Lwork, log);
+  writeFileSync(file + '.tmp', JSON.stringify(Lwork)); renameSync(file + '.tmp', file);
+  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps, locks: log });
+  if (tier === 'play') stampLedgerCaps(result.L);
+  result.L.updated = nowS;
+  writeFileSync(result.file + '.tmp', JSON.stringify(result.L)); renameSync(result.file + '.tmp', result.file);
+  return result;
+}
+
 export const ledgerFile = tier => tier === 'play' ? 'v2_plays.json' : tier === 'watch' ? 'v2_watch.json' : 'v2_passed.json';
 
-export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {} }) {
+export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {}, locks = null }) {
   const D = rj(resolve(dir, 'data.json')), P = rj(resolve(dir, 'props.json')), T = rj(resolve(dir, 'prop_close_tape.json')), E = rj(resolve(dataDir, 'exchange_edge_live.json')), N = rj(resolve(dir, 'nba_board.json'));
   if (!D) throw new Error('no data.json in ' + dir);
   const file = resolve(dir, ledgerFile(tier)), L = loadLedger(file);
@@ -394,7 +572,7 @@ export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps
   const eg = E && E.generated ? Date.parse(E.generated) / 1000 : null;
   const Eok = E && eg != null && nowS - eg <= GATES.MAX_AGE ? E : null;
   const Lp = tier === 'play' ? L : loadLedger(resolve(dir, ledgerFile('play')));   // the nightly NBA cap counts the plays already logged
-  const built = gates.build({ D, P, T, E: Eok, N, now: nowS, L: Lp });
+  const built = gates.build({ D, P, T, E: Eok, N, now: nowS, L: Lp, locks });
   const cand = tier === 'play' ? built.cand : gates.stance(built.cand);        // Watch and Passed keep one side per market, so a bet is never logged as both Over and Under
   const season = P && P.props ? P.props.season : null, week = P && P.props ? P.props.week : null;
   const added = logPlays(L, cand, nowS, { edgeGenerated: eg, season, week, tier });
@@ -416,11 +594,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = resolve(arg('dir') || 'sharp-out'), dataDir = resolve(arg('data') || resolve(ROOT, 'data')), nowS = +arg('now') || Math.floor(Date.now() / 1000);
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
-  const prev = loadLedger(resolve(dir, ledgerFile(tier)));      // plays logged in an earlier run; one logged this run has not started
-  const nbaBoxes = await fetchNbaBoxes(prev, nowS), nflSnaps = await fetchNflSnaps(prev, nowS);
-  const { L, added, out, merged, skippedExch, file } = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });
-  L.updated = nowS;
-  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  if (arg('stamp-caps')) { stampLedgerFile(resolve(arg('stamp-caps'))); process.exit(0); }
+  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1', lockLogPath: arg('lock-log') || process.env.V2_LOCK_LOG || null });
+  if (result.skippedWrite) { console.error('v2 plays: skipped write: ' + result.error); process.exit(1); }
+  const { L, added, out, merged, skippedExch } = result;
   const s = summary(L);
   console.log(`v2 plays: ${added.length} new, ${merged} repeat rows merged, ${out.settled} settled, ${out.void} void, ${out.regraded} old voids regraded, ${out.closed} closes frozen; ledger ${s.n} plays (${s.open} open, ${s.w}-${s.l}, ${s.push} push, ${s.void} void, ${s.units}u, CLV on ${s.clvN}${s.held ? `, ${s.held} held back by the strict gates` : ''})${skippedExch ? '; exchange list too old, game plays off it not logged this run' : ''}`);
 }

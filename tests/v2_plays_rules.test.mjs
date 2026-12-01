@@ -11,7 +11,7 @@ import { logPlays } from '../scripts/track-v2-plays.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
-const NOW = 1_800_000_000, TIP = NOW + 1800;
+const NOW = 1_800_000_000, TIP = NOW + 600;   // 10 min to tip: past the T-15 lock, so rule plays log
 const DK = (line, o, u) => ['DraftKings', line, o, u, line, '+100', NOW - 900], PIN = (line, o, u) => ['Pinnacle', line, o, u, line, '-110', NOW - 900];
 function board(rules, extra = []) {
   return {
@@ -150,6 +150,26 @@ test('nba-reb-a cap: before the lock the top 3 show but are not logged; rows alr
   assert.equal(rebPlays(build(rebBoard(['A', 'A', 'A'], [0.04, 0.03, 0.02]), held)).filter(c => c.tier === 'play').length, 1, 'two slots taken: one left');
 });
 
+test('on a late run, two games already inside T-15 fill the rebounds cap in earlier-tip order, then grade and edge', () => {
+  const early = NOW + 200, late = NOW + 500;
+  const N = rebBoard(['A', 'A'], [0.01, 0.02], early);
+  N.games.push({ id: 'g2', tip: late, away: 'NYK', home: 'MIA' });
+  [0, 1, 2].forEach(i => {
+    const p = 40 + i;
+    N.players[p] = ['Reb L' + i, 'MIA', null, 's'];
+    N.props.push({ p, s: 'reb', g: 'g2', kal: [[5.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(5.5, '-110', '-110'), PIN(5.5, '-105', '-105')] });
+    N.rules.rows['g2|' + p + '|reb'] = [5.5, 'O', 2, 0, 'A+', 'O', 0.09 - i * 0.01];
+  });
+  const rs = rebPlays(build(N));
+  const play = rs.filter(c => c.tier === 'play' && !c.capPending);
+  const passed = rs.filter(c => c.rebCapped);
+  assert.equal(play.length, 3);
+  assert.equal(play.filter(c => c.start === early).length, 2, 'the earlier tip takes its two rebounds first');
+  assert.equal(play.filter(c => c.start === late).length, 1);
+  assert.ok(play.some(c => c.title.startsWith('Reb L0')), 'the leftover slot goes to the later tip\'s top grade and edge');
+  assert.equal(passed.length, 2);
+});
+
 test('a rebounds prop that is also five of five plays as nba-sig5, outside the cap', () => {
   const N = rebBoard(['A', 'A', 'A', 'A'], [0.04, 0.03, 0.02, 0.01]); N.rules.rows['g1|14|reb'][2] = 5;
   const c = rebPlays(build(N)).find(x => x.title === 'Reb 3 Over 5.5 Rebounds');
@@ -203,4 +223,32 @@ test('cfb-novig needs a 2% edge on some reference, and one side per market', () 
   const r = cfb([erow(), erow({ label: 'KSU', price: '+110', cost: 0.4762, fair: 0.5, ev: 0.05 })]);
   assert.equal(r.all.filter(c => c.tier === 'play').length, 1, 'both sides clear: only the better one plays');
   assert.equal(r.all.find(c => c.tier === 'play').side, 'KSU');
+});
+
+test('sig5 waits for T-15 of its own tip and is not logged before then', () => {
+  const earlyTip = NOW + 2 * 3600;
+  const r = build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }, []), null, NOW);
+  // default board tips at TIP (10 min out): should already be locked at NOW
+  const locked = nba(r, 'Disagree Dan Over 8.5 Rebounds');
+  assert.equal(locked.tier, 'play'); assert.equal(locked.rule, 'nba-sig5'); assert.ok(!locked.capPending);
+  const N = board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }); N.games[0].tip = earlyTip;
+  const c = nba(build(N, null, NOW), 'Disagree Dan Over 8.5 Rebounds');
+  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5');
+  assert.ok(c.capPending && /locks 15 min before tip/.test(c.cautions[0]));
+  const L = { plays: {} };
+  assert.equal(logPlays(L, build(N, null, NOW).cand, NOW, {}).length, 0, 'pending rule plays are not logged');
+});
+
+test('nba-aplus waits for T-15 the same way', () => {
+  const N = board({ 'g1|7|pra': [30.5, 'O', 3, 0, 'A+', 'O'] }); N.games[0].tip = NOW + 2 * 3600;
+  const c = nba(build(N, null, NOW), 'Combo Cal Over 30.5 Pts + Reb + Ast');
+  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-aplus');
+  assert.ok(c.capPending && /locks 15 min before tip/.test(c.cautions[0]));
+});
+
+test('heldBack: a stored rule row first seen too early after the T-15 cut is held', () => {
+  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-aplus' };
+  assert.ok(gates.heldBack(row).includes('t15'));
+  assert.deepEqual(gates.heldBack({ ...row, firstSeen: TIP - 10 * 60 }), []);
+  assert.ok(!gates.heldBack({ ...row, firstSeen: gates.GATES.NBA_T15_SINCE - 100 }).includes('t15'));
 });

@@ -9,12 +9,13 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadFixtures, runPage } from './v2_page_harness.mjs';
-import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout } from '../scripts/track-v2-plays.mjs';
+import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout, absorbLockedRows, trackV2Cli, reassertFromLockLog, parseLockLog, stampLedgerCaps } from '../scripts/track-v2-plays.mjs';
+import os from 'node:os';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 const { GATES } = gates;
-const NOW = 1_800_000_000, TIP = NOW + 1800;   // half an hour to tip: past the nightly NBA cap's lock (GATES.NBA_LOCK_MIN), so plays log
+const NOW = 1_800_000_000, TIP = NOW + 600;   // 10 min to tip: past the T-15 lock (GATES.NBA_LOCK_MIN), so plays log
 
 /* One game, DET @ BOS. Each prop below is one case. Kalshi rung: [line, bid, ask, open mid, bid size, ask size, changed]. Book row: [book, line, over, under, ...]. */
 function board(over = {}) {
@@ -160,13 +161,13 @@ test('rule C: under 3% over the exchange is a Pass for NBA props, stored or live
   const c = ray(one({ s: 'pts', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, '-103', '-117', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] }), 'Over 20.5 Points');
   assert.equal(GATES.NBA_MIN_EDGE, 0.03);
   assert.equal(c.tier, 'pass'); assert.match(c.reasons.join(' '), /need 3% or more/);
-  const row = { id: 'x', sport: 'nba', kind: 'prop', start: TIP, firstSeen: TIP - 3600, first: { price: { p: 0.507, kal: true }, refs: [{ n: 'Pinnacle', p: 0.522, edge: 0.03 }, { n: 'Exchange', p: 0.52, edge: 0.025 }] } };
+  const row = { id: 'x', sport: 'nba', kind: 'prop', start: TIP, firstSeen: TIP - 10 * 60, first: { price: { p: 0.507, kal: true }, refs: [{ n: 'Pinnacle', p: 0.522, edge: 0.03 }, { n: 'Exchange', p: 0.52, edge: 0.025 }] } };
   assert.deepEqual(gates.heldBack(row), ['edge']);
   row.first.refs[1].edge = 0.031; assert.deepEqual(gates.heldBack(row), []);
 });
 
 test('rule C re-scores stored NBA rows: the stored Kalshi flag first, then the Kalshi reads file; Passed rows it would play are promoted', () => {
-  const row = (o = {}) => ({ id: 'n|9|pts|20.5|over|' + TIP, sport: 'nba', kind: 'prop', start: TIP, firstSeen: TIP - 3 * 3600, status: 'won', units: 1.05,
+  const row = (o = {}) => ({ id: 'n|9|pts|20.5|over|' + TIP, sport: 'nba', kind: 'prop', start: TIP, firstSeen: TIP - 10 * 60, status: 'won', units: 1.05,
     first: { price: { p: 0.488, am: 105, book: 'DraftKings', ...(o.price || {}) }, refs: o.refs || [{ n: 'Pinnacle', p: 0.522, edge: 0.07 }, { n: 'Exchange', p: 0.52, edge: 0.066 }] } });
   try {
     gates.setKalshiReads(null);
@@ -193,7 +194,9 @@ test('rule C re-scores stored NBA rows: the stored Kalshi flag first, then the K
 const PRICES = ['+110', '+108', '+106', '+105', '+104', '+102', '+100'];
 const seven = (tip = TIP) => board({ games: [{ id: 'g1', tip, away: 'DET', home: 'BOS' }], outs: [], players: Object.fromEntries(PRICES.map((_, i) => [10 + i, ['Cap ' + i, 'BOS', null, 's']])),
   props: PRICES.map((am, i) => ({ p: 10 + i, s: 'pts', g: 'g1', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] })) });
-const capPlays = (N, now, L) => gates.build({ N, now, L, D: { games: [] }, P: null, T: null, E: null }).all.filter(c => c.sport === 'nba' && c.title.endsWith('Over 20.5 Points'));
+const capPlays = (N, now, L, locks) => gates.build({ N, now, L, locks, D: { games: [] }, P: null, T: null, E: null }).all.filter(c => c.sport === 'nba' && c.title.endsWith('Over 20.5 Points'));
+const sevenLate = (tip) => board({ games: [{ id: 'g2', tip, away: 'NYK', home: 'MIA' }], outs: [], players: Object.fromEntries(PRICES.map((_, i) => [20 + i, ['Late ' + i, 'MIA', null, 's']])),
+  props: PRICES.map((am, i) => ({ p: 20 + i, s: 'pts', g: 'g2', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] })) });
 
 test('nightly cap: before the lock the top 5 by edge show as Plays not yet locked, the rest Pass, and nothing is logged', () => {
   const tip = NOW + 3 * 3600, l = capPlays(seven(tip), NOW);
@@ -209,11 +212,11 @@ test('nightly cap: after the lock the top 5 log, and a later play only fills a s
   const L = { v: 1, plays: {} }, l = capPlays(seven(), NOW, L);
   assert.equal(l.filter(c => c.tier === 'play' && !c.capPending).length, 5);
   assert.equal(logPlays(L, l, NOW, opts).length, 5);
-  const again = capPlays(seven(), NOW + 300, L);
+  const again = capPlays(seven(), NOW + 60, L);
   assert.equal(again.filter(c => c.tier === 'play').length, 5, 'the logged five stay Plays');
-  assert.equal(logPlays(L, again, NOW + 300, opts).length, 0, 'no slot left');
+  assert.equal(logPlays(L, again, NOW + 60, opts).length, 0, 'no slot left');
   delete L.plays[Object.keys(L.plays)[0]];
-  assert.equal(capPlays(seven(), NOW + 600, L).filter(c => c.tier === 'play').length, 5, 'with 4 logged, one open slot goes to the next best');
+  assert.equal(capPlays(seven(), NOW + 120, L).filter(c => c.tier === 'play').length, 5, 'with 4 logged, one open slot goes to the next best');
 });
 
 test('nightly cap: plays logged before the cap shipped compete at the lock, and the ledger stamps each picked or capped', () => {
@@ -233,8 +236,8 @@ test('nightly cap: plays logged before the cap shipped compete at the lock, and 
   const by = i => L.plays[pre(i).id];
   assert.equal(by(4).capPick, true); assert.equal(by(5).capOut, true); assert.equal(by(6).capOut, true);
   assert.deepEqual([...gates.capOut(Object.values(L.plays))].sort(), [pre(5).id, pre(6).id].sort(), 'the record keeps the five the lock picked');
-  assert.equal(gates.capStamp(L, all, { N: seven(), now: NOW + 600 }), 0, 'stamped once');
-  assert.equal(capPlays(seven(), NOW + 600, L).filter(c => c.tier === 'play').length, 5);
+  assert.equal(gates.capStamp(L, all, { N: seven(), now: NOW + 120 }), 0, 'stamped once');
+  assert.equal(capPlays(seven(), NOW + 120, L).filter(c => c.tier === 'play').length, 5);
 });
 
 test('nightly cap on the stored record: the top 5 by first-sight edge seen by the lock, then later rows by time', () => {
@@ -258,17 +261,17 @@ test('an NBA play is logged once, with the player, game and line it needs to set
   assert.deepEqual({ ...r.prop }, { season: 'nba', week: null, pid: 'nba:1', espnId: 1, gid: 'g1', name: 'Play Er', team: 'BOS', pos: null, mkt: 'pts', label: 'Points', line: 24.5, side: 'over' });
   assert.equal(r.first.price.book, 'DraftKings');
   assert.equal(r.first.price.kal, true, 'the row stores that Kalshi quoted the line, which rule C re-scores it from');
-  assert.equal(logPlays(L, playsOf(board()), NOW + 600, opts).length, 0);
+  assert.equal(logPlays(L, playsOf(board()), NOW + 120, opts).length, 0);
 });
 
 test('the last exchange read before tip becomes the close, and a stale or moved read does not', () => {
   const L = { v: 1, plays: {} }; logPlays(L, playsOf(board()), NOW, opts);
   const P = Object.values(L.plays).find(x => x.prop.pid === 'nba:1');
-  assert.ok(noteNbaReads(L, board(), NOW + 600) >= 1);
-  assert.equal(P.lastRead.p, 0.6); assert.equal(P.lastRead.src, 'Kalshi'); assert.equal(P.lastRead.t, NOW + 600);
+  assert.ok(noteNbaReads(L, board(), NOW + 120) >= 1);
+  assert.equal(P.lastRead.p, 0.6); assert.equal(P.lastRead.src, 'Kalshi'); assert.equal(P.lastRead.t, NOW + 120);
   const moved = board(); moved.props[0].kal = [[25.5, 0.4, 0.42, 0.41, 1, 1, NOW]];
-  noteNbaReads(L, moved, NOW + 1200); assert.equal(P.lastRead.t, NOW + 600, 'no rung at the play\'s line: the earlier read stands');
-  assert.deepEqual(nbaClose(P), { p: 0.6, src: 'Kalshi', n: 1, t: NOW + 600 });
+  noteNbaReads(L, moved, NOW + 240); assert.equal(P.lastRead.t, NOW + 120, 'no rung at the play\'s line: the earlier read stands');
+  assert.deepEqual(nbaClose(P), { p: 0.6, src: 'Kalshi', n: 1, t: NOW + 120 });
   P.lastRead.t = TIP - 4 * 3600; assert.equal(nbaClose(P), null, 'a read 4 hours before tip is not a close');
   const U = { ...P, prop: { ...P.prop, side: 'under' }, lastRead: undefined }; noteNbaReads({ plays: { u: U } }, board(), NOW);
   assert.equal(U.lastRead.p, 0.4, 'the under is the other side of the over read');
@@ -327,4 +330,254 @@ test('older NBA prop rows are labelled DraftKings only, once, and nothing else i
   assert.deepEqual(L.plays.b.first.price.shop, ['DraftKings', 'FanDuel']);
   assert.equal(L.plays.c.first.price.shop, undefined); assert.equal(L.plays.d.first.price.shop, undefined);
   assert.equal(tagNbaShop(L), 0, 'a second run changes nothing');
+});
+
+test('T-15 is per game: a later tip stays pending after an earlier game on the same night has locked', () => {
+  /* two early-game qualifiers, so 3 cap slots remain for the later tip */
+  const early = NOW + 600, late = NOW + 3 * 3600;
+  const N = seven(early);
+  N.games = [{ id: 'g1', tip: early, away: 'DET', home: 'BOS' }, { id: 'g2', tip: late, away: 'NYK', home: 'MIA' }];
+  N.props = N.props.slice(0, 2);
+  N.props.push({ p: 20, s: 'pts', g: 'g2', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, '+110', '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] });
+  N.players[20] = ['Late Cap', 'MIA', null, 's'];
+  const l = capPlays(N, NOW);
+  const ready = l.filter(c => c.tier === 'play' && !c.capPending);
+  const pend = l.filter(c => c.tier === 'play' && c.capPending);
+  assert.equal(ready.length, 2); assert.ok(ready.every(c => c.start === early), 'the early game has locked');
+  assert.ok(pend.some(c => c.title.startsWith('Late Cap')), 'the later tip is still waiting');
+  assert.ok(pend.every(c => /locks 15 min before tip/.test(c.cautions[0])));
+  const L = { v: 1, plays: {} };
+  assert.ok(logPlays(L, l, NOW, opts).every(id => id.includes('|' + early + '|')), 'only the early game logs');
+});
+
+test('once the nightly cap is full, a later game is a Pass, not pending', () => {
+  const L = { v: 1, plays: {} };
+  logPlays(L, capPlays(seven(), NOW), NOW, opts);
+  assert.equal(Object.keys(L.plays).length, 5);
+  const late = NOW + 3 * 3600, N = seven(late);
+  const l = capPlays(N, NOW, L);
+  assert.equal(l.filter(c => c.tier === 'play').length, 0);
+  assert.ok(l.some(c => c.tier === 'pass' && /Outside tonight.s top 5/.test(c.reasons[0])));
+});
+
+test('30 minutes before tip an NBA prop is shown pending and is not logged; at T-10 it logs at the live book price', () => {
+  const mid = capPlays(seven(NOW + 30 * 60), NOW);
+  const pend = mid.filter(c => c.tier === 'play');
+  assert.equal(pend.length, 5);
+  assert.ok(pend.every(c => c.capPending && /locks 15 min before tip/.test(c.cautions[0])));
+  const L = { v: 1, plays: {} };
+  assert.equal(logPlays(L, pend, NOW, opts).length, 0);
+  const ready = capPlays(seven(NOW + 10 * 60), NOW);
+  assert.equal(ready.filter(c => c.tier === 'play' && !c.capPending).length, 5);
+  assert.equal(logPlays(L, ready, NOW, opts).length, 5);
+  const row = Object.values(L.plays)[0];
+  assert.equal(row.first.price.book, 'DraftKings');
+  assert.ok(row.first.price.p > 0 && row.firstSeen === NOW, 'the bet price is the takeable book price at the lock run');
+});
+
+test('heldBack: a post-cut row first seen more than 15 min before its own tip is held; a pre-cut row is not', () => {
+  const row = { id: 't15', sport: 'nba', kind: 'prop', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.56, kal: true }, refs: [{ n: 'Pinnacle', p: 0.6, edge: 0.07 }, { n: 'Exchange', p: 0.6, edge: 0.07 }] } };
+  assert.ok(row.firstSeen >= GATES.NBA_T15_SINCE);
+  assert.ok(gates.t15Early(row));
+  assert.ok(gates.heldBack(row).includes('t15'));
+  const old = { ...row, firstSeen: GATES.NBA_T15_SINCE - 100 };
+  assert.equal(gates.t15Early(old), false);
+  assert.ok(!gates.heldBack(old).includes('t15'));
+  const onTime = { ...row, firstSeen: TIP - 10 * 60 };
+  assert.equal(gates.t15Early(onTime), false);
+  assert.ok(!gates.heldBack(onTime).includes('t15'));
+});
+
+
+test('capOut: pre-cut rows use the old T-60 night lock', () => {
+  const start = GATES.NBA_T15_SINCE - 3600;
+  const oldLock = start - GATES.NBA_LOCK_MIN_OLD * 60;
+  const row = (i, edge, seen) => ({ id: 'pre' + i, sport: 'nba', kind: 'prop', status: 'won', start, firstSeen: seen, first: { worst: edge } });
+  const rs = [row(1, .03, oldLock - 100), row(2, .09, oldLock - 100), row(3, .05, oldLock - 100), row(4, .04, oldLock - 100), row(5, .07, oldLock - 100), row(6, .08, oldLock - 100), row(7, .20, oldLock + 60)];
+  assert.ok(rs.every(p => p.firstSeen < GATES.NBA_T15_SINCE));
+  assert.deepEqual([...gates.capOut(rs)].sort(), ['pre1', 'pre7']);
+});
+
+test('an NBA game line waits for T-15 of its own tip and is not logged before then', () => {
+  const start = NOW + 2 * 3600;
+  const D = { games: [{ key: 'nba:1', sport: 'nba', start, away: { abbr: 'DET', short: 'Pistons' }, home: { abbr: 'BOS', short: 'Celtics' },
+    behind: [{ book: 'DraftKings', m: 'ml', side: 'home', price: -150, fair: 0.65, ev: 0.08 }],
+    nov: { ml: { mid: 0.64 } }, kal: { bid: 0.63, ask: 0.65 } }] };
+  const early = gates.build({ D, now: NOW, P: null, T: null, E: null, N: null, L: null }).all.filter(c => c.sport === 'nba' && c.kind === 'book');
+  assert.ok(early.length >= 1);
+  assert.ok(early.every(c => c.tier === 'play' && c.capPending && /locks 15 min before tip/.test(c.cautions[0])));
+  const L = { v: 1, plays: {} };
+  assert.equal(logPlays(L, early, NOW, opts).length, 0);
+  const lateNow = start - 10 * 60;
+  const ready = gates.build({ D, now: lateNow, P: null, T: null, E: null, N: null, L: null }).all.filter(c => c.sport === 'nba' && c.kind === 'book');
+  assert.ok(ready.every(c => c.tier === 'play' && !c.capPending));
+  assert.ok(logPlays({ v: 1, plays: {} }, ready, lateNow, opts).length >= 1);
+});
+
+test('on a late run, two games already inside T-15 fill the cap in earlier-tip order, then edge', () => {
+  /* both tips are inside the 15-minute window. The later game has bigger edges, so an edge-only rank would fill the cap with late plays. */
+  const early = NOW + 200, late = NOW + 500;
+  const prop = (pid, gid, am) => ({ p: pid, s: 'pts', g: gid, kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] });
+  const N = board({
+    games: [{ id: 'g1', tip: early, away: 'DET', home: 'BOS' }, { id: 'g2', tip: late, away: 'NYK', home: 'MIA' }],
+    outs: [],
+    players: Object.assign({}, ...[0, 1, 2].map(i => ({ [20 + i]: ['Early ' + i, 'BOS', null, 's'] })), ...[0, 1, 2, 3].map(i => ({ [30 + i]: ['Late ' + i, 'MIA', null, 's'] }))),
+    props: [prop(20, 'g1', '+102'), prop(21, 'g1', '+100'), prop(22, 'g1', '+101'), prop(30, 'g2', '+110'), prop(31, 'g2', '+108'), prop(32, 'g2', '+106'), prop(33, 'g2', '+105')],
+  });
+  const l = capPlays(N, NOW);
+  const ready = l.filter(c => c.tier === 'play' && !c.capPending);
+  const passed = l.filter(c => c.tier === 'pass');
+  assert.equal(ready.length, 5);
+  assert.equal(ready.filter(c => c.start === early).length, 3, 'the earlier tip takes its three slots first');
+  assert.deepEqual(ready.filter(c => c.start === late).map(c => c.title).sort(), ['Late 0 Over 20.5 Points', 'Late 1 Over 20.5 Points'], 'the two leftover slots go to the later tip, by edge');
+  assert.ok(passed.some(c => c.title.startsWith('Late 2')));
+  assert.ok(passed.some(c => c.title.startsWith('Late 3')));
+});
+
+test('absorbLockedRows never drops a locked id or reprices its first sight', () => {
+  const L = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 200, first: { price: { p: 0.57 }, title: 'Late job' }, status: 'open' },
+    ours: { id: 'ours', firstSeen: 1, first: { price: { p: 0.5 } } },
+  } };
+  const incoming = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 100, first: { price: { p: 0.55 }, title: 'Lock' }, status: 'open' },
+    y: { id: 'y', firstSeen: 100, first: { price: { p: 0.6 }, title: 'Lock only' }, status: 'open' },
+  } };
+  absorbLockedRows(L, incoming);
+  assert.equal(L.plays.x.first.price.p, 0.55);
+  assert.equal(L.plays.x.first.title, 'Lock');
+  assert.equal(L.plays.x.firstSeen, 100);
+  assert.equal(L.plays.y.first.title, 'Lock only');
+  assert.ok(L.plays.ours);
+});
+
+test('a lock published during box fetch is merged before write and keeps its first-sight price', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v2lock-'));
+  const dataDir = path.join(dir, 'data');
+  fs.mkdirSync(dataDir);
+  fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ games: [] }));
+  const stale = { v: 1, plays: { old: { id: 'old', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 60, first: { price: { p: 0.52, book: 'DraftKings' }, title: 'Old' } } } };
+  fs.writeFileSync(path.join(dir, 'v2_plays.json'), JSON.stringify(stale));
+  const lockedId = 'p|' + TIP + '|nba:lock|pts|24.5|over';
+  const locked = { id: lockedId, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW, first: { title: 'Locked Play', price: { p: 0.55, book: 'DraftKings', kal: true } } };
+  let remote = JSON.parse(JSON.stringify(stale));
+  const refetchLedgersFn = d => { fs.writeFileSync(path.join(d, 'v2_plays.json'), JSON.stringify(stale)); return 1; };
+  const fetchNbaBoxesFn = async () => { remote = { v: 1, plays: { ...stale.plays, [lockedId]: JSON.parse(JSON.stringify(locked)) } }; return {}; };
+  const { L } = await trackV2Cli({ dir, dataDir, nowS: NOW, tier: 'play', refetchLedgersFn, readFreshFn: () => JSON.parse(JSON.stringify(remote)), fetchNbaBoxesFn, fetchNflSnapsFn: async () => ({}) });
+  try {
+    const row = L.plays[lockedId];
+    assert.ok(row, 'the locked id survives the long job write');
+    assert.equal(row.first.title, locked.first.title);
+    assert.equal(row.first.price.p, locked.first.price.p);
+    assert.equal(row.first.price.book, locked.first.price.book);
+    assert.equal(row.first.price.kal, locked.first.price.kal);
+    assert.equal(row.firstSeen, locked.firstSeen);
+    assert.ok(L.plays.old);
+    const written = JSON.parse(fs.readFileSync(path.join(dir, 'v2_plays.json'), 'utf8'));
+    assert.equal(written.plays[lockedId].first.price.p, locked.first.price.p);
+    assert.equal(written.plays[lockedId].first.price.book, locked.first.price.book);
+    assert.equal(written.plays[lockedId].firstSeen, locked.firstSeen);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('absorbLockedRows: remote graded fields win over a stale local open row', () => {
+  const L = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 200, first: { price: { p: 0.57 }, title: 'Late job' }, status: 'open' },
+  } };
+  const incoming = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 100, first: { price: { p: 0.55 }, title: 'Lock' }, status: 'won', units: 0.818, actual: 30, close: { p: 0.6 }, clv: 0.09, settledAt: 300 },
+  } };
+  absorbLockedRows(L, incoming);
+  assert.equal(L.plays.x.status, 'won');
+  assert.equal(L.plays.x.units, 0.818);
+  assert.equal(L.plays.x.actual, 30);
+  assert.deepEqual(L.plays.x.close, { p: 0.6 });
+  assert.equal(L.plays.x.clv, 0.09);
+  assert.equal(L.plays.x.first.price.p, 0.55, 'first sight stays the lock\'s');
+});
+
+test('absorbLockedRows does not resurrect an id mergeDupPicks already removed', () => {
+  const kept = { id: 'kept', sport: 'nba', kind: 'prop', start: TIP, firstSeen: 100, first: { price: { p: 0.55 } }, prop: { pid: 'nba:1', mkt: 'pts', line: 24.5, side: 'over' } };
+  const gone = { id: 'gone', sport: 'nba', kind: 'prop', start: TIP + 60, firstSeen: 200, first: { price: { p: 0.57 } }, prop: { pid: 'nba:1', mkt: 'pts', line: 24.5, side: 'over' } };
+  const L = { v: 1, plays: { kept }, merged: { gone: 'kept' } };
+  absorbLockedRows(L, { v: 1, plays: { kept, gone } });
+  assert.equal(L.plays.gone, undefined);
+  assert.equal(L.merged.gone, 'kept');
+  assert.ok(L.plays.kept);
+});
+
+test('after a merge, stampLedgerCaps holds a night to 5 gate and 3 reb-a official plays', () => {
+  const start = NOW + 600;
+  const row = (id, edge, extra = {}) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start, firstSeen: start - 10 * 60, first: { worst: edge, price: { p: 0.5 } }, ...extra });
+  const L = { v: 1, plays: Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['g' + i, row('g' + i, 0.09 - i * 0.01)])) };
+  L.plays.r0 = row('r0', 0.04, { rule: 'nba-reb-a' });
+  L.plays.r1 = row('r1', 0.03, { rule: 'nba-reb-a' });
+  L.plays.r2 = row('r2', 0.02, { rule: 'nba-reb-a' });
+  L.plays.r3 = row('r3', 0.01, { rule: 'nba-reb-a' });
+  stampLedgerCaps(L);
+  const gateOut = Object.values(L.plays).filter(p => !p.rule && p.capOut).map(p => p.id);
+  const rebOut = Object.values(L.plays).filter(p => p.rule === 'nba-reb-a' && (p.rebCapOut || gates.capOut(Object.values(L.plays)).has(p.id)));
+  assert.deepEqual(gateOut, ['g5'], 'the 6th gate play is held back');
+  assert.equal(Object.values(L.plays).filter(p => !p.rule && !p.capOut && p.id.startsWith('g')).length, 5);
+  assert.ok(rebOut.some(p => p.id === 'r3'), 'the 4th reb-a play is held back');
+  assert.equal(gates.capOut(Object.values(L.plays)).has('r3'), true);
+  assert.equal(gates.capOut(Object.values(L.plays)).has('r0'), false);
+});
+
+test('trackV2Cli skips the write when the sharp-data re-read fails', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v2fail-'));
+  const dataDir = path.join(dir, 'data');
+  fs.mkdirSync(dataDir);
+  fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ games: [] }));
+  const stale = { v: 1, plays: { old: { id: 'old', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 60, first: { price: { p: 0.52 } }, prop: { pid: 'nba:9', mkt: 'pts', line: 1, side: 'over' } } } };
+  const file = path.join(dir, 'v2_plays.json');
+  fs.writeFileSync(file, JSON.stringify(stale));
+  try {
+    const result = await trackV2Cli({ dir, dataDir, nowS: NOW, tier: 'play', refetchLedgersFn: () => 0, readFreshFn: () => null, fetchNbaBoxesFn: async () => ({}), fetchNflSnapsFn: async () => ({}) });
+    assert.equal(result.skippedWrite, true);
+    const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.deepEqual(written.plays.old.first, stale.plays.old.first);
+    assert.equal(written.plays.old.id, 'old');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a lock overwritten in the publish window is restored from the lock log unchanged, before tip', () => {
+  const lockedId = 'p|' + TIP + '|nba:lock|pts|24.5|over';
+  const locked = { id: lockedId, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW, first: { title: 'Locked Play', price: { p: 0.55, book: 'DraftKings', kal: true } } };
+  const logText = JSON.stringify({ t: NOW, id: lockedId, tier: 'play', row: locked }) + '\n';
+  const L = { v: 1, plays: { other: { id: 'other', first: { price: { p: 0.4 } }, status: 'open' } } };
+  assert.ok(NOW < TIP, 'the game has not tipped');
+  reassertFromLockLog(L, parseLockLog(logText));
+  assert.ok(L.plays[lockedId], 'the lock is back before tip');
+  assert.deepEqual(L.plays[lockedId].first, locked.first);
+  assert.equal(L.plays[lockedId].firstSeen, locked.firstSeen);
+  /* a later overwrite that reprices it is also repaired */
+  L.plays[lockedId].first = { title: 'Stale', price: { p: 0.62 } };
+  reassertFromLockLog(L, parseLockLog(logText));
+  assert.equal(L.plays[lockedId].first.price.p, 0.55);
+  assert.equal(L.plays[lockedId].first.title, 'Locked Play');
+});
+
+test('KEY: capNba counts jsonl locks; a later T-15 game cannot take a wiped slot (stays at 5)', () => {
+  const full = { v: 1, plays: {} };
+  logPlays(full, capPlays(seven(NOW + 600), NOW, full), NOW, {});
+  assert.equal(Object.keys(full.plays).length, 5);
+  const origIds = Object.keys(full.plays).sort();
+  const logText = Object.values(full.plays).map(row => JSON.stringify({ t: NOW, id: row.id, tier: 'play', row })).join('\n') + '\n';
+  const log = parseLockLog(logText);
+
+  const wiped = { v: 1, plays: {} };
+  const lateCands = capPlays(sevenLate(NOW + 900), NOW, wiped, log);
+  const latePlays = lateCands.filter(c => c.tier === 'play' && !c.capPending);
+  assert.equal(latePlays.length, 0, 'jsonl locks occupy the 5 slots, so the later game does not log');
+  const taken = logPlays(wiped, lateCands, NOW, {});
+  assert.equal(taken.length, 0);
+  assert.equal(Object.keys(wiped.plays).length, 0);
+
+  reassertFromLockLog(wiped, log);
+  assert.equal(Object.keys(wiped.plays).sort().join(), origIds.join());
+  stampLedgerCaps(wiped);
+  assert.equal(Object.keys(wiped.plays).length, 5);
+  const out = gates.capOut(Object.values(wiped.plays));
+  assert.equal(out.size, 0);
 });

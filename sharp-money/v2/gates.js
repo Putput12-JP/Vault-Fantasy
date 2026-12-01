@@ -23,11 +23,13 @@
        rebuilt record before NBA_FAIR_SINCE is in-sample: 1,958 settled rows, rules picked on Oct 20-27 and checked once on Oct 28 - Nov 2. */
     NBA_FAIR_AGREE: 0.01,  // Pinnacle and the exchange fair under 1 point apart (not 4) and Kalshi quoting the line. Rebuilt: 69-45, ROI +13.6% on 114; first seen before Oct 28 +20.7% (49), Oct 28 on +8.2% (65)
     NBA_MIN_EDGE: 0.03,  // and the price beats the exchange by 3%+, not 2%. Rebuilt under rule C: 3%+ went 32-16 (ROI +29.1%) on 48, 2-3% went 37-29 (+2.3%) on 66. In-sample, picked Nov 3
-    NBA_CAP: 5,          // at most 5 NBA prop plays a night: the top 5 by edge over the exchange an hour before the night's first tip, later plays fill open slots.
-                         // Rebuilt under rule C at 3%: 29-12 (ROI +34.9%) on 41 vs 32-16 (+29.1%) uncapped; the first 5 seen instead went 27-14 (+25.9%). In-sample, picked Nov 4
-    NBA_LOCK_MIN: 60,
+    NBA_CAP: 5,          // at most 5 NBA prop plays a night (rule C only). From NBA_T15_SINCE, slots fill as each game locks, 15 min before that game's tip.
+                         // Rebuilt under rule C at 3% under the old T-60 first-tip lock: 29-12 (ROI +34.9%) on 41 vs 32-16 (+29.1%) uncapped; the first 5 seen instead went 27-14 (+25.9%). In-sample, picked Nov 4
+    NBA_LOCK_MIN: 15,     // after NBA_T15_SINCE: minutes before THIS game's tip when every NBA play (gate, rule, game line) locks
+    NBA_LOCK_MIN_OLD: 60, // before the cut: minutes before the night's first tip (the Nov 4 cap)
+    NBA_T15_SINCE: 1796131200, // Dec 1, 2026 7:20 AM Central. Rows first seen before this keep the old official record. Bump to the merge time before shipping if older-code logs land after this cut.
     NBA_CAP_SINCE: 1793795408, // the cap shipped Nov 4, 2026 6:30 AM Central. NBA props logged before it for a night that locks after it compete at the lock like any other
-                         // candidate: the ledger stamps each capPick or capOut then (capStamp), instead of letting them hold the night's slots    // minutes before the night's first NBA tip when the top plays lock
+                         // candidate: the ledger stamps each capPick or capOut then (capStamp), instead of letting them hold the night's slots
     NBA_FAIR_SINCE: 1793750400, // Nov 3, 2026 6:00 PM Central: NBA prop rows first seen before this are re-scored from stored fields, after it they were judged live
     /* Second prices for spreads and totals (2026-11-25, Jacob's free-references plan; fixed before looking, not tuned). A free exchange quote counts
        as a source only at the exact same line, read within REF_WINDOW of the poll that read the book price, with a bid-ask gap of REF_MAX_GAP or
@@ -130,8 +132,11 @@
       if (!ex || !pn || ex.edge < GATES.NBA_MIN_EDGE || ex.edge > GATES.BIG_EDGE || pn.edge < 0 || px.dfs || px.exch) out.push('edge');
     } else if (px.p != null && px.p < GATES.MIN_PRICE) out.push('price');
     if (h != null && h >= GATES.EARLY_H) out.push('early');
+    if (t15Early(p)) out.push('t15');
     return out;
   }
+  /* t15 is a record restatement (logged too early after the cut). The row still occupies its market and its cap slot. */
+  const heldLive = p => heldBack(p).filter(r => r !== 't15');
   /* A Passed-ledger NBA prop that rule C would have played: it counts in the Play record (rebuilt, in-sample) and leaves Passed. Only rows first seen
      before NBA_FAIR_SINCE: after it the ledger judges with rule C itself, so a Passed row was passed on purpose (outside the night's top 5, the other
      side of a prop already played). Promoting those let them outrank the plays the lock actually logged. */
@@ -327,16 +332,19 @@
     return out.filter(c => c.kind !== 'book' || best[c.gk + '|' + c.m + '|' + c.side + '|' + (c.line == null ? '' : c.line) + c.title] === c);
   }
   /* ---- the nightly NBA prop cap (GATES.NBA_CAP) ----
-     A night is the Central-time date of the tip. Plays are logged once, at first sight, so the night's best can't be known as each one arrives:
-     instead they lock NBA_LOCK_MIN before the night's first tip. Before the lock the top open slots show as Plays marked not locked (capPending;
-     the ledger does not log them); at the lock the top slots by edge are logged; after it a new play fills a slot left open. The rest are Passes. */
+     A night is the Central-time date of the tip. From NBA_T15_SINCE every NBA play locks NBA_LOCK_MIN before THAT game's tip, not the night's first tip.
+     Before the lock a qualifying play shows as a Play marked not locked (capPending; the ledger does not log it). At the lock, remaining nightly slots
+     go to that game's qualifiers by edge; later games take slots still open. A play that no longer qualifies at lock is not a Play. The rest are Passes.
+     Rows first seen before NBA_T15_SINCE keep the old official record (T-60 before the night's first tip). */
   const nightOf = t => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/Chicago' });
   const ctTime = t => new Date(t * 1000).toLocaleTimeString('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' });
   const nbaKey = c => ['p', c.start, c.row.pid, c.row.mkt, c.row.line, c.side].join('|');      // scripts/track-v2-plays.mjs ledgerKey for a prop
   const CAP_WHY = n => 'Outside tonight\u2019s top ' + n + ' NBA props by edge over the exchange. Capped at ' + n + ' a night: rebuilt, the top ' + n + ' went 29-12 (ROI +35%) on 41 against 32-16 (+29%) uncapped.';
   /* A row logged before the cap shipped, for a night whose lock comes after it, not yet decided: it does not hold a slot, it competes for one. */
-  const lockOf = (r, tips) => (tips[nightOf(r.start)] || r.start) - GATES.NBA_LOCK_MIN * 60;
-  const preCap = (r, tips) => r.firstSeen < GATES.NBA_CAP_SINCE && r.capPick == null && r.capOut == null && lockOf(r, tips) > GATES.NBA_CAP_SINCE;
+  const nightLockOf = (r, tips) => (tips[nightOf(r.start)] || r.start) - GATES.NBA_LOCK_MIN_OLD * 60;
+  const gameLockOf = r => r.start - GATES.NBA_LOCK_MIN * 60;
+  const t15Early = p => !!(p && p.sport === 'nba' && p.firstSeen != null && p.start != null && p.firstSeen >= GATES.NBA_T15_SINCE && p.firstSeen < gameLockOf(p));
+  const preCap = (r, tips) => r.firstSeen < GATES.NBA_CAP_SINCE && r.capPick == null && r.capOut == null && nightLockOf(r, tips) > GATES.NBA_CAP_SINCE;
   const nightTips = N => { const t = {}; for (const g of (N && N.games) || []) if (g.tip) { const k = nightOf(g.tip); t[k] = Math.min(t[k] || Infinity, g.tip) } return t };
   /* The Play ledger, after a night locks: each pre-cap row is stamped capPick (still among the plays the cap keeps) or capOut (not). Stamps are
      added fields, like lastRead and close; the first-sight record is not touched. Returns how many rows were stamped. */
@@ -346,7 +354,7 @@
     const tips = nightTips(X.N), keep = new Set(all.filter(c => c.sport === 'nba' && c.kind === 'prop' && c.tier === 'play' && !c.capPending && c.capLock != null && X.now >= c.capLock).map(nbaKey));
     let n = 0;
     for (const r of Object.values((L && L.plays) || {})) {
-      if (!(r.sport === 'nba' && r.kind === 'prop' && preCap(r, tips)) || X.now < lockOf(r, tips) || X.now >= r.start) continue;
+      if (!(r.sport === 'nba' && r.kind === 'prop' && preCap(r, tips)) || X.now < nightLockOf(r, tips) || X.now >= r.start) continue;
       if (keep.has(r.id)) r.capPick = true; else r.capOut = true;
       n++;
     }
@@ -378,45 +386,94 @@
   }
   const SIDE_WHY = t => 'The other side' + (t ? ' (' + t + ')' : '') + ' is already a play, logged first. One side per market: a bet is never both Over and Under.';
   function sideLive(all, X) {
-    const rows = Object.values((X.L && X.L.plays) || {}).filter(r => !heldBack(r).length), kept = sideOut(rows).kept;
+    const rows = Object.values((X.L && X.L.plays) || {}).filter(r => !heldLive(r).length), kept = sideOut(rows).kept;
     all.forEach(c => {
       if (c.tier !== 'play' || !c.start) return;
       const s = sideOfCand(c), hit = (kept[mktOfCand(c)] || []).find(x => x.side !== s && Math.abs(x.start - c.start) <= SIDE_GAME);
       if (hit) { c.tier = 'pass'; c.sideOut = true; c.reasons = [SIDE_WHY(hit.title)] }
     });
   }
+  const LOCK_WHY = lock => 'Not locked yet: locks 15 min before tip (' + ctTime(lock) + ' CT).';
+  /* X.locks is the T-15 lock log (a Map from parseLockLog, or an array of {id,row}). Those rows occupy cap slots even if a later refresh wiped them from L.plays. */
+  function lockLogRows(X) {
+    const log = X && X.locks;
+    if (!log) return [];
+    const list = log instanceof Map ? [...log.values()] : Array.isArray(log) ? log : [];
+    return list.map(e => (e && e.row) || e).filter(Boolean);
+  }
   function capNba(all, X) {
     const N = X.N, plays = all.filter(c => c.sport === 'nba' && c.kind === 'prop' && c.tier === 'play');
     if (!plays.length) return;
     const tips = nightTips(N);
-    const lrows = Object.values((X.L && X.L.plays) || {}).filter(r => !heldBack(r).length), so = sideOut(lrows);
-    const logged = {}; for (const r of lrows) if (r.sport === 'nba' && r.kind === 'prop' && r.status !== 'void' && !r.rule && !so.has(r.id) && !r.capOut && !preCap(r, tips)) (logged[nightOf(r.start)] || (logged[nightOf(r.start)] = new Set())).add(r.id);
+    const lrows = Object.values((X.L && X.L.plays) || {}).filter(r => !heldLive(r).length), so = sideOut(lrows);
+    const logged = {};
+    const take = r => { if (r && r.sport === 'nba' && r.kind === 'prop' && r.status !== 'void' && !r.rule && !so.has(r.id) && !r.capOut && !preCap(r, tips) && !heldLive(r).length) (logged[nightOf(r.start)] || (logged[nightOf(r.start)] = new Set())).add(r.id); };
+    lrows.forEach(take);
+    lockLogRows(X).forEach(take);
     const by = {}; plays.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
     for (const [k, cs] of Object.entries(by)) {
-      const done = logged[k] || new Set(), lock = (tips[k] || Math.min(...cs.map(c => c.start))) - GATES.NBA_LOCK_MIN * 60;
-      const open = cs.filter(c => !done.has(nbaKey(c))).sort((a, b) => b.worst - a.worst);
-      const slots = Math.max(0, GATES.NBA_CAP - done.size);
-      open.forEach((c, i) => {
-        c.capLock = lock;
-        if (i >= slots) { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)]; return }
-        if (X.now < lock) { c.capPending = true; c.cautions = ['Not locked yet: tonight\u2019s top ' + GATES.NBA_CAP + ' by edge lock at ' + ctTime(lock) + ' CT.', ...c.cautions] }
+      const done = logged[k] || new Set(), slots = Math.max(0, GATES.NBA_CAP - done.size);
+      const open = cs.filter(c => !done.has(nbaKey(c)));
+      open.forEach(c => { c.capLock = gameLockOf(c) });
+      if (slots === 0) { open.forEach(c => { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)] }); continue }
+      const ready = open.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || b.worst - a.worst);
+      const wait = open.filter(c => X.now < c.capLock);
+      ready.forEach((c, i) => { if (i >= slots) { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)] } });
+      let left = Math.max(0, slots - Math.min(slots, ready.length));
+      const groups = {};
+      wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        const list = groups[start].sort((a, b) => b.worst - a.worst);
+        list.forEach((c, i) => {
+          if (i >= left) { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)]; return }
+          c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
+        });
+        left = Math.max(0, left - list.length);
       });
     }
   }
-  /* The stored record through the same cap: per night, the top NBA_CAP rows by first-sight edge among those seen by the lock (an hour before the
-     night's first tip in the record), then later rows by time into the slots left. Returns the ids the cap holds back. Pass rows that already
-     clear heldBack (and promoted Passed rows), so the count is the plays the record would otherwise show. */
-  /* The later side of a two-sided market (sideOut) is held back here too, before the cap ranks the night, so it neither counts nor takes a slot. */
+  /* The stored record through the same cap. Rows first seen before NBA_T15_SINCE use the old lock (an hour before the night's first tip):
+     the top NBA_CAP by first-sight edge among those seen by that lock, then later rows by time. From the cut, slots fill as each game
+     locks (15 min before that game's tip), earlier tips first, by edge at the lock then later rows by time into slots left.
+     Returns the ids the cap holds back. Pass rows that already clear heldBack (and promoted Passed rows), so the count is the plays the
+     record would otherwise show. The later side of a two-sided market (sideOut) is held back here too, before the cap ranks the night,
+     so it neither counts nor takes a slot. */
+  function capFill(rs, lock, slots, out) {
+    if (slots <= 0) { rs.forEach(p => out.add(p.id)); return 0 }
+    const w = p => (p.first && p.first.worst) != null ? p.first.worst : -9;
+    const early = rs.filter(p => p.firstSeen <= lock).sort((a, b) => w(b) - w(a)), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
+    let used = 0;
+    [...early, ...late].forEach(p => { if (used < slots) used++; else out.add(p.id) });
+    return slots - used;
+  }
   function capOut(rows) {
     const by = {}, out = new Set(), so = sideOut(rows);
     so.forEach(id => out.add(id));
     rows.forEach(p => { if (p && p.capOut) out.add(p.id) });      // a pre-cap row the lock passed over (capStamp)
     rows.filter(p => p && p.sport === 'nba' && p.kind === 'prop' && p.status !== 'void' && !p.rule && !p.capOut && !so.has(p.id)).forEach(p => (by[nightOf(p.start)] || (by[nightOf(p.start)] = [])).push(p));
     for (const rs of Object.values(by)) {
-      const lock = Math.min(...rs.map(p => p.start)) - GATES.NBA_LOCK_MIN * 60, w = p => (p.first && p.first.worst) != null ? p.first.worst : -9;
-      const early = rs.filter(p => p.firstSeen <= lock).sort((a, b) => w(b) - w(a)), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
-      [...early, ...late].forEach((p, i) => { if (i >= GATES.NBA_CAP) out.add(p.id) });
+      const pre = rs.filter(p => p.firstSeen < GATES.NBA_T15_SINCE), post = rs.filter(p => p.firstSeen >= GATES.NBA_T15_SINCE);
+      const oldLock = Math.min(...rs.map(p => p.start)) - GATES.NBA_LOCK_MIN_OLD * 60;
+      const left = capFill(pre, oldLock, GATES.NBA_CAP, out);
+      const groups = {};
+      post.forEach(p => (groups[p.start] || (groups[p.start] = [])).push(p));
+      let slots = left;
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        slots = capFill(groups[start], start - GATES.NBA_LOCK_MIN * 60, slots, out);
+      });
     }
+    /* Post-cut nba-reb-a: at most 3 a night (the rebounds cap), earlier tip first, then first-sight edge. Pre-cut reb-a rows are not held here. */
+    const reb = {};
+    rows.filter(p => p && p.rule === 'nba-reb-a' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.rebCapOut).forEach(p => (reb[nightOf(p.start)] || (reb[nightOf(p.start)] = [])).push(p));
+    for (const list of Object.values(reb)) {
+      const g = {}; list.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = 3;
+      Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
+        const w = p => (p.first && p.first.worst) != null ? p.first.worst : -9;
+        slots = capFill(g[start].slice().sort((a, b) => w(b) - w(a)), start - GATES.NBA_LOCK_MIN * 60, slots, out);
+      });
+    }
+    rows.forEach(p => { if (p && p.rebCapOut) out.add(p.id) });
     return out;
   }
 
@@ -429,8 +486,8 @@
        nba-aplus  NBA prop: A+ grade on Pts + Reb + Ast, Reb + Ast or Pts + Ast, on the grade's side, at the main line (build_prop_grades.py).
        nba-reb-a  NBA prop: Rebounds graded A+, A or A- with the grade on the Vault model's side, at the main line (build_prop_grades.py).
                   Capped at REB_CAP a night (Jacob, 2026-11-25): ranked by grade (A+, then A, then A-), then by model edge (the model's chance of
-                  its side minus the no-vig market's, board.rules[6]), then the better price, then the id. Like rule C's cap, the slots lock
-                  NBA_LOCK_MIN before the night's first tip (shown, not logged, until then); a slot logged earlier in the night stays taken.
+                  its side minus the no-vig market's, board.rules[6]), then the better price, then the id. From NBA_T15_SINCE the slots lock
+                  15 min before each game's tip (shown, not logged, until then); a slot logged earlier in the night stays taken.
                   Outside the top REB_CAP it is a Pass. A rebounds prop that also matches nba-sig5 plays as nba-sig5 and is not capped.
        cfb-novig  CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+ (on the board at all: Watch or Passed).
                   Also sorts first in Plays, ahead of the gates' plays, as do CFB Novig prices that clear every gate.
@@ -478,7 +535,7 @@
     return out;
   }
   function applyRules(all, X) {
-    const kept = sideOut(Object.values((X.L && X.L.plays) || {}).filter(r => !heldBack(r).length)).kept, pick = {};
+    const kept = sideOut(Object.values((X.L && X.L.plays) || {}).filter(r => !heldLive(r).length)).kept, pick = {};
     all.forEach(c => {
       const ids = rulesOf(c, X); if (!ids.length) return;
       c.rules = ids;
@@ -504,16 +561,34 @@
   const rebRank = (a, b) => (GRADE_RANK[b.ruleRow[4]] || 0) - (GRADE_RANK[a.ruleRow[4]] || 0) || rebEdge(b) - rebEdge(a) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function capReb(cs, X) {
     if (!cs.length) return;
-    const tips = nightTips(X.N), taken = {}, by = {};
-    Object.values((X.L && X.L.plays) || {}).forEach(r => { if (r && r.rule === 'nba-reb-a' && r.status !== 'void') taken[nightOf(r.start)] = (taken[nightOf(r.start)] || 0) + 1 });
+    const taken = {}, by = {}, seenReb = new Set();
+    const takeReb = r => { if (r && r.rule === 'nba-reb-a' && r.status !== 'void' && !seenReb.has(r.id)) { seenReb.add(r.id); taken[nightOf(r.start)] = (taken[nightOf(r.start)] || 0) + 1 } };
+    Object.values((X.L && X.L.plays) || {}).forEach(takeReb);
+    lockLogRows(X).forEach(takeReb);
     cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
     for (const [k, list] of Object.entries(by)) {
       list.sort(rebRank);
-      const slots = Math.max(0, REB_CAP - (taken[k] || 0)), lock = (tips[k] || Math.min(...list.map(c => c.start))) - GATES.NBA_LOCK_MIN * 60;
-      list.forEach((c, i) => {
-        c.capLock = lock;
-        if (i >= slots) { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || []; return }
-        if (X.now < lock) { c.capPending = true; c.cautions = ['Not locked yet: tonight\u2019s top ' + REB_CAP + ' rebounds plays lock at ' + ctTime(lock) + ' CT.', ...c.cautions] }
+      const slots = Math.max(0, REB_CAP - (taken[k] || 0));
+      list.forEach(c => { c.capLock = gameLockOf(c) });
+      if (slots === 0) {
+        list.forEach(c => { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || [] });
+        continue;
+      }
+      const ready = list.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || rebRank(a, b));
+      const wait = list.filter(c => X.now < c.capLock);
+      ready.forEach((c, i) => {
+        if (i >= slots) { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || [] }
+      });
+      let left = Math.max(0, slots - ready.length);
+      const groups = {};
+      wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        const gs = groups[start]; /* already in rebRank order from list.sort */
+        gs.forEach((c, i) => {
+          if (i >= left) { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || []; return }
+          c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
+        });
+        left = Math.max(0, left - gs.length);
       });
     }
   }
@@ -522,11 +597,22 @@
     const px = (p.first && p.first.price) || {}, out = [];
     if (!RULES[p.rule] || px.p == null) out.push('rule');
     if (p.sport === 'nba' && hoursOut(p) != null && hoursOut(p) >= GATES.EARLY_H) out.push('early');
+    if (t15Early(p)) out.push('t15');
     return out;
   }
   /* ════════ end of the Plays rules block ════════ */
   /* Every candidate with its tier, and the ones that are not 'none' ranked by worst-case edge. X.L, the Play ledger, is optional: it tells the
-     nightly NBA cap how many slots are already logged. */
+     nightly NBA cap how many slots are already logged. X.locks (the T-15 lock log) counts too, so a wiped ledger cannot reopen a taken slot. */
+  /* Any NBA play still marked Play that has not reached T-15 of its own tip waits: shown, not logged. capNba and capReb already stamped
+     their own pending rows. This covers rule plays (sig5, aplus) and NBA game lines, which had no lock wait before NBA_T15_SINCE. */
+  function nbaPending(all, X) {
+    all.forEach(c => {
+      if (c.sport !== 'nba' || c.tier !== 'play' || !c.start || c.capPending) return;
+      const lock = c.capLock != null ? c.capLock : gameLockOf(c);
+      c.capLock = lock;
+      if (X.now < lock) { c.capPending = true; c.cautions = [LOCK_WHY(lock), ...(c.cautions || [])] }
+    });
+  }
   function build(X) {
     const all = [...propCands(X), ...nbaPropCands(X), ...gameCands(X)];
     /* contradictions: both sides of one market clearing any reference at once */
@@ -536,6 +622,7 @@
     sideLive(all, X);
     capNba(all, X);
     applyRules(all, X);                                              // Plays rules block: after the cap, which stays rule C's
+    nbaPending(all, X);                                              // every remaining NBA play (sig5, aplus, game lines) waits for T-15 of its own tip
     const cand = all.filter(c => c.tier !== 'none').sort((a, b) => ((b.prio || 0) - (a.prio || 0)) || (b.worst == null ? -9 : b.worst) - (a.worst == null ? -9 : a.worst));
     cand.noneCount = all.length - cand.length;
     return { all, cand };
@@ -552,5 +639,5 @@
     return list.filter(c => top[key(c)].side === c.side);
   }
 
-  return { GATES, US, EXCH, MKT, held, heldBack, setKalshiReads, promoted, oldGate, capOut, sideOut, capStamp, cfbNovigRebuild, nightOf, hoursOut, stance, pct, spct, sgn, imp, devig, bookP, sideP, mean, tapeIndex, refsAt, lineRefs, judge, propCands, nbaPropCands, nbaExchangeNow, gameCands, build };
+  return { GATES, US, EXCH, MKT, held, heldBack, setKalshiReads, promoted, oldGate, capOut, sideOut, capStamp, cfbNovigRebuild, nightOf, hoursOut, stance, pct, spct, sgn, imp, devig, bookP, sideP, mean, tapeIndex, refsAt, lineRefs, judge, propCands, nbaPropCands, nbaExchangeNow, gameCands, build, t15Early, gameLockOf, heldLive };
 });
