@@ -66,6 +66,18 @@ def tape_old(key, today):
     return (today - d).days > TAPE_PRUNE_DAYS
 
 
+def first_moved(old, new):
+    """True when a play's first-sight record changed. A `price.shop` label added to a row that had none is not a change: track-v2-plays.mjs
+    tagNbaShop labels old NBA prop rows 'DraftKings only' (the price and book were never touched), and counting that as a rewrite blocked
+    every snapshot from 2026-11-19. A shop that already existed and then changed is still a change."""
+    if old == new:
+        return False
+    op, np_ = (old or {}).get('price'), (new or {}).get('price')
+    if isinstance(op, dict) and isinstance(np_, dict) and 'shop' not in op and 'shop' in np_:
+        return {**old, 'price': {**op, 'shop': np_['shop']}} != new
+    return True
+
+
 def check(name, old, new, today):
     """Problems moving from the previous snapshot to this one (empty list = safe to write)."""
     a, b = ids_of(name, old), ids_of(name, new)
@@ -81,7 +93,7 @@ def check(name, old, new, today):
         bad.append(f'{name}: {len(back)} settled rows went back to open, e.g. {back[:3]}')
     if name in V2:
         old_p, new_p = old.get('plays') or {}, new.get('plays') or {}
-        moved = [k for k in old_p if k in new_p and any(old_p[k].get(f) != new_p[k].get(f) for f in FROZEN)]
+        moved = [k for k in old_p if k in new_p and any(first_moved(old_p[k].get(f), new_p[k].get(f)) if f == 'first' else old_p[k].get(f) != new_p[k].get(f) for f in FROZEN)]
         if moved:
             bad.append(f'{name}: {len(moved)} plays changed their first-sight record, e.g. {moved[:3]}')
     return bad
