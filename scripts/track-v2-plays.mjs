@@ -409,22 +409,94 @@ export function refetchLedgers(dir, root = ROOT) {
   }
   return n;
 }
-/* Incoming rows already locked on sharp-data are kept: their first-sight price and firstSeen are never replaced, and an id that
-   exists only on the incoming ledger is copied in. Rows only on ours stay. */
+/* Graded fields a remote (or lock-log) row may already hold. A stale local open row must not keep these when the remote is settled. */
+export const GRADED_FIELDS = ['status', 'units', 'actual', 'close', 'clv', 'closeFrom', 'settledAt', 'voidWhy', 'regraded', 'actualSrc', 'statWeek'];
+const clone = x => JSON.parse(JSON.stringify(x));
+const isGraded = r => !!(r && SETTLED.has(r.status));
+/* Incoming locked rows keep their first-sight price. Graded fields on the incoming row win over a stale local open (or older grade).
+   Ids listed in L.merged (removed by mergeDupPicks) are never resurrected. A missing id is added only when it is not a same-pick
+   duplicate of a row already kept. */
 export function absorbLockedRows(L, incoming) {
   if (!L || !L.plays || !incoming || !incoming.plays) return 0;
+  const tomb = { ...(L.merged || {}), ...(incoming.merged || {}) };
   let n = 0;
   for (const [id, row] of Object.entries(incoming.plays)) {
+    if (!row) continue;
+    if (tomb[id]) continue;                                      // a mergeDupPicks removal: do not bring the id back
     const have = L.plays[id];
-    if (!have) { L.plays[id] = row; n++; continue; }
-    if (row.first) have.first = JSON.parse(JSON.stringify(row.first));
+    if (!have) {
+      const pk = rowPick(row), hit = pk && sameGame(pickIndex(L).get(pk), row.start);
+      if (hit) { (L.merged || (L.merged = {}))[id] = hit.id; continue; }
+      L.plays[id] = clone(row); n++; continue;
+    }
+    if (row.first) have.first = clone(row.first);
     if (row.firstSeen != null) have.firstSeen = row.firstSeen;
+    if (isGraded(row)) for (const k of GRADED_FIELDS) if (row[k] !== undefined) have[k] = clone(row[k]);
     n++;
   }
   return n;
 }
-/* The long-job CLI: refetch, fetch boxes (slow), run, then re-read sharp-data and absorb locked rows immediately before the write. */
-export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
+/* Append-only T-15 lock log on nba-data (the long Sharp Money job never force-pushes that branch). First line for an id is the lock. */
+export const LOCK_LOG = 'v2_nba_locks.jsonl';
+export function parseLockLog(text) {
+  const by = new Map();
+  if (!text) return by;
+  for (const line of String(text).split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const e = JSON.parse(line);
+      if (e && e.id && e.row && !by.has(e.id)) by.set(e.id, e);
+    } catch { /* a torn last line */ }
+  }
+  return by;
+}
+export function readNbaDataLockLog(root = ROOT) {
+  try { execSync('git fetch -q --depth=1 origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return null }
+  try {
+    const body = execSync('git show origin/nba-data:' + LOCK_LOG, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+    return body ? parseLockLog(body) : null;
+  } catch { return null }
+}
+/* Restore any lock-log row missing or repriced on the ledger. Never changes first-sight of a log row. Skips merge tombstones. */
+export function reassertFromLockLog(L, log) {
+  if (!L || !L.plays || !log) return 0;
+  const list = log instanceof Map ? [...log.values()] : Array.isArray(log) ? log : [...parseLockLog(typeof log === 'string' ? log : '').values()];
+  let n = 0;
+  const tomb = L.merged || {};
+  for (const e of list) {
+    const id = e.id, row = e.row; if (!id || !row || tomb[id]) continue;
+    const have = L.plays[id];
+    if (!have) {
+      const pk = rowPick(row), hit = pk && sameGame(pickIndex(L).get(pk), row.start);
+      if (hit) { (L.merged || (L.merged = {}))[id] = hit.id; continue; }
+      L.plays[id] = clone(row); n++; continue;
+    }
+    const want = row.first && row.first.price && row.first.price.p, got = have.first && have.first.price && have.first.price.p;
+    if (row.first && (got !== want || JSON.stringify(have.first) !== JSON.stringify(row.first))) {
+      have.first = clone(row.first); n++;
+    }
+    if (row.firstSeen != null && have.firstSeen !== row.firstSeen) { have.firstSeen = row.firstSeen; n++; }
+    if (isGraded(row)) for (const k of GRADED_FIELDS) if (row[k] !== undefined) have[k] = clone(row[k]);
+  }
+  return n;
+}
+/* After a merge, stamp capOut / rebCapOut so a night cannot officially exceed 5 gate or 3 reb-a. Pre-cut rows are left to capOut's old rule. */
+export function stampLedgerCaps(L) {
+  if (!L || !L.plays || !gates.capOut) return 0;
+  const rows = Object.values(L.plays);
+  const out = gates.capOut(rows);
+  let n = 0;
+  for (const r of rows) {
+    if (!out.has(r.id)) continue;
+    if (r.firstSeen != null && r.firstSeen < GATES.NBA_T15_SINCE) continue;
+    if (r.rule === 'nba-reb-a') { if (!r.rebCapOut) { r.rebCapOut = true; n++; } }
+    else if (r.sport === 'nba' && r.kind === 'prop' && !r.rule) { if (!r.capOut) { r.capOut = true; n++; } }
+  }
+  return n;
+}
+/* The long-job CLI: refetch, fetch boxes (slow), run, then re-read sharp-data and absorb locked rows immediately before the write.
+   If the re-read fails, the write is skipped (fail closed) so a stale ledger cannot overwrite a lock. */
+export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
   if (!noRefetch && tier === 'play') refetchLedgersFn(dir);
   const prev = loadLedger(resolve(dir, ledgerFile(tier)));
   const nbaBoxes = await fetchNbaBoxesFn(prev, nowS);
@@ -432,8 +504,19 @@ export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch 
   const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });
   const { L, file } = result;
   if (!noRefetch) {
-    const incoming = readFreshFn ? readFreshFn() : (readSharpDataLedgers() || {})[ledgerFile(tier)];
+    let incoming;
+    if (readFreshFn) {
+      incoming = readFreshFn();
+      if (incoming == null) return { ...result, skippedWrite: true, error: 'could not re-read sharp-data' };
+    } else {
+      const got = readSharpDataLedgers();
+      if (!got) return { ...result, skippedWrite: true, error: 'could not re-read sharp-data' };
+      incoming = got[ledgerFile(tier)];
+    }
     if (incoming) absorbLockedRows(L, incoming);
+    const log = readLockLogFn ? readLockLogFn() : readNbaDataLockLog();
+    if (log) reassertFromLockLog(L, log);
+    if (tier === 'play') stampLedgerCaps(L);
   }
   L.updated = nowS;
   writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
@@ -474,7 +557,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = resolve(arg('dir') || 'sharp-out'), dataDir = resolve(arg('data') || resolve(ROOT, 'data')), nowS = +arg('now') || Math.floor(Date.now() / 1000);
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
-  const { L, added, out, merged, skippedExch } = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1' });
+  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1' });
+  if (result.skippedWrite) { console.error('v2 plays: skipped write: ' + result.error); process.exit(1); }
+  const { L, added, out, merged, skippedExch } = result;
   const s = summary(L);
   console.log(`v2 plays: ${added.length} new, ${merged} repeat rows merged, ${out.settled} settled, ${out.void} void, ${out.regraded} old voids regraded, ${out.closed} closes frozen; ledger ${s.n} plays (${s.open} open, ${s.w}-${s.l}, ${s.push} push, ${s.void} void, ${s.units}u, CLV on ${s.clvN}${s.held ? `, ${s.held} held back by the strict gates` : ''})${skippedExch ? '; exchange list too old, game plays off it not logged this run' : ''}`);
 }

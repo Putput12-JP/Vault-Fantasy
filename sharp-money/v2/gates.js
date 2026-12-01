@@ -452,6 +452,18 @@
         slots = capFill(groups[start], start - GATES.NBA_LOCK_MIN * 60, slots, out);
       });
     }
+    /* Post-cut nba-reb-a: at most 3 a night (the rebounds cap), earlier tip first, then first-sight edge. Pre-cut reb-a rows are not held here. */
+    const reb = {};
+    rows.filter(p => p && p.rule === 'nba-reb-a' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.rebCapOut).forEach(p => (reb[nightOf(p.start)] || (reb[nightOf(p.start)] = [])).push(p));
+    for (const list of Object.values(reb)) {
+      const g = {}; list.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = 3;
+      Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
+        const w = p => (p.first && p.first.worst) != null ? p.first.worst : -9;
+        slots = capFill(g[start].slice().sort((a, b) => w(b) - w(a)), start - GATES.NBA_LOCK_MIN * 60, slots, out);
+      });
+    }
+    rows.forEach(p => { if (p && p.rebCapOut) out.add(p.id) });
     return out;
   }
 

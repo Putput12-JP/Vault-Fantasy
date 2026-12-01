@@ -1302,13 +1302,14 @@ def commit(root):
     try:                                                    # Sharp Money V2 NBA lock (lock_v2_plays.py): write pending plays at T-15 using this poll's board. Never stops the recorder.
         import lock_v2_plays
         ws = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-        rec = lock_v2_plays.run(BOARD, int(time.time()), ws)
+        rec = lock_v2_plays.run(BOARD, int(time.time()), ws, data_root=root)
         if rec not in ('quiet', 'unchanged', 'no-board'):
             print('v2 lock', rec, flush=True)
     except Exception as e:
         print('v2 lock skipped', type(e).__name__, str(e)[:200], flush=True)
     git = ['git', '-C', root]
-    subprocess.run(git + ['add', '-A', 'snapshots', 'status.json'] + [p for p in ('novig', 'track.json', 'results', 'bets', 'leans', 'gpicks', 'xstats', 'season_types.json') if os.path.exists(os.path.join(root, p))], check=True)
+    extra = [p for p in ('novig', 'track.json', 'results', 'bets', 'leans', 'gpicks', 'xstats', 'season_types.json', 'v2_nba_locks.jsonl') if os.path.exists(os.path.join(root, p))]
+    subprocess.run(git + ['add', '-A', 'snapshots', 'status.json'] + extra, check=True)
     if subprocess.run(git + ['diff', '--cached', '--quiet']).returncode == 0:
         return
     stamp = dt.datetime.now(ET).strftime('%Y-%m-%d %H:%M ET')

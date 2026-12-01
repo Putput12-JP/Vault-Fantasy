@@ -1,10 +1,14 @@
 """Short Sharp Money V2 NBA lock. Called from snapshot.py after each poll, with no workflow edit.
 
 When any NBA tip is inside WINDOW_MIN minutes, pull the live ledgers from sharp-data, run
-scripts/track-v2-plays.mjs against this poll's board, and if the ledgers changed, force-push
-them back onto sharp-data (other sharp-data files are kept). A failure here never stops the
-recorder. The long Sharp Money job re-fetches the ledger before it writes, so it does not
-overwrite a lock that landed during its poll.
+scripts/track-v2-plays.mjs against this poll's board, and if the ledgers changed, push them
+back onto sharp-data with fetch + absorb + --force-with-lease (retry). A failure here never
+stops the recorder.
+
+Every newly locked play is also appended to v2_nba_locks.jsonl on nba-data, a branch the
+long Sharp Money job never force-pushes. Each later poll, and every track-v2-plays run,
+re-asserts any lock-log row missing or repriced on sharp-data, so a lock overwritten by
+the long job's git push -f is restored on the next poll, still before tip or grade.
 """
 from __future__ import annotations
 
@@ -16,6 +20,8 @@ import sys
 import tempfile
 
 WINDOW_MIN = 25
+REASSERT_AFTER = 4 * 3600          # keep restoring until 4h after tip (settle waits 3h)
+LOCK_LOG = 'v2_nba_locks.jsonl'
 LEDGERS = ('v2_plays.json', 'v2_watch.json', 'v2_passed.json')
 NEEDED = (
     'scripts/track-v2-plays.mjs',
@@ -37,6 +43,74 @@ def tips_soon(board, now, window_s=WINDOW_MIN * 60):
     return False
 
 
+def load_lock_log(path):
+    """First line for an id is the lock. Returns {id: entry}."""
+    out = {}
+    if not path or not os.path.isfile(path):
+        return out
+    with open(path) as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                e = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if e.get('id') and e.get('row') and e['id'] not in out:
+                out[e['id']] = e
+    return out
+
+
+def append_lock_log(path, now, rows, tier='play'):
+    """Append newly locked rows. An id already in the log is not written again."""
+    if not path or not rows:
+        return 0
+    have = load_lock_log(path)
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    n = 0
+    with open(path, 'a') as f:
+        for row in rows:
+            i = row.get('id')
+            if not i or i in have:
+                continue
+            f.write(json.dumps({'t': int(now), 'id': i, 'tier': tier, 'row': row}, separators=(',', ':')) + '\n')
+            have[i] = True
+            n += 1
+    return n
+
+
+def locks_pending(entries, now):
+    return any((e.get('row') or {}).get('start', 0) > now - REASSERT_AFTER for e in (entries or {}).values())
+
+
+def reassert_ledger(plays, entries, merged=None):
+    """Copy any lock-log row that is missing or whose first-sight price drifted. Never resurrects merge tombstones.
+    Returns how many rows were restored or repaired."""
+    tomb = merged or {}
+    n = 0
+    for i, e in (entries or {}).items():
+        if tomb.get(i):
+            continue
+        row = e.get('row')
+        if not row:
+            continue
+        have = plays.get(i)
+        if not have:
+            plays[i] = json.loads(json.dumps(row))
+            n += 1
+            continue
+        want = ((row.get('first') or {}).get('price') or {}).get('p')
+        got = ((have.get('first') or {}).get('price') or {}).get('p')
+        if row.get('first') and (got != want or have.get('first') != row.get('first')):
+            have['first'] = json.loads(json.dumps(row['first']))
+            n += 1
+        if row.get('firstSeen') is not None and have.get('firstSeen') != row.get('firstSeen'):
+            have['firstSeen'] = row['firstSeen']
+            n += 1
+    return n
+
+
 def _run(cmd, cwd=None, check=False, quiet=True):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if check and r.returncode != 0:
@@ -48,7 +122,7 @@ def _ensure_files(ws):
     missing = [f for f in NEEDED if not os.path.isfile(os.path.join(ws, f))]
     if not missing:
         return
-    _run(['git', '-C', ws, 'sparse-checkout', 'add', *missing] , quiet=True)
+    _run(['git', '-C', ws, 'sparse-checkout', 'add', *missing], quiet=True)
     if any(not os.path.isfile(os.path.join(ws, f)) for f in missing):
         _run(['git', '-C', ws, 'checkout', '-f', 'HEAD', '--', *missing])
 
@@ -63,13 +137,36 @@ def _show(git_cwd, ref, path, dest):
     return True
 
 
-def run(board_path, now, workspace, repo='origin'):
+def _ledger(path):
+    if not os.path.isfile(path):
+        return {'v': 1, 'plays': {}}
+    return json.load(open(path))
+
+
+def run(board_path, now, workspace, repo='origin', data_root=None):
     if not os.path.isfile(board_path):
         return 'no-board'
     board = json.load(open(board_path))
-    if not tips_soon(board, now):
+    log_path = os.path.join(data_root, LOCK_LOG) if data_root else None
+    entries = load_lock_log(log_path) if log_path else {}
+    soon = tips_soon(board, now)
+    pending = locks_pending(entries, now)
+    if not soon and not pending:
         return 'quiet'
     _ensure_files(workspace)
+    statuses = []
+    if soon:
+        statuses.append(_lock_now(board_path, now, workspace, repo, log_path))
+    if pending or (log_path and os.path.isfile(log_path)):
+        statuses.append(_reassert_published(workspace, repo, log_path, now))
+    # Prefer a concrete outcome over 'quiet'
+    for s in ('published', 'reasserted', 'track-fail', 'push-fail', 'unchanged'):
+        if s in statuses:
+            return s
+    return statuses[-1] if statuses else 'quiet'
+
+
+def _lock_now(board_path, now, workspace, repo, log_path):
     tmp = tempfile.mkdtemp(prefix='v2lock-')
     try:
         shutil.copy(board_path, os.path.join(tmp, 'nba_board.json'))
@@ -77,16 +174,21 @@ def run(board_path, now, workspace, repo='origin'):
         for f in ('data.json',) + LEDGERS:
             _show(workspace, f'{repo}/sharp-data', f, os.path.join(tmp, f))
         if not os.path.isfile(os.path.join(tmp, 'data.json')):
-            # game-line cands need a data.json; an empty slate still lets props lock
             json.dump({'games': []}, open(os.path.join(tmp, 'data.json'), 'w'))
         data_dir = os.path.join(tmp, 'data')
         os.makedirs(data_dir, exist_ok=True)
         if not _show(workspace, 'HEAD', 'data/exchange_edge_live.json', os.path.join(data_dir, 'exchange_edge_live.json')):
             json.dump({'rows': []}, open(os.path.join(data_dir, 'exchange_edge_live.json'), 'w'))
         before = {}
+        before_ids = set()
         for f in LEDGERS:
             p = os.path.join(tmp, f)
             before[f] = open(p).read() if os.path.isfile(p) else ''
+            if f == 'v2_plays.json' and before[f]:
+                try:
+                    before_ids = set(json.loads(before[f]).get('plays') or {})
+                except json.JSONDecodeError:
+                    before_ids = set()
         node = shutil.which('node') or 'node'
         for tier in ('play', 'watch', 'pass'):
             extra = ['--tier=' + tier] if tier != 'play' else []
@@ -98,6 +200,13 @@ def run(board_path, now, workspace, repo='origin'):
                 return 'track-fail'
             if r.stdout:
                 print('v2 lock', tier, r.stdout.strip(), flush=True)
+        # Durable log first, so a failed sharp-data push is still restored on the next poll.
+        after = _ledger(os.path.join(tmp, 'v2_plays.json'))
+        new_rows = [row for i, row in (after.get('plays') or {}).items() if i not in before_ids and row.get('sport') == 'nba']
+        if log_path and new_rows:
+            n = append_lock_log(log_path, now, new_rows, 'play')
+            if n:
+                print('v2 lock log', n, flush=True)
         changed = [f for f in LEDGERS if (open(os.path.join(tmp, f)).read() if os.path.isfile(os.path.join(tmp, f)) else '') != before[f]]
         if not changed:
             return 'unchanged'
@@ -106,9 +215,29 @@ def run(board_path, now, workspace, repo='origin'):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _reassert_published(workspace, repo, log_path, now):
+    entries = load_lock_log(log_path)
+    if not locks_pending(entries, now):
+        return 'unchanged'
+    tmp = tempfile.mkdtemp(prefix='v2lock-ra-')
+    try:
+        _run(['git', '-C', workspace, 'fetch', '-q', '--depth=1', repo, 'sharp-data'])
+        if not _show(workspace, f'{repo}/sharp-data', 'v2_plays.json', os.path.join(tmp, 'v2_plays.json')):
+            return 'unchanged'
+        L = _ledger(os.path.join(tmp, 'v2_plays.json'))
+        n = reassert_ledger(L.setdefault('plays', {}), entries, L.get('merged'))
+        if not n:
+            return 'unchanged'
+        json.dump(L, open(os.path.join(tmp, 'v2_plays.json'), 'w'), separators=(',', ':'))
+        rec = _publish(workspace, repo, tmp, ['v2_plays.json'])
+        return 'reasserted' if rec == 'published' else rec
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def _publish(workspace, repo, tmp, changed):
     """Copy updated ledgers onto a fresh sharp-data checkout and push. If the long Sharp Money
-    job force-pushed in the meantime, retry once from the latest tip, then force-with-lease."""
+    job force-pushed in the meantime, retry from the latest tip (re-assert locks), then force-with-lease."""
     url = (_run(['git', '-C', workspace, 'remote', 'get-url', repo]).stdout or '').strip() or repo
     dest = tempfile.mkdtemp(prefix='v2lock-sd-')
     try:
@@ -118,6 +247,7 @@ def _publish(workspace, repo, tmp, changed):
             if r2.returncode != 0:
                 print('v2 lock checkout failed', (r.stderr or r2.stderr or '')[-300], flush=True)
                 return 'push-fail'
+
         def commit_ledgers():
             for f in changed:
                 shutil.copy(os.path.join(tmp, f), os.path.join(dest, f))
@@ -128,6 +258,7 @@ def _publish(workspace, repo, tmp, changed):
                 return False
             _run(['git', '-C', dest, 'commit', '-q', '-m', 'sharp money: NBA T-15 lock [skip ci]'], check=True)
             return True
+
         if not commit_ledgers():
             return 'unchanged'
         p = _run(['git', '-C', dest, 'push', '-q', 'origin', 'HEAD:sharp-data'])
@@ -147,9 +278,10 @@ def _publish(workspace, repo, tmp, changed):
 
 
 if __name__ == '__main__':
-    # usage: python3 nba/scripts/lock_v2_plays.py --board=... --now=UNIX --workspace=...
+    # usage: python3 nba/scripts/lock_v2_plays.py --board=... --now=UNIX --workspace=... [--data-root=...]
     args = {a.split('=', 1)[0].lstrip('-'): (a.split('=', 1)[1] if '=' in a else True) for a in sys.argv[1:]}
     board = args.get('board') or os.environ.get('BOARD')
     ws = os.path.abspath(args.get('workspace') or os.path.join(os.path.dirname(__file__), '..', '..'))
+    root = args.get('data-root') or args.get('data_root')
     now = int(args.get('now') or __import__('time').time())
-    print(run(board, now, ws))
+    print(run(board, now, ws, data_root=root))

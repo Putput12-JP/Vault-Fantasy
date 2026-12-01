@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadFixtures, runPage } from './v2_page_harness.mjs';
-import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout, absorbLockedRows, trackV2Cli } from '../scripts/track-v2-plays.mjs';
+import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout, absorbLockedRows, trackV2Cli, reassertFromLockLog, parseLockLog, stampLedgerCaps } from '../scripts/track-v2-plays.mjs';
 import os from 'node:os';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
@@ -471,4 +471,82 @@ test('a lock published during box fetch is merged before write and keeps its fir
     const written = JSON.parse(fs.readFileSync(path.join(dir, 'v2_plays.json'), 'utf8'));
     assert.deepEqual(written.plays[lockedId].first, locked.first);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('absorbLockedRows: remote graded fields win over a stale local open row', () => {
+  const L = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 200, first: { price: { p: 0.57 }, title: 'Late job' }, status: 'open' },
+  } };
+  const incoming = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 100, first: { price: { p: 0.55 }, title: 'Lock' }, status: 'won', units: 0.818, actual: 30, close: { p: 0.6 }, clv: 0.09, settledAt: 300 },
+  } };
+  absorbLockedRows(L, incoming);
+  assert.equal(L.plays.x.status, 'won');
+  assert.equal(L.plays.x.units, 0.818);
+  assert.equal(L.plays.x.actual, 30);
+  assert.deepEqual(L.plays.x.close, { p: 0.6 });
+  assert.equal(L.plays.x.clv, 0.09);
+  assert.equal(L.plays.x.first.price.p, 0.55, 'first sight stays the lock\'s');
+});
+
+test('absorbLockedRows does not resurrect an id mergeDupPicks already removed', () => {
+  const kept = { id: 'kept', sport: 'nba', kind: 'prop', start: TIP, firstSeen: 100, first: { price: { p: 0.55 } }, prop: { pid: 'nba:1', mkt: 'pts', line: 24.5, side: 'over' } };
+  const gone = { id: 'gone', sport: 'nba', kind: 'prop', start: TIP + 60, firstSeen: 200, first: { price: { p: 0.57 } }, prop: { pid: 'nba:1', mkt: 'pts', line: 24.5, side: 'over' } };
+  const L = { v: 1, plays: { kept }, merged: { gone: 'kept' } };
+  absorbLockedRows(L, { v: 1, plays: { kept, gone } });
+  assert.equal(L.plays.gone, undefined);
+  assert.equal(L.merged.gone, 'kept');
+  assert.ok(L.plays.kept);
+});
+
+test('after a merge, stampLedgerCaps holds a night to 5 gate and 3 reb-a official plays', () => {
+  const start = NOW + 600;
+  const row = (id, edge, extra = {}) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start, firstSeen: start - 10 * 60, first: { worst: edge, price: { p: 0.5 } }, ...extra });
+  const L = { v: 1, plays: Object.fromEntries([0, 1, 2, 3, 4, 5].map(i => ['g' + i, row('g' + i, 0.09 - i * 0.01)])) };
+  L.plays.r0 = row('r0', 0.04, { rule: 'nba-reb-a' });
+  L.plays.r1 = row('r1', 0.03, { rule: 'nba-reb-a' });
+  L.plays.r2 = row('r2', 0.02, { rule: 'nba-reb-a' });
+  L.plays.r3 = row('r3', 0.01, { rule: 'nba-reb-a' });
+  stampLedgerCaps(L);
+  const gateOut = Object.values(L.plays).filter(p => !p.rule && p.capOut).map(p => p.id);
+  const rebOut = Object.values(L.plays).filter(p => p.rule === 'nba-reb-a' && (p.rebCapOut || gates.capOut(Object.values(L.plays)).has(p.id)));
+  assert.deepEqual(gateOut, ['g5'], 'the 6th gate play is held back');
+  assert.equal(Object.values(L.plays).filter(p => !p.rule && !p.capOut && p.id.startsWith('g')).length, 5);
+  assert.ok(rebOut.some(p => p.id === 'r3'), 'the 4th reb-a play is held back');
+  assert.equal(gates.capOut(Object.values(L.plays)).has('r3'), true);
+  assert.equal(gates.capOut(Object.values(L.plays)).has('r0'), false);
+});
+
+test('trackV2Cli skips the write when the sharp-data re-read fails', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v2fail-'));
+  const dataDir = path.join(dir, 'data');
+  fs.mkdirSync(dataDir);
+  fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ games: [] }));
+  const stale = { v: 1, plays: { old: { id: 'old', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 60, first: { price: { p: 0.52 } }, prop: { pid: 'nba:9', mkt: 'pts', line: 1, side: 'over' } } } };
+  const file = path.join(dir, 'v2_plays.json');
+  fs.writeFileSync(file, JSON.stringify(stale));
+  try {
+    const result = await trackV2Cli({ dir, dataDir, nowS: NOW, tier: 'play', refetchLedgersFn: () => 0, readFreshFn: () => null, fetchNbaBoxesFn: async () => ({}), fetchNflSnapsFn: async () => ({}) });
+    assert.equal(result.skippedWrite, true);
+    const written = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.deepEqual(written.plays.old.first, stale.plays.old.first);
+    assert.equal(written.plays.old.id, 'old');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('a lock overwritten in the publish window is restored from the lock log unchanged, before tip', () => {
+  const lockedId = 'p|' + TIP + '|nba:lock|pts|24.5|over';
+  const locked = { id: lockedId, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW, first: { title: 'Locked Play', price: { p: 0.55, book: 'DraftKings', kal: true } } };
+  const logText = JSON.stringify({ t: NOW, id: lockedId, tier: 'play', row: locked }) + '\n';
+  const L = { v: 1, plays: { other: { id: 'other', first: { price: { p: 0.4 } }, status: 'open' } } };
+  assert.ok(NOW < TIP, 'the game has not tipped');
+  reassertFromLockLog(L, parseLockLog(logText));
+  assert.ok(L.plays[lockedId], 'the lock is back before tip');
+  assert.deepEqual(L.plays[lockedId].first, locked.first);
+  assert.equal(L.plays[lockedId].firstSeen, locked.firstSeen);
+  /* a later overwrite that reprices it is also repaired */
+  L.plays[lockedId].first = { title: 'Stale', price: { p: 0.62 } };
+  reassertFromLockLog(L, parseLockLog(logText));
+  assert.equal(L.plays[lockedId].first.price.p, 0.55);
+  assert.equal(L.plays[lockedId].first.title, 'Locked Play');
 });
