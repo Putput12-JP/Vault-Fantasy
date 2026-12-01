@@ -13473,6 +13473,14 @@ function _sdSetAdp(bucket, field, value){
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
   {
+    ts:'2026-12-01T07:15', tag:'Improved', title:'Sharp Money: NBA plays lock 15 minutes before tip',
+    items:[
+      'NBA plays on Sharp Money now wait until 15 minutes before that game\'s own tip before they are logged as a Play, so they use late injury and lineup news and the price you can actually get then.',
+      'A play that no longer qualifies at that time is not logged. The nightly caps stay the same (5 for the main props, 3 for rebound plays) and fill as games tip.',
+      'Plays already recorded keep their grades. The pick cards look the same.'
+    ]
+  },
+  {
     ts:'2026-11-26T08:25', tag:'Improved', title:'Sharp Money: easier to use with a keyboard or screen reader',
     items:[
       'Sharp Money now tells screen readers the page is in English and reads each page name as its heading.',

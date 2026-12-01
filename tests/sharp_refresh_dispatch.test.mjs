@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import worker, { CLICK_JOBS, Gate } from '../workers/sharp-refresh/src/index.js';
+import worker, { CLICK_JOBS, Gate, tipSoonFromBoard, NBA_FORCE_WINDOW_MIN } from '../workers/sharp-refresh/src/index.js';
 
 const JOBS = [
   'update-sharp-money', 'nfl-book-tape', 'update-props', 'update-prop-history',
@@ -200,4 +200,13 @@ test('a Refresh click (maybeLineup) does not send source on update-lineup', asyn
   const body = JSON.parse(lineup.body);
   assert.equal(body.inputs, undefined);
   assert.ok(!JSON.stringify(body).includes('source'));
+});
+
+test('tipSoonFromBoard is true only when a tip is inside the 25-minute window', () => {
+  const now = 1_800_000_000_000;
+  assert.equal(NBA_FORCE_WINDOW_MIN, 25);
+  assert.equal(tipSoonFromBoard({ games: [{ tip: 1_800_000_000 + 20 * 60 }] }, now), true);
+  assert.equal(tipSoonFromBoard({ games: [{ tip: 1_800_000_000 + 26 * 60 }] }, now), false);
+  assert.equal(tipSoonFromBoard({ games: [{ tip: 1_800_000_000 }] }, now), false, 'already at tip');
+  assert.equal(tipSoonFromBoard({ games: [] }, now), false);
 });

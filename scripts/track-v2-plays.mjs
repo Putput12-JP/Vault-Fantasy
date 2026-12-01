@@ -20,7 +20,9 @@
              and Novig moneyline mids; the Novig spread or total only at the exact line). The game tape stores a quote only when it changes, so the
              last row before kickoff stands as the close, provided the recorder wrote some row in the 2h before kickoff. A line that moved is
              never converted, the CLV is left empty. An exchange quote wider than 6 points is not a close.
-   NBA props (nba-live/board.json, read from <dir>/nba_board.json) are logged the same way. They settle from ESPN's box score (the same summary the NBA
+   NBA props (nba-live/board.json, read from <dir>/nba_board.json) are logged the same way. From GATES.NBA_T15_SINCE every NBA play (rule C, the tagged
+     rules, and NBA game lines) is shown pending until 15 minutes before THAT game's tip; the ledger writes it only then, at the takeable book price
+     on that run. A play that no longer qualifies at lock is not logged. They settle from ESPN's box score (the same summary the NBA
      ledger reads; a game that is not final, or whose box has under 300 player minutes, is not settled yet; a player with no minutes is void) and
      their CLV is the exchange read at the exact line from the last run before tip, kept on the row as `lastRead` and frozen as the close when the
      game starts. A read older than 3 hours, or at another line, is not a close.
@@ -32,6 +34,7 @@
    usage: node scripts/track-v2-plays.mjs --dir=sharp-out [--data=data] [--now=UNIX]
    ════════════════════════════════════════════════════════════════════════ */
 import { readFileSync, writeFileSync, existsSync, renameSync, readdirSync } from 'node:fs';
+import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -382,6 +385,20 @@ export function tagNbaShop(L) {
   return n;
 }
 
+/* Re-read the live ledgers from sharp-data just before logging, so a short lock-only write (nba-snapshots) is not overwritten by a
+   Sharp Money run that loaded the ledger at the start of a long poll. Failures are ignored: we keep whatever is already in dir. */
+export function refetchLedgers(dir, root = ROOT) {
+  try { execSync('git fetch -q --depth=1 origin sharp-data', { cwd: root, stdio: 'pipe' }); } catch { return 0 }
+  let n = 0;
+  for (const f of ['v2_plays.json', 'v2_watch.json', 'v2_passed.json']) {
+    try {
+      const body = execSync('git show origin/sharp-data:' + f, { cwd: root, encoding: 'utf8', maxBuffer: 80 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
+      if (body) { writeFileSync(resolve(dir, f), body); n++; }
+    } catch { /* file missing on the branch, or git not available */ }
+  }
+  return n;
+}
+
 export const ledgerFile = tier => tier === 'play' ? 'v2_plays.json' : tier === 'watch' ? 'v2_watch.json' : 'v2_passed.json';
 
 export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {} }) {
@@ -416,6 +433,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = resolve(arg('dir') || 'sharp-out'), dataDir = resolve(arg('data') || resolve(ROOT, 'data')), nowS = +arg('now') || Math.floor(Date.now() / 1000);
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
+  if (arg('no-refetch') !== '1' && (tier === 'play' || arg('refetch') === '1')) refetchLedgers(dir);
   const prev = loadLedger(resolve(dir, ledgerFile(tier)));      // plays logged in an earlier run; one logged this run has not started
   const nbaBoxes = await fetchNbaBoxes(prev, nowS), nflSnaps = await fetchNflSnaps(prev, nowS);
   const { L, added, out, merged, skippedExch, file } = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });

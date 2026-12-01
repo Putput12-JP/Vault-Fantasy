@@ -133,6 +133,25 @@ async function dispatchKb(env) {
   return { ok: r.status === 204, status: r.status };
 }
 
+
+/* Belt-and-suspenders for the T-15 NBA lock. The short lock runs from nba-snapshots
+   (every 5 min near tip). If this Worker is deployed, a tip inside WINDOW_MIN also
+   starts update-sharp-money with force=true so Tue/Wed/Fri 30-min cadence cannot miss
+   the window. Not live until this Worker is deployed. */
+export const NBA_FORCE_WINDOW_MIN = 25;
+export const NBA_LIVE_BOARD = 'https://raw.githubusercontent.com/Putput12-JP/Vault-Fantasy/nba-live/board.json';
+export function tipSoonFromBoard(board, nowMs, windowMin = NBA_FORCE_WINDOW_MIN) {
+  const nowS = nowMs / 1000, w = windowMin * 60;
+  return !!(board && (board.games || []).some(g => g.tip && nowMs / 1000 < g.tip && g.tip <= nowS + w));
+}
+async function nbaTipSoon(nowMs, windowMin = NBA_FORCE_WINDOW_MIN) {
+  try {
+    const r = await fetch(NBA_LIVE_BOARD, { signal: AbortSignal.timeout(4000) });
+    if (!r.ok) return false;
+    return tipSoonFromBoard(await r.json(), nowMs, windowMin);
+  } catch { return false; }
+}
+
 export default {
   async scheduled(event, env, ctx) {
     if (event.cron === KB_CRON) {
@@ -141,8 +160,11 @@ export default {
       if (!k.ok) console.error('kb dispatch failed', k.status);
       return;
     }
-    const r = await dispatch(env, false);
-    if (!r.ok) console.error('dispatch failed', r.status);
+    const nowMs = event.scheduledTime || Date.now();
+    const force = await nbaTipSoon(nowMs);
+    const r = await dispatch(env, force);
+    if (!r.ok) console.error('dispatch failed', r.status, force ? 'force' : '');
+    if (force) console.log('sharp dispatch force=true (NBA tip within 25 min)');
     // Price feeds: started here, on time, instead of by GitHub's schedule: trigger (which fired them every 4-7 hours).
     const p = await runPriceJobs(env, event.scheduledTime || Date.now());
     if (Object.keys(p).length) console.log('price jobs', JSON.stringify(p));
