@@ -9,7 +9,8 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { loadFixtures, runPage } from './v2_page_harness.mjs';
-import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout } from '../scripts/track-v2-plays.mjs';
+import { tagNbaShop, logPlays, settlePlays, noteNbaReads, nbaClose, parseNbaBox, nbaActual, fetchNbaBoxes, ledgerKey, payout, absorbLockedRows, trackV2Cli } from '../scripts/track-v2-plays.mjs';
+import os from 'node:os';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
@@ -409,4 +410,65 @@ test('an NBA game line waits for T-15 of its own tip and is not logged before th
   const ready = gates.build({ D, now: lateNow, P: null, T: null, E: null, N: null, L: null }).all.filter(c => c.sport === 'nba' && c.kind === 'book');
   assert.ok(ready.every(c => c.tier === 'play' && !c.capPending));
   assert.ok(logPlays({ v: 1, plays: {} }, ready, lateNow, opts).length >= 1);
+});
+
+test('on a late run, two games already inside T-15 fill the cap in earlier-tip order, then edge', () => {
+  /* both tips are inside the 15-minute window. The later game has bigger edges, so an edge-only rank would fill the cap with late plays. */
+  const early = NOW + 200, late = NOW + 500;
+  const prop = (pid, gid, am) => ({ p: pid, s: 'pts', g: gid, kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] });
+  const N = board({
+    games: [{ id: 'g1', tip: early, away: 'DET', home: 'BOS' }, { id: 'g2', tip: late, away: 'NYK', home: 'MIA' }],
+    outs: [],
+    players: Object.assign({}, ...[0, 1, 2].map(i => ({ [20 + i]: ['Early ' + i, 'BOS', null, 's'] })), ...[0, 1, 2, 3].map(i => ({ [30 + i]: ['Late ' + i, 'MIA', null, 's'] }))),
+    props: [prop(20, 'g1', '+102'), prop(21, 'g1', '+100'), prop(22, 'g1', '+101'), prop(30, 'g2', '+110'), prop(31, 'g2', '+108'), prop(32, 'g2', '+106'), prop(33, 'g2', '+105')],
+  });
+  const l = capPlays(N, NOW);
+  const ready = l.filter(c => c.tier === 'play' && !c.capPending);
+  const passed = l.filter(c => c.tier === 'pass');
+  assert.equal(ready.length, 5);
+  assert.equal(ready.filter(c => c.start === early).length, 3, 'the earlier tip takes its three slots first');
+  assert.deepEqual(ready.filter(c => c.start === late).map(c => c.title).sort(), ['Late 0 Over 20.5 Points', 'Late 1 Over 20.5 Points'], 'the two leftover slots go to the later tip, by edge');
+  assert.ok(passed.some(c => c.title.startsWith('Late 2')));
+  assert.ok(passed.some(c => c.title.startsWith('Late 3')));
+});
+
+test('absorbLockedRows never drops a locked id or reprices its first sight', () => {
+  const L = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 200, first: { price: { p: 0.57 }, title: 'Late job' }, status: 'open' },
+    ours: { id: 'ours', firstSeen: 1, first: { price: { p: 0.5 } } },
+  } };
+  const incoming = { v: 1, plays: {
+    x: { id: 'x', firstSeen: 100, first: { price: { p: 0.55 }, title: 'Lock' }, status: 'open' },
+    y: { id: 'y', firstSeen: 100, first: { price: { p: 0.6 }, title: 'Lock only' }, status: 'open' },
+  } };
+  absorbLockedRows(L, incoming);
+  assert.equal(L.plays.x.first.price.p, 0.55);
+  assert.equal(L.plays.x.first.title, 'Lock');
+  assert.equal(L.plays.x.firstSeen, 100);
+  assert.equal(L.plays.y.first.title, 'Lock only');
+  assert.ok(L.plays.ours);
+});
+
+test('a lock published during box fetch is merged before write and keeps its first-sight price', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'v2lock-'));
+  const dataDir = path.join(dir, 'data');
+  fs.mkdirSync(dataDir);
+  fs.writeFileSync(path.join(dir, 'data.json'), JSON.stringify({ games: [] }));
+  const stale = { v: 1, plays: { old: { id: 'old', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 60, first: { price: { p: 0.52, book: 'DraftKings' }, title: 'Old' } } } };
+  fs.writeFileSync(path.join(dir, 'v2_plays.json'), JSON.stringify(stale));
+  const lockedId = 'p|' + TIP + '|nba:lock|pts|24.5|over';
+  const locked = { id: lockedId, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW, first: { title: 'Locked Play', price: { p: 0.55, book: 'DraftKings', kal: true } } };
+  let remote = JSON.parse(JSON.stringify(stale));
+  const refetchLedgersFn = d => { fs.writeFileSync(path.join(d, 'v2_plays.json'), JSON.stringify(stale)); return 1; };
+  const fetchNbaBoxesFn = async () => { remote = { v: 1, plays: { ...stale.plays, [lockedId]: JSON.parse(JSON.stringify(locked)) } }; return {}; };
+  const { L } = await trackV2Cli({ dir, dataDir, nowS: NOW, tier: 'play', refetchLedgersFn, readFreshFn: () => JSON.parse(JSON.stringify(remote)), fetchNbaBoxesFn, fetchNflSnapsFn: async () => ({}) });
+  try {
+    const row = L.plays[lockedId];
+    assert.ok(row, 'the locked id survives the long job write');
+    assert.deepEqual(row.first, locked.first);
+    assert.equal(row.firstSeen, locked.firstSeen);
+    assert.ok(L.plays.old);
+    const written = JSON.parse(fs.readFileSync(path.join(dir, 'v2_plays.json'), 'utf8'));
+    assert.deepEqual(written.plays[lockedId].first, locked.first);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

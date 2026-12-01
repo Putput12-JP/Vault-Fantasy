@@ -406,7 +406,7 @@
       const open = cs.filter(c => !done.has(nbaKey(c)));
       open.forEach(c => { c.capLock = gameLockOf(c) });
       if (slots === 0) { open.forEach(c => { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)] }); continue }
-      const ready = open.filter(c => X.now >= c.capLock).sort((a, b) => b.worst - a.worst);
+      const ready = open.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || b.worst - a.worst);
       const wait = open.filter(c => X.now < c.capLock);
       ready.forEach((c, i) => { if (i >= slots) { c.tier = 'pass'; c.reasons = [CAP_WHY(GATES.NBA_CAP)] } });
       let left = Math.max(0, slots - Math.min(slots, ready.length));
@@ -550,7 +550,8 @@
         list.forEach(c => { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || [] });
         continue;
       }
-      const ready = list.filter(c => X.now >= c.capLock), wait = list.filter(c => X.now < c.capLock);
+      const ready = list.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || rebRank(a, b));
+      const wait = list.filter(c => X.now < c.capLock);
       ready.forEach((c, i) => {
         if (i >= slots) { c.tier = 'pass'; c.rebCapped = true; delete c.rule; c.reasons = [REB_CAP_WHY]; c.cautions = c.gateCautions || [] }
       });

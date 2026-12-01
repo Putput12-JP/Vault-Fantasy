@@ -385,18 +385,59 @@ export function tagNbaShop(L) {
   return n;
 }
 
-/* Re-read the live ledgers from sharp-data just before logging, so a short lock-only write (nba-snapshots) is not overwritten by a
-   Sharp Money run that loaded the ledger at the start of a long poll. Failures are ignored: we keep whatever is already in dir. */
-export function refetchLedgers(dir, root = ROOT) {
-  try { execSync('git fetch -q --depth=1 origin sharp-data', { cwd: root, stdio: 'pipe' }); } catch { return 0 }
-  let n = 0;
-  for (const f of ['v2_plays.json', 'v2_watch.json', 'v2_passed.json']) {
+/* Re-read the live ledgers from sharp-data. Used at the start of a Sharp Money run and again immediately before the write, so a
+   short lock-only write (nba-snapshots) that lands during a long poll (for example fetchNbaBoxes) is not overwritten. A git failure
+   returns null and the caller keeps what it has. */
+export const LEDGER_FILES = ['v2_plays.json', 'v2_watch.json', 'v2_passed.json'];
+export function readSharpDataLedgers(root = ROOT) {
+  try { execSync('git fetch -q --depth=1 origin sharp-data', { cwd: root, stdio: 'pipe' }); } catch { return null }
+  const out = {};
+  for (const f of LEDGER_FILES) {
     try {
       const body = execSync('git show origin/sharp-data:' + f, { cwd: root, encoding: 'utf8', maxBuffer: 80 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
-      if (body) { writeFileSync(resolve(dir, f), body); n++; }
+      if (body) out[f] = JSON.parse(body);
     } catch { /* file missing on the branch, or git not available */ }
   }
+  return Object.keys(out).length ? out : null;
+}
+export function refetchLedgers(dir, root = ROOT) {
+  const got = readSharpDataLedgers(root);
+  if (!got) return 0;
+  let n = 0;
+  for (const f of LEDGER_FILES) {
+    if (got[f]) { writeFileSync(resolve(dir, f), JSON.stringify(got[f])); n++; }
+  }
   return n;
+}
+/* Incoming rows already locked on sharp-data are kept: their first-sight price and firstSeen are never replaced, and an id that
+   exists only on the incoming ledger is copied in. Rows only on ours stay. */
+export function absorbLockedRows(L, incoming) {
+  if (!L || !L.plays || !incoming || !incoming.plays) return 0;
+  let n = 0;
+  for (const [id, row] of Object.entries(incoming.plays)) {
+    const have = L.plays[id];
+    if (!have) { L.plays[id] = row; n++; continue; }
+    if (row.first) have.first = JSON.parse(JSON.stringify(row.first));
+    if (row.firstSeen != null) have.firstSeen = row.firstSeen;
+    n++;
+  }
+  return n;
+}
+/* The long-job CLI: refetch, fetch boxes (slow), run, then re-read sharp-data and absorb locked rows immediately before the write. */
+export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
+  if (!noRefetch && tier === 'play') refetchLedgersFn(dir);
+  const prev = loadLedger(resolve(dir, ledgerFile(tier)));
+  const nbaBoxes = await fetchNbaBoxesFn(prev, nowS);
+  const nflSnaps = await fetchNflSnapsFn(prev, nowS);
+  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });
+  const { L, file } = result;
+  if (!noRefetch) {
+    const incoming = readFreshFn ? readFreshFn() : (readSharpDataLedgers() || {})[ledgerFile(tier)];
+    if (incoming) absorbLockedRows(L, incoming);
+  }
+  L.updated = nowS;
+  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  return result;
 }
 
 export const ledgerFile = tier => tier === 'play' ? 'v2_plays.json' : tier === 'watch' ? 'v2_watch.json' : 'v2_passed.json';
@@ -433,12 +474,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = resolve(arg('dir') || 'sharp-out'), dataDir = resolve(arg('data') || resolve(ROOT, 'data')), nowS = +arg('now') || Math.floor(Date.now() / 1000);
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
-  if (arg('no-refetch') !== '1' && (tier === 'play' || arg('refetch') === '1')) refetchLedgers(dir);
-  const prev = loadLedger(resolve(dir, ledgerFile(tier)));      // plays logged in an earlier run; one logged this run has not started
-  const nbaBoxes = await fetchNbaBoxes(prev, nowS), nflSnaps = await fetchNflSnaps(prev, nowS);
-  const { L, added, out, merged, skippedExch, file } = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });
-  L.updated = nowS;
-  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  const { L, added, out, merged, skippedExch } = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1' });
   const s = summary(L);
   console.log(`v2 plays: ${added.length} new, ${merged} repeat rows merged, ${out.settled} settled, ${out.void} void, ${out.regraded} old voids regraded, ${out.closed} closes frozen; ledger ${s.n} plays (${s.open} open, ${s.w}-${s.l}, ${s.push} push, ${s.void} void, ${s.units}u, CLV on ${s.clvN}${s.held ? `, ${s.held} held back by the strict gates` : ''})${skippedExch ? '; exchange list too old, game plays off it not logged this run' : ''}`);
 }

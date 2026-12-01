@@ -150,6 +150,26 @@ test('nba-reb-a cap: before the lock the top 3 show but are not logged; rows alr
   assert.equal(rebPlays(build(rebBoard(['A', 'A', 'A'], [0.04, 0.03, 0.02]), held)).filter(c => c.tier === 'play').length, 1, 'two slots taken: one left');
 });
 
+test('on a late run, two games already inside T-15 fill the rebounds cap in earlier-tip order, then grade and edge', () => {
+  const early = NOW + 200, late = NOW + 500;
+  const N = rebBoard(['A', 'A'], [0.01, 0.02], early);
+  N.games.push({ id: 'g2', tip: late, away: 'NYK', home: 'MIA' });
+  [0, 1, 2].forEach(i => {
+    const p = 40 + i;
+    N.players[p] = ['Reb L' + i, 'MIA', null, 's'];
+    N.props.push({ p, s: 'reb', g: 'g2', kal: [[5.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(5.5, '-110', '-110'), PIN(5.5, '-105', '-105')] });
+    N.rules.rows['g2|' + p + '|reb'] = [5.5, 'O', 2, 0, 'A+', 'O', 0.09 - i * 0.01];
+  });
+  const rs = rebPlays(build(N));
+  const play = rs.filter(c => c.tier === 'play' && !c.capPending);
+  const passed = rs.filter(c => c.rebCapped);
+  assert.equal(play.length, 3);
+  assert.equal(play.filter(c => c.start === early).length, 2, 'the earlier tip takes its two rebounds first');
+  assert.equal(play.filter(c => c.start === late).length, 1);
+  assert.ok(play.some(c => c.title.startsWith('Reb L0')), 'the leftover slot goes to the later tip\'s top grade and edge');
+  assert.equal(passed.length, 2);
+});
+
 test('a rebounds prop that is also five of five plays as nba-sig5, outside the cap', () => {
   const N = rebBoard(['A', 'A', 'A', 'A'], [0.04, 0.03, 0.02, 0.01]); N.rules.rows['g1|14|reb'][2] = 5;
   const c = rebPlays(build(N)).find(x => x.title === 'Reb 3 Over 5.5 Rebounds');
