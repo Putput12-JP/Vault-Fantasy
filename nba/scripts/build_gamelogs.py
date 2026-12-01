@@ -43,7 +43,7 @@ def season_totals(keep, cur, back=4):
         have.append(s)
         for r in csv.DictReader(open(path)):
             if not r['athlete_id'] or int(r['athlete_id']) not in keep or r['did_not_play'] == 'true' \
-                    or r['season_type'] not in ('2', '3', '5') or not r['minutes'] or float(r['minutes']) <= 0:
+                    or r['season_type'] not in ('2', '3', '5') or not _mins(r['minutes']):
                 continue
             row = out.setdefault(int(r['athlete_id']), {}).setdefault(str(s), {}).setdefault('r' if r['season_type'] == '2' else 'p', [0.0] * len(TOT_COLS))
             row[0] += 1
@@ -56,6 +56,12 @@ def season_totals(keep, cur, back=4):
     path = os.path.join(DATA, 'season_totals.json')
     json.dump({'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'cols': TOT_COLS, 'seasons': have, 'players': out}, open(path, 'w'), separators=(',', ':'))
     print(f'season totals: {len(out)} players, seasons {have} -> data/season_totals.json ({os.path.getsize(path) // 1000} KB)')
+
+
+def _mins(v):
+    """Minutes played as a float, or 0 when the feed has a blank or a '--' placeholder (a player listed with no time)."""
+    try: return max(float(v), 0)
+    except (TypeError, ValueError): return 0
 
 
 def main(argv):
@@ -73,7 +79,7 @@ def main(argv):
         n = 0
         for r in csv.DictReader(open(path)):
             if not r['athlete_id'] or int(r['athlete_id']) not in keep or r['did_not_play'] == 'true' \
-                    or r['season_type'] not in ('2', '3', '5') or not r['minutes'] or float(r['minutes']) <= 0:
+                    or r['season_type'] not in ('2', '3', '5') or not _mins(r['minutes']):
                 continue
             opp = r['opponent_team_abbreviation']
             if opp not in tix:
