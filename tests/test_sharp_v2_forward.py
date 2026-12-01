@@ -52,6 +52,20 @@ class V2Ledger(unittest.TestCase):
             r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "snapshot_sharp_ledgers.py"), "--src", src, "--dest", dest], capture_output=True, text=True)
             self.assertNotEqual(r.returncode, 0)
 
+    def test_a_shop_label_added_to_an_old_row_is_not_a_rewrite(self):
+        old = {"plays": {"a": play()}}
+        new = {"plays": {"a": play()}}
+        new["plays"]["a"]["first"]["price"]["shop"] = ["DraftKings"]
+        self.assertEqual(S.check("v2_plays.json", old, new, TODAY), [])
+
+    def test_a_changed_price_or_changed_shop_is_still_a_rewrite(self):
+        old = {"plays": {"a": play(), "b": play()}}
+        new = {"plays": {"a": play(price=0.6), "b": play()}}
+        new["plays"]["b"]["first"]["price"]["shop"] = ["DraftKings"]
+        old["plays"]["b"]["first"]["price"]["shop"] = ["FanDuel"]
+        bad = S.check("v2_plays.json", old, new, TODAY)
+        self.assertTrue(bad and "2 plays changed" in bad[0], bad)
+
     def test_a_missing_v2_file_is_skipped_not_fatal(self):
         with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
             for n, d in (("prop_plays.json", {"plays": {"a": {"status": "open"}}}), ("data.json", {"picks": [{"game": "g", "m": "ml", "side": "home", "result": None}]}),
