@@ -1318,6 +1318,15 @@ def commit(root):
         if subprocess.run(git + ['push', '-q']).returncode == 0:
             return
         subprocess.run(git + ['pull', '-q', '--rebase'])
+    log = os.path.join(root, 'v2_nba_locks.jsonl')
+    if os.path.isfile(log):
+        try:
+            import lock_v2_plays
+            dest = lock_v2_plays.save_lock_log_fallback(log)
+            print('push failed; v2 lock log saved at', dest, flush=True)
+        except Exception as e:
+            print('push failed; could not save v2 lock log fallback', type(e).__name__, str(e)[:200], flush=True)
+        sys.exit(1)
     print('push failed; will retry with the next poll', flush=True)
 
 

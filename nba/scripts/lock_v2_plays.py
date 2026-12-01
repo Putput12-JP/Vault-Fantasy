@@ -20,7 +20,7 @@ import sys
 import tempfile
 
 WINDOW_MIN = 25
-REASSERT_AFTER = 4 * 3600          # keep restoring until 4h after tip (settle waits 3h)
+REASSERT_AFTER = 40 * 3600         # keep restoring through settle (starts at tip+3h, voids at tip+36h)
 LOCK_LOG = 'v2_nba_locks.jsonl'
 LEDGERS = ('v2_plays.json', 'v2_watch.json', 'v2_passed.json')
 NEEDED = (
@@ -62,11 +62,51 @@ def load_lock_log(path):
     return out
 
 
+def lock_log_fallback_path():
+    tmp = os.environ.get('V2_LOCK_LOG_FALLBACK') or os.path.join(os.environ.get('RUNNER_TEMP') or tempfile.gettempdir(), LOCK_LOG)
+    return tmp
+
+
+def load_lock_logs(*paths):
+    """Merge lock logs; earlier paths and earlier lines win."""
+    out = {}
+    for path in paths:
+        for i, e in load_lock_log(path).items():
+            if i not in out:
+                out[i] = e
+    return out
+
+
+def save_lock_log_fallback(path):
+    """Copy the log to a local durable path so a failed nba-data push does not lose it."""
+    if not path or not os.path.isfile(path):
+        return None
+    dest = lock_log_fallback_path()
+    os.makedirs(os.path.dirname(dest) or '.', exist_ok=True)
+    shutil.copy2(path, dest)
+    return dest
+
+
+def official_new_rows(after, before_ids):
+    """Rows this lock run added that still occupy a cap slot (not stamped out)."""
+    rows = []
+    for i, row in (after.get('plays') or {}).items():
+        if i in before_ids:
+            continue
+        if row.get('sport') != 'nba':
+            continue
+        if row.get('capOut') or row.get('rebCapOut'):
+            continue
+        rows.append(row)
+    return rows
+
+
 def append_lock_log(path, now, rows, tier='play'):
-    """Append newly locked rows. An id already in the log is not written again."""
+    """Append newly locked rows. An id already in the log is not written again.
+    Caps must already have been stamped so a night never logs past 5 gate or 3 reb-a."""
     if not path or not rows:
         return 0
-    have = load_lock_log(path)
+    have = load_lock_logs(path, lock_log_fallback_path())
     os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
     n = 0
     with open(path, 'a') as f:
@@ -74,10 +114,40 @@ def append_lock_log(path, now, rows, tier='play'):
             i = row.get('id')
             if not i or i in have:
                 continue
+            if row.get('capOut') or row.get('rebCapOut'):
+                continue
             f.write(json.dumps({'t': int(now), 'id': i, 'tier': tier, 'row': row}, separators=(',', ':')) + '\n')
             have[i] = True
             n += 1
+        f.flush()
+        os.fsync(f.fileno())
+    if n:
+        save_lock_log_fallback(path)
     return n
+
+
+SAME_GAME = 6 * 3600
+
+
+def _pick_of(row):
+    p = (row or {}).get('prop') or {}
+    if p.get('pid') is not None:
+        return '|'.join([str(p.get('pid')), str(p.get('mkt')), str(p.get('line')), str(p.get('side'))])
+    g = (row or {}).get('game') or {}
+    if g.get('gk') is not None or g.get('m') is not None:
+        return '|'.join(['g', str(g.get('gk')), str(g.get('m')), str(g.get('side')), str(g.get('hline')), str(g.get('line'))])
+    return None
+
+
+def _same_game(plays, row):
+    pk = _pick_of(row)
+    if not pk:
+        return None
+    start = row.get('start') or 0
+    for r in (plays or {}).values():
+        if _pick_of(r) == pk and abs((r.get('start') or 0) - start) <= SAME_GAME:
+            return r
+    return None
 
 
 def locks_pending(entries, now):
@@ -85,9 +155,9 @@ def locks_pending(entries, now):
 
 
 def reassert_ledger(plays, entries, merged=None):
-    """Copy any lock-log row that is missing or whose first-sight price drifted. Never resurrects merge tombstones.
-    Returns how many rows were restored or repaired."""
-    tomb = merged or {}
+    """Copy any lock-log row that is missing or whose first-sight price drifted. Never resurrects merge tombstones
+    or adds a same-pick twin. Returns how many rows were restored or repaired."""
+    tomb = merged if merged is not None else {}
     n = 0
     for i, e in (entries or {}).items():
         if tomb.get(i):
@@ -97,6 +167,10 @@ def reassert_ledger(plays, entries, merged=None):
             continue
         have = plays.get(i)
         if not have:
+            hit = _same_game(plays, row)
+            if hit:
+                tomb[i] = hit.get('id') or hit.get('id')
+                continue
             plays[i] = json.loads(json.dumps(row))
             n += 1
             continue
@@ -148,7 +222,7 @@ def run(board_path, now, workspace, repo='origin', data_root=None):
         return 'no-board'
     board = json.load(open(board_path))
     log_path = os.path.join(data_root, LOCK_LOG) if data_root else None
-    entries = load_lock_log(log_path) if log_path else {}
+    entries = load_lock_logs(log_path, lock_log_fallback_path()) if (log_path or True) else {}
     soon = tips_soon(board, now)
     pending = locks_pending(entries, now)
     if not soon and not pending:
@@ -190,19 +264,29 @@ def _lock_now(board_path, now, workspace, repo, log_path):
                 except json.JSONDecodeError:
                     before_ids = set()
         node = shutil.which('node') or 'node'
+        # Combine the nba-data log and any local fallback so capNba sees already-locked slots.
+        lock_arg = []
+        combined = None
+        if log_path or os.path.isfile(lock_log_fallback_path()):
+            combined = os.path.join(tmp, LOCK_LOG)
+            have = load_lock_logs(log_path, lock_log_fallback_path())
+            with open(combined, 'w') as f:
+                for e in have.values():
+                    f.write(json.dumps(e, separators=(',', ':')) + '\n')
+            lock_arg = ['--lock-log=' + combined]
         for tier in ('play', 'watch', 'pass'):
             extra = ['--tier=' + tier] if tier != 'play' else []
             r = _run([node, os.path.join(workspace, 'scripts/track-v2-plays.mjs'),
-                      '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--no-refetch=1', *extra],
+                      '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--no-refetch=1', *lock_arg, *extra],
                      cwd=workspace)
             if r.returncode != 0:
                 print('v2 lock track failed', tier, (r.stderr or r.stdout or '')[-400], flush=True)
                 return 'track-fail'
             if r.stdout:
                 print('v2 lock', tier, r.stdout.strip(), flush=True)
-        # Durable log first, so a failed sharp-data push is still restored on the next poll.
+        # Stamp is already applied by track-v2; only append official (not cap-trimmed) new NBA rows.
         after = _ledger(os.path.join(tmp, 'v2_plays.json'))
-        new_rows = [row for i, row in (after.get('plays') or {}).items() if i not in before_ids and row.get('sport') == 'nba']
+        new_rows = official_new_rows(after, before_ids)
         if log_path and new_rows:
             n = append_lock_log(log_path, now, new_rows, 'play')
             if n:
@@ -210,13 +294,13 @@ def _lock_now(board_path, now, workspace, repo, log_path):
         changed = [f for f in LEDGERS if (open(os.path.join(tmp, f)).read() if os.path.isfile(os.path.join(tmp, f)) else '') != before[f]]
         if not changed:
             return 'unchanged'
-        return _publish(workspace, repo, tmp, changed)
+        return _publish(workspace, repo, tmp, changed, log_path=log_path)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
 def _reassert_published(workspace, repo, log_path, now):
-    entries = load_lock_log(log_path)
+    entries = load_lock_logs(log_path, lock_log_fallback_path())
     if not locks_pending(entries, now):
         return 'unchanged'
     tmp = tempfile.mkdtemp(prefix='v2lock-ra-')
@@ -225,19 +309,42 @@ def _reassert_published(workspace, repo, log_path, now):
         if not _show(workspace, f'{repo}/sharp-data', 'v2_plays.json', os.path.join(tmp, 'v2_plays.json')):
             return 'unchanged'
         L = _ledger(os.path.join(tmp, 'v2_plays.json'))
-        n = reassert_ledger(L.setdefault('plays', {}), entries, L.get('merged'))
+        n = reassert_ledger(L.setdefault('plays', {}), entries, L.setdefault('merged', {}))
         if not n:
             return 'unchanged'
         json.dump(L, open(os.path.join(tmp, 'v2_plays.json'), 'w'), separators=(',', ':'))
-        rec = _publish(workspace, repo, tmp, ['v2_plays.json'])
+        _stamp_caps(os.path.join(tmp, 'v2_plays.json'), workspace)
+        rec = _publish(workspace, repo, tmp, ['v2_plays.json'], log_path=log_path)
         return 'reasserted' if rec == 'published' else rec
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _publish(workspace, repo, tmp, changed):
+def _stamp_caps(path, workspace):
+    if not os.path.isfile(path):
+        return
+    node = shutil.which('node') or 'node'
+    script = os.path.join(workspace, 'scripts/track-v2-plays.mjs')
+    if not os.path.isfile(script):
+        return
+    r = _run([node, script, '--stamp-caps=' + path], cwd=workspace)
+    if r.returncode != 0:
+        print('v2 lock stamp failed', (r.stderr or r.stdout or '')[-300], flush=True)
+
+
+def _absorb_tip(dest, src, log_path, workspace):
+    """Merge dest (the sharp-data tip) into a write of src's ledger at dest. Never mutates src."""
+    try:
+        sys.path.insert(0, os.path.join(workspace, 'scripts'))
+        from publish_sharp_data import absorb_plays
+        absorb_plays(dest, src, log_path, stamp_workspace=workspace)
+    except Exception as e:
+        print('v2 lock absorb skipped', type(e).__name__, str(e)[:200], flush=True)
+
+
+def _publish(workspace, repo, tmp, changed, log_path=None):
     """Copy updated ledgers onto a fresh sharp-data checkout and push. If the long Sharp Money
-    job force-pushed in the meantime, retry from the latest tip (re-assert locks), then force-with-lease."""
+    job published in the meantime, retry from the latest tip (re-absorb locks), then force-with-lease."""
     url = (_run(['git', '-C', workspace, 'remote', 'get-url', repo]).stdout or '').strip() or repo
     dest = tempfile.mkdtemp(prefix='v2lock-sd-')
     try:
@@ -249,8 +356,14 @@ def _publish(workspace, repo, tmp, changed):
                 return 'push-fail'
 
         def commit_ledgers():
+            # dest is the current tip. Absorb tip + lock log into dest from src, then copy any non-ledger extras.
+            _absorb_tip(dest, tmp, log_path, workspace)
             for f in changed:
-                shutil.copy(os.path.join(tmp, f), os.path.join(dest, f))
+                if f == 'v2_plays.json':
+                    continue
+                src_f, dest_f = os.path.join(tmp, f), os.path.join(dest, f)
+                if os.path.isfile(src_f):
+                    shutil.copy(src_f, dest_f)
             _run(['git', '-C', dest, 'config', 'user.name', 'vault-bot'])
             _run(['git', '-C', dest, 'config', 'user.email', 'vault-bot@users.noreply.github.com'])
             _run(['git', '-C', dest, 'add', *changed])

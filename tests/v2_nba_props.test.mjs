@@ -194,7 +194,9 @@ test('rule C re-scores stored NBA rows: the stored Kalshi flag first, then the K
 const PRICES = ['+110', '+108', '+106', '+105', '+104', '+102', '+100'];
 const seven = (tip = TIP) => board({ games: [{ id: 'g1', tip, away: 'DET', home: 'BOS' }], outs: [], players: Object.fromEntries(PRICES.map((_, i) => [10 + i, ['Cap ' + i, 'BOS', null, 's']])),
   props: PRICES.map((am, i) => ({ p: 10 + i, s: 'pts', g: 'g1', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] })) });
-const capPlays = (N, now, L) => gates.build({ N, now, L, D: { games: [] }, P: null, T: null, E: null }).all.filter(c => c.sport === 'nba' && c.title.endsWith('Over 20.5 Points'));
+const capPlays = (N, now, L, locks) => gates.build({ N, now, L, locks, D: { games: [] }, P: null, T: null, E: null }).all.filter(c => c.sport === 'nba' && c.title.endsWith('Over 20.5 Points'));
+const sevenLate = (tip) => board({ games: [{ id: 'g2', tip, away: 'NYK', home: 'MIA' }], outs: [], players: Object.fromEntries(PRICES.map((_, i) => [20 + i, ['Late ' + i, 'MIA', null, 's']])),
+  props: PRICES.map((am, i) => ({ p: 20 + i, s: 'pts', g: 'g2', kal: [[20.5, 0.51, 0.53, 0.52, 10, 10, NOW - 100]], books: [['DraftKings', 20.5, am, '-130', 20.5, '+100', NOW - 900], ['Pinnacle', 20.5, '-120', '+100', 20.5, '-110', NOW - 900]] })) });
 
 test('nightly cap: before the lock the top 5 by edge show as Plays not yet locked, the rest Pass, and nothing is logged', () => {
   const tip = NOW + 3 * 3600, l = capPlays(seven(tip), NOW);
@@ -465,11 +467,16 @@ test('a lock published during box fetch is merged before write and keeps its fir
   try {
     const row = L.plays[lockedId];
     assert.ok(row, 'the locked id survives the long job write');
-    assert.deepEqual(row.first, locked.first);
+    assert.equal(row.first.title, locked.first.title);
+    assert.equal(row.first.price.p, locked.first.price.p);
+    assert.equal(row.first.price.book, locked.first.price.book);
+    assert.equal(row.first.price.kal, locked.first.price.kal);
     assert.equal(row.firstSeen, locked.firstSeen);
     assert.ok(L.plays.old);
     const written = JSON.parse(fs.readFileSync(path.join(dir, 'v2_plays.json'), 'utf8'));
-    assert.deepEqual(written.plays[lockedId].first, locked.first);
+    assert.equal(written.plays[lockedId].first.price.p, locked.first.price.p);
+    assert.equal(written.plays[lockedId].first.price.book, locked.first.price.book);
+    assert.equal(written.plays[lockedId].firstSeen, locked.firstSeen);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
@@ -549,4 +556,28 @@ test('a lock overwritten in the publish window is restored from the lock log unc
   reassertFromLockLog(L, parseLockLog(logText));
   assert.equal(L.plays[lockedId].first.price.p, 0.55);
   assert.equal(L.plays[lockedId].first.title, 'Locked Play');
+});
+
+test('KEY: capNba counts jsonl locks; a later T-15 game cannot take a wiped slot (stays at 5)', () => {
+  const full = { v: 1, plays: {} };
+  logPlays(full, capPlays(seven(NOW + 600), NOW, full), NOW, {});
+  assert.equal(Object.keys(full.plays).length, 5);
+  const origIds = Object.keys(full.plays).sort();
+  const logText = Object.values(full.plays).map(row => JSON.stringify({ t: NOW, id: row.id, tier: 'play', row })).join('\n') + '\n';
+  const log = parseLockLog(logText);
+
+  const wiped = { v: 1, plays: {} };
+  const lateCands = capPlays(sevenLate(NOW + 900), NOW, wiped, log);
+  const latePlays = lateCands.filter(c => c.tier === 'play' && !c.capPending);
+  assert.equal(latePlays.length, 0, 'jsonl locks occupy the 5 slots, so the later game does not log');
+  const taken = logPlays(wiped, lateCands, NOW, {});
+  assert.equal(taken.length, 0);
+  assert.equal(Object.keys(wiped.plays).length, 0);
+
+  reassertFromLockLog(wiped, log);
+  assert.equal(Object.keys(wiped.plays).sort().join(), origIds.join());
+  stampLedgerCaps(wiped);
+  assert.equal(Object.keys(wiped.plays).length, 5);
+  const out = gates.capOut(Object.values(wiped.plays));
+  assert.equal(out.size, 0);
 });

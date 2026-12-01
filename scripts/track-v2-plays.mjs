@@ -38,6 +38,7 @@ import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
 import { actualOf, overlayEspn } from './track-prop-plays.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url)), ROOT = resolve(HERE, '..');
@@ -450,12 +451,40 @@ export function parseLockLog(text) {
   }
   return by;
 }
+export function readLockLogFiles(...paths) {
+  const by = new Map();
+  for (const p of paths) {
+    if (!p) continue;
+    try {
+      if (!existsSync(p)) continue;
+      for (const [id, e] of parseLockLog(readFileSync(p, 'utf8'))) if (!by.has(id)) by.set(id, e);
+    } catch { /* a missing or unreadable fallback is skipped */ }
+  }
+  return by.size ? by : null;
+}
+export function lockLogFallbackPath() {
+  return process.env.V2_LOCK_LOG_FALLBACK || (process.env.RUNNER_TEMP ? resolve(process.env.RUNNER_TEMP, LOCK_LOG) : resolve(tmpdir(), LOCK_LOG));
+}
 export function readNbaDataLockLog(root = ROOT) {
-  try { execSync('git fetch -q --depth=1 origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return null }
+  try { execSync('git fetch -q --depth=1 origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return readLockLogFiles(lockLogFallbackPath()); }
   try {
     const body = execSync('git show origin/nba-data:' + LOCK_LOG, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
-    return body ? parseLockLog(body) : null;
-  } catch { return null }
+    const remote = body ? parseLockLog(body) : new Map();
+    const fb = readLockLogFiles(lockLogFallbackPath());
+    if (fb) for (const [id, e] of fb) if (!remote.has(id)) remote.set(id, e);
+    return remote.size ? remote : null;
+  } catch { return readLockLogFiles(lockLogFallbackPath()); }
+}
+function resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch }) {
+  if (locks) return locks;
+  if (readLockLogFn) return readLockLogFn();
+  const files = [];
+  if (lockLogPath) files.push(lockLogPath);
+  files.push(lockLogFallbackPath());
+  const local = readLockLogFiles(...files);
+  if (local) return local;
+  if (!noRefetch) return readNbaDataLockLog();
+  return null;
 }
 /* Restore any lock-log row missing or repriced on the ledger. Never changes first-sight of a log row. Skips merge tombstones. */
 export function reassertFromLockLog(L, log) {
@@ -494,38 +523,46 @@ export function stampLedgerCaps(L) {
   }
   return n;
 }
-/* The long-job CLI: refetch, fetch boxes (slow), run, then re-read sharp-data and absorb locked rows immediately before the write.
+export function stampLedgerFile(file) {
+  const L = loadLedger(file);
+  stampLedgerCaps(L);
+  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  return L;
+}
+/* The long-job CLI: refetch, fetch boxes (slow), then re-read sharp-data and reassert locks BEFORE settle, then run and write.
    If the re-read fails, the write is skipped (fail closed) so a stale ledger cannot overwrite a lock. */
-export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
+export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, lockLogPath = null, locks = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
   if (!noRefetch && tier === 'play') refetchLedgersFn(dir);
-  const prev = loadLedger(resolve(dir, ledgerFile(tier)));
+  const file = resolve(dir, ledgerFile(tier));
+  const prev = loadLedger(file);
   const nbaBoxes = await fetchNbaBoxesFn(prev, nowS);
   const nflSnaps = await fetchNflSnapsFn(prev, nowS);
-  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps });
-  const { L, file } = result;
+  const Lwork = loadLedger(file);
   if (!noRefetch) {
     let incoming;
     if (readFreshFn) {
       incoming = readFreshFn();
-      if (incoming == null) return { ...result, skippedWrite: true, error: 'could not re-read sharp-data' };
+      if (incoming == null) return { L: Lwork, file, added: [], out: { settled: 0, void: 0, regraded: 0, closed: 0 }, merged: 0, skippedWrite: true, error: 'could not re-read sharp-data' };
     } else {
       const got = readSharpDataLedgers();
-      if (!got) return { ...result, skippedWrite: true, error: 'could not re-read sharp-data' };
+      if (!got) return { L: Lwork, file, added: [], out: { settled: 0, void: 0, regraded: 0, closed: 0 }, merged: 0, skippedWrite: true, error: 'could not re-read sharp-data' };
       incoming = got[ledgerFile(tier)];
     }
-    if (incoming) absorbLockedRows(L, incoming);
-    const log = readLockLogFn ? readLockLogFn() : readNbaDataLockLog();
-    if (log) reassertFromLockLog(L, log);
-    if (tier === 'play') stampLedgerCaps(L);
+    if (incoming) absorbLockedRows(Lwork, incoming);
   }
-  L.updated = nowS;
-  writeFileSync(file + '.tmp', JSON.stringify(L)); renameSync(file + '.tmp', file);
+  const log = resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch });
+  if (log) reassertFromLockLog(Lwork, log);
+  writeFileSync(file + '.tmp', JSON.stringify(Lwork)); renameSync(file + '.tmp', file);
+  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps, locks: log });
+  if (tier === 'play') stampLedgerCaps(result.L);
+  result.L.updated = nowS;
+  writeFileSync(result.file + '.tmp', JSON.stringify(result.L)); renameSync(result.file + '.tmp', result.file);
   return result;
 }
 
 export const ledgerFile = tier => tier === 'play' ? 'v2_plays.json' : tier === 'watch' ? 'v2_watch.json' : 'v2_passed.json';
 
-export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {} }) {
+export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {}, locks = null }) {
   const D = rj(resolve(dir, 'data.json')), P = rj(resolve(dir, 'props.json')), T = rj(resolve(dir, 'prop_close_tape.json')), E = rj(resolve(dataDir, 'exchange_edge_live.json')), N = rj(resolve(dir, 'nba_board.json'));
   if (!D) throw new Error('no data.json in ' + dir);
   const file = resolve(dir, ledgerFile(tier)), L = loadLedger(file);
@@ -535,7 +572,7 @@ export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps
   const eg = E && E.generated ? Date.parse(E.generated) / 1000 : null;
   const Eok = E && eg != null && nowS - eg <= GATES.MAX_AGE ? E : null;
   const Lp = tier === 'play' ? L : loadLedger(resolve(dir, ledgerFile('play')));   // the nightly NBA cap counts the plays already logged
-  const built = gates.build({ D, P, T, E: Eok, N, now: nowS, L: Lp });
+  const built = gates.build({ D, P, T, E: Eok, N, now: nowS, L: Lp, locks });
   const cand = tier === 'play' ? built.cand : gates.stance(built.cand);        // Watch and Passed keep one side per market, so a bet is never logged as both Over and Under
   const season = P && P.props ? P.props.season : null, week = P && P.props ? P.props.week : null;
   const added = logPlays(L, cand, nowS, { edgeGenerated: eg, season, week, tier });
@@ -557,7 +594,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const dir = resolve(arg('dir') || 'sharp-out'), dataDir = resolve(arg('data') || resolve(ROOT, 'data')), nowS = +arg('now') || Math.floor(Date.now() / 1000);
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
-  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1' });
+  if (arg('stamp-caps')) { stampLedgerFile(resolve(arg('stamp-caps'))); process.exit(0); }
+  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1', lockLogPath: arg('lock-log') || process.env.V2_LOCK_LOG || null });
   if (result.skippedWrite) { console.error('v2 plays: skipped write: ' + result.error); process.exit(1); }
   const { L, added, out, merged, skippedExch } = result;
   const s = summary(L);

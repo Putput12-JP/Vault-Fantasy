@@ -4,12 +4,13 @@
 The workflow currently does `git init` + `git push -f` in place (update-sharp-money.yml Publish).
 This script is the safer replacement: it fetches the tip, copies this run's files, restores any
 T-15 lock that landed in the publish window (from the just-written ledgers and from the nba-data
-lock log), then pushes with --force-with-lease, retrying once on a rejected lease.
+lock log), stamps the nightly caps, then pushes with --force-with-lease, retrying with a fresh
+copy and re-absorb on a rejected lease.
 
   python3 scripts/publish_sharp_data.py --dir=sharp-out [--repo URL] [--lock-log PATH]
 
-A workflow-scope token is still needed to change the YAML to call this. Until then, lock_v2_plays.py
-re-asserts missing locks from v2_nba_locks.jsonl on the next NBA recorder poll.
+This script never mutates the source tree (--dir). A workflow-scope token is still needed to
+change the YAML to call this.
 """
 from __future__ import annotations
 
@@ -34,13 +35,28 @@ def run(cmd, cwd=None, check=True):
     return r
 
 
-def absorb_plays(dest, src, lock_log=None):
-    """Keep dest's first-sight and graded fields for any id dest already has; add missing dest ids;
-    re-assert lock-log rows. Never resurrects dest.merged tombstones."""
-    dpath, spath = os.path.join(dest, 'v2_plays.json'), os.path.join(src, 'v2_plays.json')
-    if not os.path.isfile(spath):
+def stamp_caps(path, workspace=None):
+    """Stamp capOut / rebCapOut on dest's v2_plays.json. Never touches src."""
+    if not path or not os.path.isfile(path):
         return
-    ours = json.load(open(spath))
+    ws = workspace or ROOT
+    script = os.path.join(ws, 'scripts', 'track-v2-plays.mjs')
+    if not os.path.isfile(script):
+        return
+    node = shutil.which('node') or 'node'
+    r = subprocess.run([node, script, '--stamp-caps=' + path], cwd=ws, capture_output=True, text=True)
+    if r.returncode != 0:
+        sys.stderr.write((r.stderr or r.stdout or 'stamp-caps failed')[-800] + '\n')
+        raise SystemExit(r.returncode or 1)
+
+
+def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
+    """Keep dest's first-sight and graded fields for any id dest already has; add missing dest ids;
+    re-assert lock-log rows. Write ONLY dest/v2_plays.json. Never mutates src. Then stamp caps."""
+    dpath, spath = os.path.join(dest, 'v2_plays.json'), os.path.join(src, 'v2_plays.json')
+    if not os.path.isfile(spath) and not os.path.isfile(dpath):
+        return
+    ours = json.load(open(spath)) if os.path.isfile(spath) else {'v': 1, 'plays': {}}
     tip = json.load(open(dpath)) if os.path.isfile(dpath) else {'v': 1, 'plays': {}}
     tomb = dict(ours.get('merged') or {})
     tomb.update(tip.get('merged') or {})
@@ -57,18 +73,58 @@ def absorb_plays(dest, src, lock_log=None):
         if row.get('firstSeen') is not None:
             have['firstSeen'] = row['firstSeen']
         if row.get('status') in ('won', 'lost', 'push', 'void'):
-            for k in ('status', 'units', 'actual', 'close', 'clv', 'closeFrom', 'settledAt', 'voidWhy', 'regraded'):
+            for k in ('status', 'units', 'actual', 'close', 'clv', 'closeFrom', 'settledAt', 'voidWhy', 'regraded', 'actualSrc', 'statWeek'):
                 if k in row:
                     have[k] = row[k]
-    if lock_log and os.path.isfile(lock_log):
+    if lock_log:
+        if not os.path.isfile(lock_log):
+            raise SystemExit('lock log not found: ' + lock_log)
         sys.path.insert(0, os.path.join(ROOT, 'nba', 'scripts'))
         from lock_v2_plays import load_lock_log, reassert_ledger
         reassert_ledger(plays, load_lock_log(lock_log), tomb)
-    ours['plays'] = plays
+    merged = dict(ours)
+    merged['plays'] = plays
     if tomb:
-        ours['merged'] = {**(ours.get('merged') or {}), **tomb}
-    json.dump(ours, open(spath, 'w'), separators=(',', ':'))
-    shutil.copy(spath, dpath)
+        merged['merged'] = {**(ours.get('merged') or {}), **tomb}
+    os.makedirs(dest, exist_ok=True)
+    with open(dpath, 'w') as f:
+        json.dump(merged, f, separators=(',', ':'))
+    stamp_caps(dpath, stamp_workspace or ROOT)
+
+
+def _copy_tree(src, dest, skip=()):
+    for name in os.listdir(src):
+        if name in ('.git',) or name in skip:
+            continue
+        s, d = os.path.join(src, name), os.path.join(dest, name)
+        if os.path.isdir(s):
+            if os.path.exists(d):
+                shutil.rmtree(d)
+            shutil.copytree(s, d)
+        else:
+            shutil.copy2(s, d)
+
+
+def _stage(dest, src):
+    add = [n for n in ADD if os.path.exists(os.path.join(dest, n))]
+    if any(True for n in os.listdir(dest) if n.startswith('ev_alert_history.pending')):
+        add += [n for n in os.listdir(dest) if n.startswith('ev_alert_history.pending')]
+    if os.path.isdir(os.path.join(dest, 'g')):
+        add.append('g')
+    return add
+
+
+def prepare_dest(dest, src, lock_log=None):
+    """dest must already be the sharp-data tip. Copy this run's non-ledger files, then absorb ledgers into dest only."""
+    _copy_tree(src, dest, skip=LEDGERS)
+    absorb_plays(dest, src, lock_log)
+    # watch/passed are not lock-absorbed; copy this run's files after absorb so dest keeps tip plays.
+    for name in LEDGERS:
+        if name == 'v2_plays.json':
+            continue
+        s = os.path.join(src, name)
+        if os.path.isfile(s):
+            shutil.copy2(s, os.path.join(dest, name))
 
 
 def publish(src, repo, lock_log=None, retries=2):
@@ -79,23 +135,8 @@ def publish(src, repo, lock_log=None, retries=2):
             raise SystemExit('could not clone sharp-data')
         run(['git', '-C', dest, 'config', 'user.name', 'vault-bot'])
         run(['git', '-C', dest, 'config', 'user.email', 'vault-bot@users.noreply.github.com'])
-        absorb_plays(dest, src, lock_log)
-        # Copy the rest of this run's tree onto the tip (ledgers already absorbed).
-        for name in os.listdir(src):
-            if name in ('.git',):
-                continue
-            s, d = os.path.join(src, name), os.path.join(dest, name)
-            if os.path.isdir(s):
-                if os.path.exists(d):
-                    shutil.rmtree(d)
-                shutil.copytree(s, d)
-            else:
-                shutil.copy2(s, d)
-        add = [n for n in ADD if os.path.exists(os.path.join(dest, n))]
-        if any(True for n in os.listdir(dest) if n.startswith('ev_alert_history.pending')):
-            add += [n for n in os.listdir(dest) if n.startswith('ev_alert_history.pending')]
-        if os.path.isdir(os.path.join(dest, 'g')):
-            add.append('g')
+        prepare_dest(dest, src, lock_log)
+        add = _stage(dest, src)
         run(['git', '-C', dest, 'add', *add])
         if run(['git', '-C', dest, 'diff', '--cached', '--quiet'], check=False).returncode == 0:
             print('publish: unchanged')
@@ -113,17 +154,9 @@ def publish(src, repo, lock_log=None, retries=2):
                 return p.returncode or 1
             run(['git', '-C', dest, 'fetch', '-q', '--depth=1', 'origin', 'sharp-data'])
             run(['git', '-C', dest, 'reset', '--hard', 'origin/sharp-data'])
-            absorb_plays(dest, src, lock_log)
-            for name in os.listdir(src):
-                if name in ('.git',):
-                    continue
-                s, d = os.path.join(src, name), os.path.join(dest, name)
-                if os.path.isdir(s):
-                    continue  # already copied ledgers via absorb; skip wholesale overwrite of dest tip extras on retry? 
-                if name in LEDGERS:
-                    continue  # absorb already wrote dest ledgers
-                if os.path.isfile(s):
-                    shutil.copy2(s, d)
+            # Recopy this run's files and re-absorb the new tip + lock log. Never mutate src.
+            prepare_dest(dest, src, lock_log)
+            add = _stage(dest, src)
             run(['git', '-C', dest, 'add', *add])
             if run(['git', '-C', dest, 'diff', '--cached', '--quiet'], check=False).returncode != 0:
                 run(['git', '-C', dest, 'commit', '-q', '-m', msg])

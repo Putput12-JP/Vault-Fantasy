@@ -394,12 +394,22 @@
     });
   }
   const LOCK_WHY = lock => 'Not locked yet: locks 15 min before tip (' + ctTime(lock) + ' CT).';
+  /* X.locks is the T-15 lock log (a Map from parseLockLog, or an array of {id,row}). Those rows occupy cap slots even if a later refresh wiped them from L.plays. */
+  function lockLogRows(X) {
+    const log = X && X.locks;
+    if (!log) return [];
+    const list = log instanceof Map ? [...log.values()] : Array.isArray(log) ? log : [];
+    return list.map(e => (e && e.row) || e).filter(Boolean);
+  }
   function capNba(all, X) {
     const N = X.N, plays = all.filter(c => c.sport === 'nba' && c.kind === 'prop' && c.tier === 'play');
     if (!plays.length) return;
     const tips = nightTips(N);
     const lrows = Object.values((X.L && X.L.plays) || {}).filter(r => !heldLive(r).length), so = sideOut(lrows);
-    const logged = {}; for (const r of lrows) if (r.sport === 'nba' && r.kind === 'prop' && r.status !== 'void' && !r.rule && !so.has(r.id) && !r.capOut && !preCap(r, tips)) (logged[nightOf(r.start)] || (logged[nightOf(r.start)] = new Set())).add(r.id);
+    const logged = {};
+    const take = r => { if (r && r.sport === 'nba' && r.kind === 'prop' && r.status !== 'void' && !r.rule && !so.has(r.id) && !r.capOut && !preCap(r, tips) && !heldLive(r).length) (logged[nightOf(r.start)] || (logged[nightOf(r.start)] = new Set())).add(r.id); };
+    lrows.forEach(take);
+    lockLogRows(X).forEach(take);
     const by = {}; plays.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
     for (const [k, cs] of Object.entries(by)) {
       const done = logged[k] || new Set(), slots = Math.max(0, GATES.NBA_CAP - done.size);
@@ -551,8 +561,10 @@
   const rebRank = (a, b) => (GRADE_RANK[b.ruleRow[4]] || 0) - (GRADE_RANK[a.ruleRow[4]] || 0) || rebEdge(b) - rebEdge(a) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function capReb(cs, X) {
     if (!cs.length) return;
-    const taken = {}, by = {};
-    Object.values((X.L && X.L.plays) || {}).forEach(r => { if (r && r.rule === 'nba-reb-a' && r.status !== 'void') taken[nightOf(r.start)] = (taken[nightOf(r.start)] || 0) + 1 });
+    const taken = {}, by = {}, seenReb = new Set();
+    const takeReb = r => { if (r && r.rule === 'nba-reb-a' && r.status !== 'void' && !seenReb.has(r.id)) { seenReb.add(r.id); taken[nightOf(r.start)] = (taken[nightOf(r.start)] || 0) + 1 } };
+    Object.values((X.L && X.L.plays) || {}).forEach(takeReb);
+    lockLogRows(X).forEach(takeReb);
     cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
     for (const [k, list] of Object.entries(by)) {
       list.sort(rebRank);
@@ -590,7 +602,7 @@
   }
   /* ════════ end of the Plays rules block ════════ */
   /* Every candidate with its tier, and the ones that are not 'none' ranked by worst-case edge. X.L, the Play ledger, is optional: it tells the
-     nightly NBA cap how many slots are already logged. */
+     nightly NBA cap how many slots are already logged. X.locks (the T-15 lock log) counts too, so a wiped ledger cannot reopen a taken slot. */
   /* Any NBA play still marked Play that has not reached T-15 of its own tip waits: shown, not logged. capNba and capReb already stamped
      their own pending rows. This covers rule plays (sig5, aplus) and NBA game lines, which had no lock wait before NBA_T15_SINCE. */
   function nbaPending(all, X) {
