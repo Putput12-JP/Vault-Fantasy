@@ -384,10 +384,18 @@ window.PBX = (() => {
       <path class="st" d="${d}"/>${ser.map(z => `<circle class="pt" cx="${x(z[0])}" cy="${y(z[1])}" r="2.6"/>`).join('')}${lab.map(z => `<text class="px" x="${x(z[0])}" y="${y(z[1]) - 6}" text-anchor="middle">${esc(z[2] || '')}</text>`).join('')}
       <text class="ax" x="${padL}" y="${H - 3}">${clock(t0)}</text><text class="ax" x="${W - 4}" y="${H - 3}" text-anchor="end">${clock(t1)} ${TZL}</text></svg>`;
   }
+  function lastSeasonMpg(id){                         // minutes per game over his most recent season in the game log (0 when none)
+    const g = (GL.players[id] || []).filter(z => !z[4]); if (!g.length) return 0;
+    const gg = g.filter(z => z[1] === g[g.length - 1][1]);
+    return gg.reduce((t, z) => t + (+z[5] || 0), 0) / gg.length;
+  }
   function mates(r, B){
     const st = statusFromBoard(B);
-    const team = Object.entries(PIDX).filter(([id, v]) => v.t === r.team && +id !== +r.e.p).map(([id, v]) => ({id: +id, name: v.p.name, mpg: v.p.min0 || v.p.last_mpg || 0, st: st[+id] || null}));
-    const out = id => /out|doubt|inactive/i.test(st[id] || '');
+    // a long-term injury has no projected minutes, so a player with none reads his game-log minutes (Haliburton: out for weeks, back tonight, still a teammate to split by)
+    const team = Object.entries(PIDX).filter(([id, v]) => v.t === r.team && +id !== +r.e.p).map(([id, v]) => {
+      return {id: +id, name: v.p.name, mpg: v.p.min0 || v.p.last_mpg || lastSeasonMpg(+id), st: st[+id] || null};   // the Out tag comes from tonight's board only: the roster file's injury can be stale on a return day
+    });
+    const out = id => /out|doubt|inactive/i.test((team.find(m => m.id === id) || {}).st || '');
     return team.sort((a, b) => ((out(b.id) && b.mpg >= 15) - (out(a.id) && a.mpg >= 15)) || b.mpg - a.mpg).filter((m, i) => i < 10 || out(m.id));
   }
   function mateSplit(all, mid, onTeam){              // his games with and without teammate mid: same day + same opponent = same team game
