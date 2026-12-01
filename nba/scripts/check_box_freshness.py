@@ -21,7 +21,11 @@ def main(argv):
     pos = [a for a in argv if a.isdigit()]
     today = dt.datetime.now(ET).date()
     s = pos[0] if pos else str(today.year + 1 if today.month >= 8 else today.year)
-    have = {r['game_id'] for r in csv.DictReader(open(os.path.join(RAW, f'player_box_{s}.csv'))) if r['game_id']}
+    box = os.path.join(RAW, f'player_box_{s}.csv')
+    if not os.path.exists(box):       # new season, no box file yet: nothing to compare against (the later cron runs fill it)
+        print(f'No box score file for {s} yet; skipping the gap check.')
+        return
+    have = {r['game_id'] for r in csv.DictReader(open(box)) if r['game_id']}
     miss = {r['id']: f"{r['game_date'] or r['date'][:10]} {r['away_abbreviation']}@{r['home_abbreviation']}"
             for r in csv.DictReader(open(os.path.join(RAW, f'schedule_{s}.csv')))
             if r['status_type_completed'] == 'true' and r['id'] not in have}
