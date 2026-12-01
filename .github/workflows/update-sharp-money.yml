@@ -200,6 +200,7 @@ jobs:
       # sharp-money/v2/gates.js, the same file the page runs. Runs after the line tape step so data/exchange_edge_live.json is this run's. Never blocks
       # the publish: a ledger that exists but does not parse stops the step without being replaced, and the old file is published unchanged.
       - name: Log and settle V2 plays
+        id: v2log
         if: steps.gate.outputs.go == '1'
         continue-on-error: true
         run: |
@@ -230,28 +231,27 @@ jobs:
         run: |
           python3 scripts/build_ev_history.py --history sharp-out/ev_alert_history.json --data sharp-out/data.json
       - name: Publish to sharp-data
-        if: steps.gate.outputs.go == '1'
+        if: steps.gate.outputs.go == '1' && steps.v2log.outcome == 'success'
         run: |
-          cd sharp-out || exit 1
-          rm -f new_alerts.json
-          git init -q -b sharp-data
-          git config user.name  "vault-bot"
-          git config user.email "vault-bot@users.noreply.github.com"
-          git add data.json state.json summary.json alerts.json accounts.json props.json reads.json
-          if [ -f novig_props.json ]; then git add novig_props.json; fi
-          if [ -f prop_plays.json ]; then git add prop_plays.json; fi
-          if [ -f prop_close_tape.json ]; then git add prop_close_tape.json; fi
-          if [ -f ev_alert_history.json ]; then git add ev_alert_history.json; fi
-          if [ -f v2_plays.json ]; then git add v2_plays.json; fi
-          if [ -f v2_watch.json ]; then git add v2_watch.json; fi
-          if [ -f v2_passed.json ]; then git add v2_passed.json; fi
-          if [ -f topreads_ledger.json ]; then git add topreads_ledger.json; fi
-          if [ -f topreads_record.json ]; then git add topreads_record.json; fi
-          # The publish dir is rebuilt as one fresh commit, so a pending file merged this run (deleted from sharp-out) simply drops off the branch.
-          if compgen -G "ev_alert_history.pending*.json" > /dev/null; then git add ev_alert_history.pending*.json; fi
-          if compgen -G "g/*.json" > /dev/null; then git add g/*.json; fi
-          git commit -q -m "sharp money: $(date -u +%FT%TZ) [skip ci]"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sharp-data
+          # Fetch tip, absorb any T-15 locks that landed in the publish window (and from the nba-data lock log),
+          # stamp caps, then push --force-with-lease with retry. Skipped when Log and settle V2 plays failed
+          # (that step is continue-on-error) so a stale sharp-out ledger cannot overwrite a lock.
+          REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          LOCK=""
+          if ! git fetch -q --depth=1 origin nba-data:refs/remotes/origin/nba-data; then
+            echo "::error::could not fetch nba-data for the T-15 lock log"
+            exit 1
+          fi
+          if git cat-file -e origin/nba-data:v2_nba_locks.jsonl 2>/dev/null; then
+            git show origin/nba-data:v2_nba_locks.jsonl > /tmp/v2_nba_locks.jsonl || exit 1
+            LOCK=--lock-log=/tmp/v2_nba_locks.jsonl
+          fi
+          python3 scripts/publish_sharp_data.py --dir=sharp-out --repo="$REPO" $LOCK
+      - name: Fail the run if V2 plays were not logged
+        if: steps.v2log.outcome == 'failure'
+        run: |
+          echo "Log and settle V2 plays failed; sharp-data was not published so a stale ledger cannot overwrite a lock."
+          exit 1
       # The history step is continue-on-error so a bad history file never blocks the publish. Fail the run AFTER publishing so it is still visible.
       - name: Fail the run if the +EV history was broken
         if: steps.evhist.outcome == 'failure'
