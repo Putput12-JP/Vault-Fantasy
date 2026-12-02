@@ -236,7 +236,7 @@ def run(board_path, now, workspace, repo='origin', data_root=None):
     if pending or (log_path and os.path.isfile(log_path)):
         statuses.append(_reassert_published(workspace, repo, log_path, now))
     # Prefer a concrete outcome over 'quiet'
-    for s in ('published', 'reasserted', 'track-fail', 'push-fail', 'unchanged'):
+    for s in ('published', 'reasserted', 'track-fail', 'push-fail', 'absorb-fail', 'unchanged'):
         if s in statuses:
             return s
     return statuses[-1] if statuses else 'quiet'
@@ -335,13 +335,21 @@ def _stamp_caps(path, workspace):
 
 
 def _absorb_tip(dest, src, log_path, workspace):
-    """Merge dest (the sharp-data tip) into a write of src's ledger at dest. Never mutates src."""
+    """Merge dest (the sharp-data tip) into a write of src's ledger at dest. Never mutates src.
+
+    Returns None on success, or an error string on failure. A missing lock log is not an error:
+    the path is passed to absorb_plays only when the file exists, so a first-night run (no
+    v2_nba_locks.jsonl on nba-data yet) cannot SystemExit out of the recorder.
+    """
     try:
         sys.path.insert(0, os.path.join(workspace, 'scripts'))
         from publish_sharp_data import absorb_plays
-        absorb_plays(dest, src, log_path, stamp_workspace=workspace)
-    except Exception as e:
+        log = log_path if log_path and os.path.isfile(log_path) else None
+        absorb_plays(dest, src, log, stamp_workspace=workspace)
+        return None
+    except (Exception, SystemExit) as e:
         print('v2 lock absorb skipped', type(e).__name__, str(e)[:200], flush=True)
+        return type(e).__name__ + ': ' + str(e)[:200]
 
 
 def _publish(workspace, repo, tmp, changed, log_path=None):
@@ -359,7 +367,10 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
 
         def commit_ledgers():
             # dest is the current tip. Absorb tip + lock log into dest from src, then copy any non-ledger extras.
-            _absorb_tip(dest, tmp, log_path, workspace)
+            # A failed absorb must not be reported as published: v2_plays.json is not copied and would be left stale.
+            err = _absorb_tip(dest, tmp, log_path, workspace)
+            if err:
+                return 'absorb-fail'
             for f in changed:
                 if f == 'v2_plays.json':
                     continue
@@ -374,13 +385,19 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
             _run(['git', '-C', dest, 'commit', '-q', '-m', 'sharp money: NBA T-15 lock [skip ci]'], check=True)
             return True
 
-        if not commit_ledgers():
+        rec = commit_ledgers()
+        if rec == 'absorb-fail':
+            return 'absorb-fail'
+        if not rec:
             return 'unchanged'
         p = _run(['git', '-C', dest, 'push', '-q', 'origin', 'HEAD:sharp-data'])
         if p.returncode != 0:
             _run(['git', '-C', dest, 'fetch', '-q', '--depth=1', 'origin', 'sharp-data'])
             _run(['git', '-C', dest, 'reset', '--hard', 'origin/sharp-data'])
-            if not commit_ledgers():
+            rec = commit_ledgers()
+            if rec == 'absorb-fail':
+                return 'absorb-fail'
+            if not rec:
                 return 'unchanged'
             p2 = _run(['git', '-C', dest, 'push', '-q', '--force-with-lease', 'origin', 'HEAD:sharp-data'])
             if p2.returncode != 0:

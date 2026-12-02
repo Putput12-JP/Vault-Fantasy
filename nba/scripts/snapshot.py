@@ -1297,7 +1297,7 @@ def push_board(root):
         print('board push failed', flush=True)
 
 
-LOCK_FAIL = ('track-fail', 'push-fail')
+LOCK_FAIL = ('track-fail', 'push-fail', 'absorb-fail')
 
 
 def flag_lock_failure(why):
@@ -1321,7 +1321,11 @@ def commit(root):
             print('v2 lock', rec, flush=True)
         if rec in LOCK_FAIL:
             flag_lock_failure('v2 lock ' + rec)
-    except Exception as e:
+    except KeyboardInterrupt:
+        raise
+    except BaseException as e:
+        # SystemExit from absorb_plays (missing lock log, stamp-caps failure) is a BaseException, not Exception.
+        # Catching only Exception let it kill the Record step, skip the snapshot commit and skip Hand off.
         print('v2 lock skipped', type(e).__name__, str(e)[:200], flush=True)
         flag_lock_failure('v2 lock raised ' + type(e).__name__ + ': ' + str(e)[:200])
     git = ['git', '-C', root]

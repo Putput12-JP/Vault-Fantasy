@@ -244,7 +244,10 @@ jobs:
             echo "::error::could not fetch nba-data for the T-15 lock log"
             exit 1
           fi
-          if git cat-file -e origin/nba-data:v2_nba_locks.jsonl 2>/dev/null; then
+          # ls-tree reads the tree already fetched. git show and cat-file -e both return 128 when a
+          # blob:none lazy fetch fails and when the path is missing, so they cannot tell the two apart.
+          # If the tree lists the file, a failed show must fail the publish, not proceed with no log.
+          if [ -n "$(git ls-tree --name-only origin/nba-data v2_nba_locks.jsonl)" ]; then
             git show origin/nba-data:v2_nba_locks.jsonl > /tmp/v2_nba_locks.jsonl || exit 1
             LOCK=--lock-log=/tmp/v2_nba_locks.jsonl
           fi

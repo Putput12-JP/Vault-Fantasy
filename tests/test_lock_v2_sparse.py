@@ -63,6 +63,15 @@ class LockFromSparseCheckout(unittest.TestCase):
         sh(['git', '-C', ws, 'remote', 'set-url', 'origin', 'file://' + self.bare])
         sh(['git', '-C', ws, 'config', 'user.name', 't'])
         sh(['git', '-C', ws, 'config', 'user.email', 't@example.com'])
+        # Overlay the working tree so uncommitted fixes are what the test runs (on CI this is a no-op, tree == HEAD).
+        for rel in ('nba/scripts/lock_v2_plays.py', 'nba/scripts/snapshot.py',
+                    'scripts/publish_sharp_data.py', 'scripts/track-v2-plays.mjs',
+                    'scripts/track-prop-plays.mjs', 'scripts/build-props-board.mjs',
+                    'sharp-money/v2/gates.js'):
+            src, dest = os.path.join(ROOT, rel), os.path.join(ws, rel)
+            if os.path.isfile(src):
+                os.makedirs(os.path.dirname(dest), exist_ok=True)
+                shutil.copy2(src, dest)
         return ws
 
     def run_lock(self, patterns):
@@ -129,7 +138,7 @@ class LockFailureIsLoudButKeepsTheSnapshot(unittest.TestCase):
         open(os.path.join(root, 'snapshots', '2026-12-01', 'meta.jsonl'), 'a').write('{"t":1}\n')
         out = os.path.join(tmp, 'github_output')
         env = {'GITHUB_OUTPUT': out}
-        with mock.patch.object(snapshot, 'push_board'), mock.patch.object(lock_v2_plays, 'run', side_effect=rec if isinstance(rec, Exception) else None, return_value=None if isinstance(rec, Exception) else rec), mock.patch.dict(os.environ, env):
+        with mock.patch.object(snapshot, 'push_board'), mock.patch.object(lock_v2_plays, 'run', side_effect=rec if isinstance(rec, BaseException) else None, return_value=None if isinstance(rec, BaseException) else rec), mock.patch.dict(os.environ, env):
             snapshot.commit(root)
         flag = open(out).read() if os.path.exists(out) else ''
         pushed = sh(['git', '--git-dir', bare, 'log', '--format=%s', 'nba-data']).stdout
@@ -145,11 +154,66 @@ class LockFailureIsLoudButKeepsTheSnapshot(unittest.TestCase):
         self.assertIn('lock_failed=true', flag)
         self.assertIn('nba snapshots', pushed)
 
+    def test_a_systemexit_is_caught_and_the_snapshot_is_still_pushed(self):
+        flag, pushed = self.run_commit(SystemExit('lock log not found: /tmp/v2_nba_locks.jsonl'))
+        self.assertIn('lock_failed=true', flag)
+        self.assertIn('nba snapshots', pushed)
+
+    def test_absorb_fail_sets_the_flag_and_the_snapshot_is_still_pushed(self):
+        flag, pushed = self.run_commit('absorb-fail')
+        self.assertIn('lock_failed=true', flag)
+        self.assertIn('nba snapshots', pushed)
+
     def test_a_good_lock_leaves_the_flag_unset(self):
         for rec in ('published', 'quiet', 'unchanged', 'reasserted'):
             flag, pushed = self.run_commit(rec)
             self.assertNotIn('lock_failed', flag, rec)
             self.assertIn('nba snapshots', pushed)
+
+
+class MissingLockLogDoesNotKillTheRecorder(LockFromSparseCheckout):
+    """QA BLOCK A (repro_sysexit.sh): fresh nba-data with no v2_nba_locks.jsonl, sharp-data already holding
+    the plays (0 new), watch/pass changing. absorb_plays used to SystemExit, the Record step died, and the
+    snapshot commit was never pushed. A missing log is now skipped, the snapshot is pushed, and lock_failed
+    is unset."""
+
+    def test_missing_lock_log_still_commits_the_snapshot(self):
+        ws, data_root, r = self.run_lock(workflow_sparse_list())
+        self.assert_locked(data_root, r, 'setup lock')
+        nd_bare, nd = os.path.join(self.tmp, 'nd.git'), os.path.join(self.tmp, 'nba-data2')
+        sh(['git', 'init', '-q', '--bare', nd_bare])
+        sh(['git', 'init', '-q', '-b', 'nba-data', nd])
+        sh(['git', 'config', 'user.name', 't'], cwd=nd)
+        sh(['git', 'config', 'user.email', 't@example.com'], cwd=nd)
+        sh(['git', 'remote', 'add', 'origin', 'file://' + nd_bare], cwd=nd)
+        os.makedirs(os.path.join(nd, 'snapshots', '2026-12-01'))
+        open(os.path.join(nd, 'status.json'), 'w').write('{}')
+        open(os.path.join(nd, 'snapshots', '2026-12-01', 'meta.jsonl'), 'w').write('{}\n')
+        sh(['git', 'add', '-A'], cwd=nd)
+        sh(['git', 'commit', '-q', '-m', 'seed'], cwd=nd)
+        sh(['git', 'push', '-q', '-u', 'origin', 'nba-data'], cwd=nd)
+        open(os.path.join(nd, 'snapshots', '2026-12-01', 'meta.jsonl'), 'a').write('{"t":9}\n')
+        self.assertFalse(os.path.isfile(os.path.join(nd, 'v2_nba_locks.jsonl')))
+        out = os.path.join(self.tmp, 'github_output')
+        shutil.copy(BOARD, os.path.join(self.tmp, 'nba_board.json'))
+        env = dict(os.environ,
+                   RUNNER_TEMP=self.tmp,
+                   GITHUB_OUTPUT=out,
+                   V2_LOCK_LOG_FALLBACK=os.path.join(self.tmp, 'no-fallback.jsonl'),
+                   PYTHONPATH=os.path.join(ws, 'nba', 'scripts'))
+        script = (
+            'import snapshot\n'
+            'from unittest import mock\n'
+            'with mock.patch.object(snapshot, "push_board"), mock.patch.object(snapshot.time, "time", return_value=%d):\n'
+            '    snapshot.commit(%r)\n'
+        ) % (NOW, nd)
+        rec = sh([sys.executable, '-c', script], cwd=ws, env=env, check=False)
+        self.assertEqual(rec.returncode, 0, 'recorder must not exit: ' + (rec.stdout or '') + (rec.stderr or ''))
+        self.assertNotIn('lock log not found', (rec.stdout or '') + (rec.stderr or ''))
+        flag = open(out).read() if os.path.exists(out) else ''
+        self.assertNotIn('lock_failed', flag, flag)
+        pushed = sh(['git', '--git-dir', nd_bare, 'log', '--format=%s', 'nba-data']).stdout
+        self.assertIn('nba snapshots', pushed)
 
 
 if __name__ == '__main__':

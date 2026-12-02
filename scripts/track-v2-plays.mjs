@@ -465,17 +465,39 @@ export function readLockLogFiles(...paths) {
 export function lockLogFallbackPath() {
   return process.env.V2_LOCK_LOG_FALLBACK || (process.env.RUNNER_TEMP ? resolve(process.env.RUNNER_TEMP, LOCK_LOG) : resolve(tmpdir(), LOCK_LOG));
 }
-export function readNbaDataLockLog(root = ROOT) {
-  /* blob:none: the nba-data tip is ~4 GB of snapshots (2,870 files). A plain --depth=1 fetch pulled all of it and ran past the next dispatch, which cancelled
-     the whole Sharp Money run (Dec 1 2026: 44 runs, no publish). Trees only, then git show below fetches the one small blob it reads. */
-  try { execSync('git fetch -q --depth=1 --filter=blob:none origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return readLockLogFiles(lockLogFallbackPath()); }
+function gitErr(e) {
+  return String((e && (e.stderr || e.message)) || e || '').slice(-300);
+}
+/* Assumes origin/nba-data is already fetched (trees are local under blob:none). ls-tree tells a missing
+   path from a lazy-fetch failure: git show and cat-file -e return 128 for both. If the tree lists the
+   file and show fails, throw so caps and reassert cannot treat that as "no locks". */
+export function loadNbaDataLockLog(root = ROOT) {
+  let listed;
+  try {
+    listed = execSync('git ls-tree --name-only origin/nba-data ' + LOCK_LOG, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  } catch (e) {
+    throw new Error('could not list origin/nba-data:' + LOCK_LOG + ': ' + gitErr(e));
+  }
+  if (!listed) return readLockLogFiles(lockLogFallbackPath());
   try {
     const body = execSync('git show origin/nba-data:' + LOCK_LOG, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
     const remote = body ? parseLockLog(body) : new Map();
     const fb = readLockLogFiles(lockLogFallbackPath());
     if (fb) for (const [id, e] of fb) if (!remote.has(id)) remote.set(id, e);
     return remote.size ? remote : null;
-  } catch { return readLockLogFiles(lockLogFallbackPath()); }
+  } catch (e) {
+    throw new Error('could not read origin/nba-data:' + LOCK_LOG + ' (the tree lists it; a blob:none lazy fetch may have failed): ' + gitErr(e));
+  }
+}
+export function readNbaDataLockLog(root = ROOT) {
+  /* blob:none: the nba-data tip is ~4 GB of snapshots (2,870 files). A plain --depth=1 fetch pulled all of it and ran past the next dispatch, which cancelled
+     the whole Sharp Money run (Dec 1 2026: 44 runs, no publish). Trees only, then git show below fetches the one small blob it reads. */
+  try {
+    execSync('git fetch -q --depth=1 --filter=blob:none origin nba-data', { cwd: root, stdio: 'pipe' });
+  } catch (e) {
+    throw new Error('could not fetch origin/nba-data for the T-15 lock log: ' + gitErr(e));
+  }
+  return loadNbaDataLockLog(root);
 }
 function resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch }) {
   if (locks) return locks;
@@ -552,7 +574,12 @@ export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch 
     }
     if (incoming) absorbLockedRows(Lwork, incoming);
   }
-  const log = resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch });
+  let log;
+  try {
+    log = resolveLockLog({ locks, readLockLogFn, lockLogPath, noRefetch });
+  } catch (e) {
+    return { L: Lwork, file, added: [], out: { settled: 0, void: 0, regraded: 0, closed: 0 }, merged: 0, skippedWrite: true, error: 'could not read the T-15 lock log: ' + (e && e.message ? e.message : e) };
+  }
   if (log) reassertFromLockLog(Lwork, log);
   writeFileSync(file + '.tmp', JSON.stringify(Lwork)); renameSync(file + '.tmp', file);
   const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps, locks: log });

@@ -72,7 +72,9 @@ jobs:
           python3 nba/scripts/snapshot.py --dir=nba-data --loop --commit --max-minutes=330 --ahead-h=${{ inputs.ahead_h || '72' }}
 
       - name: Hand off to a fresh run
-        if: steps.rec.outputs.handoff == 'true'
+        # always(): if Record dies after writing handoff=true (or after a lock failure we now flag),
+        # still start the next loop so the recorder is not down until the next hourly cron.
+        if: always() && steps.rec.outputs.handoff == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
