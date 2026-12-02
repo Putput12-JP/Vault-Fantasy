@@ -527,14 +527,15 @@ window.PBX = (() => {
     const rec = rc && rc[0] ? ` This season's rebuild: ${rc[1]}-${rc[0] - rc[1]}, ${Math.round(rc[1] / rc[0] * 1000) / 10}% vs ${Math.round(rc[2] / rc[0] * 1000) / 10}% the market expected (${rc[0]} props, in-sample).` : '';
     return `<span class="pbx-gr ${grCls(g.g)}" title="${esc(`Grade ${g.g} for the ${sw}: ${sg(g.t * (g.over ? 1 : -1))} points. ${why}.${rec} Untested going forward: frozen ${GR_FWD.slice(5).replace('-', '/')}.`)}"><b>${g.g}</b></span>`; };
   // records by how many counted checks agree with the model (any number against), from the per-bucket table
-  function agreeRec(k){ if (!PSIG || !PSIG.agree) return null; return sumRec(Object.entries(PSIG.agree).filter(([b]) => +b.split('|')[0] === k).map(([, rc]) => rc)); }
+  function agreeRec(k, mk){ const src = mk ? PSIG && PSIG.stat_agree && PSIG.stat_agree[mk] : PSIG && PSIG.agree; if (!src) return null; return sumRec(Object.entries(src).filter(([b]) => +b.split('|')[0] === k).map(([, rc]) => rc)); }
+  function agreeMin(k, mk){ const src = mk ? PSIG && PSIG.stat_agree && PSIG.stat_agree[mk] : PSIG && PSIG.agree; if (!src) return null; return sumRec(Object.entries(src).filter(([b]) => +b.split('|')[0] >= k).map(([, rc]) => rc)); }
   // record text: rec = [n, wins, market-expected wins, se, priced n, units]
   const recHit = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]} <i>${Math.round(rc[1] / rc[0] * 1000) / 10}%</i>` : '-';
   const recDiff = rc => { if (!rc || !rc[0]) return null; const d = (rc[1] - rc[2]) / rc[0] * 100; return d; };
   const recRoi = rc => rc && rc[4] ? rc[5] / rc[4] * 100 : null;
   const sgnPt = v => v == null ? '-' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
   function sumRec(list){ const o = [0, 0, 0, null, 0, 0]; list.forEach(rc => { if (!rc) return; o[0] += rc[0]; o[1] += rc[1]; o[2] += rc[2]; o[4] += rc[4]; o[5] += rc[5]; }); return o; }
-  function tierRec(tier, fwd){ if (!PSIG || !PSIG.tier_days) return null; return sumRec(Object.entries(PSIG.tier_days).filter(([d]) => fwd ? d >= SIG_FWD : d < SIG_FWD).map(([, t]) => t[tier])); }
+  function tierRec(tier, fwd, mk){ const src = mk ? PSIG && PSIG.stat_tier_days && PSIG.stat_tier_days[mk] : PSIG && PSIG.tier_days; if (!src) return null; return sumRec(Object.entries(src).filter(([d]) => fwd ? d >= SIG_FWD : d < SIG_FWD).map(([, t]) => t[tier])); }
   // Resting orders (exchange-depth shadow test, nba/docs/exchange-depth-prereg.md): Novig's offers within 3c of each side's best bid at the rung nearest the
   // line. A market fact: neutral colours, no ranking, never a call, and not one of the five signal checks. Same logic as the old pvNovig strip and Steam Chaser.
   function restCard(x){
@@ -663,22 +664,28 @@ window.PBX = (() => {
       <p class="hint">Past plays are the rebuilt, in-sample ones: the graded side at the last look before tip. Units are at the best stored price, for plays where the graded side is also the model's side. The list matches the cell you tapped, so its record can differ from the cell by pushes.</p>`;
   }
   // Track Record card: each tier rebuilt (before the freeze) and forward, plus every check's record by side
+  let SIG_MK = '';                                   // Track Record signals: '' = all markets, else a stat key
   function trackCard(el, stat){
     if (!el) return;
-    if (!PSIG){ el.innerHTML = '<p class="hint">Signal records are not in this build.</p>'; return; }
+    if (!el._mk){ el._mk = 1; el.addEventListener('click', e => { const b = e.target.closest('[data-sigmk]'); if (!b) return; SIG_MK = b.dataset.sigmk; trackCard(el, stat); }); }
     const row = recRow;
     const th = REC_TH;
     const tiers = ['strong', 'lean', 'split', 'against'];
-    const fw = tiers.map(t => tierRec(t, true)), any = fw.some(rc => rc && rc[0]);
+    const mk = PSIG && PSIG.stat_agree && PSIG.stat_agree[SIG_MK] ? SIG_MK : '', mkL = mk ? SLABEL[mk] || mk : 'All markets';
+    const mks = PSIG && PSIG.stat_agree ? Object.keys(PSIG.stat_agree).sort((a, b) => agreeMin(0, b)[0] - agreeMin(0, a)[0]) : [];
+    const fw = tiers.map(t => tierRec(t, true, mk)), any = fw.some(rc => rc && rc[0]);
     const st = tierRec('strong', true);
     if (stat) stat.textContent = st && st[0] ? `Strong, forward: ${st[1]}-${st[0] - st[1]}${recRoi(st) != null ? `, ROI ${sgnPt(recRoi(st))}%` : ''}` : 'Strong, rebuilt: ' + (() => { const b = tierRec('strong', false); return b && b[0] ? `${b[1]}-${b[0] - b[1]}, ROI ${sgnPt(recRoi(b))}% (in-sample)` : 'no props'; })();
     el.innerHTML = `<p class="hint tplain">Every prop on the board gets the same fixed checks (model, market, matchup, minutes, opportunity, form; the line move is context). The verdict counts how many back the model's side. Records use the model's side at the last look before tip, against the no-vig market's chance and at the best stored price. Tiers were set on ${PSIG.first.slice(5).replace('-', '/')} to ${PSIG.through.slice(5).replace('-', '/')} data, so that part is in-sample. The forward test started ${SIG_FWD.slice(5).replace('-', '/')}.</p>
-      <h3 class="sim-h">Forward, from ${SIG_FWD.slice(5).replace('-', '/')} (the real test)</h3>
+      ${mks.length ? `<div class="vseg scroll" role="group" aria-label="Market">${[['', 'All']].concat(mks.map(k => [k, SLABEL[k] || k])).map(([k, l]) => `<button type="button" data-sigmk="${k}" class="${k === mk ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>` : ''}
+      <h3 class="sim-h">Forward, from ${SIG_FWD.slice(5).replace('-', '/')} (the real test) · ${esc(mkL)}</h3>
       ${any ? `<div class="tablewrap"><table class="ht tsim">${th}<tbody>${tiers.map((t, i) => row(TIER[t][0], fw[i])).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
-      <h3 class="sim-h">Rebuilt, ${PSIG.first.slice(5).replace('-', '/')} to ${PSIG.through < SIG_FWD ? PSIG.through.slice(5).replace('-', '/') : 'the freeze'} (in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${th}<tbody>${tiers.map(t => row(`${TIER[t][0]}<small>${TIER[t][1]}</small>`, tierRec(t, false))).join('')}</tbody></table></div>
-      <h3 class="sim-h">By how many checks agree with the model (whole season)</h3>
-      <div class="tablewrap"><table class="ht tsim">${th}<tbody>${[0, 1, 2, 3, 4, 5].map(k => row(`${k} of 5 agree`, agreeRec(k))).join('')}</tbody></table></div>
+      <h3 class="sim-h">Rebuilt, ${PSIG.first.slice(5).replace('-', '/')} to ${PSIG.through < SIG_FWD ? PSIG.through.slice(5).replace('-', '/') : 'the freeze'} (in-sample) · ${esc(mkL)}</h3>
+      <div class="tablewrap"><table class="ht tsim">${th}<tbody>${tiers.map(t => row(`${TIER[t][0]}<small>${TIER[t][1]}</small>`, tierRec(t, false, mk))).join('')}</tbody></table></div>
+      <h3 class="sim-h">By how many checks agree with the model (whole season) · ${esc(mkL)}</h3>
+      <div class="tablewrap"><table class="ht tsim">${th}<tbody>${[0, 1, 2, 3, 4, 5].map(k => row(`${k} of 5 agree`, agreeRec(k, mk))).join('')}</tbody></table></div>
+      ${mks.length ? `<h3 class="sim-h">By market (whole season)</h3>
+      <div class="tablewrap"><table class="ht tsim">${th}<tbody>${mks.map(k => row(`${esc(SLABEL[k] || k)}<small>all props</small>`, agreeMin(0, k)) + row(`${esc(SLABEL[k] || k)}<small>3 or more of 5 agree</small>`, agreeMin(3, k))).join('')}</tbody></table></div>` : ''}
       <h3 class="sim-h">Each check, by the side it points to (whole season)</h3>
       <div class="tablewrap"><table class="ht tsim">${th}<tbody>${['model', ...SIG_COUNTED, 'move'].flatMap(k => PSIG.sig[k] ? [['o', 'Over'], ['u', 'Under']].map(([sd, l]) => row(`${SIG_NAME[k]} · ${l}${k === 'move' ? ' <small>context only</small>' : ''}`, PSIG.sig[k][sd])) : []).join('')}</tbody></table></div>
       <h3 class="sim-h">Model level (Props Sim confidence)</h3>
