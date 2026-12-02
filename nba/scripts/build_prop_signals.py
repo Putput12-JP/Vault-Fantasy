@@ -21,7 +21,8 @@ Agree total = how many of the counted checks (market, matchup, minutes, opp, for
 
 Writes data/prop_signals.json:
   {"t", "through", "first", "n", "defs": {...cuts}, "sig": {name: {"all": rec, "o": rec, "u": rec, "h1": rec, "h2": rec}},
-   "level": {"1".."4": rec}, "agree": {"<k>|<against>": rec}, "days": {day: {"agree": {...}}}}
+   "level": {"1".."4": rec}, "agree": {"<k>|<against>": rec}, "days": {day: {"agree": {...}}},
+   "stat_agree": {stat: {"<k>|<against>": rec}}, "stat_tier_days": {stat: {day: {tier: rec}}}}   (the same tables split by market)
   rec = [n, wins, market-expected wins, clustered standard error of (win - expected) per prop]
 Pushes and voids are left out. h1 / h2 split the season's nights in half by date (is it stable?).
 
@@ -200,6 +201,8 @@ def build():
     T = lambda: defaultdict(Rec)
     sig, lev, agree, by_day = defaultdict(T), defaultdict(Rec), defaultdict(Rec), defaultdict(lambda: defaultdict(Rec))
     tier, tier_day = defaultdict(Rec), defaultdict(lambda: defaultdict(Rec))
+    st_agree = defaultdict(lambda: defaultdict(Rec))                   # by market: stat -> agree bucket
+    st_tier_day = defaultdict(lambda: defaultdict(lambda: defaultdict(Rec)))   # by market: stat -> day -> tier
     nights = sorted(days)
     half = nights[len(nights) // 2] if nights else None
     n_rows = 0
@@ -244,6 +247,8 @@ def build():
             tier[tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             tier_day[day_s][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             by_day[day_s][f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
+            st_agree[row['stat']][f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
+            st_tier_day[row['stat']][day_s][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             n_rows += 1
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows,
             'half': half, 'counted': list(COUNTED), 'context': list(CONTEXT),
@@ -254,6 +259,8 @@ def build():
             'agree': {k: v.out() for k, v in sorted(agree.items())},
             'tier': {k: v.out() for k, v in sorted(tier.items())},
             'tier_days': {dd: {k: v.out() for k, v in a.items()} for dd, a in sorted(tier_day.items())},
+            'stat_agree': {st: {k: v.out() for k, v in sorted(a.items())} for st, a in sorted(st_agree.items())},
+            'stat_tier_days': {st: {dd: {k: v.out() for k, v in t.items()} for dd, t in sorted(dd_.items())} for st, dd_ in sorted(st_tier_day.items())},
             'days': {dd: {k: v.out() for k, v in a.items()} for dd, a in sorted(by_day.items())}}
 
 
