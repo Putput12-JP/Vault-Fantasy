@@ -1,0 +1,54 @@
+# Fails visibly when Sharp Money data stops updating. The Dec 1 2026 stall (27 hours with no new sharp-data commit) and the
+# 27 failed nightly snapshots (Nov 4 to Nov 30) both went unnoticed; this is the watcher for each.
+#   history: daily, the newest "sharp ledgers:" commit on sharp-history (the snapshot time) must be under 36 hours old.
+#   data: hourly, sharp-data must be inside the allowed gap (2 h from 9:40 AM to 11:30 PM Central, 8 h overnight).
+# Rules and tests: scripts/check_sharp_freshness.py, tests/test_check_sharp_freshness.py.
+name: Check Sharp Money data is fresh
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '47 18 * * *'
+    - cron: '25 * * * *'
+
+concurrency:
+  group: check-sharp-freshness
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  history:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '47 18 * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch sharp-history
+        run: git fetch --shallow-since="4 days ago" --filter=blob:none origin sharp-history:refs/remotes/origin/sharp-history
+      - name: Check the newest snapshot is under 36 hours old
+        run: python3 scripts/check_sharp_freshness.py history
+      # Best effort context for the summary. Never fails the job.
+      - name: Last 3 snapshot runs
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### Last 3 runs of Snapshot Sharp Money ledgers"
+            echo
+            gh run list --workflow snapshot-sharp-ledgers.yml --limit 3 --json conclusion,status,createdAt,url --jq '.[] | "- \(.createdAt): \(if .conclusion == "" then .status else .conclusion end) \(.url)"' || echo "Could not list the runs."
+          } >> "$GITHUB_STEP_SUMMARY" || true
+  data:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '25 * * * *'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Fetch sharp-data
+        run: git fetch --depth=1 --filter=blob:none origin sharp-data:refs/remotes/origin/sharp-data
+      - name: Check the live data is inside the allowed gap
+        run: python3 scripts/check_sharp_freshness.py data

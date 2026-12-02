@@ -14,7 +14,7 @@ change the YAML to call this.
 """
 from __future__ import annotations
 
-import argparse, json, os, subprocess, sys, tempfile, shutil
+import argparse, json, os, re, subprocess, sys, tempfile, shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -27,11 +27,20 @@ ADD = [
 ]
 
 
+class PublishError(Exception):
+    """A publish failure with a short reason. main() prints it as a GitHub ::error:: annotation and exits non-zero."""
+
+
+def _scrub(text):
+    """Drop credentials from a git URL (https://user:token@host) before the text reaches the log."""
+    return re.sub(r'(https?://)[^/@\s]+@', r'\1***@', text or '')
+
+
 def run(cmd, cwd=None, check=True):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if check and r.returncode != 0:
-        sys.stderr.write((r.stderr or r.stdout or '')[-800:] + '\n')
-        raise SystemExit(r.returncode or 1)
+        tail = _scrub((r.stderr or r.stdout or '')[-300:]).strip().replace('\n', ' ')
+        raise PublishError('git %s failed (exit %s): %s' % (cmd[3] if len(cmd) > 3 and cmd[1] == '-C' else cmd[1], r.returncode, tail))
     return r
 
 
@@ -46,8 +55,7 @@ def stamp_caps(path, workspace=None):
     node = shutil.which('node') or 'node'
     r = subprocess.run([node, script, '--stamp-caps=' + path], cwd=ws, capture_output=True, text=True)
     if r.returncode != 0:
-        sys.stderr.write((r.stderr or r.stdout or 'stamp-caps failed')[-800:] + '\n')
-        raise SystemExit(r.returncode or 1)
+        raise PublishError('stamp-caps failed (exit %s): %s' % (r.returncode, _scrub((r.stderr or r.stdout or '')[-300:]).strip().replace('\n', ' ')))
 
 
 def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
@@ -78,7 +86,7 @@ def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
                     have[k] = row[k]
     if lock_log:
         if not os.path.isfile(lock_log):
-            raise SystemExit('lock log not found: ' + lock_log)
+            raise PublishError('lock log not found: ' + lock_log)
         sys.path.insert(0, os.path.join(ROOT, 'nba', 'scripts'))
         from lock_v2_plays import load_lock_log, reassert_ledger
         reassert_ledger(plays, load_lock_log(lock_log), tomb)
@@ -132,7 +140,7 @@ def publish(src, repo, lock_log=None, retries=2):
     try:
         r = run(['git', 'clone', '-q', '--depth=1', '--branch', 'sharp-data', repo, dest], check=False)
         if r.returncode != 0:
-            raise SystemExit('could not clone sharp-data')
+            raise PublishError('could not clone sharp-data: ' + _scrub((r.stderr or r.stdout or '')[-300:]).strip().replace('\n', ' '))
         run(['git', '-C', dest, 'config', 'user.name', 'vault-bot'])
         run(['git', '-C', dest, 'config', 'user.email', 'vault-bot@users.noreply.github.com'])
         prepare_dest(dest, src, lock_log)
@@ -147,11 +155,11 @@ def publish(src, repo, lock_log=None, retries=2):
         for i in range(retries):
             p = run(['git', '-C', dest, 'push', '-q', '--force-with-lease', 'origin', 'HEAD:sharp-data'], check=False)
             if p.returncode == 0:
-                print('publish: pushed')
+                sha = run(['git', '-C', dest, 'rev-parse', '--short', 'HEAD']).stdout.strip()
+                print('publish: pushed ' + sha)
                 return 0
             if i + 1 == retries:
-                sys.stderr.write((p.stderr or p.stdout or '')[-500:] + '\n')
-                return p.returncode or 1
+                raise PublishError('push rejected after %d tries: %s' % (retries, _scrub((p.stderr or p.stdout or '')[-300:]).strip().replace('\n', ' ')))
             run(['git', '-C', dest, 'fetch', '-q', '--depth=1', 'origin', 'sharp-data'])
             run(['git', '-C', dest, 'reset', '--hard', 'origin/sharp-data'])
             # Recopy this run's files and re-absorb the new tip + lock log. Never mutate src.
@@ -160,12 +168,31 @@ def publish(src, repo, lock_log=None, retries=2):
             run(['git', '-C', dest, 'add', *add])
             if run(['git', '-C', dest, 'diff', '--cached', '--quiet'], check=False).returncode != 0:
                 run(['git', '-C', dest, 'commit', '-q', '-m', msg])
-        return 1
+        raise PublishError('push did not complete')
     finally:
         shutil.rmtree(dest, ignore_errors=True)
 
 
+def fail(reason):
+    """One annotation line the Actions UI shows on the run, then a non-zero exit."""
+    print('::error::sharp-data publish failed: ' + str(reason).replace('\r', ' ').replace('\n', ' '), flush=True)
+    return 1
+
+
 def main():
+    try:
+        return _main()
+    except PublishError as e:
+        return fail(e)
+    except SystemExit as e:
+        if e.code in (0, None):
+            return 0
+        return fail(e.code if isinstance(e.code, str) else 'exited with code %s' % e.code)
+    except BaseException as e:   # anything unexpected must still turn the run red with a reason
+        return fail('unexpected %s: %s' % (type(e).__name__, _scrub(str(e))[:300]))
+
+
+def _main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dir', default='sharp-out')
     ap.add_argument('--repo', default='')
@@ -177,8 +204,8 @@ def main():
         r = subprocess.run(['git', '-C', ROOT, 'remote', 'get-url', 'origin'], capture_output=True, text=True)
         repo = (r.stdout or '').strip()
     lock = args.lock_log or os.environ.get('V2_LOCK_LOG') or ''
-    sys.exit(publish(src, repo, lock or None))
+    return publish(src, repo, lock or None)
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
