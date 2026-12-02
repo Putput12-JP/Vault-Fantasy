@@ -1,6 +1,6 @@
 {
  "note": "Every play that reached the live Best Bets top-N, card or not, at the line and price it first showed. Graded by settle_bets.py into best_bets_rules.json (which play types may go on the card).",
- "updated": "2026-12-02T13:12:11.397Z",
+ "updated": "2026-12-02T21:11:53.887Z",
  "picks": [
   {
    "key": "2026|reg|1|11604|rec",
@@ -3607,6 +3607,52 @@
    "grade": "B",
    "bucket": "pass_td|under|QB",
    "posted": "2026-12-02T13:12:11.397Z"
+  },
+  {
+   "key": "2026|reg|13|7090|rec_yd",
+   "season": "2026",
+   "stype": "reg",
+   "week": 13,
+   "pid": "7090",
+   "name": "Darnell Mooney",
+   "team": "NYG",
+   "pos": "WR",
+   "opp": "SF",
+   "commence": "2026-12-06T18:00:00Z",
+   "market": "rec_yd",
+   "side": "under",
+   "line": 15.5,
+   "book": "Underdog Fantasy",
+   "price": -110,
+   "book_real": false,
+   "ev": 21,
+   "prob": 0.634,
+   "grade": "A",
+   "bucket": "rec_yd|under|WR/TE",
+   "posted": "2026-12-02T21:11:53.887Z"
+  },
+  {
+   "key": "2026|reg|13|7526|rec_yd",
+   "season": "2026",
+   "stype": "reg",
+   "week": 13,
+   "pid": "7526",
+   "name": "Jaylen Waddle",
+   "team": "DEN",
+   "pos": "WR",
+   "opp": "MIA",
+   "commence": "2026-12-06T21:05:00Z",
+   "market": "rec_yd",
+   "side": "over",
+   "line": 40.5,
+   "book": "Fanatics",
+   "price": -105,
+   "book_real": true,
+   "ev": 9.4,
+   "prob": 0.561,
+   "grade": "B",
+   "bucket": "rec_yd|over|WR/TE",
+   "posted": "2026-12-02T21:11:53.887Z"
   }
  ]
 }
