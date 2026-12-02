@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-02T17:08:52Z",
- "generated_ct": "Wed Dec 2, 11:08 AM CT",
+ "generated": "2026-12-02T17:38:38Z",
+ "generated_ct": "Wed Dec 2, 11:38 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8443,
- "pending": 200,
+ "ledger_rows": 8451,
+ "pending": 208,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 679,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5384,
-  "markets": 2692,
+  "rows": 5388,
+  "markets": 2694,
   "record": {
    "n": 2565,
    "w": 1327,
@@ -783,7 +783,46 @@
     "game_days": 11,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13270|rec_yd|2026w13|under",
+     "game": "CJ Daniels (LAR WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 12.5 Receiving yards",
+     "line": 12.5,
+     "book": "BetMGM",
+     "price": -120,
+     "fired_ct": "Wed Dec 2, 11:37 AM CT",
+     "fired_utc": "2026-12-02T17:37:51Z",
+     "hours_before": 31.62,
+     "expires_ct": "Thu Dec 3, 7:15 PM CT",
+     "start_utc": "2026-12-04T01:15:00Z",
+     "price_to_beat": 152
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11168|rec_yd|2026w13|under",
+     "game": "Xavier Smith (LAR WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 10.5 Receiving yards",
+     "line": 10.5,
+     "book": "BetMGM",
+     "price": -111,
+     "fired_ct": "Wed Dec 2, 11:37 AM CT",
+     "fired_utc": "2026-12-02T17:37:51Z",
+     "hours_before": 31.62,
+     "expires_ct": "Thu Dec 3, 7:15 PM CT",
+     "start_utc": "2026-12-04T01:15:00Z",
+     "price_to_beat": 152
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -1022,10 +1061,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 2, 11:08 AM CT",
-   "cfb": "Wed Dec 2, 11:08 AM CT",
-   "nba": "Wed Dec 2, 11:08 AM CT",
-   "nfl": "Wed Dec 2, 11:00 AM CT"
+   "cbb": "Wed Dec 2, 11:38 AM CT",
+   "cfb": "Wed Dec 2, 11:38 AM CT",
+   "nba": "Wed Dec 2, 11:38 AM CT",
+   "nfl": "Wed Dec 2, 11:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
