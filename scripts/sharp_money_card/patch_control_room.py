@@ -39,8 +39,8 @@ def sub_if_present(old, new, label):
     print('patched', label)
 
 
-sub('<script src="v2-pages.js?v=rec4"></script>',
-    '<script src="v2-pages.js?v=rec4"></script>\n<link rel="stylesheet" href="control-room.css?v=1">\n<script src="control-room.js?v=1"></script>',
+sub('<script src="v2-pages.js?v=rec5"></script>',
+    '<script src="v2-pages.js?v=rec5"></script>\n<link rel="stylesheet" href="control-room.css?v=1">\n<script src="control-room.js?v=1"></script>',
     'script tags')
 
 page = (

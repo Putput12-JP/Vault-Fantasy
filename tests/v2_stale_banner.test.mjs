@@ -119,11 +119,15 @@ test('phone layout shows the stale banner on Plays and Play record, with no empt
 /* ---- Play-record writeup: one-line summary, full note inside a closed details ---- */
 test('the play-record writeup starts as a closed first-sentence summary and keeps the rest of the copy', () => {
   const html = rec(20);
-  assert.match(html, /<details ontoggle="[^"]*" style="margin-top:6px;min-width:0"><summary[^>]*>Prices that beat one fair price but had no second price to confirm them\.<\/summary>/);
+  assert.match(html, /<details ontoggle="[^"]*" style="margin-top:6px;min-width:0"[^>]*><summary[^>]*>Prices that beat one fair price but had no second price to confirm them\.<\/summary>/);
   assert.match(html, /<div style="font-size:11\.5px;color:#666;margin-top:6px;line-height:1\.45">Not plays\./);
   assert.match(html, /20 live watch items logged since/);
   assert.doesNotMatch(html, /<details open[^>]*margin-top:6px;min-width:0/);
   assert.doesNotMatch(html, /\u2014|\u2013/);
+  assert.match(html, /<summary title="Prices that beat one fair price but had no second price to confirm them\."/);
+  assert.match(html, /\.v2note>summary\{overflow:hidden;text-overflow:ellipsis;white-space:nowrap\}/);
+  assert.match(html, /\.v2note\[open\]>summary\{white-space:normal;overflow:visible;text-overflow:clip\}/);
+  assert.doesNotMatch(html, /<summary[^>]*white-space:nowrap/);
 });
 
 test('a not-started play note keeps later sentences inside the details', () => {
@@ -135,6 +139,6 @@ test('a not-started play note keeps later sentences inside the details', () => {
 test('an opened writeup stays open across a rebuild', () => {
   core.rec('watchn', true);
   const html = rec(20);
-  assert.match(html, /<details open ontoggle="[^"]*" style="margin-top:6px;min-width:0">/);
+  assert.match(html, /<details open ontoggle="[^"]*" style="margin-top:6px;min-width:0"[^>]*>/);
   core.rec('watchn', false);
 });

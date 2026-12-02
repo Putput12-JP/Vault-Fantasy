@@ -598,7 +598,7 @@
     /* The writeup starts as a one-line summary (the first sentence). The rest is inside a closed details, so the record tiles stay in view. */
     var dot = note.indexOf('. '), head = dot >= 0 ? note.slice(0, dot + 1) : note, rest = dot >= 0 ? note.slice(dot + 1).replace(/^\s+/, '') : '';
     var noteBlock = rest
-      ? '<details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0"><summary style="cursor:pointer;font-size:11.5px;color:' + pal.mut + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ESC(head) + '</summary><div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px;line-height:1.45">' + ESC(rest) + '</div></details>'
+      ? '<style>.v2note>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v2note[open]>summary{white-space:normal;overflow:visible;text-overflow:clip}</style><details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0" class="v2note"><summary title="' + ESC(head) + '" style="cursor:pointer;font-size:11.5px;color:' + pal.mut + '">' + ESC(head) + '</summary><div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px;line-height:1.45">' + ESC(rest) + '</div></details>'
       : '<div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px">' + ESC(note) + '</div>';
     return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</div>' + noteBlock + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
   }
