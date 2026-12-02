@@ -66,6 +66,27 @@
   function dur(sec) { var m = Math.round(sec / 60); return m < 1 ? 'under a minute' : m < 60 ? m + ' min' : m < 1440 ? Math.round(m / 60) + ' h' : Math.round(m / 1440) + ' d'; }
   var tnow = function () { return Date.now() / 1000; };
 
+  /* ---------- stale data notice. The refresh job runs 9 AM to 11 PM Central plus 6:00 AM, so overnight gaps are normal. ---------- */
+  function maxGapHours(dateCT) {
+    var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(dateCT), hh = 0, mm = 0;
+    p.forEach(function (x) { if (x.type === 'hour') hh = +x.value % 24; if (x.type === 'minute') mm = +x.value; });
+    var m = hh * 60 + mm;
+    return m >= 9 * 60 + 40 && m < 23 * 60 + 30 ? 2 : 8;
+  }
+  /* Age in seconds when the play log is older than the allowed gap, else null (also null when there is no usable timestamp). */
+  function staleAge(updated, nowSec) {
+    if (typeof updated !== 'number' || !isFinite(updated) || typeof nowSec !== 'number' || !isFinite(nowSec)) return null;
+    var age = nowSec - updated;
+    return age > maxGapHours(new Date(nowSec * 1000)) * 3600 ? age : null;
+  }
+  function staleHtml(F, pal, nowSec) {
+    var up = F && F.plays ? F.plays.updated : null, age = staleAge(up, nowSec == null ? tnow() : nowSec);
+    if (age == null) return '';
+    return '<div role="status" style="border:1px solid ' + mix(pal.warn, 45) + ';background:' + mix(pal.warn, 12) + ';border-radius:14px;padding:10px 12px;font-size:12.5px;color:' + pal.text + '">The play log is behind. It last updated ' + dur(age) + ' ago (' + when(up) + '). Plays and results after that are not shown yet, so the record below may be missing the newest games.</div>';
+  }
+  /* Open or closed choice of the Latest results lists, kept per tier across the 2 minute refresh (the record HTML is rebuilt each time). */
+  var RECOPEN = {};
+
   /* ---------- scoring a rule: same rule as docs/signal-research.md. Trust needs 100+ games, z of 1.64+ against the price and positive CLV ---------- */
   function stat(rows) {
     var g = rows.filter(function (r) { return r.result === 1 || r.result === -1; }), w = g.filter(function (r) { return r.result === 1; }).length, n = g.length;
@@ -180,7 +201,9 @@
         : u.row('minmax(0,1fr) 70px 70px', [name, e(pin), e(ex)].map(u.td), c.id);
     })).concat(propRows.length > nProps ? [h('div', { key: 'more', style: { padding: 12, borderTop: '1px solid ' + n.borderSubtle } }, h(k.co, { variant: 'secondary', size: 'sm', onClick: function () { setNProps(nProps + 20); } }, 'Show more (' + (propRows.length - nProps) + ' left)'))] : [])) : h(k.K, { padding: 20 }, h(k.T, { size: 'base' }, 'No prop with a usable price right now. The board lists only players whose game has not started.'));
     var gates = G().GATES;
+    var stale = staleHtml(F, palOf(n));
     return h('div', { style: { display: 'grid', gap: 14, marginTop: 20 } },
+      stale ? h('div', { dangerouslySetInnerHTML: { __html: stale } }) : null,
       h('div', { dangerouslySetInnerHTML: { __html: recordHtml(F, palOf(n), tier === 'open' ? 'play' : tier, sport) } }),
       h('div', { style: { display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' } }, h(k.ve, { options: opts, value: cur, onChange: function (o) { setTier(o === opts[0] ? 'play' : o === opts[1] ? 'open' : o === opts[2] ? 'watch' : 'pass'); } }),
         h(k.T, { size: 'sm' }, 'Props are ranked by the edge against the exchange (the anchor, with Pinnacle as the check); games by the worst case of both fair prices. Sport filter: top bar.')),
@@ -333,7 +356,9 @@
         h(k.oe, { key: 'f', variant: s.verdict[1] === 'muted' ? 'default' : s.verdict[1] }, s.verdict[0])].map(u.td), c[0]);
     })));
     var rbRow = function (kk, l) { var x = rb && rb[kk]; return x && x.n ? u.row('minmax(0,1fr) 70px 70px 80px', [h(k.M, { key: 'a', size: 'sm' }, l), h(k.M, { key: 'b', size: 'sm', mono: true }, x.n), h(k.M, { key: 'c', size: 'sm', mono: true }, pct(x.hit)), h(k.se, { key: 'd', tone: x.roi < 0 ? 'bad' : 'ok', size: 'sm', mono: true }, spct(x.roi))].map(u.td), kk) : null; };
+    var stale = staleHtml(F, palOf(n));
     return h('div', { style: { display: 'grid', gap: 14, marginTop: 20 } },
+      stale ? h('div', { dangerouslySetInnerHTML: { __html: stale } }) : null,
       h(k.je, { hint: 'written once at first sight, then frozen and graded' }, 'V2 plays'), ForwardLog(u, F),
       h(k.je, { hint: 'same scoring everywhere; 100+ games to be called' }, 'Every rule, graded'), rulesTable,
       rec ? h(k.K, { padding: 16 }, h('div', { style: { display: 'grid', gap: 6 } }, h('div', { style: { display: 'flex', justifyContent: 'space-between' } }, h(k.T, { size: 'xs', mono: true, style: u.lab }, 'Prop board calls'), h(k.oe, { variant: rec.roi < 0 ? 'danger' : 'warning' }, rec.roi < 0 ? 'Losing' : 'Watch')),
@@ -521,11 +546,15 @@
       big('Units', s.units == null ? '+0.0u' : su(s.units), 'flat 1 unit at the price shown', s.units > 0 ? pal.good : s.units < 0 ? pal.bad : null),
       big('ROI', roi == null ? '-' : spct(roi), s.n ? 'without top ' + (wins.length || 5) + ' wins ' + su((s.units || 0) - ws) : 'after the first result'),
       big('CLV vs close', s.clv == null ? '-' : spct(s.clv), s.clvN + ' with an exchange close', s.clv > 0 ? pal.good : s.clv < 0 ? pal.bad : null)];
-    var recent = rows.filter(function (r) { return r.p.status !== 'open'; }).sort(function (a, b) { return b.p.start - a.p.start; }).slice(0, 8);
-    var list = recent.length ? '<details style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + pal.mut + '">Latest results · ' + recent.length + ' of ' + rows.filter(function (r) { return r.p.status !== 'open'; }).length + ' settled</summary>' + recent.map(function (r) {
+    var settled = rows.filter(function (r) { return r.p.status !== 'open'; }).sort(function (a, b) { return b.p.start - a.p.start; }), recent = settled.slice(0, 8);
+    var resRow = function (r) {
       var p = r.p, f = p.first || {}, st = p.status, col = st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.mut;
       return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid ' + pal.line + '"><div style="min-width:0"><div style="font-weight:600;font-size:14px">' + ESC(f.title) + '</div><div style="font-size:12px;color:' + pal.mut + '">' + ESC((f.price || {}).book) + ' ' + am((f.price || {}).am) + ' · ' + SPORT[p.sport] + (p.clv != null ? ' · CLV ' + spct(p.clv) : '') + (p.backfill ? ' · backfilled' : '') + '</div></div><div style="text-align:right;white-space:nowrap;font-weight:700;color:' + col + '">' + (st === 'won' ? 'Won' : st === 'lost' ? 'Lost' : st === 'push' ? 'Push' : 'Void') + (p.units != null && st !== 'void' ? '<div style="font-size:12px">' + su(p.units) + '</div>' : '') + '</div></div>';
-    }).join('') + '</details>' : '';
+    };
+    /* Open by default. Past 8 rows a nested "Show all" holds the rest, capped so the Watch and Passed lists (thousands of rows) keep the page light. */
+    var CAP = 500, more = settled.slice(8, CAP), tog = function (key) { return ' ontoggle="window.VaultV2&&VaultV2.core.rec(\'' + tier + key + '\',this.open)"'; };
+    var all = more.length ? '<details' + (RECOPEN[tier + 'a'] ? ' open' : '') + tog('a') + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + pal.acc + ';text-decoration:underline">' + (settled.length > CAP ? 'Show the latest ' + CAP + ' of ' + settled.length + ' settled' : 'Show all ' + settled.length + ' settled') + '</summary>' + more.map(resRow).join('') + '</details>' : '';
+    var list = recent.length ? '<details' + (RECOPEN[tier + 'o'] === false ? '' : ' open') + tog('o') + ' style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + pal.mut + '">Latest results · ' + recent.length + ' of ' + settled.length + ' settled</summary>' + recent.map(resRow).join('') + all + '</details>' : '';
     var noun = tier === 'play' ? 'play' : tier === 'watch' ? 'watch item' : 'passed item', live1 = live.length;
     var note = !PL || !PL.plays ? (tier === 'play' ? 'Not started: the log has not been published yet.' : 'Live logging of this list starts with the next data update.') : !live1 ? 'The log is running. ' + (tier === 'play' ? 'A play is written the first time one clears every gate.' : 'An item is written the first time it lands in this list.') : live1 + ' live ' + noun + (live1 === 1 ? '' : 's') + ' logged since ' + started + '. Each is saved once at first sight, then graded. ' + (s.n < 100 ? s.n + ' of 100 settled before it means much.' : '');
     note = (TIERNOTE[tier] ? TIERNOTE[tier] + ' ' : '') + note;
@@ -566,12 +595,17 @@
     var lsu = ls.units == null ? '+0.0u' : su(ls.units);
     if (bfn) note = (TIERNOTE[tier] ? TIERNOTE[tier] + ' ' : '') + (live.length ? live.length + ' live ' + noun + (live.length === 1 ? '' : 's') + ' since ' + started + ' (' + (ls.n ? ls.w + '-' + ls.l + ', ' + lsu : '0 settled') + '), plus ' : 'No live ' + noun + 's settled yet, only ') + bfn + ' settled ' + noun + 's backfilled from the ' + ESC((F.backfill || {}).date || '') + ' slate. ' + (tier === 'play' ? 'The backfilled props were chosen with hindsight on the exchange close, so the totals read better than live play will.' : 'Rebuilt after the fact from stored prices.');
     note += hbNote;
-    return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</span><span style="font-size:11.5px;color:' + pal.mut + '">' + ESC(note) + '</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
+    /* The writeup starts as a one-line summary (the first sentence). The rest is inside a closed details, so the record tiles stay in view. */
+    var dot = note.indexOf('. '), head = dot >= 0 ? note.slice(0, dot + 1) : note, rest = dot >= 0 ? note.slice(dot + 1).replace(/^\s+/, '') : '';
+    var noteBlock = rest
+      ? '<style>.v2note>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v2note[open]>summary{white-space:normal;overflow:visible;text-overflow:clip}</style><details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0" class="v2note"><summary title="' + ESC(head) + '" style="cursor:pointer;font-size:11.5px;color:' + pal.mut + '">' + ESC(head) + '</summary><div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px;line-height:1.45">' + ESC(rest) + '</div></details>'
+      : '<div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px">' + ESC(note) + '</div>';
+    return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</div>' + noteBlock + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
   }
 
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */
   var core = {
-    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, clockLine: clockLine, keyNote: keyNote,
+    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
     ensure: function () { loadAssets(); if (!STORE.ts || Date.now() - STORE.ts > 100000) fetchAll(); return STORE.ts > 0; },
     subscribe: function (fn) { STORE.subs.add(fn); return function () { STORE.subs.delete(fn); }; }
   };
