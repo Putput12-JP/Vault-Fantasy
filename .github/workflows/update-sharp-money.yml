@@ -238,7 +238,9 @@ jobs:
           # (that step is continue-on-error) so a stale sharp-out ledger cannot overwrite a lock.
           REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           LOCK=""
-          if ! git fetch -q --depth=1 origin nba-data:refs/remotes/origin/nba-data; then
+          # blob:none: nba-data is ~4 GB at the tip. A full --depth=1 fetch took minutes and the next dispatch cancelled the run before it published.
+          # Trees only; git show below fetches just the one small lock-log blob.
+          if ! git fetch -q --depth=1 --filter=blob:none origin nba-data:refs/remotes/origin/nba-data; then
             echo "::error::could not fetch nba-data for the T-15 lock log"
             exit 1
           fi

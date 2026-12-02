@@ -466,7 +466,9 @@ export function lockLogFallbackPath() {
   return process.env.V2_LOCK_LOG_FALLBACK || (process.env.RUNNER_TEMP ? resolve(process.env.RUNNER_TEMP, LOCK_LOG) : resolve(tmpdir(), LOCK_LOG));
 }
 export function readNbaDataLockLog(root = ROOT) {
-  try { execSync('git fetch -q --depth=1 origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return readLockLogFiles(lockLogFallbackPath()); }
+  /* blob:none: the nba-data tip is ~4 GB of snapshots (2,870 files). A plain --depth=1 fetch pulled all of it and ran past the next dispatch, which cancelled
+     the whole Sharp Money run (Dec 1 2026: 44 runs, no publish). Trees only, then git show below fetches the one small blob it reads. */
+  try { execSync('git fetch -q --depth=1 --filter=blob:none origin nba-data', { cwd: root, stdio: 'pipe' }); } catch { return readLockLogFiles(lockLogFallbackPath()); }
   try {
     const body = execSync('git show origin/nba-data:' + LOCK_LOG, { cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
     const remote = body ? parseLockLog(body) : new Map();
