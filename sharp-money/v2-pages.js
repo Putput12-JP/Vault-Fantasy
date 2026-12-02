@@ -595,7 +595,12 @@
     var lsu = ls.units == null ? '+0.0u' : su(ls.units);
     if (bfn) note = (TIERNOTE[tier] ? TIERNOTE[tier] + ' ' : '') + (live.length ? live.length + ' live ' + noun + (live.length === 1 ? '' : 's') + ' since ' + started + ' (' + (ls.n ? ls.w + '-' + ls.l + ', ' + lsu : '0 settled') + '), plus ' : 'No live ' + noun + 's settled yet, only ') + bfn + ' settled ' + noun + 's backfilled from the ' + ESC((F.backfill || {}).date || '') + ' slate. ' + (tier === 'play' ? 'The backfilled props were chosen with hindsight on the exchange close, so the totals read better than live play will.' : 'Rebuilt after the fact from stored prices.');
     note += hbNote;
-    return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</span><span style="font-size:11.5px;color:' + pal.mut + '">' + ESC(note) + '</span></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
+    /* The writeup starts as a one-line summary (the first sentence). The rest is inside a closed details, so the record tiles stay in view. */
+    var dot = note.indexOf('. '), head = dot >= 0 ? note.slice(0, dot + 1) : note, rest = dot >= 0 ? note.slice(dot + 1).replace(/^\s+/, '') : '';
+    var noteBlock = rest
+      ? '<details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0"><summary style="cursor:pointer;font-size:11.5px;color:' + pal.mut + ';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + ESC(head) + '</summary><div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px;line-height:1.45">' + ESC(rest) + '</div></details>'
+      : '<div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px">' + ESC(note) + '</div>';
+    return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</div>' + noteBlock + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
   }
 
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */

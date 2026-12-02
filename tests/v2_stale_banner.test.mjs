@@ -115,3 +115,26 @@ test('phone layout shows the stale banner on Plays and Play record, with no empt
   assert.match(record, /v2nav\('vrecord'\)\+\(S\?`<div style="margin:0 16px 12px">\$\{S\}<\/div>`:''\)\+`<div class="sec"><span>V2 plays/);
   assert.ok(wrap.includes('${S}'));
 });
+
+/* ---- Play-record writeup: one-line summary, full note inside a closed details ---- */
+test('the play-record writeup starts as a closed first-sentence summary and keeps the rest of the copy', () => {
+  const html = rec(20);
+  assert.match(html, /<details ontoggle="[^"]*" style="margin-top:6px;min-width:0"><summary[^>]*>Prices that beat one fair price but had no second price to confirm them\.<\/summary>/);
+  assert.match(html, /<div style="font-size:11\.5px;color:#666;margin-top:6px;line-height:1\.45">Not plays\./);
+  assert.match(html, /20 live watch items logged since/);
+  assert.doesNotMatch(html, /<details open[^>]*margin-top:6px;min-width:0/);
+  assert.doesNotMatch(html, /\u2014|\u2013/);
+});
+
+test('a not-started play note keeps later sentences inside the details', () => {
+  const html = core.recordHtml({}, pal, 'play');
+  assert.match(html, /<summary[^>]*>Not started: the log has not been published yet\.<\/summary>/);
+  assert.match(html, /Untested Plays rules, live, each tracked on its own/);
+});
+
+test('an opened writeup stays open across a rebuild', () => {
+  core.rec('watchn', true);
+  const html = rec(20);
+  assert.match(html, /<details open ontoggle="[^"]*" style="margin-top:6px;min-width:0">/);
+  core.rec('watchn', false);
+});
