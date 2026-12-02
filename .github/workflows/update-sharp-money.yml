@@ -238,11 +238,16 @@ jobs:
           # (that step is continue-on-error) so a stale sharp-out ledger cannot overwrite a lock.
           REPO="https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
           LOCK=""
-          if ! git fetch -q --depth=1 origin nba-data:refs/remotes/origin/nba-data; then
+          # blob:none: nba-data is ~4 GB at the tip. A full --depth=1 fetch took minutes and the next dispatch cancelled the run before it published.
+          # Trees only; git show below fetches just the one small lock-log blob.
+          if ! git fetch -q --depth=1 --filter=blob:none origin nba-data:refs/remotes/origin/nba-data; then
             echo "::error::could not fetch nba-data for the T-15 lock log"
             exit 1
           fi
-          if git cat-file -e origin/nba-data:v2_nba_locks.jsonl 2>/dev/null; then
+          # ls-tree reads the tree already fetched. git show and cat-file -e both return 128 when a
+          # blob:none lazy fetch fails and when the path is missing, so they cannot tell the two apart.
+          # If the tree lists the file, a failed show must fail the publish, not proceed with no log.
+          if [ -n "$(git ls-tree --name-only origin/nba-data v2_nba_locks.jsonl)" ]; then
             git show origin/nba-data:v2_nba_locks.jsonl > /tmp/v2_nba_locks.jsonl || exit 1
             LOCK=--lock-log=/tmp/v2_nba_locks.jsonl
           fi

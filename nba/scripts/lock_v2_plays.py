@@ -26,6 +26,8 @@ LEDGERS = ('v2_plays.json', 'v2_watch.json', 'v2_passed.json')
 NEEDED = (
     'scripts/track-v2-plays.mjs',
     'scripts/track-prop-plays.mjs',
+    'scripts/build-props-board.mjs',     # imported by track-prop-plays.mjs; missing on the runner, node died with ERR_MODULE_NOT_FOUND
+    'scripts/publish_sharp_data.py',     # imported by _absorb_tip; missing on the runner, the absorb was skipped and v2_plays.json never copied
     'sharp-money/v2/gates.js',
 )
 
@@ -188,7 +190,7 @@ def reassert_ledger(plays, entries, merged=None):
 def _run(cmd, cwd=None, check=False, quiet=True):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if check and r.returncode != 0:
-        raise RuntimeError((r.stderr or r.stdout or '')[-500] or ' '.join(cmd))
+        raise RuntimeError((r.stderr or r.stdout or '')[-500:] or ' '.join(cmd))
     return r
 
 
@@ -234,7 +236,7 @@ def run(board_path, now, workspace, repo='origin', data_root=None):
     if pending or (log_path and os.path.isfile(log_path)):
         statuses.append(_reassert_published(workspace, repo, log_path, now))
     # Prefer a concrete outcome over 'quiet'
-    for s in ('published', 'reasserted', 'track-fail', 'push-fail', 'unchanged'):
+    for s in ('published', 'reasserted', 'track-fail', 'push-fail', 'absorb-fail', 'unchanged'):
         if s in statuses:
             return s
     return statuses[-1] if statuses else 'quiet'
@@ -280,7 +282,7 @@ def _lock_now(board_path, now, workspace, repo, log_path):
                       '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--no-refetch=1', *lock_arg, *extra],
                      cwd=workspace)
             if r.returncode != 0:
-                print('v2 lock track failed', tier, (r.stderr or r.stdout or '')[-400], flush=True)
+                print('v2 lock track failed', tier, (r.stderr or r.stdout or '')[-400:], flush=True)
                 return 'track-fail'
             if r.stdout:
                 print('v2 lock', tier, r.stdout.strip(), flush=True)
@@ -329,17 +331,25 @@ def _stamp_caps(path, workspace):
         return
     r = _run([node, script, '--stamp-caps=' + path], cwd=workspace)
     if r.returncode != 0:
-        print('v2 lock stamp failed', (r.stderr or r.stdout or '')[-300], flush=True)
+        print('v2 lock stamp failed', (r.stderr or r.stdout or '')[-300:], flush=True)
 
 
 def _absorb_tip(dest, src, log_path, workspace):
-    """Merge dest (the sharp-data tip) into a write of src's ledger at dest. Never mutates src."""
+    """Merge dest (the sharp-data tip) into a write of src's ledger at dest. Never mutates src.
+
+    Returns None on success, or an error string on failure. A missing lock log is not an error:
+    the path is passed to absorb_plays only when the file exists, so a first-night run (no
+    v2_nba_locks.jsonl on nba-data yet) cannot SystemExit out of the recorder.
+    """
     try:
         sys.path.insert(0, os.path.join(workspace, 'scripts'))
         from publish_sharp_data import absorb_plays
-        absorb_plays(dest, src, log_path, stamp_workspace=workspace)
-    except Exception as e:
+        log = log_path if log_path and os.path.isfile(log_path) else None
+        absorb_plays(dest, src, log, stamp_workspace=workspace)
+        return None
+    except (Exception, SystemExit) as e:
         print('v2 lock absorb skipped', type(e).__name__, str(e)[:200], flush=True)
+        return type(e).__name__ + ': ' + str(e)[:200]
 
 
 def _publish(workspace, repo, tmp, changed, log_path=None):
@@ -352,12 +362,15 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
         if r.returncode != 0:
             r2 = _run(['git', '-C', workspace, 'worktree', 'add', '--detach', dest, f'{repo}/sharp-data'])
             if r2.returncode != 0:
-                print('v2 lock checkout failed', (r.stderr or r2.stderr or '')[-300], flush=True)
+                print('v2 lock checkout failed', (r.stderr or r2.stderr or '')[-300:], flush=True)
                 return 'push-fail'
 
         def commit_ledgers():
             # dest is the current tip. Absorb tip + lock log into dest from src, then copy any non-ledger extras.
-            _absorb_tip(dest, tmp, log_path, workspace)
+            # A failed absorb must not be reported as published: v2_plays.json is not copied and would be left stale.
+            err = _absorb_tip(dest, tmp, log_path, workspace)
+            if err:
+                return 'absorb-fail'
             for f in changed:
                 if f == 'v2_plays.json':
                     continue
@@ -372,17 +385,23 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
             _run(['git', '-C', dest, 'commit', '-q', '-m', 'sharp money: NBA T-15 lock [skip ci]'], check=True)
             return True
 
-        if not commit_ledgers():
+        rec = commit_ledgers()
+        if rec == 'absorb-fail':
+            return 'absorb-fail'
+        if not rec:
             return 'unchanged'
         p = _run(['git', '-C', dest, 'push', '-q', 'origin', 'HEAD:sharp-data'])
         if p.returncode != 0:
             _run(['git', '-C', dest, 'fetch', '-q', '--depth=1', 'origin', 'sharp-data'])
             _run(['git', '-C', dest, 'reset', '--hard', 'origin/sharp-data'])
-            if not commit_ledgers():
+            rec = commit_ledgers()
+            if rec == 'absorb-fail':
+                return 'absorb-fail'
+            if not rec:
                 return 'unchanged'
             p2 = _run(['git', '-C', dest, 'push', '-q', '--force-with-lease', 'origin', 'HEAD:sharp-data'])
             if p2.returncode != 0:
-                print('v2 lock push failed', (p2.stderr or p.stderr or '')[-300], flush=True)
+                print('v2 lock push failed', (p2.stderr or p.stderr or '')[-300:], flush=True)
                 return 'push-fail'
         return 'published'
     finally:

@@ -30,7 +30,7 @@ ADD = [
 def run(cmd, cwd=None, check=True):
     r = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
     if check and r.returncode != 0:
-        sys.stderr.write((r.stderr or r.stdout or '')[-800] + '\n')
+        sys.stderr.write((r.stderr or r.stdout or '')[-800:] + '\n')
         raise SystemExit(r.returncode or 1)
     return r
 
@@ -46,7 +46,7 @@ def stamp_caps(path, workspace=None):
     node = shutil.which('node') or 'node'
     r = subprocess.run([node, script, '--stamp-caps=' + path], cwd=ws, capture_output=True, text=True)
     if r.returncode != 0:
-        sys.stderr.write((r.stderr or r.stdout or 'stamp-caps failed')[-800] + '\n')
+        sys.stderr.write((r.stderr or r.stdout or 'stamp-caps failed')[-800:] + '\n')
         raise SystemExit(r.returncode or 1)
 
 
@@ -150,7 +150,7 @@ def publish(src, repo, lock_log=None, retries=2):
                 print('publish: pushed')
                 return 0
             if i + 1 == retries:
-                sys.stderr.write((p.stderr or p.stdout or '')[-500] + '\n')
+                sys.stderr.write((p.stderr or p.stdout or '')[-500:] + '\n')
                 return p.returncode or 1
             run(['git', '-C', dest, 'fetch', '-q', '--depth=1', 'origin', 'sharp-data'])
             run(['git', '-C', dest, 'reset', '--hard', 'origin/sharp-data'])

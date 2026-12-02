@@ -15,6 +15,14 @@ on:
       - 'scripts/snapshot_sharp_ledgers.py'
       - 'scripts/regrade_prop_clv.py'
       - 'tests/v2_*'
+      - 'nba/scripts/lock_v2_plays.py'
+      - 'nba/scripts/snapshot.py'
+      - 'scripts/publish_sharp_data.py'
+      - 'tests/test_lock_v2_plays.py'
+      - 'tests/test_lock_v2_sparse.py'
+      - 'tests/test_publish_sharp_data.py'
+      - '.github/workflows/nba-snapshots.yml'
+      - '.github/workflows/update-sharp-money.yml'
       - 'tests/test_sharp_v2_*'
       - 'tests/fixtures/sharp_v2/**'
       - '.github/workflows/test-sharp-v2.yml'
@@ -37,6 +45,6 @@ jobs:
         with:
           node-version: 20
       - name: Gates, page parity and ledger
-        run: node --test tests/v2_gates.test.mjs tests/v2_ledger.test.mjs tests/v2_tiers.test.mjs tests/props_board.test.mjs tests/v2_nba_props.test.mjs tests/v2_plays_rules.test.mjs
-      - name: Prop close regrade and ledger snapshot guard
-        run: python3 -m unittest tests.test_sharp_v2_data tests.test_sharp_v2_forward tests.test_lock_v2_plays
+        run: node --test tests/v2_lock_log_fetch.test.mjs tests/v2_gates.test.mjs tests/v2_ledger.test.mjs tests/v2_tiers.test.mjs tests/props_board.test.mjs tests/v2_nba_props.test.mjs tests/v2_plays_rules.test.mjs
+      - name: Prop close regrade, ledger snapshot guard, T-15 lock from the workflow's sparse checkout, and the sharp-data publish
+        run: python3 -m unittest tests.test_sharp_v2_data tests.test_sharp_v2_forward tests.test_lock_v2_plays tests.test_lock_v2_sparse tests.test_publish_sharp_data
