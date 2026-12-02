@@ -1,6 +1,6 @@
 {
  "note": "Every play that reached the live Best Bets top-N, card or not, at the line and price it first showed. Graded by settle_bets.py into best_bets_rules.json (which play types may go on the card).",
- "updated": "2026-11-30T18:11:17.453Z",
+ "updated": "2026-12-02T13:12:11.397Z",
  "picks": [
   {
    "key": "2026|reg|1|11604|rec",
@@ -3561,6 +3561,52 @@
    "grade": "A",
    "bucket": "rec|under|WR/TE",
    "posted": "2026-11-30T18:11:17.453Z"
+  },
+  {
+   "key": "2026|reg|13|7523|pass_td",
+   "season": "2026",
+   "stype": "reg",
+   "week": 13,
+   "pid": "7523",
+   "name": "Trevor Lawrence",
+   "team": "JAX",
+   "pos": "QB",
+   "opp": "CHI",
+   "commence": "2026-12-06T18:00:00Z",
+   "market": "pass_td",
+   "side": "over",
+   "line": 1.5,
+   "book": "FanDuel",
+   "price": 110,
+   "book_real": true,
+   "ev": 10.4,
+   "prob": 0.526,
+   "grade": "B",
+   "bucket": "pass_td|over|QB",
+   "posted": "2026-12-02T13:12:11.396Z"
+  },
+  {
+   "key": "2026|reg|13|11559|pass_td",
+   "season": "2026",
+   "stype": "reg",
+   "week": 13,
+   "pid": "11559",
+   "name": "Michael Penix Jr.",
+   "team": "ATL",
+   "pos": "QB",
+   "opp": "DET",
+   "commence": "2026-12-06T18:00:00Z",
+   "market": "pass_td",
+   "side": "under",
+   "line": 1.5,
+   "book": "Underdog Fantasy",
+   "price": 102,
+   "book_real": false,
+   "ev": 6.2,
+   "prob": 0.526,
+   "grade": "B",
+   "bucket": "pass_td|under|QB",
+   "posted": "2026-12-02T13:12:11.397Z"
   }
  ]
 }
