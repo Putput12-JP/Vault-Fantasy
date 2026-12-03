@@ -11839,11 +11839,13 @@ function renderPlays(){
     const on = d.k in NPL.opened ? NPL.opened[d.k] : d.k === first;
     const byT = {}; d.ps.forEach(p => (byT[p.start] = byT[p.start] || []).push(p));
     const body = d.ps.length ? Object.keys(byT).sort().map(t => `<div class="npl-tip">${nplClk(+t)}</div>` + byT[t].map(p => {
-      const px = p.first && p.first.price || {}, imp = px.p ? (px.p * 100).toFixed(1) + '%' : '';
+      const px = p.first && p.first.price || {}, br = BR[p.id], pm = br && br.avg_px != null ? br.avg_px : null;
+      // Polymarket's price when the bot has priced this play (a fill, or what a dry run would pay); otherwise the logged price, labelled as such
+      const imp = pm != null ? (pm * 100).toFixed(1) + '%' : px.p ? (px.p * 100).toFixed(1) + '%' : '', ip = pm != null ? pm : px.p;
       return `<div class="npl-row"><div class="npl-who">${nplFace(p)}<div style="min-width:0"><b>${esc(p.prop.name)}</b> <span class="tm">${esc(smAb(p.prop.team))}</span></div></div>
         <div class="npl-play"><span class="npl-side">${p.prop.side === 'over' ? NPL_UP : NPL_DN}</span>${esc(nplTxt(p).toUpperCase())}</div>
-        <div class="npl-px r">${nplAm(px.am)}<small>${imp ? imp + ' implied' : ''}</small></div>
-        <div class="npl-imp"><span>${imp}</span>${px.p ? `<i style="--w:${(px.p * 100).toFixed(0)}%"></i>` : ''}</div>
+        <div class="npl-px r">${pm != null ? Math.round(pm * 100) + '&cent;' : nplAm(px.am)}<small>${pm != null ? 'Polymarket ask' : imp ? 'logged · ' + imp + ' implied' : ''}</small></div>
+        <div class="npl-imp"><span>${imp}</span>${ip ? `<i style="--w:${(ip * 100).toFixed(0)}%"></i>` : ''}</div>
         <div class="tg">${nplTag(p)}<span class="r">${nplBotCell(p, BR[p.id])}</span></div></div>`;
     }).join('')).join('') : '<div class="npl-empty">No plays yet. Rule C plays lock about an hour before each tip.</div>';
     return `<div class="npl-day${on ? ' open' : ''}" data-d="${d.k}"><button type="button" class="npl-dh" aria-expanded="${on}"><b>${d.k === today ? 'TODAY' : nplWd(d.t).toUpperCase()}</b><span class="c">${nplLbl(d.t)} · ${d.ps.length ? d.ps.length + (d.ps.length > 1 ? ' plays' : ' play') : 'none yet'}</span>${chev}</button><div class="npl-db"><div>${body}</div></div></div>`;
