@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-03T22:38:34Z",
- "generated_ct": "Thu Dec 3, 4:38 PM CT",
+ "generated": "2026-12-03T23:09:14Z",
+ "generated_ct": "Thu Dec 3, 5:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8587,
- "pending": 296,
+ "ledger_rows": 8596,
+ "pending": 305,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 683,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5468,
-  "markets": 2734,
+  "rows": 5470,
+  "markets": 2735,
   "record": {
    "n": 2590,
    "w": 1339,
@@ -1030,6 +1030,44 @@
      "expires_ct": "Sun Dec 6, 12:00 PM CT",
      "start_utc": "2026-12-06T18:00:00Z",
      "price_to_beat": 152
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11834|rec_yd|2026w13|under",
+     "game": "Devaughn Vele (NO WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 28.5 Receiving yards",
+     "line": 28.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Thu Dec 3, 5:08 PM CT",
+     "fired_utc": "2026-12-03T23:08:16Z",
+     "hours_before": 66.86,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 152
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8111|rec_yd|2026w13|under",
+     "game": "Cade Otton (TB TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 30.5 Receiving yards",
+     "line": 30.5,
+     "book": "FanDuel",
+     "price": -114,
+     "fired_ct": "Thu Dec 3, 5:08 PM CT",
+     "fired_utc": "2026-12-03T23:08:16Z",
+     "hours_before": 66.86,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 152
     }
    ]
   },
@@ -1346,10 +1384,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 3, 4:37 PM CT",
-   "cfb": "Thu Dec 3, 4:37 PM CT",
-   "nba": "Thu Dec 3, 4:37 PM CT",
-   "nfl": "Thu Dec 3, 4:20 PM CT"
+   "cbb": "Thu Dec 3, 5:08 PM CT",
+   "cfb": "Thu Dec 3, 5:08 PM CT",
+   "nba": "Thu Dec 3, 5:08 PM CT",
+   "nfl": "Thu Dec 3, 5:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
