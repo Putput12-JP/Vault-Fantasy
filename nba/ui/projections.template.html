@@ -11610,19 +11610,20 @@ let smF = null;                              // tile filter: null, 'A', 'plays',
 // A rule play (A+, Rebounds A, 5 of 5) keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it.
 const NPL = {f: 'all', unit: 10, dAll: false, hN: 12, closed: {}, opened: {}};
 try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
-const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['early', 'Before rule C']];
+const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
   all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out.',
   rule_c: 'Rule C was picked on in-sample data through Nov 2. Plays shown start Nov 3, so this is the forward record.',
   'nba-aplus': 'A+ sits on the minutes model refit on Nov 30. Its registered forward read is Dec 22.',
+  'nba-ast-a': 'Registered Dec 3. In-sample it went 42-11 on 53 before it was a rule, so expect it to shrink. Only plays logged since then count here.',
   'nba-sig5': 'Very few plays so far. Treat this as a count, not a record.',
   early: 'Plays logged before rule C replaced the old price floor on Nov 3, rebuilt from stored fields (in-sample).'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');
-const nplBot = p => (nplRule(p) === 'rule_c' || nplRule(p) === 'nba-aplus') && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra');
+const nplBot = p => ((nplRule(p) === 'rule_c' || nplRule(p) === 'nba-aplus') && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra')) || (nplRule(p) === 'nba-ast-a' && p.prop.mkt === 'ast');
 const nplDay = t => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t * 1000));
 const nplLbl = t => etFmt(t, {month: 'short', day: 'numeric'});
 const nplWd = t => etFmt(t, {weekday: 'short'});
