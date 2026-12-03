@@ -55,10 +55,14 @@ console.log('the two NBA files carry identical wiring');
 console.log('the page\'s own element rules cannot reach the Sharps page');
 for (const [name, html] of Object.entries(NBA)) {
   const css = (/\/\* Sharps page \(sharp-money\/sharps-v2\) on the Sharps tab[\s\S]*?<\/style>/.exec(html) || [''])[0];
-  ok(name + ': main, table, th, td, footer, headings and p go back to the browser default inside .sv2', /:where\(\.sv2\) :is\(main,table,th,td,footer,footer b,h1,h2,h3,h4,p\)\{all:revert\}/.test(css));
-  ok(name + ': it is zero specificity (:where), so the Sharps page\'s own .sv2-* rules still win', !/(^|\n)\.sv2 /.test(css) && !/#provsharps\s+(main|table|td|th|footer|p|h[1-4])\b/.test(css));
+  ok(name + ': main, table, th, td, footer, headings, p and li go back to the browser default inside .sv2', /:where\(\.sv2\) :is\(main,table,th,td,footer,footer b,h1,h2,h3,h4,p,li\)\{all:revert\}/.test(css));
+  ok(name + ': it is (0,0,2) (:where adds nothing, :is takes footer b), lower than every .sv2-* rule on those elements ((0,1,1) or higher), so the Sharps page\'s own rules still win', !/(^|\n)\.sv2 /.test(css) && !/#provsharps\s+(main|table|td|th|footer|p|li|h[1-4])\b/.test(css));
   ok(name + ': it comes after the page\'s own bare main, table, td and footer rules', html.indexOf('\ntable{width:100%;border-collapse:collapse;min-width:820px}') > 0 && html.indexOf('\ntable{width:100%;border-collapse:collapse;min-width:820px}') < html.indexOf('/* Sharps page (sharp-money/sharps-v2) on the Sharps tab') && html.indexOf('\nfooter{') < html.indexOf('/* Sharps page (sharp-money/sharps-v2) on the Sharps tab'));
   ok(name + ': the sticky rail and day bands start below the page bar (--nba-bar-h)', /#provsharps\{--sv2-sticky-top:var\(--nba-bar-h,56px\)\}/.test(css) && /\.sv2-col-rail\{top:calc\(var\(--nba-bar-h,56px\) \+ 12px\)\}/.test(css) && /document\.documentElement\.style\.setProperty\('--nba-bar-h'/.test(html));
+  ok(name + ': the Sharps page root is isolated, so its z-index 30 popovers stay below the page bar (z 10) and the phone dock (z 20)', /#provsharps \.sv2-root\{isolation:isolate\}/.test(css));
+  ok(name + ': Appearance > Compact does not shrink the Sharps page cells (10px table cells, 7px Record stat tables)', /:root\[data-density="compact"\] :where\(\.sv2 \.sv2-tb-c\):is\(td,th\)\{padding-top:10px;padding-bottom:10px\}/.test(css) && /:root\[data-density="compact"\] :where\(\.sv2-rec-st\) :is\(td,th\)\{padding-top:7px;padding-bottom:7px\}/.test(css));
+  ok(name + ': the Compact override is after the page\'s own Compact td rule, same specificity', html.indexOf(':root[data-density="compact"] td') > 0 && html.indexOf(':root[data-density="compact"] td') < html.indexOf(':root[data-density="compact"] :where(.sv2 .sv2-tb-c)'));
+  ok(name + ': the bar height is zero when the bar is not sticky (phone) and is set every time the tab opens', /getComputedStyle\(bar\)\.position === 'sticky' \? bar\.offsetHeight : 0/.test(html) && /\n    window\.__svBarH\(\);\n/.test(html));
 }
 
 console.log('links the Sharps page draws that this page does not have');
