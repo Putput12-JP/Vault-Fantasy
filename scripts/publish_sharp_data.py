@@ -24,6 +24,7 @@ ADD = [
     'data.json', 'state.json', 'summary.json', 'alerts.json', 'accounts.json', 'props.json', 'reads.json',
     'novig_props.json', 'prop_plays.json', 'prop_close_tape.json', 'ev_alert_history.json',
     'v2_plays.json', 'v2_watch.json', 'v2_passed.json', 'topreads_ledger.json', 'topreads_record.json',
+    'sharp_tag_ledger.json', 'sharp_tag_record.json',
 ]
 
 
