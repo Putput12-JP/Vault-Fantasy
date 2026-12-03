@@ -527,25 +527,24 @@ window.PBX = (() => {
     const rec = rc && rc[0] ? ` This season's rebuild: ${rc[1]}-${rc[0] - rc[1]}, ${Math.round(rc[1] / rc[0] * 1000) / 10}% vs ${Math.round(rc[2] / rc[0] * 1000) / 10}% the market expected (${rc[0]} props, in-sample).` : '';
     return `<span class="pbx-gr ${grCls(g.g)}" title="${esc(`Grade ${g.g} for the ${sw}: ${sg(g.t * (g.over ? 1 : -1))} points. ${why}.${rec} Untested going forward: frozen ${GR_FWD.slice(5).replace('-', '/')}.`)}"><b>${g.g}</b></span>`; };
   // records by how many counted checks agree with the model (any number against), from the per-bucket table
-  // PSIG.stat_agree / stat_tier_days are split by market and by the model's side (o | u); mk '' = every market, sd '' = both sides
+  // PSIG.stat_agree / stat_tier are split by market, the model's side (o | u) and the Sim level (1-4); mk '' = every market, sd '' = both sides, lv '' = every level
   // gr = a grade (A+ to D): the same tables from PSIG.grade.cube_*, which only hold props whose graded side is also the model's side
   const SIG_SIDES = ['o', 'u'];
   const cubeOk = () => !!(PSIG && PSIG.grade && PSIG.grade.cube_agree && PSIG.grade.sig_fwd === SIG_FWD);
-  function selRecs(tbl, mk, sd, gr){ const root = gr ? tbl && tbl[gr] : tbl; if (!root) return gr ? [] : null; const out = []; (mk ? [mk] : Object.keys(root)).forEach(m => (sd ? [sd] : SIG_SIDES).forEach(z => { if (root[m] && root[m][z]) out.push(root[m][z]); })); return out; }
-  function agreeSel(mk, sd, gr, ok){ if (!mk && !sd && !gr){ const src = PSIG && PSIG.agree; return src ? sumRec(Object.entries(src).filter(([b]) => ok(+b.split('|')[0])).map(([, rc]) => rc)) : null; }
-    const L = selRecs(gr ? PSIG.grade.cube_agree : PSIG && PSIG.stat_agree, mk, sd, gr); return L ? sumRec(L.flatMap(t => Object.entries(t).filter(([b]) => ok(+b.split('|')[0])).map(([, rc]) => rc))) : null; }
-  function agreeRec(k, mk, sd, gr){ return agreeSel(mk, sd, gr, n => n === k); }
-  function agreeMin(k, mk, sd, gr){ return agreeSel(mk, sd, gr, n => n >= k); }
+  function selRecs(tbl, mk, sd, gr, lv){ const root = gr ? tbl && tbl[gr] : tbl; if (!root) return gr ? [] : null; const out = []; (mk ? [mk] : Object.keys(root)).forEach(m => (sd ? [sd] : SIG_SIDES).forEach(z => { const n = root[m] && root[m][z]; if (n) (lv ? [lv] : Object.keys(n)).forEach(l => { if (n[l]) out.push(n[l]); }); })); return out; }
+  function agreeSel(mk, sd, gr, ok, lv){ if (!mk && !sd && !gr && !lv){ const src = PSIG && PSIG.agree; return src ? sumRec(Object.entries(src).filter(([b]) => ok(+b.split('|')[0])).map(([, rc]) => rc)) : null; }
+    const L = selRecs(gr ? PSIG.grade.cube_agree : PSIG && PSIG.stat_agree, mk, sd, gr, lv); return L ? sumRec(L.flatMap(t => Object.entries(t).filter(([b]) => ok(+b.split('|')[0])).map(([, rc]) => rc))) : null; }
+  function agreeRec(k, mk, sd, gr, lv){ return agreeSel(mk, sd, gr, n => n === k, lv); }
+  function agreeMin(k, mk, sd, gr, lv){ return agreeSel(mk, sd, gr, n => n >= k, lv); }
   // record text: rec = [n, wins, market-expected wins, se, priced n, units]
   const recHit = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]} <i>${Math.round(rc[1] / rc[0] * 1000) / 10}%</i>` : '-';
   const recDiff = rc => { if (!rc || !rc[0]) return null; const d = (rc[1] - rc[2]) / rc[0] * 100; return d; };
   const recRoi = rc => rc && rc[4] ? rc[5] / rc[4] * 100 : null;
   const sgnPt = v => v == null ? '-' : `${v >= 0 ? '+' : ''}${v.toFixed(1)}`;
   function sumRec(list){ const o = [0, 0, 0, null, 0, 0]; list.forEach(rc => { if (!rc) return; o[0] += rc[0]; o[1] += rc[1]; o[2] += rc[2]; o[4] += rc[4]; o[5] += rc[5]; }); return o; }
-  function tierRec(tier, fwd, mk, sd, gr){ const pick = ([d]) => fwd ? d >= SIG_FWD : d < SIG_FWD;
-    if (gr){ const L = selRecs(PSIG.grade.cube_tier, mk, sd, gr); return L ? sumRec(L.map(t => t[fwd ? 'fw' : 'rb'] && t[fwd ? 'fw' : 'rb'][tier])) : null; }
-    if (!mk && !sd) return PSIG && PSIG.tier_days ? sumRec(Object.entries(PSIG.tier_days).filter(pick).map(([, t]) => t[tier])) : null;
-    const L = selRecs(PSIG && PSIG.stat_tier_days, mk, sd); return L ? sumRec(L.flatMap(t => Object.entries(t).filter(pick).map(([, x]) => x[tier]))) : null; }
+  function tierRec(tier, fwd, mk, sd, gr, lv){ const w = fwd ? 'fw' : 'rb';
+    if (!mk && !sd && !gr && !lv) return PSIG && PSIG.tier_days ? sumRec(Object.entries(PSIG.tier_days).filter(([d]) => fwd ? d >= SIG_FWD : d < SIG_FWD).map(([, t]) => t[tier])) : null;
+    const L = selRecs(gr ? PSIG.grade.cube_tier : PSIG && PSIG.stat_tier, mk, sd, gr, lv); return L ? sumRec(L.map(t => t[w] && t[w][tier])) : null; }
   // Resting orders (exchange-depth shadow test, nba/docs/exchange-depth-prereg.md): Novig's offers within 3c of each side's best bid at the rung nearest the
   // line. A market fact: neutral colours, no ranking, never a call, and not one of the five signal checks. Same logic as the old pvNovig strip and Steam Chaser.
   function restCard(x){
@@ -674,20 +673,20 @@ window.PBX = (() => {
       <p class="hint">Past plays are the rebuilt, in-sample ones: the graded side at the last look before tip. Units are at the best stored price, for plays where the graded side is also the model's side. The list matches the cell you tapped, so its record can differ from the cell by pushes.</p>`;
   }
   // Track Record card: each tier rebuilt (before the freeze) and forward, plus every check's record by side
-  let SIG_MK = '', SIG_SD = '', SIG_GR = '';                      // Track Record signals filters: market ('' = all) and the model's side ('' = both, 'o', 'u')
+  let SIG_MK = '', SIG_SD = '', SIG_GR = '', SIG_LV = '';                      // Track Record signals filters: market ('' = all) and the model's side ('' = both, 'o', 'u')
   const pct1 = (a, b) => b ? Math.round(a / b * 1000) / 10 : null;
   const tone = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
   function trackCard(el, stat){
     if (!el) return;
     if (!PSIG){ el.innerHTML = '<p class="hint">Signal records are not in this build.</p>'; return; }
-    if (!el._mk){ el._mk = 1; el.addEventListener('click', e => { const b = e.target.closest('[data-sigmk],[data-sigsd],[data-siggr]'); if (!b) return;
-      if (b.dataset.sigmk != null) SIG_MK = b.dataset.sigmk; else if (b.dataset.sigsd != null) SIG_SD = b.dataset.sigsd; else SIG_GR = b.dataset.siggr; trackCard(el, stat); }); }
+    if (!el._mk){ el._mk = 1; el.addEventListener('click', e => { const b = e.target.closest('[data-sigmk],[data-sigsd],[data-siggr],[data-siglv]'); if (!b) return;
+      if (b.dataset.sigmk != null) SIG_MK = b.dataset.sigmk; else if (b.dataset.sigsd != null) SIG_SD = b.dataset.sigsd; else if (b.dataset.siglv != null) SIG_LV = b.dataset.siglv; else SIG_GR = b.dataset.siggr; trackCard(el, stat); }); }
     const th = REC_TH, tiers = ['strong', 'lean', 'split', 'against'], fwd = SIG_FWD.slice(5).replace('-', '/'), fmtD = d => d.slice(5).replace('-', '/');
     const mk = PSIG.stat_agree && PSIG.stat_agree[SIG_MK] ? SIG_MK : '', sd = SIG_SD === 'o' || SIG_SD === 'u' ? SIG_SD : '';
-    const GRL = cubeOk() ? ['A+', 'A', 'A-', 'B+', 'B', 'C', 'D'].filter(g => PSIG.grade.cube_agree[g]) : [], gr = GRL.includes(SIG_GR) ? SIG_GR : '';
-    const split = !!PSIG.stat_agree, mkL = mk ? SLABEL[mk] || mk : 'All markets', sdL = sd === 'o' ? 'Overs' : sd === 'u' ? 'Unders' : 'Overs and Unders', scope = `${gr ? 'Grade ' + gr + ' · ' : ''}${mkL} · ${sdL}`;
+    const GRL = cubeOk() ? ['A+', 'A', 'A-', 'B+', 'B', 'C', 'D'].filter(g => PSIG.grade.cube_agree[g]) : [], gr = GRL.includes(SIG_GR) ? SIG_GR : '', lv = PSIG.stat_agree && ['1', '2', '3', '4'].includes(SIG_LV) ? SIG_LV : '';
+    const split = !!PSIG.stat_agree, mkL = mk ? SLABEL[mk] || mk : 'All markets', sdL = sd === 'o' ? 'Overs' : sd === 'u' ? 'Unders' : 'Overs and Unders', scope = `${gr ? 'Grade ' + gr + ' · ' : ''}${lv ? 'Sim level ' + lv + ' · ' : ''}${mkL} · ${sdL}`;
     const mks = split ? Object.keys(PSIG.stat_agree).sort((a, b) => agreeMin(0, b)[0] - agreeMin(0, a)[0]) : [];
-    const fw = tiers.map(t => tierRec(t, true, mk, sd, gr)), rb = tiers.map(t => tierRec(t, false, mk, sd, gr)), any = fw.some(rc => rc && rc[0]);
+    const fw = tiers.map(t => tierRec(t, true, mk, sd, gr, lv)), rb = tiers.map(t => tierRec(t, false, mk, sd, gr, lv)), any = fw.some(rc => rc && rc[0]);
     const st = tierRec('strong', true);
     if (stat) stat.textContent = st && st[0] ? `Strong, forward: ${st[1]}-${st[0] - st[1]}${recRoi(st) != null ? `, ROI ${sgnPt(recRoi(st))}%` : ''}` : 'Strong, rebuilt: ' + (() => { const b = tierRec('strong', false); return b && b[0] ? `${b[1]}-${b[0] - b[1]}, ROI ${sgnPt(recRoi(b))}% (in-sample)` : 'no props'; })();
     // a record as a compact stat line: won-lost, hit %, vs market, ROI
@@ -699,16 +698,17 @@ window.PBX = (() => {
         <div class="sg-pair"><span><i>vs mkt</i><b class="${tone(d)}">${sgnPt(d)}</b></span><span><i>ROI</i><b class="${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</b></span><span><i>Props</i><b>${rc[0].toLocaleString()}</b></span></div>`
         : `<div class="sg-big muted">-</div><div class="sg-sub">No settled props since ${fwd}</div>`}
         <div class="sg-rb"><i>Rebuilt, in-sample</i> ${line(r2)}</div></div>`; };
-    const lad = [0, 1, 2, 3, 4, 5].map(k => { const rc = agreeRec(k, mk, sd, gr), d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null,
+    const lad = [0, 1, 2, 3, 4, 5].map(k => { const rc = agreeRec(k, mk, sd, gr, lv), d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null,
       X = v => Math.max(0, Math.min(100, (v - 35) / 40 * 100));
       return `<div class="sg-lr"><span class="sg-lk">${k} of 5 agree</span><span class="sg-trk">${has ? `<i class="sg-fill ${tone(d)}" style="width:${X(hit).toFixed(1)}%"></i><i class="sg-mk" style="left:${X(mkt).toFixed(1)}%" title="Market chance ${mkt.toFixed(1)}%"></i>` : ''}</span>
         <span class="sg-lv">${has ? `<b>${hit.toFixed(1)}%</b> <small>${rc[1]}-${rc[0] - rc[1]} · n ${rc[0].toLocaleString()}</small>` : '-'}</span><span class="sg-ld ${tone(d)}">${has ? sgnPt(d) : '-'}</span><span class="sg-lroi ${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</span></div>`; }).join('');
     const heat = (rc) => { if (!rc || !rc[0]) return '<td class="num">-</td><td class="num">-</td><td class="num">-</td>'; const d = recDiff(rc), roi = recRoi(rc), a = Math.min(.34, Math.abs(d) / 14 * .34);
       return `<td class="num">${rc[0].toLocaleString()}</td><td class="num sg-hc" style="background:${d >= 0 ? `rgba(95,207,140,${a})` : `rgba(236,127,127,${a})`}"><b>${pct1(rc[1], rc[0])}%</b> <small class="${tone(d)}">${sgnPt(d)}</small></td><td class="num ${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</td>`; };
     const seg = (attr, cur, items) => `<div class="sg-seg" role="group">${items.map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
-    const ov = ['o', 'u'].map(z => [z === 'o' ? 'Over' : 'Under', agreeMin(0, mk, z, gr), agreeMin(3, mk, z, gr)]);
+    const ov = ['o', 'u'].map(z => [z === 'o' ? 'Over' : 'Under', agreeMin(0, mk, z, gr, lv), agreeMin(3, mk, z, gr, lv)]);
     el.innerHTML = `<div class="sg-bar">${GRL.length ? `<div class="sg-f"><i>Grade</i>${seg('siggr', gr, [['', 'All']].concat(GRL.map(g => [g, g])))}</div>` : ''}${split ? `<div class="sg-f"><i>Market</i>${seg('sigmk', mk, [['', 'All']].concat(mks.map(k => [k, SLABEL[k] || k])))}</div>
-        <div class="sg-f"><i>Model side</i>${seg('sigsd', sd, [['', 'Both'], ['o', 'Over'], ['u', 'Under']])}</div>` : ''}</div>
+        <div class="sg-f"><i>Model side</i>${seg('sigsd', sd, [['', 'Both'], ['o', 'Over'], ['u', 'Under']])}</div>
+        <div class="sg-f"><i>Sim level</i>${seg('siglv', lv, [['', 'All'], ['1', 'L1'], ['2', 'L2'], ['3', 'L3'], ['4', 'L4']])}</div>` : ''}</div>
       <p class="hint tplain sg-note">Showing <b>${esc(scope)}</b>. Every prop gets the same fixed checks (model, market, matchup, minutes, opportunity, form; the line move is context). The verdict counts how many back the model's side. Records use the model's side at the last look before tip, against the no-vig market's chance and at the best stored price. Tiers were set on ${fmtD(PSIG.first)} to ${fmtD(PSIG.through)} data, so that part is in-sample. The forward test started ${fwd}.</p>
       <h3 class="sim-h">Verdict tiers <small class="sg-hs">forward from ${fwd} (the real test), with the in-sample rebuild beneath</small></h3>
       <div class="sg-tiles">${tiers.map(tile).join('')}</div>
@@ -718,12 +718,12 @@ window.PBX = (() => {
       ${split ? `<h3 class="sim-h">Over vs Under <small class="sg-hs">${esc(mkL)}, whole season</small></h3>
       <div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l"></th><th colspan="3">All props</th><th colspan="3">3 or more agree</th></tr><tr><th class="l"></th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th></tr></thead><tbody>${ov.map(([l, a, b]) => `<tr><td class="l">${l}</td>${heat(a)}${heat(b)}</tr>`).join('')}</tbody></table></div>
       <h3 class="sim-h">By market <small class="sg-hs">${esc(sdL)}, whole season</small></h3>
-      <div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l"></th><th colspan="3">All props</th><th colspan="3">3 or more agree</th></tr><tr><th class="l"></th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th></tr></thead><tbody>${mks.map(k => `<tr class="${k === mk ? 'sg-cur' : ''}"><td class="l">${esc(SLABEL[k] || k)}</td>${heat(agreeMin(0, k, sd, gr))}${heat(agreeMin(3, k, sd, gr))}</tr>`).join('')}</tbody></table></div>` : ''}
+      <div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l"></th><th colspan="3">All props</th><th colspan="3">3 or more agree</th></tr><tr><th class="l"></th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th></tr></thead><tbody>${mks.map(k => `<tr class="${k === mk ? 'sg-cur' : ''}"><td class="l">${esc(SLABEL[k] || k)}</td>${heat(agreeMin(0, k, sd, gr, lv))}${heat(agreeMin(3, k, sd, gr, lv))}</tr>`).join('')}</tbody></table></div>` : ''}
       <h3 class="sim-h">Each check, by the side it points to <small class="sg-hs">whole season, all markets</small></h3>
       <div class="tablewrap"><table class="ht tsim">${th}<tbody>${['model', ...SIG_COUNTED, 'move'].flatMap(k => PSIG.sig[k] ? [['o', 'Over'], ['u', 'Under']].map(([z, l]) => recRow(`${SIG_NAME[k]} · ${l}${k === 'move' ? ' <small>context only</small>' : ''}`, PSIG.sig[k][z])) : []).join('')}</tbody></table></div>
       <h3 class="sim-h">Model level (Props Sim confidence) <small class="sg-hs">whole season, all markets</small></h3>
       <div class="tablewrap"><table class="ht tsim">${th}<tbody>${Object.entries(PSIG.level).map(([k, rc]) => recRow('Level ' + k, rc)).join('')}</tbody></table></div>
-      <p class="hint">vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price on the model's side; the count beside it is how many props had a stored price. Pushes are left out. Checks share props, so their records are not independent. Grade, market and side filters apply to the tiers, the agree ladder and the two tables under it (a grade counts only props whose graded side is also the model's side, so it covers fewer props than All); the check and level tables are whole-season totals.</p>`;
+      <p class="hint">vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price on the model's side; the count beside it is how many props had a stored price. Pushes are left out. Checks share props, so their records are not independent. Grade, market, side and Sim level filters apply to the tiers, the agree ladder and the two tables under it (a grade counts only props whose graded side is also the model's side, so it covers fewer props than All); the check and level tables are whole-season totals.</p>`;
   }
 
   function detail(B, rt){
