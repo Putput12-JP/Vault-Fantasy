@@ -1,7 +1,7 @@
 {
- "tape_through": 1796339825,
+ "tape_through": 1796340534,
  "games": 916,
- "rows": 211298,
+ "rows": 211348,
  "pinnacle_median_gap_min": 79.9,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
@@ -745,12 +745,17 @@
      "FanDuel": {
       "n": 41,
       "led": 4,
-      "not_followed": 24,
-      "followed": 13,
+      "not_followed": 22,
+      "followed": 15,
       "pct_led": 0.098,
-      "pct_not_followed": 0.585,
+      "pct_not_followed": 0.537,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.073
+      "pct_followed_within_60": 0.073,
+      "median_min": 180.0,
+      "p25_min": 80.0,
+      "p75_min": 879.9,
+      "within_15": 0.0,
+      "within_60": 0.2
      },
      "BetMGM": {
       "n": 41,
@@ -795,17 +800,17 @@
      "US books (all five)": {
       "n": 205,
       "led": 24,
-      "not_followed": 115,
-      "followed": 66,
+      "not_followed": 113,
+      "followed": 68,
       "pct_led": 0.117,
-      "pct_not_followed": 0.561,
+      "pct_not_followed": 0.551,
       "pct_followed_within_15": 0.0,
       "pct_followed_within_60": 0.073,
       "median_min": 439.9,
       "p25_min": 80.0,
       "p75_min": 980.0,
       "within_15": 0.0,
-      "within_60": 0.227
+      "within_60": 0.221
      }
     }
    },
