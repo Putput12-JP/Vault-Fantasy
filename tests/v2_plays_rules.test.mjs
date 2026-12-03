@@ -73,6 +73,18 @@ test('nba-aplus: A+ on PRA, RA or PA on the grade side; not on other stats', () 
   assert.notEqual(nba(r, 'Assist Al Over 6.5 Assists').tier, 'play', 'A+ on assists alone is not in the rule');
 });
 
+test('nba-ast-a: assists A- over with the grade and model on the over and 3 or 4 signals agreeing', () => {
+  const play = row => nba(build(board({ 'g1|8|ast': row })), 'Assist Al Over 6.5 Assists');
+  for (const k of [3, 4]) { const c = play([6.5, 'O', k, 1, 'A-', 'O']); assert.equal(c.tier, 'play', 'agree ' + k); assert.equal(c.rule, 'nba-ast-a'); }
+  assert.notEqual(play([6.5, 'O', 2, 1, 'A-', 'O']).tier, 'play', '2 agreeing is not in the rule');
+  assert.notEqual(play([6.5, 'O', 3, 1, 'A', 'O']).tier, 'play', 'A is not A-');
+  assert.notEqual(play([6.5, 'O', 3, 1, 'A-', 'U']).tier, 'play', 'the grade must be on the over');
+  assert.notEqual(play([6.5, 'U', 3, 1, 'A-', 'O']).tier, 'play', 'the model must be on the over');
+  assert.notEqual(play([7.5, 'O', 3, 1, 'A-', 'O']).tier, 'play', 'only at the board line');
+  const five = play([6.5, 'O', 5, 0, 'A-', 'O']); assert.equal(five.rule, 'nba-sig5', '5 of 5 stays nba-sig5');
+  const reb = nba(build(board({ 'g1|2|reb': [8.5, 'O', 3, 1, 'A-', 'O'] })), 'Disagree Dan Over 8.5 Rebounds'); assert.equal(reb.rule, 'nba-reb-a', 'other stats unchanged');
+});
+
 test('nba-reb-a: rebounds graded A+, A or A- with grade and model on the same side', () => {
   const ok = c => nba(build(board({ 'g1|2|reb': c })), 'Disagree Dan Over 8.5 Rebounds');
   for (const g of ['A+', 'A', 'A-']) { const c = ok([8.5, 'O', 3, 1, g, 'O']); assert.equal(c.tier, 'play', g); assert.equal(c.rule, 'nba-reb-a'); }

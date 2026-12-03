@@ -14,6 +14,10 @@ board, which of those groups it is in, so sharp-money/v2/gates.js (applyRules) c
              rebuild, Oct 22 - Nov 24 2026): 199-133 on 332, +38.78u, +12.4% ROI on 313 priced (A+ +9.1%, A +14.0%, A- +12.6%). In-sample:
              rebounds were picked because they were positive at every A grade.
 
+  nba-ast-a  Assists graded A- on the over, grade side = model side = over, with 3 or 4 of the 5 signals agreeing (any number against), at the main
+             line. Registered 2026-12-03 (docs/nba-ast-a-prereg.md). Record when the rule was set (prop_grade_plays.json, Oct 22 - Dec 2 2026):
+             42-11 on 53, +17.6u, +33.2% ROI; 32-8 on 40, +32.7% (the nights from the Nov 8 signals freeze). The slice was picked on these rows: in-sample.
+
 Nothing is fitted here: every cut comes from build_prop_signals.py and build_prop_grades.py, which were frozen before the records above were read.
 The inputs are the lean recorder's rows for this poll (lean_record.log: line, model chance, no-vig market chance, projected minutes) and the
 game logs before tonight (build_prop_signals.Logs, the same point-in-time view the records were rebuilt with).
@@ -36,6 +40,7 @@ import build_prop_grades as GR      # noqa: E402
 RULES_V = 1
 APLUS_STATS = ('pra', 'ra', 'pa')
 REB_GRADES = ('A+', 'A', 'A-')
+AST_AGREE = (3, 4)          # nba-ast-a: 3 or 4 of the 5 counted signals agree with the model (frozen 2026-12-03)
 ET = dt.timezone(dt.timedelta(hours=-5))      # the lean files name a night by its ET date; only the date matters, so a fixed offset is enough a few hours either side
 OUT_RE = re.compile(r'out|doubt|inactive', re.I)
 
@@ -93,7 +98,8 @@ def evaluate(lrows, lmeta, status, roster, L):
             mo = [mp for q, mp in roster.get(team, []) if q != pid and mp >= GR.MATE_MPG and OUT_RE.search(status.get(q) or '')]
             *_, total = GR.points(rank, p, md, mo)
             gr, gs = (GR.grade_of(total), 'O' if total > 0 else 'U') if total else ('D', ms)
-        if kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms):
+        if kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms) \
+                or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE):
             edge = round((p - p_mkt) if ms == 'O' else (p_mkt - p), 4)   # model edge: the model's chance of its side minus the no-vig market's
             out[k] = [line, ms, kf, ka, gr, gs, edge]
     return out
