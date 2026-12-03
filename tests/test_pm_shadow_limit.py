@@ -94,8 +94,9 @@ class T(unittest.TestCase):
         doc, _ = self.run_([play('old', fs=FS - 1000), play('new', fs=FS)], window=FS)
         self.assertEqual([r['id'] for r in doc['rows']], ['new'])
         self.assertEqual(doc['before_window'], 1)
-        doc, _ = self.run_([play()], window=S.WINDOW_START)       # placeholder window: nothing logged
-        self.assertEqual(doc['rows'], [])
+        doc, _ = self.run_([play('before', fs=S.WINDOW_START - 1), play('at', fs=S.WINDOW_START)], window=S.WINDOW_START)   # the registered window
+        self.assertEqual([r['id'] for r in doc['rows']], ['at'])
+        self.assertEqual(S.WINDOW_START, 1796313857)              # PR 627 merge, 2026-12-03 10:04:17 AM CT
 
     def test_reason_codes(self):
         make_snaps(self.d, [(LOCK - 100, [0.40, 0.45, None])])
