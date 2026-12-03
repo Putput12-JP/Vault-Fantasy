@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-03T17:11:20.418Z",
+ "generated": "2026-12-03T18:12:10.366Z",
  "note": "Teams whose established QB (game_model.json qb.established) is out or benched. The game model takes qb.margin / qb.total points off them.",
  "teams": {
   "BAL": {
@@ -7,6 +7,12 @@
    "reason": "out",
    "established": "Lamar Jackson",
    "starter": "Jacoby Brissett"
+  },
+  "CLE": {
+   "backup": true,
+   "reason": "out",
+   "established": "Deshaun Watson",
+   "starter": "Shedeur Sanders"
   },
   "NE": {
    "backup": true,
