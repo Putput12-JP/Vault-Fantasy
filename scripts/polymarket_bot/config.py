@@ -1,0 +1,56 @@
+"""Settings. Live trading needs three separate yeses: --live on the command line, live_allowed true in
+the config file, and the key pair in the environment. The kill switch (config or POLYMARKET_BOT_KILL)
+stops new orders in either mode."""
+import json
+import os
+
+DEFAULTS = {
+    'live_allowed': False,
+    'kill_switch': False,
+    # Sizing is in units. 1u = bankroll_usd x unit_pct, held fixed as dollars and re-based by hand (monthly), so a
+    # losing streak does not quietly shrink the unit mid-night. Flat staking only: the records are flat 1u, and the
+    # old 1u to 5u ladder did not predict results forward (docs/sharps-audit-2026-11-18.md). Configuration, not fitted.
+    'bankroll_usd': 1000.0,
+    'unit_pct': 0.01,
+    'caps_units': {
+        'per_play': 1.0,
+        'per_market': 1.0,
+        'per_night': 5.0,      # the nightly top-5 lock
+        'open': 10.0,
+        'daily_loss_stop': 3.0,
+    },
+    'triggers': {
+        'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        'aplus': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        'ast_a': {'enabled': True, 'weight': 1.0},
+    },
+    'min_minutes_before_start': 10,
+    'max_hours_before_start': 24,
+    'min_price': 0.05,
+    'max_price': 0.95,
+    'max_attempts_per_play': 3,
+    'fee': {'coefficient': 'market', 'fallback_coefficient': 0.0695, 'taker_rebate': 0.70},
+}
+
+
+def _merge(base, over):
+    out = dict(base)
+    for k, v in (over or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(out.get(k), dict) and isinstance(v, dict) else v
+    return out
+
+
+def load(path):
+    over = {}
+    if path and os.path.exists(path):
+        with open(path) as f:
+            over = json.load(f)
+    cfg = _merge(DEFAULTS, over)
+    cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
+    cu = cfg['caps_units']
+    cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],
+                   'max_per_night_usd': cu['per_night'] * cfg['unit_usd'], 'max_open_usd': cu['open'] * cfg['unit_usd'],
+                   'daily_loss_stop_usd': cu['daily_loss_stop'] * cfg['unit_usd']}
+    if os.environ.get('POLYMARKET_BOT_KILL', '').lower() in ('1', 'true', 'yes'):
+        cfg['kill_switch'] = True
+    return cfg
