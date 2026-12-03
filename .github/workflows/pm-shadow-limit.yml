@@ -1,0 +1,68 @@
+# Daily run of the Polymarket shadow limit logger (docs/pm-shadow-limit-prereg.md). Shadow only: it places no order and changes no rule, record
+# or page. It reads the play ledger from `sharp-data` and the Polymarket quotes from `nba-data` (only the polymarket and meta files are
+# checked out), recomputes the whole log, and writes ONE file to its own branch `pm-shadow-data`. Nothing is written to main or to a Pages path.
+# Before the read gate (2027-02-01 and 60 filled primary plays) the output holds counts and fill rate only; the script refuses --read early.
+name: Polymarket shadow limit log
+
+on:
+  schedule:
+    - cron: '50 13 * * *'     # 7:50 AM CST, after the overnight settle and the daily NBA refresh
+  workflow_dispatch:
+
+concurrency:
+  group: pm-shadow-limit
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          ref: nba-data
+          path: nba-data
+          sparse-checkout: |
+            snapshots/*/polymarket.jsonl
+            snapshots/*/meta.jsonl
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch the play ledger
+        run: |
+          mkdir -p src
+          git fetch --depth=1 origin sharp-data
+          for f in v2_plays.json v2_passed.json; do git show FETCH_HEAD:$f > src/$f; done
+      - name: Check the logger
+        run: python3 -I -m unittest tests.test_pm_shadow_limit
+      - name: Build the shadow log
+        run: |
+          mkdir -p out
+          python3 -I scripts/pm_shadow_limit.py --ledger src --snapshots nba-data/snapshots --out out/pm_shadow_limit.json | tee out/summary.txt
+      - name: Publish to pm-shadow-data (never forced)
+        run: |
+          if git ls-remote --exit-code --heads origin pm-shadow-data >/dev/null 2>&1; then
+            git fetch --depth=1 origin pm-shadow-data
+            git worktree add -f pub FETCH_HEAD
+            cd pub && git checkout -q -B pm-shadow-data
+          else
+            git worktree add --detach pub
+            cd pub && git checkout -q --orphan pm-shadow-data && git rm -rqf . 2>/dev/null || true
+          fi
+          cp ../out/pm_shadow_limit.json pm_shadow_limit.json
+          git config user.name  "vault-bot"
+          git config user.email "vault-bot@users.noreply.github.com"
+          git add pm_shadow_limit.json
+          if git diff --staged --quiet; then echo "No change."; exit 0; fi
+          git commit -q -m "pm shadow limit log: $(date -u +%F)"
+          for i in 1 2 3 4; do
+            git push origin pm-shadow-data && exit 0
+            git pull -q --rebase origin pm-shadow-data || true
+            sleep $((i * 5))
+          done
+          echo "push failed" && exit 1
