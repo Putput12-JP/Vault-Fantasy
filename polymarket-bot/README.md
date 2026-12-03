@@ -15,8 +15,9 @@ Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Pl
 
 | Trigger | Plays | Polymarket market | Record when wired (Nov 30 2026) |
 |---|---|---|---|
-| `rule_c` | untagged NBA prop Plays first seen from Nov 3 6 PM CT, minus rows the nightly top-5 lock passed over (`capOut`) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | Play set (what the Summary and Plays page count): 51-48, +1.4u, +1.5% on 99 settled, CLV +4.9%. In-sample rebuild was 29-12, +34.9% on 41. The raw ledger rows including capOut read 56-49, +5.2% on 105, which overstates it |
+| `rule_c` | untagged NBA prop Plays (stats in config `markets`, pts and pra by default) first seen from Nov 3 6 PM CT, minus rows the nightly top-5 lock passed over (`capOut`) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | Play set (what the Summary and Plays page count): 51-48, +1.4u, +1.5% on 99 settled, CLV +4.9%. In-sample rebuild was 29-12, +34.9% on 41. The raw ledger rows including capOut read 56-49, +5.2% on 105, which overstates it |
 | `aplus` | `nba-aplus` rule, stats `pts` and `pra` only | points, PRA | all stats 30-20, +11.7% on 50, CLV -5.6%; PRA 10-4 on 14; Pts none yet. PA and RA have no Polymarket market |
+| `ast_a` | `nba-ast-a` rule (Assists A- over, 3 or 4 signals agreeing), registered 2026-12-03 in `docs/nba-ast-a-prereg.md` | assists (`basketball_player_assists`, e.g. "Josh Giddey 4+ assists") | in-sample 42-11 on 53, +33.2%; 32-8 on 40 since Nov 8. Picked on those rows, so expect shrinkage. No forward plays yet |
 
 Not wired: the 5/5 signal rule (`nba-sig5`), 3-4 on 7 settled. The A+ and signal rules sit on the minutes model refit on Nov 30; their registered forward read is Dec 22 (`nba/docs/signals-grades-forward-read.md`).
 

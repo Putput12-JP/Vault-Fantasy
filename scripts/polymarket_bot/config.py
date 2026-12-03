@@ -20,8 +20,9 @@ DEFAULTS = {
         'daily_loss_stop': 3.0,
     },
     'triggers': {
-        'rule_c': {'enabled': True, 'weight': 1.0},
+        'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
         'aplus': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        'ast_a': {'enabled': True, 'weight': 1.0},
     },
     'min_minutes_before_start': 10,
     'max_hours_before_start': 24,

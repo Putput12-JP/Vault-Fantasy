@@ -8,7 +8,8 @@ import re
 import unicodedata
 from datetime import datetime
 
-SPORT_TYPE = {'pts': 'basketball_player_points', 'pra': 'basketball_player_points_rebounds_assists'}
+SPORT_TYPE = {'pts': 'basketball_player_points', 'pra': 'basketball_player_points_rebounds_assists',
+             'ast': 'basketball_player_assists'}
 SUFFIX = {'jr', 'sr', 'ii', 'iii', 'iv', 'v'}
 TITLE = re.compile(r'^(?P<name>.+?)\s+(?P<n>\d+)\+\s')
 

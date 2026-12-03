@@ -32,6 +32,8 @@ class Match(unittest.TestCase):
         self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pts', 10)), 1)
         self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pra', 10)), 1)
         self.assertEqual(len(match.find_market(ms, 'Jamal Murray', 'pra', 15)), 0)
+        ast = [{'title': 'Josh Giddey 4+ assists', 'sportsMarketType': 'basketball_player_assists', 'status': 'MARKET_STATUS_OPEN'}]
+        self.assertEqual(len(match.find_market(ast, 'Josh Giddey', 'ast', 4)), 1)
 
 
 class Triggers(unittest.TestCase):
@@ -42,6 +44,9 @@ class Triggers(unittest.TestCase):
         self.assertIsNone(feed.trigger_of(play('nba-aplus', 'pa'), CFG))            # no Polymarket market
         self.assertIsNone(feed.trigger_of(play('nba-aplus', 'ra'), CFG))
         self.assertIsNone(feed.trigger_of(play('nba-sig5', 'pts'), CFG))            # 3-4 on 7: not wired
+        self.assertEqual(feed.trigger_of(play('nba-ast-a', 'ast'), CFG), 'ast_a')
+        self.assertIsNone(feed.trigger_of(play('nba-ast-a', 'pts'), CFG))           # the rule is assists only
+        self.assertIsNone(feed.trigger_of(play(None, 'ast'), CFG))                  # an untagged assists Play stays off: Rule C is Pts and PRA here
         out = play(); out['capOut'] = True
         self.assertIsNone(feed.trigger_of(out, CFG))                                # passed over by the nightly cap
 
