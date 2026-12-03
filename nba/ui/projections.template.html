@@ -2829,6 +2829,25 @@ rd-x.go>rd-n{opacity:1;transform:none}
   .npl-h .pm{display:block;font:500 11px var(--font-mono);color:var(--fg2)}
   .npl-h .hm{display:block;order:2;text-align:right}.npl-h .hm b{display:block;font:600 13px var(--font-mono)}.npl-h .hm small{font:500 10.5px var(--font-mono);color:var(--fg2);white-space:nowrap}
 }
+/* Sharps page (sharp-money/sharps-v2) on the Sharps tab: this page's bare main, table, th, td, footer, heading, p and li rules must not reach it. Each of those elements goes back to the
+   browser default inside .sv2 (all:revert), which is what the page is built against. The selector is (0,0,2): :where() adds nothing and :is() takes its most specific argument
+   (footer b). It sits last, so it cancels this page's element rules (same specificity, later wins), and it is lower than every .sv2-* rule on those elements (all are (0,1,1) or higher),
+   so the Sharps page's own rules still win. */
+:where(.sv2) :is(main,table,th,td,footer,footer b,h1,h2,h3,h4,p,li){all:revert}
+/* Appearance > Compact sets td padding to 5px and th to 6px (:root[data-density="compact"] td, (0,2,1)), which beats the Sharps page's cell padding (0,2,0 and lower). Same specificity here,
+   placed after it, restoring the Sharps page's own values: 10px on its table cells, 7px on the stat tables in its Record cards. Its phone rows and header cells (0,2,2 and up) already win. */
+:root[data-density="compact"] :where(.sv2 .sv2-tb-c):is(td,th){padding-top:10px;padding-bottom:10px}
+:root[data-density="compact"] :where(.sv2-rec-st) :is(td,th){padding-top:7px;padding-bottom:7px}
+/* The Sharps page draws its popovers (How to read this, Filters) at z-index 30 inside a root that makes no stacking context, so they painted over this page's sticky bar (z 10) and
+   the phone dock (z 20). Isolating the root keeps them inside it, below both. The sheet host lives on body, outside #provsharps, and is not affected. */
+#provsharps .sv2-root{isolation:isolate}
+/* This page's sticky bar (.bar, z-index 10) covers the top of the viewport; the Sharps page sticks its day bands and its right rail there too, so both start below the bar.
+   --nba-bar-h is the bar's height, set when the Sharps tab opens and on resize (56px until then). */
+#provsharps{--sv2-sticky-top:var(--nba-bar-h,56px)}
+@media (min-width:1024px){
+  #provsharps .sv2-embedded .sv2-col-rail{top:calc(var(--nba-bar-h,56px) + 12px)}
+  #provsharps .sv2-embedded .sv2-col-rail:has(.sv2-fz){max-height:calc(100vh - var(--nba-bar-h,56px) - 24px)}
+}
 </style>
 
 <div class="app" id="app">
@@ -3430,6 +3449,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 <script src="../sharp-money/v2/gates.js?v=cap2" defer></script>
 <script src="../sharp-money/side-cards.js?v=62" defer></script>
 <script src="../sharp-money/following.js?v=13" defer></script>
+<script src="../sharp-money/sharps-v2/embed.js?v=31" defer></script>
 <script>/*HALASKA*/</script>
 /*APPOPEN*/
 const D = /*DATA*/null;
@@ -4128,6 +4148,25 @@ function show(v){
     // Proven-sharps side cards: the card is sharp-money/side-cards.js (one file for Sharp Money and this page), drawn with this page's theme.
     $('tname').textContent = 'Sharps';
     $('tsub').textContent = '';
+    // sharp-money/sharps-v2/embed.js (loaded after side-cards.js) swaps this mount for the Sharps page (plays table, Frozen plays, Record). ?legacy=1 keeps the classic card.
+    // Three links on that page point at addresses this page does not have: a wallet is #following/acct/<sport>/<wallet>, Play record is ../new/#vrecord (the phone shell), and the
+    // load-failure link is ?legacy=1 (which would drop the #sharps tab). Wallet and record open the standalone page and the Sharp Money record page in a new tab; the third keeps #sharps.
+    if (!window.__svSharpsLinks && window.MutationObserver){
+      window.__svSharpsLinks = new MutationObserver(() => $('provsharps').querySelectorAll('a[href^="#following/acct/"], a[href="../new/#vrecord"], a[href="?legacy=1"]').forEach(a => { const h = a.getAttribute('href'); if (h === '?legacy=1') return a.setAttribute('href', '?legacy=1#sharps'); a.setAttribute('href', h.charAt(0) === '#' ? '../sharp-money/sharps-v2/index.html' + h : '../sharp-money/new/#vrecord'); a.target = '_blank'; a.rel = 'noopener'; }));
+      window.__svSharpsLinks.observe($('provsharps'), {childList: true, subtree: true});
+    }
+    // The sticky bar of this page covers the top of the viewport: tell the Sharps page how tall it is so its sticky bands and rail start below it (--nba-bar-h in the CSS). On the phone layout the bar is not sticky, so 0.
+    if (!window.__svBarH){
+      const bar = document.querySelector('.bar'), setBarH = () => { if (bar) document.documentElement.style.setProperty('--nba-bar-h', (getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight : 0) + 'px'); };
+      window.__svBarH = setBarH; window.addEventListener('resize', setBarH);
+    }
+    window.__svBarH();
+    // The Sharps page also sets document.title to "Sharps | Vault Fantasy"; this page keeps its own title.
+    if (!window.__svTitleGuard && window.MutationObserver && document.querySelector('title')){
+      const tt = document.querySelector('title'), keep = tt.textContent;
+      window.__svTitleGuard = new MutationObserver(() => { if (document.title !== keep) document.title = keep; });
+      window.__svTitleGuard.observe(tt, {childList: true, characterData: true, subtree: true});
+    }
     const go = () => window.VaultSideCards ? (VaultSideCards.mountPage($('provsharps'), {skin: 'nba', sport: 'nba'}), true) : false;
     if (!go()) document.addEventListener('DOMContentLoaded', go, {once: true});
     return;
