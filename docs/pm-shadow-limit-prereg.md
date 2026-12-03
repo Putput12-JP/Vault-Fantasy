@@ -60,7 +60,7 @@ No rule, weight, price rule, limit or bot setting changes after the read. A SUPP
 - The recorder reads Polymarket's global feed. If the Polymarket US API differs, the bot's dry-run rows (once running daily) are the cross-check.
 - Samples will be small: 33 Rule C overs settled in about a month, and not all in pts, ast or 3pm. Expect the read date to bind, not the 60 fills.
 - Rules and slices were chosen after looking at 2026-12-03 data; the forward window is the only test.
-- The logger is a separate change. This document is registered first, and the window starts when that logger merges.
+- The logger is a separate change. This document was registered first. The window started when the logger merged: 2026-12-03 10:04:17 AM CT.
 
 ## Running the logger
 
@@ -73,6 +73,6 @@ python3 scripts/pm_shadow_limit.py --plays-json /tmp/official.json --snapshots <
 
 - `--snapshots` is a folder of per-day folders, each with `meta.jsonl` and `polymarket.jsonl` (the nba-data branch layout). `--ledger <dir>` can replace `--plays-json` and runs the helper itself.
 - The output is `data/pm_shadow_limit.json` (override with `--out`). It is a data-branch style file in this repo's data area, not under any Pages path, and it is recomputed in full on every run. Rows have no win, loss or ROI.
-- `WINDOW_START` in the script is a far-future placeholder (2100-01-01 UTC) so a run logs nothing. At merge, set it to the merge commit's epoch and write that instant, in Central, into this document. `--window-start` overrides it for dry runs only.
+- `WINDOW_START` in the script is 1796313857: the merge of PR 627 at **2026-12-03 10:04:17 AM CT** (16:04:17 UTC). Only plays first seen at or after that instant are logged. `--window-start` overrides it for dry runs only.
 - `--read` is refused until 2027-02-01 (Central) has arrived AND 60 primary-group plays have filled; it then adds results, ROI (fee 0.033 and 0.0695, normal and strict fill), filled vs unfilled win rates and the mechanical verdict.
 - Fill details fixed by the logger: the quote standing at the lock counts as a reading at the lock; a fill is priced at q; the verdict compares the Wilson 95% interval of the filled win rate with the average q plus fee.
