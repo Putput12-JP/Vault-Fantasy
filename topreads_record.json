@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-03T18:08:18Z",
- "generated_ct": "Thu Dec 3, 12:08 PM CT",
+ "generated": "2026-12-03T18:39:23Z",
+ "generated_ct": "Thu Dec 3, 12:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8559,
- "pending": 268,
+ "ledger_rows": 8565,
+ "pending": 274,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 683,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5444,
-  "markets": 2722,
+  "rows": 5450,
+  "markets": 2725,
   "record": {
    "n": 2590,
    "w": 1339,
@@ -935,6 +935,25 @@
      "expires_ct": "Sun Dec 6, 12:00 PM CT",
      "start_utc": "2026-12-06T18:00:00Z",
      "price_to_beat": 152
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:4147|rec_yd|2026w13|under",
+     "game": "Samaje Perine (CIN RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 8.5 Receiving yards",
+     "line": 8.5,
+     "book": "BetMGM",
+     "price": -105,
+     "fired_ct": "Thu Dec 3, 12:38 PM CT",
+     "fired_utc": "2026-12-03T18:38:00Z",
+     "hours_before": 71.37,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 152
     }
    ]
   },
@@ -1219,7 +1238,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 1911,
+  "rows": 1913,
   "record": {
    "n": 929,
    "w": 466,
@@ -1251,10 +1270,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 3, 12:07 PM CT",
-   "cfb": "Thu Dec 3, 12:07 PM CT",
-   "nba": "Thu Dec 3, 12:07 PM CT",
-   "nfl": "Thu Dec 3, 12:00 PM CT"
+   "cbb": "Thu Dec 3, 12:38 PM CT",
+   "cfb": "Thu Dec 3, 12:38 PM CT",
+   "nba": "Thu Dec 3, 12:38 PM CT",
+   "nfl": "Thu Dec 3, 12:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
