@@ -39,7 +39,7 @@ jobs:
           git fetch --depth=1 origin sharp-data
           for f in v2_plays.json v2_passed.json; do git show FETCH_HEAD:$f > src/$f; done
       - name: Check the logger
-        run: python3 -I -m unittest tests.test_pm_shadow_limit
+        run: python3 -m unittest tests.test_pm_shadow_limit
       - name: Build the shadow log
         run: |
           mkdir -p out
