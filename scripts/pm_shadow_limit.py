@@ -45,9 +45,8 @@ import sys
 import unicodedata
 import zoneinfo
 
-# TODO(Jacob, at merge): set to the epoch of this PR's merge commit (UTC seconds), then write the same instant, in Central, into
-# docs/pm-shadow-limit-prereg.md. Until then it is a far-future placeholder so a run logs no plays.
-WINDOW_START = 4102444800  # 2100-01-01 UTC placeholder
+# Window start: the merge of PR 627 (registered in docs/pm-shadow-limit-prereg.md). Fixed; do not move it to change what is logged.
+WINDOW_START = 1796313857  # PR 627 merge, 2026-12-03 10:04:17 AM CT (16:04:17 UTC)
 T15_SINCE = 1796131200      # Dec 1, 2026 7:20 AM Central: from here every NBA play locks 15 min before its own tip
 LOCK_NEW_MIN, LOCK_OLD_MIN = 15, 60
 FEE_A, FEE_B = 0.033, 0.0695
