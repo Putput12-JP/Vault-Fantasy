@@ -25,7 +25,7 @@ Writes data/prop_grades.json:
    "agree": {"G|k": rec}   grade by how many of the 5 Signals checks agree with the model (when the graded side is the model's side),
    "stat": {"G|stat": rec} grade by stat, "a3": {stat: rec} A+ and A with exactly 3 agreeing, by stat,
    "grade_days": {day: {G: rec}},
-   "cube_agree": {G: {stat: {"o"|"u": {"<k>|<against>": rec}}}}, "cube_tier": {G: {stat: {"o"|"u": {"rb"|"fw": {tier: rec}}}}}, "sig_fwd"
+   "cube_agree": {G: {stat: {"o"|"u": {"<Sim level 1-4>": {"<k>|<against>": rec}}}}}, "cube_tier": {G: {stat: {"o"|"u": {"<level>": {"rb"|"fw": {tier: rec}}}}}}, "sig_fwd"
                            the Signals agree and tier tables cut by grade (graded side = model's side only), for the Track Record grade filter,
    (every settled play goes to data/prop_grade_plays.json, a separate file the Track Record fetches when a record cell is tapped:
    {"t", "half", "plays": [[day, pid, stat, line, "o"|"u", 1 win | 0 loss, units | null, grade, signals agreeing | null]]}, newest first.
@@ -78,8 +78,8 @@ def build():
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
     # the Signals tables cut by grade (Track Record filter): only props whose graded side is also the model's side, so the Signals records
     # (model side wins) stay meaningful. grade -> stat -> o|u -> agree bucket, and grade -> stat -> o|u -> day -> Signals tier
-    cube_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec))))
-    cube_tier = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec)))))   # ... -> 'rb' | 'fw' -> tier
+    cube_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec)))))
+    cube_tier = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec))))))   # ... -> level -> 'rb' | 'fw' -> tier
     nights = sorted(days)
     half = nights[len(nights) // 2] if nights else None
     n_rows = 0
@@ -136,8 +136,9 @@ def build():
                 agree[f'{gr}|{kf}'].add(win, exp, night, u)
                 ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
                 sd_ = 'o' if over_side else 'u'
-                cube_agree[gr][s_][sd_][f'{kf}|{ka}'].add(win, exp, night, u)
-                cube_tier[gr][s_][sd_]['fw' if day_s >= SIG_FWD else 'rb'][S.tier_of(S.level(row['p']), kf, ka)].add(win, exp, night, u)
+                lv_ = str(S.level(row['p']))
+                cube_agree[gr][s_][sd_][lv_][f'{kf}|{ka}'].add(win, exp, night, u)
+                cube_tier[gr][s_][sd_][lv_]['fw' if day_s >= SIG_FWD else 'rb'][S.tier_of(S.level(row['p']), kf, ka)].add(win, exp, night, u)
             bystat[f'{gr}|{s_}'].add(win, exp, night, u)
             if gr in ('A+', 'A') and kf == 3:
                 a3[s_].add(win, exp, night, u)
@@ -150,8 +151,8 @@ def build():
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'mate': [MATE_MPG, MATE_BIG], 'grades': list(GRADES)},
             'grade': out(allr), 'side': out(side), 'agree': out(agree), 'stat': out(bystat), 'a3': out(a3), 'h1': out(h1), 'h2': out(h2),
             'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())},
-            'cube_agree': {g_: {st: {sd: out(b) for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_agree.items())},
-            'cube_tier': {g_: {st: {sd: {w: out(t) for w, t in sorted(a.items())} for sd, a in sorted(b.items())} for st, b in sorted(c.items())} for g_, c in sorted(cube_tier.items())}, 'sig_fwd': SIG_FWD}, \
+            'cube_agree': {g_: {st: {sd: {lv: out(x) for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_agree.items())},
+            'cube_tier': {g_: {st: {sd: {lv: {w: out(t) for w, t in sorted(x.items())} for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_tier.items())}, 'sig_fwd': SIG_FWD}, \
         {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 

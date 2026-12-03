@@ -59,7 +59,7 @@ def psig():
         d = json.load(open(os.path.join(DATA, 'prop_signals.json')))
     except (OSError, ValueError):
         return None
-    o = {k: d.get(k) for k in ('first', 'through', 'n', 'half', 'sig', 'level', 'tier', 'tier_days', 'agree', 'stat_agree', 'stat_tier_days')}
+    o = {k: d.get(k) for k in ('first', 'through', 'n', 'half', 'sig', 'level', 'tier', 'tier_days', 'agree', 'stat_agree', 'stat_tier')}
     try:                                                   # prop grades (build_prop_grades.py): the record behind each A+ to D grade
         g = json.load(open(os.path.join(DATA, 'prop_grades.json')))
         o['grade'] = {k: g.get(k) for k in ('first', 'through', 'n', 'half', 'grade', 'side', 'agree', 'stat', 'a3', 'h1', 'h2', 'grade_days', 'cube_agree', 'cube_tier', 'sig_fwd')}

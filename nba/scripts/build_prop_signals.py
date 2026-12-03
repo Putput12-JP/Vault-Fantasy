@@ -22,7 +22,7 @@ Agree total = how many of the counted checks (market, matchup, minutes, opp, for
 Writes data/prop_signals.json:
   {"t", "through", "first", "n", "defs": {...cuts}, "sig": {name: {"all": rec, "o": rec, "u": rec, "h1": rec, "h2": rec}},
    "level": {"1".."4": rec}, "agree": {"<k>|<against>": rec}, "days": {day: {"agree": {...}}},
-   "stat_agree": {stat: {"o"|"u": {"<k>|<against>": rec}}}, "stat_tier_days": {stat: {"o"|"u": {day: {tier: rec}}}}}   (the same tables split by market and by the model's side)
+   "stat_agree": {stat: {"o"|"u": {"<Sim level 1-4>": {"<k>|<against>": rec}}}}, "stat_tier": {stat: {"o"|"u": {"<level>": {"rb"|"fw": {tier: rec}}}}}}   (the same tables split by market, the model's side and the Sim level; fw = on or after SIG_FWD)
   rec = [n, wins, market-expected wins, clustered standard error of (win - expected) per prop]
 Pushes and voids are left out. h1 / h2 split the season's nights in half by date (is it stable?).
 
@@ -52,6 +52,7 @@ GI = {'min': 5, 'pts': 6, 'reb': 7, 'ast': 8, '3pm': 9, 'stl': 10, 'blk': 11, 't
       'fta': 16, 'tpa': 17, 'oreb': 18, 'dreb': 19, 'pf': 20}
 COMBO = {'pra': ['pts', 'reb', 'ast'], 'pr': ['pts', 'reb'], 'pa': ['pts', 'ast'], 'ra': ['reb', 'ast'], 'sb': ['stl', 'blk']}
 OPP_STAT = {'pts': 'fga', 'pra': 'fga', 'pr': 'fga', 'pa': 'fga', 'fgm': 'fga', '3pm': 'tpa'}
+SIG_FWD = '2026-11-08'                                  # forward test freeze: tiers frozen before this date are rebuilt (rb), after it forward (fw)
 RANK_STATS = ('pts', 'reb', 'ast', '3pm', 'stl', 'blk', 'tov', 'pra', 'pr', 'pa', 'ra', 'sb')
 
 
@@ -201,8 +202,8 @@ def build():
     T = lambda: defaultdict(Rec)
     sig, lev, agree, by_day = defaultdict(T), defaultdict(Rec), defaultdict(Rec), defaultdict(lambda: defaultdict(Rec))
     tier, tier_day = defaultdict(Rec), defaultdict(lambda: defaultdict(Rec))
-    st_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(Rec)))      # by market and model side: stat -> o|u -> agree bucket
-    st_tier_day = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(Rec))))   # stat -> o|u -> day -> tier
+    st_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(Rec))))      # by market, model side and Sim level: stat -> o|u -> level -> agree bucket
+    st_tier = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(Rec)))))   # stat -> o|u -> level -> rb|fw -> tier
     nights = sorted(days)
     half = nights[len(nights) // 2] if nights else None
     n_rows = 0
@@ -247,8 +248,9 @@ def build():
             tier[tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             tier_day[day_s][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             by_day[day_s][f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
-            st_agree[row['stat']][ms.lower()][f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
-            st_tier_day[row['stat']][ms.lower()][day_s][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
+            lv_ = str(level(row['p']))
+            st_agree[row['stat']][ms.lower()][lv_][f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
+            st_tier[row['stat']][ms.lower()][lv_]['fw' if day_s >= SIG_FWD else 'rb'][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             n_rows += 1
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows,
             'half': half, 'counted': list(COUNTED), 'context': list(CONTEXT),
@@ -259,8 +261,8 @@ def build():
             'agree': {k: v.out() for k, v in sorted(agree.items())},
             'tier': {k: v.out() for k, v in sorted(tier.items())},
             'tier_days': {dd: {k: v.out() for k, v in a.items()} for dd, a in sorted(tier_day.items())},
-            'stat_agree': {st: {sd: {k: v.out() for k, v in sorted(a.items())} for sd, a in sorted(b.items())} for st, b in sorted(st_agree.items())},
-            'stat_tier_days': {st: {sd: {dd: {k: v.out() for k, v in t.items()} for dd, t in sorted(d_.items())} for sd, d_ in sorted(b.items())} for st, b in sorted(st_tier_day.items())},
+            'stat_agree': {st: {sd: {lv: {k: v.out() for k, v in sorted(a.items())} for lv, a in sorted(l.items())} for sd, l in sorted(b.items())} for st, b in sorted(st_agree.items())},
+            'stat_tier': {st: {sd: {lv: {w: {k: v.out() for k, v in t.items()} for w, t in sorted(a.items())} for lv, a in sorted(l.items())} for sd, l in sorted(b.items())} for st, b in sorted(st_tier.items())},
             'days': {dd: {k: v.out() for k, v in a.items()} for dd, a in sorted(by_day.items())}}
 
 
