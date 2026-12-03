@@ -6,5 +6,6 @@ Public picks and results for the Scriptable widget and the dashboard. This branc
 - `ledger.jsonl`: every locked pick. Rows with `backfill` true were rebuilt from 5 PM snapshots and are not live evidence
 - `graded.jsonl`: results at the locked price, 1 unit risked
 - `dashboard_data.json`: records used by the dashboard
+- `widget.json`: the small feed the Scriptable widget reads
 
 Written by play-of-day/publish.sh. Do not commit here by hand. Free public data only.
