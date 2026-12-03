@@ -489,6 +489,8 @@
                   its side minus the no-vig market's, board.rules[6]), then the better price, then the id. From NBA_T15_SINCE the slots lock
                   15 min before each game's tip (shown, not logged, until then); a slot logged earlier in the night stays taken.
                   Outside the top REB_CAP it is a Pass. A rebounds prop that also matches nba-sig5 plays as nba-sig5 and is not capped.
+       nba-ast-a  NBA prop: Assists graded A- on the over, with the grade and the model both on the over and 3 or 4 of the 5 signals agreeing, at the main
+                  line (nba/scripts/prop_rules.py). Registered 2026-12-03, docs/nba-ast-a-prereg.md. No nightly cap.
        cfb-novig  CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+ (on the board at all: Watch or Passed).
                   Also sorts first in Plays, ahead of the gates' plays, as do CFB Novig prices that clear every gate.
      A rule play still needs a live pregame price (the board's US book for NBA, Novig for CFB), keeps one side per market (against the logged
@@ -497,6 +499,7 @@
     'nba-sig5': { label: '5 of 5 signals', why: 'All five checks (market, matchup, minutes, shot volume, form) agree with the Vault model.', rec: 'NBA prop board record when the rule was set: 20-3, ROI +28.3% on 23 (Oct 22 - Nov 24), 12-1 (+40.8%) after the Nov 8 freeze.' },
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
+    'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'NBA prop board record when the rule was set: 42-11 on 53, +17.6u, ROI +33.2% (Oct 22 - Dec 2), 32-8 on 40 (+32.7%) since the Nov 8 signals freeze. The slice was picked on these rows: in-sample, so the live record from 2026-12-03 is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more.', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
@@ -529,6 +532,7 @@
         if (r[2] === 5 && r[1] === sd) out.push('nba-sig5');
         if (r[4] === 'A+' && r[5] === sd && RULE_STATS.has(c.row.mkt)) out.push('nba-aplus');
         if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
+        if (c.row.mkt === 'ast' && r[4] === 'A-' && r[5] === 'O' && r[1] === 'O' && sd === 'O' && (r[2] === 3 || r[2] === 4)) out.push('nba-ast-a');
       }
     }
     if (c.sport === 'cfb' && c.kind === 'exch' && c.best != null && c.best >= GATES.MIN_EDGE) out.push('cfb-novig');

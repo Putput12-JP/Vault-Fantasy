@@ -61,6 +61,15 @@ class PropRules(unittest.TestCase):
         rows, meta = lean(stat='reb', line=7.5, p=0.62, p_mkt=0.5)
         self.assertEqual(R.evaluate(rows, meta, {}, {}, FakeLogs(rank=15)), {}, 'B (3 points) is left off')
 
+    def test_assists_a_minus_over_needs_3_or_4_signals(self):
+        # same A- setup as the rebounds test (rank 28, level 3, minutes +3), on assists
+        rows, meta = lean(stat='ast', line=5.5, p=0.62, p_mkt=0.5)
+        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
+        self.assertEqual(out['g1|1|ast'][:6], [5.5, 'O', 3, 0, 'A-', 'O'])
+        rows, meta = lean(stat='ast', line=5.5, p=0.38, p_mkt=0.5)      # the model on the under: not in the rule
+        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
+        self.assertTrue('g1|1|ast' not in out or out['g1|1|ast'][1] == 'U' and out['g1|1|ast'][2] == 5)
+
     def test_no_market_chance_no_row(self):
         rows, meta = lean(p_mkt=None)
         self.assertEqual(R.evaluate(rows, meta, {}, {}, FakeLogs()), {})
