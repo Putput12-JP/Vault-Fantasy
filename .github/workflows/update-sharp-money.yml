@@ -112,6 +112,8 @@ jobs:
             if git cat-file -e FETCH_HEAD:topreads_ledger.json 2>/dev/null; then git show FETCH_HEAD:topreads_ledger.json > sharp-out/topreads_ledger.json; fi
             # Last record, so a failed ledger step republishes it instead of dropping it from the branch.
             git show FETCH_HEAD:topreads_record.json > sharp-out/topreads_record.json 2>/dev/null || rm -f sharp-out/topreads_record.json
+            # The Sharp tag ledger is append-only history with one copy here: if it exists on the branch it must load (a failed read fails the job).
+            if git cat-file -e FETCH_HEAD:sharp_tag_ledger.json 2>/dev/null; then git show FETCH_HEAD:sharp_tag_ledger.json > sharp-out/sharp_tag_ledger.json; fi
             for f in v2_watch.json v2_passed.json; do if git cat-file -e FETCH_HEAD:$f 2>/dev/null; then git show FETCH_HEAD:$f > sharp-out/$f; fi; done
             git show FETCH_HEAD:ev_alert_history.json > sharp-out/ev_alert_history.json || rm -f sharp-out/ev_alert_history.json
             # Rows parked by a run that found the history file broken; build_ev_history.py folds them in and deletes them.
@@ -222,6 +224,16 @@ jobs:
         continue-on-error: true
         run: |
           python3 scripts/build_topreads_ledger.py --dir=sharp-out --rules=data/topreads_rules.json --tape=data/book_tape
+      # Sharp tag record: the "Sharp: <side>" tag on the Board is computed live and was never stored. This writes each upcoming game's tag as shown at
+      # its last read before kickoff, freezes it at kickoff and grades it from the final score (scripts/build_sharp_tag_record.py, sharp_tag_ledger.json
+      # and sharp_tag_record.json). Context only. Never blocks the publish: a ledger that exists but does not parse stops the step without being
+      # replaced, and the old file is published unchanged.
+      - name: Sharp tag record
+        id: sharptag
+        if: steps.gate.outputs.go == '1'
+        continue-on-error: true
+        run: |
+          python3 scripts/build_sharp_tag_record.py --dir=sharp-out --rules=data/topreads_rules.json
       # Permanent graded +EV log. data.json keeps only the newest 1500 alerts, so graded ones age out; this file never drops an entry.
       # Published next to data.json. Never blocks the publish: on failure the previous file is carried forward untouched.
       - name: Append graded +EV alerts to history
@@ -271,6 +283,12 @@ jobs:
         if: steps.topreads.outcome == 'failure'
         run: |
           echo "::error::Top Reads ledger step failed; the previous topreads_ledger.json/topreads_record.json were republished unchanged"
+          exit 1
+      # Same for the Sharp tag record: the previous ledger and record were republished unchanged, so no tags were collected this run.
+      - name: Fail the run if the Sharp tag record step failed
+        if: steps.sharptag.outcome == 'failure'
+        run: |
+          echo "::error::Sharp tag record step failed; the previous sharp_tag_ledger.json/sharp_tag_record.json were republished unchanged"
           exit 1
       # Same for Polymarket: the poll publishes without it, then the run goes red so a dead Data API is noticed.
       - name: Fail the run if the Polymarket Data API was dead

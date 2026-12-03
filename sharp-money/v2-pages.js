@@ -12,7 +12,7 @@
   var SRC = {
     props: RAW + 'sharp-data/props.json', nba: RAW + 'nba-live/board.json', tape: RAW + 'sharp-data/prop_close_tape.json', plays: RAW + 'sharp-data/v2_plays.json', watchLive: RAW + 'sharp-data/v2_watch.json', passedLive: RAW + 'sharp-data/v2_passed.json',
     edge: MAIN + 'data/exchange_edge_live.json', edgeRec: MAIN + 'data/exchange_edge_record.json', keys: MAIN + 'data/nfl_key_numbers.json',
-    lag: MAIN + 'data/lead_lag.json', age: MAIN + 'data/book_age.json', sb: MAIN + 'data/model_scoreboard.json', backfill: MAIN + 'data/v2_backfill.json', kreads: MAIN + 'data/v2_nba_kalshi_reads.json', rg: MAIN + 'docs/prop-clv-regrade.json'
+    lag: MAIN + 'data/lead_lag.json', age: MAIN + 'data/book_age.json', sb: MAIN + 'data/model_scoreboard.json', backfill: MAIN + 'data/v2_backfill.json', kreads: MAIN + 'data/v2_nba_kalshi_reads.json', rg: MAIN + 'docs/prop-clv-regrade.json', tagRec: RAW + 'sharp-data/sharp_tag_record.json'
   };
   var CT = { timeZone: 'America/Chicago' };
   var SPORT = { all: 'All', nfl: 'NFL', cfb: 'CFB', nba: 'NBA', cbb: 'CBB' };
@@ -603,11 +603,40 @@
     return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</div>' + noteBlock + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
   }
 
+
+  /* ---------- Sharp tag record: how the "Sharp: <side>" tag on the Board has done, by sport and market ----------
+     Written by scripts/build_sharp_tag_record.py (sharp_tag_record.json on sharp-data). The tag as shown at the last refresh before kickoff, graded at the
+     final score. Context only: a record of the tag, not a bet signal. Cells with fewer than 20 graded games say so; nothing here is ranked or counted toward an agree total. */
+  function TagRecord(props) {
+    var u = ui(), k = u.k, h = u.h, F = useFiles(), R = F.tagRec, sport = String(props.sport || 'all').toLowerCase();
+    if (!STORE.ts) return null;
+    var sports = sport === 'all' || !R || !R.record[sport] ? ['nfl', 'cfb', 'nba', 'cbb'] : [sport];
+    var cell = function (c, key) {
+      if (!c || !c.n) return h(k.T, { key: key, size: 'sm', mono: true }, c && c.pending ? c.pending + ' open' : '–');
+      return h('span', { key: key, style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end' } },
+        h(k.M, { size: 'sm', mono: true, weight: 'semibold' }, c.w + '-' + c.l + (c.p ? '-' + c.p : '')),
+        h(k.T, { size: 'xs', mono: true }, (c.win != null ? Math.round(c.win * 100) + '% · ' : '') + c.n + (c.n < 20 ? ' (thin)' : '')));
+    };
+    var cols = 'minmax(0,1fr) repeat(4,minmax(70px,1fr))', head = ['Sport', 'Spread', 'Total', 'Moneyline', 'All'].map(u.th);
+    var body = !R ? [h('div', { key: 'none', style: { padding: 14 } }, h(k.T, { size: 'sm' }, 'The tag record has not been published yet. It starts counting the first time the refresh runs with this page live.'))] :
+      sports.map(function (s) {
+        var r = R.record[s] || {}, label = SPORT[s];
+        return u.row(cols, [h(k.M, { key: 'l', size: 'sm', weight: 'semibold' }, label)].concat(['sp', 'tot', 'ml', 'all'].map(function (m) { return cell(r[m], m); })).map(u.td), s);
+      });
+    var o = R && R.record && R.record.all && R.record.all.all, lg = R && R.legacy && R.legacy.overall;
+    var note = R ? 'Counting since ' + (R.since_ct || '') + ', graded at kickoff on the number the tag showed. ' + (o ? o.w + '-' + o.l + (o.p ? '-' + o.p : '') + ' so far, ' + o.pending + ' still to play. ' : '') +
+      'Context only, not a bet signal. Before this record existed the tag was never saved' + (lg && lg.n ? '; a rough rebuild from older reads (including ones that later conflicted, no CBB) is ' + lg.w + '-' + lg.l + (lg.p ? '-' + lg.p : '') + '.' : '.') : '';
+    return h('div', { style: { marginBottom: 14, display: 'grid', gap: 8 } },
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } }, h(k.M, { size: 'base', weight: 'semibold' }, 'Record of the "Sharp:" tag'), h(k.oe, { variant: 'default' }, 'Context only')),
+      u.table(440, [u.row(cols, head, 'head', null, true)].concat(body)),
+      note ? h(k.T, { size: 'xs' }, note) : null);
+  }
+
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */
   var core = {
     STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
     ensure: function () { loadAssets(); if (!STORE.ts || Date.now() - STORE.ts > 100000) fetchAll(); return STORE.ts > 0; },
     subscribe: function (fn) { STORE.subs.add(fn); return function () { STORE.subs.delete(fn); }; }
   };
-  window.VaultV2 = { Plays: Plays, Signals: Signals, Record: Record, GameTells: GameTells, stat: stat, rules: rules, core: core, rowKeys: rowKeys };
+  window.VaultV2 = { Plays: Plays, Signals: Signals, Record: Record, GameTells: GameTells, TagRecord: TagRecord, stat: stat, rules: rules, core: core, rowKeys: rowKeys };
 })();
