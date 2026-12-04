@@ -66,6 +66,32 @@ class V2Ledger(unittest.TestCase):
         bad = S.check("v2_plays.json", old, new, TODAY)
         self.assertTrue(bad and "2 plays changed" in bad[0], bad)
 
+    def test_one_refused_ledger_does_not_block_the_other_four_but_exit_stays_nonzero(self):
+        def write(d, n, doc):
+            with open(os.path.join(d, n), "w") as f:
+                json.dump(doc, f)
+        def run(src, dest):
+            return subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "snapshot_sharp_ledgers.py"), "--src", src, "--dest", dest], capture_output=True, text=True)
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
+            def docs(n_props, plays):
+                return (("prop_plays.json", {"plays": {f"p{i}": {"status": "open"} for i in range(n_props)}}), ("v2_plays.json", {"plays": plays}),
+                        ("data.json", {"picks": [{"game": "g", "m": "ml", "side": "home", "result": None}]}),
+                        ("ev_alert_history.json", {"entries": [{"key": "k", "result": None}]}),
+                        ("prop_close_tape.json", {"props": {"2026|1|rec|2026-10-10": {"frozen": True}}}))
+            for n, d in docs(1, {"a": play()}):
+                write(src, n, d)
+            self.assertEqual(run(src, dest).returncode, 0)
+            # next night: v2_plays rewrites a first-sight price (refused), prop_plays gains a row (must still be written)
+            for n, d in docs(2, {"a": play(price=0.4)}):
+                write(src, n, d)
+            r = run(src, dest)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            self.assertIn("v2_plays.json", r.stdout)
+            with open(os.path.join(dest, "prop_plays.json")) as f:
+                self.assertEqual(len(json.load(f)["plays"]), 2, "passing ledger written")
+            with open(os.path.join(dest, "v2_plays.json")) as f:
+                self.assertEqual(json.load(f)["plays"]["a"]["first"]["price"]["p"], 0.5, "refused ledger keeps its old snapshot")
+
     def test_a_missing_v2_file_is_skipped_not_fatal(self):
         with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dest:
             for n, d in (("prop_plays.json", {"plays": {"a": {"status": "open"}}}), ("data.json", {"picks": [{"game": "g", "m": "ml", "side": "home", "result": None}]}),
