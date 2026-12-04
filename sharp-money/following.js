@@ -234,7 +234,7 @@ function whoSide(c, m, name, mine, sport){
   var a = (m.sides[name] || {}).all; if (!a) return '';
   var n = ((a.counts || {}).hc || 0) + ((a.counts || {}).sharp || 0);
   return '<div class="fw-who"><div class="fw-who-h"><b>' + esc(name) + '</b>' + (mine ? '<em>this bet</em>' : '') +
-    '<span class="fw-num">' + usd(a.sharp_usd) + ' hot · ' + n + (n === 1 ? ' wallet' : ' wallets') + ' · ' + usd(a.loser_usd) + ' from losing wallets</span></div>' +
+    '<span class="fw-num">' + usd(a.sharp_usd) + ' past winners · ' + n + (n === 1 ? ' wallet' : ' wallets') + ' · ' + usd(a.loser_usd) + ' from losing wallets</span></div>' +
     (a.list || []).map(function(x){ var b = BOOK[sport + '|' + x.w];
       return '<div class="fw-who-w"><span class="fw-nm">' + (FOLLOWS[sport + '|' + x.w] ? '<u>★</u> ' : '') + esc(b ? b.name : shortName(x.w)) + '</span><span class="fw-rec fw-num">' + x.w_ + '-' + x.l_ + '</span>' +
         '<span class="fw-usd fw-num">' + usd(x.usd) + '</span>' + xUsual(x) + '</div>'; }).join('') +
@@ -349,7 +349,7 @@ function sheet(S, anim){
   var l30 = w.l30 && (w.l30.w + w.l30.l) ? w.l30 : null, roi30 = l30 ? l30.roi : w.l30roi;
   var K = '<div class="fw-sh-k"><div><b class="fw-num' + (p.press >= PRESS ? ' fw-up' : '') + '">' + (p.press != null ? p.press.toFixed(1) + '×' : 'n/a') + '</b><span>Their usual size</span><i class="fw-num">' + (w.usual ? 'usual ' + usd(w.usual) + ' · this ' + usd(p.usd) : 'no usual stake yet') + '</i></div>' +
     '<div><b class="fw-num ' + cls(l30 ? l30.pnl : roi30) + '">' + (l30 ? sgn(l30.pnl) : pct(roi30) || 'n/a') + '</b><span>Last 30 days' + (l30 ? '' : ' ROI') + '</span><i class="fw-num">' + (l30 ? pct(roi30) + ' ROI · ' + l30.w + '-' + l30.l : roi30 == null ? 'under 2 graded bets' : 'dollars not in this file yet') + '</i></div>' +
-    '<div><b' + (c && c.usd ? ' style="color:var(--c-warn)"' : '') + '>' + (!c ? '…' : c.none ? 'No card' : c.usd ? 'Contested' : 'Uncontested') + '</b><span>The other side</span><i class="fw-num">' + (!c ? 'loading the Sharps card' : c.none ? 'no Sharps card for this market' : c.usd ? usd(c.usd) + ' hot money · ' + c.n + (c.n === 1 ? ' wallet' : ' wallets') : 'no hot money against it') + '</i></div></div>';
+    '<div><b' + (c && c.usd ? ' style="color:var(--c-warn)"' : '') + '>' + (!c ? '…' : c.none ? 'No card' : c.usd ? 'Contested' : 'Uncontested') + '</b><span>The other side</span><i class="fw-num">' + (!c ? 'loading the Sharps card' : c.none ? 'no Sharps card for this market' : c.usd ? usd(c.usd) + ' past-winner money · ' + c.n + (c.n === 1 ? ' wallet' : ' wallets') : 'no past-winner money against it') + '</i></div></div>';
   var T = [['bet', 'This bet'], ['rec', 'Their record'], ['who', 'Who else']];
   return '<div class="fw-sh-scrim' + (anim ? ' fw-in' : '') + '" data-sh-scrim><div class="fw-sh' + (anim ? ' fw-in' : '') + '" role="dialog" aria-modal="true" aria-label="' + esc(w.name) + ', ' + esc(p.side) + '">' +
     '<div class="fw-sh-top"><div class="fw-sh-av" aria-hidden="true">' + esc(String(w.name).charAt(0).toUpperCase()) + '</div><div><h2>' + esc(w.name) + '</h2><p>' + w.sport.toUpperCase() + (w.rk && w.rk.tier !== 'thin' ? ' · price-' + w.rk.tier : '') + ' · ' + w.n + ' graded bets · ' + sgn(w.pnl) + ' lifetime</p></div><span class="sp"></span>' +
@@ -527,11 +527,11 @@ function draw(el){
       '<div class="fw-card fw-empty"><b>' + (nf ? 'No open bets from your wallets right now' : 'Follow a wallet to start your feed') + '</b>' +
       (nf ? 'Their next bets land here as soon as a scan picks them up.' : 'Tap a star in the list below. Their open bets show up here.') + '</div>') +
     (nf ? '<div class="fw-h"><h2>Since you followed</h2><p>Counted forward from the day you follow each wallet. Nothing is backfilled.</p></div>' + since(S) : '') +
-    '<div class="fw-h"><h2>Wallets</h2><p>' + D.n + (D.n === 1 ? ' wallet' : ' wallets') + ': hot ones (a record) and price-sharp ones (price skill)</p><span class="sp"></span><div class="fw-tools">' +
+    '<div class="fw-h"><h2>Wallets</h2><p>' + D.n + (D.n === 1 ? ' wallet' : ' wallets') + ': past winners (a record) and price-sharp ones (price skill)</p><span class="sp"></span><div class="fw-tools">' +
       '<label class="fw-chk"><input type="checkbox" data-seas' + (S.seasoned ? ' checked' : '') + '>20+ bets only</label>' +
       seg('mkt', MKT, S.mkt) + seg('sort', [['tier', 'Price skill'], ['open', 'Open now'], ['roi', 'ROI'], ['n', 'Bets'], ['clv', 'Beat the close']], S.sort) + '</div></div>' +
     '<div class="fw-card fw-dir" style="padding-left:0;padding-right:0">' + D.html + '</div>' +
-    '<p class="fw-note"><b>How to read this.</b> Hot means 6 or more graded bets, a 55% or better win rate and a dollar ROI above 3% in that sport. That is a record, not proof of skill: in testing, hot wallets have not beaten the market going forward. ' +
+    '<p class="fw-note"><b>How to read this.</b> Past winner means 6 or more graded bets, a 55% or better win rate and a dollar ROI above 3% in that sport. That is a record, not proof of skill: in testing, past-winner wallets have not beaten the market going forward. ' +
       '<b>Price-sharp</b> (NBA and NFL) means the wallet\'s entry prices have beaten the closing line by more than luck explains, judged only on earlier games; price-dull is the reverse. That skill held up week to week in testing, but it is a better price, not a promise of winning picks, and these markets only show a wallet\'s buy a few minutes later. College wallets (CFB, CBB) carry no price tier: their price data is too thin to test, and in our tests college wallets did not beat the market. "Thin" marks a record under 20 bets. ' +
       'Stake is what the position is worth at the last scan, and "x usual" compares it with the wallet\'s usual stake. Price is the market\'s price now, not what the wallet paid: no entry price is stored. ' +
       '"Held since" is the first scan that saw the position, and "price when first seen" is the market\'s price at that scan. Follows are saved in this browser only. This page shows who holds what and never suggests a size.</p>' + (S.bet ? sheet(S, anim) : '');
