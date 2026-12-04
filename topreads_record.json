@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-04T12:08:43Z",
- "generated_ct": "Fri Dec 4, 6:08 AM CT",
+ "generated": "2026-12-04T15:08:02Z",
+ "generated_ct": "Fri Dec 4, 9:08 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8624,
- "pending": 294,
+ "ledger_rows": 8629,
+ "pending": 299,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 692,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5488,
-  "markets": 2744,
+  "rows": 5492,
+  "markets": 2746,
   "record": {
    "n": 2602,
    "w": 1344,
@@ -1114,6 +1114,25 @@
     },
     {
      "rule": "behind_spread_24h",
+     "key": "nfl:291012|sp|home",
+     "game": "DET @ ATL",
+     "sport": "nfl",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "ATL +5.5",
+     "line": 5.5,
+     "book": "BetRivers",
+     "price": 105,
+     "fired_ct": "Fri Dec 4, 9:05 AM CT",
+     "fired_utc": "2026-12-04T15:05:06Z",
+     "hours_before": 50.91,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": null
+    },
+    {
+     "rule": "behind_spread_24h",
      "key": "nfl:291019|sp|home",
      "game": "CAR @ MIN",
      "sport": "nfl",
@@ -1257,7 +1276,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 1929,
+  "rows": 1934,
   "record": {
    "n": 943,
    "w": 473,
@@ -1289,10 +1308,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 4, 6:08 AM CT",
-   "cfb": "Fri Dec 4, 6:08 AM CT",
-   "nba": "Fri Dec 4, 6:08 AM CT",
-   "nfl": "Fri Dec 4, 6:00 AM CT"
+   "cbb": "Fri Dec 4, 9:07 AM CT",
+   "cfb": "Fri Dec 4, 9:07 AM CT",
+   "nba": "Fri Dec 4, 9:07 AM CT",
+   "nfl": "Fri Dec 4, 9:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
