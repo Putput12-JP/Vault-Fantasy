@@ -260,6 +260,7 @@ VaultAppearance.init({
   --up:#5fcf8c; --down:#ec7f7f; --warn:#e5b955;
   --font-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-mono:'Geist Mono','SFMono-Regular',Menlo,monospace;
+  --mono:var(--font-mono);
   --r-card:16px; --r-ctl:8px; --r-pill:9999px;
   --gap:16px; --pad:24px;
   color-scheme:dark;
@@ -3044,10 +3045,13 @@ rd-x.go>rd-n{opacity:1;transform:none}
 :root[data-theme="light"]{
   --acc-h:190;
   --ax-l:oklch(.945 .04 var(--acc-h)); --ax-m:oklch(.87 .08 var(--acc-h)); --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-ink2:oklch(.42 .08 var(--acc-h));
-  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5); --ax-side:oklch(.36 .11 var(--acc-h));
+  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5); --ax-side:var(--ax-b1);
   --ax-sh:oklch(.3 .08 var(--acc-h) / .26);
 }
-:root[data-theme="light"] .card,:root[data-theme="light"] .sm-mod,:root[data-theme="light"] .sm-b,:root[data-theme="light"] .kpi{box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 12px 28px -14px var(--ax-sh)}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sm-mod,:root[data-theme="light"] .sm-b,:root[data-theme="light"] .kpi,:root[data-theme="light"] .lw{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px oklch(.3 .06 var(--acc-h) / .1),0 3px 6px -1px oklch(.3 .06 var(--acc-h) / .1),0 10px 20px -6px oklch(.3 .07 var(--acc-h) / .16),0 26px 44px -18px var(--ax-sh)}
+/* Game Lines was drawn for dark: black 14% and 20% overlays stacked into a muddy grey in light. The open row's detail area is a soft panel and its tiles are white cards on it. */
+:root[data-theme="light"] .lw-dt{background:var(--surface2)}
+:root[data-theme="light"] .lw-tile,:root[data-theme="light"] .lw .lv-chart,:root[data-theme="light"] .lw-sh,:root[data-theme="light"] .lw-key{background:var(--surface);box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 8px 16px -8px oklch(.3 .07 var(--acc-h) / .22)}
 :root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
 :root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
 :root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
@@ -3059,10 +3063,10 @@ rd-x.go>rd-n{opacity:1;transform:none}
 @media (min-width:821px){
   :root[data-theme="light"] .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
   :root[data-theme="light"] .bar .title h1,:root[data-theme="light"] .bar .crumb{color:#fff}
-  :root[data-theme="light"] .bar .title p{color:rgba(255,255,255,.78)}
+  :root[data-theme="light"] .bar .title p{color:rgba(255,255,255,.92)}
   :root[data-theme="light"] .bar>.iconbtn{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"] .bar .btn{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.34)}
-  :root[data-theme="light"] .bar .btn:hover:not(:disabled){background:rgba(255,255,255,.28)}
+  :root[data-theme="light"] .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
+  :root[data-theme="light"] .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
   :root[data-theme="light"] .bar .btn:disabled{opacity:.6}
   /* sidebar: one solid deep accent, white text, white active pill */
   :root[data-theme="light"] .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
@@ -3070,17 +3074,18 @@ rd-x.go>rd-n{opacity:1;transform:none}
   :root[data-theme="light"] .sidebar .brand small,:root[data-theme="light"] .sidebar .navsec h3,:root[data-theme="light"] .sidebar .sb-secl,:root[data-theme="light"] .sidebar .sidefoot,:root[data-theme="light"] .sidebar .sidefoot b,:root[data-theme="light"] .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
   :root[data-theme="light"] .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
   :root[data-theme="light"] .sidebar .nav,:root[data-theme="light"] .sidebar .sb-a,:root[data-theme="light"] .sidebar .sb-tog{color:rgba(255,255,255,.8)}
-  :root[data-theme="light"] .sidebar .nav svg{color:rgba(255,255,255,.7)}
+  :root[data-theme="light"] .sidebar .nav svg,:root[data-theme="light"] .sidebar .sb-a svg,:root[data-theme="light"] .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
   :root[data-theme="light"] .sidebar .sb-a:hover,:root[data-theme="light"] .sidebar .nav:hover,:root[data-theme="light"] .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
   :root[data-theme="light"] .sidebar .nav[aria-current="page"],:root[data-theme="light"] .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  :root[data-theme="light"] .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"] .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)}
+  :root[data-theme="light"] .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"] .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
   :root[data-theme="light"] .sidebar .sb-dot{background:#fff}
   :root[data-theme="light"] .sidebar .sb-brandtxt span{color:#fff!important}
   :root[data-theme="light"] .sidebar .sb-l{color:rgba(255,255,255,.88)}
   :root[data-theme="light"] .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
+  :root[data-theme="light"] .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
   :root[data-theme="light"] .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
   :root[data-theme="light"] .bar .mode,:root[data-theme="light"] .bar .mode span{color:rgba(255,255,255,.86)}
-  :root[data-theme="light"] .bar .mode .pill{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+  :root[data-theme="light"] .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
   :root[data-theme="light"] .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
 }
 </style>
