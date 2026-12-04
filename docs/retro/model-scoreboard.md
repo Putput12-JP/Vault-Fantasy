@@ -62,9 +62,9 @@ _Does fresh role news beat what the market already priced? Pre-game info only: a
 ```
 trigger                   OPEN: over hit vs market said     CLOSE: over hit vs market said
 mixed                     n= 346  45.4% vs  49.2%           n= 389  44.5% vs  49.3%
-no news                   n=2753  49.5% vs  49.3%           n=3008  49.9% vs  49.3%
+no news                   n=2745  49.4% vs  49.3%           n=3000  49.8% vs  49.3%
 usage down                n= 914  48.4% vs  49.5%           n=1023  49.2% vs  49.1%
-usage up / teammate out   n=3832  48.8% vs  49.6%           n=4087  48.7% vs  49.6%
+usage up / teammate out   n=3840  48.9% vs  49.6%           n=4095  48.7% vs  49.6%
 
 Vault vs market disagreements of 8+ pts (close):
   against the news         n=1091  Vault's side won 547-544  skill -0.062 z -4.3
