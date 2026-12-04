@@ -1,23 +1,13 @@
 {
- "generated": "2026-12-04T03:21:35.465634+00:00",
+ "generated": "2026-12-04T04:21:45.527559+00:00",
  "season": "2026",
  "weeks": [
-  9,
   10,
   11,
-  12
+  12,
+  13
  ],
  "buckets": {
-  "pass_td|over|QB": {
-   "on": false,
-   "was": false,
-   "n": 1,
-   "W": 0,
-   "L": 1,
-   "units": -1.0,
-   "roi": -1.0,
-   "why": "needs 15+ plays at 5%+ return"
-  },
   "rec_yd|over|WR/TE": {
    "on": false,
    "was": false,
@@ -32,14 +22,24 @@
     "roi": -0.0453
    }
   },
+  "rec_yd|under|RB": {
+   "on": false,
+   "was": false,
+   "n": 1,
+   "W": 1,
+   "L": 0,
+   "units": 1.12,
+   "roi": 1.12,
+   "why": "needs 15+ plays at 5%+ return"
+  },
   "rec_yd|under|WR/TE": {
    "on": false,
    "was": false,
-   "n": 6,
-   "W": 5,
+   "n": 5,
+   "W": 4,
    "L": 1,
-   "units": 4.13,
-   "roi": 0.689,
+   "units": 3.0,
+   "roi": 0.6008,
    "why": "needs 15+ plays at 5%+ return",
    "history": {
     "n": 1625,
@@ -63,11 +63,11 @@
   "rec|over|WR/TE": {
    "on": false,
    "was": false,
-   "n": 2,
+   "n": 1,
    "W": 1,
-   "L": 1,
-   "units": 0.14,
-   "roi": 0.07,
+   "L": 0,
+   "units": 1.14,
+   "roi": 1.14,
    "why": "needs 15+ plays at 5%+ return",
    "history": {
     "n": 911,
