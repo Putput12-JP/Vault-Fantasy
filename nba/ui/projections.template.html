@@ -47,6 +47,7 @@ VaultAppearance.init({
     all.forEach(function(p){ r.style.removeProperty(p); });
     var cs = getComputedStyle(r);
     if (c.tint > 0) surf.forEach(function(p){ var v = cs.getPropertyValue(p).trim(), m = v && c.mix(v); if (m && m !== v) r.style.setProperty(p, m); });
+    if (c.hue != null) r.style.setProperty("--acc-h", c.hue); else r.style.removeProperty("--acc-h");
     if (c.accent){ r.style.setProperty("--primary", c.accent); r.style.setProperty("--on-primary", c.ink); r.style.setProperty("--primary-hover", "color-mix(in srgb," + c.accent + " 86%,var(--fg))"); }
   }
 });
@@ -2847,6 +2848,31 @@ rd-x.go>rd-n{opacity:1;transform:none}
 @media (min-width:1024px){
   #provsharps .sv2-embedded .sv2-col-rail{top:calc(var(--nba-bar-h,56px) + 12px)}
   #provsharps .sv2-embedded .sv2-col-rail:has(.sv2-fz){max-height:calc(100vh - var(--nba-bar-h,56px) - 24px)}
+}
+/* ── Light theme, "Mix" look (chosen 2026-12-04 from mocks/rbs-light-accent.html): one accent hue, used as a deep header band, soft tiles and card headers.
+   Light only; dark and Charcoal are untouched. The hue is the appearance panel's Accent slider (--acc-h, set by the adapter at the top of the page),
+   and 190 (teal) until someone picks one. Page-wash strength stays the panel's Background tint. ── */
+:root[data-theme="light"]{
+  --acc-h:190;
+  --ax-l:oklch(.945 .04 var(--acc-h)); --ax-m:oklch(.87 .08 var(--acc-h)); --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-ink2:oklch(.42 .08 var(--acc-h));
+  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5);
+}
+:root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
+:root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
+:root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
+:root[data-theme="light"] .kpi{background:var(--ax-l);border-color:var(--ax-m)}
+:root[data-theme="light"] .kpi .card-h h2,:root[data-theme="light"] .kpi .val{color:var(--ax-ink)}
+:root[data-theme="light"] .kpi .hint{color:var(--ax-ink2)}
+:root[data-theme="light"] .nav[aria-current="page"]{background:var(--ax-l);color:var(--ax-ink)}
+:root[data-theme="light"] .nav[aria-current="page"] svg{color:var(--ax-b1)}
+@media (min-width:821px){
+  :root[data-theme="light"] .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-theme="light"] .bar .title h1,:root[data-theme="light"] .bar .crumb{color:#fff}
+  :root[data-theme="light"] .bar .title p{color:rgba(255,255,255,.78)}
+  :root[data-theme="light"] .bar>.iconbtn,:root[data-theme="light"] .bar .mode .btn{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"] .bar .mode,:root[data-theme="light"] .bar .mode span{color:rgba(255,255,255,.86)}
+  :root[data-theme="light"] .bar .mode .pill{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)}
+  :root[data-theme="light"] .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
 }
 </style>
 
