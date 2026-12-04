@@ -1,8 +1,61 @@
 {
- "asof": 1796314522,
+ "asof": 1796419994,
  "before_window": 256,
- "groups": {},
- "rows": [],
+ "groups": {
+  "primary": {
+   "fill_rate": 0.0,
+   "fill_rate_strict": 0.0,
+   "filled": 0,
+   "filled_strict": 0,
+   "logged": 1,
+   "plays": 2,
+   "skipped_no_market": 1
+  }
+ },
+ "rows": [
+  {
+   "best_ask": 0.48,
+   "fill_ask": null,
+   "fill_strict_t": null,
+   "fill_t": null,
+   "first_quote_t": 1796277244,
+   "first_seen": 1796343402,
+   "group": "primary",
+   "id": "p|1796344200|nba:5104155|reb|3.5|over",
+   "line": 3.5,
+   "lock": 1796343300,
+   "market_id": "7553448",
+   "p": 0.4545,
+   "q": 0.44,
+   "reason": null,
+   "rule": "nba-reb-a",
+   "side": "over",
+   "start": 1796344200,
+   "stat": "reb",
+   "status": "logged"
+  },
+  {
+   "best_ask": null,
+   "fill_ask": null,
+   "fill_strict_t": null,
+   "fill_t": null,
+   "first_quote_t": null,
+   "first_seen": 1796352459,
+   "group": "primary",
+   "id": "p|1796353200|nba:3102530|reb|8.5|over",
+   "line": 8.5,
+   "lock": 1796352300,
+   "market_id": null,
+   "p": 0.4808,
+   "q": 0.47,
+   "reason": "no_market",
+   "rule": "nba-reb-a",
+   "side": "over",
+   "start": 1796353200,
+   "stat": "reb",
+   "status": "skipped"
+  }
+ ],
  "schema_version": 1,
  "window_start": 1796313857
 }
