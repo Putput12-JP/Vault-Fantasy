@@ -267,10 +267,12 @@ window.PBX = (() => {
       if (gv != null && gv > 0) o += `<rect class="gh" x="${x}" y="${y(gv)}" width="${bw}" height="${Math.max(0, y(0) - y(gv))}" rx="7"/>`;
       if (parts.length > 1){
         let acc = 0;
+        const tot = parts.reduce((t, k) => t + (g[GI[k]] || 0), 0);   // one rounded outline clips the whole stack, so only its outer corners curve
+        o += `<clipPath id="pbxc${i}"><rect x="${x}" y="${y(tot)}" width="${bw}" height="${Math.max(2, y(0) - y(tot))}" rx="6"/></clipPath>`;
         parts.forEach((k, j) => {
           const pv = g[GI[k]]; if (!pv) return;
           const top = y(acc + pv), h = Math.max(0, y(acc) - top);
-          o += `<rect class="b ${cls}${j}" x="${x}" y="${top}" width="${bw}" height="${h}"/>`;
+          o += `<rect class="b ${cls}${j}" clip-path="url(#pbxc${i})" x="${x}" y="${top}" width="${bw}" height="${h}"/>`;
           const tag = `${pv}${bw >= 34 ? `<tspan class="sk"> ${SEG[k]}</tspan>` : ''}`;
           const tl = `${pv}${bw >= 34 ? ' ' + SEG[k] : ''}`.length;
           if (h >= 12 && bw >= 18){ o += `<text class="sg${j > 1 ? ' lt' : ''}" x="${cx}" y="${top + h / 2 + 3.5}" text-anchor="middle">${tag}</text>`; hole(cx - (tl * 6.2 + 8) / 2, top + h / 2 + 3.5, tl * 6.2 + 8); }
