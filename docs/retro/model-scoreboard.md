@@ -49,9 +49,9 @@ rush_yd               59%   +0.1pp        49%    -51.4u         48%    -81.9u
 ## Game markets (at the close)
 
 ```
-games   n= 495  LL 0.6942 vs 0.6700  skill -0.036 z -3.2    market better than Vault                 beat close   29%  units  -42.8u
+games   n= 495  LL 0.6938 vs 0.6700  skill -0.035 z -3.2    market better than Vault                 beat close   29%  units  -42.8u
 ml      n= 146  LL 0.6300 vs 0.6141  skill -0.026 z -1.2    level with the market (within noise)     beat close   44%  units   -8.8u
-spread  n= 172  LL 0.7222 vs 0.6941  skill -0.041 z -2.4    market better than Vault                 beat close   25%  units  -23.1u
+spread  n= 172  LL 0.7210 vs 0.6941  skill -0.039 z -2.3    market better than Vault                 beat close   25%  units  -23.1u
 total   n= 177  LL 0.7198 vs 0.6926  skill -0.039 z -2.0    level with the market (within noise)     beat close   20%  units  -10.9u
 ```
 
@@ -142,19 +142,19 @@ under 6 hours           25-14         +9.1u           +5.2u        8/32
 ## By week (props at the close / games at the close)
 
 ```
-Wk  1  props n= 514  LL 0.7137 vs 0.6891  skill -0.036 z -2.3     games n=  40  LL 0.7269 vs 0.6807  skill -0.068 z -1.6
-Wk  2  props n= 553  LL 0.6919 vs 0.6826  skill -0.014 z -0.8     games n=  44  LL 0.7212 vs 0.6851  skill -0.053 z -1.2
+Wk  1  props n= 514  LL 0.7137 vs 0.6891  skill -0.036 z -2.3     games n=  40  LL 0.7261 vs 0.6807  skill -0.067 z -1.6
+Wk  2  props n= 553  LL 0.6919 vs 0.6826  skill -0.014 z -0.8     games n=  44  LL 0.7204 vs 0.6851  skill -0.051 z -1.2
 Wk  3  props n= 590  LL 0.6974 vs 0.6883  skill -0.013 z -0.9     games n=  43  LL 0.6656 vs 0.6847  skill +0.028 z +0.7
-Wk  4  props n= 676  LL 0.7079 vs 0.6950  skill -0.019 z -1.8     games n=  44  LL 0.6999 vs 0.6903  skill -0.014 z -0.4
+Wk  4  props n= 676  LL 0.7079 vs 0.6950  skill -0.019 z -1.8     games n=  44  LL 0.7001 vs 0.6903  skill -0.014 z -0.4
 Wk  5  props n= 597  LL 0.6944 vs 0.6794  skill -0.022 z -1.9     games n=  42  LL 0.6743 vs 0.6863  skill +0.017 z +0.6
-Wk  6  props n= 585  LL 0.7006 vs 0.6834  skill -0.025 z -2.0     games n=  37  LL 0.7695 vs 0.7216  skill -0.066 z -2.4
-Wk  7  props n= 587  LL 0.6877 vs 0.6835  skill -0.006 z -0.5     games n=  41  LL 0.7079 vs 0.6723  skill -0.053 z -1.3
-Wk  8  props n= 608  LL 0.7138 vs 0.6850  skill -0.042 z -3.4     games n=  38  LL 0.6599 vs 0.6433  skill -0.026 z -0.9
-Wk  9  props n= 624  LL 0.6999 vs 0.6856  skill -0.021 z -1.9     games n=  42  LL 0.6493 vs 0.6208  skill -0.046 z -1.5
-Wk 10  props n= 622  LL 0.7036 vs 0.6937  skill -0.014 z -1.3     games n=  41  LL 0.6278 vs 0.6524  skill +0.038 z +1.0
-Wk 11  props n= 582  LL 0.7047 vs 0.6860  skill -0.027 z -2.5     games n=  35  LL 0.7126 vs 0.6423  skill -0.109 z -2.4
-Wk 12  props n= 670  LL 0.6882 vs 0.6823  skill -0.009 z -0.8     games n=  45  LL 0.7175 vs 0.6559  skill -0.094 z -2.0
-Wk 13  props n=  51  LL 0.7147 vs 0.6832  skill -0.046 z -1.0     games n=   3  LL 0.7495 vs 0.6993  skill -0.072 z -1.6
+Wk  6  props n= 585  LL 0.7006 vs 0.6834  skill -0.025 z -2.0     games n=  37  LL 0.7686 vs 0.7216  skill -0.065 z -2.4
+Wk  7  props n= 587  LL 0.6877 vs 0.6835  skill -0.006 z -0.5     games n=  41  LL 0.7075 vs 0.6723  skill -0.052 z -1.3
+Wk  8  props n= 608  LL 0.7138 vs 0.6850  skill -0.042 z -3.4     games n=  38  LL 0.6597 vs 0.6433  skill -0.025 z -0.9
+Wk  9  props n= 624  LL 0.6999 vs 0.6856  skill -0.021 z -1.9     games n=  42  LL 0.6492 vs 0.6208  skill -0.046 z -1.5
+Wk 10  props n= 622  LL 0.7036 vs 0.6937  skill -0.014 z -1.3     games n=  41  LL 0.6281 vs 0.6524  skill +0.037 z +1.0
+Wk 11  props n= 582  LL 0.7047 vs 0.6860  skill -0.027 z -2.5     games n=  35  LL 0.7111 vs 0.6423  skill -0.107 z -2.4
+Wk 12  props n= 670  LL 0.6882 vs 0.6823  skill -0.009 z -0.8     games n=  45  LL 0.7168 vs 0.6559  skill -0.093 z -2.0
+Wk 13  props n=  51  LL 0.7147 vs 0.6832  skill -0.046 z -1.0     games n=   3  LL 0.7479 vs 0.6993  skill -0.069 z -1.6
 ```
 
 ## How to read this
