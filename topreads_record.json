@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-05T16:08:24Z",
- "generated_ct": "Sat Dec 5, 10:08 AM CT",
+ "generated": "2026-12-05T16:27:59Z",
+ "generated_ct": "Sat Dec 5, 10:27 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8749,
- "pending": 385,
+ "ledger_rows": 8752,
+ "pending": 388,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 695,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5556,
-  "markets": 2778,
+  "rows": 5558,
+  "markets": 2779,
   "record": {
    "n": 2622,
    "w": 1355,
@@ -976,6 +976,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13299|rec_yd|2026w13|under",
+     "game": "Nate Boerkircher (JAX TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 22.5 Receiving yards",
+     "line": 22.5,
+     "book": "BetMGM",
+     "price": -118,
+     "fired_ct": "Sat Dec 5, 10:27 AM CT",
+     "fired_utc": "2026-12-05T16:27:07Z",
+     "hours_before": 25.55,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13311|rec|2026w13|under",
      "game": "Chris Bell (MIA WR)",
      "sport": "nfl",
@@ -1289,10 +1308,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 5, 10:07 AM CT",
-   "cfb": "Sat Dec 5, 10:07 AM CT",
-   "nba": "Sat Dec 5, 10:07 AM CT",
-   "nfl": "Sat Dec 5, 10:00 AM CT"
+   "cbb": "Sat Dec 5, 10:27 AM CT",
+   "cfb": "Sat Dec 5, 10:27 AM CT",
+   "nba": "Sat Dec 5, 10:27 AM CT",
+   "nfl": "Sat Dec 5, 10:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
