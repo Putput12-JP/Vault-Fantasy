@@ -2,7 +2,7 @@
 import contextlib, io, json, os, shutil, stat, subprocess, sys, tempfile, unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from publish_sharp_data import absorb_plays, main
+from publish_sharp_data import absorb_plays, absorb_ledger, prepare_dest, main
 
 class AbsorbSrc(unittest.TestCase):
     def test_absorb_does_not_mutate_src_and_keeps_tip_lock(self):
@@ -29,6 +29,55 @@ class AbsorbSrc(unittest.TestCase):
         self.assertEqual(got['plays']['lock']['first']['price']['p'], 0.6)
         self.assertIn('ours', got['plays'])
         shutil.rmtree(d)
+
+class PrepareDestUnionsWatchAndPassed(unittest.TestCase):
+    def _dirs(self):
+        d = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, d, True)
+        src, dest = os.path.join(d, 'src'), os.path.join(d, 'dest')
+        os.makedirs(src); os.makedirs(dest)
+        return src, dest
+
+    def _w(self, d, name, doc):
+        json.dump(doc, open(os.path.join(d, name), 'w'))
+
+    def _r(self, d, name):
+        return json.load(open(os.path.join(d, name)))
+
+    def test_tip_rows_written_by_lock_job_survive_in_all_three_ledgers(self):
+        src, dest = self._dirs()
+        row = lambda i, p: {'id': i, 'firstSeen': 1, 'first': {'price': {'p': p}}, 'status': 'open'}
+        for n, tid in (('v2_plays.json', 'LOCKED_BY_NBA_JOB'), ('v2_watch.json', 'W_TIP'), ('v2_passed.json', 'P_TIP')):
+            self._w(src, n, {'v': 1, 'plays': {'ours': row('ours', 0.5)}})
+            self._w(dest, n, {'v': 1, 'plays': {tid: row(tid, 0.6)}})
+        prepare_dest(dest, src)
+        for n, tid in (('v2_plays.json', 'LOCKED_BY_NBA_JOB'), ('v2_watch.json', 'W_TIP'), ('v2_passed.json', 'P_TIP')):
+            got = self._r(dest, n)['plays']
+            self.assertIn(tid, got, n)
+            self.assertIn('ours', got, n)
+
+    def test_watch_keeps_tip_first_sight_and_settlement(self):
+        src, dest = self._dirs()
+        self._w(src, 'v2_watch.json', {'v': 1, 'plays': {'a': {'id': 'a', 'firstSeen': 200, 'first': {'price': {'p': 0.57}}, 'status': 'open'}}})
+        self._w(dest, 'v2_watch.json', {'v': 1, 'plays': {'a': {'id': 'a', 'firstSeen': 100, 'first': {'price': {'p': 0.55}}, 'status': 'won', 'units': 1}}})
+        absorb_ledger(dest, src, 'v2_watch.json')
+        a = self._r(dest, 'v2_watch.json')['plays']['a']
+        self.assertEqual((a['firstSeen'], a['first']['price']['p'], a['status'], a['units']), (100, 0.55, 'won', 1))
+
+    def test_tombstoned_id_stays_gone(self):
+        src, dest = self._dirs()
+        self._w(src, 'v2_passed.json', {'v': 1, 'plays': {'keep': {'id': 'keep'}}, 'merged': {'gone': 'keep'}})
+        self._w(dest, 'v2_passed.json', {'v': 1, 'plays': {'gone': {'id': 'gone'}, 'keep': {'id': 'keep'}}})
+        absorb_ledger(dest, src, 'v2_passed.json')
+        got = self._r(dest, 'v2_passed.json')
+        self.assertNotIn('gone', got['plays'])
+        self.assertEqual(got['merged'], {'gone': 'keep'})
+
+    def test_src_missing_ledger_keeps_tip(self):
+        src, dest = self._dirs()
+        self._w(dest, 'v2_watch.json', {'v': 1, 'plays': {'W': {'id': 'W'}}})
+        prepare_dest(dest, src)
+        self.assertIn('W', self._r(dest, 'v2_watch.json')['plays'])
+
 
 GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME='t', GIT_AUTHOR_EMAIL='t@example.com', GIT_COMMITTER_NAME='t', GIT_COMMITTER_EMAIL='t@example.com')
 

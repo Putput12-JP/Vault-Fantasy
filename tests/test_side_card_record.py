@@ -64,6 +64,15 @@ class Grade(unittest.TestCase):
         rows, wait = G.grade(card(LOCK, sport="cfb"), "k", None, FACT, CLOSES, GST + 3600)
         self.assertEqual(([r["kind"] for r in rows], wait), (["result"], []))
 
+    def test_cbb_gets_a_close_row_when_stored_and_waits_when_not(self):
+        cbb_closes = {"games": {"cbb|nba-orl-uta-2026-11-11": {"spreads": [{"line": -4.5, "outcomes": ["Magic", "Jazz"], "p": 0.52}]}}}
+        rows, wait = G.grade(card(LOCK, sport="cbb"), "k", None, FACT, cbb_closes, GST + 3600)
+        self.assertEqual(([r["kind"] for r in rows], wait), (["result", "close"], []))
+        self.assertAlmostEqual(rows[1]["clv"], 0.48 - 0.515)
+        rows, wait = G.grade(card(LOCK, sport="cbb"), "k", None, FACT, {}, GST + 3600)      # a CBB game with no close is never estimated
+        self.assertEqual(([r["kind"] for r in rows], wait[0][1]), (["result"], "no close stored yet"))
+        self.assertEqual(G.NO_CLOSES, {"cfb"})
+
     def test_stale_price_is_unpriced_and_kept_out_of_roi(self):
         lock = {**LOCK, "price_t": CUT - G.STALE_PRICE - 1}
         r = G.grade(card(lock), "k", None, FACT, CLOSES, GST + 3600)[0][0]

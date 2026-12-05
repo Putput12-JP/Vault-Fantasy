@@ -12,7 +12,8 @@ Ledgers:
   prop_close_tape.json   every book's last read before kickoff (keyed season|pid|market|date)
   v2_plays.json          every Sharp Money V2 play, written once at first sight and frozen (keyed by pick), then settled
 
-Guard (nothing is written if any check fails, exit code 2, and the previous snapshot stays as it was):
+Guard (per ledger: a ledger that fails any check is not written and its previous snapshot stays as it was; the others are still written;
+the run then exits 2 so the workflow stays red):
   - an id in the previous snapshot must still exist, except tape entries older than the tape's own 150-day prune
   - a settled play/pick (won, lost, push, void, or result 1/-1/0) must not go back to open
   - a V2 play's first-sight record (`first`, `firstSeen`, `start`) must not change once written
@@ -69,7 +70,7 @@ def tape_old(key, today):
 def first_moved(old, new):
     """True when a play's first-sight record changed. A `price.shop` label added to a row that had none is not a change: track-v2-plays.mjs
     tagNbaShop labels old NBA prop rows 'DraftKings only' (the price and book were never touched), and counting that as a rewrite blocked
-    every snapshot from 2026-11-19. A shop that already existed and then changed is still a change."""
+    every snapshot from 2026-11-04 (the nightly snapshot failed 27 straight days, Nov 4 to Nov 30). A shop that already existed and then changed is still a change."""
     if old == new:
         return False
     op, np_ = (old or {}).get('price'), (new or {}).get('price')
@@ -114,20 +115,25 @@ def main():
         docs[n] = picks_ledger(d) if n == 'picks_ledger.json' else d
         if not ids_of(n, docs[n]) and n not in MAY_BE_EMPTY:
             sys.exit(f'{n} is empty: refusing to snapshot an empty ledger')
-    problems = []
+    problems, refused = [], []
     for n, new in docs.items():
         prev = os.path.join(a.dest, n)
         if os.path.exists(prev):
-            problems += check(n, load(prev), new, today)
-    if problems:
-        print('::error::snapshot refused, the ledgers lost history:\n' + '\n'.join(problems))
-        sys.exit(2)
-    for n, d in docs.items():
+            bad = check(n, load(prev), new, today)
+            if bad:
+                problems += bad
+                refused.append(n)
+    ok = {n: d for n, d in docs.items() if n not in refused}
+    for n, d in ok.items():
         tmp = os.path.join(a.dest, n + '.tmp')
         with open(tmp, 'w') as f:
             json.dump(d, f, separators=(',', ':'))
         os.replace(tmp, os.path.join(a.dest, n))
-    print('snapshot written: ' + ', '.join(f'{n} ({len(ids_of(n, d))})' for n, d in docs.items()))
+    if ok:
+        print('snapshot written: ' + ', '.join(f'{n} ({len(ids_of(n, d))})' for n, d in ok.items()))
+    if refused:
+        print('::error::snapshot refused for ' + ', '.join(refused) + ', those ledgers lost history (the others were written):\n' + '\n'.join(problems))
+        sys.exit(2)
 
 
 if __name__ == '__main__':
