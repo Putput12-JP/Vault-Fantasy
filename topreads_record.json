@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-05T01:38:50Z",
- "generated_ct": "Fri Dec 4, 7:38 PM CT",
+ "generated": "2026-12-05T02:09:20Z",
+ "generated_ct": "Fri Dec 4, 8:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 8712,
  "pending": 382,
@@ -1057,25 +1057,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:310091|sp|home",
-     "game": "NDSU @ UNM",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "UNM -6",
-     "line": -6,
-     "book": "BetRivers",
-     "price": -125,
-     "fired_ct": "Thu Dec 3, 11:35 AM CT",
-     "fired_utc": "2026-12-03T17:35:52Z",
-     "hours_before": 32.4,
-     "expires_ct": "Fri Dec 4, 8:00 PM CT",
-     "start_utc": "2026-12-05T02:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:309833|sp|home",
      "game": "WF @ MIA",
      "sport": "cfb",
@@ -1233,25 +1214,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:310091|sp|home",
-     "game": "NDSU @ UNM",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "UNM -6",
-     "line": -6,
-     "book": "BetRivers",
-     "price": -125,
-     "fired_ct": "Thu Dec 3, 11:35 AM CT",
-     "fired_utc": "2026-12-03T17:35:52Z",
-     "hours_before": 32.4,
-     "expires_ct": "Fri Dec 4, 8:00 PM CT",
-     "start_utc": "2026-12-05T02:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:309833|sp|home",
      "game": "WF @ MIA",
      "sport": "cfb",
@@ -1327,10 +1289,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 4, 7:38 PM CT",
-   "cfb": "Fri Dec 4, 7:38 PM CT",
-   "nba": "Fri Dec 4, 7:38 PM CT",
-   "nfl": "Fri Dec 4, 7:20 PM CT"
+   "cbb": "Fri Dec 4, 8:08 PM CT",
+   "cfb": "Fri Dec 4, 8:08 PM CT",
+   "nba": "Fri Dec 4, 8:08 PM CT",
+   "nfl": "Fri Dec 4, 8:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
