@@ -244,7 +244,7 @@ window.PBX = (() => {
   // Bars split into parts: the combo markets, and rebounds into offensive / defensive when the log has both.
   const partsOf = (g, s) => COMBO[s] || (s === 'reb' && g[GI.oreb] != null && g[GI.dreb] != null && g[GI.oreb] + g[GI.dreb] === g[GI.reb] ? ['dreb', 'oreb'] : [s]);
   const mdShort = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
-  function chart(gl, s, line, mu){
+  function chart(gl, s, line, mu, side){
     gl = gl.slice(0, 30).reverse();
     if (!gl.length) return '<p class="empty" style="padding:24px">No games in this window.</p>';
     // phones: draw at the screen's own width so 10px text stays 10px (a fixed 440 viewBox shrank it to about 7px)
@@ -255,40 +255,48 @@ window.PBX = (() => {
     const bw = Math.min(56, (W - padL - padR) / n * .72), step = (W - padL - padR) / n;
     const full = step >= 46, every = full ? 1 : Math.ceil(30 / step);
     let o = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${SLABEL[s]} by game against the line of ${line}">`;
-    for (let i = 0; i <= 4; i++){ const v = max / 1.15 * i / 4; o += `<line class="gl" x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>` + (Math.abs(y(v) - y(line)) > 12 ? `<text class="ax" x="${padL - 8}" y="${y(v) + 3}" text-anchor="end">${+v.toFixed(1)}</text>` : ''); }
+    // the line and Vault projection run over the bars but never through a number: each number punches a small gap in them (mask holes, sized from the text)
+    let holes = '';
+    const hole = (x0, base, w, up = 11, h = 15) => { holes += `<rect x="${(x0).toFixed(1)}" y="${(base - up).toFixed(1)}" width="${w.toFixed(1)}" height="${h}" rx="4" fill="#000"/>`; };
+    for (let i = 0; i <= 4; i++){ const v = max / 1.15 * i / 4; o += `<line class="gl${i ? '' : ' z'}" x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}"/>` + (Math.abs(y(v) - y(line)) > 12 ? `<text class="ax" x="${padL - 8}" y="${y(v) + 3}" text-anchor="end">${+v.toFixed(1)}</text>` : ''); }
     gl.forEach((g, i) => {
-      const v = vals[i], x = padL + step * i + (step - bw) / 2, cx = x + bw / 2, cls = v > line ? 'o' : 'u', opp = GL.teams[g[2]], parts = partsOf(g, s), gv = ghost[i];
+      const v = vals[i], x = padL + step * i + (step - bw) / 2, cx = x + bw / 2, cls = !side ? (v > line ? 'o' : 'u') : v === line ? 'p' : (side === 'o' ? v > line : v < line) ? 'o' : 'u', opp = GL.teams[g[2]], parts = partsOf(g, s), gv = ghost[i];
       const att = s === 'pts' ? `${g[GI.fgm]}/${g[GI.fga]} FG, ${g[GI['3pm']]}/${g[GI.tpa]} 3PT, ${g[GI.ftm]}/${g[GI.fta]} FT` : gk ? `${v}/${gv} ${SLABEL[gk]}` : parts.length > 1 ? parts.map(k => `${g[GI[k]]} ${SLABEL[k]}`).join(', ') : '';
-      o += `<g><title>${gdate(g[0])} ${g[3] ? 'vs' : '@'} ${opp}: ${v} ${SLABEL[s]} in ${g[MIN_I]} min${att ? ` (${att})` : ''}</title>`;
+      o += `<g><title>${gdate(g[0])} ${g[3] ? 'vs' : '@'} ${opp}: ${v} ${SLABEL[s]} in ${g[MIN_I]} min${att ? ` (${att})` : ''}${side ? ` · ${cls === 'o' ? 'hit' : cls === 'p' ? 'push' : 'missed'} ${side === 'o' ? 'over' : 'under'} ${line}, ${v - line > 0 ? '+' : ''}${+(v - line).toFixed(1)} vs line` : ''}</title><rect class="hit" x="${padL + step * i}" y="${padT}" width="${step}" height="${H - padT}"/>`;
       // attempts ghost sits behind the made bar; its number goes on top when there were misses
-      if (gv != null && gv > 0) o += `<rect class="gh" x="${x}" y="${y(gv)}" width="${bw}" height="${Math.max(0, y(0) - y(gv))}" rx="3"/>`;
+      if (gv != null && gv > 0) o += `<rect class="gh" x="${x}" y="${y(gv)}" width="${bw}" height="${Math.max(0, y(0) - y(gv))}" rx="7"/>`;
       if (parts.length > 1){
         let acc = 0;
+        const tot = parts.reduce((t, k) => t + (g[GI[k]] || 0), 0);   // one rounded outline clips the whole stack, so only its outer corners curve
+        o += `<clipPath id="pbxc${i}"><rect x="${x}" y="${y(tot)}" width="${bw}" height="${Math.max(2, y(0) - y(tot))}" rx="6"/></clipPath>`;
         parts.forEach((k, j) => {
           const pv = g[GI[k]]; if (!pv) return;
           const top = y(acc + pv), h = Math.max(0, y(acc) - top);
-          o += `<rect class="b ${cls}${j}" x="${x}" y="${top}" width="${bw}" height="${h}"/>`;
+          o += `<rect class="b ${cls}${j}" clip-path="url(#pbxc${i})" x="${x}" y="${top}" width="${bw}" height="${h}"/>`;
           const tag = `${pv}${bw >= 34 ? `<tspan class="sk"> ${SEG[k]}</tspan>` : ''}`;
-          if (h >= 12 && bw >= 18) o += `<text class="sg${j > 1 ? ' lt' : ''}" x="${cx}" y="${top + h / 2 + 3.5}" text-anchor="middle">${tag}</text>`;
-          else if (step - bw >= 16) o += `<text class="so" x="${x + bw + 3}" y="${top + h / 2 + 3.5}">${tag}</text>`;   // too short to hold its number: print it beside the bar
+          const tl = `${pv}${bw >= 34 ? ' ' + SEG[k] : ''}`.length;
+          if (h >= 12 && bw >= 18){ o += `<text class="sg${j > 1 ? ' lt' : ''}" x="${cx}" y="${top + h / 2 + 3.5}" text-anchor="middle">${tag}</text>`; hole(cx - (tl * 6.2 + 8) / 2, top + h / 2 + 3.5, tl * 6.2 + 8); }
+          else if (step - bw >= 16){ o += `<text class="so" x="${x + bw + 3}" y="${top + h / 2 + 3.5}">${tag}</text>`; hole(x + bw + 1, top + h / 2 + 3.5, tl * 5.6 + 6); }   // too short to hold its number: print it beside the bar
           acc += pv;
         });
       }
-      else o += `<rect class="b ${cls}0" x="${x}" y="${y(v)}" width="${bw}" height="${Math.max(2, y(0) - y(v))}" rx="3"/>`;
+      else { const ins = gv != null && gv > 0 && bw >= 22 ? 4 : 0; o += `<rect class="b ${cls}0" x="${x + ins}" y="${y(v)}" width="${bw - ins * 2}" height="${Math.max(2, y(0) - y(v))}" rx="${ins ? 6 : 4}"/>`; }
       // points: the shots behind them, printed inside the base of the bar
-      if (s === 'pts' && g[GI.fga] != null && y(0) - y(v) >= 30 && bw >= 30) o += `<text class="sg" x="${cx}" y="${y(0) - 16}" text-anchor="middle">${g[GI.fgm]}/${g[GI.fga]}</text><text class="sg sk" x="${cx}" y="${y(0) - 6}" text-anchor="middle">FG</text>`;
+      if (s === 'pts' && g[GI.fga] != null && y(0) - y(v) >= 30 && bw >= 30) hole(cx - 20, y(0) - 5, 40, 22, 26), o += `<text class="sg" x="${cx}" y="${y(0) - 16}" text-anchor="middle">${g[GI.fgm]}/${g[GI.fga]}</text><text class="sg sk" x="${cx}" y="${y(0) - 6}" text-anchor="middle">FG</text>`;
       // keep the made number clear of the ghost label: inside the bar when it is tall enough, else merged into one "made/att" label
       const near = gv != null && gv > v && y(v) - y(gv) < 14, inside = near && y(0) - y(v) >= 16;
+      if (gv != null && gv > v){ const gl2 = `${near && !inside ? v + '/' : ''}${gv}${full ? ' att' : ''}`.length; hole(cx - (gl2 * (step < 22 ? 4.4 : 5.4) + 8) / 2, y(gv) - 5, gl2 * (step < 22 ? 4.4 : 5.4) + 8, 11, 14); }
       if (gv != null && gv > v) o += `<text class="gt${step < 22 ? ' sm' : ''}" x="${cx}" y="${y(gv) - 5}" text-anchor="middle">${near && !inside ? `<tspan class="gm">${v}</tspan>/` : ''}${gv}${full ? ' att' : ''}</text>`;
-      if (!near || inside) o += `<text class="lb${inside ? ' in' : ''}" x="${cx}" y="${inside ? y(v) + 12 : y(v) - 5}" text-anchor="middle">${v}</text>`;
+      if (!near || inside){ const lw = `${v}`.length * 7 + 8, lbase = inside ? y(v) + 12 : y(v) - 5; hole(cx - lw / 2, lbase, lw, 12, 16); o += `<text class="lb${inside ? ' in' : ''}" x="${cx}" y="${lbase}" text-anchor="middle">${v}</text>`; }
       // date and opponent: full when there is room, else short (4/1, @WSH) and on every k-th bar counting back from the newest
       if ((n - 1 - i) % every === 0) o += full
         ? `<text class="ax" x="${cx}" y="${H - padB + 15}" text-anchor="middle">${gdate(g[0])}</text><text class="ax" x="${cx}" y="${H - padB + 28}" text-anchor="middle">${g[3] ? 'vs' : '@'} ${opp}</text>`
         : `<text class="ax sm" x="${cx}" y="${H - padB + 15}" text-anchor="middle">${mdShort(g[0])}</text><text class="ax sm" x="${cx}" y="${H - padB + 28}" text-anchor="middle">${g[3] ? '' : '@'}${opp}</text>`;
       o += '</g>';
     });
-    o += `<line class="ln" x1="${padL}" x2="${W}" y1="${y(line)}" y2="${y(line)}"/><rect class="tg" x="0" y="${y(line) - 9}" width="38" height="18" rx="4"/><text class="tt" x="19" y="${y(line) + 4}" text-anchor="middle">${line}</text>`;
-    if (mu != null) o += `<line class="vl" x1="${padL}" x2="${W}" y1="${y(mu)}" y2="${y(mu)}"/><rect class="vtg" x="${W - (narrow ? 42 : 78)}" y="${y(mu) - 9}" width="${narrow ? 40 : 76}" height="18" rx="4"/><text class="vtt" x="${W - (narrow ? 22 : 39)}" y="${y(mu) + 4}" text-anchor="middle">${narrow ? '' : 'Vault '}${fmt(mu)}</text>`;
+    o += `<defs><mask id="pbxm" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${holes}</mask></defs>`;
+    o += `<line class="ln" mask="url(#pbxm)" x1="${padL}" x2="${W}" y1="${y(line)}" y2="${y(line)}"/><rect class="tg" x="0" y="${y(line) - 10}" width="38" height="20" rx="8"/><text class="tt" x="19" y="${y(line) + 4}" text-anchor="middle">${line}</text>`;
+    if (mu != null) o += `<line class="vl" mask="url(#pbxm)" x1="${padL}" x2="${W}" y1="${y(mu)}" y2="${y(mu)}"/><rect class="vtg" x="${W - (narrow ? 42 : 78)}" y="${y(mu) - 10}" width="${narrow ? 40 : 76}" height="20" rx="8"/><text class="vtt" x="${W - (narrow ? 22 : 39)}" y="${y(mu) + 4}" text-anchor="middle">${narrow ? '' : 'Vault '}${fmt(mu)}</text>`;
     return o + '</svg>';
   }
   // chart key: what the ghost, the segments and the inside numbers mean for this stat
@@ -883,8 +891,8 @@ window.PBX = (() => {
         ${fpanel}
         <div class="pbx-hs"><div><small>${wl[DS.win]} · ${side === 'o' ? 'over' : 'under'} ${r.line}${DS.mate ? `<span class="pbx-mf">${DS.mate.mode === 'w' ? 'With' : 'Without'} ${esc((ms.find(m => m.id === DS.mate.id) || {}).name || '')}<button type="button" data-mclear="1" aria-label="Clear teammate filter">×</button></span>` : ''}${gfDef ? `<span class="pbx-mf">${gfDef[2]}${gfDef[4] && !cx ? ' (loading)' : ''}<button type="button" data-gclear="1" aria-label="Clear game filter">×</button></span>` : ''}${actChips}</small><b class="${hw && hw.pct > .5 ? 'pos' : hw && hw.pct < .5 ? 'neg' : ''}">${hw ? Math.round(hw.pct * 100) + '%' : '-'}<i>${hw ? `${hw.h} of ${hw.n}` : ''}</i></b></div>
           ${WIN.filter(w => w[0] !== DS.win).map(([k, l]) => `<div class="w"><small>${l}</small><b class="${h[k] && h[k].pct > .5 ? 'pos' : h[k] && h[k].pct < .5 ? 'neg' : ''}">${h[k] ? Math.round(h[k].pct * 100) + '%' : '-'}</b></div>`).join('')}</div>
-        <div class="pbx-chart">${chart(wg, s, r.line, r.mu)}</div>
-        <div class="pbx-ck"><span><i class="ln"></i>Tonight's line ${r.line}</span>${r.mu != null ? `<span><i class="vl"></i>Vault projection ${fmt(r.mu)}</span>` : ''}<span><i class="sq o"></i>Over</span><span><i class="sq u"></i>Under</span>${chartKey(s)}</div>
+        <div class="pbx-chart">${chart(wg, s, r.line, r.mu, side)}</div>
+        <div class="pbx-ck"><span><i class="ln"></i>Tonight's line ${r.line}</span>${r.mu != null ? `<span><i class="vl"></i>Vault projection ${fmt(r.mu)}</span>` : ''}<span><i class="sq o"></i>Hit ${side === 'o' ? 'over' : 'under'} ${r.line}</span><span><i class="sq u"></i>Missed</span>${chartKey(s)}</div>
         <div class="pbx-suph"><h4>Supporting stats <small>${wg.length} games</small></h4><span class="seg"><button type="button" data-med="0" aria-pressed="${!DS.med}">Average</button><button type="button" data-med="1" aria-pressed="${DS.med}">Median</button></span></div>
         <div class="pbx-sup">
           <div><small>Minutes</small><b>${f1(sv(MIN_I))}${r.min ? ` <i>proj ${fmt(r.min)}</i>` : ''}</b></div>
@@ -1284,7 +1292,11 @@ window.PBX = (() => {
 .pbx-chart .lb{font:600 11px var(--font-sans);fill:var(--fg)}
 .pbx-chart .o0{fill:var(--pbx-g)}.pbx-chart .o1{fill:color-mix(in srgb,var(--pbx-g) 72%,#000)}.pbx-chart .o2{fill:color-mix(in srgb,var(--pbx-g) 52%,#000)}
 .pbx-chart .u0{fill:var(--pbx-r)}.pbx-chart .u1{fill:color-mix(in srgb,var(--pbx-r) 72%,#000)}.pbx-chart .u2{fill:color-mix(in srgb,var(--pbx-r) 52%,#000)}
-.pbx-chart .gh{fill:rgb(var(--ink) / .04);stroke:rgb(var(--ink) / .42);stroke-width:1.2;stroke-dasharray:3 3}
+.pbx-chart .gh{fill:rgb(var(--ink) / .05);stroke:rgb(var(--ink) / .2);stroke-width:1.2;stroke-dasharray:3 4}
+.pbx-chart .gl.z{stroke:rgb(var(--ink) / .2);stroke-width:1.5}
+.pbx-chart .p0{fill:var(--fg3)}.pbx-chart .p1,.pbx-chart .p2{fill:color-mix(in srgb,var(--fg3) 72%,#000)}
+.pbx-chart .hit{fill:transparent}
+@media (hover:hover){.pbx-chart svg>g{transition:opacity 120ms ease-out}.pbx-chart svg:has(g:hover)>g:not(:hover){opacity:.45}}
 .pbx-chart .gt{font:500 10px var(--font-sans);fill:var(--fg3)}.pbx-chart .gt.sm{font-size:8px;letter-spacing:-.02em}
 .pbx-chart .lb.in{fill:#0b0b0c}
 /* numbers sitting on a dashed line get a halo in the card colour so the line never runs through them */
@@ -1304,7 +1316,7 @@ window.PBX = (() => {
 .pbx-ck i{display:inline-block;width:14px;border-top:1.5px dashed var(--fg)}.pbx-ck i.vl{border-top:1.5px dotted var(--pbx-v)}
 .pbx-ck i.sq{width:9px;height:9px;border:0;border-radius:2px}.pbx-ck i.o,.pbx-ck i.o0{background:var(--pbx-g)}.pbx-ck i.u{background:var(--pbx-r)}
 .pbx-ck i.o1{background:color-mix(in srgb,var(--pbx-g) 72%,#000)}.pbx-ck i.o2{background:color-mix(in srgb,var(--pbx-g) 52%,#000)}
-.pbx-ck i.gh{width:10px;height:10px;border:1.2px dashed rgb(var(--ink) / .5);border-radius:2px}
+.pbx-ck i.gh{width:10px;height:10px;border:1.2px dashed rgb(var(--ink) / .35);border-radius:3px;background:rgb(var(--ink) / .05)}
 .pbx-ck .na{opacity:.7}
 .pbx-suph{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 0}
 .pbx-suph h4{margin:0;font-size:12.5px}.pbx-suph small{color:var(--fg3);font-weight:500}

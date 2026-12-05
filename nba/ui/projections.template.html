@@ -47,6 +47,7 @@ VaultAppearance.init({
     all.forEach(function(p){ r.style.removeProperty(p); });
     var cs = getComputedStyle(r);
     if (c.tint > 0) surf.forEach(function(p){ var v = cs.getPropertyValue(p).trim(), m = v && c.mix(v); if (m && m !== v) r.style.setProperty(p, m); });
+    if (c.hue != null) r.style.setProperty("--acc-h", c.hue); else r.style.removeProperty("--acc-h");
     if (c.accent){ r.style.setProperty("--primary", c.accent); r.style.setProperty("--on-primary", c.ink); r.style.setProperty("--primary-hover", "color-mix(in srgb," + c.accent + " 86%,var(--fg))"); }
   }
 });
@@ -70,6 +71,7 @@ VaultAppearance.init({
   --up:#5fcf8c; --down:#ec7f7f; --warn:#e5b955;
   --font-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
   --font-mono:'Geist Mono','SFMono-Regular',Menlo,monospace;
+  --mono:var(--font-mono);
   --r-card:16px; --r-ctl:8px; --r-pill:9999px;
   --gap:16px; --pad:24px;
   color-scheme:dark;
@@ -2848,6 +2850,55 @@ rd-x.go>rd-n{opacity:1;transform:none}
   #provsharps .sv2-embedded .sv2-col-rail{top:calc(var(--nba-bar-h,56px) + 12px)}
   #provsharps .sv2-embedded .sv2-col-rail:has(.sv2-fz){max-height:calc(100vh - var(--nba-bar-h,56px) - 24px)}
 }
+/* ── Light theme, "Mix" look (chosen 2026-12-04 from mocks/rbs-light-accent.html): one accent hue, used as a deep header band, soft tiles and card headers.
+   Light only; dark and Charcoal are untouched. The hue is the appearance panel's Accent slider (--acc-h, set by the adapter at the top of the page),
+   and 190 (teal) until someone picks one. Page-wash strength stays the panel's Background tint. ── */
+:root[data-theme="light"]{
+  --acc-h:190;
+  --ax-l:oklch(.945 .04 var(--acc-h)); --ax-m:oklch(.87 .08 var(--acc-h)); --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-ink2:oklch(.42 .08 var(--acc-h));
+  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5); --ax-side:var(--ax-b1);
+  --ax-sh:oklch(.3 .08 var(--acc-h) / .26);
+}
+:root[data-theme="light"] .card,:root[data-theme="light"] .sm-mod,:root[data-theme="light"] .sm-b,:root[data-theme="light"] .kpi,:root[data-theme="light"] .lw{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px oklch(.3 .06 var(--acc-h) / .1),0 3px 6px -1px oklch(.3 .06 var(--acc-h) / .1),0 10px 20px -6px oklch(.3 .07 var(--acc-h) / .16),0 26px 44px -18px var(--ax-sh)}
+/* Game Lines was drawn for dark: black 14% and 20% overlays stacked into a muddy grey in light. The open row's detail area is a soft panel and its tiles are white cards on it. */
+:root[data-theme="light"] .lw-dt{background:var(--surface2)}
+:root[data-theme="light"] .lw-tile,:root[data-theme="light"] .lw .lv-chart,:root[data-theme="light"] .lw-sh,:root[data-theme="light"] .lw-key{background:var(--surface);box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 8px 16px -8px oklch(.3 .07 var(--acc-h) / .22)}
+:root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
+:root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
+:root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
+:root[data-theme="light"] .kpi{background:var(--ax-l);border-color:var(--ax-m)}
+:root[data-theme="light"] .kpi .card-h h2,:root[data-theme="light"] .kpi .val{color:var(--ax-ink)}
+:root[data-theme="light"] .kpi .hint{color:var(--ax-ink2)}
+:root[data-theme="light"] .nav[aria-current="page"]{background:var(--ax-l);color:var(--ax-ink)}
+:root[data-theme="light"] .nav[aria-current="page"] svg{color:var(--ax-b1)}
+@media (min-width:821px){
+  :root[data-theme="light"] .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-theme="light"] .bar .title h1,:root[data-theme="light"] .bar .crumb{color:#fff}
+  :root[data-theme="light"] .bar .title p{color:rgba(255,255,255,.92)}
+  :root[data-theme="light"] .bar>.iconbtn{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"] .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
+  :root[data-theme="light"] .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
+  :root[data-theme="light"] .bar .btn:disabled{opacity:.6}
+  /* sidebar: one solid deep accent, white text, white active pill */
+  :root[data-theme="light"] .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
+  :root[data-theme="light"] .sidebar .brand b,:root[data-theme="light"] .sidebar .sb-brandtxt b{color:#fff}
+  :root[data-theme="light"] .sidebar .brand small,:root[data-theme="light"] .sidebar .navsec h3,:root[data-theme="light"] .sidebar .sb-secl,:root[data-theme="light"] .sidebar .sidefoot,:root[data-theme="light"] .sidebar .sidefoot b,:root[data-theme="light"] .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
+  :root[data-theme="light"] .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
+  :root[data-theme="light"] .sidebar .nav,:root[data-theme="light"] .sidebar .sb-a,:root[data-theme="light"] .sidebar .sb-tog{color:rgba(255,255,255,.8)}
+  :root[data-theme="light"] .sidebar .nav svg,:root[data-theme="light"] .sidebar .sb-a svg,:root[data-theme="light"] .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
+  :root[data-theme="light"] .sidebar .sb-a:hover,:root[data-theme="light"] .sidebar .nav:hover,:root[data-theme="light"] .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
+  :root[data-theme="light"] .sidebar .nav[aria-current="page"],:root[data-theme="light"] .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  :root[data-theme="light"] .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"] .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
+  :root[data-theme="light"] .sidebar .sb-dot{background:#fff}
+  :root[data-theme="light"] .sidebar .sb-brandtxt span{color:#fff!important}
+  :root[data-theme="light"] .sidebar .sb-l{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"] .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
+  :root[data-theme="light"] .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
+  :root[data-theme="light"] .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
+  :root[data-theme="light"] .bar .mode,:root[data-theme="light"] .bar .mode span{color:rgba(255,255,255,.86)}
+  :root[data-theme="light"] .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
+  :root[data-theme="light"] .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
+}
 </style>
 
 <div class="app" id="app">
@@ -4516,7 +4567,7 @@ const PKN = {prizepicks: 'PrizePicks', underdog: 'Underdog', sleeper: 'Sleeper'}
 const PK_BE = 0.5425;              // pick'em break-even per pick on standard 5- and 6-pick flex entries (flat-payout lines)
 let PS = {board: null, mode: 'none', at: null};
 let boardTried = false, boardTimer = null, showExample = false;
-let pf = {game: 'all', stat: 'all', sort: 'edge', dir: null, q: '', gated: false, watch: false, open: new Set(), limit: 120, rows: [], logKey: null, logIdx: null};
+let pf = {game: 'all', stat: 'all', sort: 'edge', dir: null, q: '', gated: false, watch: false, open: new Set(), limit: 120, rows: [], logKey: null, logIdx: null, auto: false, touched: 0, hoverK: null, drawnAt: 0, order: null, orderSig: ''};
 
 const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)); const y = 1 - (((((1.061405429*t - 1.453152027)*t) + 1.421413741)*t - 0.284496736)*t + 0.254829592)*t*Math.exp(-x*x); return x >= 0 ? y : -y; };
 const Phi = x => 0.5 * (1 + erf(x / Math.SQRT2));
@@ -5166,7 +5217,7 @@ async function loadBoard(){
     }
     await ssMerge(b);
     PS.live = b; PS.liveSig = sig; PS.liveAt = Date.now() / 1000; PS.liveFetched = true;
-    if (view === 'props' || view === 'mybets' || view === 'propboard') renderProps();
+    if (view === 'props' || view === 'mybets' || view === 'propboard'){ pf.auto = true; try { renderProps(); } finally { pf.auto = false; } }
     if (isTrack(view) && window.PBX) PBX.gradePlays();
     if (view === 'edges') renderEdges();
     if (view === 'tonight') renderTonight();
@@ -5259,6 +5310,12 @@ function renderProps(){
   shown = shown.filter(r => !(tipOf[String(r.e.g)] <= nowS));
   const tippedN = beforeTip - shown.length;
   scSort(shown, tipOf);
+  // A board refresh must not move rows under a hand that is on the table: the rows re-sort by edge, and a click then opens (or watches) a different prop
+  // than the one pointed at. While the page was touched in the last 90 s and nothing about the view changed, keep the order the user last saw; props new to
+  // the board go to the end. A sort, filter or search the user picks, or a quiet page, takes the fresh order.
+  { const sig = [pf.sort, pf.dir, pf.stat, pf.game, pf.q, pf.gated, pf.watch].join('|'), keep = pf.auto && Date.now() - pf.touched < 90000 && pf.orderSig === sig && pf.order;
+    if (keep){ const ix = new Map(pf.order.map((k, i) => [k, i])); shown = shown.map((r, i) => [r, i]).sort((a, b) => (ix.has(pvKey(a[0])) ? ix.get(pvKey(a[0])) : 1e9 + a[1]) - (ix.has(pvKey(b[0])) ? ix.get(pvKey(b[0])) : 1e9 + b[1])).map(x => x[0]); }
+    pf.order = shown.map(pvKey); pf.orderSig = sig; }
   const favP = new Set(PRO.players.map(String));          // favorite players (Profile) first; the sort is stable, so everyone keeps the order chosen above
   if (favP.size && pf.sort === 'edge' && pf.dir == null) shown.sort((a, b) => favP.has(String(b.e.p)) - favP.has(String(a.e.p)));   // favorites lead the default order only; a sort you pick is not overridden
 
@@ -5326,6 +5383,7 @@ function renderProps(){
   ${tchips ? `<span class="sc-chips">${tchips}</span>` : ''}</button>
  ${open ? `<div class="sc-dt">${scDetail(r, sc, status)}</div>` : ''}</article>`;
   }).join('') : `<p class="empty" style="padding:16px">${rows.length ? pf.watch && !rows.some(r => pvW[pvKey(r)]) ? 'Nothing is on your watch list. Open a prop and tap Watch to save it here.' : 'No props match these filters.' : 'Nothing on the board yet.'}</p>`;
+  pf.drawnAt = Date.now();
   scSortUi();
   { const nw = rows.filter(r => pvW[pvKey(r)]).length; $('pwatchl').textContent = nw ? `Watching only (${nw})` : 'Watching only'; $('pwatch').checked = pf.watch; }
   $('pmore').hidden = shown.length <= pf.limit;
@@ -5595,7 +5653,10 @@ function pbSubmit(e, again){
   pvBets.unshift(b); pf.logKey = pf.logIdx = null; pvSave(); again(); pvSettle();
   pvToast(b.ex ? 'Saved to My bets. The example game is over, so it settles right away.' : 'Saved to My bets. It settles after the game.');
 }
+['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(t => $('v-props').addEventListener(t, e => { pf.touched = Date.now(); const r = e.target.closest && e.target.closest('.sc-row'); if (r) pf.hoverK = r.dataset.k; }, {passive: true}));
 $('prows').addEventListener('click', e => {
+  // The table was redrawn a moment ago and the row under the pointer is not the one it was over before: the click was aimed at the old row. Ignore it.
+  { const r = e.target.closest('.sc-row'); if (r && pf.hoverK && r.dataset.k !== pf.hoverK && Date.now() - pf.drawnAt < 700){ pf.hoverK = r.dataset.k; return; } }
   if (pbClick(e, renderProps)) return;
   const wc = e.target.closest('[data-w]');
   if (wc){ pwin = wc.dataset.w; renderProps(); return; }
