@@ -12,8 +12,8 @@
     1u to 5u ladder and the "proven" label did not predict results forward; CBB was shown again on 2026-11-20 at the user's request,
     against that audit's read of CBB -8.0% forward, so it is an untested rule like the rest). It must always carry the "untested rule" label while the
     forward test in `docs/sharp-card-prereg.md` is running, it is still SharpFlow's staking rules for which side (`scripts/sf_rungs.py`
-    with its listed gaps), and it never feeds Top Reads, SM_GATE or an agree total. The page calls wallets "hot" (a record, not proof of
-    skill). The old ladder is tracked as a shadow beside the record.
+    with its listed gaps), and it never feeds Top Reads, SM_GATE or an agree total. The page calls wallets "past winners" (a record, not proof of
+    skill; "hot", "proven" and "trusted" were retired on 2026-12-04, `docs/sharps-audit-2026-12-04.md`). The old ladder is tracked as a shadow beside the record.
 - Never invent a number. Use a stored price, a stored closing-line value, or close minus fair when both are stored.
 - Avoid editing a file another open pull request is changing.
 

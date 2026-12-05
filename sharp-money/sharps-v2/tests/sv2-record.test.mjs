@@ -534,6 +534,24 @@ console.log('copy rules');
     eq('null shadow: tally returned as is', R.exactRoi({ n: 1, units: 1, roi: 1 }, null, 1).roi, 1);
     near('the pooled hero ROI is still units / n', R.tierTable(f, 'cbb', 'all').total.roi, (1.2 - 4 - 1.58 + 2.73 + 4.94) / (1 + 4 + 8 + 6 + 43), 1e-9);
   }
+  /* the honest headline: variant filter, ask plus fee, game-clustered range */
+  {
+    const mk = (i, variant, res, price, ev) => ({ kind: 'result', play: 'sf', variant, counts: true, status: 'graded', sport: 'nba', res, price, ev: ev || 'g' + i, key: 'k' + i + variant, flat: res === 'win' ? (1 - price) / price : res === 'loss' ? -1 : 0 });
+    const rows = [];
+    for (let i = 0; i < 40; i++) rows.push(mk(i, 'fwd', i % 2 ? 'win' : 'loss', 0.5));
+    for (let i = 40; i < 50; i++) rows.push(mk(i, 'all', 'win', 0.5));
+    eq('playRowsFor picks the variant', [R.playRowsFor(rows, 'nba', 'fwd').length, R.playRowsFor(rows, null, 'all').length], [40, 10]);
+    near('askFlat: win at 50c pays 1/0.505 - 1 minus the fee', R.askFlat(mk(1, 'fwd', 'win', 0.5)), 1 / 0.505 - 1 - 0.05 * 0.495, 1e-9);
+    near('askFlat: a loss costs the stake plus the fee', R.askFlat(mk(1, 'fwd', 'loss', 0.5)), -1 - 0.05 * 0.495, 1e-9);
+    ok('askFlat is null without a price', R.askFlat({ status: 'graded', res: 'win' }) === null);
+    const h = R.honest(R.playRowsFor(rows, 'nba', 'fwd'));
+    ok('a half-and-half record loses to the ask and fee', h.askRoi < h.t.roi && h.askRoi < 0, h);
+    ok('the range is by game and contains the mean', h.ci && h.ci.lo < h.askRoi && h.askRoi < h.ci.hi && h.games === 40, h.ci);
+    eq('the range is repeatable', R.clusterCI(rows, R.askFlat), R.clusterCI(rows, R.askFlat));
+    ok('too few games gives no range', R.clusterCI(rows.slice(0, 3), R.askFlat) === null);
+    const g1 = []; for (let i = 0; i < 20; i++) g1.push(mk(i, 'fwd', 'win', 0.5, 'same'));
+    ok('rows of one game are one cluster', R.clusterCI(g1, R.askFlat) === null);
+  }
   const src = fs.readFileSync(path.join(ROOT, 'sv2-record.js'), 'utf8');
   ok('no em dash', !src.includes(String.fromCharCode(0x2014)));
   ok('no em dash in the stylesheet', !fs.readFileSync(path.join(ROOT, 'sv2.css'), 'utf8').includes(String.fromCharCode(0x2014)));

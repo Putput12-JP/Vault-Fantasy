@@ -98,15 +98,15 @@ test('the score chip prints a band number and the wallets behind it, on the game
   const want = { nba: ['PREMIUM', 'Band 4'], nfl: ['LEAN', 'Band 2'], cbb: ['ELITE', 'Band 5'] };
   for (const [sport, [tier, label]] of Object.entries(want)) {
     const html = await card(sport);
-    assert.match(html, new RegExp('<span class="vc-tier ' + tier + '" title="Score band ' + label.slice(5) + ' of 5, from \\d+ hot wallets?\\.[^"]*">' + label + '</span>'), sport);
-    assert.match(text(html), /score \+0\.\d\d \d+ hot wallets? scored, \d+ tracked/, sport);
+    assert.match(html, new RegExp('<span class="vc-tier ' + tier + '" title="Score band ' + label.slice(5) + ' of 5, from \\d+ past-winner wallets?\\.[^"]*">' + label + '</span>'), sport);
+    assert.match(text(html), /score \+0\.\d\d \d+ past-winner wallets? scored, \d+ tracked/, sport);
     assert.match(html, /It does not say this side will win/);
     assert.doesNotMatch(html.replace(/<style[\s\S]*?<\/style>/g, ''), BANNED_CHIP, sport);
   }
 });
 test('the score chip on the Sharps plays list is a band with its wallet count', async () => {
   const html = await render(game(LIVE, 'nba', 'pm'), (V, el) => V.mountPage(el, { sport: 'nba' }));
-  assert.match(html, /<span class="vc-tier PREMIUM"[^>]*>Band 4<\/span><span>score <span class="num">\+0\.\d\d<\/span> from \d+ hot wallets?<\/span>/);
+  assert.match(html, /<span class="vc-tier PREMIUM"[^>]*>Band 4<\/span><span>score <span class="num">\+0\.\d\d<\/span> from \d+ past-winner wallets?<\/span>/);
 });
 test('no label the page prints on a chip is one of the forbidden confidence words', () => {
   const get = (re, extra = {}) => vm.runInNewContext('(' + SRC.match(re)[1] + ')', extra);

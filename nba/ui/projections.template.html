@@ -3498,9 +3498,9 @@ rd-x.go>rd-n{opacity:1;transform:none}
 
 <script src="../sharp-money/line-chart.js?v=2" defer></script>
 <script src="../sharp-money/v2/gates.js?v=cap2" defer></script>
-<script src="../sharp-money/side-cards.js?v=62" defer></script>
-<script src="../sharp-money/following.js?v=13" defer></script>
-<script src="../sharp-money/sharps-v2/embed.js?v=31" defer></script>
+<script src="../sharp-money/side-cards.js?v=63" defer></script>
+<script src="../sharp-money/following.js?v=14" defer></script>
+<script src="../sharp-money/sharps-v2/embed.js?v=32" defer></script>
 <script>/*HALASKA*/</script>
 /*APPOPEN*/
 const D = /*DATA*/null;
@@ -8154,7 +8154,7 @@ function lvSignals(g, mk, o, nf){                                               
   if (P && P.length >= 2){ const a = P[0], z = P[P.length - 1], mx = P.reduce((m, x) => x[1] > m[1] ? x : m, a), mn = P.reduce((m, x) => x[1] < m[1] ? x : m, a);
     out.push({k: 'Pinnacle', v: Math.max(-1, Math.min(1, (a[1] - z[1]) / 3)), tiny: z[1] === a[1] ? 'no move' : `${Math.abs(z[1] - a[1]).toFixed(1)} to ${z[1] < a[1] ? g.home : g.away}`,
       tip: `Pinnacle's ${g.home} spread: ${lvF1(a[1])} at ${clock(a[0])} ${TZL} to ${lvF1(z[1])} now${mx[1] > a[1] + 1 ? `, after a high of ${lvF1(mx[1])}` : mn[1] < a[1] - 1 ? `, after a low of ${lvF1(mn[1])}` : ''}`}); }
-  if (F && (F.sharpN || F.vol)) out.push({k: 'Sharp accts', v: Math.max(-1, Math.min(1, (F.sharp || 0) / 5000)), tiny: `${usdK(F.sharp || 0)} ${(F.sharp || 0) < 0 ? g.away : g.home}`, tip: `Polymarket sharp accounts, last 24 hours, net: ${usdK(F.sharp || 0)} on ${(F.sharp || 0) < 0 ? g.away : g.home} over ${F.sharpN || 0} trades`});
+  if (F && (F.sharpN || F.vol)) out.push({k: 'Sharp accts', ctx: true, v: Math.max(-1, Math.min(1, (F.sharp || 0) / 5000)), tiny: `${usdK(F.sharp || 0)} ${(F.sharp || 0) < 0 ? g.away : g.home}`, tip: `Polymarket sharp accounts, last 24 hours, net: ${usdK(F.sharp || 0)} on ${(F.sharp || 0) < 0 ? g.away : g.home} over ${F.sharpN || 0} trades. Shown for context only; never counted in the read.`});
   if (F && F.kalVol) out.push({k: 'Kalshi big', v: Math.max(-1, Math.min(1, (F.kal || 0) / 10000)), tiny: `${usdK(F.kal || 0)} ${(F.kal || 0) < 0 ? g.away : g.home}`, tip: `Kalshi tickets of $500 and up: ${usdK(F.kalVol)} traded, net ${usdK(F.kal || 0)} on ${(F.kal || 0) < 0 ? g.away : g.home}`});
   if (nf && nf.side >= 100) out.push({k: 'Novig', v: Math.max(-1, Math.min(1, nf.net / 5000)), tiny: `${usdK(Math.abs(nf.net))} ${nf.net < 0 ? g.away : g.home}`, tip: `Novig exchange tickets of $25 and up on the winner and spread markets, last 24 hours: ${usdK(nf.side)} traded, net ${usdK(Math.abs(nf.net))} on ${nf.net < 0 ? g.away : g.home}`});
   const sp = mk.splits && mk.splits.spread; if (sp && (sp[0] || sp[1])) out.push({k: 'Money', v: Math.max(-1, Math.min(1, (sp[1] - sp[0]) / 12)), tiny: `${sp[1] - sp[0] >= 0 ? '+' : ''}${sp[1] - sp[0]} pts ${sp[1] >= sp[0] ? g.home : g.away}`, tip: `${g.home} spread: ${sp[0]}% of bets and ${sp[1]}% of the money`});
@@ -8178,8 +8178,8 @@ function lineCard(g, B, status){
   const asof = cons && cons.ts ? `Odds as of ${Math.max(1, Math.round((now - cons.ts) / 60))} min ago` : '';
   // sharp read
   const NV = B.novig && B.novig.games && B.novig.games[gid], nf = NV ? nvFlow(g, B) : null, nvM = NV ? nvLine(g, NV.ml) : null, nvS = NV ? nvLine(g, NV.main_spread) : null, nvT = NV && NV.main_total && NV.main_total.mid != null ? NV.main_total : null;
-  const SIG = lvSignals(g, mk, o, nf), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, L = SIG.map(x => side(x.v)), nA = L.filter(x => x < 0).length, nH = L.filter(x => x > 0).length;
-  const verdict = SIG.length < 2 ? 'Early' : nA && nH ? 'Mixed' : nA ? `Leaning ${g.away}` : nH ? `Leaning ${g.home}` : 'Quiet';
+  const SIG = lvSignals(g, mk, o, nf), VOTE = SIG.filter(x => !x.ctx), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, L = VOTE.map(x => side(x.v)), nA = L.filter(x => x < 0).length, nH = L.filter(x => x > 0).length;
+  const verdict = VOTE.length < 2 ? 'Early' : nA && nH ? 'Mixed' : nA ? `Leaning ${g.away}` : nH ? `Leaning ${g.home}` : 'Quiet';
   const drawer = () => {
     const F = o.flow || {}, mx = Math.max(1, ...[F.sharp, F.dull, F.all].map(x => Math.abs(x || 0)), 2500);
     const fr = [['Sharp accounts', F.sharp], ['Usually losing', F.dull], ['Everyone', F.all]].filter(x => x[1] != null).map(([l, v]) => `<div class="lv-fr"><span>${l}</span>${lvMini(Math.max(-1, Math.min(1, v / mx)))}<span class="num">${usdK(v)} ${v < 0 ? g.away : g.home}</span></div>`).join('');
@@ -8272,11 +8272,11 @@ function lineCard(g, B, status){
     // signal board: the chart read as a ranked list of tags (WATCH / SHOP / AVOID / WAIT). Every row comes from a stored number and an existing threshold; none is a bet signal.
     const kr = (cls, tag, title, sub, dots) => `<div class="lw-kr"><span class="lw-tag ${cls}">${tag}</span><div class="lw-kb"><b>${title}</b><small>${sub}</small></div>${dots || ''}</div>`;
     const maj = nA > nH ? -1 : nH > nA ? 1 : 0, agreeN = maj ? Math.max(nA, nH) : 0, majTm = maj < 0 ? g.away : g.home;
-    const kdots = SIG.length ? `<span class="lw-kd" title="${agreeN} of ${SIG.length} signals point the same way">${L.map(x => `<i class="${maj && x === maj ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    const kdots = VOTE.length ? `<span class="lw-kd" title="${agreeN} of ${VOTE.length} signals point the same way">${L.map(x => `<i class="${maj && x === maj ? 'on' : ''}"></i>`).join('')}</span>` : '';
     const keyRows = [];
-    if (SIG.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two signals have posted.'));
+    if (VOTE.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two signals have posted.'));
     else if (nA && nH) keyRows.push(kr('t-wait', 'WAIT', 'Signals disagree', `${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. A split is no read.`, kdots));
-    else if (maj) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${SIG.length} signals point to ${esc(majTm)}`, 'Pinnacle, sharp accounts, big tickets and money, read together. Context only.', kdots));
+    else if (maj) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${VOTE.length} signals point to ${esc(majTm)}`, 'Pinnacle, big tickets and money, read together. Sharp accounts are shown above for context and are not counted. Context only.', kdots));
     else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has left the middle.'));
     if (Math.abs(mvS) >= 1) keyRows.push(kr('t-watch', 'MOVED', `Spread moved ${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}`, `${esc(spTxt(g, op.spread))} at the open, ${esc(spTxt(g, hs))} now. Steps on the chart are books catching up.`));
     if (evTop && evTop.ev >= .02) keyRows.push(kr('t-shop', 'SHOP', `${esc(abbr(evTop.venue))} beats Pinnacle by ${pc(evTop.ev, 1)}`, `${esc(xSide(evTop, g))} against Pinnacle's no-vig fair. A price gap, not a pick.`));
@@ -8304,7 +8304,7 @@ function lwMetric(g, B, how){                                   // sort keys for
   const mk = g.mk || {}, o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], P = o && (o.pin || []).filter(p => p[1] != null), c = P && P.length ? P[P.length - 1] : null, M = marketLine(mk), op = mk.open || {};
   if (how === 'move'){ const hs = c ? c[1] : M && M.spread, tt = c && c[3] != null ? c[3] : M && M.total; return (hs != null && op.spread != null ? Math.abs(hs - op.spread) : 0) + (tt != null && op.total != null ? Math.abs(tt - op.total) / 4 : 0); }
   const NV = B.novig && B.novig.games && B.novig.games[String(g.id)], nf = NV ? nvFlow(g, B) : null;
-  return Math.abs(lvSignals(g, mk, o, nf).reduce((a, x) => a + x.v, 0));
+  return Math.abs(lvSignals(g, mk, o, nf).filter(x => !x.ctx).reduce((a, x) => a + x.v, 0));
 }
 const lwHead = '<div class="lw-hd"><span>Tip</span><span>Game</span><span>Spread</span><span>Total</span><span>Win chance</span><span>Best spread prices</span><span>Best EV</span><span>Sharp read</span><span></span></div>';
 function lvRefresh(gid){ const pick = slateBoard(), B = pick.board, g = [...(B.games || []), ...(B.opening || [])].find(x => String(x.id) === gid), el = $('sg-' + gid); if (g && el){ el.outerHTML = lineCard(g, B, statusFromBoard(B)); lvCharts(); } }
@@ -8685,7 +8685,7 @@ function slateCard(g, B, status){
   const gid = String(g.id), mk = g.mk || {}, M = marketLine(mk), V = vaultLine(g, B, status), o = B.sharp && B.sharp.games && B.sharp.games[gid], pre = g.season_type === 1;
   const tn = t => (D.teams[t] && D.teams[t].name) || t, early = isEarly(g, B);
   const A = svSide(g.away, g.home, g, B, status), H = svSide(g.home, g.away, g, B, status);
-  const SG = lvSignals(g, mk, o), sd = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, nA = SG.filter(x => sd(x.v) < 0).length, nH = SG.filter(x => sd(x.v) > 0).length;
+  const SG = lvSignals(g, mk, o).filter(x => !x.ctx), sd = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, nA = SG.filter(x => sd(x.v) < 0).length, nH = SG.filter(x => sd(x.v) > 0).length;
   const read = SG.length < 2 ? '' : nA && nH ? 'Sharp read: mixed' : nA ? `Sharp read: leaning ${g.away}` : nH ? `Sharp read: leaning ${g.home}` : '';
   const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
@@ -8718,7 +8718,7 @@ function renderSlate(){
   const spl = G.flatMap(g => Object.entries((g.mk && g.mk.splits) || {}).filter(([, v]) => v && (v[0] || v[1])).map(([k, v]) => ({g, k, b: v[0], m: v[1]}))).sort((a, b) => Math.abs(b.m - b.b) - Math.abs(a.m - a.b));
   const b2b = vs.flatMap(x => x.V ? [x.V.ba ? x.g.away : null, x.V.bh ? x.g.home : null].filter(Boolean) : []);
   const reg = G.filter(g => g.season_type >= 2).length, top = gaps[0], s0 = spl[0];
-  const lean = G.map(g => { const SG = lvSignals(g, g.mk || {}, B.sharp && B.sharp.games && B.sharp.games[String(g.id)]), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1;
+  const lean = G.map(g => { const SG = lvSignals(g, g.mk || {}, B.sharp && B.sharp.games && B.sharp.games[String(g.id)]).filter(x => !x.ctx), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1;
     const A = SG.filter(x => side(x.v) < 0), H = SG.filter(x => side(x.v) > 0), w = H.length > A.length ? H : A, o = w === H ? A : H;
     if (w.length < 2 || o.length) return null;
     return {g, team: w === H ? g.home : g.away, n: w.length, of: SG.length, names: w.map(x => x.k), str: w.reduce((m, x) => m + Math.abs(x.v), 0)}; })
@@ -9496,8 +9496,8 @@ function stPlays(B, now){
       if (!sc.length) continue;
       const lead = sc.slice().sort((x, y) => (y.m.kind === 'line') - (x.m.kind === 'line') || y.m.size - x.m.size)[0];
       if (lead.m.kind === 'prob' && lead.m.size < stF.min) continue;
-      const venues = [...new Set(ev.map(a => a.type))];
-      if (venues.length < stF.agree) continue;
+      const venues = [...new Set(ev.map(a => a.type))], agreeN = venues.filter(t => t !== 'p_acct').length;   // sharp Polymarket accounts are context: never counted toward agreement
+      if (agreeN < stF.agree && stF.agree > 1) continue;
       const L = lead.a.line, fair = lead.a.fair, tg = [];
       const add = (name, line, over, under, pick) => {
         const px = stAm(side === 'over' ? over : under); if (px == null || line == null) return;
@@ -9514,10 +9514,10 @@ function stPlays(B, now){
       }
       const use = tg.filter(t => t.ev != null ? t.ev > -0.5 : t.better).sort((x, y) => (y.ev ?? -9) - (x.ev ?? -9));
       if (!use.length) continue;
-      out.push({key, P, g, side, ev, lead, venues, tg: use, best: use[0], pl: (B.players || {})[P.p], t: ev[0].t, size: lead.m.kind === 'line' ? 9 : lead.m.size, rowEv: use[0].ev, fair});
+      out.push({key, P, g, side, ev, lead, venues, agreeN, tg: use, best: use[0], pl: (B.players || {})[P.p], t: ev[0].t, size: lead.m.kind === 'line' ? 9 : lead.m.size, rowEv: use[0].ev, fair});
     }
   }
-  const ord = {ev: (a, b) => (b.rowEv ?? -9) - (a.rowEv ?? -9), move: (a, b) => b.size - a.size, recent: (a, b) => b.t - a.t, agree: (a, b) => b.venues.length - a.venues.length || (b.rowEv ?? -9) - (a.rowEv ?? -9)};
+  const ord = {ev: (a, b) => (b.rowEv ?? -9) - (a.rowEv ?? -9), move: (a, b) => b.size - a.size, recent: (a, b) => b.t - a.t, agree: (a, b) => b.agreeN - a.agreeN || (b.rowEv ?? -9) - (a.rowEv ?? -9)};
   return out.sort(ord[stF.sort]);
 }
 function stAgg(){
@@ -9532,7 +9532,7 @@ function stCard(r){
   const open = stOpen.has(r.key + r.side), b = r.best, nm = r.pl ? r.pl[0] : 'Player ' + r.P.p, lt = ST_REF[r.lead.a.type];
   const evh = r.rowEv == null ? '<div class="st-ev none">Line gap</div>' : `<div class="st-ev ${r.rowEv >= 0 ? 'pos' : 'neg'}">${stSg(r.rowEv)}<small>EV</small></div>`;
   return `<div class="st-c${open ? ' open' : ''}" data-k="${esc(r.key + r.side)}" tabindex="0" role="button" aria-expanded="${open}">
-    <div class="st-top">${evh}<span class="badge${r.venues.length > 1 ? ' solid' : ''}">${r.venues.length} ${r.venues.length > 1 ? 'references' : 'reference'}</span></div>
+    <div class="st-top">${evh}<span class="badge${r.agreeN > 1 ? ' solid' : ''}" title="Sharp Polymarket accounts are shown below but not counted">${r.agreeN} ${r.agreeN === 1 ? 'reference' : 'references'}</span></div>
     <div class="st-who">${esc(nm)}</div>
     <div class="st-sub">${r.side === 'over' ? 'Over' : 'Under'} ${r.lead.a.line} ${TL_STAT[r.P.s] || esc(r.P.s)} · ${esc(r.g.away)} at ${esc(r.g.home)} · ${etFmt(r.g.tip, {hour: 'numeric', minute: '2-digit'})} ${TZL}</div>
     <div class="st-ch"><span class="tl-k ${r.lead.a.type}">${esc(lt)}</span><span class="muted">${esc(r.lead.m.text)} · ${fAgo(r.lead.a.t)}</span>${r.venues.filter(v => v !== r.lead.a.type).map(v => `<span class="tl-k ${v}">${esc(ST_REF[v])}</span>`).join('')}</div>
@@ -9557,7 +9557,7 @@ function renderSteam(){
       <td class="l"><span class="muted">${ST_PRE[t] ? `Pre-registered, first look at 100 graded (${a.graded} so far), ${ST_PRE[t]}` : 'Context only · thresholds not backtested, no pass rule'}</span></td></tr>`; }).join('')}</tbody>`;
   $('stfoot').innerHTML = `
     <div><b>Not a bet.</b> Backtest, Oct 20 to 30: Pinnacle moves followed at DraftKings with 2%+ EV hit 47.3% on 203 plays against 54.5% expected (docs/steam-chaser-backtest.md). Nothing here is added into a lean or an agree count.</div>
-    <div><b>References.</b> Pinnacle (a line or 5 points of no-vig chance), Novig (5 points at one strike, history since 2026-10-30), heavy Kalshi money, sharp Polymarket accounts. Agreement is how many different references moved the same side within an hour.</div>`;
+    <div><b>References.</b> Pinnacle (a line or 5 points of no-vig chance), Novig (5 points at one strike, history since 2026-10-30), heavy Kalshi money. Agreement is how many of these moved the same side within an hour. Sharp Polymarket accounts are shown when they trade but are never counted toward agreement.</div>`;
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('#v-steam .seg button[data-v]');
