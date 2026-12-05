@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-05T16:58:14Z",
- "generated_ct": "Sat Dec 5, 10:58 AM CT",
+ "generated": "2026-12-05T17:08:27Z",
+ "generated_ct": "Sat Dec 5, 11:08 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8756,
- "pending": 392,
+ "ledger_rows": 8758,
+ "pending": 394,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 695,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5562,
-  "markets": 2781,
+  "rows": 5564,
+  "markets": 2782,
   "record": {
    "n": 2622,
    "w": 1355,
@@ -1114,25 +1114,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:309833|sp|home",
-     "game": "WF @ MIA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "MIA -2.5",
-     "line": -2.5,
-     "book": "bet365",
-     "price": -118,
-     "fired_ct": "Sun Nov 29, 4:04 PM CT",
-     "fired_utc": "2026-11-29T22:04:37Z",
-     "hours_before": 138.92,
-     "expires_ct": "Sat Dec 5, 11:00 AM CT",
-     "start_utc": "2026-12-05T17:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:310055|sp|away",
      "game": "IU @ UCLA",
      "sport": "cfb",
@@ -1271,25 +1252,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:309833|sp|home",
-     "game": "WF @ MIA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "MIA -2.5",
-     "line": -2.5,
-     "book": "bet365",
-     "price": -118,
-     "fired_ct": "Sun Nov 29, 4:04 PM CT",
-     "fired_utc": "2026-11-29T22:04:37Z",
-     "hours_before": 138.92,
-     "expires_ct": "Sat Dec 5, 11:00 AM CT",
-     "start_utc": "2026-12-05T17:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310055|sp|away",
      "game": "IU @ UCLA",
      "sport": "cfb",
@@ -1346,10 +1308,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 5, 10:57 AM CT",
-   "cfb": "Sat Dec 5, 10:57 AM CT",
-   "nba": "Sat Dec 5, 10:57 AM CT",
-   "nfl": "Sat Dec 5, 10:40 AM CT"
+   "cbb": "Sat Dec 5, 11:07 AM CT",
+   "cfb": "Sat Dec 5, 11:07 AM CT",
+   "nba": "Sat Dec 5, 11:07 AM CT",
+   "nfl": "Sat Dec 5, 11:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
