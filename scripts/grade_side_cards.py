@@ -13,7 +13,7 @@ Rules, all from the pre-registration:
   - Price is the one stored on the card at the cut. A play with no price, or a price older than 30 minutes before the cut, is
     unpriced: listed, never in ROI.
   - CLV = close minus the price at the cut, close from data/pm_closes.json (Pendulum Flow, last quote before kickoff), matched on
-    event slug, market type, line and an identical outcome list. No close is ever estimated. CFB has no stored close.
+    event slug, market type, line and an identical outcome list. No close is ever estimated. CFB has no stored close; CBB has them from 2026-11-16 (a CBB game without one stays "no close stored").
   - Every row carries the card's `test.counts`; the record reads counted cards, and lists the rest by reason.
 
 Never invents a number: every price, close and result is a stored value. Rows are append-only and written once:
@@ -41,7 +41,7 @@ GROUP_MT = {"ml": "moneyline", "spread": "spreads", "total": "totals"}
 CLOSE_KEY = {"ml": "ml", "spread": "spreads", "total": "totals"}
 STALE_PRICE = 30 * 60              # prereg "Unpriced": price_t more than 30 minutes before the cut
 UNPRICED_FAIL = 0.10               # prereg: unpriced over 10% of a sport's counted moneyline locks = data-quality failure, no verdict
-NO_CLOSES = {"cfb", "cbb"}         # prereg: CFB has no stored close, read on ROI only; CBB likewise (data/pm_closes.json has none)
+NO_CLOSES = {"cfb"}                # CFB has no stored close in data/pm_closes.json, read on ROI only. CBB was here until 2026-12-04: pm_closes.json now holds CBB closes (771 games, Nov 16 to Dec 3), so CBB gets close rows; a CBB play whose game has no close waits as "no close stored yet"
 BOOT_N, BOOT_SEED = 10000, 20261111
 VERSION = 1
 NOT_PLAYS = ("close", "pinclose")  # row kinds that hold a close, not a play: `close` (Polymarket CLV) and `pinclose` (Pinnacle's close, scripts/sharps_v2/pinclose.py)

@@ -99,9 +99,15 @@ jobs:
           if [ $rc -ne 0 ] && [ $rc -ne 2 ]; then echo "::error::git ls-remote for sharp-data failed (exit $rc); refusing to treat it as a first run"; exit 1; fi
           if [ $rc -eq 0 ]; then
             git fetch --depth=1 origin sharp-data
-            git show FETCH_HEAD:state.json > sharp-out/state.json || true
-            git show FETCH_HEAD:novig_props.json > sharp-out/novig_props.json || true
-            git show FETCH_HEAD:prop_plays.json > sharp-out/prop_plays.json || true
+            # state, novig_props and prop_plays: a file that is in the branch tree must load. A failed read fails the job (it never leaves a
+            # 0-byte file that the loaders would take as empty and the poll would publish over history). A file not in the tree is skipped.
+            # The read goes to a temp file and is moved into place only on success.
+            for f in state.json novig_props.json prop_plays.json; do
+              if git ls-tree --name-only FETCH_HEAD -- "$f" | grep -qx "$f"; then
+                if git show "FETCH_HEAD:$f" > "sharp-out/$f.tmp"; then mv "sharp-out/$f.tmp" "sharp-out/$f"
+                else rm -f "sharp-out/$f.tmp" "sharp-out/$f"; echo "::error::git show of $f from sharp-data failed; refusing to start from an empty $f"; exit 1; fi
+              fi
+            done
             # The tape is the only copy of the close history: if it exists on the branch it must load (a failed read fails the job
             # instead of starting an empty tape that would then be published over it).
             if git cat-file -e FETCH_HEAD:prop_close_tape.json 2>/dev/null; then git show FETCH_HEAD:prop_close_tape.json > sharp-out/prop_close_tape.json; fi
