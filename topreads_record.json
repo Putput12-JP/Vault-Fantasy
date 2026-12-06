@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T12:08:22Z",
- "generated_ct": "Sun Dec 6, 6:08 AM CT",
+ "generated": "2026-12-06T14:08:03Z",
+ "generated_ct": "Sun Dec 6, 8:08 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8842,
- "pending": 441,
+ "ledger_rows": 8847,
+ "pending": 446,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 697,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5614,
-  "markets": 2807,
+  "rows": 5620,
+  "markets": 2810,
   "record": {
    "n": 2642,
    "w": 1365,
@@ -1033,6 +1033,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:4981|rec_yd|2026w13|under",
+     "game": "Calvin Ridley (TEN WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 17.5 Receiving yards",
+     "line": 17.5,
+     "book": "FanDuel",
+     "price": -113,
+     "fired_ct": "Sun Dec 6, 8:06 AM CT",
+     "fired_utc": "2026-12-06T14:06:52Z",
+     "hours_before": 3.89,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13311|rec|2026w13|under",
      "game": "Chris Bell (MIA WR)",
      "sport": "nfl",
@@ -1046,6 +1065,25 @@
      "fired_ct": "Thu Dec 3, 5:38 PM CT",
      "fired_utc": "2026-12-03T23:38:14Z",
      "hours_before": 69.45,
+     "expires_ct": "Sun Dec 6, 3:05 PM CT",
+     "start_utc": "2026-12-06T21:05:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:7596|rec|2026w13|under",
+     "game": "Elijah Moore (PHI WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 1.5 Receptions",
+     "line": 1.5,
+     "book": "DraftKings",
+     "price": -209,
+     "fired_ct": "Sun Dec 6, 8:06 AM CT",
+     "fired_utc": "2026-12-06T14:06:52Z",
+     "hours_before": 6.97,
      "expires_ct": "Sun Dec 6, 3:05 PM CT",
      "start_utc": "2026-12-06T21:05:00Z",
      "price_to_beat": 142
@@ -1256,7 +1294,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 1994,
+  "rows": 2002,
   "record": {
    "n": 984,
    "w": 493,
@@ -1288,10 +1326,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 6:07 AM CT",
+   "cbb": "Sun Dec 6, 8:07 AM CT",
    "cfb": "Sat Dec 5, 6:57 PM CT",
-   "nba": "Sun Dec 6, 6:07 AM CT",
-   "nfl": "Sun Dec 6, 6:00 AM CT"
+   "nba": "Sun Dec 6, 8:07 AM CT",
+   "nfl": "Sun Dec 6, 8:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
