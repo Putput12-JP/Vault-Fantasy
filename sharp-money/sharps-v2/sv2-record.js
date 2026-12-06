@@ -53,6 +53,50 @@
       return s === 'all' ? SHOWN.indexOf(sp) >= 0 : sp === s;
     });
   };
+  /* The same rows for any wallet-book variant. 'every' = all four sports (CFB included). Used by the headline: variant 'fwd' counts each wallet only from
+     when we began tracking it; 'all' also counts wallets that were picked from a leaderboard after their record was made. */
+  rec.playRowsFor = function (rows, sport, variant) {
+    var s = sport == null ? 'every' : lc(sport);
+    return (rows || []).filter(function (r) {
+      if (!r || r.kind !== 'result' || r.play !== 'sf' || r.variant !== variant || r.counts !== true) return false;
+      return s === 'every' ? true : lc(r.sport) === s;
+    });
+  };
+  /* A flat 1u bought at the ask instead of the displayed price, with the published sports taker fee. Estimate: the ask is taken as the stored price plus
+     0.5c (the measured mid-to-ask gap), the fee as 0.05 x (1 - paid price) per 1u staked (Polymarket charges 0.05 x p x (1 - p) per share). */
+  var ASK_GAP = 0.005, FEE_RATE = 0.05;
+  rec.askFlat = function (r) {
+    if (!r || r.status !== 'graded' || !isNum(r.price) || !(r.price > 0)) return null;
+    var p = Math.min(0.99, r.price + ASK_GAP), fee = FEE_RATE * (1 - p);
+    if (r.res === 'win') return 1 / p - 1 - fee;
+    if (r.res === 'loss') return -1 - fee;
+    if (r.res === 'push') return -fee;
+    return null;
+  };
+  /* Bootstrap interval for the mean of fn(row), resampling whole games (the spread, moneyline and total of one game are correlated). Seeded, so the same rows give the same interval. */
+  rec.clusterCI = function (rows, fn, B) {
+    var g = {}, keys = [];
+    (rows || []).forEach(function (r) {
+      var v = fn(r); if (!isNum(v)) return;
+      var k = r.ev || r.card || r.key; if (!(k in g)) { g[k] = { s: 0, n: 0 }; keys.push(k); }
+      g[k].s += v; g[k].n++;
+    });
+    if (keys.length < 5) return null;
+    B = B || 2000;
+    var a = 123456789, rnd = function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    var out = [], i, j;
+    for (i = 0; i < B; i++) { var S = 0, N = 0; for (j = 0; j < keys.length; j++) { var c = g[keys[Math.floor(rnd() * keys.length)]]; S += c.s; N += c.n; } out.push(S / N); }
+    out.sort(function (x, y) { return x - y; });
+    return { lo: out[Math.floor(0.025 * B)], hi: out[Math.min(B - 1, Math.floor(0.975 * B))], games: keys.length };
+  };
+  /* the honest read of a row set: the record, ROI at the stored price, ROI at the ask plus fee, and a game-clustered 95% interval on the ask ROI */
+  rec.honest = function (rows) {
+    var t = rec.tally(rows, {}), asks = [];
+    (rows || []).forEach(function (r) { var v = rec.askFlat(r); if (isNum(v)) asks.push(v); });
+    var m = null; if (asks.length) { m = 0; asks.forEach(function (x) { m += x; }); m /= asks.length; }
+    var ci = rec.clusterCI(rows, rec.askFlat);
+    return { t: t, askRoi: m, ci: ci, games: ci ? ci.games : null };
+  };
   /* forward: the card was cut at or after the registered time. in_sample: before it. A row with no cut time is in neither. */
   rec.splitForward = function (rows, cut) {
     var c = isNum(cut) ? cut : FWD_CUT, f = [], p = [], u = [];
@@ -870,6 +914,26 @@
     return tableHtml(tid, label, cols, rows);
   }
 
+  /* ---- the honest headline: forward wallet books, at the price a follower would pay, with an interval */
+  function honestBlock(sport) {
+    var sp = sport === 'all' ? 'every' : sport, fw = rec.honest(rec.playRowsFor(S.rows || [], sp, 'fwd')), al = rec.honest(rec.playRowsFor(S.rows || [], sp, 'all'));
+    var scope = sport === 'all' ? 'all four sports' : sportName(sport);
+    function line(h, label, note) {
+      if (!h.t.n) return '';
+      var ci = h.ci ? fmt.pct(h.ci.lo, { signed: true }) + ' to ' + fmt.pct(h.ci.hi, { signed: true }) : 'too few games for a range';
+      return '<tr><th scope="row">' + esc(label) + (note ? '<small>' + esc(note) + '</small>' : '') + '</th><td class="sv2-num">' + esc(fmt.wl(h.t.w, h.t.l, h.t.p)) + '</td><td class="sv2-num">' + esc(fmt.n(h.t.n)) + '</td>' +
+        '<td class="sv2-num' + signCls(h.t.roi) + '">' + esc(fmt.pct(h.t.roi, { signed: true })) + '</td><td class="sv2-num' + signCls(h.askRoi) + '">' + (isNum(h.askRoi) ? esc(fmt.pct(h.askRoi, { signed: true })) : 'none') + '</td><td class="sv2-num">' + esc(ci) + '</td></tr>';
+    }
+    if (!fw.t.n && !al.t.n) return '';
+    return '<div class="sv2-card sv2-rec-honest"><h3 class="sv2-rec-h3">Headline: ' + esc(scope) + ', priced where you could buy</h3>' +
+      '<div class="sv2-tb-w"><table class="sv2-tb sv2-rec-hn"><thead><tr><th scope="col">Wallets counted</th><th scope="col">Record</th><th scope="col">Plays</th><th scope="col">ROI at the price shown</th><th scope="col">ROI at the ask plus fee</th><th scope="col">95% range (by game)</th></tr></thead><tbody>' +
+      line(fw, 'Forward only', 'each wallet counted only from when we began tracking it') +
+      line(al, 'All wallets', 'includes wallets picked from a leaderboard after their record was made') + '</tbody></table></div>' +
+      '<p class="sv2-rec-note">Flat 1u. The ask-plus-fee column is an estimate: the stored price plus half a cent (the measured gap to the ask) and Polymarket\'s published sports fee. The range resamples whole games, because the spread, moneyline and total of one game move together. ' +
+      'A range that includes zero means the record cannot be told from luck. ' + (fw.t.n ? esc(rec.seNote(fw.t) || '') : '') + '</p>' +
+      (fw.t.n ? '<p class="sv2-rec-line">' + flagHtml(fw.t) + '</p>' : '') + '</div>';
+  }
+
   /* ---- section 1: plays record */
   function playsSection(sport) {
     var all = rec.playRows(S.rows || [], sport), t = rec.tally(all, S.closes), sp = rec.splitForward(all, FWD_CUT);
@@ -880,7 +944,7 @@
     if (!t.n) {
       return html + '<p class="sv2-empty-line">No graded plays yet for ' + esc(sport === 'all' ? 'these sports' : sportName(sport)) + '.</p></section>';
     }
-    html += '<div class="sv2-card sv2-rec-hero">' +
+    html += honestBlock(sport) + '<h3 class="sv2-rec-h3">Shown plays, all wallets, at the price shown</h3><div class="sv2-card sv2-rec-hero">' +
       stat('Units', unitsHtml(t)) + stat('ROI', roiHtml(t)) + stat('Record', num(wl(t)), 'n=' + num(fmt.n(t.n))) + '</div>' +
       '<p class="sv2-rec-line">' + flagHtml(t) + ' <span class="sv2-rec-clv">' + esc(clvText(t)) + '</span></p>' +
       (rec.seNote(t) ? '<p class="sv2-rec-note">' + esc(rec.seNote(t)) + '</p>' : '') +

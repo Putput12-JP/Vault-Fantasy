@@ -142,10 +142,9 @@ const FULL = full(), FD = dataOf(FULL), FR = lay(FD), FT = allText(FR);
   ok('the page address and the read time are drawn', /vaultfantasy\.com\/sharp-money/.test(FT) && /Price read 10:27 AM CT/.test(FT));
   ok('everything from the card is here: the money, the flag facts and the line section; only the big from-to numbers (the same numbers are in the sentence) were left out for room', FR.dropped.join() === 'nums' && /WHO IS ON EACH SIDE/.test(FT) && /WHERE THE LINE WENT/.test(FT), FR.dropped);
   const circles = FR.ops.filter((o) => o.t === 'circle' && o.r === 7);
-  ok('three tier pips, all filled for Clear (the word still carries it)', circles.length === 3 && circles.every((c) => c.fill), circles.length);
+  ok('the tier chip draws no pips (the tiers are not a ranking)', circles.length === 0, circles.length);
   const mixed = lay(dataOf(full({ tier: 'mixed' }))), cont = lay(dataOf(full({ tier: 'contested' })));
-  eq('pips follow the tier: Mixed 2, Contested 0', [mixed, cont].map((r) => r.ops.filter((o) => o.t === 'circle' && o.r === 7 && o.fill).length), [2, 0]);
-  eq('the tier ring takes the tier colour', [FR, mixed, cont].map((r) => r.ops.find((o) => o.t === 'rect' && o.r === 28).stroke), [SH.PAL.gold, SH.PAL.teal, SH.PAL.violet]);
+  eq('the tier ring is the same neutral ring for every tier', [FR, mixed, cont].map((r) => r.ops.find((o) => o.t === 'rect' && o.r === 28).stroke), [SH.PAL.ring, SH.PAL.ring, SH.PAL.ring]);
 }
 
 console.log('footer anchor and flag chips');

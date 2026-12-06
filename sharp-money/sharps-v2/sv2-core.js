@@ -186,7 +186,7 @@
       sharps: [
         'A play is a side the staking rule picked from Polymarket wallets. It is copied from an outside tracker\'s rules and has not passed a forward test here.',
         'The size is always 1u on NBA, NFL and CBB, and there is no size on CFB. The tier does not change the size.',
-        'The tier counts stored facts for and against the side. It is a label, not a prediction, and it has no record yet.',
+        'The tier counts stored facts for and against the side. It is a label, not a ranking and not a prediction. How each tier has done going forward is in the tier record.',
         'Prices are Polymarket\'s displayed price at the last read, before the spread you would pay.'
       ],
       following: [
@@ -646,11 +646,11 @@
     if (!m || !game) return '<span class="sv2-mu">' + esc(text) + '</span>';
     return '<span class="sv2-mu"><span class="sv2-mu-t">' + ui.logo(game, 'away') + esc(m[1]) + '</span><span class="sv2-mu-at">at</span><span class="sv2-mu-t">' + ui.logo(game, 'home') + esc(m[2]) + '</span></span>';
   };
-  /* play tier: pips (aria-hidden) plus the word, ink only. { why:true } appends the one-line meaning. */
+  /* play tier: the word, ink only. { why:true } appends the one-line meaning. */
   ui.tier = function (tier, o) {
     var t = copy.tier[tier]; if (!t) return '';
-    var pips = '<span class="sv2-pips" aria-hidden="true">' + [0, 1, 2].map(function (i) { return '<i class="' + (i < t.pips ? 'on' : '') + '"></i>'; }).join('') + '</span>';
-    var chip = '<span class="sv2-tier sv2-tier--' + tier + '" data-tier="' + tier + '">' + pips + '<span>' + esc(t.word) + '</span></span>';
+    /* no pips and no tier colour: forward results have not ranked the tiers in this order, so the chip is a plain label */
+    var chip = '<span class="sv2-tier sv2-tier--' + tier + '" data-tier="' + tier + '"><span>' + esc(t.word) + '</span></span>';
     return o && o.why ? chip + ' <span class="sv2-tier-why">' + esc(t.why) + '</span>' : chip;
   };
   /* account tier chip. Only "Beats the close" takes the price colour; the rest are muted. { n } adds the games count after the word. */

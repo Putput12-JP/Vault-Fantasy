@@ -1,4 +1,4 @@
-/* Hot-sharps side cards for Sharp Money: the "Sharps" page and the "Hot wallets" section on a game page.
+/* Past-winner sharps side cards for Sharp Money: the "Sharps" page and the "Past-winner wallets" section on a game page.
    One file for both layouts (sharp-money/index.html and sharp-money/new/index.html), so the two stay the same page.
    Vault NBA loads the same file for its Hot Sharps page (nba/ui/projections.template.html, skin 'nba').
    Data: live.json on the pm-cards-live branch, built every 10 minutes by scripts/build_side_cards.py (docs/side-cards.md).
@@ -28,7 +28,7 @@ function flatSize(g){
 }
 /* Vault NBA skin: every colour comes from the NBA page's own theme variables, so light, dark and charcoal follow the page */
 var STEAM_CSS = '.vsc .vc-steam{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:12px;font-size:13px}\n.vsc .vc-steam i{width:8px;height:8px;border-radius:50%;background:var(--c-dim);flex:none}\n.vsc .vc-steam.on i{background:var(--c-warn)}.vsc .vc-steam.off i{background:var(--c-mut)}.vsc .vc-steam.unknown i{background:transparent;border:1.5px dashed var(--c-dim)}\n.vsc .vc-steam b{font-weight:600}.vsc .vc-steam span{color:var(--c-mut)}\n.vd-pin{margin-top:12px;padding-top:12px;border-top:1px solid var(--c-line)}\n.vd-kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:13px}.vd-kv span{color:var(--c-mut);flex:none}.vd-kv b{font-weight:500;text-align:right}\n.vd-chain{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5;color:var(--c-ink)}.vd-chain li{margin:2px 0}\n';
-/* HC +N: hot wallets sized up (1.5x+) on a side minus those on the other side, from the stored counts.hc. Context only. */
+/* HC +N: past-winner wallets sized up (1.5x+) on a side minus those on the other side, from the stored counts.hc. Context only. */
 var HC_CSS = '.vsc .vc-hc{margin-left:auto;display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:99px;font-size:11px;font-weight:700;letter-spacing:.02em;white-space:nowrap;flex:none;color:var(--c-gold);border:1px solid currentColor}\n.vsc .vc-hc svg{width:11px;height:11px;flex:none}.vsc .vc-hc.x2{border-width:1.5px;background:color-mix(in srgb,var(--c-gold) 16%,transparent)}\n@media (max-width:767px){.vsc .vc-sth{flex-wrap:wrap;row-gap:6px}.vsc .vc-sth b{flex-shrink:0;max-width:calc(100% - 32px)}}\n';
 var RECORD_CSS = '.vsc .vr-view{margin:0 0 16px}\n.vsc .vr{display:flex;flex-direction:column;gap:14px;max-width:880px}\n.vsc .vr-head{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px}\n.vsc .vr-upd{font-size:12.5px;color:var(--c-dim)}\n.vsc .vr-score{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}\n.vsc .vr-tile{background:var(--c-card);border:var(--c-bw,1px) solid var(--c-line);border-radius:var(--c-r);padding:20px 20px 18px;min-width:0}\n.vsc .vr-tile.lead{box-shadow:inset 0 0 0 1px var(--c-good-line)}\n.vsc .vr-th{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:22px}\n.vsc .vr-th b{font-size:14px;font-weight:600}\n.vsc .vr-lead{font-size:11.5px;font-weight:600;color:var(--c-good);background:var(--c-good-box);padding:3px 8px;border-radius:7px;white-space:nowrap}\n.vsc .vr-big{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:14px 0 8px}\n.vsc .vr-big.up{color:var(--c-good)}.vsc .vr-big.dn{color:var(--c-bad)}.vsc .vr-big.dim{color:var(--c-dim)}\n.vsc .vr-ts{margin:0;font-size:14px;color:var(--c-ink)}\n.vsc .vr-tsub{margin:4px 0 0;font-size:12.5px;color:var(--c-mut);text-wrap:pretty}\n.vsc .vr-note{margin:-2px 2px 0;font-size:12.5px;line-height:1.5;color:var(--c-mut);max-width:65ch;text-wrap:pretty}\n.vsc .vr-card{background:var(--c-card);border:var(--c-bw,1px) solid var(--c-line);border-radius:var(--c-r);padding:18px 20px}\n.vsc .vr-card h3{margin:0;font-size:14px;font-weight:600;letter-spacing:-.01em}\n.vsc .vr-grid{display:grid;grid-template-columns:minmax(80px,1fr) minmax(0,1.2fr) minmax(0,1.2fr);margin-top:10px}\n.vsc .vr-grid>span{padding:10px 0;border-top:1px solid var(--c-line);font-size:13.5px;display:flex;align-items:baseline;gap:10px;min-width:0}\n.vsc .vr-grid>.vr-col{border-top:0;padding-top:0;font-size:12px;color:var(--c-mut)}.vsc .vr-grid>span:first-child{border-top:0;padding-top:0}\n.vsc .vr-mk{color:var(--c-mut)}.vsc .vr-c em{font-style:normal;font-size:12.5px;color:var(--c-mut)}.vsc .vr-c em.up{color:var(--c-good)}.vsc .vr-c em.dn{color:var(--c-bad)}\n.vsc .vr-none{color:var(--c-dim)}\n.vsc .vr-fh{display:flex;justify-content:space-between;align-items:baseline}.vsc .vr-fh span{font-size:13px;color:var(--c-mut)}\n.vsc .vr-bar{height:6px;border-radius:3px;background:var(--c-box);margin:12px 0 10px;overflow:hidden}.vsc .vr-bar i{display:block;height:100%;min-width:3px;border-radius:3px;background:var(--c-good)}\n.vsc .vr-fs{margin:0;font-size:14px}\n.vsc .vr-fn{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--c-mut);max-width:65ch}.vsc .vr-fn b.dn{color:var(--c-bad);font-weight:600}\n.vsc .vr-games{margin-top:6px}\n.vsc .vr-g{display:grid;grid-template-columns:minmax(110px,170px) minmax(0,1fr);gap:4px 16px;padding:12px 0;border-top:1px solid var(--c-line)}.vsc .vr-g:first-child{border-top:0}\n.vsc .vr-gn b{display:block;font-size:13.5px;font-weight:600}.vsc .vr-gn span{font-size:12px;color:var(--c-dim)}\n.vsc .vr-gp{display:flex;flex-direction:column;gap:6px;min-width:0}\n.vsc .vr-pl{display:grid;grid-template-columns:52px minmax(0,1fr) auto 24px;align-items:center;gap:10px;font-size:13.5px}\n.vsc .vr-pl b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsc .vr-u{font-size:12.5px;color:var(--c-mut)}\n.vsc .vr-who{font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--c-mut)}.vsc .vr-who.vault,.vsc .vr-who.lock{color:var(--c-ink)}\n.vsc .vr-res{display:inline-grid;place-items:center;width:24px;height:22px;border-radius:6px;font-size:11.5px;font-weight:700}\n.vsc .vr-res.win{background:var(--c-good);color:var(--c-on-good)}.vsc .vr-res.loss{background:var(--c-bad);color:#fff}.vsc .vr-res.push,.vsc .vr-res.na{background:var(--c-box);color:var(--c-mut)}\n.vsc .vr-more{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;margin-top:10px;padding:10px;border-radius:10px;text-align:center;font-size:13px;font-weight:600;color:var(--c-mut);background:var(--c-box);transition:color .15s ease}\n.vsc .vr-more:hover{color:var(--c-ink)}.vsc .vr-more:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}\n.vsc .vr-notes{padding:4px 2px}.vsc .vr-notes summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--c-mut);list-style:none;display:inline-flex;align-items:center;gap:6px}\n.vsc .vr-notes summary::-webkit-details-marker{display:none}\n.vsc .vr-notes summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s var(--ease-out)}\n.vsc .vr-notes[open] summary::after{transform:rotate(225deg) translateY(-1px)}\n.vsc .vr-notes ul{margin:10px 0 0;padding-left:18px;font-size:12.5px;line-height:1.6;color:var(--c-mut);max-width:70ch}\n.vsc .vr-skel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}.vsc .vr-skel.tall{grid-template-columns:1fr}\n.vsc .vr-skel i{display:block;height:132px;border-radius:var(--c-r);background:var(--c-card);border:1px solid var(--c-line)}.vsc .vr-skel.tall i{height:180px}\n@media (max-width:767px){\n.vsc .vr{gap:12px}.vsc .vr-score{gap:8px}.vsc .vr-tile{padding:16px}.vsc .vr-big{font-size:34px;margin:12px 0 6px}\n.vsc .vr-ts{font-size:13px}.vsc .vr-card{padding:16px}\n.vsc .vr-g{grid-template-columns:1fr;gap:6px}.vsc .vr-pl{grid-template-columns:48px minmax(0,1fr) auto 24px;gap:8px}\n.vsc .vr-grid>span{gap:6px;flex-wrap:wrap}\n}\n@media (prefers-reduced-motion:reduce){.vsc .vr-notes summary::after,.vsc .vr-more{transition:none}}\n.vsc .vr-st{display:inline-block;margin-top:6px;padding:2px 8px;border-radius:7px;font-size:11.5px;font-weight:600;white-space:nowrap}.vsc .vr-st.live{color:var(--c-mut);background:var(--c-box)}.vsc .vr-st.lock{color:var(--c-ink);background:var(--c-box)}.vsc .vr-st.wait{color:var(--c-warn);background:color-mix(in srgb,var(--c-warn) 12%,transparent)}.vsc .vr-res.open{background:transparent;border:1.5px dashed var(--c-line2)}.vsc .vr-gn{display:flex;flex-direction:column;align-items:flex-start}\n.vsc .vr-st{display:inline-flex;align-items:center;gap:5px}.vsc .vr-st svg{width:11px;height:11px;flex:none}.vsc .vr-res.locked{background:var(--c-box);color:var(--c-ink)}.vsc .vr-res.locked svg{width:12px;height:12px}.vsc .vr-st.lock{color:var(--c-good);background:var(--c-good-box)}\n.vsc .vr-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;margin:0 0 16px;padding-top:14px}.vsc .vr-topbar .vr-view{margin:0 0 0 auto}.vsc .vr-tl{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;min-width:0}.vsc .vr-tl .vc-upd{margin:0}.vsc .vr-lbl{display:flex;align-items:center;gap:8px;min-width:0}.vsc .vr-lbl b{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vsc .vc-logo.xs{width:22px;height:22px;border-radius:6px;font-size:9px;flex:none}.vsc .vr-pl{grid-template-columns:52px minmax(0,1fr) auto auto}.vsc .vr-res.wide{width:auto;min-width:24px;padding:0 7px;gap:5px;display:inline-flex;align-items:center}.vsc .vr-res em{font-style:normal;font-weight:600;font-size:11.5px}@media (max-width:767px){.vsc .vr-pl{grid-template-columns:44px minmax(0,1fr) auto auto}}.vsc .vr{max-width:none}.vsc .vr-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}.vsc .vr-two{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}@media (min-width:900px){.vsc .vr-hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}@media (min-width:1100px){.vsc .vr-two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}.vsc .vr-grid.m{grid-template-columns:minmax(80px,1.2fr) repeat(3,minmax(0,1fr))}.vsc .vr-c.up{color:var(--c-good)}.vsc .vr-c.dn{color:var(--c-bad)}.vsc .vr-fh{gap:10px}.vsc .vr-fh h3{margin-right:auto}.vsc .vr-help{all:unset;box-sizing:border-box;cursor:pointer;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--c-mut);background:var(--c-box)}.vsc .vr-help[aria-expanded=true]{color:var(--c-ink);background:var(--c-line2)}.vsc .vr-help:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}.vsc .vr-defs{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--c-box);display:grid;gap:10px}.vsc .vr-defs[hidden]{display:none}.vsc .vr-defs div{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:baseline}.vsc .vr-defs dt{margin:0}.vsc .vr-defs dd{margin:0;font-size:12.5px;line-height:1.5;color:var(--c-mut)}.vsc .vr-who[title]{cursor:help}.vsc .vr-res.np{opacity:.85}.vsc .vr-res.np em{font-weight:500;font-size:10.5px;opacity:.85}';
 RECORD_CSS += '.vsc .vr-sh{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(5,auto);column-gap:14px;margin-top:6px;font-size:13px}.vsc .vr-shh{margin-top:16px;padding-top:12px;border-top:1px solid var(--c-line)}.vsc .vr-shh b{font-size:13px;font-weight:600}.vsc .vr-shh .vr-tsub{display:block}.vsc .vr-sh .vr-dim{color:var(--c-mut)}.vsc .vr-sh>span[data-rule]{cursor:pointer}.vsc .vr-sh>span.sel{background:var(--c-box);box-shadow:14px 0 0 var(--c-box)}.vsc .vr-sh>span.sel.vr-dim{box-shadow:none;border-radius:0 8px 8px 0}.vsc .vr-sh>.vr-sn.sel{border-radius:8px 0 0 8px;padding-left:8px;margin-left:-8px;width:calc(100% + 8px)}.vsc .vr-sh>.vr-sn:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px;border-radius:6px}.vsc .vr-rulebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:2px 0 -4px;font-size:13.5px;scroll-margin-top:12px}.vsc .vr-rulebar .vr-tsub{margin-left:6px}.vsc .vr-clr{all:unset;box-sizing:border-box;cursor:pointer;min-height:26px;padding:2px 12px;border-radius:99px;background:var(--c-box);color:var(--c-ink);font-size:12.5px;font-weight:600}.vsc .vr-clr:hover{background:var(--c-line)}.vsc .vr-clr:focus-visible{outline:2px solid var(--c-ink);outline-offset:2px}.vsc .vr-who.shadow{background:var(--c-box);color:var(--c-mut)}@media (max-width:520px){.vsc .vr-sh{grid-template-columns:minmax(92px,1fr) repeat(4,auto);column-gap:10px;font-size:12.5px}.vsc .vr-sh>span:nth-child(6n){display:none}.vsc .vr-sh>.vr-sn{padding-right:6px}}.vsc .vr-sh>span{padding:8px 0;border-top:1px solid var(--c-line);min-width:0;text-align:right;white-space:nowrap}.vsc .vr-sh>.vr-col{border-top:0;padding-top:0;font-size:12px;color:var(--c-mut)}.vsc .vr-sh>.vr-sn{text-align:left;white-space:normal;cursor:help;text-decoration:underline dotted var(--c-dim);text-underline-offset:3px}.vsc .vr-sh .up{color:var(--c-good)}.vsc .vr-sh .dn{color:var(--c-bad)}.vsc .vr-sh .vr-tsub{display:inline;margin:0}';
@@ -136,12 +136,12 @@ var CHK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-wid
 var XX = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>';
 function counted(s){ return s.sharp_usd + s.unproven_usd + s.loser_usd; }
 function nProven(s){ return s.counts.sharp + s.counts.hc; }
-/* HC margin for side n of market m: sized-up hot wallets for minus against (the benchmark's HC margin, from stored counts) */
+/* HC margin for side n of market m: sized-up past-winner wallets for minus against (the benchmark's HC margin, from stored counts) */
 function hcMargin(m, n, v){ var o = Object.keys(m.sides).filter(function(x){ return x !== n; })[0]; return m.sides[n][v].counts.hc - (o ? m.sides[o][v].counts.hc : 0); }
 function hcBadge(m, n, v){
   var d = hcMargin(m, n, v), f = m.sides[n][v].counts.hc;
   if (d < 1) return '';
-  return '<span class="vc-hc' + (d >= 2 ? ' x2' : '') + '" title="' + f + ' hot wallet' + (f === 1 ? '' : 's') + ' sized up to 1.5x or more on this side, ' + (f - d) + ' on the other">' +
+  return '<span class="vc-hc' + (d >= 2 ? ' x2' : '') + '" title="' + f + ' past-winner wallet' + (f === 1 ? '' : 's') + ' sized up to 1.5x or more on this side, ' + (f - d) + ' on the other">' +
     (d >= 2 ? ICON.star : '') + ICON.star + '<span class="num">HC +' + d + '</span></span>';
 }
 /* the market's play: the benchmark's stake policy as the builder replicates it (m.sf), else the older lock rule on cards built before it existed */
@@ -202,19 +202,19 @@ function chainList(ls){
   return '<div class="vd-pin"><span class="vd-cap">Size steps</span><ol class="vd-chain">' + items.map(function(t){ return '<li>' + t + '</li>'; }).join('') + '</ol></div>';
 }
 var RUNG = {
-  'PRESS': ['Press', 'A hot wallet is sized up on this side, the money is with it, and no hot wallet is against it.'],
-  'PRESS-X': ['Press X', 'The press shape, but hot wallets on the other side are betting small and fewer than the hot wallets here.'],
-  'PRESS-N': ['Press N', 'A wallet with a long record is pressing, the money is with it, and no hot wallet is on either side.'],
-  'PRESS-U': ['Press U', 'More hot wallets here than against, the ones against are betting small, and nobody is pressing.'],
-  'PRESS-R6': ['Two veterans', 'Two wallets with long records are on this side at their normal size, the money is with it, and no hot wallet is against it.'],
+  'PRESS': ['Press', 'A past-winner wallet is sized up on this side, the money is with it, and no past-winner wallet is against it.'],
+  'PRESS-X': ['Press X', 'The press shape, but past-winner wallets on the other side are betting small and fewer than the past-winner wallets here.'],
+  'PRESS-N': ['Press N', 'A wallet with a long record is pressing, the money is with it, and no past-winner wallet is on either side.'],
+  'PRESS-U': ['Press U', 'More past-winner wallets here than against, the ones against are betting small, and nobody is pressing.'],
+  'PRESS-R6': ['Two veterans', 'Two wallets with long records are on this side at their normal size, the money is with it, and no past-winner wallet is against it.'],
   'FADE-F': ['Fade', 'The only losing wallet in this market is on the other side and is on a losing streak.'],
   'TRUST-G': ['Price record', 'A wallet that has beaten its own prices lately is on this moneyline, and the older score is positive.'],
   'TRUST-S': ['Price record', 'A wallet that has beaten its prices in spread markets is on this side and none is against it.'],
   'TRUST-T': ['Price records', 'Two or more wallets that have beaten their prices in totals are on this side and none is against.'],
-  'STEAM-C': ['Steam', 'Pinnacle\'s price is moving toward this side, and the hot wallets against it are betting small. The market overrules a small dissent.'],
+  'STEAM-C': ['Steam', 'Pinnacle\'s price is moving toward this side, and the past-winner wallets against it are betting small. The market overrules a small dissent.'],
   'STEAM-S': ['Steam', 'Pinnacle\'s price is moving toward this side against a seasoned wallet\'s ordinary-size bet, with 20% to 60% of the money here.'],
-  'SOLO-Q': ['Quiet favourite', 'Nobody is against this side, Pinnacle is not moving, it is a 50% to 60% favourite, and the money here is small or from a wallet in hot form.'],
-  'PRESS-M': ['Mirror press', 'The press shape (money, a sized-up veteran, no hot wallet against) is on the side the wallet-quality score did not favour.'],
+  'SOLO-Q': ['Quiet favourite', 'Nobody is against this side, Pinnacle is not moving, it is a 50% to 60% favourite, and the money here is small or from a wallet with a winning record.'],
+  'PRESS-M': ['Mirror press', 'The press shape (money, a sized-up veteran, no past-winner wallet against) is on the side the wallet-quality score did not favour.'],
   'GAP-LEAD': ['Recent form', 'At least two wallets here have much better last-30-day results in this market than the wallets on the other side, whose recent results are negative.']
 };
 /* climate, from stored fields only: signal = a side meets the tracked rule; building = hot money somewhere; quiet = none */
@@ -245,7 +245,7 @@ function priceSrc(m, v, ls){
    PRINTS is a neutral band number, because a word like Elite or Lock reads as a promise and the band only describes past wallet records. */
 var TIER = {WEAK: 'Band 1', LEAN: 'Band 2', LOCK: 'Band 3', PREMIUM: 'Band 4', ELITE: 'Band 5'};
 var FOOT_NOTE = 'Sharp money is context. The suggested size is a flat 1u from an untested rule. It is not the pre-registered test, which is a different, narrower rule counted on its own. CFB games carry no size.';
-function nWallets(n){ return n + ' hot wallet' + (n === 1 ? '' : 's'); }
+function nWallets(n){ return n + ' past-winner wallet' + (n === 1 ? '' : 's'); }
 function bandTitle(a){ return 'Score band ' + TIER[a.tier].slice(5) + ' of 5, from ' + nWallets(a.contributors) + '. A band orders past wallet records. It does not say this side will win.'; }
 function bandChip(a){ return '<span class="vc-tier ' + a.tier + '" title="' + bandTitle(a) + '">' + TIER[a.tier] + '</span>'; }
 /* CLV-ranked wallets on the shown side (scripts/pm_clv_tiers.py, docs/pm-clv-tiers.md): sharp = their price beat the close, shrunk and
@@ -275,7 +275,7 @@ function verdict(g, m, key, names, v){
       '<strong>' + esc(sideLabel(ls.side, key, ls)) + '</strong><span class="vc-vs">' +
       (ls.price != null ? '<span class="num">' + trim((ls.price * 100).toFixed(1)) + '¢</span>' + priceSrc(m, v, ls) + (ls.price_t ? ', read ' + ct(ls.price_t) + ' CT' : '') : 'price n/a') + '</span></div>' +
       logo(ls.side, g) + '</div>' +
-      agsRow(m, names, v) + (q ? '<div class="vc-ticks">' + tick(1, '<span class="num">' + Math.round(q.share_for * 100) + '%</span> of the money') + tick(1, '<span class="num">' + q.proven_for + '</span> hot for') +
+      agsRow(m, names, v) + (q ? '<div class="vc-ticks">' + tick(1, '<span class="num">' + Math.round(q.share_for * 100) + '%</span> of the money') + tick(1, '<span class="num">' + q.proven_for + '</span> past winners for') +
       tick(1, '<span class="num">' + q.proven_against + '</span> against') + tick(1, 'sized up' + (ls.top_press != null ? ' <span class="num">' + ls.top_press + 'x</span>' : '')) + '</div>'
       : '<p class="vc-why">' + (rg ? rg[1] : 'This side meets one of the staking rules.') + '</p>') +
       rkRow(S, ls.side, names) + '<details class="vc-more"><summary>How the size is set</summary><p>' + (ls.rung ? 'Rule: <b>' + esc(ls.rung) + '</b>. ' : '') + 'The size is a flat 1 unit. The older 1u to 5u ladder lost money in testing and is now tracked beside the record, not shown. ' +
@@ -285,20 +285,20 @@ function verdict(g, m, key, names, v){
   var other = names.filter(function(n){ return n !== lead; })[0], tot = counted(S[lead]) + counted(S[other]);
   var share = tot ? counted(S[lead]) / tot : null, pf = nProven(S[lead]), pa = nProven(S[other]), why;
   if (!tot) why = 'No wallet holds $250 or more here yet.';
-  else if (!pf) why = v === 'fwd' ? 'No wallet is hot on forward-only results yet.' : 'No hot wallet on either side yet. The ledger is still filling.';
-  else if (pa) why = 'Hot wallets are on both sides.';
-  else if (share < .6) why = 'Hot money is on ' + esc(lead) + ', but it holds <span class="num">' + Math.round(share * 100) + '%</span> of the money. The rule needs 60%.';
-  else why = esc(lead) + ' has the money and a hot wallet. No wallet is sized up to 1.5x its usual stake yet.';
+  else if (!pf) why = v === 'fwd' ? 'No wallet is a past winner on forward-only results yet.' : 'No past-winner wallet on either side yet. The ledger is still filling.';
+  else if (pa) why = 'Past-winner wallets are on both sides.';
+  else if (share < .6) why = 'Past-winner money is on ' + esc(lead) + ', but it holds <span class="num">' + Math.round(share * 100) + '%</span> of the money. The rule needs 60%.';
+  else why = esc(lead) + ' has the money and a past-winner wallet. No wallet is sized up to 1.5x its usual stake yet.';
   return '<section class="vc-mod vc-v off"><div class="vc-v1"><b class="vc-vu num zero">0<small>u</small></b><div class="vc-vt"><span class="vc-cap">Suggested</span>' +
     '<strong>No play</strong><span class="vc-vs">' + why + '</span></div></div>' + agsRow(m, names, v) + (tot ? '<button type="button" class="vc-open press press-btn">See who\'s on it</button>' : '') + '</section>';
 }
 function sideTile(g, n, s, pick, hc){
   var line = function(k, v, t){ return v > 0 ? '<span class="vc-ln ' + k + '"><i></i><b class="num">' + usd(v) + '</b> ' + t + '</span>' : ''; };
-  var lines = line('hc', s.hc_usd, 'sized up') + line('sharp', s.sharp_usd - s.hc_usd, 'hot') + line('loser', s.loser_usd, 'losers') + line('exc', s.excluded_usd, 'excluded');
+  var lines = line('hc', s.hc_usd, 'sized up') + line('sharp', s.sharp_usd - s.hc_usd, 'past winners') + line('loser', s.loser_usd, 'losers') + line('exc', s.excluded_usd, 'excluded');
   return '<div class="vc-mod vc-st' + (pick ? ' pk' : '') + '"><div class="vc-sth">' + logo(n, g).replace('vc-logo', 'vc-logo sm') + '<b>' + esc(n) + '</b>' + (hc || '') + '</div>' +
-    '<div class="vc-big num">' + usd(counted(s)) + '</div><div class="vc-lns">' + (lines || '<span class="vc-ln none">no hot or loser money</span>') + '</div></div>';
+    '<div class="vc-big num">' + usd(counted(s)) + '</div><div class="vc-lns">' + (lines || '<span class="vc-ln none">no past-winner or loser money</span>') + '</div></div>';
 }
-/* a wallet row that can open the account sheet (following.js openSheet): hot wallets only, the ones wallets.json carries */
+/* a wallet row that can open the account sheet (following.js openSheet): past-winner wallets only, the ones wallets.json carries */
 function sheetAttr(w, g, key, side, k){
   if (k !== 'hc' && k !== 'sharp' && k !== 'gold') return '';
   return ' data-vsheet="1" role="button" tabindex="0" data-sp="' + esc(g.sport) + '" data-w="' + esc(w.w) + '" data-ev="' + esc(g.ev) + '" data-gst="' + g.gst + '" data-g="' + esc(key) + '" data-side="' + esc(side) + '"';
@@ -313,7 +313,7 @@ function walletList(n, s, g, key){
   var sum = function(a){ return a.reduce(function(t, x){ return t + x.usd; }, 0); }, c = s.counts, np = nProven(s), h = '<div class="vc-wg"><span class="vc-cap">' + esc(n) + '</span>';
   var agg = function(k, t, v){ return '<div class="vc-w agg ' + k + '"><span class="vc-wd"><i></i></span><b>' + t + '</b><span class="vc-wu num">' + usd(v) + '</span></div>'; };
   s.list.forEach(function(w){ h += walletRow(w, w.star ? 'hc' : 'sharp', g, key, n); });
-  if (np > s.list.length) h += agg('sharp', '+' + (np - s.list.length) + ' more hot', Math.max(0, s.sharp_usd - sum(s.list)));
+  if (np > s.list.length) h += agg('sharp', '+' + (np - s.list.length) + ' more past winners', Math.max(0, s.sharp_usd - sum(s.list)));
   s.losers.forEach(function(w){ h += walletRow(w, 'loser'); });
   if (c.loser > s.losers.length) h += agg('loser', '+' + (c.loser - s.losers.length) + ' more losers', Math.max(0, s.loser_usd - sum(s.losers)));
   if (c.unproven) h += agg('unp', c.unproven + ' other', s.unproven_usd);
@@ -329,7 +329,7 @@ function body(g, st){
     '<div class="vc-bar">' + half(a, max, 'l') + '<u></u>' + half(b, max, 'r') + '</div></div>';
   var best = names.slice().sort(function(x, y){ return m.sides[y][v].sharp_usd - m.sides[x][v].sharp_usd; })[0], p = m.sides[best][v].proven;
   if (p.wallets){
-    h += '<section class="vc-mod vc-pr"><span class="vc-cap">Hot wallets on ' + esc(best) + ' · ' + p.wallets + '</span><div class="vc-kp">' +
+    h += '<section class="vc-mod vc-pr"><span class="vc-cap">Past-winner wallets on ' + esc(best) + ' · ' + p.wallets + '</span><div class="vc-kp">' +
       '<div><b class="num">' + (p.win_pct == null ? 'n/a' : p.win_pct + '%') + '</b><span>win</span></div><div><b class="num">' + p.w + '-' + p.l + '</b><span>record</span></div>' +
       '<div><b class="num">' + roi(p.l30_roi) + '</b><span>last 30 days</span></div><div><b class="num">' + susd(p.lifetime_pnl) + '</b><span>lifetime</span></div></div>' +
       (p.last20.length ? '<div class="vc-form">' + p.last20.map(function(r){ return '<i class="' + r + '"></i>'; }).join('') + '<span>last ' + p.last20.length + '</span></div>' : '') + '</section>';
@@ -342,7 +342,7 @@ function body(g, st){
   var cv = g.coverage, bits = ['Money is mark value ' + (g.frozen ? 'at the lock' : 'now') + ' (shares x price), not cost.',
     cv.markets_read + ' markets read, ' + cv.markets_missed + ' missed' + (cv.late_reads ? ', ' + cv.late_reads + ' late' : '') + '.',
     'Oldest read ' + dur(cv.max_read_lag_s) + ' before ' + (g.frozen ? 'the lock' : 'this build') + '.', 'Ledger refreshed ' + ct(g.ledger_run_at) + ' CT.'];
-  if (names.some(function(n){ return m.sides[n][v].ags; })) bits.push('The score compares the average quality of the hot wallets on each side, from -1 to +1. The bands use published cut points (band 2 above 0.781, band 3 above 0.916, band 4 above 0.957, band 5 above 0.981; any lower positive score is band 1). Those were fitted outside Vault. A band describes past wallet records, not how likely a play is to win, and it does not set the size.');
+  if (names.some(function(n){ return m.sides[n][v].ags; })) bits.push('The score compares the average quality of the past-winner wallets on each side, from -1 to +1. The bands use published cut points (band 2 above 0.781, band 3 above 0.916, band 4 above 0.957, band 5 above 0.981; any lower positive score is band 1). Those were fitted outside Vault. A band describes past wallet records, not how likely a play is to win, and it does not set the size.');
   if (cv.two_way_dust_dropped) bits.push(cv.two_way_dust_dropped + ' two-way ' + (cv.two_way_dust_dropped === 1 ? 'wallet' : 'wallets') + ' dropped as balanced dust.');
   if ((g.vault || {}).start_gap_flag) bits.push('Start times differ by ' + g.vault.start_gap_min + ' min between Polymarket and Vault.');
   if (!g.vault) bits.push('This game is on Polymarket but not yet in Vault\'s schedule, so team names come from its listing.');
@@ -443,7 +443,7 @@ function signalsHtml(ls){
 }
 function leadCard(x, side, key, g, sidePx){
   if (!x) return '';
-  var w = x.w, p = w.press, u = w.usual, a = w.at_size, k = {gold: 'Hot, sized up', sharp: 'Hot', unp: 'Other', loser: 'Losing'}[x.k];
+  var w = x.w, p = w.press, u = w.usual, a = w.at_size, k = {gold: 'Past winner, sized up', sharp: 'Past winner', unp: 'Other', loser: 'Losing'}[x.k];
   var pos = p == null ? null : Math.min(1, p / 4);
   return '<section class="vd-lead"><span class="vd-cap">Lead wallet</span><div class="vd-lh"><div><b class="num">' + tail(w.w) + '</b><span class="vd-tag ' + x.k + '">' + k + '</span></div>' +
     '<div class="vd-lu"><b class="num">' + usd(w.usd) + '</b><span>on ' + esc(side) + '</span></div></div>' +
@@ -462,7 +462,7 @@ function whoCol(name, s, total, own, key, g, sidePx){
         (w.clv && w.clv.n ? ' · ' + beatTxt(w) : '') + '</span>' + (dv ? '<span class="more">Tap for the deep dive</span>' : '') + '</div><div class="vd-wr"><b class="num">' + usd(w.usd) + '</b>' + (w.press != null ? '<span class="num">' + w.press + 'x</span>' : '') + '</div></div>';
       var sa = sheetAttr(w, g, key, name, x.k === 'gold' ? 'gold' : x.k);
       return dv ? '<details class="vd-wd"><summary>' + row + '</summary>' + (sa ? '<button type="button" class="vd-sheet"' + sa.replace(' role="button" tabindex="0"', '') + '>Open account sheet</button>' : '') + dv + '</details>' : row; }).join('')
-      : '<p class="vd-none">No hot, tracked or losing wallet at $250 or more.</p>') +
+      : '<p class="vd-none">No past-winner, tracked or losing wallet at $250 or more.</p>') +
     (s.counts.unproven > (s.unproven_list || []).length ? '<p class="vd-more num">+' + (s.counts.unproven - (s.unproven_list || []).length) + ' more other or untracked</p>' : '') + '</div>';
 }
 function detail(g, key, v){
@@ -474,13 +474,13 @@ function detail(g, key, v){
   var h = '<div class="vd-top"><div><span class="vd-cap">' + g.sport.toUpperCase() + ' · ' + esc(teamName(g, 'away')) + ' at ' + esc(teamName(g, 'home')) + ' · ' + ct(g.gst, true) + ' CT</span>' +
     '<h2>' + esc(sideLabel(side, key, ls || {side: side})) + '</h2>' +
     (px != null ? '<div class="vd-px num"><b>' + cents(px) + '</b><span>' + (american(px) || '') + '</span>' + (mv != null ? '<em class="' + (mv > 0 ? 'up' : mv < 0 ? 'dn' : '') + '">' + (mv > 0 ? '+' : '') + mv.toFixed(1) + ' pts</em>' : '') + '</div>' +
-      (fl ? '<span class="vd-sub num">flagged at ' + cents(fl.price) + ', ' + ct(fl.t) + ' CT</span>' : '') : '<span class="vd-sub">No suggested size on this market. Showing the side with the most hot money.</span>') +
+      (fl ? '<span class="vd-sub num">flagged at ' + cents(fl.price) + ', ' + ct(fl.t) + ' CT</span>' : '') : '<span class="vd-sub">No suggested size on this market. Showing the side with the most past-winner money.</span>') +
     '</div><button type="button" class="vd-x press press-btn" aria-label="Close">' + XX + '</button></div>';
-  h += '<div class="vd-hero"><div><b class="num">' + usd(tot) + '</b><span class="vd-op ' + (against ? 'no' : 'ok') + '">' + (against ? against + ' hot against' : 'No hot wallet against') + '</span></div>' +
+  h += '<div class="vd-hero"><div><b class="num">' + usd(tot) + '</b><span class="vd-op ' + (against ? 'no' : 'ok') + '">' + (against ? against + ' past-winner against' : 'No past-winner wallet against') + '</span></div>' +
     (ls ? '<div class="vd-u"><b class="num">' + units(ls) + 'u</b><span class="vc-tag">untested rule</span></div>' : '') + '</div>' +
     (tot ? '<div class="vd-mix"><i class="sharp" style="width:' + (proven / tot * 100).toFixed(1) + '%"></i><i class="unp" style="width:' + (S.unproven_usd / tot * 100).toFixed(1) + '%"></i><i class="loser" style="width:' + (S.loser_usd / tot * 100).toFixed(1) + '%"></i></div>' +
-      '<div class="vd-mixl num"><span>Hot ' + Math.round(proven / tot * 100) + '%</span><span>Other ' + Math.round(S.unproven_usd / tot * 100) + '%</span>' + (S.loser_usd ? '<span>Losers ' + Math.round(S.loser_usd / tot * 100) + '%</span>' : '') + '</div>' : '');
-  h += '<section class="vd-sec"><span class="vd-cap">Where the money sits</span><div class="vd-key"><span><i class="sharp"></i>hot</span><span><i class="gold"></i>sized up</span><span><i class="unp"></i>other</span><span><i class="loser"></i>losing</span><span><i class="opp"></i>other side</span><em>size = $</em></div>' + scatter(mine, theirs) + '</section>';
+      '<div class="vd-mixl num"><span>Past winners ' + Math.round(proven / tot * 100) + '%</span><span>Other ' + Math.round(S.unproven_usd / tot * 100) + '%</span>' + (S.loser_usd ? '<span>Losers ' + Math.round(S.loser_usd / tot * 100) + '%</span>' : '') + '</div>' : '');
+  h += '<section class="vd-sec"><span class="vd-cap">Where the money sits</span><div class="vd-key"><span><i class="sharp"></i>past winners</span><span><i class="gold"></i>sized up</span><span><i class="unp"></i>other</span><span><i class="loser"></i>losing</span><span><i class="opp"></i>other side</span><em>size = $</em></div>' + scatter(mine, theirs) + '</section>';
   var spx = px != null && ls && ls.side === side ? px : null;
   h += leadCard(lead, side, key, g, spx);
   h += signalsHtml(ls);
@@ -570,7 +570,8 @@ function mount(el, g, opt){
 }
 
 
-function units(ls){ var u = ls.units != null ? ls.units : ls.units_clean_ladder; return u == null ? null : String(u); }
+/* the stored suggested size only. The old ladder (units_clean_ladder) is a shadow beside the record and is never shown as a size. */
+function units(ls){ return ls.units == null ? null : String(ls.units); }
 function foldHtml(g, key){
   var m = g.markets[key], tot = Object.keys(m.sides).reduce(function(t, n){ return t + counted(m.sides[n].all); }, 0);
   return '<button type="button" class="vc-fold"><b>No hot money yet</b>' + usd(tot) + ' on the ' + GNAME[key] + '<span>Show</span></button>';
@@ -781,7 +782,7 @@ function recSport(sp, D){
   /* the stricter shadow (scripts/sf_publish.py): the same plays minus sides whose wallet-quality score is not above zero, graded the same way */
   var pgs = function(s, g){ return ((((cs(s).pub || {}).all || {})[g] || {}).all_cards); };
   var P = sumRec(G.map(function(g){ return ALL ? sumRec(SPS.map(function(s){ return pgs(s, g[0]); })) : pgs(sp, g[0]); }));
-  /* the single-wallet cap (scripts/sf_solo.py): the same plays, capped at 1u on one hot wallet or a lead bet under its usual stake */
+  /* the single-wallet cap (scripts/sf_solo.py): the same plays, capped at 1u on one past-winner wallet or a lead bet under its usual stake */
   var qgs = function(s, g){ return ((((cs(s).solo || {}).all || {})[g] || {}).all_cards); };
   var Q = sumRec(G.map(function(g){ return ALL ? sumRec(SPS.map(function(s){ return qgs(s, g[0]); })) : qgs(sp, g[0]); }));
   /* three rules registered 2026-11-16 (scripts/sf_shadows.py): the shown play only when the rule holds. `forward` counts plays locked since then */
@@ -805,9 +806,9 @@ function recSport(sp, D){
       : '<div class="vr-big num dim">—</div><p class="vr-ts">' + (COLL ? 'No size on college plays' : 'No graded plays yet') + '</p>') +
     '<p class="vr-tsub">' + (COLL ? 'The headline counts NBA, NFL and CBB plays only. CFB plays are still tracked and graded at one unit: see "College at 1u" below, and the open and completed plays. Small samples swing hard.' : 'Every suggested play (NBA, NFL and CBB, flat 1u), graded at its lock price. Small samples swing hard.') + '</p>' +
     shRows([['Stricter rule', P, 'Skips plays where the wallets against outweigh the wallets for, and markets where both sides qualify.', null, 'pub'],
-      ['One-wallet cap', Q, 'The same plays at 1u when one hot wallet is on the side, or when it bet under its usual stake.', null, 'solo'],
-      ['Sharps only', rgs('only', 'all_cards'), 'Only plays with a hot wallet on the side and none against.', rgs('only', 'forward').n || 0, 'only'],
-      ['Two sharps', rgs('two', 'all_cards'), 'Only plays with two or more hot wallets on the side and none against.', rgs('two', 'forward').n || 0, 'two'],
+      ['One-wallet cap', Q, 'The same plays at 1u when one past-winner wallet is on the side, or when it bet under its usual stake.', null, 'solo'],
+      ['Sharps only', rgs('only', 'all_cards'), 'Only plays with a past-winner wallet on the side and none against.', rgs('only', 'forward').n || 0, 'only'],
+      ['Two sharps', rgs('two', 'all_cards'), 'Only plays with two or more past-winner wallets on the side and none against.', rgs('two', 'forward').n || 0, 'two'],
       ['Seasoned wallets', rgs('seas', 'all_cards'), 'Sharps only, counting a wallet as hot only with 20 or more graded bets.', rgs('seas', 'forward').n || 0, 'seas'],
       ['Old size ladder', LAD, 'Every play, all sports, at the old 1u to 5u sizes the card showed until Nov 18. Kept to check whether the sizing ever added anything.', null, 'ladder'],
       ['College at 1u', COL, 'CFB plays at one unit. The card shows no size on CFB games.', null, 'college']]) + '</div>';
@@ -1086,9 +1087,9 @@ var PLAY_CSS = [
 var PV = {sort: 'lock', all: false, seen: null, plays: [], rows: [], f: null, fopen: false};
 /* ---------- filters for the plays list (Plays view only). Chips in one group are "any of"; the Sharps chips and the other groups each narrow it further. ---------- */
 var FTIERS = [['ELITE', TIER.ELITE], ['PREMIUM', TIER.PREMIUM], ['LOCK', TIER.LOCK], ['LEAN', TIER.LEAN], ['WEAK', TIER.WEAK], ['NONE', 'No band']];
-var FSHARPS = [['win60', 'Win 60%+'], ['pro2', '2+ hot'], ['up', 'Sized up'], ['unopp', 'No hot wallet against'], ['steam', 'Steam']];
+var FSHARPS = [['win60', 'Win 60%+'], ['pro2', '2+ past winners'], ['up', 'Sized up'], ['unopp', 'No past-winner wallet against'], ['steam', 'Steam']];
 var FMKT = [['ml', 'Moneyline'], ['spread', 'Spread'], ['total', 'Total']];
-var WIN_MIN = 60, WIN_MIN_N = 20;     /* pooled win rate of the hot wallets, over at least this many recorded bets (AGS gives a record full credit at 20) */
+var WIN_MIN = 60, WIN_MIN_N = 20;     /* pooled win rate of the past-winner wallets, over at least this many recorded bets (AGS gives a record full credit at 20) */
 function fLoad(){
   var f = {tier: {}, mkt: {}, on: {}};
   try { var j = JSON.parse(localStorage.getItem('vsc-filters') || 'null'); if (j && typeof j === 'object'){ f.tier = j.tier || {}; f.mkt = j.mkt || {}; f.on = j.on || {}; } } catch (e) {}
@@ -1110,14 +1111,14 @@ function fPass(p){
   return Object.keys(f.on).every(function(c){ return x[c]; });
 }
 var FDEFS = [
-  ['Band 1 to 5', 'The band SharpFlow\'s score gives the side. Each hot wallet earns a quality score from its past ROI (capped at 30%), how big it bet next to its usual stake, and how long its record is (full credit from 20 bets). The side\'s score compares the average quality for the side with the average against it. Above 0 it is band 1, from 0.78 band 2, from 0.92 band 3, from 0.96 band 4, from 0.98 band 5. At 0 or below it has no band and is never a play. A band describes past wallet records, not how likely a play is to win. It is not the pre-registered test, which is a separate rule.'],
+  ['Band 1 to 5', 'The band SharpFlow\'s score gives the side. Each past-winner wallet earns a quality score from its past ROI (capped at 30%), how big it bet next to its usual stake, and how long its record is (full credit from 20 bets). The side\'s score compares the average quality for the side with the average against it. Above 0 it is band 1, from 0.78 band 2, from 0.92 band 3, from 0.96 band 4, from 0.98 band 5. At 0 or below it has no band and is never a play. A band describes past wallet records, not how likely a play is to win. It is not the pre-registered test, which is a separate rule.'],
   ['No band', 'A suggested play whose side did not score above 0, so it has no band. The size came from another rule.'],
-  ['Win 60%+', 'The hot wallets on the side have won 60% or more of their recorded bets, over at least 20 bets together. A win rate is not an edge: at -150 a bet needs 60% just to break even.'],
-  ['2+ hot', 'Two or more hot wallets hold $250 or more on the side.'],
-  ['Sized up', 'A hot wallet bet at least 1.5 times its usual stake on this side.'],
-  ['No hot wallet against', 'No hot wallet holds $250 or more on the other side. Tracked Polymarket wallets only; sportsbook money is a separate number.'],
+  ['Win 60%+', 'The past-winner wallets on the side have won 60% or more of their recorded bets, over at least 20 bets together. A win rate is not an edge: at -150 a bet needs 60% just to break even.'],
+  ['2+ past winners', 'Two or more past-winner wallets hold $250 or more on the side.'],
+  ['Sized up', 'A past-winner wallet bet at least 1.5 times its usual stake on this side.'],
+  ['No past-winner wallet against', 'No past-winner wallet holds $250 or more on the other side. Tracked Polymarket wallets only; sportsbook money is a separate number.'],
   ['Steam', 'Pinnacle\'s price is moving toward the side (a 3% shortening, or half a point on a line), read from Vault\'s own tape. Games with no tape are not counted.'],
-  ['Hot wallet', 'A wallet with at least 6 recorded bets in the sport, a 55% or better win rate and a dollar ROI above 3% in Vault\'s own ledger. It is a record, not proof of skill: going forward these wallets have not beaten the market.'],
+  ['Past-winner wallet', 'A wallet with at least 6 recorded bets in the sport, a 55% or better win rate and a dollar ROI above 3% in Vault\'s own ledger. It is a record, not proof of skill: going forward these wallets have not beaten the market.'],
   ['Price-sharp wallet', 'A wallet with 30 or more games in the sport whose entry prices have beaten the closing line by more than luck explains (95% chance its price skill is above zero), counting only games played before this lock. Price-dull is the reverse. In testing this tier kept beating the close the next week; that is a better price, not a promise of winning picks.'],
   ['Moneyline, Spread, Total', 'The market the play is on.']
 ];
@@ -1143,14 +1144,14 @@ function halfP(s, max, dir){
 }
 function keyP(s, dir){
   var b = function(k, v, t){ return v > 0 ? '<span class="' + k + '"><b class="num">' + usd(v) + '</b> ' + t + '</span>' : ''; };
-  return '<div class="' + dir + '">' + (b('hc', s.hc_usd, 'sized up') + b('sharp', s.sharp_usd - s.hc_usd, 'hot') + b('loser', s.loser_usd, 'losers') || '<span>no hot or loser money</span>') + '</div>';
+  return '<div class="' + dir + '">' + (b('hc', s.hc_usd, 'sized up') + b('sharp', s.sharp_usd - s.hc_usd, 'past winners') + b('loser', s.loser_usd, 'losers') || '<span>no past-winner or loser money</span>') + '</div>';
 }
-/* the benchmark's "combined hot wallets" strip, from the stored `hot` block of the suggested side; it always shows its wallet count */
+/* the benchmark's "combined past-winner wallets" strip, from the stored `hot` block of the suggested side; it always shows its wallet count */
 function combinedP(name, p, cn){
-  /* the wallet count is hot wallets out of every wallet holding $250 or more on the side (the counts block), so one hot wallet never reads as the whole side */
+  /* the wallet count is past-winner wallets out of every wallet holding $250 or more on the side (the counts block), so one past-winner wallet never reads as the whole side */
   var tot = cn ? (cn.hc || 0) + (cn.sharp || 0) + (cn.unproven || 0) + (cn.loser || 0) + (cn.excluded || 0) : 0;
-  var cap = '<div class="vp-cap">Combined hot wallets<em>on ' + esc(name) + (p && p.wallets ? ' · ' + p.wallets + ' hot' + (tot > p.wallets ? ' of ' + tot + ' wallets over $250' : (p.wallets === 1 ? ' wallet' : ' wallets')) : (tot ? ' · ' + tot + (tot === 1 ? ' wallet' : ' wallets') + ' over $250' : '')) + '</em></div>';
-  if (!p || !p.wallets) return '<section class="vp-cps">' + cap + '<p class="vp-none">No hot wallet on this side yet. The size here comes from the staking rule, not from a wallet record.</p></section>';
+  var cap = '<div class="vp-cap">Combined past-winner wallets<em>on ' + esc(name) + (p && p.wallets ? ' · ' + p.wallets + ' past winners' + (tot > p.wallets ? ' of ' + tot + ' wallets over $250' : (p.wallets === 1 ? ' wallet' : ' wallets')) : (tot ? ' · ' + tot + (tot === 1 ? ' wallet' : ' wallets') + ' over $250' : '')) + '</em></div>';
+  if (!p || !p.wallets) return '<section class="vp-cps">' + cap + '<p class="vp-none">No past-winner wallet on this side yet. The size here comes from the staking rule, not from a wallet record.</p></section>';
   var c = function(v, l, cls){ return '<div class="vp-c"><b class="num ' + (cls || '') + '">' + v + '</b><span>' + l + '</span></div>'; };
   var sign = function(x){ return x > 0 ? 'up' : x < 0 ? 'dn' : ''; }, f = p.last20 || [];
   return '<section class="vp-cps">' + cap + '<div class="vp-cells">' + c(p.win_pct == null ? 'n/a' : p.win_pct + '%', 'Win') + c(roi(p.l30_roi), 'L30 ROI', sign(p.l30_roi)) +
@@ -1249,7 +1250,7 @@ function renderFeed(el, o, games, sp){
 function topSlot(body){ var t = body && body.previousElementSibling; return t && t.classList.contains('vr-topbar') ? t.querySelector('.vr-tl') : null; }
 function renderCards(el, o){
   if (STORE.state === 'loading'){ el.innerHTML = '<div class="vc-note"><b>Loading the cards</b></div>'; return; }
-  if (STORE.state === 'none'){ el.innerHTML = '<div class="vc-note"><b>No cards yet</b><p>Hot wallets cards start once the Polymarket holders log is running. Nothing is shown until then.</p></div>'; return; }
+  if (STORE.state === 'none'){ el.innerHTML = '<div class="vc-note"><b>No cards yet</b><p>Past-winner wallets cards start once the Polymarket holders log is running. Nothing is shown until then.</p></div>'; return; }
   var sp = o.sport && o.sport !== 'all' ? o.sport : null, rank = {signal: 0, building: 1, quiet: 2};
   var games = STORE.d.games.filter(function(g){ return !sp || g.sport === sp; }).map(function(g){ return {g: g, c: climate(g, 'all')}; })
     .sort(function(a, b){ return (rank[a.c] - rank[b.c]) || (a.g.gst - b.g.gst); });
@@ -1300,7 +1301,7 @@ function mountGame(el, key, o){
     var g = STORE.d && STORE.d.games.filter(function(x){ return x.vault && x.vault.key === key; })[0];
     el.innerHTML = ''; el.style.display = g ? '' : 'none';
     if (!g) return;
-    var h = document.createElement('div'); h.className = 'vc-sech'; h.innerHTML = 'Hot wallets<span>who holds each side on Polymarket</span>'; el.appendChild(h);
+    var h = document.createElement('div'); h.className = 'vc-sech'; h.innerHTML = 'Past-winner wallets<span>who holds each side on Polymarket</span>'; el.appendChild(h);
     el.appendChild(card(g, o, false));
     [].forEach.call(el.querySelectorAll('.vseg'), function(s){ rail(s, false); });
   });
