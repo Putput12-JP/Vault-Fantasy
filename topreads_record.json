@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T15:48:20Z",
- "generated_ct": "Sun Dec 6, 9:48 AM CT",
+ "generated": "2026-12-06T15:57:55Z",
+ "generated_ct": "Sun Dec 6, 9:57 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8873,
- "pending": 472,
+ "ledger_rows": 8880,
+ "pending": 479,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 697,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5634,
-  "markets": 2817,
+  "rows": 5644,
+  "markets": 2822,
   "record": {
    "n": 2642,
    "w": 1365,
@@ -1090,6 +1090,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:5850|rec_yd|2026w13|under",
+     "game": "Josh Jacobs (GB RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 18.5 Receiving yards",
+     "line": 18.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Sun Dec 6, 9:56 AM CT",
+     "fired_utc": "2026-12-06T15:56:53Z",
+     "hours_before": 2.05,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13311|rec|2026w13|under",
      "game": "Chris Bell (MIA WR)",
      "sport": "nfl",
@@ -1332,7 +1351,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2006,
+  "rows": 2007,
   "record": {
    "n": 984,
    "w": 493,
@@ -1364,9 +1383,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 9:47 AM CT",
+   "cbb": "Sun Dec 6, 9:57 AM CT",
    "cfb": "Sat Dec 5, 6:57 PM CT",
-   "nba": "Sun Dec 6, 9:47 AM CT",
+   "nba": "Sun Dec 6, 9:57 AM CT",
    "nfl": "Sun Dec 6, 9:40 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
