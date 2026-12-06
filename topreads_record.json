@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T22:07:40Z",
- "generated_ct": "Sun Dec 6, 4:07 PM CT",
+ "generated": "2026-12-06T22:17:35Z",
+ "generated_ct": "Sun Dec 6, 4:17 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8942,
- "pending": 307,
+ "ledger_rows": 8944,
+ "pending": 309,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 717,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5694,
-  "markets": 2847,
+  "rows": 5696,
+  "markets": 2848,
   "record": {
    "n": 2675,
    "w": 1380,
@@ -783,7 +783,27 @@
     "game_days": 13,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:7588|rec_yd|2026w13|under",
+     "game": "Javonte Williams (DAL RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 12.5 Receiving yards",
+     "line": 12.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Sun Dec 6, 4:16 PM CT",
+     "fired_utc": "2026-12-06T22:16:15Z",
+     "hours_before": 26.98,
+     "expires_ct": "Mon Dec 7, 7:15 PM CT",
+     "start_utc": "2026-12-08T01:15:00Z",
+     "price_to_beat": 141
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -944,9 +964,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 4:06 PM CT",
+   "cbb": "Sun Dec 6, 4:16 PM CT",
    "cfb": "Sun Dec 6, 3:17 PM CT",
-   "nba": "Sun Dec 6, 4:06 PM CT",
+   "nba": "Sun Dec 6, 4:16 PM CT",
    "nfl": "Sun Dec 6, 3:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
