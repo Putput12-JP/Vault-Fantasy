@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06T19:10:54.598Z",
+ "generated": "2026-12-06T20:10:51.639Z",
  "note": "Teams whose established QB (game_model.json qb.established) is out or benched. The game model takes qb.margin / qb.total points off them.",
  "teams": {
   "ATL": {
@@ -43,6 +43,12 @@
    "reason": "out",
    "established": "Jalen Hurts",
    "starter": "Tanner McKee"
+  },
+  "WAS": {
+   "backup": true,
+   "reason": "out",
+   "established": "Jayden Daniels",
+   "starter": null
   }
  }
 }
