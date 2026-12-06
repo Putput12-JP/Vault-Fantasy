@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-06T15:57:55Z",
- "generated_ct": "Sun Dec 6, 9:57 AM CT",
+ "generated": "2026-12-06T16:07:54Z",
+ "generated_ct": "Sun Dec 6, 10:07 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 8880,
  "pending": 479,
@@ -1351,7 +1351,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2007,
+  "rows": 2008,
   "record": {
    "n": 984,
    "w": 493,
@@ -1383,10 +1383,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 9:57 AM CT",
+   "cbb": "Sun Dec 6, 10:07 AM CT",
    "cfb": "Sat Dec 5, 6:57 PM CT",
-   "nba": "Sun Dec 6, 9:57 AM CT",
-   "nfl": "Sun Dec 6, 9:40 AM CT"
+   "nba": "Sun Dec 6, 10:07 AM CT",
+   "nfl": "Sun Dec 6, 10:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
