@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T14:48:29Z",
- "generated_ct": "Sun Dec 6, 8:48 AM CT",
+ "generated": "2026-12-06T14:58:11Z",
+ "generated_ct": "Sun Dec 6, 8:58 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8855,
- "pending": 454,
+ "ledger_rows": 8862,
+ "pending": 461,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 697,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5632,
-  "markets": 2816,
+  "rows": 5634,
+  "markets": 2817,
   "record": {
    "n": 2642,
    "w": 1365,
@@ -1052,6 +1052,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:5850|rec|2026w13|under",
+     "game": "Josh Jacobs (GB RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "BetMGM",
+     "price": 105,
+     "fired_ct": "Sun Dec 6, 8:57 AM CT",
+     "fired_utc": "2026-12-06T14:57:05Z",
+     "hours_before": 3.05,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13311|rec|2026w13|under",
      "game": "Chris Bell (MIA WR)",
      "sport": "nfl",
@@ -1326,9 +1345,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 8:47 AM CT",
+   "cbb": "Sun Dec 6, 8:57 AM CT",
    "cfb": "Sat Dec 5, 6:57 PM CT",
-   "nba": "Sun Dec 6, 8:47 AM CT",
+   "nba": "Sun Dec 6, 8:57 AM CT",
    "nfl": "Sun Dec 6, 8:40 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
