@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T14:58:11Z",
- "generated_ct": "Sun Dec 6, 8:58 AM CT",
+ "generated": "2026-12-06T15:08:04Z",
+ "generated_ct": "Sun Dec 6, 9:08 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8862,
- "pending": 461,
+ "ledger_rows": 8864,
+ "pending": 463,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 697,
@@ -1071,6 +1071,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12506|rec_yd|2026w13|under",
+     "game": "Harold Fannin Jr. (CLE TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 43.5 Receiving yards",
+     "line": 43.5,
+     "book": "FanDuel",
+     "price": -113,
+     "fired_ct": "Sun Dec 6, 9:06 AM CT",
+     "fired_utc": "2026-12-06T15:06:57Z",
+     "hours_before": 2.88,
+     "expires_ct": "Sun Dec 6, 12:00 PM CT",
+     "start_utc": "2026-12-06T18:00:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13311|rec|2026w13|under",
      "game": "Chris Bell (MIA WR)",
      "sport": "nfl",
@@ -1345,10 +1364,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 8:57 AM CT",
+   "cbb": "Sun Dec 6, 9:07 AM CT",
    "cfb": "Sat Dec 5, 6:57 PM CT",
-   "nba": "Sun Dec 6, 8:57 AM CT",
-   "nfl": "Sun Dec 6, 8:40 AM CT"
+   "nba": "Sun Dec 6, 9:07 AM CT",
+   "nfl": "Sun Dec 6, 9:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
