@@ -1,8 +1,8 @@
 {
- "tape_through": 1796589457,
+ "tape_through": 1796590054,
  "games": 923,
- "rows": 219448,
- "pinnacle_median_gap_min": 70.6,
+ "rows": 219494,
+ "pinnacle_median_gap_min": 72.4,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
   "lag": "minutes to the first book row at or past the new level (moneyline: half the move)",
@@ -854,8 +854,8 @@
      "bet365": {
       "n": 11,
       "led": 6,
-      "not_followed": 2,
-      "followed": 3
+      "not_followed": 1,
+      "followed": 4
      },
      "Novig": {
       "n": 9,
@@ -872,17 +872,17 @@
      "US books (all five)": {
       "n": 55,
       "led": 25,
-      "not_followed": 12,
-      "followed": 18,
+      "not_followed": 11,
+      "followed": 19,
       "pct_led": 0.455,
-      "pct_not_followed": 0.218,
+      "pct_not_followed": 0.2,
       "pct_followed_within_15": 0.0,
       "pct_followed_within_60": 0.145,
-      "median_min": 150.0,
+      "median_min": 220.0,
       "p25_min": 20.1,
       "p75_min": 639.9,
       "within_15": 0.0,
-      "within_60": 0.444
+      "within_60": 0.421
      }
     }
    }
