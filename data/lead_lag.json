@@ -1,7 +1,7 @@
 {
- "tape_through": 1796524647,
+ "tape_through": 1796526460,
  "games": 920,
- "rows": 217021,
+ "rows": 217097,
  "pinnacle_median_gap_min": 79.8,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
@@ -820,42 +820,42 @@
     }
    },
    "ml": {
-    "events": 10,
+    "events": 11,
     "by_book": {
      "DraftKings": {
-      "n": 10,
+      "n": 11,
       "led": 6,
-      "not_followed": 1,
-      "followed": 3
-     },
-     "FanDuel": {
-      "n": 10,
-      "led": 3,
-      "not_followed": 1,
-      "followed": 6
-     },
-     "BetMGM": {
-      "n": 10,
-      "led": 5,
       "not_followed": 2,
       "followed": 3
      },
-     "BetRivers": {
-      "n": 10,
+     "FanDuel": {
+      "n": 11,
+      "led": 3,
+      "not_followed": 2,
+      "followed": 6
+     },
+     "BetMGM": {
+      "n": 11,
       "led": 5,
       "not_followed": 3,
+      "followed": 3
+     },
+     "BetRivers": {
+      "n": 11,
+      "led": 5,
+      "not_followed": 4,
       "followed": 2
      },
      "bet365": {
-      "n": 10,
+      "n": 11,
       "led": 6,
-      "not_followed": 1,
+      "not_followed": 2,
       "followed": 3
      },
      "Novig": {
-      "n": 8,
+      "n": 9,
       "led": 2,
-      "not_followed": 4,
+      "not_followed": 5,
       "followed": 2
      },
      "Kalshi": {
@@ -865,14 +865,14 @@
       "followed": 0
      },
      "US books (all five)": {
-      "n": 50,
+      "n": 55,
       "led": 25,
-      "not_followed": 8,
+      "not_followed": 13,
       "followed": 17,
-      "pct_led": 0.5,
-      "pct_not_followed": 0.16,
+      "pct_led": 0.455,
+      "pct_not_followed": 0.236,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.16,
+      "pct_followed_within_60": 0.145,
       "median_min": 80.0,
       "p25_min": 20.1,
       "p75_min": 639.9,
