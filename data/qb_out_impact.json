@@ -1,41 +1,41 @@
 {
- "generated": "2026-12-06T15:22:52.145065+00:00",
+ "generated": "2026-12-07T18:44:03.418378+00:00",
  "since": 2007,
  "min_events": 40,
  "note": "median teammate market multiplier when the team's primary QB is out; measured from nflverse weekly stats, sign- and stability-gated",
  "buckets": {
   "QB|pass_yd": {
    "mult": 0.902,
-   "n": 629,
+   "n": 631,
    "iqr": [
     0.668,
     1.18
    ]
   },
   "WR|rec_yd": {
-   "mult": 0.84,
-   "n": 257,
+   "mult": 0.839,
+   "n": 260,
    "iqr": [
-    0.412,
-    1.444
+    0.429,
+    1.452
    ]
   }
  },
  "rejected": {
   "QB|pass_att": {
-   "mult": 0.973,
-   "n": 657,
+   "mult": 0.974,
+   "n": 659,
    "iqr": [
     0.761,
-    1.2
+    1.207
    ],
-   "even": 0.982,
+   "even": 0.984,
    "odd": 0.972,
-   "rejected": "no material effect (|0.973-1|<0.05) \u2014 keep withholding"
+   "rejected": "no material effect (|0.974-1|<0.05) \u2014 keep withholding"
   },
   "QB|pass_td": {
    "mult": 1.0,
-   "n": 573,
+   "n": 575,
    "iqr": [
     0.0,
     1.0
@@ -46,29 +46,29 @@
   },
   "RB|rec": {
    "mult": 1.0,
-   "n": 641,
+   "n": 642,
    "iqr": [
     0.5,
     1.5
    ],
-   "even": 0.8,
+   "even": 0.873,
    "odd": 1.0,
-   "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding; unstable |\u0394|=0.200>0.1"
+   "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding; unstable |\u0394|=0.127>0.1"
   },
   "RB|rec_yd": {
-   "mult": 0.56,
-   "n": 31,
+   "mult": 0.566,
+   "n": 32,
    "iqr": [
-    0.25,
+    0.28,
     1.103
    ],
    "even": 0.35,
    "odd": 0.571,
-   "rejected": "n=31<40; median 0.56<1 (expected up); unstable |\u0394|=0.221>0.1"
+   "rejected": "n=32<40; median 0.566<1 (expected up); unstable |\u0394|=0.221>0.1"
   },
   "RB|rush_att": {
    "mult": 1.0,
-   "n": 942,
+   "n": 946,
    "iqr": [
     0.615,
     1.36
@@ -78,52 +78,52 @@
    "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding"
   },
   "RB|rush_yd": {
-   "mult": 0.944,
-   "n": 883,
+   "mult": 0.931,
+   "n": 887,
    "iqr": [
     0.463,
-    1.47
+    1.476
    ],
-   "even": 0.941,
+   "even": 0.929,
    "odd": 0.944,
-   "rejected": "median 0.944<1 (expected up)"
+   "rejected": "median 0.931<1 (expected up)"
   },
   "TE|rec": {
    "mult": 1.0,
-   "n": 661,
+   "n": 665,
    "iqr": [
     0.5,
     1.333
    ],
-   "even": 0.833,
+   "even": 0.8,
    "odd": 1.0,
-   "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding; unstable |\u0394|=0.167>0.1"
+   "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding; unstable |\u0394|=0.200>0.1"
   },
   "TE|rec_td": {
-   "mult": 0.0,
-   "n": 5,
+   "mult": 0.5,
+   "n": 6,
    "iqr": [
     0.0,
     1.0
    ],
-   "even": 0.0,
+   "even": 0.5,
    "odd": 0.5,
-   "rejected": "n=5<40; unstable |\u0394|=0.500>0.1"
+   "rejected": "n=6<40"
   },
   "TE|rec_yd": {
-   "mult": 0.895,
-   "n": 86,
+   "mult": 0.797,
+   "n": 89,
    "iqr": [
-    0.458,
-    1.378
+    0.455,
+    1.325
    ],
-   "even": 0.737,
+   "even": 0.727,
    "odd": 1.139,
-   "rejected": "unstable sign even=0.737 odd=1.139"
+   "rejected": "unstable sign even=0.727 odd=1.139"
   },
   "WR|rec": {
    "mult": 1.0,
-   "n": 1625,
+   "n": 1632,
    "iqr": [
     0.5,
     1.429
@@ -134,14 +134,14 @@
   },
   "WR|rec_td": {
    "mult": 0.0,
-   "n": 30,
+   "n": 32,
    "iqr": [
     0.0,
     2.0
    ],
    "even": 0.0,
    "odd": 1.0,
-   "rejected": "n=30<40; unstable |\u0394|=1.000>0.1"
+   "rejected": "n=32<40; unstable |\u0394|=1.000>0.1"
   }
  }
 }
