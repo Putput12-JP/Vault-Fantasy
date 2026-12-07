@@ -102,6 +102,24 @@ class SteamRungs(unittest.TestCase):
         ordinary[0]["l10"] = (6, 4)
         self.assertIsNone(S.evaluate(ordinary, "ml", 0.55, 0.5, steam=False)["rung"])
 
+    def test_solo_q_dust_needs_a_stored_ratio(self):
+        # a FOR wallet with no usual-stake history has ratio None: that is "not stored", never 0, so it cannot make dust
+        none_only = [w("FOR", 400, ratio=None)]
+        self.assertIsNone(S.evaluate(none_only, "ml", 0.55, 0.5, steam=False)["rung"])
+        stored = [w("FOR", 400, ratio=0.9)]
+        self.assertIsNone(S.evaluate(stored, "ml", 0.55, 0.5, steam=False)["rung"])                 # 0.9 is not dust: same answer as None
+        one_null_one_dust = [w("FOR", 400, ratio=None), w("FOR", 300, ratio=0.5)]
+        e = S.evaluate(one_null_one_dust, "ml", 0.55, 0.5, steam=False)
+        self.assertEqual((e["rung"], e["reason"]), ("SOLO-Q", "solo_q_dust"))                       # the stored 0.5 still makes dust
+        one_null_one_big = [w("FOR", 400, ratio=None), w("FOR", 300, ratio=0.9)]
+        self.assertIsNone(S.evaluate(one_null_one_big, "ml", 0.55, 0.5, steam=False)["rung"])
+        self.assertEqual(S._max_ratio([w("FOR", ratio=None)]), None)
+        self.assertEqual(S._max_ratio([w("FOR", ratio=None), w("FOR", ratio=0.4)]), 0.4)
+
+    def test_steam_s_with_only_null_ag_ratios_does_not_crash(self):
+        rows = [w("FOR", 400, ratio=1.0, n=20), w("AG", 600, ratio=None, n=20)]
+        self.assertNotEqual(S.evaluate(rows, "spread", 0.55, 0.5, steam=True)["rung"], "STEAM-S")   # ag_max None: no TypeError, no STEAM-S
+
 
 class TrustM(unittest.TestCase):
     def test_moneyline_rescue_needs_a_margin(self):
