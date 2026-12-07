@@ -1,7 +1,7 @@
 {
- "tape_through": 1796645059,
- "games": 946,
- "rows": 220589,
+ "tape_through": 1796655843,
+ "games": 949,
+ "rows": 220721,
  "pinnacle_median_gap_min": 70.3,
  "rule": {
   "event": "Pinnacle line moved 0.5+ (spread, total) or no-vig chance moved 2+ points (moneyline), time known to within 30 minutes, 3+ hours before kickoff",
@@ -635,7 +635,7 @@
   },
   "nfl": {
    "tot": {
-    "events": 67,
+    "events": 68,
     "by_book": {
      "DraftKings": {
       "n": 64,
@@ -730,32 +730,32 @@
     }
    },
    "sp": {
-    "events": 53,
+    "events": 55,
     "by_book": {
      "DraftKings": {
-      "n": 49,
+      "n": 50,
       "led": 7,
       "not_followed": 26,
-      "followed": 16,
-      "pct_led": 0.143,
-      "pct_not_followed": 0.531,
+      "followed": 17,
+      "pct_led": 0.14,
+      "pct_not_followed": 0.52,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.041,
-      "median_min": 960.0,
-      "p25_min": 260.1,
-      "p75_min": 1619.9,
+      "pct_followed_within_60": 0.04,
+      "median_min": 820.0,
+      "p25_min": 220.1,
+      "p75_min": 1339.9,
       "within_15": 0.0,
-      "within_60": 0.125
+      "within_60": 0.118
      },
      "FanDuel": {
-      "n": 49,
+      "n": 50,
       "led": 6,
-      "not_followed": 23,
+      "not_followed": 24,
       "followed": 20,
-      "pct_led": 0.122,
-      "pct_not_followed": 0.469,
+      "pct_led": 0.12,
+      "pct_not_followed": 0.48,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.061,
+      "pct_followed_within_60": 0.06,
       "median_min": 710.0,
       "p25_min": 120.0,
       "p75_min": 2500.0,
@@ -763,29 +763,29 @@
       "within_60": 0.15
      },
      "BetMGM": {
-      "n": 49,
+      "n": 50,
       "led": 7,
       "not_followed": 21,
-      "followed": 21,
-      "pct_led": 0.143,
-      "pct_not_followed": 0.429,
+      "followed": 22,
+      "pct_led": 0.14,
+      "pct_not_followed": 0.42,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.122,
-      "median_min": 800.0,
+      "pct_followed_within_60": 0.12,
+      "median_min": 740.1,
       "p25_min": 40.0,
       "p75_min": 1300.1,
       "within_15": 0.0,
-      "within_60": 0.286
+      "within_60": 0.273
      },
      "BetRivers": {
-      "n": 49,
+      "n": 50,
       "led": 8,
-      "not_followed": 20,
+      "not_followed": 21,
       "followed": 21,
-      "pct_led": 0.163,
-      "pct_not_followed": 0.408,
+      "pct_led": 0.16,
+      "pct_not_followed": 0.42,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.082,
+      "pct_followed_within_60": 0.08,
       "median_min": 280.1,
       "p25_min": 99.8,
       "p75_min": 1080.0,
@@ -793,14 +793,14 @@
       "within_60": 0.19
      },
      "bet365": {
-      "n": 49,
+      "n": 50,
       "led": 6,
-      "not_followed": 21,
+      "not_followed": 22,
       "followed": 22,
-      "pct_led": 0.122,
-      "pct_not_followed": 0.429,
+      "pct_led": 0.12,
+      "pct_not_followed": 0.44,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.041,
+      "pct_followed_within_60": 0.04,
       "median_min": 670.1,
       "p25_min": 220.1,
       "p75_min": 1920.0,
@@ -808,24 +808,24 @@
       "within_60": 0.091
      },
      "US books (all five)": {
-      "n": 245,
+      "n": 250,
       "led": 34,
-      "not_followed": 111,
-      "followed": 100,
-      "pct_led": 0.139,
-      "pct_not_followed": 0.453,
+      "not_followed": 114,
+      "followed": 102,
+      "pct_led": 0.136,
+      "pct_not_followed": 0.456,
       "pct_followed_within_15": 0.0,
-      "pct_followed_within_60": 0.069,
-      "median_min": 670.1,
-      "p25_min": 160.0,
-      "p75_min": 1400.0,
+      "pct_followed_within_60": 0.068,
+      "median_min": 660.1,
+      "p25_min": 120.0,
+      "p75_min": 1379.8,
       "within_15": 0.0,
-      "within_60": 0.17
+      "within_60": 0.167
      }
     }
    },
    "ml": {
-    "events": 13,
+    "events": 15,
     "by_book": {
      "DraftKings": {
       "n": 11,
@@ -858,9 +858,9 @@
       "followed": 4
      },
      "Novig": {
-      "n": 11,
+      "n": 13,
       "led": 2,
-      "not_followed": 7,
+      "not_followed": 9,
       "followed": 2
      },
      "Kalshi": {
