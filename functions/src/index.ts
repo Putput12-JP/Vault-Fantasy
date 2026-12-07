@@ -48,6 +48,10 @@ export {
   executeYahooAction,
 } from "./yahoo/callables";
 
+// ── Entitlements (tiers, admin) ──
+//   getEntitlements() / claimAdmin() / setEntitlements({ email|uid, tier, products })
+export { getEntitlements, claimAdmin, setEntitlements } from "./entitlements";
+
 // ── ESPN ──
 // No official API, no OAuth — auth is the SWID + espn_s2 cookie pair, pasted
 // once and verified against a real league read, then stored encrypted. This

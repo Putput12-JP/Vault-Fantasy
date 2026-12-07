@@ -45,6 +45,17 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Entitlements (tier + granted products) ──────────────────
+    // Owner can read their own doc so the UI can show locked/unlocked
+    // products. Nobody writes from the client: the doc is set by Cloud
+    // Functions (Admin SDK). It must NOT live under users/{uid}, which the
+    // owner can write. `admin` is a custom claim set only by claimAdmin().
+    match /entitlements/{uid} {
+      allow read: if request.auth != null
+                  && (request.auth.uid == uid || request.auth.token.admin == true);
+      allow write: if false;
+    }
+
     // ── Per-user data ───────────────────────────────────────────
     match /users/{uid} {
       function isOwner() {
