@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-06T23:53:17Z",
- "generated_ct": "Sun Dec 6, 5:53 PM CT",
+ "generated": "2026-12-07T00:06:22Z",
+ "generated_ct": "Sun Dec 6, 6:06 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8950,
- "pending": 311,
+ "ledger_rows": 8951,
+ "pending": 312,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 717,
@@ -786,6 +786,25 @@
    "today": [
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:6819|rec_yd|2026w13|under",
+     "game": "Michael Pittman Jr. (PIT WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 16.5 Receiving yards",
+     "line": 16.5,
+     "book": "FanDuel",
+     "price": -113,
+     "fired_ct": "Sun Dec 6, 6:05 PM CT",
+     "fired_utc": "2026-12-07T00:05:11Z",
+     "hours_before": 1.25,
+     "expires_ct": "Sun Dec 6, 7:20 PM CT",
+     "start_utc": "2026-12-07T01:20:00Z",
+     "price_to_beat": 141
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:7588|rec_yd|2026w13|under",
      "game": "Javonte Williams (DAL RB)",
      "sport": "nfl",
@@ -964,10 +983,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 6, 5:35 PM CT",
-   "cfb": "Sun Dec 6, 5:35 PM CT",
-   "nba": "Sun Dec 6, 5:35 PM CT",
-   "nfl": "Sun Dec 6, 5:40 PM CT"
+   "cbb": "Sun Dec 6, 6:05 PM CT",
+   "cfb": "Sun Dec 6, 6:05 PM CT",
+   "nba": "Sun Dec 6, 6:05 PM CT",
+   "nfl": "Sun Dec 6, 6:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
