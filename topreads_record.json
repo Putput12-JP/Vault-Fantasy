@@ -1,9 +1,9 @@
 {
  "v": 1,
- "generated": "2026-12-07T18:34:59Z",
- "generated_ct": "Mon Dec 7, 12:34 PM CT",
+ "generated": "2026-12-07T19:05:15Z",
+ "generated_ct": "Mon Dec 7, 1:05 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 8974,
+ "ledger_rows": 8975,
  "pending": 124,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
@@ -19,8 +19,8 @@
   "wilson_hi": 0.5763,
   "game_days": 61,
   "games": 408,
-  "unpriced_n": 2470,
-  "unpriced_w": 1203,
+  "unpriced_n": 2471,
+  "unpriced_w": 1204,
   "unpriced_l": 1175,
   "meter": "Context only"
  },
@@ -57,8 +57,8 @@
    "wilson_hi": 0.6007,
    "game_days": 27,
    "games": 185,
-   "unpriced_n": 995,
-   "unpriced_w": 510,
+   "unpriced_n": 996,
+   "unpriced_w": 511,
    "unpriced_l": 439,
    "meter": "Leaning"
   }
@@ -291,8 +291,8 @@
     "wilson_hi": 0.5548,
     "game_days": 26,
     "games": 100,
-    "unpriced_n": 1958,
-    "unpriced_w": 915,
+    "unpriced_n": 1959,
+    "unpriced_w": 916,
     "unpriced_l": 958,
     "meter": "Coin flip",
     "kind": "prop_call",
@@ -579,8 +579,8 @@
     "wilson_hi": 0.5908,
     "game_days": 53,
     "games": 268,
-    "unpriced_n": 1698,
-    "unpriced_w": 806,
+    "unpriced_n": 1699,
+    "unpriced_w": 807,
     "unpriced_l": 833,
     "meter": "Leaning"
    }
@@ -600,8 +600,8 @@
     "wilson_hi": 0.5749,
     "game_days": 48,
     "games": 252,
-    "unpriced_n": 1434,
-    "unpriced_w": 684,
+    "unpriced_n": 1435,
+    "unpriced_w": 685,
     "unpriced_l": 695,
     "meter": "Leaning"
    },
@@ -678,8 +678,8 @@
     "wilson_hi": 0.5548,
     "game_days": 26,
     "games": 100,
-    "unpriced_n": 1958,
-    "unpriced_w": 915,
+    "unpriced_n": 1959,
+    "unpriced_w": 916,
     "unpriced_l": 958,
     "meter": "Coin flip"
    },
@@ -964,10 +964,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 7, 12:34 PM CT",
-   "cfb": "Mon Dec 7, 12:34 PM CT",
-   "nba": "Mon Dec 7, 12:34 PM CT",
-   "nfl": "Mon Dec 7, 12:20 PM CT"
+   "cbb": "Mon Dec 7, 1:04 PM CT",
+   "cfb": "Mon Dec 7, 1:04 PM CT",
+   "nba": "Mon Dec 7, 1:04 PM CT",
+   "nfl": "Mon Dec 7, 1:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
