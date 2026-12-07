@@ -220,6 +220,7 @@ jobs:
           node scripts/track-v2-plays.mjs --dir=sharp-out
           node scripts/track-v2-plays.mjs --dir=sharp-out --tier=watch
           node scripts/track-v2-plays.mjs --dir=sharp-out --tier=pass
+          python3 scripts/reopen_v2_game_voids.py --dir=sharp-out --check      # fails this step (red, ids listed) when a V2 game row stays void over 7 days; the step is continue-on-error, so nothing is blocked
       # Top Reads ledger and forward-test ladder: one row per signal written once at first sight (price at a real US book only, from the signal or the
       # book tape), settled later, and the frozen trial rules in data/topreads_rules.json scored on signals first fired after their freeze. Runs after
       # the poll (state.json and prop_plays.json are this run's) and after the line tape step (fresh CFB/NBA tape). Never blocks the publish: a ledger

@@ -41,7 +41,33 @@ class Grade(unittest.TestCase):
 
     def test_half_resolution_is_a_push(self):
         f = {"c1": {**FACT["c1"], "final": [0.5, 0.5]}}
-        self.assertEqual(G.grade(card(LOCK), "k", None, f, CLOSES, GST + 3600)[0][0]["flat"], 0.0)
+        self.assertAlmostEqual(G.grade(card(LOCK), "k", None, f, CLOSES, GST + 3600)[0][0]["flat"], 0.5 / 0.515 - 1, places=5)
+
+    def test_push_pays_half_per_share(self):
+        self.assertEqual(G.flat_profit([0.5, 0.5], 0, 0.5), ("push", 0.0))
+        lab, v = G.flat_profit([0.5, 0.5], 1, 0.4)
+        self.assertEqual(lab, "push")
+        self.assertAlmostEqual(v, 0.25)
+        self.assertEqual(G.flat_profit([1.0, 0.0], 0, 0.4)[0], "win")
+        self.assertEqual(G.flat_profit([1.0, 0.0], 1, 0.4), ("loss", -1.0))
+
+    def test_push_counts_in_n_and_units(self):
+        f = {"c1": {**FACT["c1"], "final": [0.5, 0.5]}}
+        rows = G.grade(card(LOCK), "k", None, f, CLOSES, GST + 3600)[0]
+        s = G.summarize(rows, boot=False)
+        self.assertEqual((s["n"], s["w"], s["l"], s["p"]), (1, 0, 0, 1))
+        self.assertAlmostEqual(s["flat_roi"], 0.5 / 0.515 - 1, places=4)
+
+    def test_stale_push_and_void_corrections(self):
+        f = {"c1": {**FACT["c1"], "final": [0.5, 0.5]}}
+        new = G.grade(card(LOCK), "k", None, f, CLOSES, GST + 3600)[0][0]
+        self.assertTrue(G.push_flat_stale(dict(new, flat=0.0), new))
+        self.assertFalse(G.push_flat_stale(new, new))
+        void = {"status": "void", "res": None}
+        self.assertTrue(G.void_regrade_ok(void, new))
+        win = G.grade(card(LOCK), "k", None, FACT, CLOSES, GST + 3600)[0][0]
+        self.assertFalse(G.void_regrade_ok(void, win))          # a replayed game decided win or loss stays void
+        self.assertFalse(G.void_regrade_ok(new, new))
 
     def test_unresolved_waits(self):
         f = {"c1": {**FACT["c1"], "final": None}}
@@ -175,6 +201,23 @@ class Grade(unittest.TestCase):
         xs = [1.0, -1.0, 0.9, -1.0, 0.5]
         self.assertEqual(G.boot_ci(xs), G.boot_ci(xs))
         self.assertIsNone(G.boot_ci([1.0]))
+
+
+class WalletPush(unittest.TestCase):
+    MK = {"c1": {"slug": "cbb-aaa-bbb-2026-11-15", "outs": ["A", "B"]}}
+
+    def row(self, res, pnl, oi=0):
+        return {"cid": "c1", "oi": oi, "mt": "moneyline", "stake": 100.0, "pnl": pnl, "settled_at": 5, "avg": 0.5, "res": res}
+
+    def test_wallet_push_is_not_a_win_or_loss(self):
+        import build_side_cards as B
+        for pnl in (12.5, -7.0, 0.0):
+            ps = B.positions([self.row("push", pnl)], self.MK)
+            self.assertEqual(ps[0]["res"], "push")
+        self.assertEqual(B.positions([self.row("win", 5.0)], self.MK)[0]["res"], "win")
+        self.assertEqual(B.positions([self.row("loss", -5.0)], self.MK)[0]["res"], "loss")
+        b = B.book([self.row("push", 12.5)], 10, self.MK)
+        self.assertEqual((b["w"], b["l"], b["p"], b["n"]), (0, 0, 1, 0))
 
 
 class ShadowRules(unittest.TestCase):
