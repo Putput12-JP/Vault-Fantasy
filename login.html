@@ -289,7 +289,7 @@ function needsSetup(){
 
 function goGuest(){
   try { localStorage.setItem('vf-guest','1'); } catch(e){}
-  location.href = 'index.html';
+  location.href = 'products.html';
 }
 
 function forgotPassword(){
@@ -353,7 +353,7 @@ function onSignedIn(user){
     $('restore-sub').textContent = pulled > 0
       ? pulled + ' item' + (pulled===1?'':'s') + ' synced down \u2014 taking you in\u2026'
       : 'This device will now sync automatically \u2014 taking you in\u2026';
-    setTimeout(function(){ location.href = 'index.html'; }, 900);
+    setTimeout(function(){ location.href = 'products.html'; }, 900);
   });
 }
 

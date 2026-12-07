@@ -13472,6 +13472,9 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-07T12:00', tag:'New', title:'Choose your Vault product',
+    items:['After you sign in, pick Fantasy Football, Vault NBA or Sharp Money from one screen.',
+           'Switch products any time from the Vault pill in the corner.'] },
   {
     ts:'2026-12-02T17:15', tag:'Improved', title:'Sharp Money: results stay visible and a late data warning',
     items:[
@@ -56529,5 +56532,6 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
+<script src="/auth/vault-switcher.js" defer></script>
 </body>
 </html>
