@@ -80,7 +80,8 @@
       var ent = window.VaultEntitlements && window.VaultEntitlements.get();
       var html = '<div class="hd">Vault products</div>';
       PRODUCTS.forEach(function (p) {
-        var locked = !!(ent && ent.products && ent.products.indexOf(p.id) === -1);
+        var locked = window.VaultGate ? !window.VaultGate.allowed(p.id)
+          : !!(ent && ent.products && ent.products.indexOf(p.id) === -1);
         var here = p.id === cur;
         var inner = '<span><span class="t">' + esc(p.name) + '</span><span class="b">' + esc(p.blurb) + '</span></span>' +
           (locked ? '<span class="tag">LOCKED</span>' : here ? '<span class="tag">HERE</span>' : '');
@@ -105,7 +106,10 @@
     render();
     ensureEntitlements().then(function () {
       return window.VaultEntitlements && window.VaultEntitlements.load();
-    }).then(render, function () {});
+    }).then(function () {
+      render();
+      if (window.VaultGate && cur) return window.VaultGate.check(cur).then(render);
+    }).then(null, function () {});
   }
 
   // Product pages other than football do not load the auth scripts, so pull
@@ -118,11 +122,12 @@
     });
   }
   function ensureEntitlements() {
-    if (window.VaultEntitlements) return Promise.resolve();
+    if (window.VaultEntitlements) return window.VaultGate ? Promise.resolve() : loadScript('/auth/vault-gate.js');
     var chain = Promise.resolve();
     if (!window.VF_FIREBASE_CONFIG) chain = chain.then(function () { return loadScript('/auth/firebase-config.js'); });
     if (!window.VaultAuth) chain = chain.then(function () { return loadScript('/auth/vault-auth.js'); });
-    return chain.then(function () { return loadScript('/auth/vault-entitlements.js'); });
+    return chain.then(function () { return loadScript('/auth/vault-entitlements.js'); })
+      .then(function () { return window.VaultGate || loadScript('/auth/vault-gate.js'); });
   }
 
   window.VaultSwitcher = { PRODUCTS: PRODUCTS, current: current, mount: mount };
