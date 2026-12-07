@@ -74,6 +74,7 @@ import sf_rungs as SF  # noqa: E402
 import sf_signals as SIG  # noqa: E402
 import sf_publish as PUB  # noqa: E402
 import pm_clv_tiers as CT  # noqa: E402
+import pm_game_unit as GU  # noqa: E402
 import sf_tiers as TIERS  # noqa: E402
 from sharps_v2 import plays_v2 as P2  # noqa: E402   # the V2 plays data (docs/sharps-v2-plays-spec.md), additive
 
@@ -172,6 +173,8 @@ def load_closes(holders, sport, markets, pm_closes):
 class Ledger:
     def __init__(self, rows, markets, first_seen, user_stats, run_at=None, closes=None, first_seen_pub=None):
         self.by_w = {}
+        if GU.game_level():
+            GU.mark_cross_hedged(rows, markets, event_of)   # xh: legs that contradict inside one wallet x game (team sides, Over and Under)
         for r in rows:
             self.by_w.setdefault(r["w"], []).append(r)
         for rs in self.by_w.values():
@@ -244,11 +247,11 @@ class Ledger:
                     "excluded": None, "excluded_sfx": "benchmark" if w in self.sf_excluded else None}
         rs = self.by_w.get(w, [])
         rs = rs[:bisect.bisect_left(self.keys.get(w, []), asof)]
-        hedged_cids = {r["cid"] for r in rs if r.get("hedged")}
+        hedged_cids = {r["cid"] for r in rs if r.get("hedged") or r.get("xh")}
         cids = {r["cid"] for r in rs}
         out = {"tracked": True, "markets": len(cids), "hedged_share": (len(hedged_cids) / len(cids)) if cids else 0.0,
-               "all": book([r for r in rs if not r.get("hedged")], asof, self.markets, self.closes),
-               "fwd": book([r for r in rs if not r.get("hedged") and r.get("src") == "forward"], asof, self.markets, self.closes)}
+               "all": book([r for r in rs if not r.get("hedged") and not r.get("xh")], asof, self.markets, self.closes),
+               "fwd": book([r for r in rs if not r.get("hedged") and not r.get("xh") and r.get("src") == "forward"], asof, self.markets, self.closes)}
         snap = [s for s in self.us.get(w, []) if (s.get("at") or 0) <= asof]
         out["churn"] = churn(snap[-1]) if snap else None
         out["excluded"] = ("hedger" if cids and len(cids) >= HEDGER_MIN_MARKETS and out["hedged_share"] >= HEDGER_SHARE
@@ -270,7 +273,7 @@ class Ledger:
         if key not in self._wide:
             out = {}
             for w, rs in self.by_w.items():
-                use = [r for r in rs if not r.get("hedged") and (key == "all" or r.get("src") == "forward")]
+                use = [r for r in rs if not r.get("hedged") and not r.get("xh") and (key == "all" or r.get("src") == "forward")]
                 out[w] = [(p["settled_at"], ev_date(p["ev"]), GROUP.get(p["mt"]), p["stake"], p["pnl"], p["px"], p["res"] == "win",
                            p["split"], p["res"]) for p in positions(use, self.markets)]
             self._wide[key] = out
@@ -414,36 +417,43 @@ def dive(ps, usual, odds=False):
 
 
 def book(rows, asof, markets, closes=None):
+    """A wallet's sport book. Every record count (n, W-L-P, win rate, flat ROI, last-30 n, CLV counts) is one sample per game
+    (scripts/pm_game_unit.py): the wallet's non-hedged legs on one game collapse into one unit, so a spread ladder plus a moneyline
+    plus a total is one result, not three to five. Dollars (stake, PnL, dollar ROI, l30 ROI) are the same sums as before. `usual`,
+    `bets`, `sizes` and `_ps` stay per position: they size and describe legs, they are not a record."""
     ps = positions(rows, markets, closes)
-    wins = sum(p["res"] == "win" for p in ps)
-    losses = sum(p["res"] == "loss" for p in ps)
+    gu = GU.game_units(ps) if GU.game_level() else ps   # flag off: every position is its own sample, as registered (pm_game_unit.py)
+    wins = sum(u["res"] == "win" for u in gu)
+    losses = sum(u["res"] == "loss" for u in gu)
     cash = [p for p in ps if not p["split"]]
+    cash_u = [u for u in gu if not u["split"]]
     stake = sum(p["stake"] for p in cash)
     pnl = sum(p["pnl"] for p in cash)
     l30 = [p for p in cash if p["settled_at"] >= asof - L30_DAYS * 86400]
+    l30_u = [u for u in gu if u["settled_at"] >= asof - L30_DAYS * 86400]
     l30_stake = sum(p["stake"] for p in l30)
     legs = {}
     for p in ps:                                     # one leg per game: the biggest position the wallet had on it
         if p["ev"] not in legs or p["stake"] > legs[p["ev"]]["stake"]:
             legs[p["ev"]] = p
-    b = {"n": wins + losses, "w": wins, "l": losses, "p": sum(p["res"] == "push" for p in ps),
+    b = {"n": wins + losses, "w": wins, "l": losses, "p": sum(u["res"] == "push" for u in gu),
          "wr": wins / (wins + losses) if wins + losses else None,
          "stake": round(stake, 2), "pnl": round(pnl, 2), "roi": pnl / stake if stake > 0 else None,
          "usual": stake / len(cash) if cash else None,
-         "flat_roi": (sum(p["pnl"] / p["stake"] for p in cash if p["stake"] > 0) / sum(1 for p in cash if p["stake"] > 0))
-         if any(p["stake"] > 0 for p in cash) else None,
-         "l30_n": sum(p["res"] in ("win", "loss") for p in l30),
+         "flat_roi": (sum(u["pnl"] / u["stake"] for u in cash_u if u["stake"] > 0) / sum(1 for u in cash_u if u["stake"] > 0))
+         if any(u["stake"] > 0 for u in cash_u) else None,
+         "l30_n": sum(u["res"] in ("win", "loss") for u in l30_u),
          "l30_roi": (sum(r["pnl"] for r in l30) / l30_stake) if l30_stake > 0 else None,
          # decided positions: [settled_at, entry price, won, market type, stake, pnl, game date, split] (the sf_rungs trust, market
          # book, last-10 and blend reads)
          "bets": sorted(([p["settled_at"], round(p["px"], 4), p["res"] == "win", p["mt"], round(p["stake"], 2), round(p["pnl"], 2),
                           ev_date(p["ev"]), p["split"]] for p in ps if p["res"] != "push" and p["px"]), key=lambda b: b[0]),
          "legs": sorted(([r["settled_at"], r["res"]] for r in legs.values()), reverse=True)[:LAST_N],
-         # price skill: positions with a stored close, and how many were bought below it (the benchmark's "beat the closing line")
-         "clv_n": sum(1 for p in ps if p["clv"] is not None),
-         "clv_beat": sum(1 for p in ps if p["clv"] is not None and p["clv"] > 0),
-         "clv_mean": (sum(p["clv"] for p in ps if p["clv"] is not None) / sum(1 for p in ps if p["clv"] is not None))
-         if any(p["clv"] is not None for p in ps) else None,
+         # price skill: games with a stored close, and how many were bought below it (the benchmark's "beat the closing line")
+         "clv_n": sum(1 for u in gu if u["clv"] is not None),
+         "clv_beat": sum(1 for u in gu if u["clv"] is not None and u["clv"] > 0),
+         "clv_mean": (sum(u["clv"] for u in gu if u["clv"] is not None) / sum(1 for u in gu if u["clv"] is not None))
+         if any(u["clv"] is not None for u in gu) else None,
          "sizes": [[p["stake"], p["res"] == "win"] for p in cash if p["res"] in ("win", "loss") and p["stake"] > 0]}
     b["asof"] = asof
     b["_ps"] = ps                                    # kept for the deep dive, built only for the wallets a card lists (wallet_line)
