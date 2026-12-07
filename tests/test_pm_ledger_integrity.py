@@ -192,7 +192,20 @@ def r(w, cid, oi, res="win", stake=100.0, mt="moneyline", ev_suffix="", avg=.5, 
             "gst": GST, "src": "backfill", "hedged": hedged, "split": False}
 
 
-class GameUnit(unittest.TestCase):
+class FlagOn(unittest.TestCase):
+    """PM_GAME_LEVEL_RECORDS=1 for the tests that exercise game-level counting."""
+    def setUp(self):
+        self._old = os.environ.get("PM_GAME_LEVEL_RECORDS")
+        os.environ["PM_GAME_LEVEL_RECORDS"] = "1"
+
+    def tearDown(self):
+        if self._old is None:
+            os.environ.pop("PM_GAME_LEVEL_RECORDS", None)
+        else:
+            os.environ["PM_GAME_LEVEL_RECORDS"] = self._old
+
+
+class GameUnit(FlagOn):
     def flagged(self, rows):
         GU.mark_cross_hedged(rows, mk_markets(), C.event_of)
         return {(x["cid"], x["oi"]) for x in rows if x.get("xh")}
@@ -260,6 +273,44 @@ class GameUnit(unittest.TestCase):
         closes[("tot2", 1)] = .48
         obs = CT.observations(rows, mk, closes, C.event_of)
         self.assertAlmostEqual(obs["w"][0][1], (0.10 * 100 + 0.05 * 100) / 200)
+
+
+class FlagOffKeepsRegisteredCounting(unittest.TestCase):
+    """Default (flag off): the registered side-card test population is untouched (docs/sharp-card-prereg.md)."""
+    def setUp(self):
+        self._old = os.environ.pop("PM_GAME_LEVEL_RECORDS", None)
+
+    def tearDown(self):
+        if self._old is not None:
+            os.environ["PM_GAME_LEVEL_RECORDS"] = self._old
+
+    def test_default_is_off(self):
+        self.assertFalse(GU.game_level())
+
+    def test_book_counts_every_position_and_keeps_cross_hedged_legs(self):
+        mk, rows = {}, []
+        for g in range(6):
+            for k, mt in enumerate(("moneyline", "spreads", "totals")):
+                cid = "g%d%s" % (g, mt)
+                mk[cid] = {"slug": "nba-chi-bkn-2026-01-%02d%s" % (g + 1, "" if k == 0 else "-x%d" % k), "mt": mt, "outs": ["Over", "Under"] if mt == "totals" else ["Bulls", "Nets"]}
+                rows.append(r("w", cid, 0, "win", mt=mt, settled=GST - 86400 * 30 + g))
+        b = C.Ledger(rows, mk, {"w": GST - 86400 * 100}, [], GST - 3600).stats("w", GST)["all"]
+        self.assertEqual((b["n"], b["w"], b["l"]), (18, 18, 0))     # old per-position count
+        mk2, rows2 = {}, []
+        for g in range(8):
+            for cid, oi, mt in ((f"m{g}", 0, "moneyline"), (f"s{g}", 1, "spreads")):
+                mk2[cid] = {"slug": f"nba-chi-bkn-2026-01-{g + 1:02d}", "mt": mt, "outs": ["Bulls", "Nets"]}
+                rows2.append(r("w", cid, oi, "win", mt=mt, settled=GST - 86400 * 30 + g))
+        s = C.Ledger(rows2, mk2, {"w": GST - 86400 * 100}, [], GST - 3600).stats("w", GST)
+        self.assertEqual(s["all"]["n"], 16)                          # contradicting legs still count, as before
+        self.assertFalse(any(x.get("xh") for x in rows2))
+
+    def test_clv_observation_is_one_per_game_and_market(self):
+        mk = mk_markets()
+        closes = {("ml", 0): .60, ("sp1", 0): .55, ("tot1", 0): .52}
+        rows = [r("w", "ml", 0, avg=.50), r("w", "sp1", 0, mt="spreads", avg=.50), r("w", "tot1", 0, mt="totals", avg=.50, stake=200.0)]
+        obs = CT.observations(rows, mk, closes, C.event_of)
+        self.assertEqual(len(obs["w"]), 3)
 
 
 if __name__ == "__main__":

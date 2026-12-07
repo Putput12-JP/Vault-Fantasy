@@ -173,7 +173,8 @@ def load_closes(holders, sport, markets, pm_closes):
 class Ledger:
     def __init__(self, rows, markets, first_seen, user_stats, run_at=None, closes=None, first_seen_pub=None):
         self.by_w = {}
-        GU.mark_cross_hedged(rows, markets, event_of)   # xh: legs that contradict inside one wallet x game (team sides, Over and Under)
+        if GU.game_level():
+            GU.mark_cross_hedged(rows, markets, event_of)   # xh: legs that contradict inside one wallet x game (team sides, Over and Under)
         for r in rows:
             self.by_w.setdefault(r["w"], []).append(r)
         for rs in self.by_w.values():
@@ -421,7 +422,7 @@ def book(rows, asof, markets, closes=None):
     plus a total is one result, not three to five. Dollars (stake, PnL, dollar ROI, l30 ROI) are the same sums as before. `usual`,
     `bets`, `sizes` and `_ps` stay per position: they size and describe legs, they are not a record."""
     ps = positions(rows, markets, closes)
-    gu = GU.game_units(ps)
+    gu = GU.game_units(ps) if GU.game_level() else ps   # flag off: every position is its own sample, as registered (pm_game_unit.py)
     wins = sum(u["res"] == "win" for u in gu)
     losses = sum(u["res"] == "loss" for u in gu)
     cash = [p for p in ps if not p["split"]]

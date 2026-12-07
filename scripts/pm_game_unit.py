@@ -15,7 +15,17 @@ holds the two rules every wallet record uses instead (build_pm_wallets.py alread
                        rate, flat ROI and the CLV counts are made of.
 
 Stored values only; nothing is estimated.
+
+FLAG. The registered side-card test (docs/sharp-card-prereg.md) is graded on the old per-position population: the past-winner
+n / W-L / ROI / last-30 / CLV counts that decided which wallets qualified. Changing that count mid-test would change who qualifies,
+so the game-level counting is OFF by default and turns on only with PM_GAME_LEVEL_RECORDS=1 (set it when the test closes or after
+the owner re-registers). Off = exactly the old numbers.
 """
+import os
+
+
+def game_level():
+    return os.environ.get("PM_GAME_LEVEL_RECORDS", "") == "1"
 
 
 def _group(mt, outs, oi):

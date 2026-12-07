@@ -47,7 +47,9 @@ def observations(rows, markets, closes, event_of):
     contradict (both teams across moneyline and spread, Over and Under) is left out, as a same-market hedge already was. `rows` are
     ledger rows, `closes` is {(cid, outcome index): close} (build_side_cards.load_closes), `event_of` maps a slug to its game key."""
     rows = list(rows)
-    GU.mark_cross_hedged(rows, markets, event_of)
+    lvl = GU.game_level()                             # flag off: the old one-per-wallet x game x market observation, as registered
+    if lvl:
+        GU.mark_cross_hedged(rows, markets, event_of)
     grp = {}
     for r in rows:
         avg, stake = r.get("avg"), r.get("stake") or 0
@@ -57,12 +59,13 @@ def observations(rows, markets, closes, event_of):
         if c is None:
             continue
         ev = event_of((markets.get(r["cid"]) or {}).get("slug")) or r["cid"]
-        g = grp.setdefault((r["w"], ev), [r["gst"], 0.0, 0.0])
+        g = grp.setdefault((r["w"], ev) if lvl else (r["w"], ev, r.get("mt")), [r["gst"], 0.0, 0.0])
         g[0] = min(g[0], r["gst"])
-        g[1] += (c - avg) * stake
-        g[2] += stake
+        g[1] += (c - avg) * stake if lvl else c - avg
+        g[2] += stake if lvl else 1
     out = collections.defaultdict(list)
-    for (w, _), (gst, s, st) in grp.items():
+    for k, (gst, s, st) in grp.items():
+        w = k[0]
         out[w].append((gst, s / st))
     for l in out.values():
         l.sort()
