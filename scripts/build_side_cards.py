@@ -340,7 +340,8 @@ def positions(rows, markets, closes=None):
         side = outs[r["oi"]] if r["oi"] < len(outs) else r["oi"]
         key = (event_of(mk.get("slug")) or r["cid"], r.get("mt"), side)
         p = pos.setdefault(key, {"ev": key[0], "stake": 0.0, "pnl": 0.0, "settled_at": 0, "split": False, "pxs": 0.0, "mt": r.get("mt"),
-                                 "clv_s": 0.0, "clv_st": 0.0, "first": None})
+                                 "clv_s": 0.0, "clv_st": 0.0, "first": None, "pushed": True})
+        p["pushed"] = p["pushed"] and r.get("res") == "push"    # a 0.5 resolution (postponed, cancelled, spread push) is neither a win nor a loss, whatever its real pnl sign
         if r.get("first") is not None:               # the position's first fill: the earliest `first` over its rungs (V2 since.json)
             p["first"] = r["first"] if p["first"] is None else min(p["first"], r["first"])
         close = closes.get((r["cid"], r["oi"])) if closes else None
@@ -354,7 +355,7 @@ def positions(rows, markets, closes=None):
         p["split"] = p["split"] or bool(r.get("split"))
     for p in pos.values():
         p["px"] = p["pxs"] / p["stake"] if p["stake"] > 0 else None
-        p["res"] = "win" if p["pnl"] > 1e-9 else "loss" if p["pnl"] < -1e-9 else "push"
+        p["res"] = ("push" if p["pushed"] else "win" if p["pnl"] > 1e-9 else "loss" if p["pnl"] < -1e-9 else "push")
         p["clv"] = p["clv_s"] / p["clv_st"] if p["clv_st"] > 0 else None   # stake-weighted close minus entry price, where a close is stored
     return list(pos.values())
 

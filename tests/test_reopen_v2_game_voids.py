@@ -30,6 +30,66 @@ class Reopen(unittest.TestCase):
         self.assertEqual(L['plays']['nofinal']['status'], 'void')
 
 
+class NcStateStanford(unittest.TestCase):
+    """The Oct 23 2026 NC State at Stanford moneyline (cfb:289606): ESPN calls NC State football NCSU, the feed NCST."""
+
+    def test_codes_match(self):
+        self.assertEqual(B.n('NCSU', 'cfb'), B.n('NCST', 'cfb'))
+        self.assertEqual(B.n('NCSU', 'cbb'), B.n('NCST', 'cbb'))
+
+    def test_backfill_stores_the_final_then_the_void_reopens(self):
+        import json
+        import tempfile
+        d = tempfile.mkdtemp()
+        led = os.path.join(d, 'v2_plays.json')
+        start = 1792809000
+        play = {'id': 'b|cfb:289606|ml|home|Stanford to win', 'status': 'void', 'kind': 'book', 'sport': 'cfb', 'start': start, 'units': 0, 'settledAt': 9,
+                'game': {'gk': 'cfb:289606', 'away': 'NCST', 'home': 'STAN'}}
+        json.dump({'plays': {play['id']: play}}, open(led, 'w'))
+        ev = {'date': '2026-10-24T02:30Z', 'competitions': [{'status': {'type': {'completed': True}}, 'competitors': [
+            {'homeAway': 'home', 'team': {'abbreviation': 'STAN'}, 'score': '31'}, {'homeAway': 'away', 'team': {'abbreviation': 'NCSU'}, 'score': '28'}]}]}
+        old = (B.REC, B.RES, B.board)
+        B.REC, B.RES, B.board = os.path.join(d, 'none.json'), os.path.join(d, 'res.json'), lambda sport, day: [ev]
+        try:
+            B.main(['--plays', led])
+            res = json.load(open(B.RES))
+        finally:
+            B.REC, B.RES, B.board = old
+        self.assertEqual((res['cfb:289606']['home'], res['cfb:289606']['away']), (31, 28))
+        L = json.load(open(led))
+        self.assertEqual(R.reopen(L, res, 2000), 1)
+        self.assertEqual(L['plays'][play['id']]['status'], 'open')
+
+
+class StaleVoidGuard(unittest.TestCase):
+    DAY = 86400
+
+    def test_lists_a_game_row_void_over_seven_days_with_no_final(self):
+        now = 100 * self.DAY
+        L = {'plays': {'old': row('void', gk='cfb:1', start=now - 8 * self.DAY, id='old'),
+                       'fresh': row('void', gk='cfb:2', start=now - 6 * self.DAY, id='fresh'),
+                       'hasfinal': row('void', gk='cfb:3', start=now - 9 * self.DAY, id='hasfinal'),
+                       'prop': row('void', kind='prop', gk='cfb:4', start=now - 9 * self.DAY, id='prop'),
+                       'won': row('won', gk='cfb:5', start=now - 9 * self.DAY, id='won')}}
+        self.assertEqual(R.stale_voids(L, {'cfb:3': {'home': 1, 'away': 0}}, now), ['old'])
+
+    def test_check_exits_nonzero_and_names_the_ids(self):
+        import json
+        import tempfile
+        d = tempfile.mkdtemp()
+        json.dump({'plays': {'x': row('void', gk='cfb:1', start=1000, id='the-stale-id')}}, open(os.path.join(d, 'v2_plays.json'), 'w'))
+        rp = os.path.join(d, 'r.json')
+        json.dump({}, open(rp, 'w'))
+        import subprocess
+        out = subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(__file__), '..', 'scripts', 'reopen_v2_game_voids.py'),
+                              '--dir', d, '--results', rp, '--check'], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 1)
+        self.assertIn('the-stale-id', out.stderr)
+        json.dump({'plays': {}}, open(os.path.join(d, 'v2_plays.json'), 'w'))
+        self.assertEqual(subprocess.run([sys.executable, '-I', os.path.join(os.path.dirname(__file__), '..', 'scripts', 'reopen_v2_game_voids.py'),
+                                         '--dir', d, '--results', rp, '--check'], capture_output=True).returncode, 0)
+
+
 class NbaCodes(unittest.TestCase):
     def test_espn_short_codes_match_the_feed(self):
         for espn, feed in (('SA', 'SAS'), ('GS', 'GSW'), ('NY', 'NYK'), ('NO', 'NOP'), ('UTAH', 'UTA'), ('WSH', 'WAS')):

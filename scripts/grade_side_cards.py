@@ -57,7 +57,24 @@ def flat_profit(final, oi, price):
         return "win", 1.0 / price - 1.0
     if v == 0.0:
         return "loss", -1.0
-    return "push", 0.0
+    # A 0.5 resolution (a push, a postponed or cancelled game) is a real payout: Polymarket pays 0.5 per share, so 1 unit at `price` buys
+    # 1/price shares and returns 0.5/price. Profit is 0.5/price - 1 (0.0 at 50 cents, +0.25 at 40 cents). The label stays "push".
+    return "push", 0.5 / price - 1.0
+
+
+def void_regrade_ok(old, new):
+    """True when a stored ESPN-postponed void row should be replaced by the row grade() now builds: the market has since resolved
+    (a 0.5 final pays real money), so the shown size is regraded like its shadow siblings, which were graded when the market resolved.
+    Only a 50/50 final qualifies: a game replayed later and decided win or loss stays void (decided 2026-11-17)."""
+    return (old.get("status") == "void" and new.get("status") == "graded" and new.get("res") == "push"
+            and all(v == 0.5 for v in (new.get("final") or [])) and bool(new.get("final")))
+
+
+def push_flat_stale(old, new):
+    """True when a stored push row was graded before pushes paid 0.5/price - 1 (it holds flat 0.0) and the same final now grades to a
+    different flat. Only a push row whose stored final is still 0.5 qualifies; a win or loss never moves."""
+    return (old.get("res") == "push" and old.get("status") == "graded" and new.get("status") == "graded" and new.get("res") == "push"
+            and old.get("flat") is not None and abs(old["flat"] - new["flat"]) > 1e-9)
 
 
 def close_for(closes, sport, ev, group, line, outs, side):
@@ -493,6 +510,10 @@ def main():
                 # a correction, not a new grade: the row was written unpriced from a recording gap (prices logged only on change)
                 fixed[r["key"]] = dict(r, corrected={"at": now, "was": "unpriced", "why": "price re-read unchanged at "
                                                      + time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(r["price_t"])) + ", before the lock"})
+            elif push_flat_stale(old, r):
+                fixed[r["key"]] = dict(r, corrected={"at": now, "was": f"push paid {old['flat']}", "why": "a 0.5 resolution pays 0.5/price - 1 (Polymarket pays 0.5 per share)"})
+            elif void_regrade_ok(old, r):
+                fixed[r["key"]] = dict(r, corrected={"at": now, "was": "void", "why": "the postponed game's market resolved 50/50: a real 0.5 payout, regraded like its sibling rows"})
         waiting += wait
     if fixed:
         rewrite_rows(a.out, fixed)

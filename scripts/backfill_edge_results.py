@@ -22,7 +22,7 @@ RES = os.path.join(ROOT, 'data', 'exchange_edge_results.json')
 SCORE = {'nfl': 'football/nfl/scoreboard', 'cfb': 'football/college-football/scoreboard?groups=80&limit=400', 'nba': 'basketball/nba/scoreboard',
          'cbb': 'basketball/mens-college-basketball/scoreboard?groups=50&limit=400'}   # cbb added 2026-11-21: CBB plays had no fallback and sat open (groups=50 is all of Division I)
 ALIAS = {'WSH': 'WAS', 'LA': 'LAR', 'JAC': 'JAX', 'LVR': 'LV', 'OAK': 'LV'}
-SPORT_ALIAS = {'cfb': {'CHA': 'CLT'},
+SPORT_ALIAS = {'cfb': {'CHA': 'CLT', 'NCSU': 'NCST'},   # ESPN's NC State football code is NCSU, the feed's is NCST: the Oct 23 2026 NC State at Stanford final was never matched and a +2.65u winner sat void
                'cbb': {'NCSU': 'NCST'},
                'nba': {'SA': 'SAS', 'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'UTAH': 'UTA'}}   # ESPN's short NBA codes -> the feed's      # the feed's college abbreviation where it differs from ESPN's (CHA is the Hornets in the NBA, so this is per sport)
 n = lambda x, sp=None: SPORT_ALIAS.get(sp, {}).get(x) or ALIAS.get(x, x)
