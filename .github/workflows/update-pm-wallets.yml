@@ -24,7 +24,7 @@ jobs:
         run: |
           python3 scripts/build_pm_wallets.py --sport=nfl --max=80
           python3 scripts/build_pm_wallets.py --sport=cfb --max=200
-          python3 scripts/build_pm_wallets.py --sport=nba --max=40
+          python3 scripts/build_pm_wallets.py --sport=nba --max=200   # TEMPORARY (2026-12-07): fresh NBA scorecard after the start-time guard; put back to 40 once data/pm_wallets_nba.json has ~1,000 processed
           # College basketball: Polymarket settled 652 CBB games in its first week (Nov 3-10, 2026); 900 keeps up with room to spare.
           python3 scripts/build_pm_wallets.py --sport=cbb --max=900
       # NBA target only; it pools NFL/CFB/NBA and deliberately leaves CBB out (adding it would move the NBA ranking).
