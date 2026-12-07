@@ -1,0 +1,383 @@
+<!doctype html>
+<!--
+  TRADE CALC, BLEND MOCK (round 2). Football's design system in the NBA layout language.
+
+  Carried over from Football
+  - The design system itself: vault-ds.css loaded verbatim (tokens, themes via [data-theme], Archivo + JetBrains Mono),
+    and its classes used as shipped: .v-card, .v-card-inset, .v-glass, .v-btn (+ .ghost .sm .sheen), .v-pos, .v-pill, .v-tag,
+    .vseg, .v-bar, .v-avatar, .v-ichip, .t-label, .t-data, .t-title, .press.
+  - The Trade Calc signatures: the big colour-coded verdict word ("You're overpaying", green for a win, red for an overpay),
+    the centred balance bar with the FAIR tick and the two team names above it, the Market vs My Board truth rows with
+    their coloured dots and the Edge read line, side cards with avatar + position badge + value, the Dynasty/Redraft and
+    Market/My Board toggles, and the Matchmaker / Exploit Finder / Idea Generator engine tabs with the "tuned on real trades" line.
+  - The ambient sky orbs behind the page, glass verdict surface, and the Send trade on Sleeper action with its honest note.
+
+  Borrowed from NBA
+  - Layout only: left sidebar with the product switcher pill and all nine pages, sticky context header (title, league line,
+    team pickers, Clear deal), verdict-first stack with calm hairline cards, one primary action per view, engines inside one
+    tabbed card, floating glass tab bar on phones, and content-first phone order (verdict, then the two sides, no blurbs).
+
+  No new colours, fonts or radii. Figures are the El Dinistia 2.0 (Putput) values already in trade-calc.html; a dash means not captured.
+-->
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trade Calc, Blend mock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../vault-ds.css">
+<link rel="stylesheet" href="blend.css">
+<style>
+/* Trade Calc page CSS. Every class is tcb- prefixed. Reads vault-ds.css tokens only. */
+.tcb-teams{display:flex;align-items:center;gap:8px;flex:1 1 360px;min-width:0;max-width:520px}
+.tcb-sel{position:relative;flex:1 1 0;min-width:0}
+.tcb-sel select{appearance:none;-webkit-appearance:none;width:100%;height:40px;padding:0 32px 0 12px;border-radius:var(--radius-md);border:1px solid var(--border2);background:var(--s1);color:var(--text);font-weight:600;font-size:var(--t-secondary);cursor:pointer;text-overflow:ellipsis}
+.tcb-sel svg{position:absolute;right:11px;top:50%;width:14px;height:14px;margin-top:-7px;stroke:var(--muted);fill:none;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.tcb-swap{flex:none;width:40px;height:40px}
+.sr{position:absolute;left:-9999px}
+.tcb-hbtn{min-height:40px}
+
+.tcb-modes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tcb-ctx{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+
+/* Verdict: Football's glass surface and big coloured word, NBA's verdict-first position. */
+.tcb-verdict{position:relative;padding:24px;overflow:hidden;box-shadow:var(--shadow-card)}
+.tcb-vgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:32px;align-items:center}
+.tcb-vmain{min-width:0}
+.tcb-word{font-size:var(--t-hero);margin:10px 0 6px;font-weight:800}
+.tcb-word.down{color:var(--qb)}.tcb-word.up{color:var(--rb)}.tcb-word.even{color:var(--te)}.tcb-word.na{color:var(--muted)}
+.tcb-sub{margin:0;color:var(--muted);font-size:var(--t-secondary);line-height:1.5}
+.tcb-bal{margin-top:18px}
+.tcb-bl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.tcb-bl .a{color:var(--accent2)}.tcb-bl .b{color:var(--violet)}
+.tcb-track{position:relative;height:16px;border-radius:6px;background:var(--bg);border:1px solid var(--border);overflow:hidden}
+.tcb-fa{position:absolute;left:0;top:0;bottom:0;width:41.1%;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width var(--dur-rail) var(--ease-rail)}
+.tcb-fb{position:absolute;right:0;top:0;bottom:0;width:58.9%;background:linear-gradient(90deg,var(--violet),var(--accent));opacity:.32}
+.tcb-band{position:absolute;top:0;bottom:0;left:43.8%;width:12.4%;border-left:1px solid var(--rb);border-right:1px solid var(--rb);background:color-mix(in srgb,var(--rb) 22%,transparent)}
+.tcb-tick{position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--text);opacity:.5;transform:translateX(-50%)}
+.tcb-nums{display:flex;justify-content:space-between;margin-top:10px}
+.tcb-nums b{font-size:var(--t-h2);color:var(--text)}
+.tcb-nums span{display:flex;flex-direction:column;gap:2px}
+.tcb-nums span:last-child{text-align:right}
+.tcb-legend{margin:10px 0 0;color:var(--muted);font-size:var(--t-secondary)}
+.tcb-act{display:flex;flex-direction:column;gap:8px}
+.tcb-act .v-btn{width:100%;justify-content:center;min-height:44px}
+.tcb-act .row{display:flex;gap:8px}
+.tcb-act .row .v-btn{flex:1;min-height:36px}
+.tcb-act .v-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tcb-note{margin:0;color:var(--muted);font-size:var(--t-secondary)}
+
+/* Sides */
+.tcb-deal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tcb-side{padding:16px;display:flex;flex-direction:column;gap:8px}
+.tcb-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+.tcb-hd h2{margin:0}
+.tcb-it{display:grid;grid-template-columns:36px minmax(0,1fr) auto 36px;align-items:center;gap:12px;min-height:56px;padding:8px 6px 8px 10px}
+.tcb-nm{min-width:0}
+.tcb-nm b{display:block;font-weight:600;font-size:var(--t-body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcb-meta{display:flex;align-items:center;gap:8px;color:var(--muted);margin-top:4px;font-size:var(--t-micro)}
+.tcb-meta .v-pos{padding:2px 7px}
+.tcb-av.QB{box-shadow:0 0 0 2px color-mix(in srgb,var(--qb) 55%,transparent)}
+.tcb-av.pk{border-radius:var(--radius-md);box-shadow:none}
+.tcb-av svg{width:16px;height:16px;fill:currentColor}
+.tcb-val{font-size:var(--t-body)}
+.tcb-x{width:36px;height:36px;border-radius:var(--radius-md);border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;position:relative}
+.tcb-x:hover{background:var(--s3);color:var(--text)}
+.tcb-x svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.tcb-add{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px dashed var(--border2);border-radius:var(--radius-md);color:var(--muted);font-size:var(--t-secondary)}
+.tcb-add svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+
+/* Market vs My Board */
+.tcb-truth{padding:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+.tcb-truth h2{margin:0 0 14px}
+.tcb-row{display:grid;grid-template-columns:190px minmax(0,1fr) 64px;align-items:center;gap:12px;padding:8px 0}
+.tcb-row + .tcb-row{border-top:1px solid var(--border)}
+.tcb-src{display:flex;align-items:center;gap:8px;font-size:var(--t-secondary);color:var(--text2);font-weight:600}
+.tcb-src .dot{width:8px;height:8px}
+.tcb-src{white-space:nowrap}
+.tcb-src small{color:var(--muted);font-weight:400;font-size:var(--t-micro)}
+@media (max-width:820px){.tcb-src small{display:none}}
+.tcb-row .t-data{text-align:right}
+.tcb-row .v-bar i{background:var(--accent2)}
+.tcb-row.mine .v-bar i{background:var(--te)}
+.tcb-edge{display:flex;gap:10px;align-items:flex-start;padding-top:2px}
+.tcb-edge p{margin:0;color:var(--text2);font-size:var(--t-secondary);line-height:1.5}
+.tcb-edge p b{color:var(--text);font-weight:600}
+.tcb-edge .t-label{color:var(--accent2);padding-top:2px;flex:none}
+.up{color:var(--rb)}.down{color:var(--red2)}
+
+/* Rosters */
+.tcb-ros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.tcb-rtab{display:none}
+.tcb-roster{padding:20px}
+.tcb-grp{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--border)}
+.tcb-grp:first-of-type{border-top:0}
+.tcb-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tcb-c{position:relative;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--border);background:var(--s2);color:var(--text);cursor:pointer;font-size:var(--t-secondary);font-weight:500}
+.tcb-c:hover{border-color:var(--border3)}
+.tcb-c em{font-family:var(--font-mono);font-weight:700;font-size:var(--t-label);color:var(--muted);font-style:normal}
+.tcb-c.in{border-color:var(--accent2);background:var(--s3)}
+.tcb-c.in::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--rb)}
+
+/* Engines */
+.tcb-eng{padding:20px}
+.tcb-eng .vseg{margin:12px 0 14px;max-width:100%}
+.tcb-eng .vseg .t-data{margin-left:6px;opacity:.7}
+.tcb-prov{color:var(--muted);font-size:var(--t-secondary);margin:0 0 14px}
+.tcb-prov b{color:var(--text2)}
+.tcb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tcb-card{padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tcb-card .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tcb-card h3{margin:0;font-size:var(--t-body);font-weight:700}
+.tcb-card p{margin:0;color:var(--text2);font-size:var(--t-secondary)}
+.tcb-card .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;flex-wrap:wrap}
+.tcb-card .v-btn{min-height:36px}
+.tcb-empty{padding:18px;border:1px dashed var(--border2);border-radius:var(--radius-md);color:var(--text2);font-size:var(--t-secondary)}
+.tcb-pane[hidden]{display:none}
+.tcb-foot{color:var(--muted);font-size:var(--t-secondary);margin:4px 0 0}
+
+main{gap:16px}
+@media (max-width:1180px){
+  .tcb-vgrid{grid-template-columns:1fr;gap:20px}
+}
+@media (max-width:820px){
+  .bar{flex-wrap:wrap;row-gap:8px}
+  .bar .sub{display:none}
+  .tcb-teams{order:3;flex-basis:100%;max-width:none}
+  .tcb-sel select{height:44px}
+  .tcb-swap{width:44px;height:44px}
+  .tcb-hbtn{min-height:44px}
+  main{gap:12px}
+  .tcb-verdict{padding:16px}
+  .tcb-vgrid{gap:14px}
+  .tcb-word{font-size:30px;margin:8px 0 4px}
+  .tcb-bal{margin-top:12px}
+  .tcb-legend,.tcb-note,.tcb-act .row{display:none}
+  .tcb-deal{grid-template-columns:1fr;gap:12px}
+  .tcb-side{padding:12px;gap:6px}
+  .tcb-it{min-height:52px;grid-template-columns:32px minmax(0,1fr) auto 44px;gap:10px}
+  .tcb-it .v-avatar{width:32px;height:32px}
+  .tcb-x{width:44px;height:44px}
+  .tcb-add{display:none}
+  .tcb-meta{margin-top:2px}
+  .tcb-meta .v-pos,.tcb-meta .v-pill{padding:1px 6px}
+  .tcb-modes{order:3}
+  .tcb-ctx{display:none}
+  .tcb-truth{grid-template-columns:1fr;gap:16px;padding:16px}
+  .tcb-row{grid-template-columns:104px minmax(0,1fr) 60px}
+  .tcb-truth .tcb-mobshare{display:flex}
+  .tcb-rtab{display:inline-flex}
+  .tcb-ros{grid-template-columns:1fr}
+  .tcb-ros[data-show="a"] .tcb-roster[data-r="b"],.tcb-ros[data-show="b"] .tcb-roster[data-r="a"]{display:none}
+  .tcb-roster,.tcb-eng{padding:16px}
+  .tcb-grp{grid-template-columns:40px minmax(0,1fr)}
+  .tcb-c::after{content:"";position:absolute;inset:-4px}
+  .tcb-grid{grid-template-columns:1fr}
+  .tcb-card .v-btn{min-height:44px}
+}
+.tcb-mobshare{display:none;gap:8px}
+.tcb-mobshare .v-btn{flex:1;min-height:44px;justify-content:center}
+@media (min-width:821px){.tcb-truth .tcb-mobshare{display:flex}.tcb-mobshare .v-btn{min-height:36px}}
+@media (prefers-reduced-motion:reduce){.tcb-fa{transition:none}.v-btn .sheen{display:none}}
+</style></head><body>
+<div class="app">
+<aside class="sidebar">
+  <div class="pill-switch"><span class="dot"></span>Vault Football<span class="chev">&#9662;</span></div>
+  <nav class="nav-g" aria-label="Team"><span class="kicker">Team</span>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.5-4.6-4-5.5"/></svg>My Team</a>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></svg>Portfolio</a>
+  </nav>
+  <nav class="nav-g" aria-label="Research"><span class="kicker">Research</span>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Research</a>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h14M4 18h8M18 5v6M15 8l3-3 3 3"/></svg>My Rankings</a>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Draft Vault</a>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg>Season Sim</a>
+  </nav>
+  <nav class="nav-g" aria-label="League"><span class="kicker">League</span>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><path d="M5 4h14v4a7 7 0 0 1-14 0V4zM9 20h6M12 15v5M5 6H3v1a3 3 0 0 0 3 3M19 6h2v1a3 3 0 0 1-3 3"/></svg>League</a>
+    <a class="nav-i" aria-current="page" href="#"><svg viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></svg>Trade Calc</a>
+    <a class="nav-i" href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Betting</a>
+  </nav>
+  <div class="side-foot"><span class="avatar">P</span><span>Putput<br><span class="muted" style="font-size:12px">Sleeper</span></span></div>
+</aside>
+<div class="inset">
+<header class="bar">
+  <div><h1>Trade Calc</h1><div class="sub t-data">El Dinistia 2.0 &middot; Dynasty &middot; SF &middot; 12 teams</div></div>
+  <span class="grow"></span>
+  <div class="tcb-teams">
+    <label class="tcb-sel"><span class="sr">Your team</span>
+      <select id="tc-ta"><option>Putput (You)</option></select>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+    <button class="ibtn tcb-swap" type="button" aria-label="Swap teams"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></button>
+    <label class="tcb-sel"><span class="sr">Trade partner</span>
+      <select id="tc-tb"></select>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></label>
+  </div>
+  <button class="v-btn ghost sm tcb-hbtn press" type="button">Clear deal</button>
+</header>
+<main>
+
+<section class="tcb-modes" aria-label="Valuation">
+  <div class="vseg" role="group" aria-label="League type" id="tc-vm">
+    <button type="button" class="on" data-v="dyn" aria-pressed="true">Dynasty</button>
+    <button type="button" data-v="re" aria-pressed="false">Redraft</button>
+  </div>
+  <div class="vseg" role="group" aria-label="Value source" id="tc-src">
+    <button type="button" class="on" data-s="mkt" aria-pressed="true">Market</button>
+    <button type="button" data-s="mine" aria-pressed="false">My Board</button>
+  </div>
+  <span class="tcb-ctx"><span class="v-pill mono">SF</span><span class="v-pill mono">12-TEAM</span><span class="v-pill mono">PPR</span><span class="v-pill mono">TE+</span></span>
+</section>
+
+<section class="v-glass tcb-verdict" aria-label="Verdict" aria-live="polite">
+  <div class="v-orb sky" style="width:260px;height:260px;right:-60px;top:-110px"></div>
+  <div class="tcb-vgrid">
+    <div class="tcb-vmain">
+      <span class="t-label" id="tc-vk">Verdict &middot; Dynasty &middot; Market</span>
+      <div class="v-h tcb-word down" id="tc-word">You&rsquo;re overpaying</div>
+      <p class="tcb-sub" id="tc-line">Scotty13 nets 2,319 more value (30% edge).</p>
+      <div class="tcb-bal">
+        <div class="tcb-bl"><span class="t-micro a">PUTPUT</span><span class="t-micro" style="color:var(--muted)">FAIR</span><span class="t-micro b">SCOTTY13</span></div>
+        <div class="tcb-track" role="img" aria-label="Value received, Putput 5,360 versus Scotty13 7,679"><span class="tcb-fb" id="tc-fb"></span><span class="tcb-fa" id="tc-fa"></span><span class="tcb-band" id="tc-band"></span><span class="tcb-tick"></span></div>
+        <div class="tcb-nums"><span><span class="t-label">Putput gets</span><b class="t-data" id="tc-ga">5,360</b></span><span><span class="t-label">Scotty13 gets</span><b class="t-data" id="tc-gb">7,679</b></span></div>
+        <p class="tcb-legend">Fair zone: within 22% edge, the median real trade.</p>
+      </div>
+    </div>
+    <div class="tcb-act">
+      <button class="v-btn press" type="button"><span class="sheen"></span><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>Send trade on Sleeper</button>
+      <p class="tcb-note">Sleeper&rsquo;s API can&rsquo;t submit trades. This copies the offer and opens your Sleeper trade screen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="tcb-deal" aria-label="Trade">
+  <div class="v-card tcb-side" id="tc-sa">
+    <div class="tcb-hd"><span class="t-label">Putput sends</span><span class="t-data" id="tc-tot-a" style="color:var(--text2)">&ndash;</span></div>
+    <div class="v-card-inset tcb-it"><span class="v-avatar tcb-av QB">JL</span><div class="tcb-nm"><b>Jordan Love</b><span class="tcb-meta"><span class="v-pos QB">QB</span><span class="t-data">GB</span></span></div><span class="t-data tcb-val" data-dm="5,084">5,084</span><button class="tcb-x press press-chip" aria-label="Remove Jordan Love"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="v-card-inset tcb-it"><span class="v-ichip tcb-av pk" style="width:36px;height:36px"><svg viewBox="0 0 24 24"><path d="M12 3l8 9-8 9-8-9z"/></svg></span><div class="tcb-nm"><b>2027 1st Mid</b><span class="tcb-meta"><span class="v-pill mono">PICK</span></span></div><span class="t-data tcb-val" data-dm="2,595">2,595</span><button class="tcb-x press press-chip" aria-label="Remove 2027 1st Mid"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tcb-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add from roster below</div>
+  </div>
+  <div class="v-card tcb-side" id="tc-sb">
+    <div class="tcb-hd"><span class="t-label">Scotty13 sends</span><span class="t-data" id="tc-tot-b" style="color:var(--text2)">&ndash;</span></div>
+    <div class="v-card-inset tcb-it"><span class="v-avatar tcb-av QB">JD</span><div class="tcb-nm"><b>Jayden Daniels</b><span class="tcb-meta"><span class="v-pos QB">QB</span><span class="t-data">WAS</span></span></div><span class="t-data tcb-val" data-dm="5,360">5,360</span><button class="tcb-x press press-chip" aria-label="Remove Jayden Daniels"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="tcb-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add from roster below</div>
+  </div>
+</section>
+
+<section class="v-card tcb-truth" aria-label="Market versus my board">
+  <div>
+    <h2 class="t-h2">Market vs My Board</h2>
+    <div class="tcb-row"><span class="tcb-src"><span class="dot" style="background:var(--accent2)"></span>Market <small>FantasyCalc</small></span><div class="v-bar"><i style="width:100%"></i></div><b class="t-data down" id="tc-nm">&minus;2,319</b></div>
+    <div class="tcb-row mine"><span class="tcb-src"><span class="dot" style="background:var(--te)"></span>My Board <small>your rankings</small></span><div class="v-bar"><i style="width:16.8%"></i></div><b class="t-data down">&minus;390</b></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="tcb-edge"><span class="t-label">Edge read</span><p><b>Your board likes this 1,929 more than the market.</b> If your rankings are right, that gap is your edge. <span class="muted">(net to you)</span></p></div>
+    <div class="tcb-mobshare"><button class="v-btn ghost sm press" type="button">Share image</button><button class="v-btn ghost sm press" type="button">Copy offer</button></div>
+  </div>
+</section>
+
+<section class="tcb-ros" data-show="a" id="tc-ros" aria-label="Rosters">
+  <div class="v-card tcb-roster" data-r="a">
+    <div class="tcb-hd"><h2 class="t-h2">Putput roster</h2><span class="t-secondary">Tap to add</span></div>
+    <div class="vseg fluid tcb-rtab" role="group" aria-label="Roster" id="tc-rt" style="margin-bottom:10px"><button type="button" class="on" data-r="a" aria-pressed="true">Putput</button><button type="button" data-r="b" aria-pressed="false">Scotty13</button></div>
+    <div class="tcb-grp"><span class="v-pos QB">QB</span><div class="tcb-chips"><button class="tcb-c in">Love <em>5.1k</em></button><button class="tcb-c">Simpson <em>2.0k</em></button><button class="tcb-c">Murray <em>1.2k</em></button><button class="tcb-c">Beck <em>1.1k</em></button><button class="tcb-c">DeVito <em>1.0k</em></button><button class="tcb-c">Allar <em>1.0k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos RB">RB</span><div class="tcb-chips"><button class="tcb-c">Robinson <em>9.3k</em></button><button class="tcb-c">Hampton <em>3.5k</em></button><button class="tcb-c">Brown <em>2.5k</em></button><button class="tcb-c">Henry <em>2.4k</em></button><button class="tcb-c">Pacheco <em>0.6k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos WR">WR</span><div class="tcb-chips"><button class="tcb-c">Tate <em>4.5k</em></button><button class="tcb-c">Rice <em>2.4k</em></button><button class="tcb-c">Adams <em>2.0k</em></button><button class="tcb-c">Meyers <em>1.4k</em></button><button class="tcb-c">Lane <em>1.3k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos TE">TE</span><div class="tcb-chips"><button class="tcb-c">Kelce <em>1.6k</em></button><button class="tcb-c">Raridon <em>1.4k</em></button><button class="tcb-c">Roush <em>1.0k</em></button><button class="tcb-c">Dulcich <em>0.9k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pill mono" style="justify-self:start">PICK</span><div class="tcb-chips"><button class="tcb-c in">2027 1st Mid <em>2.6k</em></button><button class="tcb-c">2028 1st Mid <em>1.9k</em></button><button class="tcb-c">2029 1st Mid <em>1.6k</em></button><button class="tcb-c">2027 2nd <em>1.4k</em></button><button class="tcb-c">2028 2nd <em>1.2k</em></button><button class="tcb-c">2027 3rd <em>0.9k</em></button></div></div>
+  </div>
+  <div class="v-card tcb-roster" data-r="b">
+    <div class="tcb-hd"><h2 class="t-h2">Scotty13 roster</h2><span class="t-secondary">Tap to add</span></div>
+    <div class="tcb-grp"><span class="v-pos QB">QB</span><div class="tcb-chips"><button class="tcb-c">Williams <em>7.7k</em></button><button class="tcb-c in">Daniels <em>5.4k</em></button><button class="tcb-c">McCarthy <em>2.0k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos RB">RB</span><div class="tcb-chips"><button class="tcb-c">McGowan <em>1.1k</em></button><button class="tcb-c">Vaki <em>0.8k</em></button><button class="tcb-c">Jr. <em>0.7k</em></button><button class="tcb-c">Davis <em>0.3k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos WR">WR</span><div class="tcb-chips"><button class="tcb-c">Egbuka <em>2.9k</em></button><button class="tcb-c">McConkey <em>2.6k</em></button><button class="tcb-c">Jr. <em>1.7k</em></button><button class="tcb-c">Addison <em>1.7k</em></button><button class="tcb-c">Stribling <em>1.7k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pos TE">TE</span><div class="tcb-chips"><button class="tcb-c">Kincaid <em>1.9k</em></button><button class="tcb-c">Mayer <em>1.4k</em></button><button class="tcb-c">Andrews <em>1.1k</em></button><button class="tcb-c">Helm <em>0.8k</em></button></div></div>
+    <div class="tcb-grp"><span class="v-pill mono" style="justify-self:start">PICK</span><div class="tcb-chips"><button class="tcb-c">2027 1st Early <em>3.9k</em></button><button class="tcb-c">2027 1st Mid <em>2.6k</em></button><button class="tcb-c">2027 1st Late <em>2.0k</em></button><button class="tcb-c">2028 1st Mid <em>1.9k</em></button><button class="tcb-c">2027 2nd <em>1.4k</em></button><button class="tcb-c">2029 1st Late <em>1.3k</em></button></div></div>
+  </div>
+</section>
+
+<section class="v-card tcb-eng" aria-label="Trade engines">
+  <div class="tcb-hd" style="margin:0"><h2 class="t-h2">Trade engines</h2><span class="t-secondary">Every idea loads into the calculator</span></div>
+  <div class="vseg scroll" role="tablist" aria-label="Engine" id="tc-et">
+    <button type="button" role="tab" class="on" data-e="match" aria-selected="true">Matchmaker<span class="t-data">0</span></button>
+    <button type="button" role="tab" data-e="exploit" aria-selected="false">Exploit Finder<span class="t-data">4</span></button>
+    <button type="button" role="tab" data-e="ideas" aria-selected="false">Idea Generator<span class="t-data">4</span></button>
+  </div>
+  <p class="tcb-prov">Tuned on <b class="t-data">703,238</b> real dynasty superflex trades (<span class="t-data">994,491</span> across <span class="t-data">114,816</span> Sleeper leagues).</p>
+
+  <div class="tcb-pane" data-p="match">
+    <div class="tcb-empty">No mutual-win packages inside the 22% / 15% band right now. You can come out up to 22% ahead, never more than 15% behind. Try the Idea Generator.</div>
+  </div>
+
+  <div class="tcb-pane" data-p="exploit" hidden>
+    <div class="tcb-grid">
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag value">BUY LOW</span><span class="v-pos QB">QB</span><h3>Josh Allen</h3><span class="muted t-data" style="font-size:12px">30.5y</span></div>
+        <p>McKayWall32 is a soft rebuild at 2&ndash;10. He produces now, worth more to your QB room than to their timeline.</p>
+        <div class="foot"><span class="t-data" style="font-size:13px">Send Luther Burden III &middot; <span class="up">45% accept</span></span><button class="v-btn ghost sm press" type="button">Build this offer</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag value">BUY LOW</span><span class="v-pos QB">QB</span><h3>Joe Burrow</h3><span class="muted t-data" style="font-size:12px">30y</span></div>
+        <p>Bwall95 is a soft rebuild at 4&ndash;8. He produces now, worth more to your QB room than to their timeline.</p>
+        <div class="foot"><span class="t-data" style="font-size:13px">Send Luther Burden III &middot; <span class="up">48% accept</span></span><button class="v-btn ghost sm press" type="button">Build this offer</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag sugg">MARKET DISCOUNT</span><span class="v-pos WR">WR</span><h3>CeeDee Lamb</h3><span class="muted t-data" style="font-size:12px">27.7y</span></div>
+        <p><b class="t-data" style="color:var(--text)">&minus;64%</b> vs book across <span class="t-data">945</span> tracked trades. Pay the market price, not the book price.</p>
+        <div class="foot"><span class="t-data" style="font-size:13px">Send Josh Jacobs + Parker Washington &middot; <span class="up">38% accept</span></span><button class="v-btn ghost sm press" type="button">Build this offer</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag sugg">MARKET DISCOUNT</span><span class="v-pos RB">RB</span><h3>Javonte Williams</h3><span class="muted t-data" style="font-size:12px">26.6y</span></div>
+        <p><b class="t-data" style="color:var(--text)">&minus;60%</b> vs book across <span class="t-data">970</span> tracked trades. Pay the market price, not the book price.</p>
+        <div class="foot"><span class="t-data" style="font-size:13px">Send Josh Jacobs + Kyren Williams &middot; <span class="up">57% accept</span></span><button class="v-btn ghost sm press" type="button">Build this offer</button></div></div>
+    </div>
+  </div>
+
+  <div class="tcb-pane" data-p="ideas" hidden>
+    <div class="tcb-grid">
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag gold">1-FOR-2 DEPTH SPLIT</span></div><h3>jdisher44 <span class="muted" style="font-weight:400;font-size:13px">Middle</span></h3>
+        <p>Get Zach Charbonnet + Jeremiyah Love<br>Send Luther Burden III</p>
+        <div class="foot"><span class="t-data" style="font-size:13px"><span class="up">+1,083</span> net dyn &middot; 58% accept</span><button class="v-btn ghost sm press" type="button">Load</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag gold">1-FOR-2 DEPTH SPLIT</span></div><h3>COUSIN TEAM <span class="muted" style="font-weight:400;font-size:13px">Elite Contender</span></h3>
+        <p>Get Bhayshul Tuten + Kirk Cousins<br>Send Luther Burden III</p>
+        <div class="foot"><span class="t-data" style="font-size:13px"><span class="up">+677</span> net dyn &middot; 56% accept</span><button class="v-btn ghost sm press" type="button">Load</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag gold">1-FOR-2 DEPTH SPLIT</span></div><h3>MommaSaysImPretty <span class="muted" style="font-weight:400;font-size:13px">Elite Contender</span></h3>
+        <p>Get Breece Hall + Saquon Barkley<br>Send Parker Washington</p>
+        <div class="foot"><span class="t-data" style="font-size:13px"><span class="up">+1,277</span> net dyn &middot; 48% accept</span><button class="v-btn ghost sm press" type="button">Load</button></div></div>
+      <div class="v-card-inset tcb-card"><div class="top"><span class="v-tag gold">1-FOR-2 DEPTH SPLIT</span></div><h3>MommaSaysImPretty <span class="muted" style="font-weight:400;font-size:13px">Elite Contender</span></h3>
+        <p>Get Breece Hall + Saquon Barkley<br>Send Luther Burden III</p>
+        <div class="foot"><span class="t-data" style="font-size:13px"><span class="up">+1,476</span> net dyn &middot; 34% accept</span><button class="v-btn ghost sm press" type="button">Load</button></div></div>
+    </div>
+  </div>
+</section>
+
+<p class="tcb-foot">Layout mock, figures from Putput league on 2026-12-07. Redraft and My Board per-player values were not captured for this trade and show a dash. Engine ideas come from the same running app and may reference other rosters.</p>
+</main>
+</div>
+</div>
+<nav class="tabbar" aria-label="Primary">
+  <a href="#"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>Draft</a>
+  <a href="#"><svg viewBox="0 0 24 24"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Rankings</a>
+  <a href="#"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg>Team</a>
+  <a aria-current="page" href="#"><svg viewBox="0 0 24 24"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>Trades</a>
+</nav>
+<script>
+(function(){
+ var teams=['Scotty13','SpencerYale','BriggyBrigs','kmid2193','ethanriffe','GunRod','GrimmDog16','paulh31','blaineboyd','hunterbue4','parkerbpierce'];
+ var tb=document.getElementById('tc-tb');
+ teams.forEach(function(t){var o=document.createElement('option');o.textContent=t;tb.appendChild(o);});
+ var vm='dyn',src='mkt';
+ function $(id){return document.getElementById(id);}
+ function render(){
+  var ok=(vm==='dyn'&&src==='mkt'), d='–';
+  document.querySelectorAll('.tcb-val').forEach(function(e){e.textContent=ok?e.getAttribute('data-dm'):d;});
+  $('tc-ga').textContent=ok?'5,360':d; $('tc-gb').textContent=ok?'7,679':d;
+  $('tc-tot-a').textContent=ok?'7,679':d; $('tc-tot-b').textContent=ok?'5,360':d;
+  var w=$('tc-word'); w.textContent=ok?'You’re overpaying':d; w.className='v-h tcb-word '+(ok?'down':'na');
+  $('tc-line').textContent=ok?'Scotty13 nets 2,319 more value (30% edge).':'Not captured for this trade.';
+  $('tc-nm').textContent=ok?'−2,319':d;
+  $('tc-fa').style.width=ok?'41.1%':'0'; $('tc-fb').style.display=ok?'':'none'; $('tc-band').style.display=ok?'':'none';
+  $('tc-vk').textContent='Verdict · '+(vm==='dyn'?'Dynasty':'Redraft')+' · '+(src==='mkt'?'Market':'My Board');
+ }
+ function seg(id,attr,cb){var root=$(id);root.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;root.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);x.setAttribute(x.hasAttribute('role')?'aria-selected':'aria-pressed',x===b);});cb(b.getAttribute(attr));});}
+ seg('tc-vm','data-v',function(v){vm=v;render();});
+ seg('tc-src','data-s',function(v){src=v;render();});
+ seg('tc-et','data-e',function(v){document.querySelectorAll('.tcb-pane').forEach(function(p){p.hidden=p.getAttribute('data-p')!==v;});});
+ seg('tc-rt','data-r',function(v){$('tc-ros').setAttribute('data-show',v);});
+ render();
+})();
+</script>
+</body></html>

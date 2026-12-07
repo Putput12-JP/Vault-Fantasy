@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Team - Vault Fantasy Football (Blend mock)</title>
+<!--
+BLEND MOCK: Football's design system + NBA's layout language.
+
+Carried over from Football
+  - vault-ds.css tokens and classes, loaded verbatim: Vapor Sky dark default, light and onyx themes via [data-theme]
+  - Archivo sentence case for UI text, JetBrains Mono for numbers and kicker labels only
+  - Win-probability conic ring (the .wpg ring) as the matchup centrepiece, and the same ring for playoff odds
+  - Meaning-coded gradient stat cards (.rmod-fx: soft corner bloom + tinted icon tile) for record tiles, One move,
+    Biggest swings, Bench watch
+  - Position colour everywhere: .v-pos badges, position-ringed initials on lineup rows, position-coloured strength bars
+  - Glass hero (.v-glass) with ambient orbs, .v-card panels, .v-card-inset, .v-pill, .v-tag, .v-bar, .v-avatar, .v-btn
+  - Press spring on buttons, sliding pill on the Matchup / Team review strip (--ease-rail, --dur-rail)
+  - The Race, Positional strength, Roster by position, Waiver targets, Trade angles, Risers and fallers (all content unchanged)
+
+Borrowed from NBA
+  - Left sidebar with product switcher pill (Fantasy Football) and grouped nav; sticky blurred context header
+  - Verdict-first order: matchup verdict and win probability first, then the one move, then the evidence
+  - Calm cards with hairline borders, one primary action per view, secondary detail collapsed into disclosures
+  - Floating phone tab bar; phone first screen is the matchup and the starters, no intro copy
+  - Two-column desktop body (main evidence left, coaching rail right), which collapses to one column in verdict order
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../../vault-ds.css">
+<link rel="stylesheet" href="blend.css">
+<style>
+/* Page CSS. Every new class is prefixed mt-. Colours come from vault-ds.css tokens only. */
+.mt-ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bar .mt-league{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:0 12px;border-radius:var(--radius-pill);border:1px solid var(--border2);background:var(--s1);cursor:pointer;font-weight:600;font-size:var(--t-secondary);max-width:260px}
+.bar .mt-league span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .mt-title{min-width:0}
+.bar .mt-title h1{white-space:nowrap}
+.bar .mt-title .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+.mt-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.mt-panel[hidden]{display:none}
+.mt-panel{display:flex;flex-direction:column;gap:16px}
+.mt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Segmented control: Football's .vseg, with the travelling pill (--ease-rail) and --primary fill like the main nav */
+.mt-pill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:6px;background:var(--primary);pointer-events:none;opacity:0;transition:left var(--dur-rail) var(--ease-rail),width var(--dur-rail) var(--ease-rail)}
+.vseg.vrail .mt-pill{opacity:1}
+.vseg.vrail>button{z-index:1}
+.vseg.vrail>button.on{color:var(--on-primary)!important;-webkit-text-fill-color:var(--on-primary)}
+.vseg.noanim .mt-pill{transition:none}
+.mt-seg-wrap{display:flex}
+
+/* Meaning-coded gradient stat card, carried from Football's .rmod-fx. --mc is an r,g,b triplet. */
+.mt-fx{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--s1),var(--surface))}
+.mt-fx>*{position:relative;z-index:1}
+.mt-fx::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:radial-gradient(200px 140px at 100% 0%,rgba(var(--mc),.20),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.02),transparent)}
+.mt-fx.gold{--mc:245,200,66}.mt-fx.green{--mc:61,204,122}.mt-fx.blue{--mc:123,208,255}
+.mt-fx .kick{display:inline-flex;align-items:center;gap:8px}
+.mt-fx .ic{width:22px;height:22px;border-radius:7px;flex:none;display:grid;place-items:center;background:rgba(var(--mc),.16);color:rgb(var(--mc));box-shadow:inset 0 0 0 1px rgba(255,255,255,.10)}
+.mt-fx .ic svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt-fx .hd .v-pill,.mt-fx .hd .v-tag{margin-left:auto}
+
+/* Matchup hero: glass + win-probability ring */
+.mt-hero{position:relative;overflow:hidden;padding:20px}
+.mt-hero>*{position:relative;z-index:1}
+.mt-hero .v-orb{position:absolute;z-index:0;width:260px;height:260px;right:-80px;top:-120px;opacity:.35}
+.mt-hero .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mt-hero .hd .meta{color:var(--muted);font-size:var(--t-secondary)}
+.mt-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:16px;align-items:center}
+.mt-side{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mt-side.r{text-align:right;align-items:flex-end}
+.mt-who{display:flex;align-items:center;gap:10px;min-width:0}
+.mt-side.r .mt-who{flex-direction:row-reverse}
+.mt-who b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mt-rec{font-family:var(--font-mono);font-size:var(--t-secondary);color:var(--muted);font-weight:600}
+.mt-score{font-family:var(--font-mono);font-weight:800;font-size:34px;line-height:1;letter-spacing:-.02em;margin-top:10px;font-variant-numeric:tabular-nums}
+.mt-side.r .mt-score{color:var(--text2)}
+.mt-wl{font-family:var(--font-mono);font-size:var(--t-label);font-weight:700;letter-spacing:.1em;color:var(--muted);margin-top:6px}
+.mt-ring{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;position:relative;flex:none;background:conic-gradient(var(--accent2) 0 var(--p),color-mix(in srgb,var(--red2) 85%,transparent) var(--p) 100%)}
+.mt-ring::before{content:"";position:absolute;inset:8px;border-radius:50%;background:var(--s1)}
+.mt-ring.odds{background:conic-gradient(var(--rb) 0 var(--p),var(--s3) var(--p) 100%)}
+.mt-ring .c{position:relative;text-align:center;line-height:1}
+.mt-ring .c b{font-family:var(--font-mono);font-size:24px;font-weight:800;letter-spacing:-.02em}
+.mt-ring .c small{display:block;font-family:var(--font-mono);font-size:var(--t-nano);letter-spacing:.14em;color:var(--muted);margin-top:3px}
+.mt-verdict{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-family:var(--font-mono);font-size:var(--t-secondary);font-weight:600;color:var(--text2)}
+.mt-facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mt-facts .v-pill{font-family:var(--font-mono);font-size:var(--t-micro);letter-spacing:.06em}
+
+/* Stat tiles */
+.mt-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.mt-tile{border:1px solid var(--border2);border-radius:var(--radius-lg);padding:16px;min-width:0;box-shadow:var(--shadow-card)}
+.mt-tile .num{display:block;font-size:26px;font-weight:800;margin-top:12px;letter-spacing:-.02em}
+.mt-tile small{display:block;color:var(--muted);font-size:var(--t-secondary);margin-top:2px}
+
+/* Lineup rows (div grid so rows reflow on phone) */
+.mt-lh,.mt-lr{display:grid;grid-template-columns:44px minmax(0,1.3fr) 64px 64px minmax(0,1fr);gap:10px;align-items:center}
+.mt-lh{padding:0 4px 10px}
+.mt-lr{padding:10px 4px;border-top:1px solid var(--border);min-height:52px}
+.mt-lr .slot{font-family:var(--font-mono);font-size:var(--t-label);font-weight:700;color:var(--muted);letter-spacing:.08em}
+.mt-pl{display:flex;align-items:center;gap:10px;min-width:0}
+.mt-pl .ini{width:30px;height:30px;border-radius:50%;background:var(--s2);display:grid;place-items:center;font-family:var(--font-mono);font-size:var(--t-label);font-weight:700;flex:none;color:var(--text2);box-shadow:0 0 0 2px var(--c,var(--border2))}
+.mt-pl b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.mt-pl small{color:var(--muted);font-size:var(--t-secondary);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.mt-pl small.proj{color:var(--te)}
+.v-pos.mt-mini{padding:0 5px;height:16px;font-size:var(--t-nano)}
+.v-pos.K,.v-pos.DST{background:var(--s3);color:var(--text2)}
+.mt-lr .s{text-align:right;font-family:var(--font-mono);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.mt-lr .s.win{color:var(--rb)}
+.mt-lr .s.proj{color:var(--te)}
+.mt-lr .s.opp{color:var(--text2);font-weight:600}
+.mt-lr .o{color:var(--text2);font-size:var(--t-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-lr .o small{display:block;color:var(--muted);font-size:var(--t-label)}
+
+/* Lists */
+.mt-li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--border);min-height:48px}
+.mt-li:first-of-type{border-top:0}
+.mt-li .l{display:flex;align-items:center;gap:10px;min-width:0}
+.mt-li .l div{min-width:0}
+.mt-li b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mt-li small{display:block;color:var(--muted);font-size:var(--t-secondary)}
+.mt-li small.num{font-weight:600}
+.mt-li .v{font-family:var(--font-mono);font-weight:700;font-size:var(--t-secondary);text-align:right;white-space:nowrap}
+.mt-li .rr{display:flex;gap:12px;align-items:center}
+.mt-note{margin:12px 0 0;color:var(--muted);font-size:var(--t-secondary)}
+.mt-ok{display:flex;gap:10px;align-items:center;color:var(--text2)}
+.mt-ok svg{color:var(--rb)}
+.mt-move{display:flex;gap:12px;align-items:flex-start}
+.mt-move .num{font-size:22px;color:var(--rb);white-space:nowrap}
+.mt-move p{margin:0;color:var(--text2)}
+.mt-move-act{margin-top:14px}
+.v-btn{min-height:38px}
+
+/* Bars and strength */
+.mt-bars{display:flex;flex-direction:column;gap:14px}
+.mt-br{display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:12px;align-items:center}
+.mt-br .n{font-family:var(--font-mono);font-weight:700;font-size:var(--t-secondary);text-align:right}
+.mt-pg{display:grid;grid-template-columns:44px minmax(0,1fr) auto 56px;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--border);min-height:48px}
+.mt-pg:first-of-type{border-top:0}
+.mt-pg .rk{font-family:var(--font-mono);font-weight:700;font-size:var(--t-secondary);color:var(--text2)}
+.mt-pg .v-bar i{background:var(--c)}
+.mt-pg .v-pos{justify-self:start}
+
+.mt-race{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.mt-race .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mt-race .big{display:block;font-size:22px;font-weight:800;margin-top:8px;letter-spacing:-.01em}
+.mt-race small{color:var(--muted);font-size:var(--t-secondary)}
+
+/* Roster by position */
+.mt-rh{display:flex;align-items:center;gap:10px;margin:18px 0 4px}
+.mt-rh:first-of-type{margin-top:0}
+.mt-two{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.mt-two .mt-li{padding:9px 0}
+.mt-foot{color:var(--muted);font-size:var(--t-secondary);padding:8px 2px 0}
+.mt-more{margin-top:0}
+.mt-more>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:var(--t-h2)}
+.mt-more>summary::-webkit-details-marker{display:none}
+.mt-more>summary .chev{transition:transform .25s var(--ease-out);color:var(--muted)}
+.mt-more[open]>summary .chev{transform:rotate(180deg)}
+.btn,.ibtn{min-height:38px}
+.btn{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+
+@media (max-width:1100px){
+  .mt-grid{grid-template-columns:1fr}
+  .mt-col{display:contents}
+  .mt-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mt-o1{order:1}.mt-o2{order:2}.mt-o3{order:3}.mt-o4{order:4}.mt-o5{order:5}.mt-o6{order:6}
+}
+@media (max-width:820px){
+  .bar{gap:8px}
+  .bar .mt-title h1{font-size:var(--t-h1)}
+  .bar .mt-hide-m{display:none}
+  .bar .mt-league{max-width:150px;min-height:44px}
+  .ibtn{width:44px;height:44px}
+  .mt-seg-wrap .vseg{width:100%;display:flex}
+  .mt-seg-wrap .vseg>button{flex:1}
+  .card{padding:16px}
+  .mt-hero{padding:16px}
+  .mt-score{font-size:26px}
+  .mt-ring{width:76px;height:76px}
+  .mt-ring::before{inset:6px}
+  .mt-ring .c b{font-size:18px}
+  .mt-vs{gap:8px}
+  .mt-lh,.mt-lr{grid-template-columns:36px minmax(0,1fr) 54px 54px}
+  .mt-lh .oh,.mt-lr .o{display:none}
+  .mt-two{grid-template-columns:1fr;gap:4px}
+  .mt-tiles{gap:10px}
+  .mt-hero-extra,.mt-who .v-avatar{display:none}
+  .mt-race{grid-template-columns:1fr;justify-items:center}
+  .mt-race .three{width:100%}
+  .mt-v-sub{display:none}
+  .v-btn,.btn{min-height:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  .mt-pill,.mt-more>summary .chev{transition:none!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.5-4.6-4-5.5"/></symbol>
+  <symbol id="i-port" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/></symbol>
+  <symbol id="i-res" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-rank" viewBox="0 0 24 24"><path d="M4 6h10M4 12h14M4 18h8M18 5v6M15 8l3-3 3 3"/></symbol>
+  <symbol id="i-draft" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></symbol>
+  <symbol id="i-sim" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></symbol>
+  <symbol id="i-lg" viewBox="0 0 24 24"><path d="M5 4h14v4a7 7 0 0 1-14 0V4zM9 20h6M12 15v5M5 6H3v1a3 3 0 0 0 3 3M19 6h2v1a3 3 0 0 1-3 3"/></symbol>
+  <symbol id="i-trade" viewBox="0 0 24 24"><path d="M4 8h14l-3-3M20 16H6l3 3"/></symbol>
+  <symbol id="i-bet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4l2-2M20 20v-5h-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8L16 9.5"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar" aria-label="Pages">
+    <button class="pill-switch" type="button" aria-label="Switch product, current Fantasy Football">
+      <span class="dot"></span><span>Fantasy Football</span>
+      <svg class="mt-ico chev" style="margin-left:auto;width:14px;height:14px"><use href="#i-chev"/></svg>
+    </button>
+    <nav class="nav-g" aria-label="Team">
+      <div class="kicker">Team</div>
+      <a class="nav-i" href="#" aria-current="page"><svg><use href="#i-team"/></svg>My Team</a>
+      <a class="nav-i" href="#"><svg><use href="#i-port"/></svg>Portfolio</a>
+    </nav>
+    <nav class="nav-g" aria-label="Research">
+      <div class="kicker">Research</div>
+      <a class="nav-i" href="#"><svg><use href="#i-res"/></svg>Research</a>
+      <a class="nav-i" href="#"><svg><use href="#i-rank"/></svg>My Rankings</a>
+      <a class="nav-i" href="#"><svg><use href="#i-draft"/></svg>Draft Vault</a>
+      <a class="nav-i" href="#"><svg><use href="#i-sim"/></svg>Season Sim</a>
+    </nav>
+    <nav class="nav-g" aria-label="League">
+      <div class="kicker">League</div>
+      <a class="nav-i" href="#"><svg><use href="#i-lg"/></svg>League</a>
+      <a class="nav-i" href="#"><svg><use href="#i-trade"/></svg>Trade Calc</a>
+      <a class="nav-i" href="#"><svg><use href="#i-bet"/></svg>Betting</a>
+    </nav>
+    <div class="side-foot"><span class="v-avatar">P</span><div><div style="font-weight:600">Putput</div><div class="kicker" style="margin-top:4px">Sleeper</div></div></div>
+  </aside>
+
+  <nav class="tabbar" aria-label="Sections">
+    <a href="#" aria-current="page"><svg><use href="#i-team"/></svg>My Team</a>
+    <a href="#"><svg><use href="#i-port"/></svg>Portfolio</a>
+    <a href="#"><svg><use href="#i-res"/></svg>Research</a>
+    <a href="#"><svg><use href="#i-lg"/></svg>League</a>
+    <a href="#"><svg><use href="#i-more"/></svg>More</a>
+  </nav>
+
+  <div class="inset">
+    <header class="bar">
+      <div class="mt-title"><h1>My Team</h1><span class="sub mt-hide-m">Redraft, 8 teams, PPR</span></div>
+      <div class="grow"></div>
+      <button class="mt-league" type="button" aria-haspopup="listbox"><span>FAMILY FOOTBALL LEAGUE</span><svg class="mt-ico" style="width:14px;height:14px;color:var(--muted)"><use href="#i-chev"/></svg></button>
+      <button class="ibtn" type="button" aria-label="Refresh data"><svg class="mt-ico"><use href="#i-refresh"/></svg></button>
+    </header>
+
+    <main>
+      <div class="mt-seg-wrap">
+        <div class="vseg" role="tablist" aria-label="My Team view" id="mt-seg">
+          <button type="button" role="tab" class="on" aria-selected="true" data-mt="matchup">Matchup</button>
+          <button type="button" role="tab" aria-selected="false" data-mt="review">Team review</button>
+        </div>
+      </div>
+
+      <!-- ============ MATCHUP VIEW ============ -->
+      <div class="mt-panel" id="mt-matchup">
+        <section class="v-glass mt-hero" aria-label="This week matchup">
+          <span class="v-orb sky" aria-hidden="true"></span>
+          <div class="hd"><div class="kicker">Week 13 matchup</div><span class="meta">Projections: Sleeper</span></div>
+          <div class="mt-vs">
+            <div class="mt-side">
+              <div class="mt-who"><span class="v-avatar">P</span><b>Putput</b></div>
+              <span class="mt-rec">6-6 (#2)</span>
+              <div class="mt-score">115.90</div>
+              <div class="mt-wl">98% WIN</div>
+            </div>
+            <div class="mt-ring" style="--p:98%" role="img" aria-label="Win probability 98 percent for Putput"><div class="c"><b>98%</b><small>YOU</small></div></div>
+            <div class="mt-side r">
+              <div class="mt-who"><span class="v-avatar">M</span><b>McKayWall32</b></div>
+              <span class="mt-rec">2-10</span>
+              <div class="mt-score">81.38</div>
+              <div class="mt-wl">2% WIN</div>
+            </div>
+          </div>
+          <div class="mt-verdict"><span>You favored by 34.5</span><span>8 final, 1 to play</span></div>
+          <div class="mt-facts mt-hero-extra">
+            <span class="v-pill">MARGIN +34.52</span><span class="v-pill">6 OF 9 WINNING</span><span class="v-pill">QB 2RB 2WR TE K FLEX DEF</span>
+          </div>
+        </section>
+
+        <div class="mt-grid">
+          <div class="mt-col">
+            <section class="card mt-o2" aria-label="Starters head to head">
+              <div class="hd"><h2>Starters</h2><span class="meta">6 of 9 winning</span></div>
+              <div class="mt-lh t-label"><span>Slot</span><span>Player</span><span style="text-align:right">You</span><span style="text-align:right">Opp</span><span class="oh">Opponent</span></div>
+<div class="mt-lr" style="--c:var(--qb)"><span class="slot">QB</span><div class="mt-pl"><span class="ini">TL</span><div style="min-width:0"><b>T. Lawrence</b><small>JAX <span class="v-pos QB mt-mini">QB</span></small></div></div><span class="s ">13.56</span><span class="s opp">22.68</span><span class="o">J. Allen<small>BUF</small></span></div>
+<div class="mt-lr" style="--c:var(--rb)"><span class="slot">RB</span><div class="mt-pl"><span class="ini">JJ</span><div style="min-width:0"><b>J. Jacobs</b><small>GB <span class="v-pos RB mt-mini">RB</span></small></div></div><span class="s win">10.70</span><span class="s opp">3.50</span><span class="o">D. Swift<small>CHI</small></span></div>
+<div class="mt-lr" style="--c:var(--rb)"><span class="slot">RB</span><div class="mt-pl"><span class="ini">CM</span><div style="min-width:0"><b>C. McCaffrey</b><small>SF <span class="v-pos RB mt-mini">RB</span></small></div></div><span class="s win">24.80</span><span class="s opp">16.80</span><span class="o">A. Jones Sr.<small>MIN</small></span></div>
+<div class="mt-lr" style="--c:var(--wr)"><span class="slot">WR</span><div class="mt-pl"><span class="ini">GP</span><div style="min-width:0"><b>G. Pickens</b><small class="proj">DAL, Mon 7:15 PM</small></div></div><span class="s proj">13.45</span><span class="s opp">16.60</span><span class="o">J. Downs<small>KC</small></span></div>
+<div class="mt-lr" style="--c:var(--wr)"><span class="slot">WR</span><div class="mt-pl"><span class="ini">LB</span><div style="min-width:0"><b>L. Burden III</b><small>CHI <span class="v-pos WR mt-mini">WR</span></small></div></div><span class="s win">8.50</span><span class="s opp">2.00</span><span class="o">J. Coker<small>CAR</small></span></div>
+<div class="mt-lr" style="--c:var(--te)"><span class="slot">TE</span><div class="mt-pl"><span class="ini">GK</span><div style="min-width:0"><b>G. Kittle</b><small>SF <span class="v-pos TE mt-mini">TE</span></small></div></div><span class="s win">14.80</span><span class="s opp">6.40</span><span class="o">T. Kelce<small>KC</small></span></div>
+<div class="mt-lr" style="--c:var(--wr)"><span class="slot">FLX</span><div class="mt-pl"><span class="ini">AS</span><div style="min-width:0"><b>A. St. Brown</b><small>DET <span class="v-pos WR mt-mini">WR</span></small></div></div><span class="s win">12.10</span><span class="s opp">3.40</span><span class="o">J. Williams<small>DET</small></span></div>
+<div class="mt-lr" style="--c:var(--text2)"><span class="slot">K</span><div class="mt-pl"><span class="ini">WR</span><div style="min-width:0"><b>W. Reichard</b><small>MIN <span class="v-pos K mt-mini">K</span></small></div></div><span class="s win">14.00</span><span class="s opp">4.00</span><span class="o">K. Fairbairn<small>HOU</small></span></div>
+<div class="mt-lr" style="--c:var(--text2)"><span class="slot">DEF</span><div class="mt-pl"><span class="ini">CB</span><div style="min-width:0"><b>C. Bengals</b><small>CIN <span class="v-pos DST mt-mini">DST</span></small></div></div><span class="s ">4.00</span><span class="s opp">6.00</span><span class="o">B. Bills<small>BUF</small></span></div>
+              <p class="mt-note">Amber is a projection (game not yet played). Everything else is final.</p>
+            </section>
+          </div>
+
+          <div class="mt-col">
+            <section class="card mt-fx gold mt-o3" aria-label="One move">
+              <div class="hd"><span class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></span><h2>One move</h2></span><span class="v-tag gold">START/SIT</span></div>
+              <div class="mt-move"><span class="num t-data">+2.0</span><p>Swap your WR: start Smith over Pickens, projects higher this week.</p></div>
+              <div class="mt-move-act"><button class="v-btn" type="button">Review the swap</button></div>
+            </section>
+
+            <section class="card mt-o4" aria-label="Player status">
+              <div class="hd"><h2>Lineup issues</h2><span class="meta">This week</span></div>
+              <div class="mt-ok"><svg class="mt-ico"><use href="#i-check"/></svg><span>Everyone active. No injuries or byes flagged for your roster this week.</span></div>
+            </section>
+
+            <section class="card mt-fx green mt-o5" aria-label="Biggest swings">
+              <div class="hd"><span class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></span><h2>Biggest swings</h2></span><span class="meta">Delta now</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos K ">K</span><div><b>W. Reichard vs K. Fairbairn</b></div></div><span class="v up">+10.0</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos QB ">QB</span><div><b>T. Lawrence vs J. Allen</b></div></div><span class="v down">-9.1</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">FLX</span><div><b>A. St. Brown vs J. Williams</b></div></div><span class="v up">+8.7</span></div>
+            </section>
+
+            <section class="card mt-fx blue mt-o6" aria-label="Bench watch">
+              <div class="hd"><span class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></span><h2>Bench watch</h2></span><span class="meta">Top projected</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos QB ">QB</span><div><b>C. Williams</b><small class="">CHI</small></div></div><span class="v ">17.29</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">WR</span><div><b>D. Smith</b><small class="">PHI</small></div></div><span class="v ">15.43</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos RB ">RB</span><div><b>K. Williams</b><small class="">LAR</small></div></div><span class="v ">12.36</span></div>
+            </section>
+
+            <section class="card mt-o6" aria-label="Next up">
+              <div class="hd"><h2>Next up, week 14</h2><span class="meta mt-v-sub">Projected from current starters</span></div>
+              <div class="mt-vs">
+                <div class="mt-side"><div class="mt-score" style="font-size:24px;margin-top:0">115.1</div><div class="mt-wl">13% WIN</div></div>
+                <span class="t-label">VS</span>
+                <div class="mt-side r"><div class="mt-score" style="font-size:24px;margin-top:0">132.6</div><div class="mt-wl">87% WIN</div></div>
+              </div>
+              <div class="mt-verdict" style="margin-top:12px"><span>Putput</span><span>jdisher44</span></div>
+              <p class="mt-note">Lineups firm up as the week approaches.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ TEAM REVIEW VIEW ============ -->
+      <div class="mt-panel" id="mt-review" hidden>
+        <section class="mt-tiles" aria-label="Team snapshot">
+          <div class="mt-tile mt-fx green"><div class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M5 4h14v4a7 7 0 0 1-14 0V4zM9 20h6M12 15v5"/></svg></span><span class="t-label">Record</span></div><span class="num t-data">6-6</span><small>50% win</small></div>
+          <div class="mt-tile mt-fx gold"><div class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h14M4 18h8"/></svg></span><span class="t-label">Standing</span></div><span class="num t-data">#2/8</span><small>6 make it</small></div>
+          <div class="mt-tile mt-fx green"><div class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></span><span class="t-label">Points for</span></div><span class="num t-data">1,616</span><small>#2 in league</small></div>
+          <div class="mt-tile mt-fx blue"><div class="kick"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></svg></span><span class="t-label">Points against</span></div><span class="num t-data">1,506</span><small>diff +110</small></div>
+        </section>
+
+        <div class="mt-grid">
+          <div class="mt-col">
+            <section class="card mt-o1" aria-label="League outlook">
+              <div class="hd"><h2>The race</h2><span class="v-pill mono">AFTER WK 12</span></div>
+              <div class="mt-race">
+                <div class="mt-ring odds" style="--p:84%" role="img" aria-label="Playoff odds 84 percent"><div class="c"><b>84%</b><small>PLAYOFFS</small></div></div>
+                <div class="three">
+                  <div><div class="t-label">Power seed</div><span class="big t-data">#2 of 8</span><small>5 clear of cut</small></div>
+                  <div><div class="t-label">Proj. finish</div><span class="big t-data">7-7</span><small>#2 seed, proj 50% win</small></div>
+                  <div><div class="t-label">Playoff odds</div><span class="big t-data">84%</span><small>bye 42%, title 17%</small></div>
+                </div>
+              </div>
+              <div class="mt-bars" style="margin-top:20px">
+                <div class="mt-br"><span class="muted">Playoffs</span><span class="v-bar"><i style="width:84%"></i></span><span class="n">84%</span></div>
+                <div class="mt-br"><span class="muted">Bye</span><span class="v-bar"><i style="width:42%"></i></span><span class="n">42%</span></div>
+                <div class="mt-br"><span class="muted">Title</span><span class="v-bar"><i style="width:17%"></i></span><span class="n">17%</span></div>
+              </div>
+              <div class="t-label" style="margin:22px 0 4px">Remaining schedule, win probability</div>
+              <div class="mt-li"><div class="l"><span class="v-pill mono">WK 13</span><div><b>McKayWall32</b><small class="num">proj 135-112</small></div></div><span class="v">72%</span></div>
+              <div class="mt-li"><div class="l"><span class="v-pill mono">WK 14</span><div><b>jdisher44</b><small class="num">proj 137-133</small></div></div><span class="v">54%</span></div>
+              <p class="mt-note">Win % from projected weekly scores (Sleeper projections). Average 63% vs the remaining slate. Playoffs start week 15.</p>
+            </section>
+
+            <section class="card mt-o3" aria-label="Roster by position">
+              <div class="hd"><h2>Roster</h2><span class="meta">15 of 15 active</span></div>
+<div class="mt-rh"><span class="v-pos QB ">QB</span><span class="muted">2 players</span><span class="t-label" style="margin-left:auto">ROS value</span></div>
+<div class="mt-li"><div class="l"><div><b>Caleb Williams</b><small>CHI</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">2,469</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Trevor Lawrence</b><small>JAX</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">2,453</span></div></div>
+<div class="mt-rh"><span class="v-pos RB ">RB</span><span class="muted">5 players</span></div>
+<div class="mt-li"><div class="l"><div><b>Christian McCaffrey</b><small>SF</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">9,093</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Derrick Henry</b><small>BAL</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">3,574</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Josh Jacobs</b><small>GB</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">3,336</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Kyren Williams</b><small>LAR</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">2,904</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Emmett Johnson</b><small>KC</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">1,455</span></div></div>
+<div class="mt-rh"><span class="v-pos WR ">WR</span><span class="muted">5 players</span></div>
+<div class="mt-li"><div class="l"><div><b>Amon-Ra St. Brown</b><small>DET</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">7,699</span></div></div>
+<div class="mt-li"><div class="l"><div><b>George Pickens</b><small>DAL</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">4,602</span></div></div>
+<div class="mt-li"><div class="l"><div><b>DeVonta Smith</b><small>PHI</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">4,243</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Parker Washington</b><small>JAX</small></div></div><div class="rr"><span class="v-pill mono">BENCH</span><span class="v ">3,914</span></div></div>
+<div class="mt-li"><div class="l"><div><b>Luther Burden III</b><small>CHI</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">3,715</span></div></div>
+<div class="mt-rh"><span class="v-pos TE ">TE</span><span class="muted">1 player</span></div>
+<div class="mt-li"><div class="l"><div><b>George Kittle</b><small>SF</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v ">3,751</span></div></div>
+<div class="mt-rh"><span class="v-pos K ">K</span><span class="v-pos DST ">DEF</span><span class="muted">Starters</span></div>
+<div class="mt-li"><div class="l"><div><b>W. Reichard</b><small>MIN</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v muted">-</span></div></div>
+<div class="mt-li"><div class="l"><div><b>C. Bengals</b><small>CIN</small></div></div><div class="rr"><span class="v-tag gold">STARTER</span><span class="v muted">-</span></div></div>
+            </section>
+          </div>
+
+          <div class="mt-col">
+            <section class="card mt-o2" aria-label="Team snapshot details">
+              <div class="hd"><h2>Snapshot</h2><span class="v-tag sugg">PLAYOFF HUNT</span></div>
+              <div class="mt-li"><span class="muted">FAAB left</span><span class="v">$100 of $100</span></div>
+              <div class="mt-li"><span class="muted">Waiver order</span><span class="v">#8 of 8</span></div>
+              <div class="mt-li"><span class="muted">Win %</span><span class="v">50% (6-6)</span></div>
+              <div class="mt-li"><span class="muted">Roster health</span><span class="v">15/15 active</span></div>
+              <div class="mt-li"><span class="muted">Lineup</span><span class="v" style="white-space:normal;max-width:60%">QB RB RB WR WR TE FLEX K DEF</span></div>
+            </section>
+
+            <section class="card mt-o2" aria-label="Positional strength">
+              <div class="hd"><h2>Positional strength</h2><span class="meta">Rest of season</span></div>
+<div class="mt-pg" style="--c:var(--qb)"><span class="v-pos QB ">QB</span><span class="v-bar"><i style="width:62%"></i></span><span class="rk">#4/8</span><span class="muted">Strong</span></div>
+<div class="mt-pg" style="--c:var(--rb)"><span class="v-pos RB ">RB</span><span class="v-bar"><i style="width:75%"></i></span><span class="rk">#3/8</span><span class="muted">Strong</span></div>
+<div class="mt-pg" style="--c:var(--wr)"><span class="v-pos WR ">WR</span><span class="v-bar"><i style="width:100%"></i></span><span class="rk">#1/8</span><span class="v-tag value">ELITE</span></div>
+<div class="mt-pg" style="--c:var(--te)"><span class="v-pos TE ">TE</span><span class="v-bar"><i style="width:75%"></i></span><span class="rk">#3/8</span><span class="muted">Strong</span></div>
+              <p class="mt-note">Bar length is rank in an 8-team league (1st fills the bar).</p>
+            </section>
+
+            <section class="card mt-fx green mt-o4" aria-label="Waiver wire targets">
+              <div class="hd"><span class="kick"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span><h2>Waiver targets</h2></span><span class="v-pill mono">FAAB $100</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">WR</span><div><b>Davante Adams</b><small class="num">LAR, 2,271 val, +1627 7d</small></div></div><span class="v ">$2</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">WR</span><div><b>Emeka Egbuka</b><small class="num">TB, 1,788 val, proj 10.0</small></div></div><span class="v ">$1</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos TE ">TE</span><div><b>Tyler Warren</b><small class="num">IND, 1,516 val, -532 7d</small></div></div><span class="v ">$1</span></div>
+<div class="mt-li"><div class="l"><span class="v-pos TE ">TE</span><div><b>Colston Loveland</b><small class="num">CHI, 1,431 val, -1094 7d</small></div></div><span class="v ">$1</span></div>
+              <p class="mt-note">+2,271 over Reichard. Roster full, a drop is needed. Sleeper projections, week 13.</p>
+            </section>
+
+            <details class="card mt-more mt-o5" aria-label="Trade angles">
+              <summary><span>Trade angles</span><svg class="mt-ico chev"><use href="#i-chev"/></svg></summary>
+              <div class="t-label" style="margin:10px 0 4px">Shop for a QB (your #4 spot)</div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">WR</span><div><b>DeVonta Smith</b><small class="">WR depth, PHI</small></div></div><span class="v "></span></div>
+<div class="mt-li"><div class="l"><span class="v-pos WR ">WR</span><div><b>Parker Washington</b><small class="">WR depth, JAX</small></div></div><span class="v "></span></div>
+<div class="mt-li"><div class="l"><span class="v-pos RB ">RB</span><div><b>Derrick Henry</b><small class="">RB depth, BAL</small></div></div><span class="v "></span></div>
+              <p class="mt-note">Your WR depth can buy up QB.</p>
+              <a class="btn primary" href="#" style="margin-top:12px;text-decoration:none">Open Trade Center <svg class="mt-ico" style="width:14px;height:14px"><use href="#i-arrow"/></svg></a>
+            </details>
+
+            <details class="card mt-more mt-o6" aria-label="Risers and fallers">
+              <summary><span>Risers and fallers</span><svg class="mt-ico chev"><use href="#i-chev"/></svg></summary>
+              <div class="mt-two" style="margin-top:8px">
+                <div>
+                  <div class="t-label up">Up, 30 day</div>
+<div class="mt-li"><div class="l"><div><b>Smith</b><small class="">PHI</small></div></div><span class="v up">+2,376</span></div>
+<div class="mt-li"><div class="l"><div><b>Pickens</b><small class="">DAL</small></div></div><span class="v up">+1,665</span></div>
+                </div>
+                <div>
+                  <div class="t-label down">Down, 30 day</div>
+<div class="mt-li"><div class="l"><div><b>Williams</b><small class="">LAR</small></div></div><span class="v down">-2,644</span></div>
+<div class="mt-li"><div class="l"><div><b>Henry</b><small class="">BAL</small></div></div><span class="v down">-1,015</span></div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-foot">Layout mock, figures from Putput league (FAMILY FOOTBALL LEAGUE) on 2026-12-07. Values are Vault market values from the running app.</p>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  var seg=document.getElementById('mt-seg'),btns=[].slice.call(seg.querySelectorAll('button'));
+  var pill=document.createElement('span');pill.className='mt-pill';pill.setAttribute('aria-hidden','true');seg.insertBefore(pill,seg.firstChild);
+  function place(){var on=seg.querySelector('button.on');if(!on||!on.offsetWidth)return;pill.style.left=on.offsetLeft+'px';pill.style.width=on.offsetWidth+'px'}
+  function show(k){
+    btns.forEach(function(x){var a=x.dataset.mt===k;x.classList.toggle('on',a);x.setAttribute('aria-selected',a?'true':'false')});
+    document.getElementById('mt-matchup').hidden=k!=='matchup';
+    document.getElementById('mt-review').hidden=k!=='review';
+    place();
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){show(b.dataset.mt)})});
+  // seat the pill without travel on first paint, then enable the rail
+  seg.classList.add('noanim');place();seg.classList.add('vrail');void seg.offsetWidth;seg.classList.remove('noanim');
+  window.addEventListener('resize',function(){seg.classList.add('noanim');place();void seg.offsetWidth;seg.classList.remove('noanim')});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){seg.classList.add('noanim');place();void seg.offsetWidth;seg.classList.remove('noanim')});
+  if(location.hash==='#review')show('review');
+})();
+</script>
+</body>
+</html>
