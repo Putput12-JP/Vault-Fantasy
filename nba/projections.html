@@ -2643,6 +2643,20 @@ table.sx-feed td.sx-txt{font-size:15px;line-height:1.5}
 #v-props .pv-bets .kpi .val,#v-backtests .kpi .val,#v-profile .kpi .val{font-size:30px;font-weight:800}
 #v-backtests td{font-size:14px}
 #v-props .card p,#v-props .pv-wrap p,#v-props .pv-acts button,#v-props .pv-ghost,#v-props .pv-bets p,#v-profile .pro-sn,#v-profile .pro-sn span{font-size:13px!important}
+/* Phone pass (<=700px): Sharp Price feed as stacked rows, Game Picks leads with the games */
+@media (max-width:700px){
+#gpdsum,#gpsec1>p{display:none}
+.nt-tw.sx-cap{max-height:none!important;overflow:visible}
+.nt-tw:has(.sx-feed){overflow-x:visible!important}table.sx-feed{width:100%!important;min-width:0!important}table.sx-feed td.sx-txt{white-space:normal!important;overflow-wrap:anywhere}
+table.sx-feed,table.sx-feed tbody{display:block}table.sx-feed thead{display:none}
+table.sx-feed tr{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;padding:14px 4px;border-top:1px solid var(--border);align-items:baseline}
+table.sx-feed td{display:block;padding:0!important;border:0!important;min-width:0!important;text-align:left}
+table.sx-feed td:nth-child(1){grid-column:1;color:var(--fg3)}
+table.sx-feed td:nth-child(2){grid-column:2/-1}
+table.sx-feed td.sx-txt{grid-column:1/-1;min-width:0!important;font-size:15px;line-height:1.5}
+table.sx-feed td:nth-child(n+4){grid-column:auto;font-size:13px;color:var(--fg2)}
+table.sx-feed td:nth-child(4):empty,table.sx-feed td:nth-child(6):empty{display:none}
+}
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
 .gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
