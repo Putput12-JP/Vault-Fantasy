@@ -5225,7 +5225,7 @@ window.PBX = (() => {
 .pbx-key .v{color:var(--pbx-v);font-weight:600}
 .pbx-tbl{border-radius:16px;background:var(--surface);border:1px solid rgb(var(--ink) / .06);overflow:hidden}
 .pbx-scroll{overflow-x:auto}
-.pbx-th,.pbx-tr{display:grid;grid-template-columns:28px minmax(240px,1fr) 92px 118px 74px 56px 74px 76px 60px 64px repeat(6,52px);align-items:center;min-width:1234px}
+.pbx-th,.pbx-tr{display:grid;grid-template-columns:28px minmax(280px,1fr) 100px 132px 86px 64px 86px 84px 64px 70px repeat(6,60px);align-items:center;min-width:1428px}
 .pbx-th{background:var(--surface2);height:38px;position:sticky;top:0;z-index:1}
 .pbx-th button{display:flex;align-items:center;gap:4px;height:100%;padding:0 8px;background:none;border:0;color:var(--fg3);font-size:11px;font-weight:600;white-space:nowrap}
 .pbx-th button.c{justify-content:center}
@@ -5540,6 +5540,21 @@ window.PBX = (() => {
   --sg1:rgb(var(--ink) / .34);--sg2:#60a5fa;--sg3:#2dd4bf;--sg4:#4ade80;--sg5:#f5c542}
 :root[data-theme=light] #pbx-root{--sg1:rgb(var(--ink) / .38);--sg2:#1d5fd0;--sg3:#0b6b64;--sg4:#157a3c;--sg5:#8a6400}
 #pbx-root .pbx-face .hs{box-shadow:inset 0 0 0 1px var(--gl-ring)}
+/* Player Props remake: bigger faces and names, sentence-case headers, 13px floor, roomier rows */
+.pbx-th{height:44px}
+.pbx-th button{font-size:13px;font-weight:600}
+.pbx-tr > span{padding:12px 8px}
+.pbx-face,.pbx-face .hs{width:48px;height:48px}.pbx-face .hs{font-size:13px}.pbx-face .lo{width:22px;height:22px;right:-5px;bottom:-4px}.pbx-face .lo img{width:16px;height:16px}
+.pbx-prop .who > b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.pbx-prop .who small{font-size:13px}
+.pbx-prop .who > span{font-size:15px}.pbx-prop .who > span b,.pbx-prop .who > span span{font-weight:700}
+.pbx-two b,.pbx-odds b{font-size:16px;font-weight:700}
+.pbx-two small,.pbx-odds small{font-size:13px}
+.pbx-tag,.pbx-gate{font-size:13px;padding:2px 6px}
+.pbx-bk{min-width:24px;height:24px;font-size:13px}
+.pbx-opp{font-size:13px}.pbx-hc{width:50px;height:32px;font-size:13px;font-weight:600}
+.pbx-key,.pbx-cap{font-size:13px}
+
 #pbx-root .pbx-face .lo{box-shadow:0 0 0 1px var(--gl-ring)}
 #pbx-root .pbx-gate,#pbx-root .pbx-gate.go,#pbx-root .pbx-gate.watch,#pbx-root .pbx-gate.hold{padding:2px 7px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;background:transparent;color:var(--fg2);font-size:9px}
 #pbx-root .pbx-tag{border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;background:transparent}
