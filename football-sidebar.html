@@ -3654,6 +3654,27 @@ body.vs-rail .vs-user{flex-direction:column;gap:8px}
 body.vs-rail .vs-col svg{transform:scaleX(-1)}
 body.vs-rail .vs-i:hover::after{content:attr(data-tip);position:fixed;left:calc(var(--vs-w) + 8px);padding:6px 10px;border-radius:8px;background:var(--s4);color:var(--text);font:600 12px var(--font-body,sans-serif);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.vs,body.vs-on,.vs-chev,.vs-scrim{transition:none!important}}
+
+body.vs-on #app-header{display:none!important}
+body.vs-on #global-rbar{z-index:100}
+.vs-league{padding:0 10px 4px}
+.vs-ll{display:block;font:600 10px var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:6px 4px}
+.vs-sel{position:relative}
+.vs-sel select{width:100%;appearance:none;-webkit-appearance:none;background:var(--s2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 30px 9px 11px;font:600 13px var(--font-body,'Archivo',sans-serif);cursor:pointer;text-overflow:ellipsis}
+.vs-sel select:hover{border-color:var(--border3)}
+.vs-selc{position:absolute;right:9px;top:50%;transform:translateY(-50%) rotate(90deg);pointer-events:none;color:var(--muted)}
+.vs-selc svg{width:14px;height:14px}
+.vs-tools{display:flex;align-items:center;gap:4px;padding:2px 0 8px}
+.vs-t{width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;position:relative}
+.vs-t:hover{background:var(--s2);color:var(--text)}
+.vs-sync{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 10px var(--font-mono,monospace);letter-spacing:.08em;color:var(--muted)}
+.vs-sync i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.vs-sync.live i{background:#3ddc97}
+.vs-sync em{font-style:normal}
+body.vs-rail .vs-league,body.vs-rail .vs-sync{display:none}
+body.vs-rail .vs-tools{flex-direction:column}
+body.vs-rail .vs-t:hover::after{content:attr(data-tip);position:fixed;left:calc(var(--vs-w) + 8px);padding:6px 10px;border-radius:8px;background:var(--s4);color:var(--text);font:600 12px var(--font-body,sans-serif);white-space:nowrap;pointer-events:none}
+@media(max-width:900px){body.vs-on #app-header{display:none!important}}
 </style>
 </head>
 <body>
@@ -3672,6 +3693,7 @@ body.vs-rail .vs-i:hover::after{content:attr(data-tip);position:fixed;left:calc(
    <a class="vs-mi" href="products.html"><span class="vs-mk">+</span><span><b>All products</b><small>Product picker</small></span></a>
   </div>
  </div>
+ <div class="vs-league" id="vs-league"><span class="vs-ll">League</span><div class="vs-sel"><select id="vs-lsel" aria-label="League"></select><span class="vs-selc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div></div>
  <nav class="vs-nav">
   <div class="vs-sec">My leagues</div>
   <div class="vs-grp-i"><button class="vs-i" data-page="overview" data-tip="My Team"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/></svg></span><span class="vs-lbl">My Team</span></button></div>
@@ -3687,6 +3709,7 @@ body.vs-rail .vs-i:hover::after{content:attr(data-tip);position:fixed;left:calc(
   <div class="vs-grp-i"><button class="vs-i" data-page="betting" data-tip="Betting"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="vs-lbl">Betting</span><span class="vs-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button><div class="vs-sub" data-for="betting"><button class="vs-subi" data-page="betting" data-view="games"><span>Game Markets</span></button><button class="vs-subi" data-page="betting" data-view="props"><span>Player Props</span></button><button class="vs-subi" data-page="betting" data-view="grades"><span>Prop Outlook</span></button><button class="vs-subi" data-page="betting" data-view="record"><span>Public Record</span></button><button class="vs-subi" data-page="betting" data-view="calc"><span>Calculators</span></button></div></div>
  </nav>
  <div class="vs-bot">
+  <div class="vs-tools"><button class="vs-t" data-go="#resync-btn" data-tip="Resync" aria-label="Resync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M3 21v-5h5M21 3v5h-5"/></svg></button><button class="vs-t" data-go=".gn-search" data-tip="Search players" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></button><button class="vs-t" data-go="#watch-header-btn" data-tip="Starred players" aria-label="Starred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button class="vs-t" data-go="#theme-toggle" data-tip="Theme" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button><span class="vs-sync" id="vs-sync"><i></i><em>OFFLINE</em></span></div>
   <button class="vs-i" id="vs-help" data-tip="Help"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span class="vs-lbl">Help</span></button>
   <button class="vs-i" id="vs-set" data-tip="Settings"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="vs-lbl">Settings</span></button>
   <div class="vs-user" id="vs-user"><span class="vs-av" id="vs-av">P</span><span class="vs-un"><b id="vs-name">Putput</b><small>Sleeper</small></span>
@@ -56685,6 +56708,17 @@ function vpLpSkip(){
  // name from the app's own user chip when connected
  function nm(){var n=$('#user-display-name'); if(n&&n.textContent.trim()){$('#vs-name').textContent=n.textContent.trim();$('#vs-av').textContent=n.textContent.trim()[0].toUpperCase()}}
  nm(); var un=$('#user-display-name'); if(un) new MutationObserver(nm).observe(un,{childList:true,characterData:true,subtree:true});
+ 
+ // header contents now live here: league select mirrors the app's own select
+ var src=$('#header-league-select'), dst=$('#vs-lsel');
+ function mirror(){ if(!src) return; dst.innerHTML=src.innerHTML; dst.value=src.value; var w=$('#header-league-wrap'); $('#vs-league').style.display=(w&&w.style.display==='none'&&src.options.length<2)?'none':''; }
+ if(src){ mirror(); new MutationObserver(mirror).observe(src,{childList:true,subtree:true}); src.addEventListener('change',mirror);
+  new MutationObserver(mirror).observe($('#header-league-wrap'),{attributes:true});
+  dst.addEventListener('change',function(){src.value=dst.value; src.dispatchEvent(new Event('change',{bubbles:true})); try{switchGlobalLeague(dst.value)}catch(e){}}); }
+ $$('.vs-t[data-go]').forEach(function(b){b.addEventListener('click',function(){var t=$(b.getAttribute('data-go')); if(t) t.click(); if(innerWidth<=900&&b.getAttribute('data-go')!=='#theme-toggle') close()})});
+ var sl=$('#slbl'), sd=$('#sdot');
+ function sy(){ var t=sl?sl.textContent.trim():''; $('#vs-sync em').textContent=t||'OFFLINE'; $('#vs-sync').classList.toggle('live',!!t&&!/off/i.test(t)); }
+ sy(); if(sl) new MutationObserver(sy).observe(sl,{childList:true,characterData:true,subtree:true});
  setActive();
 })();
 </script>
