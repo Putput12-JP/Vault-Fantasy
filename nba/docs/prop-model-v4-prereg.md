@@ -68,6 +68,16 @@ starters feed, Kalman rates) were more accurate and did not move the price.
 
 Look 0: none run. Add a row to experiment-log.md for each look.
 
+Highest look number found in nba/docs is 27 (prop-calibration-results.md); later rounds may not number theirs, so the
+real count is at least 27. V4 numbers its looks from 28.
+
+- Look 28: F1 schedule load, 2025-26, written before the run (2026-12-08).
+- Look 29: F2 lineups and on/off, 2025-26, written before the run (2026-12-08).
+
+Both run once, on the incumbent walk rows (`nba/raw/v4/walk_rows_incumbent.json`, cap 3.0, no shot-matchup term and no
+stretch term, gap documented in prop-model-v4-eval-infra.md), after the independent leak review and the F2 same-tip fix.
+Every outcome is reported, pass or fail.
+
 ## Source inventory (2026-12-08)
 
 Two read-only scans. Not legal advice. Items marked unverified were not confirmed.
