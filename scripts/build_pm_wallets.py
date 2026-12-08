@@ -43,6 +43,8 @@ from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pm_data_api import pm_pages, PMDataError
+import pm_start_guard as SG
+from build_pm_ledger import parse_ts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPORTS = {"nfl": {"series": 12185, "out": "pm_wallets.json", "skip_months": ("07", "08")},
@@ -174,6 +176,12 @@ def game_record(e):
     try: start = datetime.fromisoformat(gst).timestamp()
     except Exception: return None
     cid = ml["conditionId"]
+    # Start-time guard (scripts/pm_start_guard.py): this scorecard has no second kickoff, so it applies the market's own sanity check.
+    # A market that closed under 2 h after the listed start is a postponement or a start placeholder; trades "before" it are not
+    # reliably pre-game. The game is recorded as done with no samples, so the weekly walk does not retry it forever.
+    closed = parse_ts(ml.get("closedTime")) if ml.get("closed") else None
+    if SG.effective_start(SPORT, int(start), closed)[2] == "closed_early":
+        return {"slug": e["slug"], "start": start, "close0": None, "close_src": None, "big": [], "q": "closed_early"}
     try:
         big_rows = fetch_trades(cid, start, {"taker_only": True, "filter_type": "CASH", "filter_amount": BIG}, page_cap=30)
         # The close only needs the last half hour, so stop the walk once a page is entirely older than that.

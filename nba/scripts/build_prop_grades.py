@@ -158,6 +158,8 @@ def build():
 
 def write():
     rep, plays = build()
+    import restate_prop_minutes
+    rep['restated'] = restate_prop_minutes.meta()
     for path, obj in ((OUT, rep), (PLAYS, plays)):
         tmp = path + '.tmp'
         json.dump(obj, open(tmp, 'w'), separators=(',', ':'))

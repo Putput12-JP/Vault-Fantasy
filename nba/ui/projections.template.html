@@ -2902,7 +2902,8 @@ rd-x.go>rd-n{opacity:1;transform:none}
 </style>
 
 <div class="app" id="app">
-  <aside class="sidebar" id="sidebar" aria-label="Pages">
+<script src="/auth/vault-admin.js"></script>
+<aside class="sidebar" id="sidebar" aria-label="Pages">
     <div id="hk-side"></div>
   </aside>
 
@@ -2911,7 +2912,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
   <button type="button" data-tab="summary"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Today</button>
   <button type="button" data-tab="lines"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Games</button>
   <button type="button" data-tab="props"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Props</button>
-  <button type="button" data-tab="track"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg>Record</button>
+  <button type="button" data-admin-only data-tab="track"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg>Record</button>
   <button type="button" data-tab="lab"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.5-4.6-4-5.5"/></svg>Teams</button>
   <button type="button" id="tabmore" data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </nav>
@@ -3374,7 +3375,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
       <div id="gpdsum"></div>
       <div class="gp2-sec" id="gpsec1" hidden><h2>Next up</h2><p>Written once, when both starting fives are confirmed (20 minutes before tip at the latest). Until then the lean is live and not recorded.</p></div>
       <div class="gp2-board" id="gptonight"></div>
-      <div class="gp2-sec" id="gpsec2" hidden><h2>Results</h2><p>First look. The full record is on <a href="#track" data-go="track">Track Record</a>.</p></div>
+      <div class="gp2-sec" id="gpsec2" data-admin-only hidden><h2>Results</h2><p>First look. The full record is on <a href="#track" data-go="track">Track Record</a>.</p></div>
       <div class="gp2-list" id="gpres"></div>
     </main>
     <footer id="gpfoot" hidden></footer>
@@ -3818,7 +3819,10 @@ $('aboutbtn').addEventListener('click', () => {
 $('aboutsheet').addEventListener('click', e => { if (e.target === $('aboutsheet') || e.target.closest('[data-close]')) $('aboutsheet').close(); });
 new MutationObserver(() => { if (!$('aboutsheet').open) renderAbout(); }).observe($('app'), {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
 // Bankroll Builder runs on private SmartStake prices: it is in the nav only for an account that can see them.
-const navPages = () => window.__altsState === 'ok' || (() => { try { return SS_ON; } catch (e) { return false; } })() ? PAGES : PAGES.map(([g, items]) => [g, items.filter(x => x[3] !== 'bankroll')]);
+const navPagesAll = () => window.__altsState === 'ok' || (() => { try { return SS_ON; } catch (e) { return false; } })() ? PAGES : PAGES.map(([g, items]) => [g, items.filter(x => x[3] !== 'bankroll')]);
+const ADMIN_VIEWS = ['track', 'pickrec', 'backtests'];   // Track Record family: admin only
+const isAdminNow = () => !!(window.VaultAdmin && VaultAdmin.is());
+const navPages = () => isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]);
 function renderNav(){
   let n = 0; try { n = pvNavCount(); } catch (e) {}
   HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, pvCount: n, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
@@ -3975,6 +3979,7 @@ $('teamlist').addEventListener('keydown', e => {
   }
 });
 // Phone tab bar: the four jobs people open most; More opens the full page list.
+document.addEventListener('vault-admin', e => { renderNav(); if (e.detail && e.detail.admin && ADMIN_VIEWS.includes(location.hash.slice(1))) show(location.hash.slice(1)); });
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.dataset.tab;
   if (t === 'more'){ $('app').classList.toggle('open'); return; }
   navGo(t === 'props' ? 'propboard' : t); window.scrollTo(0, 0); });
@@ -4076,6 +4081,7 @@ $('foot').innerHTML = `
 
 // ── views ─────────────────────────────────────────────────────────────────
 function show(v){
+  if (ADMIN_VIEWS.includes(v) && !isAdminNow()) { v = 'summary'; try { history.replaceState(null, '', '#summary'); } catch (e) {} }
   if (v !== view) try { window.vfTrack('nba_view', {page: v}); } catch (e) {}
   view = v;
   paintTabs();
@@ -4818,6 +4824,25 @@ function gameMinutes(team, g, cache){
     const k = gn ? (gn[team] || 0) + 1 : 0;
     if (eb && f3 && gn && g.season_type !== 1 && k >= eb.lo && k <= eb.hi) for (const a in pm){ if (a in gp) continue; const v = f3[a];
       if (v && v[0] === team && v.length - 1 >= eb.min_games) pm[a] = Math.min(48, Math.max(0, pm[a] + eb.w * (v.slice(1).reduce((x, y) => x + y, 0) / (v.length - 1) - pm[a]))); } }
+  const PROP_MIN_CAP = 3.0;
+  const poolMin = {...pm};                                         // the pool's conditional minutes (GP / v2 / blend)
+  // Prop minutes (pricing.py prop_minutes, docs/prop-minutes-fix.md): the raw GBM's minutes if he plays, moved by (1 - q) x the change when each Questionable
+  // teammate (q = the frozen role rate) is out. No rescale to a team total: GP's stretch gave Podziemski 38.6 against a raw 32.1.
+  if (PS.mode !== 'example' && GBM_MODEL && state.gbm && g.season_type !== 1){
+    const rid = (D.teams[team] ? D.teams[team].players : []).map(p => p.id), st0 = cache.__status || {};
+    const base = gbmMinutes(GBM_MODEL, state.gbm, team, g, st0, rid);
+    if (Object.keys(base).length >= 7){
+      const qs = [];
+      for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
+      qs.sort((x, y) => y[0] - x[0]);
+      const move = {};
+      for (const [, u, q] of qs.slice(0, 4)){
+        const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
+        for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+      }
+      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, Math.min(pm[a], base[a] + (move[a] || 0) + PROP_MIN_CAP)));    // 'cap' mode: GP's number, never more than 3.0 minutes above the scenario number (pricing.py PROP_MIN_CAP)
+    }
+  }
   const ids = Object.keys(info).map(Number);
   for (const a of ids){ const gs = gp[a] ? gp[a].min - v2min[a] : 0; parts[a].gp = gs; parts[a].rescale = v2min[a] - parts[a].pre; parts[a].blend = pm[a] - v2min[a] - gs; }
   // what-if: your minutes for tonight, the change moved to teammates by the Lab's rule (in proportion to minutes,
@@ -4849,7 +4874,7 @@ function gameMinutes(team, g, cache){
         mu[s] = Math.max(0, pm[a] * rate + pm[a] / 48 * (bb[0] * vs + bb[1] * vo + bb[2] * vs * rel + bb[3] * vo * rel));
       } else mu[s] = Math.max(0, pm[a] * rate);
     }
-    res[a] = {min: pm[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
+    res[a] = {min: pm[a], min_pool: poolMin[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
       p_plays: gp[a] ? gp[a].p_plays : null, p_rot: gp[a] ? gp[a].p_rot : null};
   }
   cache[key] = res;
@@ -4909,6 +4934,7 @@ function gameMinutesGbm(team, g, cache){
   cache[key] = gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, (D.teams[team] ? D.teams[team].players : []).map(p => p.id));
   return cache[key];
 }
+const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -4920,11 +4946,13 @@ function muFor(pid, stat, cache, g, bteam){
       const parts = COMBO[stat] || [stat];
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
+      const cut = G.min > 0 && G.min_pool != null ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: the per-minute lift a cut-down player keeps
       for (const s of parts){
         const t = v2Terms(pl, s, G.mu[s], G.min, g, state0);
         build.base += G.mu[s];
         for (const k in t) build[k] += t[k];
-        mu += Math.max(0, G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0));
+        const full = G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0);
+        mu += Math.max(0, full + (STRETCH_B[s] || 0) * full * cut);
       }
       const sdm = state0 && state0.players[pid] ? state0.players[pid].sdm : 6;
       const rate = parts.reduce((a, s) => a + G.rate[s], 0);
@@ -6495,17 +6523,27 @@ function renderPropSimRecord(){
 // LEAN_MIN settled leans in a cell. Intervals: Wilson for a rate; the gap to always-under resamples nothing, it uses the spread between games.
 const LEAN_MIN = 100, LEAN_TOL = 0.04;
 let LEANS = {}, leanClock = 'c', leanLoading = false;
+let RESTATE;
 async function loadLeans(){
   const d = TR && TR.data, days = d && d.leans_days ? Object.keys(d.leans_days) : [];
   if (!H0 || !days.length || leanLoading) return;
   leanLoading = true;
   try {
+    if (RESTATE === undefined) RESTATE = await fetch('data/prop_minutes_restated.json').then(r => r.ok ? r.json() : null).catch(() => null);   // the stored season on the capped prop minutes (docs/prop-minutes-fix.md)
     const recent = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
     await Promise.all(days.filter(x => !LEANS[x] || x >= recent).map(async day => {
       try {
         const f = await fetch(`https://raw.githubusercontent.com/${H0.repo}/${H0.branch}/leans/${day}.json`, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
         const C = Object.fromEntries(f.cols.map((c, i) => [c, i]));
-        LEANS[day] = f.rows.map(r => Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])));
+        const adj = RESTATE && RESTATE.days[day];
+        LEANS[day] = f.rows.map(r => {
+          const o = Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])), v = adj && adj[`${o.game}|${o.pid}|${o.stat}|${o.line}|${o.clock}`];
+          if (v) {                                        // same overlay as restate_prop_minutes.apply(): a flipped side has no stored price
+            [o.min, o.mu, o.sd, o.p] = v;
+            if (v[4] !== o.side) { o.side = v[4]; o.price = null; o.book = null; o.units = null; if (o.res !== 'V' && o.y != null) o.res = o.y === o.line ? 'P' : ((o.y > o.line) === (o.side === 'O') ? 'W' : 'L'); }
+          }
+          return o;
+        });
       } catch (e) { /* keep what we had */ }
     }));
   } finally { leanLoading = false; }
@@ -7181,7 +7219,8 @@ function renderTonightRecord(){
     <div class="two"><div class="nt-tw"><table class="nt-days"><thead><tr><th class="l">Day</th><th>Players</th><th>Avg miss</th><th>Bias</th><th>8+ misses</th><th>DNP</th><th title="Shadow minutes v3, same players">v3 miss</th></tr></thead><tbody>
       ${days.slice(0, 10).map(([dd, x]) => `<tr><td class="l">${dl(dd)}</td><td>${x.n}</td><td>${x.mae != null ? fmt(x.mae, 2) : ''}</td><td>${x.bias != null ? (x.bias > 0 ? '+' : '') + fmt(x.bias, 2) : ''}</td><td>${x.miss8}</td><td>${x.dnp}</td><td>${x.v3 && x.v3.mae_v3 != null ? fmt(x.v3.mae_v3, 2) : ''}</td></tr>`).join('')}</tbody></table></div>
     <div class="nt-tw"><table class="nt-days"><thead><tr><th class="l">Biggest misses, ${dl(d0)}</th><th>Proj</th><th title="Shadow minutes v3">v3</th><th>Actual</th><th class="l">Why</th></tr></thead><tbody>
-      ${x0.worst.slice(0, 8).map(w => `<tr><td class="l">${esc(w[0])} <span class="muted">${esc(w[1])}</span></td><td>${fmt(w[3])}</td><td class="muted">${w[6] != null ? fmt(w[6]) : ''}</td><td>${fmt(w[4])}</td><td class="l">${esc(w[5] || '')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+      ${x0.worst.filter(w => w[5] !== 'did not play').slice(0, 8).map(w => `<tr><td class="l">${esc(w[0])} <span class="muted">${esc(w[1])}</span></td><td>${fmt(w[3])}</td><td class="muted">${w[6] != null ? fmt(w[6]) : ''}</td><td>${fmt(w[4])}</td><td class="l">${esc(w[5] || '')}</td></tr>`).join('')}</tbody></table>
+      ${(() => { const dn = x0.dnp_rows || x0.worst.filter(w => w[5] === 'did not play'); return dn.length ? `<p class="muted" style="margin:8px 0 0;font-size:12px">Projected but did not play, not announced out before tip (not misses): ${dn.slice(0, 8).map(w => `${esc(w[0])} ${esc(w[1])} ${fmt(w[3])}`).join(', ')}</p>` : ''; })()}</div></div></div>`;
 }
 $('ngames').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b){ nt.game = b.dataset.g; renderTonight(); } });
 $('nteams').addEventListener('change', e => {
@@ -10493,12 +10532,81 @@ let pvA = store.get('nba-alerts') || [];
 let pvBets = store.get('nba-bets') || [];
 let pvNLogged = pvBets.length;   // usage tracking counts a bet only when the list grows through pvSave
 let pvCfg = {anyBet: false, ...(store.get('nba-alertcfg') || {})};
-const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-alerts', pvA.slice(0, 150)); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg); };
+const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-alerts', pvA.slice(0, 150)); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg); try { nsyPush(); } catch (e) {} };
 const pvKey = r => `${r.e.p}|${r.e.s}|${r.e.g}`;
 const pvSg = (x, d = 1) => x == null ? '' : (x >= 0 ? '+' : '-') + pc(Math.abs(x), d);
 const pvMoney = x => (x < 0 ? '-$' : '+$') + Math.abs(x).toFixed(2);
 const pvUnseen = () => pvA.filter(a => !a.seen).length;
 function pvNavCount(){ try { return pvUnseen(); } catch (e) { return 0; } }   // the nav renders before this block runs
+// ── Account sync: the watchlist, alerts and My bets follow your login across devices ──
+// One document per account (users/{uid}/kv/nba-state, owner-only in firestore.rules). Signed out, everything stays in this browser.
+// First sign-in on a device merges what is already here with the account (bets and alerts by id, so nothing is lost); after that the
+// newest save wins on every device and open pages update live. Signing out or switching accounts clears the local copy so the next
+// person starts empty; the data stays in the account.
+const NSY = {uid: null, t: 0, applying: false, timer: null, unsub: null, LINK: 'nba-sync-uid', DIRTY: 'nba-sync-dirty'};
+function nsyMerge(a, b){
+  const bets = [...((b && b.bets) || [])], have = new Set(bets.map(x => x && x.id));
+  for (const x of (a && a.bets) || []) if (x && !have.has(x.id)) bets.push(x);
+  const alerts = [...((b && b.alerts) || [])], ha = new Set(alerts.map(x => x && x.id));
+  for (const x of (a && a.alerts) || []) if (x && !ha.has(x.id)) alerts.push(x);
+  alerts.sort((x, y) => (y.t || 0) - (x.t || 0));
+  return {watch: {...((a && a.watch) || {}), ...((b && b.watch) || {})}, bets, alerts: alerts.slice(0, 150), cfg: {...((a && a.cfg) || {}), ...((b && b.cfg) || {})}};
+}
+const nsySnap = () => ({watch: pvW, alerts: pvA.slice(0, 150), bets: pvBets, cfg: pvCfg});
+function nsyApply(st){
+  NSY.applying = true;
+  try {
+    pvW = (st && st.watch) || {}; pvA = (st && st.alerts) || []; pvBets = (st && st.bets) || []; pvCfg = {anyBet: false, ...((st && st.cfg) || {})};
+    pvNLogged = pvBets.length;
+    store.set('nba-watch', pvW); store.set('nba-alerts', pvA); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg);
+    try { renderNav(); } catch (e) {}
+    try { pvShow(); } catch (e) {}
+    try { if (!$('pv-alerts').hidden) pvRenderAlerts(); } catch (e) {}
+  } finally { NSY.applying = false; }
+}
+const nsyDoc = () => firebase.firestore().collection('users').doc(NSY.uid).collection('kv').doc('nba-state');
+async function nsyDoPush(){
+  if (!NSY.uid) return;
+  const t = Date.now();
+  try { NSY.t = t; await nsyDoc().set({json: JSON.stringify(nsySnap()), t}); localStorage.removeItem(NSY.DIRTY); }
+  catch (e) { /* stays marked dirty; the next save or sign-in retries */ }
+}
+function nsyPush(){
+  if (!NSY.uid || NSY.applying) return;
+  try { localStorage.setItem(NSY.DIRTY, '1'); } catch (e) {}
+  clearTimeout(NSY.timer); NSY.timer = setTimeout(nsyDoPush, 700);
+}
+async function nsyStart(){
+  if (!onSite) return;
+  const auth = await ssLoadAuth(); if (!auth) return;
+  auth.onAuthStateChanged(async u => {
+    if (!u){
+      if (NSY.uid){ if (NSY.unsub) NSY.unsub(); NSY.unsub = null; NSY.uid = null; try { localStorage.removeItem(NSY.LINK); localStorage.removeItem(NSY.DIRTY); } catch (e) {} nsyApply({}); }
+      return;
+    }
+    if (NSY.uid === u.uid) return;
+    NSY.uid = u.uid;
+    let prev = null; try { prev = localStorage.getItem(NSY.LINK); } catch (e) {}
+    if (prev && prev !== u.uid){ nsyApply({}); try { localStorage.removeItem(NSY.DIRTY); } catch (e) {} }
+    try {
+      const snap = await nsyDoc().get();
+      if (!snap.exists){ await nsyDoPush(); }
+      else {
+        let r = {}; try { r = JSON.parse(snap.data().json); } catch (e) {}
+        const dirty = (() => { try { return !!localStorage.getItem(NSY.DIRTY); } catch (e) { return false; } })();
+        if (prev !== u.uid || dirty){ nsyApply(nsyMerge(nsySnap(), r)); await nsyDoPush(); }
+        else { NSY.t = +snap.data().t || 0; nsyApply(r); }
+      }
+      try { localStorage.setItem(NSY.LINK, u.uid); } catch (e) {}
+      if (NSY.unsub) NSY.unsub();
+      NSY.unsub = nsyDoc().onSnapshot(s => {
+        if (!s.exists || s.metadata.hasPendingWrites) return;
+        const d = s.data(); if (!d || !(+d.t > NSY.t)) return;
+        NSY.t = +d.t; try { nsyApply(JSON.parse(d.json)); } catch (e) {}
+      }, () => {});
+    } catch (e) { NSY.uid = null; }   // rules or network: stay on this browser's copy
+  });
+}
 const pvKelly = (fair, cost) => cost > 0 && cost < 1 ? Math.max(0, (fair - cost) / (1 - cost)) : 0;
 const pvStakeFor = (fair, cost, c) => { const s = ecfg.bank * Math.min(ecfg.cap, ecfg.kf * pvKelly(fair, cost)), av = c ? fillUSD(c) : null; return av != null ? Math.min(s, av) : s; };
 const PV_KF = {0.125: '⅛', 0.25: '¼', 0.5: '½'};
@@ -11713,7 +11821,7 @@ function pvShow(){
   if (pv.tab !== 'v2') $('pv-alerts').hidden = true;
   if (pv.tab === 'bets'){                                               // the board's notes are about the props list, not your bets
     $('pbanner').hidden = $('pfoot').hidden = true;
-    $('mode').innerHTML = `<span>${pvBets.length} bet${pvBets.length === 1 ? '' : 's'} logged · saved in this browser</span>`;
+    $('mode').innerHTML = `<span>${pvBets.length} bet${pvBets.length === 1 ? '' : 's'} logged · ${NSY.uid ? 'saved to your account' : 'saved in this browser'}</span>`;
   }
   if (pv.tab === 'v2') renderPropsV2();
   if (pv.tab === 'bets'){ if (!pv.rows) pv.rows = pvRows().rows; pvRenderBets(); pvSettle(); }
@@ -11774,6 +11882,8 @@ $('pv-bets').addEventListener('click', async e => {
     pvSave(); pvShow(); pvSettle(); pvToast(`Restored ${add.length} bet${add.length === 1 ? '' : 's'}${bets.length - add.length ? `; ${bets.length - add.length} were already here` : ''}.`);
   }
 });
+
+nsyStart();
 
 /* KPI hints are clipped to keep the tiles short; hovering one shows the whole line */
 document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('.kpi .hint'); if (h && !h.title) h.title = h.textContent; });
@@ -12166,7 +12276,7 @@ function smLow(X, B, now){
     <div class="sm-tot"><div><span class="sm-k">To win</span><b class="${win ? 'pos' : ''}">${win ? '+$' + win.toFixed(2) : DASH}</b></div><div><span class="sm-k">All-time CLV</span><b class="${T.clv == null ? '' : T.clv >= 0 ? 'pos' : 'neg'}">${T.clv == null ? DASH : pvSg(T.clv)}</b></div></div></section>`;
   const R = smRecord(), items = gpItems(), A = gpStats(items, 'ats'), M = gpStats(items, 'ml');
   const row = (l, sub, rec, u) => `<div class="sm-li"><div class="m"><b>${l}</b><span>${sub}</span></div><div class="r">${rec}<span class="${u == null ? 'muted' : u >= 0 ? 'pos' : 'neg'}">${u == null ? '' : gpS(u, 1) + 'u'}</span></div></div>`;
-  const recs = `<section class="sm-mod"><div class="sm-mh"><h2>Records</h2><span class="muted">flat 1 unit</span><a class="act" href="#track" data-go="track">Track Record</a></div>
+  const recs = `<section class="sm-mod"><div class="sm-mh"><h2>Records</h2><span class="muted">flat 1 unit</span><a class="act" data-admin-only href="#track" data-go="track">Track Record</a></div>
     ${row('Sharp Plays', SMP.rows ? (R.n ? `same rules as Sharp Money · ${R.roi >= 0 ? '+' : MINUS}${Math.abs(R.roi * 100).toFixed(1)}% ROI · n=${R.n}${R.n < 100 ? ', small sample' : ''}` : 'no settled NBA plays yet') : 'loading the ledger', R.n ? `${R.w}${DASH}${R.l}` : DASH, R.n ? R.units : null)}
     ${(() => { const F = fuRecord(), f = F.fwd, b = F.bt, pc = r => `${r >= 0 ? '+' : MINUS}${Math.abs(r * 100).toFixed(1)}%`;
       const sub = `not a bet · ${f.tg ? `${f.tg} team-game${f.tg > 1 ? 's' : ''} since ${etFmt(Date.parse(((fuT().favu_cfg || {}).fwd || '2026-11-04') + 'T12:00:00Z') / 1000, {month: 'short', day: 'numeric'})}${f.roi != null ? ` · ${pc(f.roi)} ROI` : ''}` : 'forward test starts tonight'}${b.w + b.l ? ` · found on ${b.w}${DASH}${b.l}, ${pc(b.roi)} (in-sample, ${b.tg} team-games)` : ''}`;
@@ -12332,3 +12442,5 @@ if (trackSnap){
 } else { show(view); pvSettle(); }
 </script>
 <!--APPEND-->
+
+<script src="../auth/vault-product-menu.js" defer></script>

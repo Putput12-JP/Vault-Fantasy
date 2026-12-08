@@ -150,6 +150,18 @@ def pin_desc(desc):
     return m
 
 
+def keep_vanished_questionable(first_inj, last_inj, lu, inj, find):
+    """A Questionable player whose injury row vanished is not cleared: 2026-10-20 to 2026-12-06, 78 such players played 53.8% of the time, against 84.6%
+    of the 273 whose row changed to Available (McDaniels, 2026-12-06: Questionable, row gone at 1:57pm CT, did not play). Keep him Questionable unless
+    NBA.com has confirmed him as a starter. Adds (status, None) to inj (the report's change time is unknown). find(key) -> player id or None."""
+    for k, v in (first_inj or {}).items():
+        if k in (last_inj or {}) or not v or not str(v[0]).lower().startswith('quest'):
+            continue
+        pid = find(k)
+        if pid and pid not in inj and (lu.get(pid) or (None,))[0] != 'S':
+            inj[pid] = ('Questionable', None)
+
+
 def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None, pm_depth=None):
     """games: pre-tip slate games; last/meta/first: {src: {key: value}} current rows, their metadata and the
     first value seen today."""
@@ -377,12 +389,14 @@ def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None,
         qk[(R.info[pid][1], str(g['id']))].append(('Sleeper', 'sleeper', k))
 
     # injury report: current status per player on tonight's teams
-    inj, news = {}, []
+    inj, news, gl = {}, [], set()
     for k, v in (last.get('injuries') or {}).items():
         _, team, player = k.split('|', 2)
         pid = R.find(player, [g[s] for g in games for s in ('away', 'home') if squash(team) == squash(g.get(s + '_name'))])
         if pid:
             inj[pid] = (v[0], W('injuries', k))
+            if len(v) > 1 and (v[1] or '').lower().replace(' ', '').startswith(('gleague', 'g-league', 'twoway')):
+                gl.add(pid)       # on assignment / two-way: listed "Available" but not with the NBA team tonight (Nique Clifford, 2026-12-06: projected 14.8, DNP)
             news.append([W('injuries', k), pid, R.info[pid][0], R.info[pid][1], 'inj', v[0]])
     # NBA.com lineups: starting slot, Expected / Confirmed, Active / Inactive
     lu = {}
@@ -394,6 +408,8 @@ def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None,
             lu[pid] = (code, W('lineups', k))
             if code in ('S', 'X'):
                 news.append([W('lineups', k), pid, R.info[pid][0], team, 'lu', code])
+    keep_vanished_questionable(first.get('injuries'), last.get('injuries'), lu, inj,
+                               lambda k: R.find(k.split('|', 2)[2], [g[s] for g in games for s in ('away', 'home') if squash(k.split('|', 2)[1]) == squash(g.get(s + '_name'))]))
     for pid in players:
         players[pid][2], it = inj.get(pid, (None, None))
         players[pid][3], lt = lu.get(pid, (None, None))
@@ -405,6 +421,7 @@ def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None,
     outs = {pid: (R.info[pid][1], st.split()[0].capitalize()) for pid, (st, _) in inj.items()
             if st and st.lower().startswith(('out', 'doubt'))}
     outs.update({pid: (R.info[pid][1], 'Inactive') for pid, (c, _) in lu.items() if c == 'X'})
+    outs.update({pid: (R.info[pid][1], 'Out') for pid in gl if pid not in outs})       # a G League assignment is out whatever the status column says
     outs = sorted([pid, t, s_] for pid, (t, s_) in outs.items())
 
     for e in props.values():

@@ -25,6 +25,7 @@ Files under --out (a checkout of the never-force-pushed `sharp-history` branch, 
   markets/<sport>.json        Gamma facts per condition (type, line, outcomes, game start, closed time, resolved prices)
   bets/<sport>/<YYYY-MM>.jsonl the graded rows, by month of game start; append-only, keyed wallet|condition|outcome_index
                               (slug, outcome name and line are looked up in markets/<sport>.json by `cid`; cutoff = gst - 900)
+  quarantine/<sport>.jsonl    rows the start-time guard kept out of bets/ (scripts/pm_start_guard.py), each with `q` = the reason
   pending.json                fills of positions whose market has not resolved yet
   state.json                  per-wallet sync cursors, so a capped run resumes where it stopped
   summary.json                counts, request totals, and the rate-limit observations of the last run
@@ -41,6 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pm_data_api import PM_DATA, PMDataError  # noqa: E402
+import pm_start_guard as SG  # noqa: E402
 
 GAMMA = "https://gamma-api.polymarket.com"
 UA = {"User-Agent": "Mozilla/5.0 (compatible; vault-ledger)"}
@@ -236,15 +238,25 @@ def holding_at(fills, cutoff):
     return hold
 
 
-def bet_rows(wallet, cid, fact, fills, first_seen_ts):
-    """Graded rows for one wallet x one resolved condition. Returns (rows, note) where note explains an empty result."""
+def bet_rows(wallet, cid, fact, fills, first_seen_ts, kickoff=None, moved=False, closed_ref=None):
+    """Graded rows for one wallet x one resolved condition. Returns (rows, note) where note explains an empty result.
+
+    Start-time guard (scripts/pm_start_guard.py): cutoff = min(Gamma gst, independent kickoff) - 900. A row on a game that gst puts
+    more than 10 min after the kickoff carries `ko` (the kickoff that set the cutoff). A market the guard cannot trust (the start moved
+    after the fills were read and no kickoff exists, the market closed under 2 h after the listed start, or gst and kickoff are
+    36 h+ apart) is QUARANTINED: its rows come back tagged `q` with the reason and note "start_quarantine"; the caller keeps them out
+    of bets/ and records them in quarantine/. They are built on gst so a person can read what was held."""
     if not fact or fact.get("mt") not in FULL_GAME:
         return [], "not_full_game"
     if fact.get("gst") is None:
         return [], "no_game_start"
     if fact.get("final") is None or fact.get("closed_at") is None:
         return [], "unresolved"
-    cutoff = fact["gst"] - CUTOFF_SEC
+    sport = sport_of(fact.get("slug"))
+    # a totals market can resolve mid-game, so its closed-early check reads the event's moneyline close (`closed_ref`, None = no check)
+    closed = closed_ref if fact["mt"] == "totals" else fact["closed_at"]
+    start, status, reason = SG.effective_start(sport, fact["gst"], closed, kickoff, moved)
+    cutoff = (start if start is not None else fact["gst"]) - CUTOFF_SEC
     hold = holding_at(fills, cutoff)
     split = hold.pop("_split", False)
     if hold.pop("_conv", False):
@@ -252,14 +264,13 @@ def bet_rows(wallet, cid, fact, fills, first_seen_ts):
     held = {oi: h for oi, h in hold.items() if h["sh"] > EPS and h["cost"] > EPS}
     if not held:
         return [], "exited_or_no_pretip"
-    sport = sport_of(fact.get("slug"))
     rows = []
     for oi, h in sorted(held.items()):
         if oi >= len(fact["final"]):
             continue
         px = fact["final"][oi]
         pnl = h["sh"] * px - h["cost"]
-        rows.append({
+        row = {
             "w": wallet, "cid": cid, "oi": oi, "sport": sport, "mt": fact["mt"],
             "gst": fact["gst"], "settled_at": fact["closed_at"],
             "sh": round(h["sh"], 4), "stake": round(h["cost"], 2), "avg": round(h["cost"] / h["sh"], 4),
@@ -267,8 +278,13 @@ def bet_rows(wallet, cid, fact, fills, first_seen_ts):
             "first": h["first"], "last": h["last"], "exited": round(h["exited"], 4), "post": round(h["post"], 4),
             "hedged": len(held) > 1, "split": split,
             "src": "forward" if first_seen_ts is not None and first_seen_ts <= cutoff else "backfill",
-        })
-    return rows, None
+        }
+        if status == "gst_late":
+            row["ko"] = kickoff
+        if reason:
+            row["q"] = reason
+        rows.append(row)
+    return rows, ("start_quarantine" if reason else None)
 
 
 def row_key(r):
@@ -325,6 +341,49 @@ def load_bets(root, sport):
                             r = json.loads(line)
                             out[row_key(r)] = r
     return out
+
+
+def espn_fetch(sport, date):
+    """ESPN scoreboard events for one sport and date, as [{"date", "teams", "aliases"}] (pm_start_guard.match_kickoff reads them).
+    Raises on a failed read; KickoffReader turns that into "no kickoff", and the guard then falls back to the quarantine rule."""
+    path = {"nba": "basketball/nba", "nfl": "football/nfl", "cfb": "football/college-football",
+            "cbb": "basketball/mens-college-basketball"}[sport]
+    q = "&groups=" + {"cbb": "50", "cfb": "80"}[sport] if sport in ("cbb", "cfb") else ""
+    url = f"https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?dates={date.replace('-', '')}&limit=500{q}"
+    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+        j = json.load(r)
+    out = []
+    for e in j.get("events") or []:
+        cs = ((e.get("competitions") or [{}])[0]).get("competitors") or []
+        out.append({"date": e.get("date"), "teams": [(c.get("team") or {}).get("displayName") or "" for c in cs],
+                    "aliases": [[(c.get("team") or {}).get(k) or "" for k in ("displayName", "location", "shortDisplayName", "name", "abbreviation")]
+                                for c in cs]})
+    return out
+
+
+def load_quarantine(root, sport):
+    """{key: row} of the rows the start-time guard kept out of bets/ (same keying as the ledger)."""
+    p = os.path.join(root, "quarantine", sport + ".jsonl")
+    out = {}
+    if os.path.exists(p):
+        with open(p) as f:
+            for line in f:
+                if line.strip():
+                    r = json.loads(line)
+                    out[row_key(r)] = r
+    return out
+
+
+def append_quarantine(root, rows):
+    by = {}
+    for r in rows:
+        by.setdefault(r["sport"], []).append(r)
+    for sport, rs in by.items():
+        p = os.path.join(root, "quarantine", sport + ".jsonl")
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "a") as f:
+            for r in sorted(rs, key=lambda r: row_key(r)):
+                f.write(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n")
 
 
 def append_bets(root, rows):
@@ -692,7 +751,7 @@ def fetch_fills(cli, w, cids, a, wp, now, note):
         wp[c]["fetched_for"] = None                  # set by the caller to the cutoff the read covered
 
 
-def sync_wallet(cli, w, a, st, markets, pend, have, fs_ts, now, note, positions=True):
+def sync_wallet(cli, w, a, st, markets, pend, have, fs_ts, now, note, positions=True, kick=None):
     """Positions -> sport conditions -> fills once their cutoff has settled -> graded rows when the market resolves.
     positions=False skips the position read (used only by tests and dry runs); normal runs read every wallet ever selected."""
     ws = st.setdefault(w, {})
@@ -731,6 +790,7 @@ def sync_wallet(cli, w, a, st, markets, pend, have, fs_ts, now, note, positions=
         cutoff = m["gst"] - CUTOFF_SEC
         if p.get("fills") is not None and p.get("fetched_for") != cutoff:
             p["fills"] = None                         # Gamma moved the game start: the stored fills answer the wrong cutoff
+            p["moved"] = True                         # remembered until graded: without an independent kickoff the start is untrusted
         if p.get("fills") is None and cutoff + FILL_SETTLE < now:
             ready.append(cid)
     for i in range(0, len(ready), COND_BATCH):
@@ -753,7 +813,9 @@ def sync_wallet(cli, w, a, st, markets, pend, have, fs_ts, now, note, positions=
             continue                                  # wait for fills and for resolution
         if p.get("fetched_for") != f["gst"] - CUTOFF_SEC:
             continue                                  # game start moved after the read; refetched next run
-        rows, why = bet_rows(w, cid, f, p["fills"], fs_ts)
+        ko = kick.get(f) if kick is not None else None
+        rows, why = bet_rows(w, cid, f, p["fills"], fs_ts, kickoff=ko, moved=bool(p.get("moved")),
+                             closed_ref=kick.closed_ref(f) if kick is not None else None)
         note(why or "graded")
         out += rows
         del wp[cid]
@@ -815,6 +877,7 @@ def main():
     ap.add_argument("--priority-only", action="store_true",
                     help="discover, then read only tracked wallets holding $250+ on an upcoming game (the afternoon runs)")
     ap.add_argument("--no-benchmark-board", action="store_true", help="skip the benchmark board universe source")
+    ap.add_argument("--no-kickoff", action="store_true", help="skip the ESPN kickoff check (tests, offline runs); the quarantine rule still applies")
     ap.add_argument("--dry-run", action="store_true", help="fetch and grade but write nothing; print the summary")
     a = ap.parse_args()
     a.sports = [s for s in a.sports.split(",") if s in SPORT_PREFIX]
@@ -833,7 +896,11 @@ def main():
     existing = {}
     for s in a.sports:
         existing.update(load_bets(root, s))
-    have = {(r["w"], r["cid"]) for r in existing.values()}            # graded once, never re-read
+    quarantined = {}
+    for s in a.sports:
+        quarantined.update(load_quarantine(root, s))
+    have = {(r["w"], r["cid"]) for r in list(existing.values()) + list(quarantined.values())}   # graded once, never re-read
+    kick = None if a.no_kickoff else SG.KickoffSource(SG.KickoffReader(espn_fetch), markets)
 
     t0 = time.time()
     summary = {"date": today, "run_at": now, "sports": a.sports, "stopped": None}
@@ -889,7 +956,7 @@ def main():
         try:
             j = cli.get(f"{PM_DATA}/user-stats?user={w}")
             wa = follow_args if w in follow_set else a              # follow-only wallets are read for FOLLOW_SPORTS only
-            rows = sync_wallet(cli, w, wa, state, markets, pend, have, fs.get(w), now, note, positions)
+            rows = sync_wallet(cli, w, wa, state, markets, pend, have, fs.get(w), now, note, positions, kick)
             with lock:
                 reached.add(w)
                 if isinstance(j, dict) and j.get("data"):
@@ -913,6 +980,8 @@ def main():
     with ThreadPoolExecutor(max(1, a.workers)) as ex:
         list(ex.map(one, [(w, True) for w in order + former]))
 
+    quar_new = [r for r in graded.values() if r.get("q")]
+    graded = {k: r for k, r in graded.items() if not r.get("q")}
     added, conflicts = merge_rows(existing, graded)
     by_sport = {}
     for r in added.values():
@@ -936,6 +1005,8 @@ def main():
         "conditions": notes, "pending_wallets": sum(1 for v in pend.values() if v),
         "pending_conditions": sum(len(v) for v in pend.values()), "failed": failed[:20], "n_failed": len(failed),
         "partial": sorted(w for w in state if state[w].get("partial")), "markets_known": len(markets),
+        "quarantined_rows": len(quar_new), "quarantine_reasons": {k: sum(1 for r in quar_new if r["q"] == k) for k in sorted({r["q"] for r in quar_new})},
+        "kickoff_reads_failed": len(kick.reader.failed) if kick is not None else None,
         "secs": round(time.time() - t0, 1), "http": cli.stats(),
     })
     if conflicts:
@@ -946,6 +1017,7 @@ def main():
         return 0
 
     append_bets(root, list(added.values()))
+    append_quarantine(root, [r for r in quar_new if row_key(r) not in quarantined])
     if conflicts:
         with open(os.path.join(root, "conflicts.jsonl"), "a") as f:
             for k in conflicts:

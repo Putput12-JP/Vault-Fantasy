@@ -269,6 +269,11 @@ class Pricer:
                 pm[a] = v['min']
         for a, nm in self.blend_minutes(team, g, {a: v for a, v in pm.items() if a not in gp}).items():       # early-season blend (docs/early-minutes-blend-test.md): v2's correction, so only for players GP does not cover
             pm[a] = min(48.0, max(0.0, nm))
+        pool = dict(pm)                                    # the pool's conditional minutes (GP / v2 / blend), kept for the Lab's chance-of-playing view
+        if self.PROP_MIN_MODE in ('scenario', 'cap'):
+            for a, v in self.prop_minutes(team, g, status, cache, v2min).items():
+                if a in pm:
+                    pm[a] = v if self.PROP_MIN_MODE == 'scenario' else min(pm[a], v + self.PROP_MIN_CAP)      # the cap only ever lowers GP's number
         present = [info[a][3] for a in info]
         res = {}
         for a in info:
@@ -284,7 +289,7 @@ class Pricer:
                     mu[st_] = max(0.0, pm[a] * rate + pm[a] / 48.0 * (bb[0] * vs + bb[1] * vo + bb[2] * vs * rel + bb[3] * vo * rel))
                 else:
                     mu[st_] = max(0.0, pm[a] * rate)
-            res[a] = {'min': pm[a], 'min_v2': v2min[a], 'rate': rates, 'pos': pos, 'mu': mu, 'lab': a in labs, 'base': info[a][0], 'stt': info[a][1],
+            res[a] = {'min': pm[a], 'min_pool': pool[a], 'min_v2': v2min[a], 'rate': rates, 'pos': pos, 'mu': mu, 'lab': a in labs, 'base': info[a][0], 'stt': info[a][1],
                       'p_plays': gp[a]['p_plays'] if a in gp else None, 'p_rot': gp[a]['p_rot'] if a in gp else None}
         cache[key] = res
         return res
@@ -307,6 +312,45 @@ class Pricer:
         ids = sorted(rt)
         cm = RM.rescale([(rt[a]['p_plays'], gb[a] if a in gb else v2.get(a, rt[a]['min'])) for a in ids], self.ROTM['T'])
         cache[key] = {a: {'min': v, 'p_plays': rt[a]['p_plays'], 'p_rot': rt[a]['p_rot']} for a, v in zip(ids, cm)}
+        return cache[key]
+
+    # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
+    PROP_MIN_MODE = 'cap'               # 'cap' = GP's number, never more than PROP_MIN_CAP above the scenario number; 'scenario' = the scenario number alone; 'gp' = the old pool-stretched GP number (one-line rollback)
+    STRETCH_B = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}   # fitted once on 2024-25 starters at cap 3.0 (residual of the capped projection on projection x cut / minutes), tested on 2025-26; frozen
+    PROP_MIN_CAP = 3.0                  # minutes. Chosen 2026-12-07 by the owner from the cap 2/3/4 trade-off (docs/prop-minutes-fix.md); frozen, forward test only
+    PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
+
+    def prop_minutes(self, team, g, status, cache, v2):
+        """{pid: minutes if he plays} for the players the raw minutes GBM scores, else {} (v2 stays).
+        The GBM counts every non-Out teammate as playing. For each Questionable teammate u with P(plays) = q, the GBM is re-run with u Out, and
+        a player's minutes move by (1 - q) x (his minutes with u out - his minutes with everyone in). First order: interactions between two
+        Questionable teammates are ignored. A Questionable player's own number is conditional on him playing (his own row is not weighed).
+        No rescale to a team total anywhere: the old GP number spread the minutes of low-P(plays) players over everyone at once
+        (Podziemski 32.1 raw, 38.6 priced on 2026-12-07). v2's number is returned for no player here; the caller keeps it for players the GBM skips."""
+        key = ('pmin', team, str(g['id']))
+        if key in cache:
+            return cache[key]
+        cache[key] = {}
+        if self.example or (g or {}).get('season_type') == 1:
+            return {}
+        base = self.game_minutes_gbm(team, g, status, cache)
+        if len(base) < 7:
+            return {}
+        gbp = ((self.state or {}).get('gbm') or {}).get('players') or {}
+        qs = []
+        for a, stt in status.items():
+            if stt == 'Questionable' and a in base:
+                q = GP2.q_plays(stt, (gbp.get(str(a)) or [None] * 6)[5], None)
+                if q is not None and q < 1:
+                    qs.append((base[a], a, q))
+        qs = [x for x in sorted(qs, reverse=True)[:self.PROP_MIN_MAX_U]]
+        move = {a: 0.0 for a in base}
+        for _, u, q in qs:
+            alt = self.game_minutes_gbm(team, g, {**status, u: 'Out'}, {})
+            for a, m0 in base.items():
+                if a != u and a in alt:
+                    move[a] += (1.0 - q) * (alt[a] - m0)
+        cache[key] = {a: max(0.0, min(48.0, m + move[a])) for a, m in base.items()}
         return cache[key]
 
     # ── roster guard (docs/moved-players-results.md) ───────────────────────────────────────────────────────
@@ -560,9 +604,11 @@ class Pricer:
         else:
             return self.mu_lab(pid, stat, g, cache, outs, team, p)
         mu = mt = 0
+        cut = max(0.0, G.get('min_pool', mn) - mn) / mn if mn > 0 else 0.0       # minutes the cap took off GP's number, as a share of his minutes
         for s in COMBO.get(stat, [stat]):
             t = self.v2_terms(team, p, s, x[s], mn, g)
-            mu += max(0, x[s] + sum(t.values()))
+            full = x[s] + sum(t.values())
+            mu += max(0, full + self.STRETCH_B.get(s, 0.0) * full * cut)    # stretch term: the per-minute lift a cut-down player keeps (docs/prop-minutes-fix.md)
             mt += t.get('matchup', 0)                                       # the shot-matchup term inside mu, logged so a forward read can take it out
         P = self.state['players'].get(str(pid)) if self.state else None
         sdm = P['sdm'] if P else 6

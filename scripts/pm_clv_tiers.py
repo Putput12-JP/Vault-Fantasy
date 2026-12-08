@@ -6,9 +6,10 @@ Why: the card's "hot" wallets are picked on win rate and dollar ROI from leaderb
 the market (docs/sharps-audit-2026-11-18.md). CLV is the one wallet skill that persisted out of sample. This ranks each wallet by the
 posterior mean of its CLV in a sport, using only games that had started before `asof`.
 
-  observation   one per wallet x game x market type: the mean of (close - the wallet's average entry price) over its positions in
-                that market, from stored closes only (Vault's T-15 keyframes, else data/pm_closes.json). Hedged and split rows, and
-                entries priced outside .02 to .98, are left out. No close is ever estimated.
+  observation   one per wallet x game: the stake-weighted mean of (close - the wallet's average entry price) over its legs on that
+                game (moneyline, spread, total), from stored closes only (Vault's T-15 keyframes, else data/pm_closes.json). Hedged,
+                cross-market contradicting (xh) and split rows, and entries priced outside .02 to .98, are left out. No close is ever
+                estimated. (Until 2026-12-07 this was one per wallet x game x market type, so a laddered game counted up to 3 times.)
   model         the same shrinkage as scripts/rank_pm_wallets.py, within one sport: y ~ N(mu_w, sigma_w^2 / n), mu_w ~ N(m, tau^2),
                 m and tau^2 by DerSimonian-Laird over wallets with 5+ games, sigma^2 the median wallet variance.
   tiers         sharp: n >= MIN_N games and P(mu_w > 0) >= 0.95.  dull: n >= MIN_N and P(mu_w > 0) <= 0.05.
@@ -27,6 +28,7 @@ import argparse, collections, json, math, os, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import rank_pm_wallets as R                       # noqa: E402
+import pm_game_unit as GU                         # noqa: E402
 
 MIN_N = 30                  # games a wallet needs before it is tiered
 MIN_RANKED = 5              # games for a wallet to inform the cross-wallet prior (rank_pm_wallets.MIN_N_PRIOR)
@@ -40,23 +42,31 @@ def phi(x):
 
 
 def observations(rows, markets, closes, event_of):
-    """{wallet: [(game start, clv)]} sorted by start, one per wallet x game x market type. `rows` are ledger rows, `closes` is
-    {(cid, outcome index): close} (build_side_cards.load_closes), `event_of` maps a slug to its game key."""
+    """{wallet: [(game start, clv)]} sorted by start, ONE per wallet x game (scripts/pm_game_unit.py): the stake-weighted mean of
+    (close - entry price) over the wallet's legs on that game, across moneyline, spread and total. A game where the wallet's legs
+    contradict (both teams across moneyline and spread, Over and Under) is left out, as a same-market hedge already was. `rows` are
+    ledger rows, `closes` is {(cid, outcome index): close} (build_side_cards.load_closes), `event_of` maps a slug to its game key."""
+    rows = list(rows)
+    lvl = GU.game_level()                             # flag off: the old one-per-wallet x game x market observation, as registered
+    if lvl:
+        GU.mark_cross_hedged(rows, markets, event_of)
     grp = {}
     for r in rows:
         avg, stake = r.get("avg"), r.get("stake") or 0
-        if r.get("hedged") or r.get("split") or avg is None or stake <= 0 or not (PX_LO < avg < PX_HI):
+        if r.get("hedged") or r.get("xh") or r.get("split") or avg is None or stake <= 0 or not (PX_LO < avg < PX_HI):
             continue
         c = closes.get((r["cid"], r["oi"]))
         if c is None:
             continue
         ev = event_of((markets.get(r["cid"]) or {}).get("slug")) or r["cid"]
-        g = grp.setdefault((r["w"], ev, r.get("mt")), [r["gst"], 0.0, 0])
-        g[1] += c - avg
-        g[2] += 1
+        g = grp.setdefault((r["w"], ev) if lvl else (r["w"], ev, r.get("mt")), [r["gst"], 0.0, 0.0])
+        g[0] = min(g[0], r["gst"])
+        g[1] += (c - avg) * stake if lvl else c - avg
+        g[2] += stake if lvl else 1
     out = collections.defaultdict(list)
-    for (w, _, _), (gst, s, n) in grp.items():
-        out[w].append((gst, s / n))
+    for k, (gst, s, st) in grp.items():
+        w = k[0]
+        out[w].append((gst, s / st))
     for l in out.values():
         l.sort()
     return out

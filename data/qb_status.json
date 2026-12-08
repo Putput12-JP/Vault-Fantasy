@@ -1,7 +1,13 @@
 {
- "generated": "2026-12-04T23:11:15.685Z",
+ "generated": "2026-12-08T18:10:53.820Z",
  "note": "Teams whose established QB (game_model.json qb.established) is out or benched. The game model takes qb.margin / qb.total points off them.",
  "teams": {
+  "ATL": {
+   "backup": true,
+   "reason": "out",
+   "established": "Michael Penix Jr.",
+   "starter": "Andy Dalton"
+  },
   "BAL": {
    "backup": true,
    "reason": "out",
@@ -37,6 +43,12 @@
    "reason": "out",
    "established": "Jalen Hurts",
    "starter": "Tanner McKee"
+  },
+  "WAS": {
+   "backup": true,
+   "reason": "out",
+   "established": "Jayden Daniels",
+   "starter": null
   }
  }
 }

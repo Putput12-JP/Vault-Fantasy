@@ -18,6 +18,10 @@ board, which of those groups it is in, so sharp-money/v2/gates.js (applyRules) c
              line. Registered 2026-12-03 (docs/nba-ast-a-prereg.md). Record when the rule was set (prop_grade_plays.json, Oct 22 - Dec 2 2026):
              42-11 on 53, +17.6u, +33.2% ROI; 32-8 on 40, +32.7% (the nights from the Nov 8 signals freeze). The slice was picked on these rows: in-sample.
 
+Restated on the capped prop minutes (docs/prop-minutes-fix.md, nights Oct 22 - Dec 6 2026, old to new): nba-sig5 26-7 n 33 (unchanged); nba-aplus 82-50 n 132
+(+12.2%) to 64-36 n 100 (+14.0%); nba-reb-a 247-191 n 438 (+5.6%) to 221-169 n 390 (+5.5%); nba-ast-a 42-11 n 53 (+33.2%) to 41-11 n 52 (+31.5%). The
+records above are kept as they were written; the rules themselves are unchanged.
+
 Nothing is fitted here: every cut comes from build_prop_signals.py and build_prop_grades.py, which were frozen before the records above were read.
 The inputs are the lean recorder's rows for this poll (lean_record.log: line, model chance, no-vig market chance, projected minutes) and the
 game logs before tonight (build_prop_signals.Logs, the same point-in-time view the records were rebuilt with).

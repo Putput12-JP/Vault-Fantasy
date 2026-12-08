@@ -116,3 +116,29 @@ CBB games at the $250 board floor, with the same gate (all-time and this-month s
 - only the wallets file (the Following page) loads them, through `Ledger.load(..., follow=True)`, and each still has to pass the same
   proven rule (n >= 6, win rate >= 55%, dollar ROI > 3%, not excluded) on its own CBB book;
 - a wallet that later enters the registered universe by its own rule gets a `first_seen` date that day.
+
+## Start-time guard and one sample per game (Sharps V3 ledger integrity, 2026-12-07)
+
+**Start time.** The cutoff used to be `Gamma gameStartTime - 900`. Gamma's start is later than the real tip for some games (up to 29 h),
+so in-play fills were graded as T-15 holdings. `scripts/pm_start_guard.py` now sets `cutoff = min(gst, ESPN scheduled start) - 900`
+(ESPN scoreboard read once per sport and date, matched on the two teams). A row on a game whose gst is more than 10 min after the
+kickoff carries `ko`. A market the guard cannot trust is **quarantined**: its rows go to `quarantine/<sport>.jsonl` with `q` and never
+reach `bets/` or any wallet record. Reasons: `gst_moved` (the start moved after the fills were read and no kickoff exists),
+`closed_early` (the moneyline or spread closed under 2 h after the start; a totals market is judged by its event's moneyline, because an
+Over can resolve mid-game), `kickoff_conflict` (gst and ESPN differ by 36 h or more), `no_game_start`. A failed ESPN read gives no
+kickoff, so the quarantine rule decides, never a bare trust of gst.
+
+`scripts/fix_pm_ledger_start.py` applies the same rule to rows already in `bets/` (dry run unless `--apply`): quarantined markets move to
+`quarantine/`, pure in-play rows (first fill after the real cutoff) move to `quarantine/` as `in_play_only`, and rows that held fills
+near the real cutoff move as `regrade` and are re-queued in `pending.json`, so the next ledger run reads the fills again and writes the
+corrected row through the normal path. Known gap: a wallet that held a position at the real cutoff but sold it before the old cutoff
+has no row and gets none from a re-queue (that needs a position re-walk). Month files stay named by the UTC month of Gamma's gst; the
+name is not read by any consumer (all load every file of a sport and key rows on wallet, condition and outcome), so renaming would
+change nothing a reader sees and is left alone.
+
+**One sample per wallet per game.** `scripts/pm_game_unit.py`: the wallet's legs on one game that contradict each other are flagged
+`xh` in memory (both teams across moneyline and spread, Over and Under at different lines; the ledger files are not rewritten) and
+kept out of records like a same-market `hedged` row; the rest collapse into one unit per game (stake and PnL summed, result by the sign of
+the sum). `build_side_cards.book` takes n, W-L-P, win rate, flat ROI, last-30 n and the CLV counts from those units, and
+`pm_clv_tiers.observations` makes one observation per wallet and game. Dollars are unchanged sums. `usual`, `bets`, `sizes` and the
+per-lane reads stay per position (they size and describe legs; they are not a record).

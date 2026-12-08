@@ -105,8 +105,19 @@ jobs:
           git add nba/data nba/img nba/projections.html
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -q -m "nba: daily refresh $(date -u +%Y-%m-%d) [skip ci]"
-          for i in 1 2 3 4; do
-            git pull -q --rebase && git push -q && exit 0
+          # A rebase replays our commit across every hourly-cron commit that landed
+          # during the ~20 min build and took 11+ min on this repo, then lost the push
+          # race and blew the 30 min limit. Re-apply only the files we changed on top
+          # of a depth-1 fetch of the tip instead: seconds, and the race window is tiny.
+          OURS=$(git rev-parse HEAD)
+          FILES=$(git diff-tree --no-commit-id --name-only -r HEAD)
+          for i in 1 2 3 4 5 6; do
+            timeout 120 git fetch -q --depth=1 origin main || { sleep $((i * 5)); continue; }
+            git reset -q --hard FETCH_HEAD
+            echo "$FILES" | xargs git checkout -q "$OURS" --
+            git add -A nba/data nba/img nba/projections.html
+            git commit -q -m "nba: daily refresh $(date -u +%Y-%m-%d) [skip ci]" || { echo "Nothing to add on tip."; exit 0; }
+            timeout 120 git push -q origin HEAD:main && exit 0
             sleep $((i * 5))
           done
           echo "push failed" && exit 1
