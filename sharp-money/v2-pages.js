@@ -189,6 +189,13 @@
     else if (tier === 'pass') body = items.length ? h(k.K, { padding: 0 }, items.map(function (c) { return PassRow(u, c, props.openGame); })) : h(k.K, { padding: 20 }, h(k.M, { size: 'md', weight: 'medium' }, 'Nothing passed over'));
     else if (!items.length) body = h(k.K, { padding: 20 }, h(k.M, { size: 'md', weight: 'medium' }, tier === 'play' ? 'Nothing clears every gate right now' : 'Nothing on watch'),
       h('div', { style: { marginTop: 4 } }, h(k.T, { size: 'base' }, tier === 'play' ? 'That is the honest answer.' + (nW ? ' ' + nW + ' price' + (nW === 1 ? ' has' : 's have') + ' one reference only (Watch).' : '') + (nX ? ' ' + nX + ' looked good against one price but failed a gate (Passed).' : '') : 'Prices that beat one reference but have no second price to confirm them.')));
+    else if (tier === 'play') {
+      /* Plays remake: lead with the best edge, then a compact board. Rank is by the same worst-case edge the page already uses. */
+      var edgeOf = function (c) { var e = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null); return e == null ? -9 : e; };
+      var ranked = items.slice().sort(function (a, b) { return edgeOf(b) - edgeOf(a); });
+      var face = function (c, mode) { var go = c.gk && props.openGame ? function () { props.openGame(c.gk); } : undefined; return h('div', { key: c.id, onClick: go, style: { cursor: go ? 'pointer' : 'default' }, dangerouslySetInnerHTML: { __html: cardHtml(c, F, palOf(n), props.D, mode) } }); };
+      body = h('div', { style: { display: 'grid', gap: 20 } }, face(ranked[0], 'lead'), ranked.length > 1 ? h('div', null, h(k.je, { hint: ranked.length - 1 + ' more clear every gate' }, 'The rest of the board'), h(k.K, { padding: 0 }, ranked.slice(1).map(function (c) { return face(c, 'row'); }))) : null);
+    }
     else body = u.grid(420, items.map(function (c) { return PlayCard(u, c, props.openGame, F, props.D); }));
     var propRows = built.all.filter(function (c) { return c.kind === 'prop' && inSport(c); }).sort(function (a, b) { return (b.worst == null ? -9 : b.worst) - (a.worst == null ? -9 : a.worst); });
     var cols = 'minmax(0,1fr) 150px 80px 80px 80px';
@@ -204,10 +211,10 @@
     var stale = staleHtml(F, palOf(n));
     return h('div', { style: { display: 'grid', gap: 14, marginTop: 20 } },
       stale ? h('div', { dangerouslySetInnerHTML: { __html: stale } }) : null,
-      h('div', { dangerouslySetInnerHTML: { __html: recordHtml(F, palOf(n), tier === 'open' ? 'play' : tier, sport) } }),
       h('div', { style: { display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' } }, h(k.ve, { options: opts, value: cur, onChange: function (o) { setTier(o === opts[0] ? 'play' : o === opts[1] ? 'open' : o === opts[2] ? 'watch' : 'pass'); } }),
         h(k.T, { size: 'sm' }, 'Props are ranked by the edge against the exchange (the anchor, with Pinnacle as the check); games by the worst case of both fair prices. Sport filter: top bar.')),
       body,
+      h('div', { dangerouslySetInnerHTML: { __html: recordHtml(F, palOf(n), tier === 'open' ? 'play' : tier, sport) } }),
       Details(u, 'How a play qualifies', [
         h(k.T, { key: 1, size: 'sm' }, '1. The price is at a US sportsbook (not a pick’em app, and not the exchange used as the check).'),
         h(k.T, { key: 2, size: 'sm' }, '2. Two independent fair prices exist: the exchange (Kalshi and Novig at the exact line) and Pinnacle.'),
@@ -484,7 +491,7 @@
       '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11.5px;color:' + pal.mut + '"><span>You pay ' + pct(cost) + '</span><span>Fair ' + (fairs.length > 1 ? pct(Math.min.apply(null, fairs)) + ' to ' + pct(Math.max.apply(null, fairs)) : pct(fairs[0])) + '</span></div></div>';
   }
   /* The play card. pal: the layout's colours as CSS values (text, mut, dim, line, bg, tile, acc, good, bad, warn). */
-  function cardHtml(c, F, pal, D) {
+  function cardHtml(c, F, pal, D, mode) {
     var GT = G().GATES, g = c.game, sport = c.sport, tier = c.tier;
     var tag = tier === 'play' ? ['PLAY', pal.good] : tier === 'watch' ? ['WATCH', pal.warn] : ['PASSED', pal.dim];
     var picked = null, away = null, home = null, hero, titleCol = pal.text, ring;
@@ -530,6 +537,33 @@
     var det = nDet ? '<details onclick="event.stopPropagation()" style="font-size:12px;color:' + pal.mut + '"><summary style="cursor:pointer;font-weight:600">Details</summary><div style="display:grid;gap:8px;margin-top:10px">' + rows.join('') + paras.join('') + '</div></details>' : '';
     var why = tier !== 'play' && c.reasons.length ? '<div style="font-size:12.5px;color:' + pal.mut + '">' + ESC(c.reasons.join(' ')) + '</div>' : '';
     var sub = c.kind === 'prop' ? c.sub + (away && home ? ' · ' + away.abbr + ' @ ' + home.abbr : '') : c.sub;
+    if (mode === 'lead' || mode === 'row') {
+      /* Plays remake: the best play opens as one ticket with the photo built into the card, the rest are compact rows. Same data and gates as the card; only the face changes. */
+      var edge = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null), ev = edge == null ? '-' : spct(edge);
+      var when1 = c.start ? when(c.start) : '', tagsH = tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.join('') + '</div>' : '';
+      var srcOf = function (hh) { var m = /<img[^>]*src="([^"]+)"/.exec(hh || ''); return m ? m[1].replace(/&amp;/g, '&') : ''; };
+      var isProp = c.kind === 'prop', imgA = srcOf(hero[0]), imgB = srcOf(hero[1]);
+      var big = function (n, l, col) { return '<div style="display:grid;gap:2px"><span style="font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:' + (col || pal.text) + '">' + n + '</span><span style="font-size:13px;color:' + pal.mut + '">' + l + '</span></div>'; };
+      var im = function (src, cls) { return src ? '<img class="' + cls + '" src="' + ESC(src) + '" alt="" onerror="this.remove()">' : ''; };
+      if (mode === 'row') {
+        var av = isProp
+          ? '<span style="position:relative;width:52px;height:52px;flex:none">' + (imgA ? '<img src="' + ESC(imgA) + '" alt="" onerror="this.remove()" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:' + pal.tile + ';box-shadow:inset 0 0 0 1.5px ' + pal.line + '">' : '<span style="display:block;width:52px;height:52px;border-radius:50%;background:' + pal.tile + '"></span>') + (imgB ? '<img src="' + ESC(imgB) + '" alt="" onerror="this.remove()" style="position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;padding:2px;object-fit:contain;background:' + pal.bg + ';box-shadow:0 0 0 1.5px ' + pal.line + '">' : '') + '</span>'
+          : '<span style="position:relative;width:60px;height:44px;flex:none">' + (imgA ? '<img src="' + ESC(imgA) + '" alt="" onerror="this.remove()" style="position:absolute;left:0;top:0;width:40px;height:40px;object-fit:contain">' : '') + (imgB ? '<img src="' + ESC(imgB) + '" alt="" onerror="this.remove()" style="position:absolute;right:0;bottom:0;width:40px;height:40px;object-fit:contain">' : '') + '</span>';
+        return '<div style="padding:14px 16px;border-top:1px solid ' + pal.line + ';display:grid;gap:8px;color:' + pal.text + '"><div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center">' + av + '<div style="min-width:0"><div style="font-size:13px;font-weight:600;color:' + pal.mut + '">' + SPORT[sport] + (when1 ? ' · ' + when1 : '') + '</div><div style="font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + '">' + ESC(sub) + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="font-size:13px;color:' + (edge != null && edge > 0 ? pal.good : pal.mut) + ';font-variant-numeric:tabular-nums">' + ev + ' · ' + ESC(c.price.book) + '</div></div></div>' + tagsH + det + '</div>';
+      }
+      var css = '<style>.pl-lead{position:relative;overflow:hidden;border-radius:26px}.pl-lead .pl-body{position:relative;z-index:1;display:grid;gap:16px;padding:clamp(18px,3vw,30px);max-width:66%;min-height:250px;align-content:center}' +
+        '.pl-lead .pl-photo{position:absolute;right:0;top:0;bottom:0;width:44%;pointer-events:none}' +
+        '.pl-lead .pl-bg{position:absolute;right:-10%;top:50%;height:125%;transform:translateY(-50%);opacity:.14}' +
+        '.pl-lead .pl-hd{position:absolute;right:5%;bottom:0;height:94%;max-width:92%;object-fit:contain;object-position:bottom right;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30%);mask-image:linear-gradient(to right,transparent 0,#000 30%)}' +
+        '.pl-lead .pl-tl{position:absolute;height:54%;right:6%;opacity:.95}.pl-lead .pl-tl.a{top:6%;right:30%}.pl-lead .pl-tl.b{bottom:6%;right:6%}' +
+        '@media(max-width:600px){.pl-lead .pl-body{max-width:100%;min-height:0}.pl-lead .pl-photo{width:58%;opacity:.3}}</style>';
+      var photo = isProp ? im(imgB, 'pl-bg') + im(imgA, 'pl-hd') : im(imgA, 'pl-tl a') + im(imgB, 'pl-tl b');
+      return css + '<div class="pl-lead" style="color:' + pal.text + ';border:1px solid ' + pal.line + ';background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,' + pal.acc + ' 26%,transparent),transparent 55%),' + pal.tile + '"><div class="pl-photo">' + photo + '</div><div class="pl-body">' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;font-weight:500;color:' + pal.mut + '"><span style="color:' + pal.acc + ';font-weight:700">' + (edge != null && edge > 0 ? 'Best edge now' : 'Top of the board') + '</span><b style="color:' + pal.text + ';font-weight:600">' + SPORT[sport] + '</b>' + (when1 ? '<span>' + when1 + '</span>' : '') + '</div>' +
+        '<div><div style="font-size:clamp(1.9rem,4.6vw,3.5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:' + titleCol + ';overflow-wrap:anywhere">' + ESC(c.title) + '</div><div style="font-size:clamp(14px,1.6vw,17px);color:' + pal.mut + ';margin-top:8px">' + ESC(sub) + '</div></div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,40px);align-items:end">' + big(am(c.price.am), 'at ' + ESC(c.price.book)) + big(ev, anchored ? 'edge vs exchange' : c.refs.length > 1 ? 'worst-case edge' : 'edge', edge != null && edge > 0 ? pal.good : pal.text) + (c.rec && c.rec.w + c.rec.l ? big(c.rec.w + '-' + c.rec.l, ESC(c.market) + ' so far') : '') + '</div>' +
+        tagsH + det + '</div></div>';
+    }
     return '<div style="display:grid;gap:14px;border-radius:20px;padding:16px;color:' + pal.text + ';border:1px solid ' + pal.line + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:' + pal.mut + '"><span style="color:' + tag[1] + ';font-weight:700"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + tag[1] + ';margin-right:6px;vertical-align:1px"></span>' + tag[0] + '</span><span>' + SPORT[sport] + ' · ' + (c.start ? when(c.start) : 'time n/a') + '</span></div>' +
       '<div style="display:flex;align-items:center;gap:12px;min-width:0"><div style="display:flex;gap:6px;flex:none">' + hero[0] + (c.kind === 'prop' ? '' : hero[1]) + '</div><div style="min-width:0"><div style="font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + ';margin-top:3px">' + ESC(sub) + '</div></div></div>' +
@@ -545,13 +579,21 @@
     var wins = rows.filter(function (r) { return r.units > 0; }).map(function (r) { return r.units; }).sort(function (a, b) { return b - a; }).slice(0, 5), ws = wins.reduce(function (a, b) { return a + b; }, 0);
     var su = function (u) { var r = Math.round(u * 10) / 10 || 0; return (r > 0 ? '+' : r < 0 ? '-' : '') + Math.abs(r).toFixed(1) + 'u'; };
     var roi = s.n && s.units != null ? s.units / s.n : null;
-    var big = function (label, val, sub, col) { return '<div style="border:1px solid ' + pal.line + ';border-radius:14px;padding:10px 12px;min-width:0"><div style="font-size:10.5px;letter-spacing:.09em;color:' + pal.mut + ';text-transform:uppercase">' + label + '</div><div style="font-size:26px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums;color:' + (col || pal.text) + '">' + val + '</div><div style="font-size:11.5px;color:' + pal.mut + '">' + sub + '</div></div>'; };
+    var big = function (label, val, sub, col) { return '<div style="min-width:0"><div style="font-size:13px;color:' + pal.mut + '">' + label + '</div><div style="font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.1;margin-top:2px;font-variant-numeric:tabular-nums;color:' + (col || pal.text) + '">' + val + '</div><div style="font-size:13px;color:' + pal.mut + ';margin-top:2px">' + sub + '</div></div>'; };
     var started = live.length ? new Date(Math.min.apply(null, live.map(function (r) { return r.p.firstSeen; })) * 1000).toLocaleDateString('en-US', Object.assign({ month: 'short', day: 'numeric' }, CT)) : null;
     var w = s.n ? s.w + '-' + s.l + (cnt('push') ? '-' + cnt('push') : '') : '0-0';
     var tiles = [big('Record', w, s.n + ' settled' + (bfn ? ' (' + bfn + ' backfilled)' : '') + ' · ' + cnt('open') + ' open' + (cnt('void') ? ' · ' + cnt('void') + ' void' : '')),
-      big('Units', s.units == null ? '+0.0u' : su(s.units), 'flat 1 unit at the price shown', s.units > 0 ? pal.good : s.units < 0 ? pal.bad : null),
-      big('ROI', roi == null ? '-' : spct(roi), s.n ? 'without top ' + (wins.length || 5) + ' wins ' + su((s.units || 0) - ws) : 'after the first result'),
+      big('ROI', roi == null ? '-' : spct(roi), s.n ? 'without top ' + (wins.length || 5) + ' wins ' + su((s.units || 0) - ws) : 'after the first result', roi > 0 ? pal.good : roi < 0 ? pal.bad : null),
       big('CLV vs close', s.clv == null ? '-' : spct(s.clv), s.clvN + ' with an exchange close', s.clv > 0 ? pal.good : s.clv < 0 ? pal.bad : null)];
+    /* Units headline plus the running total, drawn from each settled play's stored units (nothing estimated). */
+    var uc = s.units > 0 ? pal.good : s.units < 0 ? pal.bad : pal.text, series = rows.filter(function (r) { return r.p.status !== 'open' && r.units != null; }).sort(function (a, b) { return a.p.start - b.p.start; }), run = 0, pts = series.map(function (r) { run += r.units; return run; });
+    var spark = '';
+    if (pts.length > 2) {
+      var lo = Math.min.apply(null, pts.concat([0])), hi = Math.max.apply(null, pts.concat([0])), span = hi - lo || 1, X = function (i) { return (i / (pts.length - 1) * 300).toFixed(1); }, Y = function (v) { return (60 - (v - lo) / span * 56).toFixed(1); };
+      var line = pts.map(function (v, i) { return X(i) + ',' + Y(v); }).join(' ');
+      spark = '<svg viewBox="0 0 300 64" preserveAspectRatio="none" role="img" aria-label="Running units, ' + pts.length + ' settled plays" style="width:100%;height:72px;display:block"><line x1="0" x2="300" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:' + pal.line + ';stroke-width:1;stroke-dasharray:3 4" vector-effect="non-scaling-stroke"/><polygon points="0,' + Y(0) + ' ' + line + ' 300,' + Y(0) + '" style="fill:' + uc + ';opacity:.12"/><polyline points="' + line + '" style="fill:none;stroke:' + uc + ';stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round" vector-effect="non-scaling-stroke"/></svg>';
+    }
+    var hero = '<div style="display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(16px,4vw,48px);align-items:end;margin-top:16px"><div><div style="font-size:13px;color:' + pal.mut + '">Units, flat 1u at the price shown</div><div style="font-size:clamp(2.6rem,6vw,4.4rem);font-weight:800;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;color:' + uc + '">' + (s.units == null ? '+0.0u' : su(s.units)) + '</div></div><div>' + spark + '</div></div>';
     var settled = rows.filter(function (r) { return r.p.status !== 'open'; }).sort(function (a, b) { return b.p.start - a.p.start; }), recent = settled.slice(0, 8);
     var resRow = function (r) {
       var p = r.p, f = p.first || {}, st = p.status, col = st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.mut;
@@ -604,9 +646,9 @@
     /* The writeup starts as a one-line summary (the first sentence). The rest is inside a closed details, so the record tiles stay in view. */
     var dot = note.indexOf('. '), head = dot >= 0 ? note.slice(0, dot + 1) : note, rest = dot >= 0 ? note.slice(dot + 1).replace(/^\s+/, '') : '';
     var noteBlock = rest
-      ? '<style>.v2note>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v2note[open]>summary{white-space:normal;overflow:visible;text-overflow:clip}</style><details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0" class="v2note"><summary title="' + ESC(head) + '" style="cursor:pointer;font-size:11.5px;color:' + pal.mut + '">' + ESC(head) + '</summary><div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px;line-height:1.45">' + ESC(rest) + '</div></details>'
-      : '<div style="font-size:11.5px;color:' + pal.mut + ';margin-top:6px">' + ESC(note) + '</div>';
-    return '<div style="border:1px solid ' + pal.line + ';border-radius:22px;padding:14px;color:' + pal.text + '"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:' + pal.mut + '">' + TIERNAME[tier] + '</div>' + noteBlock + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px">' + tiles.join('') + '</div>' + list + '</div>';
+      ? '<style>.v2note>summary{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v2note[open]>summary{white-space:normal;overflow:visible;text-overflow:clip}</style><details' + (RECOPEN[tier + 'n'] ? ' open' : '') + tog('n') + ' style="margin-top:6px;min-width:0" class="v2note"><summary title="' + ESC(head) + '" style="cursor:pointer;font-size:13px;color:' + pal.mut + '">' + ESC(head) + '</summary><div style="font-size:13px;color:' + pal.mut + ';margin-top:6px;line-height:1.5">' + ESC(rest) + '</div></details>'
+      : '<div style="font-size:13px;color:' + pal.mut + ';margin-top:6px">' + ESC(note) + '</div>';
+    return '<div style="border:1px solid ' + pal.line + ';border-radius:26px;padding:clamp(18px,3vw,28px);color:' + pal.text + ';background:radial-gradient(120% 140% at 0% 0%,color-mix(in srgb,' + uc + ' 14%,transparent),transparent 50%),' + pal.tile + '"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><div style="font-size:19px;font-weight:700;letter-spacing:-.02em">' + (tier === 'play' ? 'Play record' : TIERNAME[tier].replace(/^V2 /, '').replace(/^./, function (c) { return c.toUpperCase(); })) + '</div><div style="font-size:13px;color:' + pal.mut + '">' + s.n + ' settled' + (cnt('open') ? ' · ' + cnt('open') + ' open' : '') + '</div></div>' + hero + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:14px 20px;margin-top:20px;padding-top:18px;border-top:1px solid ' + pal.line + '">' + tiles.join('') + '</div>' + noteBlock + list + '</div>';
   }
 
 

@@ -65,7 +65,7 @@ test('the notice text has no em dash or en dash', () => {
 });
 
 test('Plays and Record render the notice first and only when there is one', () => {
-  assert.match(src, /var stale = staleHtml\(F, palOf\(n\)\);\n\s+return h\('div', \{ style: \{ display: 'grid', gap: 14, marginTop: 20 \} \},\n\s+stale \? h\('div', \{ dangerouslySetInnerHTML: \{ __html: stale \} \}\) : null,\n\s+h\('div', \{ dangerouslySetInnerHTML: \{ __html: recordHtml\(/);
+  assert.match(src, /var stale = staleHtml\(F, palOf\(n\)\);\n\s+return h\('div', \{ style: \{ display: 'grid', gap: 14, marginTop: 20 \} \},\n\s+stale \? h\('div', \{ dangerouslySetInnerHTML: \{ __html: stale \} \}\) : null,\n\s+h\('div', \{ style: \{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' \} \}, h\(k\.ve/);
   assert.match(src, /stale \? h\('div', \{ dangerouslySetInnerHTML: \{ __html: stale \} \}\) : null,\n\s+h\(k\.je, \{ hint: 'written once at first sight/);
 });
 
@@ -110,7 +110,7 @@ test('phone layout shows the stale banner on Plays and Play record, with no empt
   const wrap = '`<div style="margin:0 16px 12px">${S}</div>`';
   const plays = body('v2Plays'), record = body('v2Record');
   assert.match(plays, /S=c\.staleHtml\(F,V2PAL\),SB=S\?`<div style="margin:0 16px 12px">\$\{S\}<\/div>`:''/);
-  assert.match(plays, /v2nav\('plays'\)\+SB\+`<div class="v2rec"/);
+  assert.match(plays, /v2nav\('plays'\)\+SB\+chips\(/);
   assert.match(record, /S=c\.staleHtml\(F,V2PAL\)/);
   assert.match(record, /v2nav\('vrecord'\)\+\(S\?`<div style="margin:0 16px 12px">\$\{S\}<\/div>`:''\)\+`<div class="sec"><span>V2 plays/);
   assert.ok(wrap.includes('${S}'));
@@ -120,7 +120,7 @@ test('phone layout shows the stale banner on Plays and Play record, with no empt
 test('the play-record writeup starts as a closed first-sentence summary and keeps the rest of the copy', () => {
   const html = rec(20);
   assert.match(html, /<details ontoggle="[^"]*" style="margin-top:6px;min-width:0"[^>]*><summary[^>]*>Prices that beat one fair price but had no second price to confirm them\.<\/summary>/);
-  assert.match(html, /<div style="font-size:11\.5px;color:#666;margin-top:6px;line-height:1\.45">Not plays\./);
+  assert.match(html, /<div style="font-size:13px;color:#666;margin-top:6px;line-height:1\.5">Not plays\./);
   assert.match(html, /20 live watch items logged since/);
   assert.doesNotMatch(html, /<details open[^>]*margin-top:6px;min-width:0/);
   assert.doesNotMatch(html, /\u2014|\u2013/);

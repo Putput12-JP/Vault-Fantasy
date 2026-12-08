@@ -189,7 +189,7 @@ a.btn{text-decoration:none}
 <link rel="stylesheet" href="../control-room.css?v=1">
 <script src="../control-room.js?v=1"></script>
 <script src="../v2/gates.js?v=rules4"></script>
-<script src="../v2-pages.js?v=tkt1"></script>
+<script src="../v2-pages.js?v=remake8"></script>
 <script src="../side-cards.js?v=63"></script>
 <script src="../following.js?v=14"></script>
 <script src="../sharps-v2/embed.js?v=32"></script>
@@ -1139,11 +1139,13 @@ function v2Plays(){
  const S=c.staleHtml(F,V2PAL),SB=S?`<div style="margin:0 16px 12px">${S}</div>`:'';
  B.cand.filter(x=>x.tier==='play').forEach(x=>{cnt.all++;cnt[x.sport]++});
  const L=t=>B.cand.filter(x=>x.tier===t&&(st.sport==='all'||x.sport===st.sport)),OR=c.openRows(F,st.sport);
- let h=head(title,sub)+v2nav('plays')+SB+`<div class="v2rec" style="margin:0 16px 12px">${c.recordHtml(F,V2PAL,st.ptier==='open'?'play':st.ptier,st.sport)}</div>`+chips(Object.keys(TRSPORT).map(k=>[k,SPORT[k],cnt[k]]),st.sport,'sport')+chips([['play','Plays',L('play').length],['open','Open',OR.length],['watch','Watch',L('watch').length],['pass','Passed',L('pass').length]],st.ptier,'ptier');
+ let h=head(title,sub)+v2nav('plays')+SB+chips(Object.keys(TRSPORT).map(k=>[k,SPORT[k],cnt[k]]),st.sport,'sport')+chips([['play','Plays',L('play').length],['open','Open',OR.length],['watch','Watch',L('watch').length],['pass','Passed',L('pass').length]],st.ptier,'ptier');
  const list=L(st.ptier);
  if(st.ptier==='open')h+=`<div class="card">${OR.length?OR.map(r=>{const p=r.p,f=p.first||{},gk=p.game&&p.game.gk;return `<div class="row"${gk?` data-go="game/${esc(gk)}" style="cursor:pointer"`:''}><div class="grow"><b>${esc(f.title)}</b><div class="m">${esc(f.price.book)} ${am(f.price.am)} · ${esc(f.sub||'')} · first seen ${v2when(p.firstSeen)} · ${(f.refs||[]).map(x=>esc(x.n)+' '+v2spct(x.edge)).join(', ')}</div></div><div class="m" style="text-align:right">${SPORT[p.sport]}<br>${p.start?v2when(p.start).split(' ').slice(0,3).join(' '):''}</div></div>`}).join(''):'<div class="empty">No open plays. Plays that were logged and are still waiting on the game show here.</div>'}</div>`;
  else if(st.ptier==='pass')h+=`<div class="card">${list.length?list.map(x=>`<div class="row"${x.gk?` data-go="game/${esc(x.gk)}" style="cursor:pointer"`:''}><div class="grow"><b>${esc(x.title)}</b><div class="m">${esc(x.price.book)} ${am(x.price.am)} · ${esc(x.reasons[0])}</div></div><div class="m" style="text-align:right">${SPORT[x.sport]}</div></div>`).join(''):'<div class="empty">Nothing passed over.</div>'}</div>`;
+ else if(st.ptier==='play'&&list.length){const ed=x=>{const e=x.refs.length>1&&x.worst!=null?x.worst:(x.refs[0]?x.refs[0].edge:null);return e==null?-9:e},rk=list.slice().sort((a,b)=>ed(b)-ed(a));h+=`<div class="v2card ${rk[0].gk?'tap':''}" style="margin:0 16px 12px;border-radius:28px"${rk[0].gk?` data-go="game/${esc(rk[0].gk)}"`:''}>${c.cardHtml(rk[0],F,V2PAL,D,'lead')}</div>`+(rk.length>1?`<div class="card" style="padding:0;overflow:hidden">${rk.slice(1).map(x=>`<div ${x.gk?`data-go="game/${esc(x.gk)}" style="cursor:pointer"`:''}>${c.cardHtml(x,F,V2PAL,D,'row')}</div>`).join('')}</div>`:'')}
  else h+=list.length?list.map(x=>v2card(x,F)).join(''):`<div class="card empty"><b>${st.ptier==='play'?'Nothing clears every gate right now.':'Nothing on watch.'}</b><div style="margin-top:4px">${st.ptier==='play'?'That is the honest answer. Watch has prices with one reference only; Passed shows what failed a gate and why.':'Prices that beat one reference but have no second price to confirm them.'}</div></div>`;
+ h+=`<div class="v2rec" style="margin:0 16px 12px">${c.recordHtml(F,V2PAL,st.ptier==='open'?'play':st.ptier,st.sport)}</div>`;
  const props=B.all.filter(x=>x.kind==='prop'&&(st.sport==='all'||x.sport===st.sport)).sort((a,b)=>(b.worst==null?-9:b.worst)-(a.worst==null?-9:a.worst));
  if(props.length){h+=`<div class="sec"><span>Prop prices</span><span>${props.length} on the board</span></div><div class="sub">Each prop against Pinnacle and the exchange. Ordered by worst-case edge.</div><div class="card">`+props.slice(0,st.pprops).map(x=>{const pin=x.refs.find(r=>r.n==='Pinnacle'),ex=x.refs.find(r=>r.n==='Exchange'),e=r=>r?`<span class="${r.edge>=V2Gates.GATES.MIN_EDGE?'pos':r.edge<0?'neg':''}">${v2spct(r.edge)}</span>`:'-';
    return `<div class="row"><div class="grow"><b>${esc(x.title)}</b><div class="m">${esc(x.sub)} · ${esc(x.price.book)} ${am(x.price.am)} · Pinnacle ${e(pin)} · Exchange ${e(ex)}</div></div><span class="badge ${x.tier==='play'?'good':x.tier==='watch'?'warn':''}">${x.tier==='play'?'Play':x.tier==='watch'?'Watch':x.tier==='pass'?'Pass':'No edge'}</span></div>`}).join('')+'</div>';
