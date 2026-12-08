@@ -2549,6 +2549,17 @@ th{font-weight:500}
 .gp2-ar:hover:not(:disabled){border-color:rgb(var(--ink) / .25);color:var(--fg)} .gp2-ar:disabled{opacity:.3;cursor:default}
 .gp2-days button:focus-visible,.gp2-ar:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media (max-width:640px){.gp2-ar{display:none}.gp2-dbar{margin-top:22px}}
+/* Game Picks remake: tonight's games first, season record below, bigger teams and picks, sentence-case labels, 13px floor */
+#v-games>#gpdbar{order:0;margin-top:0}#v-games>#gpdsum{order:1}#v-games>#gpsec1{order:2}#v-games>#gptonight{order:3}#v-games>#gpsec2{order:4}#v-games>#gpres{order:5}#v-games>#gp2hero{order:6;margin-top:12px}
+.gp2-g{padding:24px 28px;border-radius:26px}
+.gp2-when b{font-size:28px}.gp2-when span,.gp2-st{font-size:13px}
+.gp2-teams .tm{font-size:28px;font-weight:800;gap:12px}.gp2-teams .tm img{width:40px!important;height:40px!important}.gp2-teams .at{font-size:14px}
+.gp2-pk .k,.gp2-k,.gp2-r .q .k,.gp2-fr>span{font:600 13px var(--font-sans);letter-spacing:0;text-transform:none}
+.gp2-pk .v{font-size:26px;font-weight:800}.gp2-pk .v.dim{font-size:19px}.gp2-pk .s,.gp2-now,.gp2-leg,.gp2-gauge text,.gp2-cap,.gp2-day span,.gp2-r .m span,.gp2-r .c,.gp2-r .res,.gp2-days button span,.gp2-flag,.gp2-note,.gp2-ctx,.gp2-fine,.gp2-how p,.gp2-vs{font-size:13px}
+.gp2-gauge text.tm{font-size:13px}
+.gp2-r .m b{font-size:17px;font-weight:700}.gp2-r .q b{font-size:17px}
+.gp2-days button b{font-size:14px}
+.gp2-sec h2{font-size:24px;font-weight:800}.gp2-sec p{font-size:13px}
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
 .gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
