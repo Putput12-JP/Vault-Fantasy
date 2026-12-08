@@ -12,9 +12,10 @@ export type Product = (typeof PRODUCTS)[number];
 export const TIERS = ["free", "pass", "all"] as const;
 export type Tier = (typeof TIERS)[number];
 
-/** Products every account has, even on the free tier. Football stays here
- *  because it was open to every signed-in user before tiers existed. */
-export const FREE_PRODUCTS: readonly Product[] = ["football"];
+/** Products every account has, even on the free tier. Football was open to
+ *  every signed-in user before tiers existed; NBA joined it by owner decision
+ *  (2026-12-07). Sharp Money stays admin-only until a tier or grant says otherwise. */
+export const FREE_PRODUCTS: readonly Product[] = ["football", "nba"];
 
 /** The only account that can become admin. Compared against a VERIFIED email. */
 export const ADMIN_EMAIL = "jacob12putman@gmail.com";

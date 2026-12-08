@@ -12,15 +12,15 @@ execFileSync('npx', ['--prefix', 'functions', 'tsc', 'functions/src/lib/entitlem
   '--outDir', out, '--module', 'esnext', '--target', 'es2022', '--moduleResolution', 'bundler'], { stdio: 'pipe' });
 const m = await import(pathToFileURL(join(out, 'entitlements.js')).href);
 
-test('free account keeps football only', () => {
+test('free account has football and nba, never sharp', () => {
   const e = m.effective(null, false);
-  assert.deepEqual(e.products, ['football']);
+  assert.deepEqual(e.products, ['football', 'nba']);
   assert.equal(e.admin, false);
   assert.equal(e.trackRecord, false);
 });
 test('pass grants only listed products', () => {
-  const e = m.effective({ tier: 'pass', products: ['nba'] }, false);
-  assert.deepEqual(e.products, ['football', 'nba']);
+  const e = m.effective({ tier: 'pass', products: ['sharp'] }, false);
+  assert.deepEqual(e.products, ['football', 'nba', 'sharp']);
 });
 test('all tier unlocks every product but never track record', () => {
   const e = m.effective({ tier: 'all' }, false);
@@ -42,7 +42,7 @@ test('a stored "admin" field in the doc cannot grant admin', () => {
 test('garbage input degrades to free', () => {
   const e = m.effective({ tier: 7, products: ['bogus', 'nba', 'nba'] }, false);
   assert.equal(e.tier, 'free');
-  assert.deepEqual(e.products, ['football']);
+  assert.deepEqual(e.products, ['football', 'nba']);
 });
 test('admin identity needs the verified owner email', () => {
   assert.equal(m.isAdminIdentity('Jacob12putman@gmail.com', true), true);
