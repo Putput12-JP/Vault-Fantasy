@@ -28,3 +28,32 @@ Finding: Curry is not in the GBM's rotation (long absence), so the GBM already a
 - JS port is the same formula but not machine-proven against Python; the existing GBM JS parity check covers the GBM it calls.
 - Historical prop records are not restated yet; the Lab record's priced column changes meaning from this version on (old rows keep the GP number in slot 10).
 - A Questionable player whose injury row vanishes (McDaniels) is unchanged.
+
+## Backtest pre-registration (written 2026-12-07 before any number was computed)
+Data: the Minutes record's logged rows, 2026-10-20 to 2026-12-06: last value before tip against the box score, players who played, regular season, game final.
+Candidates (as logged): A v2 (slot 0), B raw GBM (slot 4), C GP as priced since 10/29 (slot 10).
+D (scenario) equals B exactly wherever no Questionable rotation teammate exists, and cannot be replayed otherwise (the historical model state is not kept). It is therefore scored as B, and the Questionable-teammate subset is reported on its own with n.
+Primary metric: mean absolute minutes error and mean bias on players the model projects at 28+ minutes (the prop-relevant group; low-minute bench props are not bets). Secondary: all players, starters (slot 3 = confirmed five), games where a teammate is Questionable, and the 8+ minute miss rate.
+Rule: B (and so D) replaces C for props only if on the 28+ group its MAE is lower or within 0.05 minutes of C's AND its bias is closer to 0 AND this holds in both halves of the sample split by date. If C wins MAE by more than 0.05 on 28+, we keep C and look at fixing only its stretch. Bootstrap by team-game for the 95% interval of the B minus C MAE difference. Props-level hit rate and ROI are not claimed from this test (the stored prop prices pair with the prop model, a separate step).
+
+## Backtest results (2026-12-07; `scripts/backtest_prop_minutes.py`, 5,949 players who played, 38 tip days, rows with A, B and C logged)
+Group used for the primary metric: recent average of 28+ minutes (neutral to the models; the pre-registration said "players the model projects at 28+", which would let each model pick its own group; that version is also shown: A 4.06, B 3.74, C 3.95 MAE).
+
+| Group | n | A v2 MAE / bias | B raw GBM MAE / bias | C GP (priced) MAE / bias | B - C MAE, 95% interval |
+|---|---|---|---|---|---|
+| All | 5,949 | 4.63 / +0.45 | 4.44 / -0.39 | 4.41 / +0.50 | +0.027 [-0.018, +0.071] |
+| Average 28+ (primary) | 1,835 | 4.12 / +0.23 | 3.83 / -0.55 | 3.97 / +0.60 | -0.148 [-0.264, -0.032] |
+| 28+, first half | 952 | 4.47 / +0.57 | 3.99 / -0.03 | 4.32 / +0.98 | -0.333 [-0.499, -0.170] |
+| 28+, second half | 883 | 3.73 / -0.13 | 3.66 / -1.11 | 3.60 / +0.18 | +0.052 [-0.112, +0.212] |
+
+**Verdict under the pre-registered rule: not met.** B wins the primary group and the first half, but in the second half B is 0.052 worse than C (tolerance 0.05) and its bias is -1.11 against C's +0.18. The rule says keep C and look at fixing only its stretch.
+
+Exploratory, NOT pre-registered (average 28+, by how far the pool stretch lifted C above B):
+| C - B | n | B MAE / bias / miss 8+ | C MAE / bias / miss 8+ | B - C MAE, 95% interval |
+|---|---|---|---|---|
+| under 1 | 810 | 3.69 / -0.42 / 8.6% | 3.86 / -0.82 / 8.0% | -0.169 [-0.278, -0.061] |
+| 1 to 3 | 785 | 3.87 / -0.77 / 9.7% | 3.84 / +1.08 / 10.3% | +0.030 [-0.146, +0.203] |
+| 3 and over | 240 | 4.14 / -0.27 / 9.2% | 4.80 / +3.81 / 20.8% | -0.657 [-1.202, -0.119] |
+
+Reading: C is fine when the stretch is small and clearly over-projects when it is 3+ minutes (bias +3.8, 8+ minute misses 20.8% against 9.2%). That is the Podziemski case. B is not a free swap: it runs 0.5 to 1.1 minutes low on starters, worst in the recent half. D cannot be replayed (historical state not kept); only 12 rows (5 at 28+) sit on teams with a logged Questionable player, so the Questionable weighting is untested. The "confirmed starters" row in the script is the lineup-posted flag, which is on for every row, so it is not a subgroup.
+Limits: one season so far, bootstrap by team-game, thresholds above chosen after seeing the data, so any rule built on the exploratory split needs a forward test.
