@@ -82,7 +82,7 @@
   function staleHtml(F, pal, nowSec) {
     var up = F && F.plays ? F.plays.updated : null, age = staleAge(up, nowSec == null ? tnow() : nowSec);
     if (age == null) return '';
-    return '<div role="status" style="border:1px solid ' + mix(pal.warn, 45) + ';background:' + mix(pal.warn, 12) + ';border-radius:14px;padding:10px 12px;font-size:12.5px;color:' + pal.text + '">The play log is behind. It last updated ' + dur(age) + ' ago (' + when(up) + '). Plays and results after that are not shown yet, so the record below may be missing the newest games.</div>';
+    return '<div role="status" style="border:1px solid ' + mix(pal.warn, 45) + ';background:' + mix(pal.warn, 12) + ';border-radius:14px;padding:10px 12px;font-size:13px;color:' + pal.text + '">The play log is behind. It last updated ' + dur(age) + ' ago (' + when(up) + '). Plays and results after that are not shown yet, so the record below may be missing the newest games.</div>';
   }
   /* Open or closed choice of the Latest results lists, kept per tier across the 2 minute refresh (the record HTML is rebuilt each time). */
   var RECOPEN = {};
@@ -488,7 +488,7 @@
     return '<div style="margin-top:12px"><div style="position:relative;height:8px;border-radius:8px;background:' + pal.tile + '">' +
       (good > cost ? '<i style="position:absolute;top:0;bottom:0;left:' + pos(cost) + '%;width:' + (pos(good) - pos(cost)).toFixed(1) + '%;border-radius:8px;background:linear-gradient(90deg,' + mix(pal.good, 35) + ',' + pal.good + ')"></i>' : '') +
       '<i style="position:absolute;top:-4px;left:calc(' + pos(cost) + '% - 1.5px);width:3px;height:16px;border-radius:2px;background:' + pal.text + '"></i>' + dots + '</div>' +
-      '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11.5px;color:' + pal.mut + '"><span>You pay ' + pct(cost) + '</span><span>Fair ' + (fairs.length > 1 ? pct(Math.min.apply(null, fairs)) + ' to ' + pct(Math.max.apply(null, fairs)) : pct(fairs[0])) + '</span></div></div>';
+      '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:' + pal.mut + '"><span>You pay ' + pct(cost) + '</span><span>Fair ' + (fairs.length > 1 ? pct(Math.min.apply(null, fairs)) + ' to ' + pct(Math.max.apply(null, fairs)) : pct(fairs[0])) + '</span></div></div>';
   }
   /* The play card. pal: the layout's colours as CSS values (text, mut, dim, line, bg, tile, acc, good, bad, warn). */
   function cardHtml(c, F, pal, D, mode) {
@@ -515,7 +515,7 @@
     } else hero = ['', ''];
     var gA = away && away.color ? mix(away.color, 28) : 'transparent', gH = home && home.color ? mix(home.color, 28) : 'transparent';
     var anchored = c.kind === 'prop' && c.refs.length > 1, refsShown = anchored ? c.refs.slice().sort(function (a, b) { return (a.n === 'Exchange' ? 0 : 1) - (b.n === 'Exchange' ? 0 : 1); }) : c.refs;
-    var pill = function (t, col, bg) { return '<span style="display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:' + col + ';background:' + bg + '">' + ESC(t) + '</span>'; };
+    var pill = function (t, col, bg) { return '<span style="display:inline-block;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:' + col + ';background:' + bg + '">' + ESC(t) + '</span>'; };
     /* Ticket face: the bet, the price, up to three short tags. Everything else lives under Details. */
     var tags = [], notes = [], lockT = null, untested = false, drow = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid ' + pal.line + ';padding-top:7px"><span>' + a + '</span><b style="color:' + pal.text + ';font-weight:600;font-variant-numeric:tabular-nums;text-align:right">' + b + '</b></div>'; };
     var L = F.plays && F.plays.plays && F.plays.plays[ledgerKey(c)];
@@ -534,8 +534,8 @@
     }
     var paras = (tier === 'play' ? c.reasons : []).concat(notes).map(function (x) { return '<p style="margin:0">' + ESC(x) + '</p>'; });
     var nDet = rows.length + paras.length;
-    var det = nDet ? '<details onclick="event.stopPropagation()" style="font-size:12px;color:' + pal.mut + '"><summary style="cursor:pointer;font-weight:600">Details</summary><div style="display:grid;gap:8px;margin-top:10px">' + rows.join('') + paras.join('') + '</div></details>' : '';
-    var why = tier !== 'play' && c.reasons.length ? '<div style="font-size:12.5px;color:' + pal.mut + '">' + ESC(c.reasons.join(' ')) + '</div>' : '';
+    var det = nDet ? '<details onclick="event.stopPropagation()" style="font-size:13px;color:' + pal.mut + '"><summary style="cursor:pointer;font-weight:600">Details</summary><div style="display:grid;gap:8px;margin-top:10px">' + rows.join('') + paras.join('') + '</div></details>' : '';
+    var why = tier !== 'play' && c.reasons.length ? '<div style="font-size:13px;color:' + pal.mut + '">' + ESC(c.reasons.join(' ')) + '</div>' : '';
     var sub = c.kind === 'prop' ? c.sub + (away && home ? ' · ' + away.abbr + ' @ ' + home.abbr : '') : c.sub;
     if (mode === 'lead' || mode === 'row') {
       /* Plays remake: the best play opens as one ticket with the photo built into the card, the rest are compact rows. Same data and gates as the card; only the face changes. */
@@ -567,7 +567,7 @@
     return '<div style="display:grid;gap:14px;border-radius:20px;padding:16px;color:' + pal.text + ';border:1px solid ' + pal.line + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;letter-spacing:0;text-transform:none;color:' + pal.mut + '"><span style="color:' + tag[1] + ';font-weight:700"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + tag[1] + ';margin-right:6px;vertical-align:1px"></span>' + tag[0] + '</span><span>' + SPORT[sport] + ' · ' + (c.start ? when(c.start) : 'time n/a') + '</span></div>' +
       '<div style="display:flex;align-items:center;gap:12px;min-width:0"><div style="display:flex;gap:6px;flex:none">' + hero[0] + (c.kind === 'prop' ? '' : hero[1]) + '</div><div style="min-width:0"><div style="font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + ';margin-top:3px">' + ESC(sub) + '</div></div></div>' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:' + pal.tile + ';border-radius:14px;padding:12px 14px"><div style="font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="text-align:right;font-size:12px;color:' + pal.mut + '"><b style="display:block;color:' + pal.text + ';font-size:14px">' + ESC(c.price.book) + '</b><span style="font-variant-numeric:tabular-nums">' + pct(c.price.p) + ' implied</span></div></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:' + pal.tile + ';border-radius:14px;padding:12px 14px"><div style="font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="text-align:right;font-size:13px;color:' + pal.mut + '"><b style="display:block;color:' + pal.text + ';font-size:14px">' + ESC(c.price.book) + '</b><span style="font-variant-numeric:tabular-nums">' + pct(c.price.p) + ' implied</span></div></div>' +
       why + (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.join('') + '</div>' : '') + det + '</div>';
   }
   /* The V2 record: count and units of every logged play, then the latest results. */
@@ -597,12 +597,12 @@
     var settled = rows.filter(function (r) { return r.p.status !== 'open'; }).sort(function (a, b) { return b.p.start - a.p.start; }), recent = settled.slice(0, 8);
     var resRow = function (r) {
       var p = r.p, f = p.first || {}, st = p.status, col = st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.mut;
-      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid ' + pal.line + '"><div style="min-width:0"><div style="font-weight:600;font-size:14px">' + ESC(f.title) + '</div><div style="font-size:12px;color:' + pal.mut + '">' + ESC((f.price || {}).book) + ' ' + am((f.price || {}).am) + ' · ' + SPORT[p.sport] + (p.clv != null ? ' · CLV ' + spct(p.clv) : '') + (p.backfill ? ' · backfilled' : '') + '</div></div><div style="text-align:right;white-space:nowrap;font-weight:700;color:' + col + '">' + (st === 'won' ? 'Won' : st === 'lost' ? 'Lost' : st === 'push' ? 'Push' : 'Void') + (p.units != null && st !== 'void' ? '<div style="font-size:12px">' + su(p.units) + '</div>' : '') + '</div></div>';
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid ' + pal.line + '"><div style="min-width:0"><div style="font-weight:600;font-size:14px">' + ESC(f.title) + '</div><div style="font-size:13px;color:' + pal.mut + '">' + ESC((f.price || {}).book) + ' ' + am((f.price || {}).am) + ' · ' + SPORT[p.sport] + (p.clv != null ? ' · CLV ' + spct(p.clv) : '') + (p.backfill ? ' · backfilled' : '') + '</div></div><div style="text-align:right;white-space:nowrap;font-weight:700;color:' + col + '">' + (st === 'won' ? 'Won' : st === 'lost' ? 'Lost' : st === 'push' ? 'Push' : 'Void') + (p.units != null && st !== 'void' ? '<div style="font-size:13px">' + su(p.units) + '</div>' : '') + '</div></div>';
     };
     /* Open by default. Past 8 rows a nested "Show all" holds the rest, capped so the Watch and Passed lists (thousands of rows) keep the page light. */
     var CAP = 500, more = settled.slice(8, CAP), tog = function (key) { return ' ontoggle="window.VaultV2&&VaultV2.core.rec(\'' + tier + key + '\',this.open)"'; };
-    var all = more.length ? '<details' + (RECOPEN[tier + 'a'] ? ' open' : '') + tog('a') + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + pal.acc + ';text-decoration:underline">' + (settled.length > CAP ? 'Show the latest ' + CAP + ' of ' + settled.length + ' settled' : 'Show all ' + settled.length + ' settled') + '</summary>' + more.map(resRow).join('') + '</details>' : '';
-    var list = recent.length ? '<details' + (RECOPEN[tier + 'o'] === false ? '' : ' open') + tog('o') + ' style="margin-top:10px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600;color:' + pal.mut + '">Latest results · ' + recent.length + ' of ' + settled.length + ' settled</summary>' + recent.map(resRow).join('') + all + '</details>' : '';
+    var all = more.length ? '<details' + (RECOPEN[tier + 'a'] ? ' open' : '') + tog('a') + ' style="margin-top:6px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:' + pal.acc + ';text-decoration:underline">' + (settled.length > CAP ? 'Show the latest ' + CAP + ' of ' + settled.length + ' settled' : 'Show all ' + settled.length + ' settled') + '</summary>' + more.map(resRow).join('') + '</details>' : '';
+    var list = recent.length ? '<details' + (RECOPEN[tier + 'o'] === false ? '' : ' open') + tog('o') + ' style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:' + pal.mut + '">Latest results · ' + recent.length + ' of ' + settled.length + ' settled</summary>' + recent.map(resRow).join('') + all + '</details>' : '';
     var noun = tier === 'play' ? 'play' : tier === 'watch' ? 'watch item' : 'passed item', live1 = live.length;
     var note = !PL || !PL.plays ? (tier === 'play' ? 'Not started: the log has not been published yet.' : 'Live logging of this list starts with the next data update.') : !live1 ? 'The log is running. ' + (tier === 'play' ? 'A play is written the first time one clears every gate.' : 'An item is written the first time it lands in this list.') : live1 + ' live ' + noun + (live1 === 1 ? '' : 's') + ' logged since ' + started + '. Each is saved once at first sight, then graded. ' + (s.n < 100 ? s.n + ' of 100 settled before it means much.' : '');
     note = (TIERNOTE[tier] ? TIERNOTE[tier] + ' ' : '') + note;
