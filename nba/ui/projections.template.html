@@ -4928,6 +4928,7 @@ function gameMinutesGbm(team, g, cache){
   cache[key] = gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, (D.teams[team] ? D.teams[team].players : []).map(p => p.id));
   return cache[key];
 }
+const STRETCH_B = {pts: 0.65, reb: -0.07, ast: 0.55, '3pm': 0.29};      // pricing.py STRETCH_B
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -4939,11 +4940,13 @@ function muFor(pid, stat, cache, g, bteam){
       const parts = COMBO[stat] || [stat];
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
+      const cut = G.min > 0 && G.min_pool != null ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: the per-minute lift a cut-down player keeps
       for (const s of parts){
         const t = v2Terms(pl, s, G.mu[s], G.min, g, state0);
         build.base += G.mu[s];
         for (const k in t) build[k] += t[k];
-        mu += Math.max(0, G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0));
+        const full = G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0);
+        mu += Math.max(0, full + (STRETCH_B[s] || 0) * full * cut);
       }
       const sdm = state0 && state0.players[pid] ? state0.players[pid].sdm : 6;
       const rate = parts.reduce((a, s) => a + G.rate[s], 0);

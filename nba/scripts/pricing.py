@@ -316,6 +316,7 @@ class Pricer:
 
     # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
     PROP_MIN_MODE = 'cap'               # 'cap' = GP's number, never more than PROP_MIN_CAP above the scenario number; 'scenario' = the scenario number alone; 'gp' = the old pool-stretched GP number (one-line rollback)
+    STRETCH_B = {'pts': 0.65, 'reb': -0.07, 'ast': 0.55, '3pm': 0.29}   # fitted once on 2024-25 starters (residual of the capped projection on projection x cut / minutes), tested on 2025-26; frozen
     PROP_MIN_CAP = 2.0                  # minutes. Frozen 2026-12-07 between the backtest's buckets (stretch under 1: GP bias -0.8; 1 to 3: +1.1; 3+: +3.8), NOT fitted: forward test only (docs/prop-minutes-fix.md)
     PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
 
@@ -603,9 +604,11 @@ class Pricer:
         else:
             return self.mu_lab(pid, stat, g, cache, outs, team, p)
         mu = mt = 0
+        cut = max(0.0, G.get('min_pool', mn) - mn) / mn if mn > 0 else 0.0       # minutes the cap took off GP's number, as a share of his minutes
         for s in COMBO.get(stat, [stat]):
             t = self.v2_terms(team, p, s, x[s], mn, g)
-            mu += max(0, x[s] + sum(t.values()))
+            full = x[s] + sum(t.values())
+            mu += max(0, full + self.STRETCH_B.get(s, 0.0) * full * cut)    # stretch term: the per-minute lift a cut-down player keeps (docs/prop-minutes-fix.md)
             mt += t.get('matchup', 0)                                       # the shot-matchup term inside mu, logged so a forward read can take it out
         P = self.state['players'].get(str(pid)) if self.state else None
         sdm = P['sdm'] if P else 6

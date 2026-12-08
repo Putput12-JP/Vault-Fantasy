@@ -97,3 +97,24 @@ Reading: every difference is inside one standard error. The structural change is
 Where the old stretch was 3+ minutes (590 rows) the old probabilities were calibrated (about 51% against 53% actual) and the new ones put 36% to 40% on the Over. Of 1,316 resolved flips, old side right 50.2%, new side right 49.8%; with a cut of 3+ minutes (281 flips) the old side was right 56.2%.
 Why, as far as the data says: the prop model's mean and the market line are both built around players whose teammates are out; the stretch is inflated minutes, but the prop model's stacker, cascade terms and the posted line carry a matching lift, so lowering minutes alone moves the player's mean under the line while he keeps clearing it. Minutes accuracy and prop accuracy are different targets. The stacker and variance were fitted on v2 minutes, not on these.
 Limits: approximation by scaling (elasticity 0.96 to 1.0 checked on 74 live player-stats); raw GBM stands in for the scenario number; one season; the 3+ minute group is 590 rows. The gap in the 3+ group is about 5 standard errors on Brier, so it is not noise.
+
+## Refit (2026-12-07): what the prop model walk says, and the stretch term
+Pipeline: the November GP refit's (`build_gp_pm_override.py`, `PROP_V2_PM_OVERRIDE`), with capped minutes E = min(GP, raw GBM + cap) for every walk candidate, each season scored by a GBM fit only on earlier seasons (`build_cap_pm_override.py`, `dump_walk_rows.py`). Fit 2024-25, test 2025-26, all 27,799 test player-games.
+**1. A plain refit on capped minutes changes almost nothing overall and does not fix the starters the cap moves most.** Projection MAE (points) 4.455 (GP, live stacker), 4.450 (capped, live stacker), 4.452 (capped, refit); Kalshi and ESPN-close log loss move in the fourth decimal in both directions. But for starters whose minutes the cap cuts by 3+ (250 test rows, 202 fit rows, about 1.4% of starters) points projections go from bias +0.53 to -1.59 (refit: -1.47), the same on the fit season (-0.15 to -2.29). Rebounds, assists and 3-pointers are nearly unaffected there. These are players whose teammates are out: their minutes were over-projected, but their per-minute production is higher than average, so cutting the minutes alone under-projects points.
+**2. Stretch term (the refit that works).** One extra term per stat, `mu x b x (minutes the cap took off GP / his minutes)`, b fitted on 2024-25 starters only: points +0.65, rebounds -0.07, assists +0.55, 3-pointers +0.29 (`STRETCH_B` in `pricing.py` and the page, frozen). Out of sample on 2025-26 starters in the 3+ group: points bias -1.59 to -0.22, MAE 6.075 to 6.010; assists bias -0.39 to -0.15; all-starter MAE moves by +0.003 (noise).
+**3. Live-row replay with the stretch term (`replay_prop_minutes.py --stretch`, CAP env var).** Calibration of P(over) on the rows the cap changed, Brier old / new (actual over rate):
+| Cap | Rows changed | Cut 3-5 min | Cut 5+ min | Flips |
+|---|---|---|---|---|
+| 2.0, no stretch | 13,725 | .2507 / .2657 | .2491 / .2767 | 2,375 |
+| 2.0 + stretch | 13,725 | .2511 / .2590 (n=403, actual .533) | .2491 / .2578 (n=203, .527) | 1,357 |
+| 3.0 + stretch | 5,663 | .2580 / .2634 (n=268) | .2215 / .2325 (n=93) | 534 |
+| 4.0 + stretch | 2,145 | .2537 / .2549 (n=164) | .2297 / .2431 (n=39) | 238 |
+Minutes accuracy for the same caps (starters, average 28+, n=1,835; group where GP was 3+ above raw, n=240):
+| Cap | All 28+ MAE (GP 3.974) | 28+ bias | Stretch 3+ group MAE / bias / miss 8+ (GP 4.80 / +3.81 / 20.8%) |
+|---|---|---|---|
+| 2.0 | 3.853 | +0.25 | 4.03 / +1.73 / 10.8% |
+| 3.0 | 3.900 | +0.46 | 4.23 / +2.73 / 16.7% |
+| 4.0 | 3.927 | +0.54 | 4.44 / +3.32 / 18.3% |
+| 6.0 | 3.956 | +0.58 | 4.66 / +3.67 / 19.2% |
+Reading: the stretch term recovers about half to two thirds of the calibration the cap lost, but at cap 2.0 the 3+ cut group is still 0.008 Brier worse than the old number (about 2 standard errors). A looser cap costs less calibration and keeps less of the minutes gain: that trade is the decision. Signals and grades replay (graded side vs market-expected, old to new): cap 2.0 + stretch: A+ 367 (+5.2) to 207 (+9.2), A 804 (+2.9) to 621 (+2.5), A- 1,907 (+3.4) to 1,750 (+4.8), strong 1,377 (+2.2) to 1,341 (+2.9); cap 3.0: A+ 272 (+6.8), A 741 (+2.8), A- 1,810 (+4.2), strong 1,358 (+2.7); cap 4.0: A+ 323 (+5.7), A 777 (+3.6), strong 1,375 (+2.3). All inside one standard error (1.5 to 4.5 points).
+Limits: elasticity scaling in the live replay; raw GBM stands in for the scenario number; b was fitted on the cap-2.0 cut, so it is only approximately right for other caps; 3+ groups are 250 to 600 rows.
