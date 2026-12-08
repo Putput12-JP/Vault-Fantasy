@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="/auth/vault-admin.js"></script><script>VaultAdmin.requireAdmin()</script>
+<script src="/auth/vault-admin.js"></script><script src="/auth/vault-record.js"></script><script>VaultAdmin.requireAdmin()</script>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e0f13">
@@ -605,6 +605,14 @@
     if (ledger) renderCost();
   });
 
+  // Private copy first (admin function); the public URLs are the fallback until the cutover.
+  function loadPrivate() {
+    if (!window.VaultRecord) return Promise.reject();
+    return window.VaultRecord.get('paper_ledger').then(function (data) {
+      if (!data || !Array.isArray(data.trades)) throw new Error('shape');
+      ledger = data; render();
+    });
+  }
   function load(i) {
     if (i >= LEDGER_URLS.length) {
       document.getElementById('status').textContent = 'Could not load a ledger.';
@@ -619,7 +627,7 @@
       render();
     }).catch(function () { load(i + 1); });
   }
-  load(0);
+  loadPrivate().catch(function () { load(0); });
 })();
 </script>
 </body>
