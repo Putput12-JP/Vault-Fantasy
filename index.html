@@ -171,6 +171,7 @@ window.VAULT_SHOT_DRAFT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBM
 <script src="auth/firebase-config.js"></script>
 <script src="auth/vault-appcheck.js"></script>
 <script src="auth/vault-auth.js"></script>
+<script src="auth/vault-admin.js"></script>
 <script src="auth/vault-sleeper.js"></script>
 <script src="auth/vault-yahoo.js"></script>
 <script src="auth/vault-espn.js?v=20260813"></script>
@@ -44997,7 +44998,7 @@ window.VaultMarketProj = (function () {
       let rec = '';
       const R = gmxRecord();
       if (R) rec = '<div class="gmx-record"><span>Vault model this season: <b>' + R.w + '–' + R.l + '</b> picking winners</span><span>Avg miss <b>' + R.vMiss + '</b> pts vs market <b>' + R.mMiss + '</b></span>'
-        + '<span>Runs level with the market, doesn’t beat it' + (_gmModel && _gmModel.backtest ? ' (' + _gmModel.backtest.n.toLocaleString() + ' past games)' : '') + '</span><button class="gmx-rlink" id="gmx-open-vrec">Full track record →</button></div>';
+        + '<span>Runs level with the market, doesn’t beat it' + (_gmModel && _gmModel.backtest ? ' (' + _gmModel.backtest.n.toLocaleString() + ' past games)' : '') + '</span><button data-admin-only class="gmx-rlink" id="gmx-open-vrec">Full track record →</button></div>';
       let gaps = '';
       if (gmPlays.length) {
         const mkName = mk => ({ spread: 'Spread', total: 'Total', ml: 'Moneyline' }[mk] || mk);
@@ -46672,12 +46673,12 @@ window.VaultMarketProj = (function () {
     const tabs = '<span class="bt-seg tr-tabs">'
       + '<button data-rt="mine" class="' + (resultsTab === 'mine' ? 'on' : '') + '">My Picks</button>'
       + '<button data-rt="plays" class="' + (resultsTab === 'plays' ? 'on' : '') + '">Vault’s Plays</button>'
-      + '<button data-rt="vault" class="' + (resultsTab === 'vault' ? 'on' : '') + '">Vault Record</button>'
-      + '<button data-rt="vaultgame" class="' + (resultsTab === 'vaultgame' ? 'on' : '') + '">Vault Game Record</button>'
-      + '<button data-rt="calib" class="' + (resultsTab === 'calib' ? 'on' : '') + '">Win % Check</button></span>';
+      + '<button data-admin-only data-rt="vault" class="' + (resultsTab === 'vault' ? 'on' : '') + '">Vault Record</button>'
+      + '<button data-admin-only data-rt="vaultgame" class="' + (resultsTab === 'vaultgame' ? 'on' : '') + '">Vault Game Record</button>'
+      + '<button data-admin-only data-rt="calib" class="' + (resultsTab === 'calib' ? 'on' : '') + '">Win % Check</button></span>';
     return '<div class="eb-wrap"><div class="eb-board">'
       + '<div class="eb-bh"><div><div class="eb-t">Track Record</div><div class="eb-cn">' + subtitle + '</div></div>'
-      + '<span style="display:flex;gap:8px;align-items:center"><a class="eb-mypicks" href="record.html" target="_blank" rel="noopener" title="Open Vault\'s record as a public page you can share" style="text-decoration:none">Share page ↗</a>'
+      + '<span style="display:flex;gap:8px;align-items:center"><a data-admin-only class="eb-mypicks" href="record.html" target="_blank" rel="noopener" title="Open Vault\'s record as a public page you can share" style="text-decoration:none">Share page ↗</a>'
       + '<button class="eb-mypicks" id="eb-backboard">← Board</button></span></div>'
       + '<div class="tr-tabbar">' + tabs + '</div>' + body + '</div></div>';
   }
@@ -46771,6 +46772,7 @@ window.VaultMarketProj = (function () {
         renderResults();
       });
     };
+    if (!(window.VaultAdmin && VaultAdmin.is()) && (resultsTab === 'vault' || resultsTab === 'vaultgame' || resultsTab === 'calib')) resultsTab = 'mine';
     if (resultsTab === 'vault') return _drawVault(wire);
     if (resultsTab === 'vaultgame') return _drawVaultGame(wire);
     if (resultsTab === 'calib') return _drawCalib(wire);
@@ -48632,13 +48634,13 @@ window.VaultMarketProj = (function () {
 
   const isMobile = () => window.matchMedia('(max-width:700px)').matches;
   function selHTML(id, opts, cur) { return '<select id="' + id + '" class="bt-mkt">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>'; }
-  function setView(v) { view = v; render(); }
+  function setView(v) { if (v === 'record' && !(window.VaultAdmin && VaultAdmin.is())) v = 'games'; view = v; render(); }
   function renderViewSel() {
     const w = document.getElementById('bt-viewseg');
     // Desktop switches views from the nav dropdown (Betting → Game Markets /
     // Player Props), so the in-page toggle only exists on mobile, where the
     // bottom dock has no Betting dropdown.
-    if (isMobile()) { w.style.display = ''; w.className = 'bt-seg bt-viewseg-kit'; w.innerHTML = [['games', 'Games'], ['props', 'Props'], ['grades', 'Outlook'], ['record', 'Record'], ['calc', 'Calc']].map(o => '<button' + (o[0] === view ? ' class="on"' : '') + ' data-bv="' + o[0] + '">' + o[1] + '</button>').join(''); w.querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.bv)); }
+    if (isMobile()) { w.style.display = ''; w.className = 'bt-seg bt-viewseg-kit'; w.innerHTML = [['games', 'Games'], ['props', 'Props'], ['grades', 'Outlook'], ['record', 'Record'], ['calc', 'Calc']].map(o => '<button' + (o[0] === 'record' ? ' data-admin-only' : '') + (o[0] === view ? ' class="on"' : '') + ' data-bv="' + o[0] + '">' + o[1] + '</button>').join(''); w.querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.bv)); }
     else { w.style.display = 'none'; w.className = ''; w.innerHTML = ''; }
   }
   function infoText() {
@@ -50198,6 +50200,7 @@ window.VaultMarketProj = (function () {
      re-render immediately. */
   window.vaultBettingView = function (v) {
     if (v !== 'games' && v !== 'props' && v !== 'grades' && v !== 'record' && v !== 'calc') return;
+    if (v === 'record' && !(window.VaultAdmin && VaultAdmin.is())) v = 'games';
     view = v;
     if (BOOTED) { try { setView(v); } catch (e) {} }
   };
@@ -50711,7 +50714,7 @@ function _adpLoadSleeperStats() {
       '<button class="lc-mt-item active" data-view="games"><span class="ic">📊</span><span><b>Game Markets</b><small>Spreads · totals · moneylines</small></span></button>' +
       '<button class="lc-mt-item" data-view="props"><span class="ic">🎯</span><span><b>Player Props</b><small>Edge Board · every book</small></span></button>' +
       '<button class="lc-mt-item" data-view="grades"><span class="ic">🅰️</span><span><b>Prop Outlook</b><small>0–100 grade · role + matchup</small></span></button>' +
-      '<button class="lc-mt-item" data-view="record"><span class="ic">📈</span><span><b>Public Record</b><small>Every graded prop, settled</small></span></button>' +
+      '<button class="lc-mt-item" data-admin-only data-view="record"><span class="ic">📈</span><span><b>Public Record</b><small>Every graded prop, settled</small></span></button>' +
       '<button class="lc-mt-item" data-view="calc"><span class="ic">🧮</span><span><b>Calculators</b><small>No-vig · EV · Kelly · parlay</small></span></button>';
     document.body.appendChild(menu);
 
@@ -50733,7 +50736,7 @@ function _adpLoadSleeperStats() {
       var it = e.target.closest('.lc-mt-item');
       if (!it) return;
       menu.classList.remove('show');
-      curView = ['props', 'grades', 'record', 'calc'].includes(it.dataset.view) ? it.dataset.view : 'games';
+      curView = ['props', 'grades', 'record', 'calc'].includes(it.dataset.view) && !(it.dataset.view === 'record' && !(window.VaultAdmin && VaultAdmin.is())) ? it.dataset.view : 'games';
       markActive();
       window.showPage('betting');
       if (typeof window.vaultBettingView === 'function') window.vaultBettingView(curView);
