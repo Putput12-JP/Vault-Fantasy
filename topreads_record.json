@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-08T17:06:30Z",
- "generated_ct": "Tue Dec 8, 11:06 AM CT",
+ "generated": "2026-12-08T17:37:17Z",
+ "generated_ct": "Tue Dec 8, 11:37 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9038,
- "pending": 130,
+ "ledger_rows": 9039,
+ "pending": 131,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -19,8 +19,8 @@
   "wilson_hi": 0.5752,
   "game_days": 62,
   "games": 411,
-  "unpriced_n": 2496,
-  "unpriced_w": 1215,
+  "unpriced_n": 2495,
+  "unpriced_w": 1214,
   "unpriced_l": 1182,
   "meter": "Context only"
  },
@@ -57,16 +57,16 @@
    "wilson_hi": 0.5978,
    "game_days": 28,
    "games": 188,
-   "unpriced_n": 1021,
-   "unpriced_w": 522,
+   "unpriced_n": 1020,
+   "unpriced_w": 521,
    "unpriced_l": 446,
    "meter": "Leaning"
   }
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5740,
-  "markets": 2870,
+  "rows": 5742,
+  "markets": 2871,
   "record": {
    "n": 2732,
    "w": 1409,
@@ -80,8 +80,8 @@
    "wilson_hi": 0.5381,
    "game_days": 66,
    "games": 914,
-   "unpriced_n": 2948,
-   "unpriced_w": 1397,
+   "unpriced_n": 2949,
+   "unpriced_w": 1398,
    "unpriced_l": 1478,
    "meter": "Context only"
   }
@@ -291,8 +291,8 @@
     "wilson_hi": 0.5546,
     "game_days": 27,
     "games": 102,
-    "unpriced_n": 1980,
-    "unpriced_w": 924,
+    "unpriced_n": 1979,
+    "unpriced_w": 923,
     "unpriced_l": 964,
     "meter": "Coin flip",
     "kind": "prop_call",
@@ -579,8 +579,8 @@
     "wilson_hi": 0.5887,
     "game_days": 54,
     "games": 270,
-    "unpriced_n": 1716,
-    "unpriced_w": 816,
+    "unpriced_n": 1715,
+    "unpriced_w": 815,
     "unpriced_l": 839,
     "meter": "Leaning"
    }
@@ -619,8 +619,8 @@
     "wilson_hi": 0.6439,
     "game_days": 52,
     "games": 175,
-    "unpriced_n": 704,
-    "unpriced_w": 357,
+    "unpriced_n": 703,
+    "unpriced_w": 356,
     "unpriced_l": 317,
     "meter": "Leaning"
    },
@@ -678,8 +678,8 @@
     "wilson_hi": 0.5546,
     "game_days": 27,
     "games": 102,
-    "unpriced_n": 1980,
-    "unpriced_w": 924,
+    "unpriced_n": 1979,
+    "unpriced_w": 923,
     "unpriced_l": 964,
     "meter": "Coin flip"
    },
@@ -783,7 +783,27 @@
     "game_days": 14,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8121|rec_yd|2026w13|under",
+     "game": "Romeo Doubs (NE WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 23.5 Receiving yards",
+     "line": 23.5,
+     "book": "DraftKings",
+     "price": -109,
+     "fired_ct": "Tue Dec 8, 11:35 AM CT",
+     "fired_utc": "2026-12-08T17:35:55Z",
+     "hours_before": 55.65,
+     "expires_ct": "Thu Dec 10, 7:15 PM CT",
+     "start_utc": "2026-12-11T01:15:00Z",
+     "price_to_beat": 142
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -1003,10 +1023,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Tue Dec 8, 11:05 AM CT",
+   "cbb": "Tue Dec 8, 11:36 AM CT",
    "cfb": "Tue Dec 8, 10:06 AM CT",
-   "nba": "Tue Dec 8, 11:05 AM CT",
-   "nfl": "Tue Dec 8, 11:00 AM CT"
+   "nba": "Tue Dec 8, 11:36 AM CT",
+   "nfl": "Tue Dec 8, 11:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
