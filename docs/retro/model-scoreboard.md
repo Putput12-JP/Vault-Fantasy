@@ -78,10 +78,10 @@ _When Pinnacle's no-vig line sat half a point or more off the recreational books
 
 ```
 spread  Pinnacle    n= 89  toward  55 / away  21  avg move toward +0.36 pts ±0.10
-spread  FanDuel     n=111  toward  62 / away  36  avg move toward +0.05 pts ±0.15
+spread  FanDuel     n=112  toward  62 / away  37  avg move toward +0.05 pts ±0.15
         -> NO-GO: not ahead of the control (+0.32 pts, z +1.8)
 total   Pinnacle    n= 46  toward  27 / away  16  avg move toward +0.21 pts ±0.15
-total   FanDuel     n= 85  toward  52 / away  25  avg move toward +0.46 pts ±0.20
+total   FanDuel     n= 86  toward  53 / away  25  avg move toward +0.46 pts ±0.20
         -> too few games (46 of 50)
 props   Pinnacle    n=395  toward 212 / away  36  net share toward +0.45 ±0.04
 props   FanDuel     n=114  toward  57 / away  11  net share toward +0.40 ±0.09
