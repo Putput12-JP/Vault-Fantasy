@@ -120,7 +120,7 @@ Reading: the stretch term recovers about half to two thirds of the calibration t
 Limits: elasticity scaling in the live replay; raw GBM stands in for the scenario number; b was fitted on the cap-2.0 cut, so it is only approximately right for other caps; 3+ groups are 250 to 600 rows.
 
 ## Decision (2026-12-07, user): cap 3.0 with the stretch term; this supersedes the cap 2.0 sections above
-`PROP_MIN_CAP = 3.0`, `STRETCH_B` refit at cap 3.0 on 2024-25 starters (pts +0.78, reb -0.28, ast +0.73, 3pm +0.39; out-of-sample on 2025-26 starters the 3+ cut group, n=110, points bias -1.16 to +0.53, all-starter MAE +0.002 for points, i.e. unchanged). Python and page carry the same numbers; the unit checks, GBM JS parity and the page script check pass. Podziemski 34.1 (cap 2.0) becomes 35.6; the cap only ever lowers GP's number.
+`PROP_MIN_CAP = 3.0`, `STRETCH_B` refit at cap 3.0 on 2024-25 starters (pts +0.78, reb -0.28, ast +0.73, 3pm +0.39; out-of-sample on 2025-26 starters the 3+ cut group, n=110, points bias -1.16 to +0.53, all-starter MAE +0.002 for points, i.e. unchanged). Python and page carry the same numbers; the unit checks, GBM JS parity and the page script check pass. Podziemski 34.1 (cap 2.0) becomes 35.1; the cap only ever lowers GP's number.
 
 ### Records restated (replay; logged rows are never rewritten; `data/prop_minutes_replay.json`)
 Same 35,193 props, rebuilt by the unchanged Signals and Grades builders on the replayed rows (5,663 rows changed, 478 flipped side; flipped rows carry no stored price, so units cover unchanged-side rows only; edge is against the market's own chance):
