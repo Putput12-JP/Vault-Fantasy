@@ -14,7 +14,7 @@ const NOW = 1_800_000_000, TIP = NOW + 1800;
 
 /* a stored NBA prop row that clears rule C at first sight */
 const prop = (id, side, line, firstSeen, extra = {}) => ({ id, kind: 'prop', sport: 'nba', status: 'open', start: TIP, firstSeen,
-  prop: { pid: 'nba:1', mkt: 'pts', line, side }, first: { title: 'Play Er ' + (side === 'over' ? 'Over ' : 'Under ') + line + ' Points', worst: 0.05, price: { p: 0.5, kal: true }, refs: [{ n: 'Exchange', p: 0.525, edge: 0.05 }, { n: 'Pinnacle', p: 0.527, edge: 0.054 }] }, ...extra });
+  prop: { pid: 'nba:1', mkt: 'ast', line, side }, first: { title: 'Play Er ' + (side === 'over' ? 'Over ' : 'Under ') + line + ' Points', worst: 0.05, price: { p: 0.5, kal: true }, refs: [{ n: 'Exchange', p: 0.525, edge: 0.05 }, { n: 'Pinnacle', p: 0.527, edge: 0.054 }] }, ...extra });
 const game = (id, side, firstSeen, start = TIP) => ({ id, kind: 'book', sport: 'nba', status: 'open', start, firstSeen, game: { gk: 'nba:g1', m: 'ml', side }, first: { title: side + ' to win', price: { p: 0.6 } } });
 
 test('record: the side logged first stands, the later other side is held back', () => {
@@ -41,7 +41,7 @@ test('record: game markets, home then away', () => {
 const board = () => ({
   t: NOW, src_ok: { kalshi: { ok: NOW - 60 }, pinnacle: { ok: NOW - 60 }, espn: { ok: NOW - 60 } },
   games: [{ id: 'g1', tip: TIP, away: 'DET', home: 'BOS' }], players: { 1: ['Play Er', 'BOS', null, 's'] }, outs: [], novig: { asof: NOW - 30, props: {} },
-  props: [{ p: 1, s: 'pts', g: 'g1', kal: [[24.5, 0.59, 0.61, 0.60, 10, 10, NOW - 100]], books: [['DraftKings', 24.5, '-125', '-105', 24.5, '+100', NOW - 900], ['Pinnacle', 24.5, '-160', '+140', 24.5, '-110', NOW - 900]] }],
+  props: [{ p: 1, s: 'ast', g: 'g1', kal: [[24.5, 0.59, 0.61, 0.60, 10, 10, NOW - 100]], books: [['DraftKings', 24.5, '-125', '-105', 24.5, '+100', NOW - 900], ['Pinnacle', 24.5, '-160', '+140', 24.5, '-110', NOW - 900]] }],
 });
 const live = L => gates.build({ N: board(), now: NOW, L, D: { games: [] }, P: null, T: null, E: null }).all.filter(c => c.sport === 'nba' && c.kind === 'prop');
 

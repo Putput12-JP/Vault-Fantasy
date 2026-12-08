@@ -23,6 +23,9 @@
        rebuilt record before NBA_FAIR_SINCE is in-sample: 1,958 settled rows, rules picked on Oct 20-27 and checked once on Oct 28 - Nov 2. */
     NBA_FAIR_AGREE: 0.01,  // Pinnacle and the exchange fair under 1 point apart (not 4) and Kalshi quoting the line. Rebuilt: 69-45, ROI +13.6% on 114; first seen before Oct 28 +20.7% (49), Oct 28 on +8.2% (65)
     NBA_MIN_EDGE: 0.03,  // and the price beats the exchange by 3%+, not 2%. Rebuilt under rule C: 3%+ went 32-16 (ROI +29.1%) on 48, 2-3% went 37-29 (+2.3%) on 66. In-sample, picked Nov 3
+    /* Guardrail (2026-12-08, docs/nba-plays-guardrails-2026-12-08.md): rule C holds UNDERS on these stats. Rebuilt on the 402 settled NBA prop Plays through Dec 8:
+       these unders went 90-95, -11.1% on 185; the rest of the record 122-95, +7.6% on 217 (in-sample, picked after the fade, so the live record from this date is the test). */
+    NBA_UNDER_HOLD: ['3pm', 'reb', 'pts'],
     NBA_CAP: 5,          // at most 5 NBA prop plays a night (rule C only). From NBA_T15_SINCE, slots fill as each game locks, 15 min before that game's tip.
                          // Rebuilt under rule C at 3% under the old T-60 first-tip lock: 29-12 (ROI +34.9%) on 41 vs 32-16 (+29.1%) uncapped; the first 5 seen instead went 27-14 (+25.9%). In-sample, picked Nov 4
     NBA_LOCK_MIN: 15,     // after NBA_T15_SINCE: minutes before THIS game's tip when every NBA play (gate, rule, game line) locks
@@ -95,7 +98,9 @@
   const FAIR_WHY = gap => 'Pinnacle and the exchange are ' + (gap * 100).toFixed(1) + ' points apart. NBA props need them under ' + Math.round(GATES.NBA_FAIR_AGREE * 100) + ' point apart: rebuilt, those went 69-45 (ROI +13.6%) on 114 settled, and 1 point or more apart went 37-52 (ROI -21.7%) on 89.';
   const NBA_EDGE_WHY = e => 'The price beats the exchange by ' + spct(e) + '. NBA props need ' + Math.round(GATES.NBA_MIN_EDGE * 100) + '% or more: rebuilt, 3%+ went 32-16 (ROI +29%) on 48 settled and 2-3% went 37-29 (ROI +2%) on 66.';
   const KAL_WHY = 'Kalshi is not quoting this line. NBA props need Kalshi as one of the two exchange prices behind the fair.';
+  const UNDER_WHY = 'NBA unders on threes, rebounds and points are held back: rule C played them 90-95 (ROI -11%) on 185 settled, while every other NBA prop Play went 122-95 (ROI +8%) on 217. Assists unders and all overs still play.';
   const nbaProp = c => c && c.sport === 'nba' && c.kind === 'prop';
+  const underHeld = (mkt, side) => side === 'under' && GATES.NBA_UNDER_HOLD.indexOf(mkt) >= 0;
   function held(c) {
     const out = [];
     if (nbaProp(c)) {
@@ -105,6 +110,7 @@
       if (gap == null || gap >= GATES.NBA_FAIR_AGREE) out.push(FAIR_WHY(gap == null ? 1 : gap));
       if (!c.price || !c.price.kal) out.push(KAL_WHY);
       if (ex && ex.edge < GATES.NBA_MIN_EDGE) out.push(NBA_EDGE_WHY(ex.edge));
+      if (c.row && underHeld(c.row.mkt, c.side)) out.push(UNDER_WHY);
     } else if (c.price && c.price.p != null && c.price.p < GATES.MIN_PRICE) out.push(PRICE_WHY);
     if (c.hoursOut != null && c.hoursOut >= GATES.EARLY_H) out.push(EARLY_WHY);
     return out;
@@ -130,6 +136,7 @@
       if (!ex || !pn || Math.abs(ex.p - pn.p) >= GATES.NBA_FAIR_AGREE) out.push('fairs');
       if (!kalshiAt(p)) out.push('kalshi');
       if (!ex || !pn || ex.edge < GATES.NBA_MIN_EDGE || ex.edge > GATES.BIG_EDGE || pn.edge < 0 || px.dfs || px.exch) out.push('edge');
+      if (p.prop && underHeld(p.prop.mkt, p.prop.side)) out.push('under');
     } else if (px.p != null && px.p < GATES.MIN_PRICE) out.push('price');
     if (h != null && h >= GATES.EARLY_H) out.push('early');
     if (t15Early(p)) out.push('t15');
@@ -530,7 +537,7 @@
       if (r && sameLine(r[0], c.row.line)) {
         c.ruleRow = r;
         if (r[2] === 5 && r[1] === sd) out.push('nba-sig5');
-        if (r[4] === 'A+' && r[5] === sd && RULE_STATS.has(c.row.mkt)) out.push('nba-aplus');
+        /* nba-aplus is retired from new plays (2026-12-08): its forward record was 46-48, -8.3% on 94, against 58-25 when it was set. Stored rows stay in the ledger and are re-scored out of the Play record (ruleHeld). */
         if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
         if (c.row.mkt === 'ast' && r[4] === 'A-' && r[5] === 'O' && r[1] === 'O' && sd === 'O' && (r[2] === 3 || r[2] === 4)) out.push('nba-ast-a');
       }
@@ -600,6 +607,7 @@
   function ruleHeld(p) {
     const px = (p.first && p.first.price) || {}, out = [];
     if (!RULES[p.rule] || px.p == null) out.push('rule');
+    if (p.rule === 'nba-aplus') out.push('retired');
     if (p.sport === 'nba' && hoursOut(p) != null && hoursOut(p) >= GATES.EARLY_H) out.push('early');
     if (t15Early(p)) out.push('t15');
     return out;
