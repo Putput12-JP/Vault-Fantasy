@@ -15,8 +15,12 @@
 (function () {
   'use strict';
 
-  // Flip to true at launch, after existing users have been given their tiers.
-  var ENFORCE = false;
+  // ON as of 2026-12-07 by owner decision: Football and NBA are open to every
+  // account (free tier), Sharp Money is admin only. Rollback = set to false.
+  var ENFORCE = true;
+
+  // Mirrors FREE_PRODUCTS in functions/src/lib/entitlements.ts (the server is the source of truth).
+  var FREE = ['football', 'nba'];
 
   function enforcing() {
     var on = ENFORCE;
@@ -36,8 +40,10 @@
   function decide(product, ent, ctx) {
     ctx = ctx || {};
     if (ent && ent.products) return ent.products.indexOf(product) !== -1 ? 'allow' : 'locked';
-    if (ctx.guest) return product === 'football' ? 'allow' : 'locked';
-    if (ctx.cachedSession) return 'allow';
+    if (ctx.guest) return FREE.indexOf(product) !== -1 ? 'allow' : 'locked';
+    // A failed lookup never locks someone out of a free product, but it does
+    // not open Sharp Money either.
+    if (ctx.cachedSession) return FREE.indexOf(product) !== -1 ? 'allow' : 'locked';
     return 'login';
   }
 
