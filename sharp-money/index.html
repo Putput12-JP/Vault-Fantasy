@@ -8,7 +8,7 @@
 <script src="line-chart.js?v=2"></script>
 <script src="edge-board.js"></script>
 <script src="v2/gates.js?v=rules4"></script>
-<script src="v2-pages.js?v=remake8"></script>
+<script src="v2-pages.js?v=board1"></script>
 <link rel="stylesheet" href="control-room.css?v=1">
 <script src="control-room.js?v=1"></script>
 <script src="side-cards.js?v=63"></script>
@@ -1622,23 +1622,22 @@ BTL={"pin-sp":"Pinnacle moves first: spreads","pin-to":"Pinnacle moves first: to
 BACT=y=>y.st==="ignore"?"Skip it. It has won less often than its own price says.":y.st==="ctx"?"Context only. Never a bet on its own.":y.st==="trust"?"Bet it at the listed price.":y.id==="kb"?"Lean Kalshi's side at the book's price. Small stakes.":y.id==="ev"?"Bet that side at that book while the price lasts. Small stakes.":y.id&&y.id.startsWith("pin")?"Lean Pinnacle's number over the slow books. Small stakes.":"Small stakes only.",
 arrow=R=>R?h("span",{style:{color:n.accent,...z.type.xs}}," ",R>0?"▲":"▼",Math.abs(R)):null;
 return h("div",{style:{marginTop:20}},
- h("div",{className:NW?"sm-nosb":void 0,style:NW?{display:"grid",gridAutoFlow:"column",gridAutoColumns:"168px",gap:8,marginBottom:14,overflowX:"auto",gridAutoRows:"1fr"}:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(170px,1fr))",gridAutoRows:"1fr",gap:8,marginBottom:14}},cards.map(y=>{let ln=liveN(y),mm=String(y.v||"").match(/(\d+) of (\d+)/),pc=mm&&+mm[2]?Math.round(100*mm[1]/mm[2]):null,old=y.asof&&Q()-y.asof>3*86400;return h("div",{key:y.t,role:"link",tabIndex:0,title:y.d,onClick:()=>{window.__smSg=y.id;location.hash="v2"},onKeyDown:q=>{(q.key==="Enter"||q.key===" ")&&(q.preventDefault(),window.__smSg=y.id,location.hash="v2")},style:{cursor:"pointer",display:"flex",flexDirection:"column"}},
-  h(K,{padding:12,hover:!0,style:{height:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column"}},
-   h("div",{style:{display:"flex",justifyContent:"space-between",gap:6,alignItems:"flex-start",minHeight:34}},h(T,{size:"xs"},BTL[y.id]||y.t),h("span",{style:{whiteSpace:"nowrap",flex:"none"}},h(oe,{variant:ST[y.st].v},ST[y.st].l))),
-   h("div",{style:{...z.type.lg,fontWeight:z.weight.semibold,fontFamily:z.font.mono,margin:"6px 0 2px",color:ln>0?n.accent:void 0}},ln==null?"\u2013":ln>0?ln+" live now":"None live"),
-   h("div",{style:{minHeight:48}},h(T,{size:"xs"},BACT(y))),
+ h("div",{className:NW?"sm-nosb":void 0,style:NW?{display:"grid",gridAutoFlow:"column",gridAutoColumns:"220px",gap:8,marginBottom:14,overflowX:"auto",gridAutoRows:"1fr"}:{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))",gridAutoRows:"1fr",gap:12,marginBottom:18}},cards.map(y=>{let ln=liveN(y),mm=String(y.v||"").match(/(\d+) of (\d+)/),pc=mm&&+mm[2]?Math.round(100*mm[1]/mm[2]):null,old=y.asof&&Q()-y.asof>3*86400;return h("div",{key:y.t,role:"link",tabIndex:0,title:y.d,onClick:()=>{window.__smSg=y.id;location.hash="v2"},onKeyDown:q=>{(q.key==="Enter"||q.key===" ")&&(q.preventDefault(),window.__smSg=y.id,location.hash="v2")},style:{cursor:"pointer",display:"flex",flexDirection:"column"}},
+  h(K,{padding:16,hover:!0,style:{height:"100%",boxSizing:"border-box",display:"flex",flexDirection:"column",borderRadius:22}},
+   h("div",{style:{display:"flex",justifyContent:"space-between",gap:6,alignItems:"flex-start",minHeight:34}},h(T,{size:"sm"},BTL[y.id]||y.t),h("span",{style:{whiteSpace:"nowrap",flex:"none"}},h(oe,{variant:ST[y.st].v},ST[y.st].l))),
+   h("div",{style:{fontSize:"clamp(1.7rem,2.6vw,2.3rem)",lineHeight:1.05,fontWeight:800,letterSpacing:"-0.03em",fontVariantNumeric:"tabular-nums",margin:"10px 0 6px",color:ln>0?n.accent:void 0}},ln==null?"\u2013":ln>0?ln+" live now":"None live"),
+   h("div",{style:{minHeight:52}},h(T,{size:"sm"},BACT(y))),
    h("div",{style:{marginTop:"auto",paddingTop:8}},
-    h(T,{size:"xs",mono:!0},`${y.id&&y.id.startsWith("pin")?"Books followed":"Won"} ${y.v}${pc!=null?" \u00b7 "+pc+"%":""}`),
+    h(T,{size:"sm"},`${y.id&&y.id.startsWith("pin")?"Books followed":"Won"} ${y.v}${pc!=null?" \u00b7 "+pc+"%":""}`),
     h("div",{style:{height:3,borderRadius:3,background:n.border,overflow:"hidden",margin:"4px 0"}},h("div",{style:{height:"100%",width:Math.min(100,y.n/50*100)+"%",background:n.accent}})),
-    h("div",{style:{display:"flex",justifyContent:"space-between",gap:6,color:old?"#f5a524":void 0}},h(T,{size:"xs",mono:!0},y.n>=50?y.n+" games":y.n+" of 50 games"),y.asof?h(T,{size:"xs",mono:!0},`${old?"STALE \u00b7 ":""}${new Date(y.asof*1e3).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} CT`):null))))})),
- window.VaultV2&&window.VaultV2.TagRecord?h(window.VaultV2.TagRecord,{sport:ss.sport}):null,
+    h("div",{style:{display:"flex",justifyContent:"space-between",gap:6,color:old?"#f5a524":void 0}},h(T,{size:"sm"},y.n>=50?y.n+" games":y.n+" of 50 games"),y.asof?h(T,{size:"xs",mono:!0},`${old?"STALE \u00b7 ":""}${new Date(y.asof*1e3).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})} CT`):null))))})),
  NW?h(MvSwitch,{labels:[["list","Slate"],["detail","Game"],["rail","Feed"]],value:mv,onChange:setMv}):null,
  h("div",{style:{display:"grid",gridTemplateColumns:NW?"minmax(0,1fr)":"minmax(340px,400px) minmax(0,1fr) 360px",gap:16,alignItems:"start"}},
   (!NW||mv==="list")&&h("div",{className:"sm-nosb",style:pane},
    h("div",{style:sticky},h(at,{title:"The slate",action:h(ve,{options:["Most signals","Kickoff","Most action"],value:srt,onChange:setSrt})})),
    games.length?games.map(({c,b,a:v})=>{let on=cur&&c.key===cur.key,m=c.pin,p=c.open;return h("button",{key:c.key,type:"button","aria-pressed":on,onClick:()=>{setSel(c.key),NW&&(setMv("detail"),window.scrollTo(0,0))},style:{all:"unset",boxSizing:"border-box",display:"block",width:"100%",cursor:"pointer",padding:"14px 16px",borderBottom:`1px solid ${n.borderSubtle}`,background:on?n.bgSubtle:"transparent",boxShadow:on?`inset 3px 0 ${n.accent}`:"none",transition:`background ${B.normal} ${B.easeInOut}`}},
      h("div",{style:{display:"flex",justifyContent:"space-between",gap:12,alignItems:"flex-start"}},
-      h("div",{style:{display:"grid",gap:4}},["away","home"].map(R=>h("span",{key:R,style:{display:"inline-flex",alignItems:"center",gap:8}},h(VscMini,{g:c,side:R}),h(M,{weight:"semibold",size:"md"},c[R].name)))),
+      h("div",{style:{display:"grid",gap:8}},["away","home"].map(R=>h("span",{key:R,style:{display:"inline-flex",alignItems:"center",gap:12}},h(VscMini,{g:c,side:R,size:32}),h(M,{weight:"bold",size:"lg"},c[R].name)))),
       h("div",{className:"sm-r",style:{textAlign:"right"}},h(M,{size:"sm"},fi(c.start)),h("div",null,h(fo,{s:c.sport})))),
      h("div",{style:{display:"flex",flexWrap:"wrap",gap:"6px 8px",marginTop:10,alignItems:"center"}},
       m?.sp&&h(M,{mono:!0,size:"sm"},c.home.abbr," ",m.sp.line>0?"+":"",m.sp.line,p?.sp&&arrow(p.sp.line-m.sp.line)),
@@ -1652,7 +1651,7 @@ return h("div",{style:{marginTop:20}},
    :h("div",{style:{padding:20}},h(M,{size:"md",weight:"medium"},"Nothing on the board"),h("div",{style:{marginTop:4}},h(T,{size:"base"},"No games on the board in the next few days.")))),
   (!NW||mv==="detail")&&h("div",{className:"sm-nosb",style:{...pane,padding:NW?14:20}},cur?h("div",{style:{display:"grid",gap:16}},
    h(jp,{g:cur,mode:"board",row:curRow,compact:NW})):null),
-  (!NW||mv==="rail")&&h("div",{className:"sm-nosb",style:{...pane,border:"none",background:"transparent"}},h(ef,{D:e,st:ss,set:sset,inSport:t,gm:gmm,openGame:k=>{games.some(x=>x.c.key===k)?(setSel(k),NW&&(setMv("detail"),window.scrollTo(0,0))):location.hash="game/"+encodeURIComponent(k)}}))));}
+  (!NW||mv==="rail")&&h("div",{className:"sm-nosb",style:{...pane,border:"none",background:"transparent"}},h(ef,{D:e,st:ss,set:sset,inSport:t,gm:gmm,openGame:k=>{games.some(x=>x.c.key===k)?(setSel(k),NW&&(setMv("detail"),window.scrollTo(0,0))):location.hash="game/"+encodeURIComponent(k)}}))),window.VaultV2&&window.VaultV2.TagRecord?h("div",{style:{marginTop:20}},h(window.VaultV2.TagRecord,{sport:ss.sport})):null);}
 
 
 function SmIco({d,size=18}){return U.createElement("svg",{width:size,height:size,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:2,strokeLinecap:"round",strokeLinejoin:"round","aria-hidden":"true"},d)}
