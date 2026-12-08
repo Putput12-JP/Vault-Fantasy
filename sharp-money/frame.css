@@ -1,0 +1,26 @@
+/* Sharp Money light theme, "Mix" frame: the same deep accent header band and sidebar Vault NBA uses (nba/ui/projections.template.html, "Light theme, Mix look").
+   One accent hue, the Appearance panel's slider (--acc-h, set in the adapter in index.html; 190 until someone picks one). Light only, wide screens only;
+   dark mode and phone widths are untouched. */
+:root[data-theme="light"]{
+  --acc-h:190;
+  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5);
+  --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-l:oklch(.945 .04 var(--acc-h));
+}
+@media (min-width:821px){
+  :root[data-theme="light"] .sm-bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2))!important;border-bottom-color:transparent!important}
+  :root[data-theme="light"] .sm-bar>div:not(.sm-bd):not([role=radiogroup]),:root[data-theme="light"] .sm-bar>div:not(.sm-bd) *{color:#fff!important}
+  :root[data-theme="light"] .sm-bar>span,:root[data-theme="light"] .sm-bar>span *{background:rgba(0,0,0,.2)!important;color:#fff!important}
+  :root[data-theme="light"] .sm-bar>button{background:rgba(0,0,0,.2)!important;color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+  :root[data-theme="light"] .sm-bar>button:hover{background:rgba(0,0,0,.3)!important}
+  :root[data-theme="light"] .sm-bar>button *{color:#fff!important}
+  :root[data-theme="light"] .sm-bar>button svg{color:#fff!important;stroke:#fff}
+  :root[data-theme="light"] .sm-bar .sm-bd{background:rgba(0,0,0,.2)!important;border-color:rgba(255,255,255,.25)!important}
+  :root[data-theme="light"] .sm-bar .sm-bd [role=radio]{color:rgba(255,255,255,.86)!important}
+  :root[data-theme="light"] .sm-bar .sm-bd [role=radio][aria-checked=true]{color:var(--ax-ink)!important}
+  :root[data-theme="light"] .sm-side{background:var(--ax-b1)!important;border-right:0!important;box-shadow:none!important;color:#fff!important}
+  :root[data-theme="light"] .sm-side .sm-a,:root[data-theme="light"] .sm-side .sm-tog,:root[data-theme="light"] .sm-side .sm-a svg,:root[data-theme="light"] .sm-side .sm-tog svg{color:rgba(255,255,255,.88)!important}
+  :root[data-theme="light"] .sm-side .sm-a:hover,:root[data-theme="light"] .sm-side .sm-tog:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
+  :root[data-theme="light"] .sm-side .sm-a[aria-current="page"]{background:#fff!important;border-color:transparent!important;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  :root[data-theme="light"] .sm-side .sm-a[aria-current="page"],:root[data-theme="light"] .sm-side .sm-a[aria-current="page"] svg,:root[data-theme="light"] .sm-side .sm-a[aria-current="page"] *{color:var(--ax-ink)!important}
+  :root[data-theme="light"] .sm-side hr,:root[data-theme="light"] .sm-side [role=separator]{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.2)!important}
+}
