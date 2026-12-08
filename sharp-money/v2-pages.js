@@ -492,11 +492,11 @@
       if (sport === 'nba') {
         /* the NBA live board names the game itself, and its player ids are ESPN's, so the photo comes straight from ESPN */
         away = { abbr: c.matchup.away }; home = { abbr: c.matchup.home };
-        hero = [bubble(64, '#3a3a3e', String(c.row.name || '').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(), 'https://a.espncdn.com/i/headshots/nba/players/full/' + c.row.espnId + '.png', false, mix(pal.good, 60)), teamLogo('nba', { abbr: c.row.team }, 52)];
+        hero = [bubble(48, '#3a3a3e', String(c.row.name || '').split(' ').map(function (w) { return w[0]; }).join('').slice(0, 2).toUpperCase(), 'https://a.espncdn.com/i/headshots/nba/players/full/' + c.row.espnId + '.png', false, mix(pal.good, 60)), teamLogo('nba', { abbr: c.row.team }, 52)];
       } else {
         var pg = gameForTeam(D, c.row.team, c.start); away = pg && pg.away; home = pg && pg.home;
         var mine = pg ? (an(pg.away.abbr) === an(c.row.team) ? pg.away : pg.home) : { abbr: c.row.team, color: '#444' };
-        hero = [headshot(c.row.name, 64, mix(pal.good, 60)), teamLogo('nfl', mine, 52)];
+        hero = [headshot(c.row.name, 48, mix(pal.good, 60)), teamLogo('nfl', mine, 52)];
       }
     } else if (g) {
       away = g.away; home = g.home;
@@ -504,31 +504,37 @@
       picked = hit(g.away) && !hit(g.home) ? g.away : hit(g.home) && !hit(g.away) ? g.home : null;
       if (c.kind === 'book' && c.m !== 'tot') picked = c.side === 'home' ? g.home : g.away;
       if (picked) titleCol = lift(picked.color, 0.4) || pal.text;
-      hero = [teamLogo(sport, g.away, 56, picked === g.away ? mix(pal.good, 70) : null), teamLogo(sport, g.home, 56, picked === g.home ? mix(pal.good, 70) : null)];
+      hero = [teamLogo(sport, g.away, 44, picked === g.away ? mix(pal.good, 70) : null), teamLogo(sport, g.home, 44, picked === g.home ? mix(pal.good, 70) : null)];
     } else hero = ['', ''];
     var gA = away && away.color ? mix(away.color, 28) : 'transparent', gH = home && home.color ? mix(home.color, 28) : 'transparent';
-    var tile = function (label, val, sub, ok, hl) {
-      return '<div style="border:1px solid ' + (hl ? mix(pal.good, 55) : pal.line) + ';border-radius:14px;padding:9px 10px;min-width:0;text-align:center;background:' + (hl ? mix(pal.good, 8) : 'transparent') + '"><div style="font-size:10.5px;letter-spacing:.09em;color:' + (ok ? pal.good : pal.mut) + ';text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:' + (ok ? pal.good : pal.dim) + ';margin-right:5px;vertical-align:1px"></span>' + label + '</div><div style="font-size:19px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums">' + val + '</div>' + (sub ? '<div style="font-size:12px;font-weight:600;color:' + (ok ? pal.good : pal.mut) + '">' + sub + '</div>' : '') + '</div>';
-    };
     var anchored = c.kind === 'prop' && c.refs.length > 1, refsShown = anchored ? c.refs.slice().sort(function (a, b) { return (a.n === 'Exchange' ? 0 : 1) - (b.n === 'Exchange' ? 0 : 1); }) : c.refs;
-    var tiles = [tile('You pay', am(c.price.am), c.price.book + ' · ' + pct(c.price.p), false, false)].concat(refsShown.map(function (r) { return tile(ESC(r.n) + (anchored ? (r.n === 'Exchange' ? ' fair · anchor' : ' fair · check') : ' fair'), pct(r.p), spct(r.edge), anchored && r.n === 'Pinnacle' ? r.edge >= 0 : r.edge >= GT.MIN_EDGE, false); }));
-    if (c.refs.length > 1 && c.worst != null) tiles.push(tile(anchored ? 'Edge vs exchange' : 'Worst case', spct(c.worst), anchored ? 'the anchor' : 'edge', c.worst >= GT.MIN_EDGE, true));
-    var chips = [], chip = function (txt, col, bg) { chips.push('<span style="display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;color:' + col + ';background:' + bg + ';border:1px solid ' + mix(col, 30) + ';white-space:normal">' + ESC(txt) + '</span>'); };
+    var pill = function (t, col, bg) { return '<span style="display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;color:' + col + ';background:' + bg + '">' + ESC(t) + '</span>'; };
+    /* Ticket face: the bet, the price, up to three short tags. Everything else lives under Details. */
+    var tags = [], notes = [], lockT = null, untested = false, drow = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid ' + pal.line + ';padding-top:7px"><span>' + a + '</span><b style="color:' + pal.text + ';font-weight:600;font-variant-numeric:tabular-nums;text-align:right">' + b + '</b></div>'; };
     var L = F.plays && F.plays.plays && F.plays.plays[ledgerKey(c)];
-    if (L) { var st = L.status; chip(st === 'open' ? 'Logged · open' : st === 'won' ? 'Won ' + (L.units > 0 ? '+' : '') + L.units.toFixed(2) + 'u' : st === 'lost' ? 'Lost ' + L.units.toFixed(2) + 'u' : st === 'push' ? 'Push' : 'Void', st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.acc, mix(st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.acc, 10)); }
-    if (c.rec && c.rec.w + c.rec.l) chip(c.market + ' so far ' + c.rec.w + '-' + c.rec.l + ' · ROI ' + spct(c.rec.roi), pal.mut, 'transparent');
+    if (L) { var st = L.status, scol = st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.acc; tags.push(pill(st === 'open' ? 'Logged · open' : st === 'won' ? 'Won ' + (L.units > 0 ? '+' : '') + L.units.toFixed(2) + 'u' : st === 'lost' ? 'Lost ' + L.units.toFixed(2) + 'u' : st === 'push' ? 'Push' : 'Void', scol, mix(scol, 12))); }
+    c.cautions.forEach(function (x) {
+      var m = /^Not locked yet.*\(([^)]*)\)/.exec(x);
+      if (m) lockT = m[1]; else { if (/^Untested rule/.test(x)) untested = true; notes.push(x); }
+    });
+    if (untested) tags.push(pill('Untested rule', pal.warn, mix(pal.warn, 10)));
+    if (lockT) tags.push(pill('Locks ' + lockT, pal.mut, pal.tile));
+    var rows = refsShown.map(function (r) { return drow(ESC(r.n) + (anchored ? (r.n === 'Exchange' ? ' fair (anchor)' : ' fair (check)') : ' fair'), pct(r.p) + ' (' + spct(r.edge) + ')'); });
+    if (c.refs.length > 1 && c.worst != null) rows.push(drow(anchored ? 'Edge vs exchange' : 'Worst case edge', spct(c.worst)));
+    if (c.rec && c.rec.w + c.rec.l) rows.push(drow(ESC(c.market) + ' so far', c.rec.w + '-' + c.rec.l + ' · ROI ' + spct(c.rec.roi)));
     if (c.kind === 'book' && c.gk && F.age && F.age.games && F.age.games[c.gk]) {
-      var a = F.age.games[c.gk][c.m], x = a && a.books && a.books[c.price.book]; if (x && x.changed) chip(c.price.book + ' unchanged ' + dur(tnow() - x.changed), pal.mut, 'transparent');
+      var a = F.age.games[c.gk][c.m], x = a && a.books && a.books[c.price.book]; if (x && x.changed) rows.push(drow(ESC(c.price.book) + ' price', 'unchanged ' + dur(tnow() - x.changed)));
     }
-    c.cautions.forEach(function (x) { chip(x, pal.warn, mix(pal.warn, 8)); });
-    var bar = c.refs.length ? priceBar(pal, c.price.p, anchored ? refsShown.map(function (r) { return r.p; }) : c.refs.map(function (r) { return r.p; }), anchored ? refsShown[0].p : null) : '';
+    var paras = (tier === 'play' ? c.reasons : []).concat(notes).map(function (x) { return '<p style="margin:0">' + ESC(x) + '</p>'; });
+    var nDet = rows.length + paras.length;
+    var det = nDet ? '<details onclick="event.stopPropagation()" style="font-size:12px;color:' + pal.mut + '"><summary style="cursor:pointer;font-weight:600">Details</summary><div style="display:grid;gap:8px;margin-top:10px">' + rows.join('') + paras.join('') + '</div></details>' : '';
+    var why = tier !== 'play' && c.reasons.length ? '<div style="font-size:12.5px;color:' + pal.mut + '">' + ESC(c.reasons.join(' ')) + '</div>' : '';
     var sub = c.kind === 'prop' ? c.sub + (away && home ? ' · ' + away.abbr + ' @ ' + home.abbr : '') : c.sub;
-    return '<div style="position:relative;border-radius:22px;overflow:hidden;padding:14px 14px 14px;color:' + pal.text + ';border:1px solid ' + pal.line + ';background:linear-gradient(115deg,' + gA + ' 0%,transparent 42%,transparent 58%,' + gH + ' 100%)">' +
+    return '<div style="display:grid;gap:14px;border-radius:20px;padding:16px;color:' + pal.text + ';border:1px solid ' + pal.line + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:' + pal.mut + '"><span style="color:' + tag[1] + ';font-weight:700"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:' + tag[1] + ';margin-right:6px;vertical-align:1px"></span>' + tag[0] + '</span><span>' + SPORT[sport] + ' · ' + (c.start ? when(c.start) : 'time n/a') + '</span></div>' +
-      '<div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin:12px 0 4px"><div>' + hero[0] + '</div><div style="text-align:center;min-width:0"><div style="font-size:clamp(20px,5.4vw,30px);font-weight:800;line-height:1.1;letter-spacing:-.01em;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:12.5px;color:' + pal.mut + ';margin-top:4px">' + ESC(sub) + '</div></div><div>' + hero[1] + '</div></div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(' + (tiles.length > 3 ? 128 : 100) + 'px,1fr));gap:8px;margin-top:12px">' + tiles.join('') + '</div>' + bar +
-      '<div style="font-size:12.5px;color:' + pal.mut + ';margin-top:10px">' + ESC(c.reasons.join(' ')) + '</div>' +
-      (chips.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">' + chips.join('') + '</div>' : '') + '</div>';
+      '<div style="display:flex;align-items:center;gap:12px;min-width:0"><div style="display:flex;gap:6px;flex:none">' + hero[0] + (c.kind === 'prop' ? '' : hero[1]) + '</div><div style="min-width:0"><div style="font-size:clamp(20px,5vw,26px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + ';margin-top:3px">' + ESC(sub) + '</div></div></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;background:' + pal.tile + ';border-radius:14px;padding:12px 14px"><div style="font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="text-align:right;font-size:12px;color:' + pal.mut + '"><b style="display:block;color:' + pal.text + ';font-size:14px">' + ESC(c.price.book) + '</b><span style="font-variant-numeric:tabular-nums">' + pct(c.price.p) + ' implied</span></div></div>' +
+      why + (tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.join('') + '</div>' : '') + det + '</div>';
   }
   /* The V2 record: count and units of every logged play, then the latest results. */
   function recordHtml(F, pal, tier, sport) { return recordCore(F, pal, tier || 'play', sport); }
