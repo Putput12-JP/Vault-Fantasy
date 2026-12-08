@@ -403,9 +403,10 @@ def minutes_log(board, now):
                                round(eb[pid], 2) if pid in eb else None,
                                round(rt[pid]['min'], 2) if pid in rt else None, rt[pid]['size'] if pid in rt else None, rt[pid]['tgn'] if pid in rt else None,
                                rt[pid]['rank'] if pid in rt else None,
-                               round(G['min'], 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
+                               round(G.get('min_pool', G['min']), 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
                                round(g2[pid], 2) if pid in g2 else None,
-                               GP2.q_plays(status.get(pid), ((gbp.get(str(pid)) or [None] * 6)[5]), None)]       # slot 12: GP2 conditional minutes (shadow); slot 13: Q P(plays) for Questionable players only (shadow). GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
+                               GP2.q_plays(status.get(pid), ((gbp.get(str(pid)) or [None] * 6)[5]), None),
+                               round(G['min'], 2) if G.get('min_pool') is not None and G['min'] != G['min_pool'] else None]       # slot 12: GP2 conditional minutes (shadow); slot 13: Q P(plays) for Questionable players only (shadow); slot 14: the priced prop minutes (scenario model, docs/prop-minutes-fix.md) when it differs from the pool's GP number in slot 10. GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
                     meta[k] = {'game': str(g['id']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': pid,
                                'player': names.get(pid, str(pid)), 'team': team}
                 except Exception as e:                      # one player's bad field skips that player, not the game
@@ -601,7 +602,8 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                           'mae_v2': round(sum(abs(e) for e in e2) / len(e2), 3) if e2 else None,
                           'mae_v3': round(sum(abs(e) for e in e3) / len(e3), 3) if e3 else None,
                           'miss8_v2': sum(abs(e) >= 8 for e in e2), 'miss8_v3': sum(abs(e) >= 8 for e in e3)},
-                   'worst': sorted(rows, key=lambda r: -abs(r[3] - r[4]))[:12], **({'replay': replayed[d]} if replayed[d] else {})}
+                   'worst': sorted(played, key=lambda r: -abs(r[3] - r[4]))[:12],      # players who played; a projected player who did not play was not announced out before tip, and is listed apart
+                   'dnp_rows': sorted([r for r in rows if r[5] == 'did not play'], key=lambda r: -r[3])[:8], **({'replay': replayed[d]} if replayed[d] else {})}
     for d in stale:                                                 # a stale day with no rows to re-record keeps its old content but stops being stale (else every settle run rereads from it)
         days[d].setdefault('dropped', 0)
         days[d].setdefault('silent', 0)

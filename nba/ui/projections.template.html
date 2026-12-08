@@ -4818,6 +4818,25 @@ function gameMinutes(team, g, cache){
     const k = gn ? (gn[team] || 0) + 1 : 0;
     if (eb && f3 && gn && g.season_type !== 1 && k >= eb.lo && k <= eb.hi) for (const a in pm){ if (a in gp) continue; const v = f3[a];
       if (v && v[0] === team && v.length - 1 >= eb.min_games) pm[a] = Math.min(48, Math.max(0, pm[a] + eb.w * (v.slice(1).reduce((x, y) => x + y, 0) / (v.length - 1) - pm[a]))); } }
+  const PROP_MIN_CAP = 3.0;
+  const poolMin = {...pm};                                         // the pool's conditional minutes (GP / v2 / blend)
+  // Prop minutes (pricing.py prop_minutes, docs/prop-minutes-fix.md): the raw GBM's minutes if he plays, moved by (1 - q) x the change when each Questionable
+  // teammate (q = the frozen role rate) is out. No rescale to a team total: GP's stretch gave Podziemski 38.6 against a raw 32.1.
+  if (PS.mode !== 'example' && GBM_MODEL && state.gbm && g.season_type !== 1){
+    const rid = (D.teams[team] ? D.teams[team].players : []).map(p => p.id), st0 = cache.__status || {};
+    const base = gbmMinutes(GBM_MODEL, state.gbm, team, g, st0, rid);
+    if (Object.keys(base).length >= 7){
+      const qs = [];
+      for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
+      qs.sort((x, y) => y[0] - x[0]);
+      const move = {};
+      for (const [, u, q] of qs.slice(0, 4)){
+        const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
+        for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+      }
+      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, Math.min(pm[a], base[a] + (move[a] || 0) + PROP_MIN_CAP)));    // 'cap' mode: GP's number, never more than 3.0 minutes above the scenario number (pricing.py PROP_MIN_CAP)
+    }
+  }
   const ids = Object.keys(info).map(Number);
   for (const a of ids){ const gs = gp[a] ? gp[a].min - v2min[a] : 0; parts[a].gp = gs; parts[a].rescale = v2min[a] - parts[a].pre; parts[a].blend = pm[a] - v2min[a] - gs; }
   // what-if: your minutes for tonight, the change moved to teammates by the Lab's rule (in proportion to minutes,
@@ -4849,7 +4868,7 @@ function gameMinutes(team, g, cache){
         mu[s] = Math.max(0, pm[a] * rate + pm[a] / 48 * (bb[0] * vs + bb[1] * vo + bb[2] * vs * rel + bb[3] * vo * rel));
       } else mu[s] = Math.max(0, pm[a] * rate);
     }
-    res[a] = {min: pm[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
+    res[a] = {min: pm[a], min_pool: poolMin[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
       p_plays: gp[a] ? gp[a].p_plays : null, p_rot: gp[a] ? gp[a].p_rot : null};
   }
   cache[key] = res;
@@ -4909,6 +4928,7 @@ function gameMinutesGbm(team, g, cache){
   cache[key] = gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, (D.teams[team] ? D.teams[team].players : []).map(p => p.id));
   return cache[key];
 }
+const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -4920,11 +4940,13 @@ function muFor(pid, stat, cache, g, bteam){
       const parts = COMBO[stat] || [stat];
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
+      const cut = G.min > 0 && G.min_pool != null ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: the per-minute lift a cut-down player keeps
       for (const s of parts){
         const t = v2Terms(pl, s, G.mu[s], G.min, g, state0);
         build.base += G.mu[s];
         for (const k in t) build[k] += t[k];
-        mu += Math.max(0, G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0));
+        const full = G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0);
+        mu += Math.max(0, full + (STRETCH_B[s] || 0) * full * cut);
       }
       const sdm = state0 && state0.players[pid] ? state0.players[pid].sdm : 6;
       const rate = parts.reduce((a, s) => a + G.rate[s], 0);
@@ -6495,17 +6517,27 @@ function renderPropSimRecord(){
 // LEAN_MIN settled leans in a cell. Intervals: Wilson for a rate; the gap to always-under resamples nothing, it uses the spread between games.
 const LEAN_MIN = 100, LEAN_TOL = 0.04;
 let LEANS = {}, leanClock = 'c', leanLoading = false;
+let RESTATE;
 async function loadLeans(){
   const d = TR && TR.data, days = d && d.leans_days ? Object.keys(d.leans_days) : [];
   if (!H0 || !days.length || leanLoading) return;
   leanLoading = true;
   try {
+    if (RESTATE === undefined) RESTATE = await fetch('data/prop_minutes_restated.json').then(r => r.ok ? r.json() : null).catch(() => null);   // the stored season on the capped prop minutes (docs/prop-minutes-fix.md)
     const recent = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
     await Promise.all(days.filter(x => !LEANS[x] || x >= recent).map(async day => {
       try {
         const f = await fetch(`https://raw.githubusercontent.com/${H0.repo}/${H0.branch}/leans/${day}.json`, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
         const C = Object.fromEntries(f.cols.map((c, i) => [c, i]));
-        LEANS[day] = f.rows.map(r => Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])));
+        const adj = RESTATE && RESTATE.days[day];
+        LEANS[day] = f.rows.map(r => {
+          const o = Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])), v = adj && adj[`${o.game}|${o.pid}|${o.stat}|${o.line}|${o.clock}`];
+          if (v) {                                        // same overlay as restate_prop_minutes.apply(): a flipped side has no stored price
+            [o.min, o.mu, o.sd, o.p] = v;
+            if (v[4] !== o.side) { o.side = v[4]; o.price = null; o.book = null; o.units = null; if (o.res !== 'V' && o.y != null) o.res = o.y === o.line ? 'P' : ((o.y > o.line) === (o.side === 'O') ? 'W' : 'L'); }
+          }
+          return o;
+        });
       } catch (e) { /* keep what we had */ }
     }));
   } finally { leanLoading = false; }
@@ -7181,7 +7213,8 @@ function renderTonightRecord(){
     <div class="two"><div class="nt-tw"><table class="nt-days"><thead><tr><th class="l">Day</th><th>Players</th><th>Avg miss</th><th>Bias</th><th>8+ misses</th><th>DNP</th><th title="Shadow minutes v3, same players">v3 miss</th></tr></thead><tbody>
       ${days.slice(0, 10).map(([dd, x]) => `<tr><td class="l">${dl(dd)}</td><td>${x.n}</td><td>${x.mae != null ? fmt(x.mae, 2) : ''}</td><td>${x.bias != null ? (x.bias > 0 ? '+' : '') + fmt(x.bias, 2) : ''}</td><td>${x.miss8}</td><td>${x.dnp}</td><td>${x.v3 && x.v3.mae_v3 != null ? fmt(x.v3.mae_v3, 2) : ''}</td></tr>`).join('')}</tbody></table></div>
     <div class="nt-tw"><table class="nt-days"><thead><tr><th class="l">Biggest misses, ${dl(d0)}</th><th>Proj</th><th title="Shadow minutes v3">v3</th><th>Actual</th><th class="l">Why</th></tr></thead><tbody>
-      ${x0.worst.slice(0, 8).map(w => `<tr><td class="l">${esc(w[0])} <span class="muted">${esc(w[1])}</span></td><td>${fmt(w[3])}</td><td class="muted">${w[6] != null ? fmt(w[6]) : ''}</td><td>${fmt(w[4])}</td><td class="l">${esc(w[5] || '')}</td></tr>`).join('')}</tbody></table></div></div></div>`;
+      ${x0.worst.filter(w => w[5] !== 'did not play').slice(0, 8).map(w => `<tr><td class="l">${esc(w[0])} <span class="muted">${esc(w[1])}</span></td><td>${fmt(w[3])}</td><td class="muted">${w[6] != null ? fmt(w[6]) : ''}</td><td>${fmt(w[4])}</td><td class="l">${esc(w[5] || '')}</td></tr>`).join('')}</tbody></table>
+      ${(() => { const dn = x0.dnp_rows || x0.worst.filter(w => w[5] === 'did not play'); return dn.length ? `<p class="muted" style="margin:8px 0 0;font-size:12px">Projected but did not play, not announced out before tip (not misses): ${dn.slice(0, 8).map(w => `${esc(w[0])} ${esc(w[1])} ${fmt(w[3])}`).join(', ')}</p>` : ''; })()}</div></div></div>`;
 }
 $('ngames').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (b){ nt.game = b.dataset.g; renderTonight(); } });
 $('nteams').addEventListener('change', e => {
