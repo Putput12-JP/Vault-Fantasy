@@ -602,7 +602,8 @@ def minutes_record(root, now, prev, rescan_days=3, games=None):
                           'mae_v2': round(sum(abs(e) for e in e2) / len(e2), 3) if e2 else None,
                           'mae_v3': round(sum(abs(e) for e in e3) / len(e3), 3) if e3 else None,
                           'miss8_v2': sum(abs(e) >= 8 for e in e2), 'miss8_v3': sum(abs(e) >= 8 for e in e3)},
-                   'worst': sorted(rows, key=lambda r: -abs(r[3] - r[4]))[:12], **({'replay': replayed[d]} if replayed[d] else {})}
+                   'worst': sorted(played, key=lambda r: -abs(r[3] - r[4]))[:12],      # players who played; a projected player who did not play was not announced out before tip, and is listed apart
+                   'dnp_rows': sorted([r for r in rows if r[5] == 'did not play'], key=lambda r: -r[3])[:8], **({'replay': replayed[d]} if replayed[d] else {})}
     for d in stale:                                                 # a stale day with no rows to re-record keeps its old content but stops being stale (else every settle run rereads from it)
         days[d].setdefault('dropped', 0)
         days[d].setdefault('silent', 0)
