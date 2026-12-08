@@ -101,7 +101,7 @@ def teammates_out_report(logs, inj, pid, team, day, gdate, cutoff):
 def run(variant, model_file):
     import build_prop_model_v2 as V2, build_prop_model_v3 as A, build_prop_model_v3_full as F
     from build_prop_model import apply_cal
-    if variant == 'new':
+    if variant in ('new', 'cap'):
         assert os.environ.get('PROP_V2_PM_OVERRIDE'), 'variant new needs PROP_V2_PM_OVERRIDE (GP minutes)'
     I = F.inputs()
     recs = F.walk_v2(I)
@@ -110,12 +110,22 @@ def run(variant, model_file):
     espn, _ = A.load_markets(A.by_rec(recs))
     logs = HistLogs([V2.TEST - 1, V2.TEST], V2.TEST)       # the live gamelogs hold the current and the previous season only
     inj = I['inj']
+    if variant == 'cap':        # capped prop minutes (PROP_V2_PM_OVERRIDE = build_cap_pm_override.py output) plus the stretch term; PROP_V2_GP_FILE = its .gp.json (docs/prop-minutes-fix.md)
+        GPF = json.load(open(os.environ['PROP_V2_GP_FILE']))
+        SB = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}
+        W = {'pts': 14.32, 'reb': 5.16, 'ast': 3.32}
+        for c, parts in (('pra', ('pts', 'reb', 'ast')), ('pr', ('pts', 'reb')), ('pa', ('pts', 'ast')), ('ra', ('reb', 'ast'))):
+            SB[c] = sum(SB[x] * W[x] for x in parts) / sum(W[x] for x in parts)
     games = {g['game_id']: g for g in C.games(V2.SEASONS)}
     rows = []
     for mkt in V2.MARKETS:
         for x in espn.get((str(V2.TEST), mkt, 'close'), []):
             r, L = x['r'], x['L']
             mu = V2.mu2(r, stk)[mkt]
+            if variant == 'cap':
+                gp = (GPF.get(str(r['gid'])) or {}).get(str(r['aid']))
+                if gp and r['pm'] and gp > r['pm']:
+                    mu *= 1 + SB.get(mkt, 0.0) * (gp - r['pm']) / r['pm']
             ex = (V2.minrate(r, mkt) * r['sdm']) ** 2
             p = apply_cal(cal[mkt], V2.p_over(mkt, mu, L, V, ex))
             g = games.get(r['gid'])

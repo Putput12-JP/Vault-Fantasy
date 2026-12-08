@@ -175,3 +175,18 @@ Prop signals card, verdict tiers (old to new):
 Flagged for close monitoring: Strong forward improves, n 862 (ROI is still negative at -3.5%; part of the move is the ROI base shrinking when flipped sides lose their price). Grades: A+ 367 (+9.5u) to 278 (+11.1u), A 804 to 739, A- 1,907 to 1,819, all within 1 se of the old.
 
 Not restated, and why: logged bets (cube, Props Sim, Best Bets, signal ledgers) are what was actually published at the prices then stored; re-deciding which props would have crossed the edge floor needs prices for sides that never had one.
+
+## Frozen rule records and the 2025-26 backtest restated (2026-12-07)
+
+**Sharp V2 NBA prop rules**, rebuilt on the restated rows (`prop_grade_plays.json` and `prop_signals.json`, nights Oct 22 to Dec 6; old = stored model, new = capped minutes). Win-loss, then ROI on priced props. The 11/08 forward slice is the part that was out of sample when the rules were set.
+
+| Rule | All nights, old | All nights, new | Forward from 11/08, old | Forward from 11/08, new |
+|---|---|---|---|---|
+| nba-sig5 (5 of 5, none against) | 26-7 n 33, +17.7% | 26-7 n 33, +17.7% | not split | not split |
+| nba-aplus (A+ on PRA, RA, PA) | 82-50 n 132, +12.2% | 64-36 n 100, +14.0% | 70-45 n 115, +10.9% | 53-33 n 86, +10.7% |
+| nba-reb-a (reb A+, A, A-, grade side = model side) | 247-191 n 438, +5.6% | 221-169 n 390, +5.5% | 166-136 n 302, +2.8% | 145-116 n 261, +3.2% |
+| nba-ast-a (ast A- over, 3 or 4 agree) | 42-11 n 53, +33.2% | 41-11 n 52, +31.5% | 32-8 n 40, +32.7% | 32-8 n 40, +32.5% |
+
+Inside nba-aplus: PRA 27-19 (+7.5%) to 23-15 (+10.4%), RA 26-16 (+13.6%) to 17-9 (+16.5%), PA 29-15 (+16.0%) to 24-12 (+16.3%). Inside nba-reb-a: A+ 36-28 n 64 (+2.1%) to 25-14 n 39 (+16.1%), A 56-43 (+6.6%) to 53-42 (+4.0%), A- 155-120 (+6.1%) to 143-113 (+4.4%). Flagged for close monitoring: nba-reb-a A+ improves from +2.1% to +16.1% on n 39 only, which is a sample-size effect, not evidence; nba-aplus RA is 17-9 on n 26. The rules' live gates run on the capped minutes from the merge; their records here are history only. nba-ast-a barely moves (one prop out).
+
+**2025-26 backtest** (`build_signals_backtest.py run cap`, `PROP_V2_PM_OVERRIDE` = `build_cap_pm_override.py` output, `PROP_V2_GP_FILE` = its `.gp.json`, stretch term applied; the registered `new` run reproduces byte for byte with the same override files). Primary read under the registered rule: A+/A/A- together n 580 to 565, 51.0% won against 52.8% expected, edge -1.7 to -1.8 points (z -0.72 to -0.75), still INCONCLUSIVE. 4+ agree with none against: n 43, edge +1.7, unchanged. Strong tier n 163, 64.4%, edge +7.6, unchanged. A+ n 71 to 67 (edge -2.4 to -1.0), A n 152 to 155 (-2.4 to -2.7), A- n 357 to 343 (-1.3 to -1.6). 4 agree, 1 against 41-13 unchanged. Numbers: `data/signals_backtest_cap.json` (the `new` file is untouched).
