@@ -41,6 +41,41 @@
       .then(function () { return window.firebase.app().functions(REGION); });
   }
 
+  // ── "View as": the owner previews what a Free or All-products account sees.
+  // UI only and only for the verified admin. It never touches the server, so the
+  // real admin claim and every callable still run as the owner. Off on admin.html
+  // so the owner can always get back.
+  var VIEWAS_KEY = 'vf-view-as';
+  var VIEWAS = { free: ['football', 'nba'], all: ['football', 'nba', 'sharp'] };
+  function viewAs() {
+    try {
+      var q = /[?&]viewas=(free|all|off)\b/.exec(location.search);
+      if (q) { if (q[1] === 'off') localStorage.removeItem(VIEWAS_KEY); else localStorage.setItem(VIEWAS_KEY, q[1]); }
+      var v = localStorage.getItem(VIEWAS_KEY);
+      return VIEWAS[v] ? v : null;
+    } catch (e) { return null; }
+  }
+  function applyViewAs(ent) {
+    if (!ent || !ent.admin || /\/admin\.html$/.test(location.pathname)) return ent;
+    var v = viewAs();
+    if (!v) return ent;
+    showViewAsBanner(v);
+    return { tier: v, admin: false, products: VIEWAS[v].slice(), trackRecord: false, viewAs: v, realAdmin: true };
+  }
+  function showViewAsBanner(v) {
+    if (document.getElementById('vault-viewas')) return;
+    var go = function () {
+      if (document.getElementById('vault-viewas')) return;
+      var h = document.createElement('div'); h.id = 'vault-viewas';
+      var r = h.attachShadow({ mode: 'open' });
+      r.innerHTML = '<style>:host{all:initial}.b{position:fixed;z-index:2147483500;right:12px;bottom:12px;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:9999px;background:#f3f4f6;color:#0b0c0e;font:600 12px/1 Geist,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)}button{all:unset;cursor:pointer;padding:7px 12px;border-radius:9999px;background:#0b0c0e;color:#f3f4f6;font:600 12px/1 Geist,system-ui,sans-serif}button:focus-visible{outline:2px solid #0b0c0e;outline-offset:2px}</style>' +
+        '<div class="b" role="status"><span>Viewing as ' + (v === 'all' ? 'All products' : 'Free') + ' account</span><button type="button">Exit</button></div>';
+      r.querySelector('button').addEventListener('click', function () { try { localStorage.removeItem(VIEWAS_KEY); } catch (e) {} location.reload(); });
+      document.body.appendChild(h);
+    };
+    if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+  }
+
   function load(force) {
     if (_p && !force) return _p;
     _p = window.VaultAuth.ready().then(function (auth) {
@@ -58,7 +93,7 @@
           }, function () { /* not the owner: expected for everyone else */ });
         });
         return prep.then(function () { return f.httpsCallable('getEntitlements')({}); });
-      }).then(function (r) { _cur = r.data; return _cur; });
+      }).then(function (r) { _cur = applyViewAs(r.data); return _cur; });
     }).catch(function (e) {
       console.warn('[VaultEntitlements]', e && e.message);
       _p = null;
@@ -75,6 +110,7 @@
       return !!(_cur && _cur.products && _cur.products.indexOf(product) !== -1);
     },
     isAdmin: function () { return !!(_cur && _cur.admin); },
+    viewAs: function () { return _cur && _cur.viewAs ? _cur.viewAs : null; },
     // Admin tools: call a Cloud Function by name (e.g. 'setEntitlements').
     call: function (name, data) {
       return fns().then(function (f) { return f.httpsCallable(name)(data || {}); })

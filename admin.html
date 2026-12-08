@@ -41,15 +41,25 @@ a{color:var(--fg2)}
     <label for="em">Account email</label>
     <input id="em" type="email" autocomplete="off" placeholder="name@example.com">
     <label for="tier">Tier</label>
-    <select id="tier"><option value="free">Free (Football)</option><option value="pass">Pass (pick products)</option><option value="all">All-Access</option></select>
+    <select id="tier"><option value="free">Free (Football + NBA)</option><option value="pass">Pass (pick products)</option><option value="all">All-Access</option></select>
     <label>Products for Pass</label>
     <div class="checks off" id="prods">
       <label><input type="checkbox" value="football" disabled> Football</label>
-      <label><input type="checkbox" value="nba"> NBA</label>
+      <label><input type="checkbox" value="nba" checked disabled> NBA</label>
       <label><input type="checkbox" value="sharp"> Sharp Money</label>
     </div>
     <button class="go" id="save" type="button">Save tier</button>
     <div id="msg" role="status"></div>
+  </div>
+  <div class="card" id="viewas" hidden style="margin-top:16px">
+    <label>View the app as</label>
+    <p class="sub" style="margin:0 0 14px">Preview what other accounts see, without a second login. Only your view changes; your admin access and the server are untouched. A banner with an Exit button shows on every page while this is on.</p>
+    <div class="checks">
+      <button class="go" style="margin:0" data-va="free" type="button">Free account</button>
+      <button class="go" style="margin:0" data-va="all" type="button">All-products account</button>
+      <button class="go" style="margin:0;background:transparent;color:var(--fg);border:1px solid var(--border2)" data-va="off" type="button">Back to admin view</button>
+    </div>
+    <div id="vamsg" role="status" style="margin-top:14px;font-size:13px;color:var(--fg2)"></div>
   </div>
   <p class="deny" id="deny">Checking admin access...</p>
 </main>
@@ -57,9 +67,13 @@ a{color:var(--fg2)}
 (function(){
   var $=function(i){return document.getElementById(i)};
   VaultEntitlements.load().then(function(ent){
-    if (ent && ent.admin) { $('card').hidden=false; $('deny').hidden=true; }
+    if (ent && ent.admin) { $('card').hidden=false; $('viewas').hidden=false; $('deny').hidden=true; vaShow(); }
     else $('deny').textContent = ent ? 'This page is for admins only.' : 'Sign in as an admin to use this page.';
   });
+  function vaShow(){ var v=null; try{v=localStorage.getItem('vf-view-as')}catch(e){}
+    $('vamsg').textContent = v==='free'||v==='all' ? 'Preview is ON: '+(v==='all'?'All-products':'Free')+' account. Open any product to see it.' : 'Preview is off. You see the admin view.'; }
+  [].forEach.call(document.querySelectorAll('[data-va]'),function(b){ b.addEventListener('click',function(){
+    var v=b.getAttribute('data-va'); try{ if(v==='off') localStorage.removeItem('vf-view-as'); else localStorage.setItem('vf-view-as',v); }catch(e){} vaShow(); }); });
   function sync(){ var pass=$('tier').value==='pass'; $('prods').classList.toggle('off',!pass);
     [].forEach.call($('prods').querySelectorAll('input:not([value=football])'),function(i){i.disabled=!pass}); }
   $('tier').addEventListener('change',sync); sync();
