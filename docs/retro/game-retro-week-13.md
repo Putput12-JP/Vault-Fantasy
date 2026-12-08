@@ -1,6 +1,6 @@
 # Game-market retro — week 13
 
-_37 game calls settled (39 in-season-rated, 0 preseason-rated)._
+_39 game calls settled (42 in-season-rated, 0 preseason-rated)._
 
 ## Read this differently from props
 
@@ -8,14 +8,14 @@ Vault's game model is built to **hug the market** (it lands within ~0.4pt of the
 
 ## Headline
 
-- **Record (all):** 15-22 (40.5%) · **CLV beat-rate** 48.6%
-- **In-season-rated only:** 15-22 (40.5%) · CLV 48.6%
+- **Record (all):** 16-23 (41.0%) · **CLV beat-rate** 46.2%
+- **In-season-rated only:** 16-23 (41.0%) · CLV 46.2%
 
 ## By market (in-season-rated)
 
 ```
-Spread     n= 13     5-8 38.5% | CLV 53.8% | projMAE   9.4 bias -6.3
-Total      n= 13     7-6 53.8% | CLV 30.8% | projMAE  12.1 bias +1.2
+Spread     n= 14     6-8 42.9% | CLV 50.0% | projMAE  10.1 bias -7.3
+Total      n= 14     7-7 50.0% | CLV 28.6% | projMAE  11.7 bias +1.5
 Moneyline  n= 11     3-8 27.3% | CLV 63.6% | ll m0.753 x0.731
 ```
 - projMAE/bias: how far Vault's spread/total number lands from the actual margin/total (bias +high = Vault's number ran high). ll m/x: model vs vig-free-market log-loss on moneyline.
@@ -23,20 +23,20 @@ Moneyline  n= 11     3-8 27.3% | CLV 63.6% | ll m0.753 x0.731
 ## By side (in-season-rated)
 
 ```
-Home   n= 13     7-6 53.8% | CLV 69.2%
+Home   n= 14     8-6 57.1% | CLV 64.3%
 Away   n= 11    1-10  9.1% | CLV 45.5%
-Over   n=  9     5-4 55.6% | CLV 44.4%
+Over   n= 10     5-5 50.0% | CLV 40.0%
 Under  n=  4     2-2 50.0% | CLV  0.0%
 ```
 
 ## Sharpest / softest market (by CLV)
 
 - **Sharpest: Moneyline** — CLV 63.6%, 3-8 (27.3%)
-- **Softest: Total** — CLV 30.8%, 7-6 (53.8%)
+- **Softest: Total** — CLV 28.6%, 7-7 (50.0%)
 
 ## Flags
 
-- **[bias]** Spread: Vault's number runs low vs actual by 6.3 (13 in-season games) — track it; too thin to correct yet
+- **[bias]** Spread: Vault's number runs low vs actual by 7.3 (14 in-season games) — track it; too thin to correct yet
 - **[vs-market]** Moneyline: market prices win-prob better (log-loss +0.022 worse) — expected while the model hugs the line
 
 ---
