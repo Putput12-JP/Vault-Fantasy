@@ -1,0 +1,70 @@
+# Prop model V4: pre-registration
+
+Written 2026-12-08, before any V4 feature is built or scored. Supersedes the unshipped v3 plan
+([v3-plan.md](v3-plan.md)); v3 stays a shadow candidate and is the second comparison arm.
+
+## Goal
+
+The most precise player projections for pts, reb, ast and 3pm, by adding player and team data we do not use today.
+Precision is judged by held-out accuracy and by price (close log loss), never by in-sample fit.
+
+## Sources
+
+databallr is not used: its terms bar scraping, bulk download and commercial use, and its API is a keyed private
+preview. Its raw feed is the NBA live-data feed; its metrics (DPM, RAPM, WOWY) are its own. We build our own features
+from lawful sources chosen in Phase 1 (source inventory appended below before any runner exists). databallr values may
+be read by hand as a sanity check only. Raw files stay in `nba/raw` (local); small summaries go to `nba/data`.
+
+## Arms (same rows for all)
+
+- **Incumbent:** live v2 + GP minutes + cap 3.0 and stretch (PR 653) + shot matchup term.
+- **V3 shadow:** `v3m_shape_linecal` from prop-model-v3-full.md.
+- **V4:** incumbent plus one feature family at a time, then the survivors together.
+
+## Design
+
+- Fit 2024-25, test 2025-26, no refit on the test season. Every feature is state before the game (no box score, line or
+  report stamped after the pre-tip snapshot). Each family passes the `leakage-audit` skill and a reviewer who reads the
+  code, not this doc, before its result is read.
+- 2025-26 has been looked at many times (experiment-log.md). Every V4 look is logged there with a running count, and the
+  bar rises with the count. The **real holdout is 2026-27 forward**: V4 is frozen before it is read, and runs as a
+  shadow from the next game day.
+- Feature families are added behind env flags, off by default, so live pricing is unchanged until a ship decision.
+
+## Metrics (per stat, on identical rows)
+
+1. Projection MAE, RMSE and bias vs the box score.
+2. Log loss and Brier of the blended P(over) vs the ESPN pre-tip close and the Kalshi ladder, and the model alone.
+3. Calibration deciles.
+4. Gated Kalshi ROI after fees with game-clustered z, and the number of GO cells kept.
+5. Forward only: CLV on the recorder's stored closes (2026-09-30 on).
+
+## Bars (written now, fixed)
+
+A family **passes** the backtest if, for at least one of the four stats, on both halves of 2025-26:
+- RMSE improves at least 0.5% with game-clustered t at least 2.5, AND
+- blended log loss vs close does not worsen (change under +0.0005), AND
+- no other stat's RMSE worsens by more than 0.3%.
+
+A family **fails** otherwise; fails are reported in full. Accuracy alone never ships a feature: prior rounds (v3,
+starters feed, Kalman rates) were more accurate and did not move the price.
+
+## Ship gate (V4 replaces v2 only if all hold)
+
+1. Every incumbent GO cell is still GO and gated ROI is not lower.
+2. Pooled blended log loss vs close better by at least 0.0010, clustered t at least 2.5.
+3. The 2026-27 forward shadow, read at 30 days and at least 100 graded props per stat, agrees in direction on RMSE
+   and log loss. No number is quoted under 100 rows.
+4. If it ships: Track Record restated on V4 per the project rule, PR split Model/data and UI with old and new numbers,
+   improving records flagged with sample size.
+
+## Phases and status
+
+- Phase 0 pre-registration: this doc.
+- Phase 1 source inventory: in progress (three source scans). Result appended as "Source inventory" and the candidate
+  feature list is committed before any runner is written.
+- Phase 2 feature build, Phase 3 backtest, Phase 4 forward shadow: not started.
+
+## Look log
+
+Look 0: none run. Add a row to experiment-log.md for each look.
