@@ -5566,6 +5566,23 @@ window.PBX = (() => {
   --sg1:rgb(var(--ink) / .34);--sg2:#60a5fa;--sg3:#2dd4bf;--sg4:#4ade80;--sg5:#f5c542}
 :root[data-theme=light] #pbx-root{--sg1:rgb(var(--ink) / .38);--sg2:#1d5fd0;--sg3:#0b6b64;--sg4:#157a3c;--sg5:#8a6400}
 #pbx-root .pbx-face .hs{box-shadow:inset 0 0 0 1px var(--gl-ring)}
+/* Player page remake: bigger face and name, large hit rate, 13px floor, sentence-case labels */
+.pbx-dh{padding:22px 24px;gap:18px}
+.pbx-dh .pbx-face,.pbx-dh .pbx-face .hs{width:80px;height:80px}.pbx-dh .pbx-face .lo{width:30px;height:30px;right:-6px;bottom:-4px}.pbx-dh .pbx-face .lo img{width:22px;height:22px}
+.pbx-dh h2{font-size:32px;font-weight:800;letter-spacing:-.03em}.pbx-dh h2 small{font-size:14px}
+.pbx-mchip{font-size:13px;padding:4px 12px}
+.pbx-sel{height:42px;font-size:16px;padding:0 16px}
+.pbx-alt,.pbx-trk select{height:40px;font-size:13px}
+.pbx-tabs button{font-size:14px;padding:14px 12px}
+.pbx-card2{border-radius:24px}
+.pbx-card2 > header{padding:16px 20px}.pbx-card2 > header h3{font-size:17px;font-weight:700}.pbx-card2 > header small{font-size:13px}
+.pbx-wins{padding:16px 20px 6px}
+.pbx-hs{padding:10px 20px}.pbx-hs small{font-size:13px}.pbx-hs > div:first-child b{font-size:48px;font-weight:800}.pbx-hs > div:first-child b i{font-size:14px}.pbx-hs .w b{font-size:14px}
+.pbx-chart .ax,.pbx-chart .gt,.pbx-chart .so,.pbx-chart .sg{font-size:11px}.pbx-chart .ax.sm,.pbx-chart .gt.sm{font-size:10px}.pbx-chart .lb,.pbx-chart .tt,.pbx-chart .vtt{font-size:12px}
+.pbx-ck{font-size:13px;padding:0 20px 12px}
+.pbx-suph{padding:14px 20px 0}.pbx-suph h4{font-size:15px}
+.pbx-sup > div{padding:14px 20px}.pbx-sup small,.pbx-tro small,.probs small,.pbx-gc small{font-size:13px}.pbx-sup b{font-size:19px;font-weight:700}.pbx-sup i,.pbx-tro i{font-size:13px}
+.pbx-back{font-size:14px}
 /* Player Props remake: bigger faces and names, sentence-case headers, 13px floor, roomier rows */
 .pbx-th{height:44px}
 .pbx-th button{font-size:13px;font-weight:600}
