@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-08T01:05:40Z",
- "generated_ct": "Mon Dec 7, 7:05 PM CT",
+ "generated": "2026-12-08T01:15:22Z",
+ "generated_ct": "Mon Dec 7, 7:15 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 8989,
  "pending": 138,
@@ -783,27 +783,7 @@
     "game_days": 13,
     "need_days": 8
    },
-   "today": [
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:7588|rec_yd|2026w13|under",
-     "game": "Javonte Williams (DAL RB)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 12.5 Receiving yards",
-     "line": 12.5,
-     "book": "BetMGM",
-     "price": -115,
-     "fired_ct": "Sun Dec 6, 4:16 PM CT",
-     "fired_utc": "2026-12-06T22:16:15Z",
-     "hours_before": 26.98,
-     "expires_ct": "Mon Dec 7, 7:15 PM CT",
-     "start_utc": "2026-12-08T01:15:00Z",
-     "price_to_beat": 140
-    }
-   ]
+   "today": []
   },
   {
    "id": "behind_spread_24h",
@@ -932,7 +912,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2055,
+  "rows": 2056,
   "record": {
    "n": 1034,
    "w": 516,
@@ -964,7 +944,7 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 7, 7:05 PM CT",
+   "cbb": "Mon Dec 7, 7:14 PM CT",
    "cfb": "Mon Dec 7, 6:35 PM CT",
    "nba": "Mon Dec 7, 7:05 PM CT",
    "nfl": "Mon Dec 7, 7:00 PM CT"
