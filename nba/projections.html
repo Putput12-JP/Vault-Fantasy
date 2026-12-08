@@ -2606,6 +2606,19 @@ table.sx-feed td.sx-txt{font-size:15px;line-height:1.5}
 .gp2-r .m b{font-size:17px;font-weight:700}.gp2-r .q b{font-size:17px}
 .gp2-days button b{font-size:14px}
 .gp2-sec h2{font-size:24px;font-weight:800}.gp2-sec p{font-size:13px}
+/* Summary remake: bigger game tiles and hero, sentence-case labels, 13px floor, record and bets stay below the games */
+#v-summary .sm-t{padding:16px 18px 15px;border-radius:18px}
+#v-summary .sm-t .hd b{font-size:15px;font-weight:700}
+#v-summary .sm-t .tm{grid-template-columns:minmax(0,1fr) 64px 64px;font-size:17px;padding:4px 0}
+#v-summary .sm-t .tm .nm{font-weight:800;gap:10px}#v-summary .sm-t .tm .nm img{width:28px!important;height:28px!important}
+#v-summary .sm-t .tm .n{font-size:16px;font-weight:700}
+#v-summary .sm-t .pks b{font-size:17px;font-weight:800}
+#v-summary .sm-mod{border-radius:18px}
+#v-summary .sm-tiles{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}#v-summary .sm-t .pks .sm-k{white-space:nowrap}
+#v-summary .sm-best .sm-mod b{font-size:20px}
+#v-summary .sm-low h2,#v-summary .sm-low h3,#v-summary .sm-mod>header b,#v-summary .card-h h2{font-size:20px;font-weight:800;letter-spacing:-.02em}
+#v-summary .sm-k,#v-summary .sm-tag,#v-summary .sm-dot,#v-summary .gp2-gr,#v-summary .sm-gends,#v-summary .sm-gends span,#v-summary .sm-face,#v-summary .sm-face span,#v-summary .sm-foot,#v-summary .sm-pick2,#v-summary .sm-pick2 b,#v-summary .sm-chip,#v-summary .sm-chip i,#v-summary .sm-note,#v-summary .sm-note a,#v-summary .sm-t .tm.h,#v-summary .sm-t .tm.h span,#v-summary .sm-t .pks .sm-k,#v-summary .sm-t .tm .n,#v-summary .tm span,#v-summary .m,#v-summary .w,#v-summary .v,#v-summary th,#v-summary small,#v-summary em,#v-summary rd-v,#v-summary .muted,#v-summary .pos,#v-summary .neg,#v-summary .act,#v-summary .t,#v-summary .hint,#v-summary .sm-low .n,#v-summary .sm-low span{font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+#v-summary .sm-t .tm .n,#v-summary .sm-t .pks b{font-size:16px!important}
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
 .gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
