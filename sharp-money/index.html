@@ -1663,4 +1663,4 @@ function Gf({theme:e,setTheme:t}){let n=V(),o=e==="dark",i=o?(0,a.jsxs)("svg",{w
 function Xf(){let[e,t]=(0,U.useState)(()=>window.__DATA&&/^(light|dark)$/.test(document.documentElement.dataset.theme||"")&&document.documentElement.dataset.theme||_e.get("theme",null)||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")),n=o=>{_e.set("theme",o),t(o)},[k,K]=(0,U.useState)(0),[ac,setAc]=(0,U.useState)(null);return(0,U.useEffect)(()=>{window.__smApply=c=>{smPaint(c),t(c.resolved),setAc(c.accent),K(x=>x+1)};window.VaultAppearance&&VaultAppearance.reapply();return()=>{window.__smApply=null}},[]),(0,U.useEffect)(()=>{let o=z[e].bg,i=document.documentElement;i.style.background=o,document.body.style.background=o,i.style.colorScheme=e,i.dataset.theme=e},[e,k]),(0,a.jsx)(fp,{theme:e,children:(0,a.jsx)(gl.Provider,{value:ac||Yg[e],children:(0,a.jsx)(Kf,{theme:e,setTheme:n})})})}(0,Wp.createRoot)(document.getElementById("root")).render((0,a.jsx)(Xf,{}))});Yf();})();
 </script>
 
-<script src="../auth/vault-product-menu.js" defer></script>
+<script src="../auth/vault-product-menu.js?v=2" defer></script>
