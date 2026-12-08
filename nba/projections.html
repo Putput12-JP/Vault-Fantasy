@@ -2004,6 +2004,26 @@ table.nt.sx-tk{min-width:420px}
 @container lw (max-width:1210px){.lw-b{grid-template-columns:62px minmax(0,1fr) 22px;grid-template-areas:"t m c" "t s c" "t w c" "t b c" "t e c" "t k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){display:none}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}}
 @container lw (max-width:1020px){.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1540px){.lw-hd{display:none}}   /* below this the card is under 1180px and the rows stack, so the column header would not line up */
+/* Game Lines remake: games first, bigger names and numbers, sentence-case labels, 13px floor, summary tiles below the list */
+#v-slate>.banner{order:0}#v-slate>.tbar{order:1}#v-slate>#sgames{order:2}#v-slate>#skpis{order:3}#v-slate>#sratings{order:4}
+#v-slate #skpis .kpi .val{font-size:22px}#v-slate #skpis .kpi .card-h h2{font-size:13px}#v-slate #skpis .kpi .hint{font-size:13px}
+.lw-hd{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--fg3)}
+.lw{border-radius:20px}
+.lw-b{padding:18px 20px}
+.lw-t{font-size:15px;color:var(--fg)}.lw-t small{font-size:13px}
+.lw-mt{font-size:22px;gap:12px;letter-spacing:-.02em}.lw-mt b{font-weight:800}.lw-mt i{font-size:14px}.lw-mt img.lg{width:40px;height:40px}
+.lw-v{font-size:22px;font-weight:800}.lw-v small{font-size:13px}
+.lw-wl{font-size:13px}.lw-split{height:12px}
+.lw-bs span{font-size:13px}.lw-bs span em{font-size:13px}
+.lw-evc small{font-size:13px}.lw-ev{font-size:18px}
+.lw-vd{font-size:13px}
+.lw-meta,.lw-note,.lw-sub,.lw-sg,.lw-sg>span:last-child,.lw-vh small,.lw-kb small,.lw-kh small,.lw-kf{font-size:13px}
+.lw-tile h4,.lw-bl,.lw-kh span{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none}
+.lw-big{font-size:32px;font-weight:800}
+.lw-bp b{font-size:17px}.lw-bp b i,.lw-bp span{font-size:13px}
+.lw-ex span{font-size:13px}.lw-dvh{font-size:13px}.lw-tag{font-size:13px;letter-spacing:0}
+.lw-list>.lw:first-child{border-color:var(--fg3)}
+.lw-list>.lw:first-child .lw-mt{font-size:26px}.lw-list>.lw:first-child .lw-mt img.lg{width:48px;height:48px}
 @media (prefers-reduced-motion:reduce){.lw,.lw-b,.lw-chv{transition:none}}
 .mu-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
 .mu-ctl .seg button img.lg{vertical-align:-3px;margin:0 3px 0 0}.mu-ctl .seg button img.lg+img.lg{margin-left:0}
@@ -2575,6 +2595,17 @@ table.sx-feed td.sx-txt{font-size:15px;line-height:1.5}
 #v-follow .fb-gh span,#v-follow .fb-r>div,#v-follow .fw-r>div,#v-follow .fw-sz span,#v-follow .fw-sz h3,#v-follow .fw-res,#v-follow .hm,#v-follow .tl-k,#v-follow .tl-r>div,#v-follow .badge,#v-follow label,#v-follow p.muted,#v-follow span.muted,#v-follow .hint,#v-wallets .fb-gh span,#v-wallets .fb-r>div,#v-wallets .fw-r>div,#v-wallets .fw-sz span,#v-wallets .fw-sz h3,#v-wallets .fw-res,#v-wallets .hm,#v-wallets .tl-k,#v-wallets .tl-r>div,#v-wallets .badge,#v-wallets label,#v-wallets p.muted,#v-wallets span.muted,#v-wallets .hint,#v-tells .fb-gh span,#v-tells .fb-r>div,#v-tells .fw-r>div,#v-tells .fw-sz span,#v-tells .fw-sz h3,#v-tells .fw-res,#v-tells .hm,#v-tells .tl-k,#v-tells .tl-r>div,#v-tells .badge,#v-tells label,#v-tells p.muted,#v-tells span.muted,#v-tells .hint,#v-steam .fb-gh span,#v-steam .fb-r>div,#v-steam .fw-r>div,#v-steam .fw-sz span,#v-steam .fw-sz h3,#v-steam .fw-res,#v-steam .hm,#v-steam .tl-k,#v-steam .tl-r>div,#v-steam .badge,#v-steam label,#v-steam p.muted,#v-steam span.muted,#v-steam .hint{font-size:13px!important}
 #v-follow .fw-sz h3,#v-follow .tl-k,#v-follow .fb-r>div,#v-follow .tl-r>div,#v-follow .fw-r>div,#v-wallets .fw-sz h3,#v-wallets .tl-k,#v-wallets .fb-r>div,#v-wallets .tl-r>div,#v-wallets .fw-r>div,#v-tells .fw-sz h3,#v-tells .tl-k,#v-tells .fb-r>div,#v-tells .tl-r>div,#v-tells .fw-r>div,#v-steam .fw-sz h3,#v-steam .tl-k,#v-steam .fb-r>div,#v-steam .tl-r>div,#v-steam .fw-r>div{letter-spacing:0!important;text-transform:none!important}
 #v-wallets h3{font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+/* Game Picks remake: tonight's games first, season record below, bigger teams and picks, sentence-case labels, 13px floor */
+#v-games>#gpdbar{order:0;margin-top:0}#v-games>#gpdsum{order:1}#v-games>#gpsec1{order:2}#v-games>#gptonight{order:3}#v-games>#gpsec2{order:4}#v-games>#gpres{order:5}#v-games>#gp2hero{order:6;margin-top:12px}
+.gp2-g{padding:24px 28px;border-radius:26px}
+.gp2-when b{font-size:28px}.gp2-when span,.gp2-st{font-size:13px}
+.gp2-teams .tm{font-size:28px;font-weight:800;gap:12px}.gp2-teams .tm img{width:40px!important;height:40px!important}.gp2-teams .at{font-size:14px}
+.gp2-pk .k,.gp2-k,.gp2-r .q .k,.gp2-fr>span{font:600 13px var(--font-sans);letter-spacing:0;text-transform:none}
+.gp2-pk .v{font-size:26px;font-weight:800}.gp2-pk .v.dim{font-size:19px}.gp2-pk .s,.gp2-now,.gp2-leg,.gp2-gauge text,.gp2-cap,.gp2-day span,.gp2-r .m span,.gp2-r .c,.gp2-r .res,.gp2-days button span,.gp2-flag,.gp2-note,.gp2-ctx,.gp2-fine,.gp2-how p,.gp2-vs{font-size:13px}
+.gp2-gauge text.tm{font-size:13px}
+.gp2-r .m b{font-size:17px;font-weight:700}.gp2-r .q b{font-size:17px}
+.gp2-days button b{font-size:14px}
+.gp2-sec h2{font-size:24px;font-weight:800}.gp2-sec p{font-size:13px}
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
 .gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
@@ -5535,6 +5566,23 @@ window.PBX = (() => {
   --sg1:rgb(var(--ink) / .34);--sg2:#60a5fa;--sg3:#2dd4bf;--sg4:#4ade80;--sg5:#f5c542}
 :root[data-theme=light] #pbx-root{--sg1:rgb(var(--ink) / .38);--sg2:#1d5fd0;--sg3:#0b6b64;--sg4:#157a3c;--sg5:#8a6400}
 #pbx-root .pbx-face .hs{box-shadow:inset 0 0 0 1px var(--gl-ring)}
+/* Player page remake: bigger face and name, large hit rate, 13px floor, sentence-case labels */
+.pbx-dh{padding:22px 24px;gap:18px}
+.pbx-dh .pbx-face,.pbx-dh .pbx-face .hs{width:80px;height:80px}.pbx-dh .pbx-face .lo{width:30px;height:30px;right:-6px;bottom:-4px}.pbx-dh .pbx-face .lo img{width:22px;height:22px}
+.pbx-dh h2{font-size:32px;font-weight:800;letter-spacing:-.03em}.pbx-dh h2 small{font-size:14px}
+.pbx-mchip{font-size:13px;padding:4px 12px}
+.pbx-sel{height:42px;font-size:16px;padding:0 16px}
+.pbx-alt,.pbx-trk select{height:40px;font-size:13px}
+.pbx-tabs button{font-size:14px;padding:14px 12px}
+.pbx-card2{border-radius:24px}
+.pbx-card2 > header{padding:16px 20px}.pbx-card2 > header h3{font-size:17px;font-weight:700}.pbx-card2 > header small{font-size:13px}
+.pbx-wins{padding:16px 20px 6px}
+.pbx-hs{padding:10px 20px}.pbx-hs small{font-size:13px}.pbx-hs > div:first-child b{font-size:48px;font-weight:800}.pbx-hs > div:first-child b i{font-size:14px}.pbx-hs .w b{font-size:14px}
+.pbx-chart .ax,.pbx-chart .gt,.pbx-chart .so,.pbx-chart .sg{font-size:11px}.pbx-chart .ax.sm,.pbx-chart .gt.sm{font-size:10px}.pbx-chart .lb,.pbx-chart .tt,.pbx-chart .vtt{font-size:12px}
+.pbx-ck{font-size:13px;padding:0 20px 12px}
+.pbx-suph{padding:14px 20px 0}.pbx-suph h4{font-size:15px}
+.pbx-sup > div{padding:14px 20px}.pbx-sup small,.pbx-tro small,.probs small,.pbx-gc small{font-size:13px}.pbx-sup b{font-size:19px;font-weight:700}.pbx-sup i,.pbx-tro i{font-size:13px}
+.pbx-back{font-size:14px}
 /* Player Props remake: bigger faces and names, sentence-case headers, 13px floor, roomier rows */
 .pbx-th{height:44px}
 .pbx-th button{font-size:13px;font-weight:600}
