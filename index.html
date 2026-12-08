@@ -3580,6 +3580,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 }
 
 </style>
+<link rel="stylesheet" href="/football-sidebar.css?v=1">
 </head>
 <body>
 <!-- ONYX ethereal shadow background, soft gold/charcoal smoke drifting at the bottom, only visible in onyx theme -->
@@ -13473,6 +13474,11 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-08T09:00', tag:'New', title:'Pages now live in a left sidebar',
+    items:['Every page is one tap away in a sidebar on the left, grouped the same way as Vault NBA and Sharp Money.',
+           'Switch between Football, NBA and Sharp Money from the top of the sidebar.',
+           'Your league, search, starred players, resync and theme moved into the sidebar. The bar across the top is gone, so pages start higher.',
+           'On a phone, tap the menu button to open the sidebar.'] },
   { ts:'2026-12-07T12:00', tag:'New', title:'Choose your Vault product',
     items:['After you sign in, pick Fantasy Football, Vault NBA or Sharp Money from one screen.',
            'Switch products any time from the Vault pill in the corner.'] },
@@ -56535,6 +56541,7 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/auth/vault-switcher.js" defer></script>
+<script src="/football-sidebar.js?v=1"></script>
+<script src="/auth/vault-product-menu.js" defer></script>
 </body>
 </html>
