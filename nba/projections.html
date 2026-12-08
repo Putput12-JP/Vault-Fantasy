@@ -12604,12 +12604,81 @@ let pvA = store.get('nba-alerts') || [];
 let pvBets = store.get('nba-bets') || [];
 let pvNLogged = pvBets.length;   // usage tracking counts a bet only when the list grows through pvSave
 let pvCfg = {anyBet: false, ...(store.get('nba-alertcfg') || {})};
-const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-alerts', pvA.slice(0, 150)); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg); };
+const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-alerts', pvA.slice(0, 150)); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg); try { nsyPush(); } catch (e) {} };
 const pvKey = r => `${r.e.p}|${r.e.s}|${r.e.g}`;
 const pvSg = (x, d = 1) => x == null ? '' : (x >= 0 ? '+' : '-') + pc(Math.abs(x), d);
 const pvMoney = x => (x < 0 ? '-$' : '+$') + Math.abs(x).toFixed(2);
 const pvUnseen = () => pvA.filter(a => !a.seen).length;
 function pvNavCount(){ try { return pvUnseen(); } catch (e) { return 0; } }   // the nav renders before this block runs
+// ── Account sync: the watchlist, alerts and My bets follow your login across devices ──
+// One document per account (users/{uid}/kv/nba-state, owner-only in firestore.rules). Signed out, everything stays in this browser.
+// First sign-in on a device merges what is already here with the account (bets and alerts by id, so nothing is lost); after that the
+// newest save wins on every device and open pages update live. Signing out or switching accounts clears the local copy so the next
+// person starts empty; the data stays in the account.
+const NSY = {uid: null, t: 0, applying: false, timer: null, unsub: null, LINK: 'nba-sync-uid', DIRTY: 'nba-sync-dirty'};
+function nsyMerge(a, b){
+  const bets = [...((b && b.bets) || [])], have = new Set(bets.map(x => x && x.id));
+  for (const x of (a && a.bets) || []) if (x && !have.has(x.id)) bets.push(x);
+  const alerts = [...((b && b.alerts) || [])], ha = new Set(alerts.map(x => x && x.id));
+  for (const x of (a && a.alerts) || []) if (x && !ha.has(x.id)) alerts.push(x);
+  alerts.sort((x, y) => (y.t || 0) - (x.t || 0));
+  return {watch: {...((a && a.watch) || {}), ...((b && b.watch) || {})}, bets, alerts: alerts.slice(0, 150), cfg: {...((a && a.cfg) || {}), ...((b && b.cfg) || {})}};
+}
+const nsySnap = () => ({watch: pvW, alerts: pvA.slice(0, 150), bets: pvBets, cfg: pvCfg});
+function nsyApply(st){
+  NSY.applying = true;
+  try {
+    pvW = (st && st.watch) || {}; pvA = (st && st.alerts) || []; pvBets = (st && st.bets) || []; pvCfg = {anyBet: false, ...((st && st.cfg) || {})};
+    pvNLogged = pvBets.length;
+    store.set('nba-watch', pvW); store.set('nba-alerts', pvA); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg);
+    try { renderNav(); } catch (e) {}
+    try { pvShow(); } catch (e) {}
+    try { if (!$('pv-alerts').hidden) pvRenderAlerts(); } catch (e) {}
+  } finally { NSY.applying = false; }
+}
+const nsyDoc = () => firebase.firestore().collection('users').doc(NSY.uid).collection('kv').doc('nba-state');
+async function nsyDoPush(){
+  if (!NSY.uid) return;
+  const t = Date.now();
+  try { NSY.t = t; await nsyDoc().set({json: JSON.stringify(nsySnap()), t}); localStorage.removeItem(NSY.DIRTY); }
+  catch (e) { /* stays marked dirty; the next save or sign-in retries */ }
+}
+function nsyPush(){
+  if (!NSY.uid || NSY.applying) return;
+  try { localStorage.setItem(NSY.DIRTY, '1'); } catch (e) {}
+  clearTimeout(NSY.timer); NSY.timer = setTimeout(nsyDoPush, 700);
+}
+async function nsyStart(){
+  if (!onSite) return;
+  const auth = await ssLoadAuth(); if (!auth) return;
+  auth.onAuthStateChanged(async u => {
+    if (!u){
+      if (NSY.uid){ if (NSY.unsub) NSY.unsub(); NSY.unsub = null; NSY.uid = null; try { localStorage.removeItem(NSY.LINK); localStorage.removeItem(NSY.DIRTY); } catch (e) {} nsyApply({}); }
+      return;
+    }
+    if (NSY.uid === u.uid) return;
+    NSY.uid = u.uid;
+    let prev = null; try { prev = localStorage.getItem(NSY.LINK); } catch (e) {}
+    if (prev && prev !== u.uid){ nsyApply({}); try { localStorage.removeItem(NSY.DIRTY); } catch (e) {} }
+    try {
+      const snap = await nsyDoc().get();
+      if (!snap.exists){ await nsyDoPush(); }
+      else {
+        let r = {}; try { r = JSON.parse(snap.data().json); } catch (e) {}
+        const dirty = (() => { try { return !!localStorage.getItem(NSY.DIRTY); } catch (e) { return false; } })();
+        if (prev !== u.uid || dirty){ nsyApply(nsyMerge(nsySnap(), r)); await nsyDoPush(); }
+        else { NSY.t = +snap.data().t || 0; nsyApply(r); }
+      }
+      try { localStorage.setItem(NSY.LINK, u.uid); } catch (e) {}
+      if (NSY.unsub) NSY.unsub();
+      NSY.unsub = nsyDoc().onSnapshot(s => {
+        if (!s.exists || s.metadata.hasPendingWrites) return;
+        const d = s.data(); if (!d || !(+d.t > NSY.t)) return;
+        NSY.t = +d.t; try { nsyApply(JSON.parse(d.json)); } catch (e) {}
+      }, () => {});
+    } catch (e) { NSY.uid = null; }   // rules or network: stay on this browser's copy
+  });
+}
 const pvKelly = (fair, cost) => cost > 0 && cost < 1 ? Math.max(0, (fair - cost) / (1 - cost)) : 0;
 const pvStakeFor = (fair, cost, c) => { const s = ecfg.bank * Math.min(ecfg.cap, ecfg.kf * pvKelly(fair, cost)), av = c ? fillUSD(c) : null; return av != null ? Math.min(s, av) : s; };
 const PV_KF = {0.125: '⅛', 0.25: '¼', 0.5: '½'};
@@ -13824,7 +13893,7 @@ function pvShow(){
   if (pv.tab !== 'v2') $('pv-alerts').hidden = true;
   if (pv.tab === 'bets'){                                               // the board's notes are about the props list, not your bets
     $('pbanner').hidden = $('pfoot').hidden = true;
-    $('mode').innerHTML = `<span>${pvBets.length} bet${pvBets.length === 1 ? '' : 's'} logged · saved in this browser</span>`;
+    $('mode').innerHTML = `<span>${pvBets.length} bet${pvBets.length === 1 ? '' : 's'} logged · ${NSY.uid ? 'saved to your account' : 'saved in this browser'}</span>`;
   }
   if (pv.tab === 'v2') renderPropsV2();
   if (pv.tab === 'bets'){ if (!pv.rows) pv.rows = pvRows().rows; pvRenderBets(); pvSettle(); }
@@ -13885,6 +13954,8 @@ $('pv-bets').addEventListener('click', async e => {
     pvSave(); pvShow(); pvSettle(); pvToast(`Restored ${add.length} bet${add.length === 1 ? '' : 's'}${bets.length - add.length ? `; ${bets.length - add.length} were already here` : ''}.`);
   }
 });
+
+nsyStart();
 
 /* KPI hints are clipped to keep the tiles short; hovering one shows the whole line */
 document.addEventListener('mouseover', e => { const h = e.target.closest && e.target.closest('.kpi .hint'); if (h && !h.title) h.title = h.textContent; });
