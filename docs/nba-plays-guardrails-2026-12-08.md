@@ -41,7 +41,7 @@ Plays a night fall from about 4 to about 2. Last two weeks after: Nov 30 week 19
 ## What this cannot promise
 
 - Both rules were found on the same rows they are scored on. A time split (pick on the first 60%, grade on the last 40%) kept +8.4% (30-23) in the last 40% against
-  -9.3% for the unguarded book, but the unders rule alone still lost 2% to 9% in that window. This is a smaller leak, not a fix.
+  -9.3% for the unguarded book, but the unders rule alone still lost 8.8% (65-70) in that window; the retired `nba-aplus` rows explain the rest. This is a smaller leak, not a fix.
 - Permutation test on the kept set: p about 0.001, but roughly 30 slices were looked at, so treat it as p near 0.03.
 - 98 plays has a 90% ROI interval of roughly +6% to +34% when resampled. A real edge of 3% to 5% needs thousands of plays to confirm.
 - The `nba-aplus` call rests on 94 forward plays (under 1 standard error). It is the weaker of the two. Kept in Passed so the forward record keeps accruing.
