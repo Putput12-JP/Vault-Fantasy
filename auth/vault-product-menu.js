@@ -1,6 +1,6 @@
 /* Product switcher for the sidebar brand header (Vault NBA, Vault Sharp Money).
-   Same menu as the Football sidebar: click the brand to jump between products.
-   Pure DOM + capture listener, so React re-renders of the sidebar cannot drop it. */
+   Three always-visible product tabs under the brand (icon buttons when the sidebar is collapsed).
+   Pure DOM + observer, so React re-renders of the sidebar cannot drop it. */
 (function(){
   if (window.__vaultProductMenu) return; window.__vaultProductMenu = 1;
   var m = location.pathname.match(/^(.*?\/)(nba|sharp-money)\//);
@@ -12,58 +12,59 @@
     {id:'sharp-money', tile:'SM', name:'Vault Sharp Money', sub:'Market signals', href: root + 'sharp-money/index.html'},
     {id:'all',      tile:'+',   name:'All products',      sub:'Product picker', href: root + 'products.html'}
   ];
-  var CK = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg>';
-  var UD = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></svg>';
+  var IC = {
+    football:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 12h6M10.5 10v4M13.5 10v4"/></svg>',
+    nba:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>',
+    'sharp-money':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>'
+  };
+  var LABEL = {football:'Football', nba:'NBA', 'sharp-money':'Sharp'};
+  var TABS = P.filter(function(p){ return p.id !== 'all'; });
   var css = document.createElement('style');
   css.textContent =
-  '.vpm-up{display:inline-grid;place-items:center;flex:none;opacity:.7}' +
-  '.vpm-head{cursor:pointer;border-radius:8px}' +
-  '.sm-head .vpm-up{display:none}' +
-  '#vpm{position:fixed;z-index:2147482000;width:236px;padding:4px;border-radius:10px;box-shadow:0 16px 40px rgba(0,0,0,.4);font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif}' +
-  '#vpm[hidden]{display:none}' +
-  '#vpm .vpm-h{padding:6px 10px 4px;font:400 10px/1.45 "Geist Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.6}' +
-  '#vpm a{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:8px;color:inherit;text-decoration:none;opacity:.8}' +
-  '#vpm a:hover,#vpm a.on{opacity:1;background:rgba(127,127,127,.14)}' +
-  '#vpm .vpm-t{width:30px;height:30px;border-radius:7px;border:1px solid rgba(127,127,127,.3);display:grid;place-items:center;font:700 9px Geist,sans-serif;flex:none}' +
-  '#vpm .vpm-x{display:flex;flex-direction:column;line-height:1.3;flex:1;min-width:0}' +
-  '#vpm .vpm-x b{font:600 13px Geist,sans-serif}' +
-  '#vpm .vpm-x small{font:400 11px Geist,sans-serif;opacity:.6}' +
-  '#vpm .vpm-c{display:grid;place-items:center}';
+  'nav.vpt{position:relative;display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:2px!important;margin:10px 8px 4px;padding:3px;overflow:visible!important;height:auto!important;border-radius:12px;background:color-mix(in srgb,currentColor 9%,transparent);border:1px solid color-mix(in srgb,currentColor 16%,transparent);box-sizing:border-box}' +
+  'nav.vpt a{position:relative;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px;padding:8px 0 7px!important;width:auto;height:auto;min-width:0;border-radius:9px;color:inherit;text-decoration:none;opacity:.68;font:600 10.5px/1.1 Geist,system-ui,sans-serif;letter-spacing:0;transition:background .25s,color .25s,opacity .2s,transform .5s cubic-bezier(.34,1.56,.64,1)}' +
+  '.vpt a:hover{opacity:1;background:color-mix(in srgb,currentColor 12%,transparent)}' +
+  '.vpt a:active{transform:scale(.94);transition:transform 80ms ease-out}' +
+  '.vpt a:focus-visible{outline:2px solid currentColor;outline-offset:1px}' +
+  '.vpt a[aria-current=true]{opacity:1;background:currentColor;cursor:default}' +
+  '.vpt a[aria-current=true] > *{color:var(--vpt-on,#000)}' +
+  '.vpt a.vpt-lock{opacity:.4}' +
+  'nav.vpt.vpt-c{grid-template-columns:1fr!important;gap:6px!important;margin:8px auto 4px;padding:0;border:0;background:none;width:44px}' +
+  'nav.vpt.vpt-c a{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent)}' +
+  '.vpt.vpt-c a[aria-current=true]{background:currentColor}' +
+  '.vpt.vpt-c span{display:none}' +
+  '@media(prefers-reduced-motion:reduce){.vpt a{transition:none}}';
   document.head.appendChild(css);
 
-  var menu = document.createElement('div'); menu.id = 'vpm'; menu.hidden = true; menu.setAttribute('role','menu');
-  menu.innerHTML = '<div class="vpm-h">Switch product</div>' + P.map(function(p){
-    return '<a role="menuitem" href="' + p.href + '"' + (p.id === here ? ' class="on"' : '') + '><span class="vpm-t">' + p.tile +
-      '</span><span class="vpm-x"><b>' + p.name + '</b><small>' + p.sub + '</small></span>' +
-      (p.id === here ? '<span class="vpm-c">' + CK + '</span>' : '') + '</a>';
-  }).join('');
-  document.body.appendChild(menu);
-
-  function headOf(el){ return el && el.closest && el.closest('.sb-head, .sm-head'); }
-  function skin(head){
-    var side = head.closest('aside') || head, c = getComputedStyle(side);
-    menu.style.background = c.backgroundColor; menu.style.color = c.color;
-    menu.style.border = '1px solid ' + (getComputedStyle(head.querySelector('.sb-tog,.sm-tog') || head).color.replace('rgb(','rgba(').replace(')',', .35)'));
+  function headOf(){ return document.querySelector('.sb-head, .sm-head'); }
+  function build(){
+    var n = document.createElement('nav'); n.className = 'vpt'; n.setAttribute('aria-label', 'Products');
+    n.innerHTML = TABS.map(function(p){
+      var on = p.id === here;
+      return '<a href="' + p.href + '" data-vpt="' + p.id + '" title="' + p.name + '"' + (on ? ' aria-current="true"' : '') + '>' + IC[p.id] + '<span>' + LABEL[p.id] + '</span></a>';
+    }).join('');
+    return n;
   }
-  function open(head){
-    skin(head);
-    var r = head.getBoundingClientRect(), collapsed = r.width < 120;
-    menu.style.left = (collapsed ? r.right + 8 : r.left + 4) + 'px';
-    menu.style.top = (collapsed ? r.top : r.bottom + 6) + 'px';
-    menu.hidden = false;
+  function sync(){
+    var h = headOf(), n = document.querySelector('.vpt'); if (!h || !n) return;
+    var side = h.closest('aside') || h.parentElement;
+    var c = getComputedStyle(side);
+    n.style.color = c.color;
+    var bg = c.backgroundColor;
+    n.style.setProperty('--vpt-on', (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') ? '#0b0c0e' : bg);
+    n.classList.toggle('vpt-c', h.getBoundingClientRect().width < 120);
   }
-  function close(){ menu.hidden = true; }
-
-  document.addEventListener('click', function(e){
-    var head = headOf(e.target);
-    if (head && !e.target.closest('.sb-tog, .sm-tog')) {
-      e.preventDefault(); e.stopPropagation();
-      if (menu.hidden) open(head); else close();
-      return;
-    }
-    if (!menu.contains(e.target)) close();
-  }, true);
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+  function decorate(){
+    var h = headOf(); if (!h) return;
+    h.removeAttribute('title');
+    var old = h.querySelector('.vpm-up'); if (old) old.remove();
+    var n = document.querySelector('.vpt');
+    if (!n) { n = build(); h.insertAdjacentElement('afterend', n); markLocked(); }
+    else if (n.previousElementSibling !== h) h.insertAdjacentElement('afterend', n);
+    sync();
+    if (window.ResizeObserver && h.__vptRo !== 1) { h.__vptRo = 1; new ResizeObserver(sync).observe(h); }
+    clearTimeout(decorate.t); decorate.t = setTimeout(sync, 400);
+  }
 
   // ── Plan gate: this page replaced the floating pill, which used to run the check.
   var GATE_ID = { football:'football', nba:'nba', 'sharp-money':'sharp' };
@@ -78,27 +79,19 @@
   }
   function markLocked(){
     if (!window.VaultGate) return;
-    P.forEach(function(p, i){
-      var gid = GATE_ID[p.id]; if (!gid) return;
-      var a = menu.querySelectorAll('a')[i]; if (!a) return;
+    [].forEach.call(document.querySelectorAll('.vpt a'), function(a){
+      var gid = GATE_ID[a.getAttribute('data-vpt')]; if (!gid) return;
       var locked = !window.VaultGate.allowed(gid);
-      a.style.opacity = locked ? '.45' : '';
-      var sm = a.querySelector('small'); if (sm && locked) sm.textContent = 'Not on your plan';
+      a.classList.toggle('vpt-lock', locked);
+      a.title = locked ? 'Not on your plan' : (TABS.filter(function(p){ return p.id === a.getAttribute('data-vpt'); })[0] || {}).name;
     });
   }
   ensureEntitlements().then(function(){ return window.VaultEntitlements && window.VaultEntitlements.load(); })
     .then(function(){ markLocked(); var g = GATE_ID[here]; if (window.VaultGate && g) return window.VaultGate.check(g).then(markLocked); })
     .then(null, function(){});
-  window.addEventListener('resize', close);
-
-  function decorate(){
-    var h = document.querySelector('.sb-head, .sm-head'); if (!h) return;
-    h.classList.add('vpm-head'); h.setAttribute('title', 'Switch product');
-    if (!h.querySelector('.vpm-up')) {
-      var s = document.createElement('span'); s.className = 'vpm-up'; s.innerHTML = UD;
-      var tog = h.querySelector('.sb-tog, .sm-tog'); h.insertBefore(s, tog || null);
-    }
-  }
+  window.addEventListener('resize', sync);
   decorate();
-  new MutationObserver(decorate).observe(document.body, {childList:true, subtree:true});
+  new MutationObserver(function(rs){ for (var i=0;i<rs.length;i++){ var t=rs[i].target; if (!(t.closest && t.closest('.vpt'))) { decorate(); return; } } }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
+  new MutationObserver(sync).observe(document.documentElement, {attributes:true, attributeFilter:['class','data-theme','style']});
+  document.addEventListener('transitionend', function(e){ if (e.target && e.target.closest && e.target.closest('.sb, .sm-side, aside')) sync(); }, true);
 })();
