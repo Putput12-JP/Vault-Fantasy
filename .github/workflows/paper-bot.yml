@@ -232,15 +232,3 @@ jobs:
             echo "::error title=Paper bot publish::Could not push to paper-data after 5 attempts. The paper-bot-ledger artifact holds this run's ledger and the next run starts from it."
             exit 1
           fi
-
-      - name: Private copy of the paper ledger
-        if: ${{ steps.gate.outputs.go == '1' && github.event.inputs.dry != 'true' }}
-        env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-        run: |
-          if [ -z "$GCP_SA_KEY" ]; then echo "no GCP_SA_KEY secret yet: skipping private copy"; exit 0; fi
-          echo "$GCP_SA_KEY" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          pip install -q google-cloud-storage
-          python3 scripts/publish_private_record.py paper_ledger paper-publish/ledger.json
-          rm -f "$RUNNER_TEMP/sa.json"

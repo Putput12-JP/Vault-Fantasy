@@ -1,8 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script src="/auth/vault-admin.js"></script>
-<script src="/auth/vault-record.js"></script><script>VaultAdmin.requireAdmin()</script>
+<script src="/auth/vault-admin.js"></script><script>VaultAdmin.requireAdmin()</script>
 <meta name="robots" content="noindex">
 
 <meta charset="UTF-8">
@@ -178,10 +177,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
 
   Promise.all([
     fetch('data/bet_results.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }),
-    // Private copy first (admin function); the public file is the fallback until the cutover.
-    (window.VaultRecord ? window.VaultRecord.get('edge_scoreboard') : Promise.reject())
-      .catch(function () { return fetch('data/edge_scoreboard.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }); })
-      .catch(function () { return null; })
+    fetch('data/edge_scoreboard.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
     var L = res[0], S = res[1];
     if (!L || !L.props) throw new Error('no ledger');

@@ -118,17 +118,6 @@ jobs:
       - name: Lean learning loop
         run: python3 scripts/lean_loop.py || true
 
-      - name: Private copy of the edge scoreboard
-        env:
-          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
-        run: |
-          if [ -z "$GCP_SA_KEY" ]; then echo "no GCP_SA_KEY secret yet: skipping private copy"; exit 0; fi
-          echo "$GCP_SA_KEY" > "$RUNNER_TEMP/sa.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
-          pip install -q google-cloud-storage
-          python3 scripts/publish_private_record.py edge_scoreboard data/edge_scoreboard.json
-          rm -f "$RUNNER_TEMP/sa.json"
-
       - name: Commit if changed
         run: |
           git config user.name  "vault-bot"

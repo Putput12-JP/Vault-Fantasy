@@ -69,4 +69,3 @@ export {
   espnStatus,
   espnRead,
 } from "./espn/callables";
-export { getRecord } from "./record";
