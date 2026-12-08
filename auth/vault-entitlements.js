@@ -74,6 +74,11 @@
     can: function (product) {
       return !!(_cur && _cur.products && _cur.products.indexOf(product) !== -1);
     },
-    isAdmin: function () { return !!(_cur && _cur.admin); }
+    isAdmin: function () { return !!(_cur && _cur.admin); },
+    // Admin tools: call a Cloud Function by name (e.g. 'setEntitlements').
+    call: function (name, data) {
+      return fns().then(function (f) { return f.httpsCallable(name)(data || {}); })
+        .then(function (r) { return r.data; });
+    }
   };
 })();

@@ -56,6 +56,7 @@ a.card:active{transform:scale(.975);transition:transform 80ms ease-out}
 <script src="auth/vault-appcheck.js"></script>
 <script src="auth/vault-auth.js"></script>
 <script src="auth/vault-entitlements.js"></script>
+<script src="auth/vault-gate.js"></script>
 <script>try{ if(window.VaultAuth) VaultAuth.guard(); }catch(e){}</script>
 </head>
 <body>
@@ -82,7 +83,7 @@ a.card:active{transform:scale(.975);transition:transform 80ms ease-out}
   function render(){
     var ent = window.VaultEntitlements && window.VaultEntitlements.get();
     grid.innerHTML = P.map(function(p){
-      var locked = !!(ent && ent.products && ent.products.indexOf(p.id) === -1);
+      var locked = window.VaultGate ? !VaultGate.allowed(p.id) : false;
       var body = '<span class="kicker">'+KICK[p.id]+'</span><h2>'+esc(p.name)+'</h2><p>'+esc(p.blurb)+'</p>' +
         '<div class="foot"><span class="'+(locked?'':'open')+'">'+(locked?'Not on your plan':'Open')+'</span><span aria-hidden="true">'+(locked?'Locked':'→')+'</span></div>';
       return locked
