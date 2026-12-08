@@ -84,6 +84,9 @@ Two read-only scans. Not legal advice. Items marked unverified were not confirme
 | Schedule held locally | Facts we already hold | Yes |
 | NBA injury reports and lineups (held) | Already stored; no new bulk pulls | Yes, stored copies only |
 | Referee assignments | Daily page, no history, NBA.com footer limits redistribution | Deferred, forward-only shadow |
+| shufinskiy/nba_data (packaged NBA.com and pbpstats play-by-play, shot details, matchups) | Apache-2.0 code, but the data is NBA.com and pbpstats data, so the NBA.com terms concern applies. Repo updated through 2025-26 playoffs; 2026-27 regular season not checked | No, without written NBA consent |
+| shufinskiy/sport_analytics_tools | Code only (ID mapping, soccer, FIFA PDFs), no NBA game data | No |
+| jerryengelmann/NBA_metric | MIT code for RAPM from lineup possessions; pulls from the NBA API, ships no data. RAPM was NO-GO in reverse-engineering-targets.md | Method reference only: per-possession lineup rows and a no-look-ahead daily RAPM setup, for a possible F2 follow-up. No downloads run |
 
 Flag for the owner, outside this test: the scan reads NBA.com terms as barring use of NBA statistics in commercial or
 gambling-related products. We already store NBA.com injury reports and lineups files. That is existing exposure, not
