@@ -118,3 +118,24 @@ Minutes accuracy for the same caps (starters, average 28+, n=1,835; group where 
 | 6.0 | 3.956 | +0.58 | 4.66 / +3.67 / 19.2% |
 Reading: the stretch term recovers about half to two thirds of the calibration the cap lost, but at cap 2.0 the 3+ cut group is still 0.008 Brier worse than the old number (about 2 standard errors). A looser cap costs less calibration and keeps less of the minutes gain: that trade is the decision. Signals and grades replay (graded side vs market-expected, old to new): cap 2.0 + stretch: A+ 367 (+5.2) to 207 (+9.2), A 804 (+2.9) to 621 (+2.5), A- 1,907 (+3.4) to 1,750 (+4.8), strong 1,377 (+2.2) to 1,341 (+2.9); cap 3.0: A+ 272 (+6.8), A 741 (+2.8), A- 1,810 (+4.2), strong 1,358 (+2.7); cap 4.0: A+ 323 (+5.7), A 777 (+3.6), strong 1,375 (+2.3). All inside one standard error (1.5 to 4.5 points).
 Limits: elasticity scaling in the live replay; raw GBM stands in for the scenario number; b was fitted on the cap-2.0 cut, so it is only approximately right for other caps; 3+ groups are 250 to 600 rows.
+
+## Decision (2026-12-07, user): cap 3.0 with the stretch term; this supersedes the cap 2.0 sections above
+`PROP_MIN_CAP = 3.0`, `STRETCH_B` refit at cap 3.0 on 2024-25 starters (pts +0.78, reb -0.28, ast +0.73, 3pm +0.39; out-of-sample on 2025-26 starters the 3+ cut group, n=110, points bias -1.16 to +0.53, all-starter MAE +0.002 for points, i.e. unchanged). Python and page carry the same numbers; the unit checks, GBM JS parity and the page script check pass. Podziemski 34.1 (cap 2.0) becomes 35.6; the cap only ever lowers GP's number.
+
+### Records restated (replay; logged rows are never rewritten; `data/prop_minutes_replay.json`)
+Same 35,193 props, rebuilt by the unchanged Signals and Grades builders on the replayed rows (5,663 rows changed, 478 flipped side; flipped rows carry no stored price, so units cover unchanged-side rows only; edge is against the market's own chance):
+| Record | Old | New |
+|---|---|---|
+| A+ | 367, 57.8%, edge +5.2 (se 3.8), +9.5 u | 278, 59.4%, +6.3 (se 4.1), +11.1 u |
+| A | 804, 54.6%, +2.9 (se 2.5), +11.8 u | 739, 55.2%, +3.3 (se 2.6), +17.2 u |
+| A- | 1,907, 55.4%, +3.4 (se 1.6), +16.7 u | 1,819, 56.1%, +3.9 (se 1.6), +24.6 u |
+| B+ | 3,180, 54.4%, +2.3, -64.3 u | 3,120, 53.9%, +1.7, -88.5 u |
+| 5 agree, none against | 33, 78.8%, +15.1 (se 7.2) | 33, 78.8%, +15.1 |
+| 4 agree, none against | 394, 62.4%, +4.3 (se 2.6), +2.6 u | 385, 61.6%, +3.3 (se 2.6), -3.6 u |
+| 4 agree, 1 against | 164, 62.8%, +4.9 (se 3.8) | 157, 63.7%, +5.6 (se 3.9) |
+| Strong tier | 1,377, 59.8%, +2.2 (se 1.5), -19.6 u | 1,358, 60.3%, +2.7 (se 1.5), -8.0 u |
+Every difference is inside one standard error. The A+ grade shrinks 24% (367 to 278): the grade cuts were fixed by frequency, not results, and are not re-cut.
+Calibration of P(over) on the rows the cap changed (Brier old / new): cut 0 to 1.5 min .2531 / .2528 (n=2,114); 1.5 to 3 .2526 / .2542 (n=421); 3 to 5 .2580 / .2635 (n=268, mean P(over) .505 / .451, actual .519); 5+ .2215 / .2313 (n=93, .518 / .439, actual .570). The 361 props cut 3+ minutes are still leaned slightly toward the Under (about 1.4 standard errors); that is the residual cost of this cap.
+Forward rule: a read after 300 starter rows (about three weeks), cap and stretch not retuned before then; compare slot 14 against slot 10 of the Minutes ledger and the leans' P(over) calibration on rows cut 3+ minutes.
+Records to monitor closely if they improve: A+ and A- (A+ 278, A- 1,819 in the replay, 0 forward), starters at 28+ minutes (minutes MAE, 1,835 in-sample, 0 forward).
+How history is handled: Track Record, Signals and Grades are rebuilt each day from the logged leans, so every logged row keeps the minutes it was priced with and the new model applies from the first recorder run after merge (that date is the model-change date for any forward read). The restated replay above is the old-and-new comparison; nothing logged is rewritten.

@@ -38,4 +38,4 @@ def main(out, cap):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 2.0)
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 3.0)

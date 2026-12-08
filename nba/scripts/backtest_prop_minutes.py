@@ -24,7 +24,7 @@ for k, x in L_.items():
                  'five': g(3), 'q': g(13)})
 rows = [r for r in rows if r['B'] is not None and r['C'] is not None]
 for r in rows:
-    r['E'] = min(r['C'], r['B'] + float(os.environ.get('CAP', '2.0')))             # the frozen cap (pricing.py PROP_MIN_CAP); B stands in for the scenario number (identical without a Questionable teammate)
+    r['E'] = min(r['C'], r['B'] + float(os.environ.get('CAP', '3.0')))             # the frozen cap (pricing.py PROP_MIN_CAP); B stands in for the scenario number (identical without a Questionable teammate)
 print('rows with A, B, C:', len(rows), 'days', len({r['day'] for r in rows}))
 qteam = {r['tg'] for r in rows if r['q'] is not None}
 

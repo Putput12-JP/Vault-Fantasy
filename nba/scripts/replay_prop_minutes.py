@@ -12,10 +12,10 @@ import json, math, os, subprocess, sys, copy
 sys.path.insert(0, os.path.dirname(__file__))
 import build_prop_signals as S, build_prop_grades as G, ledger as L, pricing as PX
 
-CAP = float(os.environ.get('CAP', '2.0'))
+CAP = float(os.environ.get('CAP', '3.0'))
 K = {'pts': 1.0, 'reb': .99, 'ast': .98, '3pm': .96}
 STRETCH = '--stretch' in sys.argv                  # add pricing.py STRETCH_B: mu x (1 + b x cut / minutes); combos use the stat-weighted mean b (2024-25 starter means 14.3 / 5.2 / 3.3 for pts / reb / ast)
-B = {'pts': 0.65, 'reb': -0.07, 'ast': 0.55, '3pm': 0.29}
+B = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}       # fitted at cap 3.0 on 2024-25 starters (docs/prop-minutes-fix.md)
 W = {'pts': 14.32, 'reb': 5.16, 'ast': 3.32}
 COMBO_B = {c: sum(B[x] * W[x] for x in parts) / sum(W[x] for x in parts) for c, parts in (('pra', ('pts', 'reb', 'ast')), ('pr', ('pts', 'reb')), ('pa', ('pts', 'ast')), ('ra', ('reb', 'ast')))}
 args = [a for a in sys.argv[1:] if not a.startswith('--')]

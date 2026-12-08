@@ -316,8 +316,8 @@ class Pricer:
 
     # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
     PROP_MIN_MODE = 'cap'               # 'cap' = GP's number, never more than PROP_MIN_CAP above the scenario number; 'scenario' = the scenario number alone; 'gp' = the old pool-stretched GP number (one-line rollback)
-    STRETCH_B = {'pts': 0.65, 'reb': -0.07, 'ast': 0.55, '3pm': 0.29}   # fitted once on 2024-25 starters (residual of the capped projection on projection x cut / minutes), tested on 2025-26; frozen
-    PROP_MIN_CAP = 2.0                  # minutes. Frozen 2026-12-07 between the backtest's buckets (stretch under 1: GP bias -0.8; 1 to 3: +1.1; 3+: +3.8), NOT fitted: forward test only (docs/prop-minutes-fix.md)
+    STRETCH_B = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}   # fitted once on 2024-25 starters at cap 3.0 (residual of the capped projection on projection x cut / minutes), tested on 2025-26; frozen
+    PROP_MIN_CAP = 3.0                  # minutes. Chosen 2026-12-07 by the owner from the cap 2/3/4 trade-off (docs/prop-minutes-fix.md); frozen, forward test only
     PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
 
     def prop_minutes(self, team, g, status, cache, v2):
