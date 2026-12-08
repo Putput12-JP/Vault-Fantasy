@@ -6517,17 +6517,27 @@ function renderPropSimRecord(){
 // LEAN_MIN settled leans in a cell. Intervals: Wilson for a rate; the gap to always-under resamples nothing, it uses the spread between games.
 const LEAN_MIN = 100, LEAN_TOL = 0.04;
 let LEANS = {}, leanClock = 'c', leanLoading = false;
+let RESTATE;
 async function loadLeans(){
   const d = TR && TR.data, days = d && d.leans_days ? Object.keys(d.leans_days) : [];
   if (!H0 || !days.length || leanLoading) return;
   leanLoading = true;
   try {
+    if (RESTATE === undefined) RESTATE = await fetch('data/prop_minutes_restated.json').then(r => r.ok ? r.json() : null).catch(() => null);   // the stored season on the capped prop minutes (docs/prop-minutes-fix.md)
     const recent = new Date(Date.now() - 4 * 864e5).toISOString().slice(0, 10);
     await Promise.all(days.filter(x => !LEANS[x] || x >= recent).map(async day => {
       try {
         const f = await fetch(`https://raw.githubusercontent.com/${H0.repo}/${H0.branch}/leans/${day}.json`, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status));
         const C = Object.fromEntries(f.cols.map((c, i) => [c, i]));
-        LEANS[day] = f.rows.map(r => Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])));
+        const adj = RESTATE && RESTATE.days[day];
+        LEANS[day] = f.rows.map(r => {
+          const o = Object.fromEntries(Object.entries(C).map(([k, i]) => [k, r[i]])), v = adj && adj[`${o.game}|${o.pid}|${o.stat}|${o.line}|${o.clock}`];
+          if (v) {                                        // same overlay as restate_prop_minutes.apply(): a flipped side has no stored price
+            [o.min, o.mu, o.sd, o.p] = v;
+            if (v[4] !== o.side) { o.side = v[4]; o.price = null; o.book = null; o.units = null; if (o.res !== 'V' && o.y != null) o.res = o.y === o.line ? 'P' : ((o.y > o.line) === (o.side === 'O') ? 'W' : 'L'); }
+          }
+          return o;
+        });
       } catch (e) { /* keep what we had */ }
     }));
   } finally { leanLoading = false; }

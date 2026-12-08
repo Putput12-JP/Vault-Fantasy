@@ -22,6 +22,7 @@ args = [a for a in sys.argv[1:] if not a.startswith('--')]
 root = args[0]
 out_path = args[1] if len(args) > 1 else '/tmp/replay_prop_minutes.json'
 cache = '/tmp/leans_cache.json'
+os.environ['VAULT_NO_RESTATE'] = '1'                 # the replay starts from the raw stored rows
 if not os.path.exists(cache):
     days = S.load_days(); json.dump(days, open(cache, 'w'))
 days = json.load(open(cache))
@@ -75,6 +76,17 @@ for day, d in new_days.items():
             stats['flipped'] += 1
             r[ix['side']] = side1; r[ix['price']] = None; r[ix['book']] = None; r[ix['units']] = None
 print(stats)
+if '--export' in sys.argv:                           # the restated rows, read back by restate_prop_minutes.apply()
+    import restate_prop_minutes as RP
+    adj = {}
+    for day, d in days.items():
+        ix = {c: i for i, c in enumerate(d['cols'])}
+        for r0, r1 in zip(d['rows'], new_days[day]['rows']):
+            if r0[ix['min']] != r1[ix['min']]:
+                adj.setdefault(day, {})[RP.key(ix, r0)] = [r1[ix['min']], r1[ix['mu']], r1[ix['sd']], r1[ix['p']], r1[ix['side']]]
+    json.dump({'through': max(days), 'cap': CAP, 'stretch': STRETCH, 'n': sum(len(v) for v in adj.values()), 'days': adj},
+              open(RP.FILE, 'w'), separators=(',', ':'))
+    print('restated rows written', RP.FILE)
 
 S.load_days = lambda: days
 old_s, old_g = S.build(), None

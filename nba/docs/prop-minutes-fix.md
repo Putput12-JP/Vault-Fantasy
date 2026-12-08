@@ -158,3 +158,20 @@ Accrual in the 2026 record so far: starters averaging 28+ minutes about 41 a day
 Signals and grades (A+, A, A-, strong tier) are reported against the market's own chance, not graded pass/fail: the A+ grade alone is about 6 props a day.
 If P1 or P2 FAIL: raise `PROP_MIN_CAP` (4.0 was the nearest tested value) or set `PROP_MIN_MODE = 'gp'`; if M1 or M2 FAIL: the minutes change did not hold and `'gp'` is restored for props. A WAIT is not a result.
 Context already in the record (old model, before the merge, rows 2026-12-01 to 2026-12-06): A+ 49 props 49.0% (edge -3.7, se 9.1), A 116 at 46.6% (-5.6, se 7.5), A- 201 at 48.8% (-3.3, se 4.4); a week this small is noise, but it is the baseline the forward read starts beside.
+
+## Track Record restated (2026-12-07)
+
+Every record built from the stored prop rows now reads them on the capped minutes. `data/prop_minutes_restated.json` holds the re-priced `[min, mu, sd, p, side]` for each of the 5,398 rows the cap 3.0 plus stretch changed (leans through 2026-12-06, made by `replay_prop_minutes.py --stretch --export`). `scripts/restate_prop_minutes.py` lays them over the rows inside `build_prop_signals.load_days()`, so `prop_signals.json`, `prop_grades.json` and `prop_grade_plays.json` rebuild on every run with the restated season (`VAULT_NO_RESTATE=1` reads the raw rows). The Leans panel in Track Record applies the same overlay in the browser. A flipped side loses its stored price (never inferred), so its units are left out and its win is scored on the new side. Rows logged after the merge are priced by the new model and need no entry.
+
+Prop signals card, verdict tiers (old to new):
+
+| Tier | Forward (from 11/08) | vs mkt | ROI | Rebuilt in-sample |
+|---|---|---|---|---|
+| Strong | 512-369 n 881 to 506-356 n 862 | +0.6 to +1.0 | -4.4% to -3.5% | 311-185 (+4.1%) to 313-183 (+4.9%), n 496 |
+| Lean | 4448-3724 to 4411-3708 | +1.1 to +1.0 | -3.5% to -3.7% | 2600-2046 to 2595-2044 |
+| Split | 4200-3990 to 4213-4019 | +0.2 to +0.1 | -4.8% to -5.0% | 2778-2625 to 2779-2626 |
+| Against | 2267-2412 to 2284-2425 | -0.7 to -0.7 | -7.5% to -7.2% | 1296-1430 to 1298-1433 |
+
+Flagged for close monitoring: Strong forward improves, n 862 (ROI is still negative at -3.5%; part of the move is the ROI base shrinking when flipped sides lose their price). Grades: A+ 367 (+9.5u) to 278 (+11.1u), A 804 to 739, A- 1,907 to 1,819, all within 1 se of the old.
+
+Not restated, and why: logged bets (cube, Props Sim, Best Bets, signal ledgers) are what was actually published at the prices then stored; re-deciding which props would have crossed the edge floor needs prices for sides that never had one.

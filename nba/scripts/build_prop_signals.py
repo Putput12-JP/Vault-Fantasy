@@ -148,7 +148,8 @@ def load_days():
                 out[name[:-5]] = json.loads(git('show', f'{BRANCH}:leans/{name}'))
             except ValueError:
                 pass
-    return out
+    import restate_prop_minutes
+    return restate_prop_minutes.apply(out)          # the season on the capped prop minutes (docs/prop-minutes-fix.md)
 
 
 class Rec:
@@ -268,6 +269,8 @@ def build():
 
 def write():
     rep = build()
+    import restate_prop_minutes
+    rep['restated'] = restate_prop_minutes.meta()
     tmp = OUT + '.tmp'
     json.dump(rep, open(tmp, 'w'), separators=(',', ':'))
     os.replace(tmp, OUT)
