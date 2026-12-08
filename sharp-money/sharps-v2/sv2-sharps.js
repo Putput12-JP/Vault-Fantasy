@@ -1312,6 +1312,37 @@
       return '<th scope="col" class="c-' + c.c + ' is-sort" aria-sort="' + (on ? (s.dir === 1 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="sv2-tb-sort sv2-press sv2-press-chip" data-sp-sort="' + c.k + '" data-fid="sort:' + c.k + '">' + esc(c.label) + ui.sortArrow(on, s.dir) + '</button></th>';
     }).join('') + '</tr></thead>';
   }
+  /* ------------------------------------------------------------------ lead ticket (Gemini frontend design pass)
+     The play whose past-winner wallets have the best 30-day ROI, among plays with at least 50 settled bets on record. Every number is a stored
+     field (the side's proven block, the price, the vs-fair points, the shown size). Context only: it does not rank the table, set a size or feed
+     any total. No play qualifies: no lead is drawn. The table below still holds every play. */
+  var LEAD_MIN_BETS = 50;
+  function provenOf(p) { var s = sideAll(mktOf(p.game, p.g), p.sf.side); return s && s.proven || null; }
+  function leadPick(list) {
+    var best = null, bv = null;
+    (list || []).forEach(function (p) {
+      var pr = provenOf(p);
+      if (!pr || !(pr.wallets > 0) || !isNum(pr.l30_roi) || !isNum(pr.w) || !isNum(pr.l) || pr.w + pr.l < LEAD_MIN_BETS) return;
+      if (best == null || pr.l30_roi > bv) { best = p; bv = pr.l30_roi; }
+    });
+    return best;
+  }
+  function pctText(x) { return (x >= 0 ? '+' : '') + Math.round(x * 100) + '%'; }
+  function leadHtml(list, st) {
+    var p = leadPick(list); if (!p) return '';
+    var pr = provenOf(p), title = playTitle(p.game, p.g, p.sf), c = fmt.cents(p.sf.price), vf = vsFairCell(p), tt = timeText(p);
+    var away = SV2.logoUrl(p.game, 'away'), home = SV2.logoUrl(p.game, 'home');
+    var big = function (n, l, tone) { return '<div class="sv2-ld-big"><span class="sv2-ld-n' + (tone ? ' is-' + tone : '') + ' sv2-num">' + n + '</span><span class="sv2-ld-l">' + esc(l) + '</span></div>'; };
+    var l20 = pr.last20 && pr.last20.length ? '<div class="sv2-ld-big"><span class="sv2-ld-form" aria-label="Last 20 results">' + pr.last20.map(function (r) { return '<i class="' + (r === 'W' ? 'w' : 'l') + '"></i>'; }).join('') + '</span><span class="sv2-ld-l">last 20</span></div>' : '';
+    return '<section class="sv2-ld" aria-label="Best past-winner ROI">' +
+      '<div class="sv2-ld-ph" aria-hidden="true">' + (away ? '<img class="a" src="' + esc(away) + '" alt="" onerror="this.remove()">' : '') + (home ? '<img class="b" src="' + esc(home) + '" alt="" onerror="this.remove()">' : '') + '</div>' +
+      '<div class="sv2-ld-body">' +
+      '<div class="sv2-ld-meta"><b class="sv2-ld-k">Best past-winner ROI</b><span>' + esc(SV2.sportName(p.sport)) + '</span><span>' + esc(marketLabel(p.g)) + '</span>' + (tt ? '<span>Freezes ' + esc(tt) + '</span>' : '') + '</div>' +
+      '<div><div class="sv2-ld-t">' + esc(title) + '</div><div class="sv2-ld-s">' + esc(gameLabel(p.game)) + '</div></div>' +
+      '<div class="sv2-ld-row">' + (c ? big(esc(c), 'price') : '') + (vf.text ? big(esc(vf.text), 'vs fair, pts', vf.tone) : '') + big(esc(pr.w + '-' + pr.l), plural(pr.wallets, 'past winner', 'past winners') + ' record') + big(esc(pctText(pr.l30_roi)), '30-day ROI', pr.l30_roi >= 0 ? 'pos' : 'neg') + l20 + '</div>' +
+      '<div class="sv2-ld-foot">' + ui.tier(p.tier) + sizeCellHtml(p) + '<button type="button" class="sv2-link" data-sp-lead="' + esc(p.key) + '" data-fid="lead:' + esc(p.key) + '">Show details in the table</button></div>' +
+      '</div></section>';
+  }
   function tableHtml(vis, st, sameKeys, nowT) {
     var v = viewOf(vis, st.sort), body;
     if (v.bands) body = v.bands.map(function (b) { return bandRowHtml(b, nowT) + b.rows.map(function (p) { return rowHtml(p, st, sameKeys); }).join(''); }).join('');
@@ -1554,7 +1585,7 @@
       if (!d.all.length) refs.list.innerHTML = '';
       else if (!d.vis.length && !activeKeys().length && !st.wallet && eff().sport !== 'all') refs.list.innerHTML = '<p class="sv2-empty-line">No ' + esc(SV2.sportName(eff().sport)) + ' plays right now.</p>';
       else if (!d.vis.length) refs.list.innerHTML = '<p class="sv2-empty-line">' + esc(T.noMatch) + ' <button type="button" class="sv2-link" data-sp-clear data-fid="clear2">Clear filters</button></p>';
-      else refs.list.innerHTML = tableHtml(d.vis, st, d.sameKeys, d.now);
+      else refs.list.innerHTML = leadHtml(d.vis, st) + tableHtml(d.vis, st, d.sameKeys, d.now);
       st.lastBands = bandSig(d.all);
       refs.ctx.innerHTML = ctxHtml(d.ctx, st);
       refs.rail.innerHTML = railHtml(d);
@@ -1643,6 +1674,12 @@
         var mx = more.parentNode.querySelector('.sv2-x'), mo = !mx.hasAttribute('data-open');
         if (mo) mx.setAttribute('data-open', ''); else mx.removeAttribute('data-open');
         more.setAttribute('aria-expanded', String(mo)); st.more[more.getAttribute('data-sp-more')] = mo;
+        return;
+      }
+      var ld = t.closest('[data-sp-lead]');
+      if (ld) {   /* the lead ticket points at its own row: open that row's detail and bring it into view */
+        var lk = ld.getAttribute('data-sp-lead'), lr = el.querySelector('tr.sv2-tb-r[data-key="' + q(lk) + '"]');
+        if (lr) { if (!lr.classList.contains('is-open')) toggleRow(lk); lr.scrollIntoView({ block: 'center' }); }
         return;
       }
       var sw = t.closest('[data-sp-same]');
