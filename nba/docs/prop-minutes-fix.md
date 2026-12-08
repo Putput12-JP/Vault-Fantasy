@@ -71,3 +71,29 @@ In-sample replay (average 28+, n=1,835; the same data that suggested the cap, so
 Live example, GS vs NO 2026-12-07: Podziemski 38.6 to 34.1, Lendeborg 37.8 to 33.5, Green 30.6 to 27.4.
 Forward test: from the first slate after merge, same metrics on slot 14 vs slot 10, read after 300 starter rows (about 3 weeks). The cap is not retuned before then. Record to monitor closely if it improves: starters (28+), n=1,835 in-sample, 0 forward.
 Still open: Questionable weighting untested historically; McDaniels-style vanished rows; misses table split; historical prop records not restated.
+
+## Prop-level replay (2026-12-07; `scripts/replay_prop_minutes.py`, output `data/prop_minutes_replay.json`)
+Method: every stored lean row (leans/<day>.json, 74,868 rows, Oct 22 to Dec 6) re-priced on the capped minutes: E = min(minutes as priced, raw GBM + 2.0) from the Minutes ledger; mu scaled by (E / minutes)^k (k = 1.0 pts, .99 reb, .98 ast, .96 3pm; measured on the live board); p moved by the change in the model's own distribution so the stored calibration offset is kept; side = p > 0.5. The existing Signals and Grades builders then ran on old and new rows. The old rebuild matches the live record exactly (35,193 props, every tier). 64,946 rows had a matched minutes row; 13,725 changed (21%); 2,375 flipped side. A flipped side has no stored price (never inferred), so its units are left out: unit totals are not like-for-like, edge against the market's own chance is.
+
+| Record (graded side vs market-expected) | Old | New |
+|---|---|---|
+| A+ | 367, 57.8%, edge +5.2 (se 3.8) | 187, 62.6%, +8.8 (se 4.8) |
+| A | 804, 54.6%, +2.9 (se 2.5) | 598, 54.2%, +2.0 (se 2.8) |
+| A- | 1,907, 55.4%, +3.4 (se 1.6) | 1,642, 57.1%, +4.7 (se 1.7) |
+| Strong tier | 1,377, 59.8%, +2.2 | 1,342, 60.5%, +2.8 |
+| 5 agree, none against | 33, 78.8%, +15.1 | 30, 83.3%, +19.2 |
+| 4 agree, none against | 394, 62.4%, +4.3 | 373, 61.1%, +2.6 |
+| 4 agree, 1 against | 164, 62.8%, +4.9 | 147, 62.6%, +4.3 |
+
+Reading: every difference is inside one standard error. The structural change is that the A+ grade halves (367 to 187 props, 1.0% to 0.5% of props) because the inflated minutes were adding the minutes points; the grade cuts were fixed by how often each grade should appear, so this is a calibration decision, not a tuning one.
+
+**Calibration of the model's probability (the part that matters for picks): the cap makes it worse where it moves most.** On the 7,219 resolved rows the cap changed:
+| Minutes cut by the cap | n | Brier old | Brier new | mean P(over) old / new | actual over rate |
+|---|---|---|---|---|---|
+| under 1.5 | 5,382 | .2512 | .2503 | .502 / .486 | .473 |
+| 1.5 to 3 | 1,247 | .2503 | .2526 | .503 / .448 | .491 |
+| 3 to 5 | 387 | .2507 | .2657 | .502 / .404 | .532 |
+| 5 and over | 203 | .2491 | .2767 | .521 / .363 | .527 |
+Where the old stretch was 3+ minutes (590 rows) the old probabilities were calibrated (about 51% against 53% actual) and the new ones put 36% to 40% on the Over. Of 1,316 resolved flips, old side right 50.2%, new side right 49.8%; with a cut of 3+ minutes (281 flips) the old side was right 56.2%.
+Why, as far as the data says: the prop model's mean and the market line are both built around players whose teammates are out; the stretch is inflated minutes, but the prop model's stacker, cascade terms and the posted line carry a matching lift, so lowering minutes alone moves the player's mean under the line while he keeps clearing it. Minutes accuracy and prop accuracy are different targets. The stacker and variance were fitted on v2 minutes, not on these.
+Limits: approximation by scaling (elasticity 0.96 to 1.0 checked on 74 live player-stats); raw GBM stands in for the scenario number; one season; the 3+ minute group is 590 rows. The gap in the 3+ group is about 5 standard errors on Brier, so it is not noise.
