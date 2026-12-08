@@ -65,12 +65,20 @@ test('a stale rules block is not read (older than the reference age limit)', () 
   assert.equal(nba(build(N), 'Disagree Dan Over 8.5 Rebounds').tier, 'pass');
 });
 
-test('nba-aplus: A+ on PRA, RA or PA on the grade side; not on other stats', () => {
+test('nba-aplus is retired (2026-12-08): an A+ combo prop no longer plays as a rule', () => {
   const r = build(board({ 'g1|7|pra': [30.5, 'U', 2, 1, 'A+', 'O'], 'g1|8|ast': [6.5, 'O', 3, 0, 'A+', 'O'] }));
   const c = nba(r, 'Combo Cal Over 30.5 Pts + Reb + Ast');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-aplus'); assert.equal(c.gateTier, 'none');
-  assert.notEqual(nba(r, 'Combo Cal Under 30.5 Pts + Reb + Ast').tier, 'play');
-  assert.notEqual(nba(r, 'Assist Al Over 6.5 Assists').tier, 'play', 'A+ on assists alone is not in the rule');
+  assert.notEqual(c.tier, 'play'); assert.notEqual(c.rule, 'nba-aplus');
+  assert.ok(!(c.rules || []).includes('nba-aplus'));
+});
+
+test('guardrail: rule C holds NBA unders on threes, rebounds and points, and plays the rest', () => {
+  assert.deepEqual([...gates.GATES.NBA_UNDER_HOLD].sort(), ['3pm', 'pts', 'reb']);
+  const row = (mkt, side) => ({ id: 'g', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: NOW, prop: { mkt, side },
+    first: { price: { p: 0.52, kal: true }, refs: [{ n: 'Exchange', p: 0.56, edge: 0.07 }, { n: 'Pinnacle', p: 0.56, edge: 0.07 }] } });
+  for (const m of ['3pm', 'reb', 'pts']) assert.ok(gates.heldBack(row(m, 'under')).includes('under'), m + ' under is held');
+  for (const [m, sd] of [['ast', 'under'], ['3pm', 'over'], ['reb', 'over'], ['pts', 'over']]) assert.deepEqual(gates.heldBack(row(m, sd)), [], m + ' ' + sd + ' still plays');
+  assert.ok(gates.heldBack({ ...row('reb', 'under'), rule: 'nba-sig5' }).every(x => x !== 'under'), 'a rule row keeps its own test');
 });
 
 test('nba-ast-a: assists A- over with the grade and model on the over and 3 or 4 signals agreeing', () => {
@@ -96,9 +104,9 @@ test('nba-reb-a: rebounds graded A+, A or A- with grade and model on the same si
 
 test('stance(): a rule Play wins its market even when the other side has the better reference edge (QA: Brunson PRA Over 35.5)', () => {
   const extra = [{ p: 9, s: 'pra', g: 'g1', kal: [[35.5, 0.44, 0.46, 0.45, 10, 10, NOW - 100]], books: [DK(35.5, '-110', '-110'), PIN(35.5, '+105', '-125')] }];
-  const N = board({ 'g1|9|pra': [35.5, 'O', 3, 1, 'A+', 'O'] }, extra); N.players[9] = ['Jalen Brunson', 'NYK', null, 's'];
+  const N = board({ 'g1|9|pra': [35.5, 'O', 5, 1, 'A+', 'O'] }, extra); N.players[9] = ['Jalen Brunson', 'NYK', null, 's'];
   const r = build(N), over = nba(r, 'Jalen Brunson Over 35.5 Pts + Reb + Ast'), under = nba(r, 'Jalen Brunson Under 35.5 Pts + Reb + Ast');
-  assert.equal(over.rule, 'nba-aplus'); assert.equal(over.tier, 'play');
+  assert.equal(over.rule, 'nba-sig5'); assert.equal(over.tier, 'play');
   assert.ok((under.best ?? -9) > (over.best ?? -9), 'the Under has the better reference edge');
   for (const list of [r.all, r.cand]) {
     const kept = gates.stance(list).filter(c => /Jalen Brunson .* 35\.5 Pts \+ Reb \+ Ast/.test(c.title));
@@ -204,8 +212,9 @@ test('one side per market: a rule play never takes the side opposite a logged pl
 });
 
 test('heldBack: a stored rule row is judged by its own test, not rule C', () => {
-  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: NOW, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-aplus' };
+  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: NOW, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-sig5' };
   assert.deepEqual(gates.heldBack(row), []);
+  assert.deepEqual(gates.heldBack({ ...row, rule: 'nba-aplus' }), ['retired'], 'a stored A+ row is re-scored out of the Play record');
   assert.deepEqual(gates.heldBack({ ...row, rule: undefined }).sort(), ['edge', 'fairs', 'kalshi']);
   assert.deepEqual(gates.heldBack({ ...row, rule: 'nope' }), ['rule']);
 });
@@ -251,15 +260,15 @@ test('sig5 waits for T-15 of its own tip and is not logged before then', () => {
   assert.equal(logPlays(L, build(N, null, NOW).cand, NOW, {}).length, 0, 'pending rule plays are not logged');
 });
 
-test('nba-aplus waits for T-15 the same way', () => {
-  const N = board({ 'g1|7|pra': [30.5, 'O', 3, 0, 'A+', 'O'] }); N.games[0].tip = NOW + 2 * 3600;
+test('nba-sig5 waits for T-15 the same way', () => {
+  const N = board({ 'g1|7|pra': [30.5, 'O', 5, 0, 'A+', 'O'] }); N.games[0].tip = NOW + 2 * 3600;
   const c = nba(build(N, null, NOW), 'Combo Cal Over 30.5 Pts + Reb + Ast');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-aplus');
+  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5');
   assert.ok(c.capPending && /locks 15 min before tip/.test(c.cautions[0]));
 });
 
 test('heldBack: a stored rule row first seen too early after the T-15 cut is held', () => {
-  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-aplus' };
+  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-sig5' };
   assert.ok(gates.heldBack(row).includes('t15'));
   assert.deepEqual(gates.heldBack({ ...row, firstSeen: TIP - 10 * 60 }), []);
   assert.ok(!gates.heldBack({ ...row, firstSeen: gates.GATES.NBA_T15_SINCE - 100 }).includes('t15'));
