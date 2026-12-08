@@ -1634,3 +1634,51 @@ html, html[data-sv2-skin="apple"] {
 .sv2-rec-hn th[scope="row"] { text-align: left; font-weight: 600; }
 .sv2-rec-hn th[scope="row"] small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--sv2-mut); }
 .sv2-rec-hn td { white-space: nowrap; }
+
+/* ===== Lead ticket (Gemini frontend design pass): the best past-winner ROI play, one big ticket above the table ===== */
+.sv2-ld { position: relative; overflow: hidden; border-radius: 26px; border: 1px solid var(--sv2-line); background: radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--sv2-ink) 9%, transparent), transparent 55%), var(--sv2-card); margin: 0 0 16px; }
+.sv2-ld-body { position: relative; z-index: 1; display: grid; gap: 16px; padding: clamp(18px, 3vw, 30px); max-width: 68%; align-content: center; min-height: 240px; }
+.sv2-ld-ph { position: absolute; right: 0; top: 0; bottom: 0; width: 40%; pointer-events: none; }
+.sv2-ld-ph img { position: absolute; height: 56%; opacity: .9; }
+.sv2-ld-ph .a { top: 8%; right: 30%; } .sv2-ld-ph .b { bottom: 8%; right: 6%; }
+.sv2-ld-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: var(--sv2-mut); }
+.sv2-ld-k { color: var(--sv2-price); font-weight: 700; }
+.sv2-ld-t { font-size: clamp(1.9rem, 4.4vw, 3.4rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; overflow-wrap: anywhere; }
+.sv2-ld-s { margin-top: 8px; font-size: clamp(14px, 1.6vw, 17px); color: var(--sv2-mut); }
+.sv2-ld-row { display: flex; flex-wrap: wrap; gap: clamp(16px, 3vw, 40px); align-items: end; }
+.sv2-ld-big { display: grid; gap: 2px; }
+.sv2-ld-n { font-size: clamp(1.6rem, 3.4vw, 2.5rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; }
+.sv2-ld-n.is-pos { color: var(--sv2-win); } .sv2-ld-n.is-neg { color: var(--sv2-loss); }
+.sv2-ld-l { font-size: 13px; color: var(--sv2-mut); }
+.sv2-ld-form { display: flex; gap: 3px; align-items: flex-end; height: 30px; }
+.sv2-ld-form i { width: 8px; height: 100%; border-radius: 3px; background: var(--sv2-win); } .sv2-ld-form i.l { height: 45%; background: var(--sv2-loss); }
+.sv2-ld-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+@media (max-width: 640px) { .sv2-ld-body { max-width: 100%; min-height: 0; } .sv2-ld-ph { width: 55%; opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .sv2-ld * { transition: none !important; animation: none !important; } }
+
+/* ===== Plays table, Gemini frontend design pass: same look as the lead ticket. Rules below only restyle; the table markup, sorting, bands and detail rows are unchanged. ===== */
+.sv2 .sv2-card.sv2-tb-card { border-radius: 26px; }
+.sv2 .sv2-tb thead th { padding: 10px 8px 8px; font: 500 13px/1.25 var(--sv2-sans); letter-spacing: 0; text-transform: none; }
+.sv2 .sv2-tb-band th { padding: 22px 20px 8px; }
+.sv2 .sv2-tb-band .sv2-h2 { font-size: 17px; font-weight: 700; letter-spacing: -.02em; text-transform: none; color: var(--sv2-ink); }
+.sv2 .sv2-tb-c { padding: 16px 8px; }
+.sv2 .sv2-tb-r > .c-time { font-size: 14px; font-weight: 600; }
+.sv2 .sv2-tb-title { font-size: 20px; line-height: 1.15; letter-spacing: -.025em; }
+.sv2 .sv2-tb-title b { font-weight: 700; }
+.sv2 .sv2-tb-mu { margin-top: 6px; font-size: 14px; }
+.sv2 .sv2-tb-mu .sv2-logo { width: 26px; height: 26px; margin-right: 6px; }
+.sv2 .sv2-tb-mu .sv2-mu-t { gap: 4px; }
+.sv2 .sv2-tb-c.c-px { font-size: 22px; font-weight: 800; letter-spacing: -.02em; }
+.sv2 .sv2-tb-c.c-fair { font-size: 18px; font-weight: 700; }
+.sv2 .sv2-tb .sv2-tier, .sv2 .sv2-tb .sv2-play, .sv2 .sv2-tb .sv2-nosize, .sv2 .sv2-tb .sv2-chip { text-transform: none; letter-spacing: 0; }
+.sv2 .sv2-tb .sv2-tier, .sv2 .sv2-tb .sv2-play { font-size: 13px; }
+.sv2 .sv2-tb-r[data-tier="clear"] { background: none; }
+.sv2 .sv2-tb-r[data-tier="clear"]:hover { background: var(--sv2-glass-row); }
+.sv2 .sv2-tb-sm { font-size: 13px; letter-spacing: 0; font-weight: 500; }
+.sv2 .sv2-tb-st, .sv2 .sv2-tb-sub { font-size: 13px; }
+@media (max-width: 700px) {
+  .sv2 .sv2-tb-title { font-size: 17px; }
+  .sv2 .sv2-tb-r > .c-px { font-size: 16px; letter-spacing: -.04em; }
+  .sv2 .sv2-tb-mu .sv2-logo { width: 20px; height: 20px; }
+  .sv2 .sv2-tb-r { padding-bottom: 12px; }
+}
