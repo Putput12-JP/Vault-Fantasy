@@ -2549,6 +2549,18 @@ th{font-weight:500}
 .gp2-ar:hover:not(:disabled){border-color:rgb(var(--ink) / .25);color:var(--fg)} .gp2-ar:disabled{opacity:.3;cursor:default}
 .gp2-days button:focus-visible,.gp2-ar:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 @media (max-width:640px){.gp2-ar{display:none}.gp2-dbar{margin-top:22px}}
+/* Sharp Price remake (from the Sharp Money pass): signals first, summary tiles below, bigger rows, sentence-case labels, 13px floor */
+#v-sharp>#xbanner{order:0}#v-sharp>#xstripbar{order:1}#v-sharp>#xkpis{order:5}
+#v-sharp>section.card:nth-of-type(2){order:2}#v-sharp>#xgames{order:3}#v-sharp>section.card:nth-of-type(3),#v-sharp>section.card:nth-of-type(4){order:6}
+#xkpis .kpi .val{font-size:30px;font-weight:800}#xkpis .kpi .card-h h2{font-size:13px}#xkpis .kpi .hint{font-size:13px}
+#v-sharp .card-h h2{font-size:22px;font-weight:800;letter-spacing:-.02em}#v-sharp .card-h p{font-size:13px}
+#xfilters .seg button,.sg-seg button{font-size:13px}
+table.sx-feed th{font-size:13px;letter-spacing:0;text-transform:none;font-weight:600}
+table.sx-feed td{font-size:14px;padding-block:12px}table.sx-feed td.num,table.sx-feed td b{font-weight:700}
+table.sx-feed td.sx-txt{font-size:15px;line-height:1.5}
+.sx-type{height:24px;padding:0 10px;font:600 13px var(--font-sans);letter-spacing:0}
+.sg-f>i,.sg-pair i,.sg-rb>i,.sg-lh{font:600 13px var(--font-sans);letter-spacing:0;text-transform:none}
+.sg-hs,.sg-tn small,.sg-sub,.sg-rb,.sg-rb small{font-size:13px}.sg-tn{font-size:16px;font-weight:700}.sg-big{font-size:36px;font-weight:800}.sg-pair b{font-size:16px}
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
 .gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
