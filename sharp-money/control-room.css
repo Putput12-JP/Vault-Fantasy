@@ -67,7 +67,7 @@
 .sm-cr *,.sm-cr *::before,.sm-cr *::after{box-sizing:border-box}
 .sm-cr button{font:inherit;color:inherit}
 
-.sm-cr .mode{display:flex;align-items:center;gap:10px;margin:0;font-size:12.5px;color:var(--fg2);min-width:0}
+.sm-cr .mode{display:flex;align-items:center;gap:10px;margin:0;font-size:13px;color:var(--fg2);min-width:0}
 .sm-cr .banner{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:12px 16px;border:1px dashed var(--border2);border-radius:var(--r-ctl);color:var(--fg2);font-size:13px;margin:0}
 .sm-cr .banner b{color:var(--fg);font-weight:500}
 
@@ -82,9 +82,9 @@
 .sm-cr .kpi .card-h h2{font-size:13px;font-weight:500;color:var(--fg2)}
 .sm-cr .kpi .card-h svg{width:18px;height:18px;color:var(--fg3)}
 .sm-cr .kpi .val{font-size:26px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg);min-width:0;text-align:center}
-.sm-cr .kpi .hint{margin:2px 0 0;font-size:12px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.sm-cr .kpi .hint{margin:2px 0 0;font-size:13px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 
-.sm-cr .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:var(--r-pill);font-size:11.5px;font-weight:500;white-space:nowrap;border:1px solid var(--border2);color:var(--fg2);background:transparent}
+.sm-cr .pill{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 9px;border-radius:var(--r-pill);font-size:13px;font-weight:500;white-space:nowrap;border:1px solid var(--border2);color:var(--fg2);background:transparent}
 .sm-cr .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 .sm-cr .pill.ok{color:var(--up);border-color:rgba(74,222,128,.35)}
 .sm-cr .pill.warn{color:var(--warn);border-color:rgba(251,191,36,.4)}
@@ -101,11 +101,11 @@
 
 .sm-cr .nt-tw{overflow-x:auto}
 .sm-cr table.nt{width:100%;min-width:640px;border-collapse:collapse;font-size:13px}
-.sm-cr table.nt th{font-family:var(--font-mono);font-size:10.5px;font-weight:500;color:var(--fg3);text-transform:uppercase;letter-spacing:.06em;text-align:right;padding:8px 8px;border-bottom:1px solid var(--border);white-space:nowrap;background:transparent}
+.sm-cr table.nt th{font-family:var(--font-mono);font-size:13px;font-weight:500;color:var(--fg3);text-transform:none;letter-spacing:.06em;text-align:right;padding:8px 8px;border-bottom:1px solid var(--border);white-space:nowrap;background:transparent}
 .sm-cr table.nt td{padding:8px 8px;border-bottom:1px solid var(--border);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;vertical-align:middle;color:var(--fg)}
 .sm-cr table.nt th.l,.sm-cr table.nt td.l{text-align:left}
 .sm-cr table.nt td.l b{display:block;font-weight:500;color:var(--fg)}
-.sm-cr table.nt td small{display:block;font-size:11.5px;color:var(--fg3);font-weight:400}
+.sm-cr table.nt td small{display:block;font-size:13px;color:var(--fg3);font-weight:400}
 .sm-cr table.nt tr:last-child td{border-bottom:0}
 .sm-cr table.nt tr.stale td.num{color:var(--warn)}
 .sm-cr table.nt td.num,.sm-cr .num{font-family:var(--font-mono);font-variant-numeric:tabular-nums;white-space:nowrap;font-size:inherit;font-weight:inherit;min-width:0;text-align:right;color:inherit}
@@ -117,11 +117,11 @@
 .sm-cr .cr-ms>div{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--border)}
 .sm-cr .cr-ms>div:first-child{border-top:0}
 .sm-cr .cr-ms b{display:block;font-weight:500;color:var(--fg)}
-.sm-cr .cr-ms small{display:block;color:var(--fg3);font-size:12px;line-height:1.45}
+.sm-cr .cr-ms small{display:block;color:var(--fg3);font-size:13px;line-height:1.45}
 .sm-cr .cr-ms .num{text-align:left;font-size:13px}
 .sm-cr .cr-ms .num small{display:block}
 
-.sm-cr .sm-cr-foot{padding:0;color:var(--fg3);font-size:12.5px;display:grid;gap:6px;max-width:92ch}
+.sm-cr .sm-cr-foot{padding:0;color:var(--fg3);font-size:13px;display:grid;gap:6px;max-width:92ch}
 .sm-cr .sm-cr-foot b{color:var(--fg2);font-weight:500}
 
 @media (max-width:1100px){ .sm-cr .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} }
