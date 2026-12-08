@@ -30,7 +30,7 @@ test('3 h old at 2 PM CT shows the banner', () => {
   assert.match(html, /role="status"/);
   assert.match(html, /The play log is behind\. It last updated 3 h ago \(/);
   assert.match(html, / CT\)\./);
-  assert.match(html, /border-radius:14px;padding:10px 12px;font-size:12.5px/);
+  assert.match(html, /border-radius:14px;padding:10px 12px;font-size:13px/);
   assert.match(html, /color-mix\(in srgb,#e90 /);
 });
 
