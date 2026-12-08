@@ -3580,144 +3580,73 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 
 </style>
 
-<style id="vs-css">
-:root{--vs-w:248px}
-.vs,.vs-scrim,.vs-burger{display:none}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style id="sb-css">
+.sb{--sb-bg:#1a1a1a;--sb-fg:#d8d8d8;--sb-fg2:#999;--sb-fg3:#6a6a6a;--sb-on:#333;--sb-bd:#3a3a3a;--sb-hov:rgba(255,255,255,.05);--sb-tile:#d8d8d8;--sb-tilefg:#1a1a1a;--sb-edge:rgba(255,255,255,.05);--sb-w:248px}
+html[data-theme="light"] .sb{--sb-bg:#f4f4f2;--sb-fg:#1f1f1f;--sb-fg2:#5c5c5c;--sb-fg3:#8a8a8a;--sb-on:#fff;--sb-bd:#dcdcd8;--sb-hov:rgba(0,0,0,.04);--sb-tile:#1f1f1f;--sb-tilefg:#f4f4f2;--sb-edge:rgba(0,0,0,.07)}
+:root{--sbw:248px}
+.sb,.sb-scrim,.sb-burger{display:none}
+body.sb-on #header-nav,body.sb-on #header-logo,body.sb-on #app-header{display:none!important}
 @media(min-width:901px){
- body.vs-on{padding-left:var(--vs-w);transition:padding-left .3s var(--ease-rail,cubic-bezier(.4,0,.2,1))}
- body.vs-on.vs-rail{--vs-w:60px}
- body.vs-on .rbar{left:var(--vs-w)!important}
- body.vs-on #header-nav,body.vs-on #header-logo{display:none!important}
- body.vs-on #app-header.glassnav-host{padding:10px 18px 6px!important}
- body.vs-on .glassnav{justify-content:flex-end}
- .vs{display:flex;position:fixed;inset:0 auto 0 0;width:var(--vs-w);z-index:260;flex-direction:column;background:var(--s1)!important;border-right:1px solid var(--border);transition:width .3s var(--ease-rail,cubic-bezier(.4,0,.2,1));font-family:var(--font-body,'Archivo',system-ui,sans-serif)}
+ body.sb-on{padding-left:var(--sbw);transition:padding-left .3s var(--ease-rail,cubic-bezier(.4,0,.2,1))}
+ body.sb-on.sb-rail{--sbw:64px}
+ body.sb-on .rbar{left:var(--sbw)!important}
+ .sb{display:flex;position:fixed;inset:0 auto 0 0;width:var(--sbw);z-index:260}
 }
 @media(max-width:900px){
- body.vs-on #header-nav,body.vs-on #header-logo{display:none!important}
- .vs-burger{display:grid;place-items:center;position:fixed;top:10px;left:10px;z-index:250;width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text2)}
- .vs-burger svg{width:18px;height:18px}
- .vs{display:flex;position:fixed;inset:0 auto 0 0;width:min(284px,84vw);z-index:9100;flex-direction:column;background:var(--s1)!important;border-right:1px solid var(--border2);transform:translateX(-102%);transition:transform .38s var(--ease-sheet,cubic-bezier(.32,.72,0,1))}
- body.vs-open .vs{transform:none}
- .vs-scrim{display:block;position:fixed;inset:0;z-index:9090;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
- body.vs-open .vs-scrim{opacity:1;pointer-events:auto}
- body.vs-on #app-header.glassnav-host{padding-left:56px!important}
- .vs-col{display:none!important}
+ .sb-burger{display:grid;place-items:center;position:fixed;top:10px;left:10px;z-index:250;width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text2)}
+ .sb{display:flex;position:fixed;inset:0 auto 0 0;width:min(284px,84vw);z-index:9100;transform:translateX(-102%);transition:transform .38s var(--ease-sheet,cubic-bezier(.32,.72,0,1))}
+ body.sb-open .sb{transform:none}
+ .sb-scrim{display:block;position:fixed;inset:0;z-index:9090;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+ body.sb-open .sb-scrim{opacity:1;pointer-events:auto}
+ .sb-tog{display:none!important}
 }
-.vs svg{width:17px;height:17px;display:block}
-.vs-top{padding:12px 10px 8px;position:relative}
-.vs-prod{width:100%;display:flex;align-items:center;gap:10px;padding:8px;border-radius:12px;border:1px solid var(--border);background:var(--s2);color:var(--text);cursor:pointer;text-align:left}
-.vs-prod:hover{border-color:var(--border3)}
-.vs-mark{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font:800 14px var(--font-mono,monospace);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;flex:none}
-.vs-pt{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
-.vs-pt b{font-size:13.5px;font-weight:700;letter-spacing:.01em}
-.vs-pt small{font:600 10px var(--font-mono,monospace);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.vs-upd{color:var(--muted)}
-.vs-menu{position:absolute;left:10px;right:10px;top:calc(100% - 2px);background:var(--s2);border:1px solid var(--border3);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.45);z-index:5}
-.vs-menu[hidden]{display:none}
-.vs-mh{font:600 10px var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:6px 8px}
-.vs-mi{display:flex;align-items:center;gap:10px;padding:8px;border-radius:9px;color:var(--text);text-decoration:none}
-.vs-mi:hover{background:var(--s3)}
-.vs-mi.on{background:var(--s3)}
-.vs-mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--s4);font:700 12px var(--font-mono,monospace);color:var(--accent2)}
-.vs-mi b{display:block;font-size:13px}.vs-mi small{display:block;font-size:11px;color:var(--muted)}
-.vs-nav{flex:1;overflow-y:auto;padding:4px 10px 10px;scrollbar-width:thin}
-.vs-sec{font:600 10px var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:14px 10px 6px;white-space:nowrap;overflow:hidden}
-.vs-i{width:100%;display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:10px;border:0;background:transparent;color:var(--text2);font:600 13.5px/1 var(--font-body,'Archivo',sans-serif);cursor:pointer;text-align:left;position:relative;transition:background .15s,color .15s}
-.vs-i:hover{background:var(--s2);color:var(--text)}
-.vs-i.on{background:var(--s3);color:var(--text)}
-.vs-i.on::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent2)}
-.vs-i:active{transform:scale(var(--press-row,.99))}
-.vs-ic{display:grid;place-items:center;flex:none;color:var(--muted)}
-.vs-i.on .vs-ic,.vs-i:hover .vs-ic{color:var(--accent2)}
-.vs-lbl{flex:1;white-space:nowrap;overflow:hidden}
-.vs-chev{display:grid;place-items:center;color:var(--muted);transition:transform .25s var(--ease-rail,ease)}
-.vs-chev svg{width:14px;height:14px}
-.vs-grp-i.open .vs-chev{transform:rotate(90deg)}
-.vs-sub{display:none;margin:2px 0 4px 20px;padding-left:12px;border-left:1px solid var(--border2)}
-.vs-grp-i.open .vs-sub{display:block}
-.vs-subi{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:8px;border:0;background:transparent;color:var(--muted);font:600 12.5px var(--font-body,'Archivo',sans-serif);cursor:pointer}
-.vs-subi:hover{color:var(--text);background:var(--s2)}
-.vs-subi.on{color:var(--accent2);background:var(--s2)}
-.vs-bot{padding:8px 10px 10px;border-top:1px solid var(--border)}
-.vs-user{display:flex;align-items:center;gap:10px;padding:8px 6px 0}
-.vs-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--s4);color:var(--accent3);font:700 12px var(--font-mono,monospace);flex:none}
-.vs-un{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
-.vs-un b{font-size:13px;color:var(--text)}.vs-un small{font:600 10px var(--font-mono,monospace);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
-.vs-col{width:30px;height:30px;border-radius:8px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:grid;place-items:center}
-.vs-col:hover{background:var(--s2);color:var(--text)}
-/* collapsed rail */
-body.vs-rail .vs-lbl,body.vs-rail .vs-chev,body.vs-rail .vs-pt,body.vs-rail .vs-upd,body.vs-rail .vs-un,body.vs-rail .vs-sub{display:none!important}
-body.vs-rail .vs-sec{height:1px;margin:10px 8px;padding:0;background:var(--border);font-size:0;color:transparent}
-body.vs-rail .vs-i{justify-content:center;padding:10px 0}
-body.vs-rail .vs-prod{justify-content:center;padding:8px 0}
-body.vs-rail .vs-user{flex-direction:column;gap:8px}
-body.vs-rail .vs-col svg{transform:scaleX(-1)}
-body.vs-rail .vs-i:hover::after{content:attr(data-tip);position:fixed;left:calc(var(--vs-w) + 8px);padding:6px 10px;border-radius:8px;background:var(--s4);color:var(--text);font:600 12px var(--font-body,sans-serif);white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);pointer-events:none}
-@media(prefers-reduced-motion:reduce){.vs,body.vs-on,.vs-chev,.vs-scrim{transition:none!important}}
-
-body.vs-on #app-header{display:none!important}
-body.vs-on #global-rbar{z-index:100}
-.vs-league{padding:0 10px 4px}
-.vs-ll{display:block;font:600 10px var(--font-mono,monospace);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:6px 4px}
-.vs-sel{position:relative}
-.vs-sel select{width:100%;appearance:none;-webkit-appearance:none;background:var(--s2);color:var(--text);border:1px solid var(--border);border-radius:10px;padding:9px 30px 9px 11px;font:600 13px var(--font-body,'Archivo',sans-serif);cursor:pointer;text-overflow:ellipsis}
-.vs-sel select:hover{border-color:var(--border3)}
-.vs-selc{position:absolute;right:9px;top:50%;transform:translateY(-50%) rotate(90deg);pointer-events:none;color:var(--muted)}
-.vs-selc svg{width:14px;height:14px}
-.vs-tools{display:flex;align-items:center;gap:4px;padding:2px 0 8px}
-.vs-t{width:34px;height:34px;border-radius:9px;border:0;background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer;position:relative}
-.vs-t:hover{background:var(--s2);color:var(--text)}
-.vs-sync{margin-left:auto;display:flex;align-items:center;gap:6px;font:600 10px var(--font-mono,monospace);letter-spacing:.08em;color:var(--muted)}
-.vs-sync i{width:7px;height:7px;border-radius:50%;background:var(--muted)}
-.vs-sync.live i{background:#3ddc97}
-.vs-sync em{font-style:normal}
-body.vs-rail .vs-league,body.vs-rail .vs-sync{display:none}
-body.vs-rail .vs-tools{flex-direction:column}
-body.vs-rail .vs-t:hover::after{content:attr(data-tip);position:fixed;left:calc(var(--vs-w) + 8px);padding:6px 10px;border-radius:8px;background:var(--s4);color:var(--text);font:600 12px var(--font-body,sans-serif);white-space:nowrap;pointer-events:none}
-@media(max-width:900px){body.vs-on #app-header{display:none!important}}
+aside.sb{flex-direction:column;gap:20px;box-sizing:border-box;padding:20px 12px 24px;background:var(--sb-bg)!important;box-shadow:inset -1px 0 0 var(--sb-edge);border:0!important;color:var(--sb-fg);font-family:Geist,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;overflow-y:auto;overflow-x:hidden;transition:width .3s var(--ease-rail,cubic-bezier(.4,0,.2,1)),transform .38s var(--ease-sheet,cubic-bezier(.32,.72,0,1))}
+.sb *{box-sizing:border-box}
+.sb button,.sb a{font-family:inherit}
+.sb-head{display:flex;align-items:center;gap:12px;padding:0 8px;min-height:36px}
+.sb-tile{all:unset;cursor:pointer;width:36px;height:36px;border-radius:8px;background:var(--sb-tile);color:var(--sb-tilefg);display:grid;place-items:center;font:700 10px/1.45 Geist,system-ui,sans-serif;flex:none}
+.sb-brandtxt{flex:1;min-width:0;font-size:14px;line-height:1.6;letter-spacing:.005em;font-weight:600;color:var(--sb-fg);white-space:nowrap}
+.sb-tog{all:unset;cursor:pointer;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:var(--sb-fg3);flex:none}
+.sb-tog:hover{background:var(--sb-hov);color:var(--sb-fg)}
+.sb nav{display:block}
+.sb-sec{margin-bottom:4px}
+.sb-secl{padding:6px 10px 4px}
+.sb-secl span{font:400 10px/1.45 "Geist Mono","SF Mono","Fira Code",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--sb-fg3)}
+.sb-a{all:unset;box-sizing:border-box;position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px;border:1px solid transparent;border-radius:8px;cursor:pointer;white-space:nowrap;font:400 13px/1.6 Geist,system-ui,sans-serif;letter-spacing:.01em;color:var(--sb-fg2);text-decoration:none;transition:background .12s ease,color .12s ease}
+.sb-a svg{flex:none;color:var(--sb-fg3);transition:color .12s ease}
+.sb-a:hover{background:var(--sb-hov);color:var(--sb-fg)}
+.sb-a.on{background:var(--sb-on);border-color:var(--sb-bd);color:var(--sb-fg);font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 3px rgba(0,0,0,.35)}
+.sb-a.on svg{color:var(--sb-fg)}
+.sb-a:focus-visible{outline:2px solid var(--sb-fg3);outline-offset:1px}
+.sb-ic{display:grid;place-items:center;flex:none}
+.sb-l{overflow:hidden;text-overflow:ellipsis}
+.sb-sel{padding:0 0 2px}
+.sb-sel select{width:100%;appearance:none;-webkit-appearance:none;background:transparent;color:var(--sb-fg);border:1px solid var(--sb-bd);border-radius:8px;padding:7px 10px;font:500 13px Geist,system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;text-overflow:ellipsis}
+.sb-sel select:hover{background:var(--sb-hov)}
+.sb-sel select option{background:#1a1a1a;color:#d8d8d8}
+body.sb-rail .sb-brandtxt,body.sb-rail .sb-l,body.sb-rail .sb-sel{display:none}
+body.sb-rail aside.sb{padding-left:10px;padding-right:10px;overflow:visible}
+body.sb-rail .sb-head{flex-direction:column;padding:0;gap:10px}
+body.sb-rail .sb-secl{height:1px;margin:8px 6px;padding:0;background:var(--sb-edge)}
+body.sb-rail .sb-secl span{display:none}
+body.sb-rail .sb-a{justify-content:center;padding-left:0;padding-right:0}
+body.sb-rail .sb-tog svg{transform:scaleX(-1)}
+body.sb-rail .sb-a:hover::after,body.sb-rail .sb-tog:hover::after{content:attr(data-tip);position:fixed;left:calc(var(--sbw) + 8px);padding:6px 10px;border-radius:8px;background:var(--sb-on);border:1px solid var(--sb-bd);color:var(--sb-fg);font:500 12px Geist,sans-serif;white-space:nowrap;pointer-events:none;z-index:5}
+@media(prefers-reduced-motion:reduce){aside.sb,body.sb-on,.sb-scrim{transition:none!important}}
 </style>
 </head>
 <body>
-<aside class="vs" id="vs" aria-label="Football navigation">
- <div class="vs-top">
-  <button class="vs-prod" id="vs-prod" aria-haspopup="true">
-   <span class="vs-mark">V</span>
-   <span class="vs-pt"><b>Vault</b><small>Football</small></span>
-   <span class="vs-upd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l5-5 5 5M7 14l5 5 5-5"/></svg></span>
-  </button>
-  <div class="vs-menu" id="vs-menu" hidden>
-   <div class="vs-mh">Switch product</div>
-   <a class="vs-mi on" href="#"><span class="vs-mk">F</span><span><b>Football</b><small>Fantasy tools</small></span></a>
-   <a class="vs-mi" href="nba/projections.html"><span class="vs-mk">N</span><span><b>NBA</b><small>Props and games</small></span></a>
-   <a class="vs-mi" href="sharp-money/"><span class="vs-mk">S</span><span><b>Sharp Money</b><small>Market signals</small></span></a>
-   <a class="vs-mi" href="products.html"><span class="vs-mk">+</span><span><b>All products</b><small>Product picker</small></span></a>
-  </div>
+<aside class="sidebar sb" id="sb" aria-label="Pages">
+ <div class="sb-head">
+  <button type="button" class="sb-tile" id="sb-tile" aria-label="Open your profile" title="Your profile"><span>FB</span></button>
+  <div class="sb-brandtxt">Vault Football</div>
+  <button type="button" class="sb-tog" id="sb-tog" aria-label="Collapse the sidebar" data-tip="Collapse"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
  </div>
- <div class="vs-league" id="vs-league"><span class="vs-ll">League</span><div class="vs-sel"><select id="vs-lsel" aria-label="League"></select><span class="vs-selc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></div></div>
- <nav class="vs-nav">
-  <div class="vs-sec">My leagues</div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="overview" data-tip="My Team"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.4-3 7.6-7 9-4-1.4-7-4.6-7-9V6l7-3z"/></svg></span><span class="vs-lbl">My Team</span></button></div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="portfolio" data-tip="Portfolio"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span><span class="vs-lbl">Portfolio</span></button></div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="teams" data-tip="League"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M12 13.5V17M8 20h8"/></svg></span><span class="vs-lbl">League</span></button></div>
-  <div class="vs-sec">Draft</div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="draft" data-tip="Draft Vault"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></span><span class="vs-lbl">Draft Vault</span></button></div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="myrankings" data-tip="My Rankings"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="vs-lbl">My Rankings</span></button></div>
-  <div class="vs-sec">Research</div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="research" data-tip="Research"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></span><span class="vs-lbl">Research</span></button></div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="trade" data-tip="Trade Calc"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></span><span class="vs-lbl">Trade Calc</span></button></div>
-  <div class="vs-sec">Markets</div>
-  <div class="vs-grp-i"><button class="vs-i" data-page="betting" data-tip="Betting"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="vs-lbl">Betting</span><span class="vs-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button><div class="vs-sub" data-for="betting"><button class="vs-subi" data-page="betting" data-view="games"><span>Game Markets</span></button><button class="vs-subi" data-page="betting" data-view="props"><span>Player Props</span></button><button class="vs-subi" data-page="betting" data-view="grades"><span>Prop Outlook</span></button><button class="vs-subi" data-page="betting" data-view="record"><span>Public Record</span></button><button class="vs-subi" data-page="betting" data-view="calc"><span>Calculators</span></button></div></div>
- </nav>
- <div class="vs-bot">
-  <div class="vs-tools"><button class="vs-t" data-go="#resync-btn" data-tip="Resync" aria-label="Resync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M3 21v-5h5M21 3v5h-5"/></svg></button><button class="vs-t" data-go=".gn-search" data-tip="Search players" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></button><button class="vs-t" data-go="#watch-header-btn" data-tip="Starred players" aria-label="Starred"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button class="vs-t" data-go="#theme-toggle" data-tip="Theme" aria-label="Theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button><span class="vs-sync" id="vs-sync"><i></i><em>OFFLINE</em></span></div>
-  <button class="vs-i" id="vs-help" data-tip="Help"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></span><span class="vs-lbl">Help</span></button>
-  <button class="vs-i" id="vs-set" data-tip="Settings"><span class="vs-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="vs-lbl">Settings</span></button>
-  <div class="vs-user" id="vs-user"><span class="vs-av" id="vs-av">P</span><span class="vs-un"><b id="vs-name">Putput</b><small>Sleeper</small></span>
-   <button class="vs-col" id="vs-col" aria-label="Collapse sidebar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg></button></div>
- </div>
+ <nav aria-label="Pages"><div class="sb-sec"><div class="sb-secl"><span>League</span></div><div class="sb-sel"><select id="sb-lsel" aria-label="League"></select></div></div><div class="sb-sec"><div class="sb-secl"><span>My team</span></div><button type="button" class="sb-a" data-page="overview" data-tip="My Team" title="Roster, matchup and the race"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span><span class="sb-l">My Team</span></button><button type="button" class="sb-a" data-page="portfolio" data-tip="Portfolio" title="Portfolio"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg></span><span class="sb-l">Portfolio</span></button><button type="button" class="sb-a" data-page="teams" data-tip="League" title="League"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4.5a5 5 0 0 1-10 0V4z"/><path d="M12 13.5V17M8 20h8"/></svg></span><span class="sb-l">League</span></button></div><div class="sb-sec"><div class="sb-secl"><span>Draft</span></div><button type="button" class="sb-a" data-page="draft" data-tip="Draft Vault" title="Draft Vault"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg></span><span class="sb-l">Draft Vault</span></button><button type="button" class="sb-a" data-page="myrankings" data-tip="My Rankings" title="My Rankings"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="sb-l">My Rankings</span></button></div><div class="sb-sec"><div class="sb-secl"><span>Research</span></div><button type="button" class="sb-a" data-page="research" data-tip="Research" title="Research"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></span><span class="sb-l">Research</span></button><button type="button" class="sb-a" data-page="trade" data-tip="Trade Calc" title="Trade Calc"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg></span><span class="sb-l">Trade Calc</span></button></div><div class="sb-sec"><div class="sb-secl"><span>Betting</span></div><button type="button" class="sb-a" data-page="betting" data-view="games" data-tip="Game Markets" title="Game Markets"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg></span><span class="sb-l">Game Markets</span></button><button type="button" class="sb-a" data-page="betting" data-view="props" data-tip="Player Props" title="Player Props"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="sb-l">Player Props</span></button><button type="button" class="sb-a" data-page="betting" data-view="grades" data-tip="Prop Outlook" title="Prop Outlook"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8M8.5 11.5 12 8l3.5 3.5"/></svg></span><span class="sb-l">Prop Outlook</span></button><button type="button" class="sb-a" data-page="betting" data-view="record" data-tip="Public Record" title="Public Record"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></span><span class="sb-l">Public Record</span></button><button type="button" class="sb-a" data-page="betting" data-view="calc" data-tip="Calculators" title="Calculators"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></svg></span><span class="sb-l">Calculators</span></button></div><div class="sb-sec"><div class="sb-secl"><span>Tools</span></div><button type="button" class="sb-a" id="sb-search" data-tip="Search players"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg></span><span class="sb-l">Search players</span></button><button type="button" class="sb-a" id="sb-star" data-tip="Starred players"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></span><span class="sb-l">Starred players</span></button><button type="button" class="sb-a" id="sb-sync" data-tip="Resync"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M3 21v-5h5M21 3v5h-5"/></svg></span><span class="sb-l">Resync</span></button><button type="button" class="sb-a" id="sb-theme" data-tip="Theme"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></span><span class="sb-l">Theme</span></button></div><div class="sb-sec"><div class="sb-secl"><span>You</span></div><button type="button" class="sb-a" id="sb-set" data-tip="Settings"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></span><span class="sb-l">Settings</span></button><button type="button" class="sb-a" id="sb-me" data-tip="Profile"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span class="sb-l">Profile</span></button><a class="sb-a" href="products.html" data-tip="All products" title="Switch between Football, NBA and Sharp Money"><span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="sb-l">All products</span></a></div></nav>
 </aside>
-<div class="vs-scrim" id="vs-scrim"></div>
-<button class="vs-burger" id="vs-burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<div class="sb-scrim" id="sb-scrim"></div>
+<button type="button" class="sb-burger" id="sb-burger" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 
 <!-- ONYX ethereal shadow background, soft gold/charcoal smoke drifting at the bottom, only visible in onyx theme -->
 <div class="onyx-eth" aria-hidden="true">
@@ -56668,56 +56597,45 @@ function vpLpSkip(){
 }
 </script>
 
-<script id="vs-js">
+<script id="sb-js">
 (function(){
- var B=document.body; B.classList.add('vs-on');
+ var B=document.body; B.classList.add('sb-on');
  var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
- var vs=$('#vs'); if(!vs) return;
- function close(){B.classList.remove('vs-open')}
+ if(!$('#sb')) return;
+ function close(){B.classList.remove('sb-open')}
+ var curView='games';
  function setActive(){
   var on=$('.desktop-nav button.on'); var id=on?on.id.replace('nb-',''):'overview';
-  $$('.vs-i[data-page]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-page')===id)});
-  var g=$('.vs-i.on'); if(g&&g.parentNode.classList.contains('vs-grp-i')&&$('.vs-sub',g.parentNode)) g.parentNode.classList.add('open');
+  $$('.sb-a[data-page]').forEach(function(b){
+   var p=b.getAttribute('data-page'), v=b.getAttribute('data-view');
+   b.classList.toggle('on', p===id && (!v || v===curView));
+  });
  }
- $$('.vs-i[data-page]').forEach(function(b){
+ $$('.sb-a[data-page]').forEach(function(b){
   b.addEventListener('click',function(){
-   var p=b.getAttribute('data-page'), grp=b.parentNode;
+   var p=b.getAttribute('data-page'), v=b.getAttribute('data-view');
    if(typeof showPage==='function') showPage(p);
-   if($('.vs-sub',grp)) grp.classList.toggle('open', true);
+   if(v){ curView=v; var tries=0; (function go(){var t=document.querySelector('.lc-mt-item[data-view="'+v+'"]'); if(t){t.click()} else if(tries++<20) setTimeout(go,150)})(); }
    setActive(); if(innerWidth<=900) close();
   });
  });
- $$('.vs-subi').forEach(function(b){
-  b.addEventListener('click',function(){
-   if(typeof showPage==='function') showPage('betting');
-   var v=b.getAttribute('data-view'); var tries=0;
-   (function go(){var t=document.querySelector('.lc-mt-item[data-view="'+v+'"]'); if(t){t.click()} else if(tries++<20) setTimeout(go,150)})();
-   $$('.vs-subi').forEach(function(x){x.classList.toggle('on',x===b)}); setActive(); if(innerWidth<=900) close();
-  });
+ $('#sb-tog').addEventListener('click',function(){B.classList.toggle('sb-rail'); this.setAttribute('data-tip',B.classList.contains('sb-rail')?'Expand':'Collapse')});
+ $('#sb-burger').addEventListener('click',function(){B.classList.add('sb-open')});
+ $('#sb-scrim').addEventListener('click',close);
+ function me(){try{openConnect()}catch(e){} close()}
+ $('#sb-tile').addEventListener('click',me); $('#sb-me').addEventListener('click',me);
+ $('#sb-set').addEventListener('click',function(){try{openSettingsDrawer()}catch(e){try{openConnect()}catch(_){}} close()});
+ [['#sb-search','.gn-search'],['#sb-star','#watch-header-btn'],['#sb-sync','#resync-btn'],['#sb-theme','#theme-toggle']].forEach(function(m){
+  $(m[0]).addEventListener('click',function(){var t=$(m[1]); if(t) t.click(); if(innerWidth<=900&&m[0]!=='#sb-theme') close()});
  });
- var pm=$('#vs-prod'), mn=$('#vs-menu');
- pm.addEventListener('click',function(e){e.stopPropagation();mn.hidden=!mn.hidden});
- document.addEventListener('click',function(){mn.hidden=true});
- $('#vs-col').addEventListener('click',function(){B.classList.toggle('vs-rail')});
- $('#vs-burger').addEventListener('click',function(){B.classList.add('vs-open')});
- $('#vs-scrim').addEventListener('click',close);
- $('#vs-set').addEventListener('click',function(){try{openSettingsDrawer()}catch(e){try{openConnect()}catch(_){}} close()});
- $('#vs-help').addEventListener('click',function(){try{vcToggle()}catch(e){} close()});
- $('#vs-user').addEventListener('click',function(e){if(e.target.closest('#vs-col'))return;try{openConnect()}catch(_){}});
  var navEl=$('#header-nav'); if(navEl) new MutationObserver(setActive).observe(navEl,{subtree:true,attributes:true,attributeFilter:['class']});
- // name from the app's own user chip when connected
- function nm(){var n=$('#user-display-name'); if(n&&n.textContent.trim()){$('#vs-name').textContent=n.textContent.trim();$('#vs-av').textContent=n.textContent.trim()[0].toUpperCase()}}
- nm(); var un=$('#user-display-name'); if(un) new MutationObserver(nm).observe(un,{childList:true,characterData:true,subtree:true});
- 
- // header contents now live here: league select mirrors the app's own select
- var src=$('#header-league-select'), dst=$('#vs-lsel');
- function mirror(){ if(!src) return; dst.innerHTML=src.innerHTML; dst.value=src.value; var w=$('#header-league-wrap'); $('#vs-league').style.display=(w&&w.style.display==='none'&&src.options.length<2)?'none':''; }
+ var src=$('#header-league-select'), dst=$('#sb-lsel');
+ function mirror(){ if(!src) return; dst.innerHTML=src.innerHTML; dst.value=src.value; }
  if(src){ mirror(); new MutationObserver(mirror).observe(src,{childList:true,subtree:true}); src.addEventListener('change',mirror);
-  new MutationObserver(mirror).observe($('#header-league-wrap'),{attributes:true});
   dst.addEventListener('change',function(){src.value=dst.value; src.dispatchEvent(new Event('change',{bubbles:true})); try{switchGlobalLeague(dst.value)}catch(e){}}); }
- $$('.vs-t[data-go]').forEach(function(b){b.addEventListener('click',function(){var t=$(b.getAttribute('data-go')); if(t) t.click(); if(innerWidth<=900&&b.getAttribute('data-go')!=='#theme-toggle') close()})});
- var sl=$('#slbl'), sd=$('#sdot');
- function sy(){ var t=sl?sl.textContent.trim():''; $('#vs-sync em').textContent=t||'OFFLINE'; $('#vs-sync').classList.toggle('live',!!t&&!/off/i.test(t)); }
+ function nm(){var n=$('#user-display-name'); if(n&&n.textContent.trim()){ $('#sb-me .sb-l').textContent=n.textContent.trim() }}
+ nm(); var un=$('#user-display-name'); if(un) new MutationObserver(nm).observe(un,{childList:true,characterData:true,subtree:true});
+ var sl=$('#slbl'); function sy(){ var t=sl?sl.textContent.trim():''; $('#sb-sync .sb-l').textContent='Resync'+(t?' · '+t.toLowerCase():''); }
  sy(); if(sl) new MutationObserver(sy).observe(sl,{childList:true,characterData:true,subtree:true});
  setActive();
 })();
