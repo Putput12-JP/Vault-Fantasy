@@ -2004,6 +2004,26 @@ table.nt.sx-tk{min-width:420px}
 @container lw (max-width:1210px){.lw-b{grid-template-columns:62px minmax(0,1fr) 22px;grid-template-areas:"t m c" "t s c" "t w c" "t b c" "t e c" "t k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){display:none}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}}
 @container lw (max-width:1020px){.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1540px){.lw-hd{display:none}}   /* below this the card is under 1180px and the rows stack, so the column header would not line up */
+/* Game Lines remake: games first, bigger names and numbers, sentence-case labels, 13px floor, summary tiles below the list */
+#v-slate>.banner{order:0}#v-slate>.tbar{order:1}#v-slate>#sgames{order:2}#v-slate>#skpis{order:3}#v-slate>#sratings{order:4}
+#v-slate #skpis .kpi .val{font-size:22px}#v-slate #skpis .kpi .card-h h2{font-size:13px}#v-slate #skpis .kpi .hint{font-size:13px}
+.lw-hd{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--fg3)}
+.lw{border-radius:20px}
+.lw-b{padding:18px 20px}
+.lw-t{font-size:15px;color:var(--fg)}.lw-t small{font-size:13px}
+.lw-mt{font-size:22px;gap:12px;letter-spacing:-.02em}.lw-mt b{font-weight:800}.lw-mt i{font-size:14px}.lw-mt img.lg{width:40px;height:40px}
+.lw-v{font-size:22px;font-weight:800}.lw-v small{font-size:13px}
+.lw-wl{font-size:13px}.lw-split{height:12px}
+.lw-bs span{font-size:13px}.lw-bs span em{font-size:13px}
+.lw-evc small{font-size:13px}.lw-ev{font-size:18px}
+.lw-vd{font-size:13px}
+.lw-meta,.lw-note,.lw-sub,.lw-sg,.lw-sg>span:last-child,.lw-vh small,.lw-kb small,.lw-kh small,.lw-kf{font-size:13px}
+.lw-tile h4,.lw-bl,.lw-kh span{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none}
+.lw-big{font-size:32px;font-weight:800}
+.lw-bp b{font-size:17px}.lw-bp b i,.lw-bp span{font-size:13px}
+.lw-ex span{font-size:13px}.lw-dvh{font-size:13px}.lw-tag{font-size:13px;letter-spacing:0}
+.lw-list>.lw:first-child{border-color:var(--fg3)}
+.lw-list>.lw:first-child .lw-mt{font-size:26px}.lw-list>.lw:first-child .lw-mt img.lg{width:48px;height:48px}
 @media (prefers-reduced-motion:reduce){.lw,.lw-b,.lw-chv{transition:none}}
 .mu-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
 .mu-ctl .seg button img.lg{vertical-align:-3px;margin:0 3px 0 0}.mu-ctl .seg button img.lg+img.lg{margin-left:0}
