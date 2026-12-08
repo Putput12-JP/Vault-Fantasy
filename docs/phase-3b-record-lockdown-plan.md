@@ -1,6 +1,8 @@
 # Phase 3b: making the track record admin-only for real
 
-Status: plan, needs owner decisions. Written 2026-12-08.
+Status: DECIDED 2026-12-08, owner chose option A (keep the UI hide). No lockdown work planned.
+The track record stays hidden in the UI, not secured: the files and their git history remain
+readable in the public repo. Option B was started (PR 659) and reverted. Revisit if that changes.
 
 ## What is true today
 
