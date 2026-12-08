@@ -64,6 +64,31 @@
     if (!menu.contains(e.target)) close();
   }, true);
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  // ── Plan gate: this page replaced the floating pill, which used to run the check.
+  var GATE_ID = { football:'football', nba:'nba', 'sharp-money':'sharp' };
+  function loadScript(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+  function ensureEntitlements(){
+    if (window.VaultEntitlements) return window.VaultGate ? Promise.resolve() : loadScript(root + 'auth/vault-gate.js');
+    var chain = Promise.resolve();
+    if (!window.VF_FIREBASE_CONFIG) chain = chain.then(function(){ return loadScript(root + 'auth/firebase-config.js'); });
+    if (!window.VaultAuth) chain = chain.then(function(){ return loadScript(root + 'auth/vault-auth.js'); });
+    return chain.then(function(){ return loadScript(root + 'auth/vault-entitlements.js'); })
+      .then(function(){ return window.VaultGate || loadScript(root + 'auth/vault-gate.js'); });
+  }
+  function markLocked(){
+    if (!window.VaultGate) return;
+    P.forEach(function(p, i){
+      var gid = GATE_ID[p.id]; if (!gid) return;
+      var a = menu.querySelectorAll('a')[i]; if (!a) return;
+      var locked = !window.VaultGate.allowed(gid);
+      a.style.opacity = locked ? '.45' : '';
+      var sm = a.querySelector('small'); if (sm && locked) sm.textContent = 'Not on your plan';
+    });
+  }
+  ensureEntitlements().then(function(){ return window.VaultEntitlements && window.VaultEntitlements.load(); })
+    .then(function(){ markLocked(); var g = GATE_ID[here]; if (window.VaultGate && g) return window.VaultGate.check(g).then(markLocked); })
+    .then(null, function(){});
   window.addEventListener('resize', close);
 
   function decorate(){
