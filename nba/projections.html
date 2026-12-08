@@ -3091,7 +3091,8 @@ rd-x.go>rd-n{opacity:1;transform:none}
 </style>
 
 <div class="app" id="app">
-  <aside class="sidebar" id="sidebar" aria-label="Pages">
+<script src="/auth/vault-admin.js"></script>
+<aside class="sidebar" id="sidebar" aria-label="Pages">
     <div id="hk-side"></div>
   </aside>
 
@@ -3100,7 +3101,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
   <button type="button" data-tab="summary"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Today</button>
   <button type="button" data-tab="lines"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>Games</button>
   <button type="button" data-tab="props"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg>Props</button>
-  <button type="button" data-tab="track"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg>Record</button>
+  <button type="button" data-admin-only data-tab="track"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-5"/></svg>Record</button>
   <button type="button" data-tab="lab"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M17 11a3 3 0 1 0 0-6M21 20c0-2.6-1.5-4.6-4-5.5"/></svg>Teams</button>
   <button type="button" id="tabmore" data-tab="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button>
 </nav>
@@ -3563,7 +3564,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
       <div id="gpdsum"></div>
       <div class="gp2-sec" id="gpsec1" hidden><h2>Next up</h2><p>Written once, when both starting fives are confirmed (20 minutes before tip at the latest). Until then the lean is live and not recorded.</p></div>
       <div class="gp2-board" id="gptonight"></div>
-      <div class="gp2-sec" id="gpsec2" hidden><h2>Results</h2><p>First look. The full record is on <a href="#track" data-go="track">Track Record</a>.</p></div>
+      <div class="gp2-sec" id="gpsec2" data-admin-only hidden><h2>Results</h2><p>First look. The full record is on <a href="#track" data-go="track">Track Record</a>.</p></div>
       <div class="gp2-list" id="gpres"></div>
     </main>
     <footer id="gpfoot" hidden></footer>
@@ -5890,7 +5891,10 @@ $('aboutbtn').addEventListener('click', () => {
 $('aboutsheet').addEventListener('click', e => { if (e.target === $('aboutsheet') || e.target.closest('[data-close]')) $('aboutsheet').close(); });
 new MutationObserver(() => { if (!$('aboutsheet').open) renderAbout(); }).observe($('app'), {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
 // Bankroll Builder runs on private SmartStake prices: it is in the nav only for an account that can see them.
-const navPages = () => window.__altsState === 'ok' || (() => { try { return SS_ON; } catch (e) { return false; } })() ? PAGES : PAGES.map(([g, items]) => [g, items.filter(x => x[3] !== 'bankroll')]);
+const navPagesAll = () => window.__altsState === 'ok' || (() => { try { return SS_ON; } catch (e) { return false; } })() ? PAGES : PAGES.map(([g, items]) => [g, items.filter(x => x[3] !== 'bankroll')]);
+const ADMIN_VIEWS = ['track', 'pickrec', 'backtests'];   // Track Record family: admin only
+const isAdminNow = () => !!(window.VaultAdmin && VaultAdmin.is());
+const navPages = () => isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]);
 function renderNav(){
   let n = 0; try { n = pvNavCount(); } catch (e) {}
   HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, pvCount: n, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
@@ -6047,6 +6051,7 @@ $('teamlist').addEventListener('keydown', e => {
   }
 });
 // Phone tab bar: the four jobs people open most; More opens the full page list.
+document.addEventListener('vault-admin', e => { renderNav(); if (e.detail && e.detail.admin && ADMIN_VIEWS.includes(location.hash.slice(1))) show(location.hash.slice(1)); });
 $('tabbar').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; const t = b.dataset.tab;
   if (t === 'more'){ $('app').classList.toggle('open'); return; }
   navGo(t === 'props' ? 'propboard' : t); window.scrollTo(0, 0); });
@@ -6148,6 +6153,7 @@ $('foot').innerHTML = `
 
 // ── views ─────────────────────────────────────────────────────────────────
 function show(v){
+  if (ADMIN_VIEWS.includes(v) && !isAdminNow()) { v = 'summary'; try { history.replaceState(null, '', '#summary'); } catch (e) {} }
   if (v !== view) try { window.vfTrack('nba_view', {page: v}); } catch (e) {}
   view = v;
   paintTabs();
@@ -14271,7 +14277,7 @@ function smLow(X, B, now){
     <div class="sm-tot"><div><span class="sm-k">To win</span><b class="${win ? 'pos' : ''}">${win ? '+$' + win.toFixed(2) : DASH}</b></div><div><span class="sm-k">All-time CLV</span><b class="${T.clv == null ? '' : T.clv >= 0 ? 'pos' : 'neg'}">${T.clv == null ? DASH : pvSg(T.clv)}</b></div></div></section>`;
   const R = smRecord(), items = gpItems(), A = gpStats(items, 'ats'), M = gpStats(items, 'ml');
   const row = (l, sub, rec, u) => `<div class="sm-li"><div class="m"><b>${l}</b><span>${sub}</span></div><div class="r">${rec}<span class="${u == null ? 'muted' : u >= 0 ? 'pos' : 'neg'}">${u == null ? '' : gpS(u, 1) + 'u'}</span></div></div>`;
-  const recs = `<section class="sm-mod"><div class="sm-mh"><h2>Records</h2><span class="muted">flat 1 unit</span><a class="act" href="#track" data-go="track">Track Record</a></div>
+  const recs = `<section class="sm-mod"><div class="sm-mh"><h2>Records</h2><span class="muted">flat 1 unit</span><a class="act" data-admin-only href="#track" data-go="track">Track Record</a></div>
     ${row('Sharp Plays', SMP.rows ? (R.n ? `same rules as Sharp Money · ${R.roi >= 0 ? '+' : MINUS}${Math.abs(R.roi * 100).toFixed(1)}% ROI · n=${R.n}${R.n < 100 ? ', small sample' : ''}` : 'no settled NBA plays yet') : 'loading the ledger', R.n ? `${R.w}${DASH}${R.l}` : DASH, R.n ? R.units : null)}
     ${(() => { const F = fuRecord(), f = F.fwd, b = F.bt, pc = r => `${r >= 0 ? '+' : MINUS}${Math.abs(r * 100).toFixed(1)}%`;
       const sub = `not a bet · ${f.tg ? `${f.tg} team-game${f.tg > 1 ? 's' : ''} since ${etFmt(Date.parse(((fuT().favu_cfg || {}).fwd || '2026-11-04') + 'T12:00:00Z') / 1000, {month: 'short', day: 'numeric'})}${f.roi != null ? ` · ${pc(f.roi)} ROI` : ''}` : 'forward test starts tonight'}${b.w + b.l ? ` · found on ${b.w}${DASH}${b.l}, ${pc(b.roi)} (in-sample, ${b.tg} team-games)` : ''}`;
