@@ -660,24 +660,24 @@
     if (!STORE.ts) return null;
     var sports = sport === 'all' || !R || !R.record[sport] ? ['nfl', 'cfb', 'nba', 'cbb'] : [sport];
     var cell = function (c, key) {
-      if (!c || !c.n) return h(k.T, { key: key, size: 'sm', mono: true }, c && c.pending ? c.pending + ' open' : '–');
+      if (!c || !c.n) return h(k.T, { key: key, size: 'sm' }, c && c.pending ? c.pending + ' open' : '–');
       return h('span', { key: key, style: { display: 'inline-flex', flexDirection: 'column', alignItems: 'flex-end' } },
-        h(k.M, { size: 'sm', mono: true, weight: 'semibold' }, c.w + '-' + c.l + (c.p ? '-' + c.p : '')),
-        h(k.T, { size: 'xs', mono: true }, (c.win != null ? Math.round(c.win * 100) + '% · ' : '') + c.n + (c.n < 20 ? ' (thin)' : '')));
+        h(k.M, { size: 'md', weight: 'bold' }, c.w + '-' + c.l + (c.p ? '-' + c.p : '')),
+        h(k.T, { size: 'sm' }, (c.win != null ? Math.round(c.win * 100) + '% · ' : '') + c.n + (c.n < 20 ? ' (thin)' : '')));
     };
-    var cols = 'minmax(0,1fr) repeat(4,minmax(70px,1fr))', head = ['Sport', 'Spread', 'Total', 'Moneyline', 'All'].map(u.th);
+    var cols = 'minmax(0,1fr) repeat(4,minmax(70px,1fr))', head = ['Sport', 'Spread', 'Total', 'Moneyline', 'All'].map(function (x, i) { return h('span', { key: i, style: { textAlign: i ? 'right' : 'left' } }, h(k.T, { size: 'sm' }, x)); });
     var body = !R ? [h('div', { key: 'none', style: { padding: 14 } }, h(k.T, { size: 'sm' }, 'The tag record has not been published yet. It starts counting the first time the refresh runs with this page live.'))] :
       sports.map(function (s) {
         var r = R.record[s] || {}, label = SPORT[s];
-        return u.row(cols, [h(k.M, { key: 'l', size: 'sm', weight: 'semibold' }, label)].concat(['sp', 'tot', 'ml', 'all'].map(function (m) { return cell(r[m], m); })).map(u.td), s);
+        return u.row(cols, [h(k.M, { key: 'l', size: 'md', weight: 'bold' }, label)].concat(['sp', 'tot', 'ml', 'all'].map(function (m) { return cell(r[m], m); })).map(u.td), s);
       });
     var o = R && R.record && R.record.all && R.record.all.all, lg = R && R.legacy && R.legacy.overall;
     var note = R ? 'Counting since ' + (R.since_ct || '') + ', graded at kickoff on the number the tag showed. ' + (o ? o.w + '-' + o.l + (o.p ? '-' + o.p : '') + ' so far, ' + o.pending + ' still to play. ' : '') +
       'Context only, not a bet signal. Before this record existed the tag was never saved' + (lg && lg.n ? '; a rough rebuild from older reads (including ones that later conflicted, no CBB) is ' + lg.w + '-' + lg.l + (lg.p ? '-' + lg.p : '') + '.' : '.') : '';
     return h('div', { style: { marginBottom: 14, display: 'grid', gap: 8 } },
-      h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } }, h(k.M, { size: 'base', weight: 'semibold' }, 'Record of the "Sharp:" tag'), h(k.oe, { variant: 'default' }, 'Context only')),
+      h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'baseline', flexWrap: 'wrap' } }, h('div', { style: { fontSize: 19, fontWeight: 700, letterSpacing: '-.02em' } }, 'Record of the "Sharp:" tag'), h(k.oe, { variant: 'default' }, 'Context only')),
       u.table(440, [u.row(cols, head, 'head', null, true)].concat(body)),
-      note ? h(k.T, { size: 'xs' }, note) : null);
+      note ? h(k.T, { size: 'sm' }, note) : null);
   }
 
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */
