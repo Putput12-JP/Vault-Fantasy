@@ -61,10 +61,46 @@ starters feed, Kalman rates) were more accurate and did not move the price.
 ## Phases and status
 
 - Phase 0 pre-registration: this doc.
-- Phase 1 source inventory: in progress (three source scans). Result appended as "Source inventory" and the candidate
-  feature list is committed before any runner is written.
+- Phase 1 source inventory: done 2026-12-08 (below). The candidate feature list is frozen here before any runner is written.
 - Phase 2 feature build, Phase 3 backtest, Phase 4 forward shadow: not started.
 
 ## Look log
 
 Look 0: none run. Add a row to experiment-log.md for each look.
+
+## Source inventory (2026-12-08)
+
+Two read-only scans. Not legal advice. Items marked unverified were not confirmed.
+
+| Source | Finding | Use in V4 |
+|---|---|---|
+| databallr | Terms bar scraping, bulk download, commercial use; keyed private-preview API | No. Manual sanity check only |
+| cdn.nba.com live feed | 403 from this environment; field list and history unverified | No (needs a local pull and a terms read) |
+| nba_api, pbpstats, NBA.com tracking, play types | NBA.com terms (section 9, per the scan) bar gambling and commercial-product use without consent | No, without written NBA consent |
+| Basketball-Reference | robots.txt and data-use page bar the useful paths and automated access | No |
+| Dunks and Threes, DARKO | D&T terms bar betting-model use; DARKO terms unverified | No |
+| Cleaning the Glass, Second Spectrum, Synergy | Paid or licensed, terms unread | Deferred (licence route, see below) |
+| hoopR ESPN box and play-by-play 2022-27 (held) | Already used; same posture as today. Per-game releases reported stalled since 2026-12-02 (unverified) | Yes, main source |
+| Schedule held locally | Facts we already hold | Yes |
+| NBA injury reports and lineups (held) | Already stored; no new bulk pulls | Yes, stored copies only |
+| Referee assignments | Daily page, no history, NBA.com footer limits redistribution | Deferred, forward-only shadow |
+
+Flag for the owner, outside this test: the scan reads NBA.com terms as barring use of NBA statistics in commercial or
+gambling-related products. We already store NBA.com injury reports and lineups files. That is existing exposure, not
+added by V4, and is not resolved here.
+
+## Frozen candidate feature families (V4 tests only these)
+
+- **F1 Schedule load:** rest days, back-to-back, 3 in 4, 4 in 6, road-trip length, home-stand, time-zone shift, travel
+  distance from arena coordinates, altitude. Mostly acts through minutes.
+- **F2 Lineup and on/off from ESPN play-by-play:** lineups rebuilt from substitution events, stint minutes, usage
+  redistribution when a named teammate is out, starter and bench minute shape.
+- **F3 Injury-status history:** per-player and per-team rate of playing given Questionable or Doubtful, from stored
+  reports only.
+- **F4 Play-by-play shot and game-state proxies:** cleaned shot location and zone (the sentinel -214748340 is dropped),
+  garbage-time share, assisted share, second-chance and fast-break text tags where present.
+- **Deferred, not tested now:** F5 referee crew (forward-only shadow, needs a terms decision), F6 tracking and play types
+  (needs a licence), any NBA.com or CDN pull.
+
+Prior rounds: RAPM and garbage-time features were NO-GO (reverse-engineering-targets.md). F4's garbage-time part is
+therefore tested only as a minutes input, and counts as a repeat look in the log.
