@@ -136,7 +136,7 @@ Same 35,193 props, rebuilt by the unchanged Signals and Grades builders on the r
 | Strong tier | 1,377, 59.8%, +2.2 (se 1.5), -19.6 u | 1,358, 60.3%, +2.7 (se 1.5), -8.0 u |
 Every difference is inside one standard error. The A+ grade shrinks 24% (367 to 278): the grade cuts were fixed by frequency, not results, and are not re-cut.
 Calibration of P(over) on the rows the cap changed (Brier old / new): cut 0 to 1.5 min .2531 / .2528 (n=2,114); 1.5 to 3 .2526 / .2542 (n=421); 3 to 5 .2580 / .2635 (n=268, mean P(over) .505 / .451, actual .519); 5+ .2215 / .2313 (n=93, .518 / .439, actual .570). The 361 props cut 3+ minutes are still leaned slightly toward the Under (about 1.4 standard errors); that is the residual cost of this cap.
-Forward rule: a read after 300 starter rows (about three weeks), cap and stretch not retuned before then; compare slot 14 against slot 10 of the Minutes ledger and the leans' P(over) calibration on rows cut 3+ minutes.
+Forward rule: see "Forward read, registered" below (this line first said 300 starter rows, about three weeks; the accrual rates below correct that).
 Records to monitor closely if they improve: A+ and A- (A+ 278, A- 1,819 in the replay, 0 forward), starters at 28+ minutes (minutes MAE, 1,835 in-sample, 0 forward).
 How history is handled: Track Record, Signals and Grades are rebuilt each day from the logged leans, so every logged row keeps the minutes it was priced with and the new model applies from the first recorder run after merge (that date is the model-change date for any forward read). The restated replay above is the old-and-new comparison; nothing logged is rewritten.
 
@@ -144,3 +144,17 @@ How history is handled: Track Record, Signals and Grades are rebuilt each day fr
 ## Follow-ups built (2026-12-07)
 - **Vanished Questionable rows** (`prop_board.keep_vanished_questionable`, `scripts/check_vanished_questionable.py`): a Questionable player whose injury row disappears before tip stays Questionable unless NBA.com confirms him as a starter. Measured 2026-10-20 to 2026-12-06: 78 such players played 53.8%, against 84.6% of the 273 whose row changed to Available (and 0 of 249 who became Out, 80% of 5 who stayed Questionable). Before this a vanished row was priced as healthy (McDaniels, 2026-12-06: Questionable until 1:57pm CT, then gone, projected 35.0, did not play). The Questionable chance of playing used downstream is the frozen role rate (0.598 starters, 0.420 others). Not replayable on past props (the status feed changes, not logged rows).
 - **Lab record misses table**: "Biggest misses" now ranks only players who played; players projected but not announced out who did not play are listed in one line below it ("not misses"; books void their props). New days store the 12 biggest misses among players who played plus the 8 largest did-not-play projections (`dnp_rows`); older days are filtered on the page. No accuracy number changes.
+
+
+## Forward read, registered 2026-12-07 (before any forward row exists)
+Runner: `scripts/read_prop_minutes_forward.py FROM ROOT` (self-test: `--selftest`). FROM is the first tip day on the new model, the day PR 653 merges. Nothing is retuned (cap 3.0, STRETCH_B, scenario weighting) until every item that has enough rows has been read.
+Accrual in the 2026 record so far: starters averaging 28+ minutes about 41 a day (1,835 in 44 days); starters where GP was 3+ above raw about 6 a day (240 in 38); props the cap cut 3+ minutes about 8 a day (361 in 44). So the thresholds below arrive at roughly:
+| Item | Rows needed | About |
+|---|---|---|
+| M1 minutes: slot 14 (priced prop minutes) MAE <= slot 10 (pool GP) MAE and |bias| no larger, starters 28+ | 1,000 | 24 days |
+| M2 minutes: 8+ minute miss share for rows cut 3+ is not higher for slot 14 | 150 | 25 days |
+| P1 P(over) of props cut 3+ minutes is within 2 standard errors of the actual over rate (the replay found .45 against .52 to .57) | 300 | 37 days |
+| P2 same rows: model Brier not worse than the no-vig market Brier by more than 0.005 | 300 | 37 days |
+Signals and grades (A+, A, A-, strong tier) are reported against the market's own chance, not graded pass/fail: the A+ grade alone is about 6 props a day.
+If P1 or P2 FAIL: raise `PROP_MIN_CAP` (4.0 was the nearest tested value) or set `PROP_MIN_MODE = 'gp'`; if M1 or M2 FAIL: the minutes change did not hold and `'gp'` is restored for props. A WAIT is not a result.
+Context already in the record (old model, before the merge, rows 2026-12-01 to 2026-12-06): A+ 49 props 49.0% (edge -3.7, se 9.1), A 116 at 46.6% (-5.6, se 7.5), A- 201 at 48.8% (-3.3, se 4.4); a week this small is noise, but it is the baseline the forward read starts beside.

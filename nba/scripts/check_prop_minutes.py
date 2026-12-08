@@ -33,6 +33,27 @@ for i, team in enumerate(sorted(pr.state['teams'])):
         if abs(p1[a] - want) > 1e-9:
             print('FAIL 2', team, a, p1[a], want); fail += 1
         worst = max(worst, abs(p1[a] - raw[a]))
+# 5 mu_for uses the stretch term exactly as documented: mu = max(0, full + b x full x cut), full = base + v2 terms, cut = (GP's number - prop minutes) / prop minutes
+for i, team in enumerate(sorted(pr.state['teams'])[:8]):
+    g = {'id': f'syn{i}', 'tip': tip, 'home': team, 'away': 'XXX', 'spread': -4.5, 'season_type': 2}
+    rot = sorted(MG.rotation(pl, team, tip), key=lambda a: -pl[a]['ew'][1])
+    if len(rot) < 7:
+        continue
+    status = {rot[0]: 'Questionable'}
+    gm = pr.game_minutes(team, g, status, {})
+    for a, G in list(gm.items())[:6]:
+        for s_ in ('pts', 'reb', 'ast', '3pm'):
+            m_ = pr.mu_for(a, s_, g, {}, {}, team, status)
+            if not m_:
+                continue
+            _, p0 = pr.pidx.get(a, (team, None))
+            p_ = dict(p0 or {'id': a}, rate=G['rate'], grp=G['pos'])
+            t = pr.v2_terms(team, p_, s_, G['mu'][s_], G['min'], g)
+            full = G['mu'][s_] + sum(t.values())
+            cut = max(0.0, G['min_pool'] - G['min']) / G['min'] if G['min'] > 0 else 0.0
+            want = max(0.0, full + pr.STRETCH_B[s_] * full * cut)
+            if abs(want - m_['mu']) > 1e-9:
+                print('FAIL 5', team, a, s_, want, m_['mu']); fail += 1
 import json
 if os.path.exists('/tmp/board.json'):       # 4 cap mode on a live board: game_minutes never exceeds the pool number nor the scenario number + the cap
     b = json.load(open('/tmp/board.json')); st = PX.status_from_board(b); n = 0
