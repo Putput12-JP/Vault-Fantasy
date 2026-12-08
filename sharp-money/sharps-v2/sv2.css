@@ -1627,3 +1627,10 @@ html, html[data-sv2-skin="apple"] {
 .sv2 .sv2-tb .sv2-play b { color: var(--sv2-ink); font-size: 13px; }
 .sv2 .sv2-tb .sv2-chip, .sv2 .sv2-tb .sv2-fl, .sv2 .sv2-tb .sv2-mg { box-shadow: inset 0 0 0 1px var(--sv2-line); background: transparent; }
 .sv2 .sv2-tb-r:hover { background-color: var(--sv2-glass-row); }
+
+/* ===== Step 0 of Sharp Money V3 (2026-12-04): the evidence tier is a label, not a ranking. Forward results ordered the tiers the other way
+   (Clear 2-9 against Thin 19-7), so the gold ring, the Clear tint and the violet ring are removed and every tier chip is the same ink. ===== */
+.sv2-tier--clear, .sv2-tier--contested, .sv2-tier--mixed, .sv2-tier--thin { background: transparent; box-shadow: inset 0 0 0 1px var(--sv2-line); }
+.sv2-rec-hn th[scope="row"] { text-align: left; font-weight: 600; }
+.sv2-rec-hn th[scope="row"] small { display: block; margin-top: 2px; font-weight: 400; font-size: 12px; line-height: 1.3; color: var(--sv2-mut); }
+.sv2-rec-hn td { white-space: nowrap; }

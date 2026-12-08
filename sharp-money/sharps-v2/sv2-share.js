@@ -134,12 +134,12 @@
       };
     }
 
-    /* ---- chips: tier (word and pips, tier colour), move label (word and bars, neutral) */
+    /* ---- chips: tier (word only, neutral), move label (word and bars, neutral) */
     function chips() {
       var items = [], tr = d.tier && S(d.tier.word) ? d.tier : null, mv = d.move && S(d.move.word) ? d.move : null;
       if (tr) {
         var tf = f(700, 28), tw = Math.ceil(measure(tf, S(tr.word)));
-        items.push({ w: 22 + 3 * 22 + 4 + tw + 26, kind: 'tier', fo: tf, word: S(tr.word), key: tr.key, pips: Math.max(0, Math.min(3, tr.pips | 0)) });
+        items.push({ w: 22 + tw + 26, kind: 'tier', fo: tf, word: S(tr.word), key: tr.key, pips: Math.max(0, Math.min(3, tr.pips | 0)) });
       }
       if (mv) {
         var mf = f(700, 28), kf = f(600, 22), against = mv.key === 'against', kw = against ? 0 : Math.ceil(measure(kf, 'MOVE')) + 14, bw = against ? 0 : 3 * 12 + 10;
@@ -155,10 +155,9 @@
             var cx = M, cy = y + ri * 68;
             row.forEach(function (it) {
               if (it.kind === 'tier') {
-                var col = TIER_COL[it.key] || PAL.slate;
-                ops.push({ t: 'rect', x: cx, y: cy, w: it.w, h: 56, r: 28, fill: PAL.panel, stroke: col, lw: 2.5 });
-                for (var i = 0; i < 3; i++) ops.push({ t: 'circle', x: cx + 30 + i * 22, y: cy + 28, r: 7, fill: i < it.pips ? col : null, stroke: col, lw: 2 });
-                txt(ops, cx + 22 + 3 * 22 + 4, cy + 38, it.word, it.fo, PAL.ink);
+                /* neutral: the tier is a label, not a ranking (forward results have not ordered the tiers), so no pips and no tier colour */
+                ops.push({ t: 'rect', x: cx, y: cy, w: it.w, h: 56, r: 28, fill: PAL.panel, stroke: PAL.ring, lw: 2 });
+                txt(ops, cx + 22, cy + 38, it.word, it.fo, PAL.ink);
               } else {
                 ops.push({ t: 'rect', x: cx, y: cy, w: it.w, h: 56, r: 28, fill: PAL.panel, stroke: PAL.ring, lw: 2 });
                 var tx = cx + 24;
