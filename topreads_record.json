@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-08T19:07:19Z",
- "generated_ct": "Tue Dec 8, 1:07 PM CT",
+ "generated": "2026-12-08T19:36:47Z",
+ "generated_ct": "Tue Dec 8, 1:36 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9040,
- "pending": 132,
+ "ledger_rows": 9042,
+ "pending": 134,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5744,
-  "markets": 2872,
+  "rows": 5748,
+  "markets": 2874,
   "record": {
    "n": 2732,
    "w": 1409,
@@ -902,6 +902,25 @@
      "expires_ct": "Sun Dec 13, 12:00 PM CT",
      "start_utc": "2026-12-13T18:00:00Z",
      "price_to_beat": 110
+    },
+    {
+     "rule": "behind_spread_24h",
+     "key": "nfl:291031|sp|away",
+     "game": "LAC @ LV",
+     "sport": "nfl",
+     "market": "sp",
+     "prop": null,
+     "side": "away",
+     "side_label": "LAC +3.5",
+     "line": 3.5,
+     "book": "DraftKings",
+     "price": -118,
+     "fired_ct": "Tue Dec 8, 1:33 PM CT",
+     "fired_utc": "2026-12-08T19:33:43Z",
+     "hours_before": 121.52,
+     "expires_ct": "Sun Dec 13, 3:05 PM CT",
+     "start_utc": "2026-12-13T21:05:00Z",
+     "price_to_beat": 110
     }
    ]
   },
@@ -1023,10 +1042,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Tue Dec 8, 1:06 PM CT",
+   "cbb": "Tue Dec 8, 1:36 PM CT",
    "cfb": "Tue Dec 8, 1:06 PM CT",
-   "nba": "Tue Dec 8, 1:06 PM CT",
-   "nfl": "Tue Dec 8, 1:00 PM CT"
+   "nba": "Tue Dec 8, 1:36 PM CT",
+   "nfl": "Tue Dec 8, 1:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
