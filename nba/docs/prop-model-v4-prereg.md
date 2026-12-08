@@ -117,3 +117,11 @@ added by V4, and is not resolved here.
 
 Prior rounds: RAPM and garbage-time features were NO-GO (reverse-engineering-targets.md). F4's garbage-time part is
 therefore tested only as a minutes input, and counts as a repeat look in the log.
+
+## Looks 30 and 31 (registered 2026-12-08, before the runs)
+
+- Look 30: F3 injury-status history, 2025-26.
+- Look 31: F4 shot and game-state proxies, 2025-26. Garbage time was NO-GO before, so that part is a repeat look.
+
+Independent leak review of F3 and F4 (code-only read plus its own perturbation and power tests): CLEAN. Each family runs
+once on the incumbent walk rows; every outcome is reported.
