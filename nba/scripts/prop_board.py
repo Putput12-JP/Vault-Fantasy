@@ -377,12 +377,14 @@ def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None,
         qk[(R.info[pid][1], str(g['id']))].append(('Sleeper', 'sleeper', k))
 
     # injury report: current status per player on tonight's teams
-    inj, news = {}, []
+    inj, news, gl = {}, [], set()
     for k, v in (last.get('injuries') or {}).items():
         _, team, player = k.split('|', 2)
         pid = R.find(player, [g[s] for g in games for s in ('away', 'home') if squash(team) == squash(g.get(s + '_name'))])
         if pid:
             inj[pid] = (v[0], W('injuries', k))
+            if len(v) > 1 and (v[1] or '').lower().replace(' ', '').startswith(('gleague', 'g-league', 'twoway')):
+                gl.add(pid)       # on assignment / two-way: listed "Available" but not with the NBA team tonight (Nique Clifford, 2026-12-06: projected 14.8, DNP)
             news.append([W('injuries', k), pid, R.info[pid][0], R.info[pid][1], 'inj', v[0]])
     # NBA.com lineups: starting slot, Expected / Confirmed, Active / Inactive
     lu = {}
@@ -405,6 +407,7 @@ def build(games, last, meta, first, proj, now, sizes=None, when=None, wire=None,
     outs = {pid: (R.info[pid][1], st.split()[0].capitalize()) for pid, (st, _) in inj.items()
             if st and st.lower().startswith(('out', 'doubt'))}
     outs.update({pid: (R.info[pid][1], 'Inactive') for pid, (c, _) in lu.items() if c == 'X'})
+    outs.update({pid: (R.info[pid][1], 'Out') for pid in gl if pid not in outs})       # a G League assignment is out whatever the status column says
     outs = sorted([pid, t, s_] for pid, (t, s_) in outs.items())
 
     for e in props.values():

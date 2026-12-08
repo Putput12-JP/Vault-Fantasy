@@ -269,6 +269,11 @@ class Pricer:
                 pm[a] = v['min']
         for a, nm in self.blend_minutes(team, g, {a: v for a, v in pm.items() if a not in gp}).items():       # early-season blend (docs/early-minutes-blend-test.md): v2's correction, so only for players GP does not cover
             pm[a] = min(48.0, max(0.0, nm))
+        pool = dict(pm)                                    # the pool's conditional minutes (GP / v2 / blend), kept for the Lab's chance-of-playing view
+        if self.PROP_MIN_MODE == 'scenario':
+            for a, v in self.prop_minutes(team, g, status, cache, v2min).items():
+                if a in pm:
+                    pm[a] = v
         present = [info[a][3] for a in info]
         res = {}
         for a in info:
@@ -284,7 +289,7 @@ class Pricer:
                     mu[st_] = max(0.0, pm[a] * rate + pm[a] / 48.0 * (bb[0] * vs + bb[1] * vo + bb[2] * vs * rel + bb[3] * vo * rel))
                 else:
                     mu[st_] = max(0.0, pm[a] * rate)
-            res[a] = {'min': pm[a], 'min_v2': v2min[a], 'rate': rates, 'pos': pos, 'mu': mu, 'lab': a in labs, 'base': info[a][0], 'stt': info[a][1],
+            res[a] = {'min': pm[a], 'min_pool': pool[a], 'min_v2': v2min[a], 'rate': rates, 'pos': pos, 'mu': mu, 'lab': a in labs, 'base': info[a][0], 'stt': info[a][1],
                       'p_plays': gp[a]['p_plays'] if a in gp else None, 'p_rot': gp[a]['p_rot'] if a in gp else None}
         cache[key] = res
         return res
@@ -307,6 +312,43 @@ class Pricer:
         ids = sorted(rt)
         cm = RM.rescale([(rt[a]['p_plays'], gb[a] if a in gb else v2.get(a, rt[a]['min'])) for a in ids], self.ROTM['T'])
         cache[key] = {a: {'min': v, 'p_plays': rt[a]['p_plays'], 'p_rot': rt[a]['p_rot']} for a, v in zip(ids, cm)}
+        return cache[key]
+
+    # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
+    PROP_MIN_MODE = 'scenario'          # 'scenario' = this model; 'gp' = the old pool-stretched GP number (kept for the backtest and a one-line rollback)
+    PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
+
+    def prop_minutes(self, team, g, status, cache, v2):
+        """{pid: minutes if he plays} for the players the raw minutes GBM scores, else {} (v2 stays).
+        The GBM counts every non-Out teammate as playing. For each Questionable teammate u with P(plays) = q, the GBM is re-run with u Out, and
+        a player's minutes move by (1 - q) x (his minutes with u out - his minutes with everyone in). First order: interactions between two
+        Questionable teammates are ignored. A Questionable player's own number is conditional on him playing (his own row is not weighed).
+        No rescale to a team total anywhere: the old GP number spread the minutes of low-P(plays) players over everyone at once
+        (Podziemski 32.1 raw, 38.6 priced on 2026-12-07). v2's number is returned for no player here; the caller keeps it for players the GBM skips."""
+        key = ('pmin', team, str(g['id']))
+        if key in cache:
+            return cache[key]
+        cache[key] = {}
+        if self.example or (g or {}).get('season_type') == 1:
+            return {}
+        base = self.game_minutes_gbm(team, g, status, cache)
+        if len(base) < 7:
+            return {}
+        gbp = ((self.state or {}).get('gbm') or {}).get('players') or {}
+        qs = []
+        for a, stt in status.items():
+            if stt == 'Questionable' and a in base:
+                q = GP2.q_plays(stt, (gbp.get(str(a)) or [None] * 6)[5], None)
+                if q is not None and q < 1:
+                    qs.append((base[a], a, q))
+        qs = [x for x in sorted(qs, reverse=True)[:self.PROP_MIN_MAX_U]]
+        move = {a: 0.0 for a in base}
+        for _, u, q in qs:
+            alt = self.game_minutes_gbm(team, g, {**status, u: 'Out'}, {})
+            for a, m0 in base.items():
+                if a != u and a in alt:
+                    move[a] += (1.0 - q) * (alt[a] - m0)
+        cache[key] = {a: max(0.0, min(48.0, m + move[a])) for a, m in base.items()}
         return cache[key]
 
     # ── roster guard (docs/moved-players-results.md) ───────────────────────────────────────────────────────

@@ -6890,6 +6890,24 @@ function gameMinutes(team, g, cache){
     const k = gn ? (gn[team] || 0) + 1 : 0;
     if (eb && f3 && gn && g.season_type !== 1 && k >= eb.lo && k <= eb.hi) for (const a in pm){ if (a in gp) continue; const v = f3[a];
       if (v && v[0] === team && v.length - 1 >= eb.min_games) pm[a] = Math.min(48, Math.max(0, pm[a] + eb.w * (v.slice(1).reduce((x, y) => x + y, 0) / (v.length - 1) - pm[a]))); } }
+  const poolMin = {...pm};                                         // the pool's conditional minutes (GP / v2 / blend)
+  // Prop minutes (pricing.py prop_minutes, docs/prop-minutes-fix.md): the raw GBM's minutes if he plays, moved by (1 - q) x the change when each Questionable
+  // teammate (q = the frozen role rate) is out. No rescale to a team total: GP's stretch gave Podziemski 38.6 against a raw 32.1.
+  if (PS.mode !== 'example' && GBM_MODEL && state.gbm && g.season_type !== 1){
+    const rid = (D.teams[team] ? D.teams[team].players : []).map(p => p.id), st0 = cache.__status || {};
+    const base = gbmMinutes(GBM_MODEL, state.gbm, team, g, st0, rid);
+    if (Object.keys(base).length >= 7){
+      const qs = [];
+      for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
+      qs.sort((x, y) => y[0] - x[0]);
+      const move = {};
+      for (const [, u, q] of qs.slice(0, 4)){
+        const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
+        for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+      }
+      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, base[a] + (move[a] || 0)));
+    }
+  }
   const ids = Object.keys(info).map(Number);
   for (const a of ids){ const gs = gp[a] ? gp[a].min - v2min[a] : 0; parts[a].gp = gs; parts[a].rescale = v2min[a] - parts[a].pre; parts[a].blend = pm[a] - v2min[a] - gs; }
   // what-if: your minutes for tonight, the change moved to teammates by the Lab's rule (in proportion to minutes,
@@ -6921,7 +6939,7 @@ function gameMinutes(team, g, cache){
         mu[s] = Math.max(0, pm[a] * rate + pm[a] / 48 * (bb[0] * vs + bb[1] * vo + bb[2] * vs * rel + bb[3] * vo * rel));
       } else mu[s] = Math.max(0, pm[a] * rate);
     }
-    res[a] = {min: pm[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
+    res[a] = {min: pm[a], min_pool: poolMin[a], min_v2: v2min[a], rate: rates, pos, mu, base: info[a][0], stt: info[a][1], parts: parts[a], mine: mine.has(a), sdm: S(a).sdm, lab: labs.has(a),
       p_plays: gp[a] ? gp[a].p_plays : null, p_rot: gp[a] ? gp[a].p_rot : null};
   }
   cache[key] = res;

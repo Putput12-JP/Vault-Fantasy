@@ -403,9 +403,10 @@ def minutes_log(board, now):
                                round(eb[pid], 2) if pid in eb else None,
                                round(rt[pid]['min'], 2) if pid in rt else None, rt[pid]['size'] if pid in rt else None, rt[pid]['tgn'] if pid in rt else None,
                                rt[pid]['rank'] if pid in rt else None,
-                               round(G['min'], 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
+                               round(G.get('min_pool', G['min']), 2) if G.get('p_plays') is not None else None, round(G['p_plays'], 3) if G.get('p_plays') is not None else None,
                                round(g2[pid], 2) if pid in g2 else None,
-                               GP2.q_plays(status.get(pid), ((gbp.get(str(pid)) or [None] * 6)[5]), None)]       # slot 12: GP2 conditional minutes (shadow); slot 13: Q P(plays) for Questionable players only (shadow). GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
+                               GP2.q_plays(status.get(pid), ((gbp.get(str(pid)) or [None] * 6)[5]), None),
+                               round(G['min'], 2) if G.get('min_pool') is not None and G['min'] != G['min_pool'] else None]       # slot 12: GP2 conditional minutes (shadow); slot 13: Q P(plays) for Questionable players only (shadow); slot 14: the priced prop minutes (scenario model, docs/prop-minutes-fix.md) when it differs from the pool's GP number in slot 10. GP: the priced minutes from 2026-10-29 (docs/minutes-bakeoff-results.md)
                     meta[k] = {'game': str(g['id']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': pid,
                                'player': names.get(pid, str(pid)), 'team': team}
                 except Exception as e:                      # one player's bad field skips that player, not the game
