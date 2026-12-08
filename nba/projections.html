@@ -6890,6 +6890,7 @@ function gameMinutes(team, g, cache){
     const k = gn ? (gn[team] || 0) + 1 : 0;
     if (eb && f3 && gn && g.season_type !== 1 && k >= eb.lo && k <= eb.hi) for (const a in pm){ if (a in gp) continue; const v = f3[a];
       if (v && v[0] === team && v.length - 1 >= eb.min_games) pm[a] = Math.min(48, Math.max(0, pm[a] + eb.w * (v.slice(1).reduce((x, y) => x + y, 0) / (v.length - 1) - pm[a]))); } }
+  const PROP_MIN_CAP = 2.0;
   const poolMin = {...pm};                                         // the pool's conditional minutes (GP / v2 / blend)
   // Prop minutes (pricing.py prop_minutes, docs/prop-minutes-fix.md): the raw GBM's minutes if he plays, moved by (1 - q) x the change when each Questionable
   // teammate (q = the frozen role rate) is out. No rescale to a team total: GP's stretch gave Podziemski 38.6 against a raw 32.1.
@@ -6905,7 +6906,7 @@ function gameMinutes(team, g, cache){
         const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
         for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
       }
-      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, base[a] + (move[a] || 0)));
+      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, Math.min(pm[a], base[a] + (move[a] || 0) + PROP_MIN_CAP)));    // 'cap' mode: GP's number, never more than 2.0 minutes above the scenario number (pricing.py PROP_MIN_CAP)
     }
   }
   const ids = Object.keys(info).map(Number);

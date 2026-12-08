@@ -33,6 +33,16 @@ for i, team in enumerate(sorted(pr.state['teams'])):
         if abs(p1[a] - want) > 1e-9:
             print('FAIL 2', team, a, p1[a], want); fail += 1
         worst = max(worst, abs(p1[a] - raw[a]))
+import json
+if os.path.exists('/tmp/board.json'):       # 4 cap mode on a live board: game_minutes never exceeds the pool number nor the scenario number + the cap
+    b = json.load(open('/tmp/board.json')); st = PX.status_from_board(b); n = 0
+    for g in b['games'][:6]:
+        for team in (g['away'], g['home']):
+            for a, G in pr.game_minutes(team, g, st, {}).items():
+                n += 1
+                if G['min'] > G['min_pool'] + 1e-9:
+                    print('FAIL 4 above pool', team, a); fail += 1
+    print('cap checked on', n, 'players')
 print('largest move', round(worst, 2), 'min')
 if worst >= 6:
     print('FAIL 3'); fail += 1

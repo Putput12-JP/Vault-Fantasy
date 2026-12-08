@@ -57,3 +57,17 @@ Exploratory, NOT pre-registered (average 28+, by how far the pool stretch lifted
 
 Reading: C is fine when the stretch is small and clearly over-projects when it is 3+ minutes (bias +3.8, 8+ minute misses 20.8% against 9.2%). That is the Podziemski case. B is not a free swap: it runs 0.5 to 1.1 minutes low on starters, worst in the recent half. D cannot be replayed (historical state not kept); only 12 rows (5 at 28+) sit on teams with a logged Questionable player, so the Questionable weighting is untested. The "confirmed starters" row in the script is the lineup-posted flag, which is on for every row, so it is not a subgroup.
 Limits: one season so far, bootstrap by team-game, thresholds above chosen after seeing the data, so any rule built on the exploratory split needs a forward test.
+
+## Decision (2026-12-07, user): cap the stretch
+`PROP_MIN_MODE = 'cap'` (default): props use GP's number, never more than `PROP_MIN_CAP = 2.0` minutes above the scenario number (`min(GP, scenario + 2.0)`); it only ever lowers GP's number. Python (`pricing.py`) and the page template carry the same rule; `min_pool` keeps the uncapped pool number, ledger slot 14 logs the priced prop minutes. 2.0 was frozen between the exploratory buckets, not fitted.
+In-sample replay (average 28+, n=1,835; the same data that suggested the cap, so treat as a ceiling, not a result):
+| | MAE | bias | miss 8+ | E - C MAE, 95% |
+|---|---|---|---|---|
+| C (before) | 3.974 | +0.60 | 10.7% | |
+| E (cap 2.0) | 3.853 | +0.25 | 9.4% | -0.122 [-0.169, -0.074] |
+| E, first half | 4.158 | +0.66 | 12.2% | -0.160 |
+| E, second half | 3.523 | -0.18 | 6.5% | -0.080 |
+| E where C - B >= 3 (n=240) | 4.030 | +1.73 | 10.8% | -0.771 |
+Live example, GS vs NO 2026-12-07: Podziemski 38.6 to 34.1, Lendeborg 37.8 to 33.5, Green 30.6 to 27.4.
+Forward test: from the first slate after merge, same metrics on slot 14 vs slot 10, read after 300 starter rows (about 3 weeks). The cap is not retuned before then. Record to monitor closely if it improves: starters (28+), n=1,835 in-sample, 0 forward.
+Still open: Questionable weighting untested historically; McDaniels-style vanished rows; misses table split; historical prop records not restated.

@@ -23,6 +23,8 @@ for k, x in L_.items():
     rows.append({'day': L.tip_day(m['tip']), 'tg': f"{m['game']}|{m['team']}", 'act': st['minutes'], 'avg': v[1], 'A': v[0], 'B': g(4), 'C': g(10),
                  'five': g(3), 'q': g(13)})
 rows = [r for r in rows if r['B'] is not None and r['C'] is not None]
+for r in rows:
+    r['E'] = min(r['C'], r['B'] + 2.0)             # the frozen cap (pricing.py PROP_MIN_CAP); B stands in for the scenario number (identical without a Questionable teammate)
 print('rows with A, B, C:', len(rows), 'days', len({r['day'] for r in rows}))
 qteam = {r['tg'] for r in rows if r['q'] is not None}
 
@@ -73,3 +75,10 @@ for lab, f in (('C-B < 1', lambda d: d < 1), ('1 <= C-B < 3', lambda d: 1 <= d <
     for key in 'BC':
         mae, bias, m8 = stat(rs, key); print(f"    {key}: MAE {mae:.3f} bias {bias:+.2f} miss8 {m8:.1%}")
     d, lo, hi = boot(rs, 'B', 'C'); print(f"    B - C MAE diff {d:+.3f}  95% [{lo:+.3f}, {hi:+.3f}]")
+
+print("\nE = C capped at B + 2.0 (cap frozen before this run, but the data is the same data that suggested it: in-sample), avg>=28")
+for lab, rs in (('all 28+', pri), ('first half', [r for r in pri if r['day'] < half]), ('second half', [r for r in pri if r['day'] >= half]), ('C-B >= 3', [r for r in pri if r['C'] - r['B'] >= 3])):
+    print(f"  {lab}: n={len(rs)}")
+    for key in 'BCE':
+        mae, bias, m8 = stat(rs, key); print(f"    {key}: MAE {mae:.3f} bias {bias:+.2f} miss8 {m8:.1%}")
+    d, lo, hi = boot(rs, 'E', 'C'); print(f"    E - C MAE diff {d:+.3f}  95% [{lo:+.3f}, {hi:+.3f}]")

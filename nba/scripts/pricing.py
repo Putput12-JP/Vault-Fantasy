@@ -270,10 +270,10 @@ class Pricer:
         for a, nm in self.blend_minutes(team, g, {a: v for a, v in pm.items() if a not in gp}).items():       # early-season blend (docs/early-minutes-blend-test.md): v2's correction, so only for players GP does not cover
             pm[a] = min(48.0, max(0.0, nm))
         pool = dict(pm)                                    # the pool's conditional minutes (GP / v2 / blend), kept for the Lab's chance-of-playing view
-        if self.PROP_MIN_MODE == 'scenario':
+        if self.PROP_MIN_MODE in ('scenario', 'cap'):
             for a, v in self.prop_minutes(team, g, status, cache, v2min).items():
                 if a in pm:
-                    pm[a] = v
+                    pm[a] = v if self.PROP_MIN_MODE == 'scenario' else min(pm[a], v + self.PROP_MIN_CAP)      # the cap only ever lowers GP's number
         present = [info[a][3] for a in info]
         res = {}
         for a in info:
@@ -315,7 +315,8 @@ class Pricer:
         return cache[key]
 
     # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
-    PROP_MIN_MODE = 'scenario'          # 'scenario' = this model; 'gp' = the old pool-stretched GP number (kept for the backtest and a one-line rollback)
+    PROP_MIN_MODE = 'cap'               # 'cap' = GP's number, never more than PROP_MIN_CAP above the scenario number; 'scenario' = the scenario number alone; 'gp' = the old pool-stretched GP number (one-line rollback)
+    PROP_MIN_CAP = 2.0                  # minutes. Frozen 2026-12-07 between the backtest's buckets (stretch under 1: GP bias -0.8; 1 to 3: +1.1; 3+: +3.8), NOT fitted: forward test only (docs/prop-minutes-fix.md)
     PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
 
     def prop_minutes(self, team, g, status, cache, v2):
