@@ -4,7 +4,6 @@
 <link rel="icon" href="/vault-favicon-shield-dark.png"><!-- no favicon.ico on the site: without this the browser asks for /favicon.ico and logs a 404 -->
 <script>/* one Sharp Money page: phones are sent to the mobile layout in new/, ?view=classic overrides */try{var q=new URLSearchParams(location.search),v=q.get('view');try{if(v)sessionStorage.setItem('sm-view',v);else v=sessionStorage.getItem('sm-view')}catch(e){}var ph=matchMedia('(max-width:767px)').matches;if(ph&&v!=='classic')location.replace('new/'+location.search+location.hash)}catch(e){}</script>
 <script>try{var t=JSON.parse(localStorage.getItem('sm-theme'))||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.dataset.theme=t}catch(e){}</script>
-<script src="/auth/vault-switcher.js" defer></script>
 <script src="line-chart.js?v=2"></script>
 <script src="edge-board.js"></script>
 <script src="v2/gates.js?v=rules3"></script>
