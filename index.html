@@ -3580,7 +3580,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 }
 
 </style>
-<link rel="stylesheet" href="/football-sidebar.css?v=2">
+<link rel="stylesheet" href="/football-sidebar.css?v=3">
 </head>
 <body>
 <!-- ONYX ethereal shadow background, soft gold/charcoal smoke drifting at the bottom, only visible in onyx theme -->
@@ -13474,6 +13474,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-09T14:00', tag:'Improved', title:'New logo in the Football sidebar',
+    items:['The Vault Football header in the sidebar now shows the new Vault Fantasy logo.'] },
   { ts:'2026-12-09T13:00', tag:'New', title:'A new Vault Fantasy logo',
     items:['Vault has a new logo: the VF shield with the star. You will see it in the top bar, the phone menu, browser tabs, your home-screen icon, and shared trade cards and link previews.'] },
   { ts:'2026-12-08T21:00', tag:'Improved', title:'Prop Outlook is now private',
@@ -56566,7 +56568,7 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=5"></script>
+<script src="/football-sidebar.js?v=6"></script>
 <script src="/auth/vault-product-menu.js?v=2" defer></script>
 </body>
 </html>
