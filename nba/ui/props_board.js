@@ -19,6 +19,9 @@ window.PBX = (() => {
     Fanatics: ['FN', '#e11d2b', '#fff'], Caesars: ['CZR', '#0f3b33', '#e8c770'], Pinnacle: ['PIN', '#f26b21', '#fff'], Kalshi: ['K', '#00b386', '#fff'], Polymarket: ['PM', '#2e5bff', '#fff'],
     PrizePicks: ['PP', '#7b3fe4', '#fff'], prizepicks: ['PP', '#7b3fe4', '#fff'], Underdog: ['UD', '#f7c600', '#1a1500'], underdog: ['UD', '#f7c600', '#1a1500'], Sleeper: ['SL', '#1f2a44', '#7cf0ff'], sleeper: ['SL', '#1f2a44', '#7cf0ff']};
   const bkChip = n => { const b = BK[n] || [String(n || '?').slice(0, 2).toUpperCase(), '#555', '#fff']; return `<span class="pbx-bk" style="background:${b[1]};color:${b[2]}" title="${esc(PKN[n] || n)}">${b[0]}</span>`; };
+  // logo files live in nba/img/books/<slug>.svg; a book is listed in BK_LOGO once its file exists, otherwise it keeps the text badge above
+  const BK_LOGO = {ext: 'svg', have: []}, bkSlug = n => String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const bkLogo = n => BK_LOGO.have.includes(bkSlug(n)) ? `<img class="pbx-bkl" src="img/books/${bkSlug(n)}.${BK_LOGO.ext}" alt="${esc(PKN[n] || n)}" title="${esc(PKN[n] || n)}" height="22" loading="lazy">` : bkChip(n);
   const pToAm = p => p >= .5 ? -Math.round(100 * p / (1 - p)) : Math.round(100 * (1 - p) / p);
   const fmtAm = a => (a > 0 ? '+' : '') + a;
   const amNum = x => { if (x == null || x === '') return null; const n = +String(x).replace('−', '-'); return isFinite(n) && n !== 0 ? n : null; };
@@ -156,8 +159,8 @@ window.PBX = (() => {
   const face = x => `<span class="pbx-face"><span class="hs"><b>${esc(initials(x.r.name))}</b><img src="${phSrc(x.r.e.p)}" alt="" loading="lazy" onerror="this.remove()"></span>${PH && PH.logos && PH.logos[x.r.team] ? `<span class="lo"><img src="${PH.logos[x.r.team]}" alt=""></span>` : ''}</span>`;
   const injTag = r => { const i = r.inj && !/^available$/i.test(r.inj) ? r.inj : r.lu === 'X' ? 'Inactive' : ''; if (!i) return ''; return `<span class="pbx-tag ${/out|inactive/i.test(i) ? 'out' : ''}" title="${esc(i)}">${/^question/i.test(i) ? 'Q' : /^probable/i.test(i) ? 'P' : /^doubt/i.test(i) ? 'D' : esc(i)}</span>`; };
   const sideW = s => s === 'o' ? '<span class="ov">Over</span>' : '<span class="un">Under</span>';
-  const odds = x => x.best ? `<span class="pbx-odds">${bkChip(x.best.bk)}<b>${esc(priceTxt(x.best))}</b>${x.nb > 1 ? `<small>+${x.nb - 1}</small>` : ''}</span>`
-    : x.pk ? `<span class="pbx-odds">${bkChip(x.pk.bk)}<b>${esc(priceTxt(x.pk))}</b><small>pick'em</small></span>` : '<small class="muted">No price</small>';
+  const odds = x => x.best ? `<span class="pbx-odds">${bkLogo(x.best.bk)}<b>${esc(priceTxt(x.best))}</b>${x.nb > 1 ? `<small>+${x.nb - 1}</small>` : ''}</span>`
+    : x.pk ? `<span class="pbx-odds">${bkLogo(x.pk.bk)}<b>${esc(priceTxt(x.pk))}</b><small>pick'em</small></span>` : '<small class="muted">No price</small>';
   const edgeC = x => { if (x.edge == null) return '<span class="muted">-</span>';
     const tag = x.r.hold ? `<span class="pbx-gate hold" title="${esc(x.r.hold.why || x.r.hold.label || 'Held')}">HOLD</span>` : x.gate === 'go' ? '<span class="pbx-gate go">GO</span>' : x.gate === 'watch' ? '<span class="pbx-gate watch">WATCH</span>' : '';
     return `<span class="pbx-two"><b class="${x.edge > 0 ? 'pos' : 'neg'}">${sgn(x.edge * 100)}%</b>${tag}</span>`; };
@@ -1234,7 +1237,7 @@ window.PBX = (() => {
 .pbx-two small.up{color:var(--pbx-g)}.pbx-two small.dn{color:var(--pbx-r)}
 #pbx-root .pos{color:var(--pbx-g)}#pbx-root .neg{color:var(--pbx-r)}
 .pbx-odds{display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-.pbx-odds b{font-weight:600}.pbx-odds small{color:var(--fg3);font-size:11px}
+.pbx-bkl{height:22px;width:auto;max-width:60px;object-fit:contain;display:block;flex:none}.pbx-odds b{font-weight:600}.pbx-odds small{color:var(--fg3);font-size:11px}
 .pbx-bk{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:5px;font-size:9px;font-weight:800;letter-spacing:-.02em}
 .pbx-gate{font-size:9px;font-weight:800;letter-spacing:.04em;padding:1px 5px;border-radius:4px}
 .pbx-gate.go{background:color-mix(in srgb,var(--pbx-g) 22%,transparent);color:var(--pbx-g)}
