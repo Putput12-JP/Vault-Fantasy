@@ -59,3 +59,11 @@ nba/projections.full.html
 
 # Polymarket bot local state (orders, fills, raw responses)
 polymarket-bot/state/
+
+# secrets: never commit these (the repo is public)
+.env
+.env.*
+*.p12
+*serviceAccount*.json
+*service-account*.json
+*credentials*.json
