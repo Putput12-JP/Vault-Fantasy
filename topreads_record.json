@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-09T17:09:05Z",
- "generated_ct": "Wed Dec 9, 11:09 AM CT",
+ "generated": "2026-12-09T17:38:12Z",
+ "generated_ct": "Wed Dec 9, 11:38 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9080,
- "pending": 155,
+ "ledger_rows": 9084,
+ "pending": 159,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -802,6 +802,44 @@
      "expires_ct": "Thu Dec 10, 7:15 PM CT",
      "start_utc": "2026-12-11T01:15:00Z",
      "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13421|rec|2026w14|under",
+     "game": "Eli Raridon (NE TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "BetMGM",
+     "price": -135,
+     "fired_ct": "Wed Dec 9, 11:37 AM CT",
+     "fired_utc": "2026-12-09T17:37:07Z",
+     "hours_before": 31.63,
+     "expires_ct": "Thu Dec 10, 7:15 PM CT",
+     "start_utc": "2026-12-11T01:15:00Z",
+     "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:3214|rec_yd|2026w14|under",
+     "game": "Hunter Henry (NE TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 29.5 Receiving yards",
+     "line": 29.5,
+     "book": "BetMGM",
+     "price": -125,
+     "fired_ct": "Wed Dec 9, 11:37 AM CT",
+     "fired_utc": "2026-12-09T17:37:07Z",
+     "hours_before": 31.63,
+     "expires_ct": "Thu Dec 10, 7:15 PM CT",
+     "start_utc": "2026-12-11T01:15:00Z",
+     "price_to_beat": 142
     }
    ]
   },
@@ -1042,9 +1080,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 9, 11:08 AM CT",
+   "cbb": "Wed Dec 9, 11:37 AM CT",
    "cfb": "Wed Dec 9, 10:38 AM CT",
-   "nba": "Wed Dec 9, 11:08 AM CT",
+   "nba": "Wed Dec 9, 11:37 AM CT",
    "nfl": "Wed Dec 9, 11:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
