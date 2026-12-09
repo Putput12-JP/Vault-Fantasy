@@ -1,0 +1,39 @@
+name: lighthouse
+# Weekly performance, accessibility, best-practices and SEO check of the live public pages
+# against the floors in perf-budget.json. Not run on pull requests: scores are measured on the
+# deployed site, and the numbers move by a few points from run to run.
+on:
+  schedule:
+    - cron: '47 14 * * 1'   # Mondays, a half hour after the link check
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run Lighthouse
+        run: |
+          mkdir -p lh
+          i=0
+          for url in $(python3 -c "import json;print(' '.join(json.load(open('perf-budget.json'))['pages']))"); do
+            i=$((i+1))
+            npx --yes lighthouse@12 "$url" --chrome-flags="--headless=new --no-sandbox" \
+              --only-categories=performance,accessibility,best-practices,seo \
+              --output=json --output-path="lh/r$i.json" --quiet
+          done
+      - name: Compare with budget
+        run: python3 scripts/check_lighthouse.py lh/*.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-reports
+          path: lh/

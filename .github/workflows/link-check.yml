@@ -1,0 +1,20 @@
+name: link-check
+# Weekly check of the public pages for dead internal and external links.
+# Not run on pull requests, so an unrelated broken link can never block a merge.
+on:
+  schedule:
+    - cron: '17 14 * * 1'   # Mondays 8:17 AM Central (14:17 UTC)
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check links
+        run: python3 scripts/check_links.py

@@ -204,7 +204,8 @@ window.VaultAppearance = { init: init, open: open, close: close, reapply: functi
 <script type="module">
   const q = window.__vfQ;
   const local = !/^(www\.)?vaultfantasy\.com$/.test(location.hostname);
-  const optOut = navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true;
+  let _consent = null; try { _consent = localStorage.getItem('vault-consent'); } catch (e) {}
+  const optOut = _consent !== 'granted' || navigator.doNotTrack === '1' || window.doNotTrack === '1' || navigator.globalPrivacyControl === true; // analytics only after the user allowed it on vaultfantasy.com
   if (local || optOut){
     window.vfTrack = (n, p) => { if (local) window.__vfEvents.push([n, p || {}]); };
     if (local) q.forEach(([n, p]) => window.__vfEvents.push([n, p]));
