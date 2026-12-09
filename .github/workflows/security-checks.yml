@@ -1,0 +1,26 @@
+name: security-checks
+# The repo is public, so a committed secret is a published secret. Also runs the markup
+# neutraliser tests (auth/vault-sanitize.js), which protect against hostile team names.
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ['auth/**', 'tests/**', 'scripts/check_secrets.py', 'index.html']
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Secret scan
+        run: python3 scripts/check_secrets.py
+      - name: Sanitizer tests
+        run: node tests/sanitize.test.js
