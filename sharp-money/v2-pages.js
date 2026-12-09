@@ -541,8 +541,8 @@
       /* Plays remake: the best play opens as one ticket with the photo built into the card, the rest are compact rows. Same data and gates as the card; only the face changes. */
       var edge = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null), ev = edge == null ? '-' : spct(edge);
       var when1 = c.start ? when(c.start) : '', tagsH = tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.join('') + '</div>' : '';
-      var srcOf = function (hh) { var m = /<img[^>]*src="([^"]+)"/.exec(hh || ''); return m ? m[1].replace(/&amp;/g, '&') : ''; };
-      var isProp = c.kind === 'prop', imgA = srcOf(hero[0]), imgB = srcOf(hero[1]);
+      var srcOf = function (hh, px) { var m = /<img[^>]*src="([^"]+)"/.exec(hh || ''); var u = m ? m[1].replace(/&amp;/g, '&') : ''; return px ? u.replace(/w_\d+,h_\d+/, 'w_' + px + ',h_' + px) : u; };
+      var isProp = c.kind === 'prop', imgA = srcOf(hero[0], mode === 'row' ? 160 : 720), imgB = srcOf(hero[1]);
       var big = function (n, l, col) { return '<div style="display:grid;gap:2px"><span style="font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;color:' + (col || pal.text) + '">' + n + '</span><span style="font-size:13px;color:' + pal.mut + '">' + l + '</span></div>'; };
       var im = function (src, cls) { return src ? '<img class="' + cls + '" src="' + ESC(src) + '" alt="" onerror="this.remove()">' : ''; };
       if (mode === 'row') {
