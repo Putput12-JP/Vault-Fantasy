@@ -13474,6 +13474,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-08T21:00', tag:'Improved', title:'Prop Outlook is now private',
+    items:['Prop Outlook and Public Record are no longer shown in the sidebar or the phone menu for regular accounts.'] },
   { ts:'2026-12-08T20:00', tag:'Fixed', title:'Advanced Stats and the other missing pages are back in the sidebar',
     items:['Advanced Stats, Player Comparison, Game Logs, Offense Blueprints and Player Profile now sit under Research.',
            'Matchup and Lineup Compare are under My Team. Lineup Command, Trade Center, Waiver Command and Taxi Manager are under Portfolio.',
@@ -48667,7 +48669,7 @@ window.VaultMarketProj = (function () {
     // Desktop switches views from the nav dropdown (Betting → Game Markets /
     // Player Props), so the in-page toggle only exists on mobile, where the
     // bottom dock has no Betting dropdown.
-    if (isMobile()) { w.style.display = ''; w.className = 'bt-seg bt-viewseg-kit'; w.innerHTML = [['games', 'Games'], ['props', 'Props'], ['grades', 'Outlook'], ['record', 'Record'], ['calc', 'Calc']].map(o => '<button' + (o[0] === 'record' ? ' data-admin-only' : '') + (o[0] === view ? ' class="on"' : '') + ' data-bv="' + o[0] + '">' + o[1] + '</button>').join(''); w.querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.bv)); }
+    if (isMobile()) { w.style.display = ''; w.className = 'bt-seg bt-viewseg-kit'; w.innerHTML = [['games', 'Games'], ['props', 'Props'], ['grades', 'Outlook'], ['record', 'Record'], ['calc', 'Calc']].map(o => '<button' + (o[0] === 'record' || o[0] === 'grades' ? ' data-admin-only' : '') + (o[0] === view ? ' class="on"' : '') + ' data-bv="' + o[0] + '">' + o[1] + '</button>').join(''); w.querySelectorAll('button').forEach(b => b.onclick = () => setView(b.dataset.bv)); }
     else { w.style.display = 'none'; w.className = ''; w.innerHTML = ''; }
   }
   function infoText() {
@@ -50740,7 +50742,7 @@ function _adpLoadSleeperStats() {
     menu.innerHTML =
       '<button class="lc-mt-item active" data-view="games"><span class="ic">📊</span><span><b>Game Markets</b><small>Spreads · totals · moneylines</small></span></button>' +
       '<button class="lc-mt-item" data-view="props"><span class="ic">🎯</span><span><b>Player Props</b><small>Edge Board · every book</small></span></button>' +
-      '<button class="lc-mt-item" data-view="grades"><span class="ic">🅰️</span><span><b>Prop Outlook</b><small>0–100 grade · role + matchup</small></span></button>' +
+      '<button class="lc-mt-item" data-admin-only data-view="grades"><span class="ic">🅰️</span><span><b>Prop Outlook</b><small>0–100 grade · role + matchup</small></span></button>' +
       '<button class="lc-mt-item" data-admin-only data-view="record"><span class="ic">📈</span><span><b>Public Record</b><small>Every graded prop, settled</small></span></button>' +
       '<button class="lc-mt-item" data-view="calc"><span class="ic">🧮</span><span><b>Calculators</b><small>No-vig · EV · Kelly · parlay</small></span></button>';
     document.body.appendChild(menu);
@@ -50763,7 +50765,7 @@ function _adpLoadSleeperStats() {
       var it = e.target.closest('.lc-mt-item');
       if (!it) return;
       menu.classList.remove('show');
-      curView = ['props', 'grades', 'record', 'calc'].includes(it.dataset.view) && !(it.dataset.view === 'record' && !(window.VaultAdmin && VaultAdmin.is())) ? it.dataset.view : 'games';
+      curView = ['props', 'grades', 'record', 'calc'].includes(it.dataset.view) && !((it.dataset.view === 'record' || it.dataset.view === 'grades') && !(window.VaultAdmin && VaultAdmin.is())) ? it.dataset.view : 'games';
       markActive();
       window.showPage('betting');
       if (typeof window.vaultBettingView === 'function') window.vaultBettingView(curView);
@@ -56562,7 +56564,7 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=4"></script>
+<script src="/football-sidebar.js?v=5"></script>
 <script src="/auth/vault-product-menu.js?v=2" defer></script>
 </body>
 </html>
