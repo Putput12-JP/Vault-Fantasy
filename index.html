@@ -3,7 +3,7 @@
 <head>
 <!-- BUILD: VAULT-BUILD-20260530-115710 -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vault — Dynasty Intelligence for Fantasy Football</title>
 <!-- ═══ SEO / SOCIAL SHARE META (added 2026-08-20) ═══ -->
 <meta name="description" content="Vault is a free, league-synced war room for fantasy football. Live draft help, real-market trade values from 250,000+ Sleeper trades, lineup & waiver tools — dynasty and redraft.">
@@ -2157,6 +2157,14 @@ header {
   border-color:rgba(204,0,60,0.55)!important;
   box-shadow:0 0 0 3px rgba(204,0,60,0.12)!important;
   outline:none!important;
+}
+/* Light theme: the global input rule above hardcodes a dark navy fill, which left dark text and
+   placeholders on dark (about 1.4:1). :where() keeps this at the SAME specificity as that rule, so
+   it wins only by order and the chromeless search rules and .rs-decform below still override it. */
+:where([data-theme="light"]) .connect-input, :where([data-theme="light"]) input[type="text"],
+:where([data-theme="light"]) input[type="search"], :where([data-theme="light"]) .search-bar-full {
+  background:var(--s2)!important;
+  border-color:var(--border2)!important;
 }
 /* ── Chromeless search inputs ──
    Search fields sit inside a wrapper that already owns the border + focus
@@ -6569,7 +6577,7 @@ function pgsOpen(name, pos, team){
         <!-- Active badge -->
         <div id="sync-status-badge" style="display:inline-flex;align-items:center;gap:8px;padding:5px 14px;background:rgba(190,198,224,0.1);border:1px solid rgba(190,198,224,0.2);border-radius:9999px;margin-bottom:20px">
           <span style="width:8px;height:8px;border-radius:50%;background:#bec6e0;animation:pulse 2s ease-in-out infinite;display:inline-block"></span>
-          <span style="font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:0.10em;text-transform:uppercase;color:#bec6e0">Integration Active</span>
+          <span style="font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:0.10em;text-transform:uppercase;color:var(--text2)">Integration Active</span>
         </div>
         <h2 style="font-size:44px;font-weight:700;color:var(--text);letter-spacing:-0.04em;line-height:1.1;margin:0 0 16px;font-family:var(--font-sans)">Sleeper Integration</h2>
         <p style="font-size:15px;color:var(--muted);line-height:1.7;margin:0 0 32px;max-width:520px">Seamlessly connect your Sleeper leagues to the Vault for real-time draft analytics, automated pick exporting, and advanced roster management.</p>
@@ -6640,9 +6648,9 @@ function pgsOpen(name, pos, team){
 
         <!-- Security Protocol -->
         <div style="background:rgba(190,198,224,0.06);border-radius:16px;padding:24px;border:1px solid rgba(190,198,224,0.15)">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;color:#bec6e0">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;color:var(--text2)">
             <span style="font-size:18px">🛡</span>
-            <span style="font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:#bec6e0">VAULT SECURITY PROTOCOL</span>
+            <span style="font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:0.12em;text-transform:uppercase;color:var(--text2)">VAULT SECURITY PROTOCOL</span>
           </div>
           <p style="font-size:13px;color:var(--muted);line-height:1.7;margin:0">Your Sleeper API credentials are encrypted with AES-256 and never stored in plain text. Connection is established via secure OAuth 2.0 tunneling.</p>
         </div>
@@ -6660,7 +6668,7 @@ function pgsOpen(name, pos, team){
         <!-- Table header -->
         <div style="padding:20px 28px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center">
           <span style="font-family:var(--font-mono);font-size:10px;font-weight:500;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)">ACTIVE SLEEPER LEAGUES</span>
-          <button onclick="forceRefreshRosterData()" style="background:none;border:none;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#bec6e0;cursor:pointer;transition:color 150ms" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='#bec6e0'">REFRESH DATA</button>
+          <button onclick="forceRefreshRosterData()" style="background:none;border:none;font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--text2);cursor:pointer;transition:color 150ms" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">REFRESH DATA</button>
         </div>
         <!-- Column headers -->
         <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 80px;padding:10px 28px;border-bottom:1px solid rgba(255,255,255,0.05)">
@@ -8527,7 +8535,7 @@ function _resRenderLeaderboard(players) {  const body = document.getElementById(
       </div>
       <div style="display:flex;align-items:center;font-size:13px;font-weight:500;color:var(--muted);font-family:var(--font-mono)">${p.team||'—'}</div>
       <div style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:3px">
-        <span style="font-weight:700;color:#bec6e0;font-family:var(--font-mono);font-size:13px">${val.toLocaleString()}</span>
+        <span style="font-weight:700;color:var(--text2);font-family:var(--font-mono);font-size:13px">${val.toLocaleString()}</span>
         <div style="width:56px;height:3px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden">
           <div style="height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;width:${barWidth}%"></div>
         </div>
@@ -8680,7 +8688,7 @@ async function _resApplyOppFilter(opp) {
     const rows = results.slice(0,50).map(p => {
       const pc = posColors[p.pos]||'var(--muted)';
       const sid = (window.PLAYERS||[]).find(x=>norm(x.name)===norm(p.name))?.sleeperId || '';
-      const thumb = (u => u ? `<img src="${u}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid ${pc};flex-shrink:0" onerror="this.style.display='none'">` : '')(vaultHeadshot(p.name, sid, 36));
+      const thumb = (u => u ? `<img alt="" src="${u}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid ${pc};flex-shrink:0" onerror="this.style.display='none'">` : '')(vaultHeadshot(p.name, sid, 36));
       const wkDetail = p.weeks.map(w=>`Wk${w.wk}: ${(w.pts||0).toFixed(1)}`).join(' · ');
       return `<div onclick="openPlayerProfile('${ppArg(p.name)}','','${p.pos}','${p.team}')"
         style="display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 100ms"
@@ -9556,7 +9564,7 @@ async function findDrafts() {
     
     results.innerHTML = `
       <div style="display:flex;align-items:center;gap:10px;padding:12px;background:var(--s2);border-radius:var(--radius-md);margin-bottom:12px;border:1px solid var(--border)">
-        ${avatar ? `<img src="${avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border2)" onerror="this.style.display='none'">` : `<div style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">${displayName[0].toUpperCase()}</div>`}
+        ${avatar ? `<img alt="" src="${avatar}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1.5px solid var(--border2)" onerror="this.style.display='none'">` : `<div style="width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px">${displayName[0].toUpperCase()}</div>`}
         <div>
           <div style="font-size:14px;font-weight:600;color:var(--text)">${displayName}</div>
           <div style="font-size:12px;color:var(--rb)">✓ Connected · ${myTeamsData.length} league${myTeamsData.length!==1?'s':''} found</div>
@@ -12821,7 +12829,7 @@ function renderSuggestions() {
     }
     return `<div class="sug3 sug3-${kind}" style="--acc:${acc}" onclick="markMine('${sn}')" title="Draft ${nEsc}">
       <div class="sug3-av">
-        ${photo ? `<img src="${photo}" data-vh-n="${nEsc}" data-vh-sid="${sid}" data-vh-px="40" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        ${photo ? `<img alt="" src="${photo}" data-vh-n="${nEsc}" data-vh-sid="${sid}" data-vh-px="40" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
         <span class="sug3-av-fb" style="display:${photo?'none':'flex'}">${initials}</span>
       </div>
       <div class="sug3-body">
@@ -12877,7 +12885,7 @@ function renderSuggestions() {
             const gc = cand.grade ? cand.grade.color : 'var(--muted)';
             histCard = `<div class="sug3 sug3-hist" style="--acc:var(--value)" onclick="markMine('${sn}')" title="Draft ${nEsc}">
               <div class="sug3-av">
-                ${photo ? `<img src="${photo}" data-vh-n="${nEsc}" data-vh-sid="${sid}" data-vh-px="40" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+                ${photo ? `<img alt="" src="${photo}" data-vh-n="${nEsc}" data-vh-sid="${sid}" data-vh-px="40" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
                 <span class="sug3-av-fb" style="display:${photo?'none':'flex'}">${p.name.split(' ').map(w=>w[0]||'').join('').slice(0,2)}</span>
               </div>
               <div class="sug3-body">
@@ -13474,6 +13482,9 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-09T14:00', tag:'Improved', title:'Pinch-to-zoom and easier-to-read text',
+    items:['You can now pinch to zoom on your phone, so small text is easier to read.',
+           'Light mode: search boxes and some table numbers were hard to read and now have proper contrast.'] },
   { ts:'2026-12-08T21:00', tag:'Improved', title:'Prop Outlook is now private',
     items:['Prop Outlook and Public Record are no longer shown in the sidebar or the phone menu for regular accounts.'] },
   { ts:'2026-12-08T20:00', tag:'Fixed', title:'Advanced Stats and the other missing pages are back in the sidebar',
@@ -16738,7 +16749,7 @@ async function renderOverview() {
     const c = _posC[p.pos]||'var(--muted)';
     return `<div class="mth-strip-item" onclick="openPlayerProfile('${(p.name||'').replace(/'/g,"\\'")}','${p.sleeperId||''}','${p.pos}','${p.team||''}')">
       <div class="mth-strip-slot" style="color:${c}">${p.slotLabel||p.pos}</div>
-      <div class="mth-strip-photo" style="border-color:${c}33">${ph?`<img src="${ph}" onerror="this.style.display='none';this.parentNode.textContent='${(p.name||'?').slice(0,1)}'">`:`${(p.name||'?').slice(0,1)}`}</div>
+      <div class="mth-strip-photo" style="border-color:${c}33">${ph?`<img alt="" src="${ph}" onerror="this.style.display='none';this.parentNode.textContent='${(p.name||'?').slice(0,1)}'">`:`${(p.name||'?').slice(0,1)}`}</div>
       <div class="mth-strip-name">${_surname(p.name)}</div>
       <div class="mth-strip-team">${p.team||''}</div>
     </div>`;
@@ -16752,7 +16763,7 @@ async function renderOverview() {
     const rows = players.map(p => {
       const ph = _photoFor(p); const age = _ageFor(p);
       return `<div class="mth-pg-row" onclick="openPlayerProfile('${(p.name||'').replace(/'/g,"\\'")}','${p.sleeperId||''}','${p.pos}','${p.team||''}')">
-        <div class="mth-pg-photo">${ph?`<img src="${ph}" onerror="this.style.display='none'">`:''}</div>
+        <div class="mth-pg-photo">${ph?`<img alt="" src="${ph}" onerror="this.style.display='none'">`:''}</div>
         <div class="mth-pg-info">
           <div class="mth-pg-name">${p.name}</div>
           <div class="mth-pg-meta">${p.team||'FA'}${age?` · ${age}y`:''}</div>
@@ -16882,7 +16893,7 @@ async function renderOverview() {
     const up=[...m].sort((a,b)=>b.tr-a.tr).slice(0,3);
     const dn=[...m].sort((a,b)=>a.tr-b.tr).slice(0,3);
     const row=p=>{ const ph=_photoFor(p); const isUp=p.tr>=0, col=isUp?'var(--rb)':'var(--qb)';
-      return `<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)"><div class="mth-pg-photo" style="width:30px;height:30px">${ph?`<img src="${ph}" onerror="this.style.display='none'">`:''}</div><div style="flex:1;min-width:0"><div class="mth-pg-name">${_surname(p.name)}</div><div class="mth-pg-meta">${p.team||'FA'} · ${p.pos}</div></div>${_ccSparkline(p.tr)}<div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:${col};width:48px;text-align:right">${isUp?'+':''}${p.tr}</div></div>`;
+      return `<div style="display:flex;align-items:center;gap:9px;padding:7px 0;border-bottom:1px solid var(--border)"><div class="mth-pg-photo" style="width:30px;height:30px">${ph?`<img alt="" src="${ph}" onerror="this.style.display='none'">`:''}</div><div style="flex:1;min-width:0"><div class="mth-pg-name">${_surname(p.name)}</div><div class="mth-pg-meta">${p.team||'FA'} · ${p.pos}</div></div>${_ccSparkline(p.tr)}<div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:${col};width:48px;text-align:right">${isUp?'+':''}${p.tr}</div></div>`;
     };
     return `<div class="cc-card" style="margin-top:16px">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><span class="cc-lab">Risers & Fallers</span><span style="font-family:var(--font-mono);font-size:10px;color:var(--muted)">30-day dynasty value</span></div>
@@ -16944,7 +16955,7 @@ async function renderOverview() {
     <!-- LEFT: Team profile card -->
     <div class="mth-profile">
       <div class="mth-profile-head">
-        <div class="mth-avatar">${_avatarUrl?`<img src="${_avatarUrl}" onerror="this.style.display='none';this.parentNode.textContent='${_managerName.slice(0,2).toUpperCase()}'">`:_managerName.slice(0,2).toUpperCase()}</div>
+        <div class="mth-avatar">${_avatarUrl?`<img alt="" src="${_avatarUrl}" onerror="this.style.display='none';this.parentNode.textContent='${_managerName.slice(0,2).toUpperCase()}'">`:_managerName.slice(0,2).toUpperCase()}</div>
         <div>
           <div class="mth-mgr-label">DYNASTY MANAGER</div>
           <div class="mth-mgr-name">${_managerName}</div>
@@ -16973,7 +16984,7 @@ async function renderOverview() {
         <div class="mth-snap-title" style="display:flex;align-items:center;justify-content:space-between;gap:8px">POSITIONAL STRENGTH <span class="vf-livechip"><span class="d"></span>LIVE FC</span></div>
         ${['QB','RB','WR','TE'].map(_posBar).join('')}
         <div class="mth-ps-row">
-          <span class="mth-ps-pos" style="color:#bec6e0">Picks</span>
+          <span class="mth-ps-pos" style="color:var(--text2)">Picks</span>
           <div class="mth-ps-track"><div class="mth-ps-fill" style="width:${_picksCount>=8?80:_picksCount>=4?50:25}%;background:${_picksInfo.color}"></div></div>
           <span class="mth-ps-rank">${_picksCount}</span>
           <span class="mth-ps-label" style="color:${_picksInfo.color}">${_picksInfo.label}</span>
@@ -17021,7 +17032,7 @@ async function renderOverview() {
     <!-- Team Grade card, composite of all positions -->
     <div style="background:rgba(28,43,60,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px;position:relative;overflow:hidden;backdrop-filter:blur(12px)">
       <div style="position:absolute;top:12px;right:16px;font-size:64px;opacity:0.06;pointer-events:none;line-height:1">★</div>
-      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:#bec6e0;margin-bottom:16px">TEAM GRADE
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:var(--text2);margin-bottom:16px">TEAM GRADE
         <span title="Composite grade averaged across all position groups (QB/RB/WR/TE). Each position is graded on average FantasyCalc dynasty SF value: A+ = elite depth, A = strong, B = average, C/D = needs work. Scale reflects your position relative to league average." style="cursor:help;font-size:11px;opacity:0.5;margin-left:4px">ⓘ</span>
       </div>
       <div style="display:flex;align-items:baseline;gap:14px;margin-bottom:20px">
@@ -17036,7 +17047,7 @@ async function renderOverview() {
 
     <!-- Season Projection card -->
     <div style="background:rgba(28,43,60,0.4);border:1px solid rgba(255,255,255,0.08);border-radius:20px;padding:32px;backdrop-filter:blur(12px)">
-      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:#bec6e0;margin-bottom:16px">SEASON PROJECTION
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:var(--text2);margin-bottom:16px">SEASON PROJECTION
         <span title="Estimated season fantasy points based on your roster's total dynasty value. Formula: (sum of player dynasty values) ÷ 100. Ceiling = ×1.155 (best case), Floor = ×0.85 (worst case). Scales with your roster quality, higher dynasty value = higher projected output." style="cursor:help;font-size:11px;opacity:0.5;margin-left:4px">ⓘ</span>
       </div>
       <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:28px">
@@ -17057,7 +17068,7 @@ async function renderOverview() {
 
     <!-- Vault Status card, distinct gradient treatment -->
     <div style="background:linear-gradient(135deg,var(--s1),var(--s3));border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:32px;box-shadow:0 8px 32px rgba(0,0,0,0.3)">
-      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:#bec6e0;margin-bottom:16px">VAULT STATUS</div>
+      <div style="font-size:10px;font-weight:500;letter-spacing:0.18em;text-transform:uppercase;font-family:var(--font-mono);color:var(--text2);margin-bottom:16px">VAULT STATUS</div>
       <div style="display:flex;align-items:center;gap:16px;margin-bottom:28px">
         <div style="width:56px;height:56px;border-radius:50%;background:rgba(204,0,60,0.18);border:1px solid rgba(204,0,60,0.35);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:26px"><span data-reicon="lock" data-rsize="24"></span></div>
         <div>
@@ -17154,7 +17165,7 @@ async function renderOverview() {
     })()}
     <!-- View full roster -->
     <div style="text-align:center;padding:16px;border-top:1px solid rgba(255,255,255,0.05)">
-      <button onclick="setOvTab('roster')" style="font-size:10px;font-weight:600;letter-spacing:0.14em;font-family:var(--font-mono);text-transform:uppercase;color:#bec6e0;background:none;border:none;cursor:pointer;padding:8px 16px;transition:color 150ms" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='#bec6e0'">
+      <button onclick="setOvTab('roster')" style="font-size:10px;font-weight:600;letter-spacing:0.14em;font-family:var(--font-mono);text-transform:uppercase;color:var(--text2);background:none;border:none;cursor:pointer;padding:8px 16px;transition:color 150ms" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">
         VIEW FULL ROSTER (${roster.length} PLAYERS)
       </button>
     </div>
@@ -17175,7 +17186,7 @@ async function renderOverview() {
       <div style="background:var(--s3);border-radius:19px;padding:28px;height:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,0.05)">
         <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
           <span style="font-size:20px"><span data-reicon="bulb" data-rsize="20"></span></span>
-          <span style="font-size:9px;font-weight:700;letter-spacing:0.14em;font-family:var(--font-mono);text-transform:uppercase;color:#bec6e0">VAULT RECOMMENDATION</span>
+          <span style="font-size:9px;font-weight:700;letter-spacing:0.14em;font-family:var(--font-mono);text-transform:uppercase;color:var(--text2)">VAULT RECOMMENDATION</span>
         </div>
         <p style="font-size:14px;font-style:italic;color:var(--text2);line-height:1.8;margin:0">"${suggestedDir}"</p>
       </div>
@@ -18912,11 +18923,11 @@ function renderBoard(){
   const _bdAv=(name,sid,pos,team)=>{
     if(pos==='DEF' && team && typeof vaultTeamLogo==='function'){
       const tl=vaultTeamLogo(team);
-      if(tl) return `<img class="adp-bd-av" src="${tl}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>DEF</div>'" loading="lazy" alt="">`;
+      if(tl) return `<img alt="" class="adp-bd-av" src="${tl}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>DEF</div>'" loading="lazy" alt="">`;
     }
     const _sid=(typeof vaultPidFor==='function')?vaultPidFor(name,sid):(sid||'');
     const u=(typeof vaultHeadshot==='function')?vaultHeadshot(name,_sid,48):'';
-    return u?`<img class="adp-bd-av" src="${u}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>${pos||'?'}</div>'" loading="lazy" alt="">`:`<div class="adp-bd-av-fb">${pos||'?'}</div>`;
+    return u?`<img alt="" class="adp-bd-av" src="${u}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>${pos||'?'}</div>'" loading="lazy" alt="">`:`<div class="adp-bd-av-fb">${pos||'?'}</div>`;
   };
 
   
@@ -20494,7 +20505,7 @@ function renderMovers() {
     const posBg = {QB:'rgba(255,102,128,0.15)',RB:'rgba(61,204,122,0.15)',WR:'rgba(123,208,255,0.15)',TE:'rgba(245,200,66,0.15)'}[p.pos]||'rgba(255,255,255,0.08)';
     return `<div onclick="openPlayerProfile('${ppArg(p.name)}','${sid}','${p.pos}','')" style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background 100ms" onmouseover="this.style.background='rgba(190,198,224,0.04)'" onmouseout="this.style.background=''">
       <div style="position:relative;width:34px;height:34px;flex-shrink:0">
-        ${photoUrl ? `<img src="${photoUrl}" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,0.1);background:${posBg}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
+        ${photoUrl ? `<img alt="" src="${photoUrl}" style="width:34px;height:34px;border-radius:8px;object-fit:cover;border:1px solid rgba(255,255,255,0.1);background:${posBg}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
         <div style="width:34px;height:34px;border-radius:8px;background:${posBg};display:${photoUrl?'none':'flex'};align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${posCol}">${p.name.split(' ').map(w=>w[0]).join('').slice(0,2)}</div>
       </div>
       <div style="flex:1;min-width:0">
@@ -21623,7 +21634,7 @@ function renderSyncLeagues() {
 
     return `<div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 80px;padding:18px 28px;border-bottom:1px solid rgba(255,255,255,0.04);transition:background 100ms" onmouseover="this.style.background='rgba(190,198,224,0.03)'" onmouseout="this.style.background=''">
       <div style="display:flex;align-items:center;gap:12px">
-        <div style="width:38px;height:38px;border-radius:8px;background:rgba(39,54,71,0.8);border:1px solid rgba(144,144,151,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#bec6e0;flex-shrink:0;font-family:var(--font-sans)">${initials}</div>
+        <div style="width:38px;height:38px;border-radius:8px;background:rgba(39,54,71,0.8);border:1px solid rgba(144,144,151,0.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--text2);flex-shrink:0;font-family:var(--font-sans)">${initials}</div>
         <div>
           <div style="font-size:14px;font-weight:600;color:var(--text);font-family:var(--font-sans)">${lg.name || 'My League'}</div>
           <div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);letter-spacing:0.04em;margin-top:2px">ID: ${lg.league_id || '—'}</div>
@@ -21635,7 +21646,7 @@ function renderSyncLeagues() {
       <div style="display:flex;align-items:center">${statusDot}</div>
       <div style="display:flex;align-items:center;font-size:11px;color:var(--muted);font-family:var(--font-mono)">${syncLabel}</div>
       <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;opacity:0.2;transition:opacity 150ms" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.2'">
-        <button onclick="ovLeagueId='${lg.league_id}';teamsLeagueId='${lg.league_id}';renderOverview();showPage('overview')" style="background:none;border:none;cursor:pointer;font-size:16px;color:#bec6e0;transition:color 150ms" title="Sync this league" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='#bec6e0'">↺</button>
+        <button onclick="ovLeagueId='${lg.league_id}';teamsLeagueId='${lg.league_id}';renderOverview();showPage('overview')" style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--text2);transition:color 150ms" title="Sync this league" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text2)'">↺</button>
         <button style="background:none;border:none;cursor:pointer;font-size:16px;color:var(--muted);transition:color 150ms" title="Remove league" onmouseover="this.style.color='#ffb3b6'" onmouseout="this.style.color='var(--muted)'"><span data-reicon="trash" data-rsize="16"></span></button>
       </div>
     </div>`;
@@ -23713,7 +23724,7 @@ function _lcStashHtml(plan, lid, sel){
     const isStarter = starting.has(String(c.pid));
     return `<div class="lcs-row${on?'':' off'}" ${atCap?'':`onclick="event.stopPropagation();lcStashToggle('${lid}','${c.pid}')"`} ${atCap?'style="cursor:default"':''}>
       <span class="bx${on?' on':''}">${on?'✓':''}</span>
-      <img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(c.name,c.pid,28):'')}" onerror="this.style.visibility='hidden'">
+      <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(c.name,c.pid,28):'')}" onerror="this.style.visibility='hidden'">
       <span class="nm">${c.name}${c.pos?` <span class="cx-pos ${c.pos}">${c.pos}</span>`:''} <span class="yr">${c.yrs===0?'rookie':c.yrs+'y'}</span>${isStarter?' <span class="lcs-st">Starting</span>':''}</span>
       <span class="vv">${c.val?c.val.toLocaleString():'—'}</span>
     </div>`;
@@ -24658,7 +24669,7 @@ function _tcSide(t, rosterId, d, entry, kind){
   const rows = assets.map(a => {
     const v = a.value;
     if(a.type==='player'){
-      return `<div class="cx-pchip"><img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(a.name,a.pid,30):'')}" onerror="this.style.visibility='hidden'"><div class="pi"><div class="pn"><span>${a.name}</span>${a.pos?`<span class="cx-pos ${a.pos}">${a.pos}</span>`:''}</div></div><span class="pv">${v?v.toLocaleString():'—'}</span></div>`;
+      return `<div class="cx-pchip"><img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(a.name,a.pid,30):'')}" onerror="this.style.visibility='hidden'"><div class="pi"><div class="pn"><span>${a.name}</span>${a.pos?`<span class="cx-pos ${a.pos}">${a.pos}</span>`:''}</div></div><span class="pv">${v?v.toLocaleString():'—'}</span></div>`;
     }
     if(a.type==='pick'){
       return `<div class="cx-pchip"><span class="pav">${a.round}</span><div class="pi"><div class="pn"><span>${a.name}</span> <span class="cx-pos PICK">PICK</span></div></div><span class="pv">${v?v.toLocaleString():'—'}</span></div>`;
@@ -25404,7 +25415,7 @@ async function renderWaiverCommand(force){
     const dropMeta = blocked ? `<span style="color:var(--red2)">${r.issues.length} roster issue${r.issues.length>1?'s':''}</span>` : (r.worst?`drop ${r.worst.name}`:'');
     return `<tr class="cx-main">
       <td class="l"><div class="cx-lg"><span class="cx-lgb">${_cxInit(r.d.lg.name)}</span><div><div class="cx-lgn">${r.d.lg.name}</div>${dropMeta?`<div class="cx-lgm">${dropMeta}</div>`:''}</div></div></td>
-      <td class="l">${r.bestFA?`<div class="cx-lg"><img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(r.bestFA.name,r.bestFA.pid,30):'')}" onerror="this.style.visibility='hidden'" style="width:30px;height:30px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0"><div><div class="cx-lgn">${r.bestFA.name}${r.bestFA.pos?` <span class="cx-pos ${r.bestFA.pos}">${r.bestFA.pos}</span>`:''}</div><div class="cx-lgm">value ${r.bestFA.val.toLocaleString()}</div></div></div>`:'<span class="cx-mut">No upgrade available</span>'}</td>
+      <td class="l">${r.bestFA?`<div class="cx-lg"><img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(r.bestFA.name,r.bestFA.pid,30):'')}" onerror="this.style.visibility='hidden'" style="width:30px;height:30px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0"><div><div class="cx-lgn">${r.bestFA.name}${r.bestFA.pos?` <span class="cx-pos ${r.bestFA.pos}">${r.bestFA.pos}</span>`:''}</div><div class="cx-lgm">value ${r.bestFA.val.toLocaleString()}</div></div></div>`:'<span class="cx-mut">No upgrade available</span>'}</td>
       <td>${r.proj!=null?`<span class="cx-num" title="${r.projSrc} projection">${r.proj.toFixed(1)}</span>`:'<span class="cx-mut">—</span>'}</td>
       <td>${r.diff>0?`<span class="cx-num pos">+${r.diff.toLocaleString()}</span>`:'<span class="cx-mut">—</span>'}</td>
       <td>${r.openSpots>0?`<span class="cx-badge cx-b-green">${r.openSpots} spot${r.openSpots>1?'s':''}</span>`:'<span class="cx-badge cx-b-muted">roster full</span>'}</td>
@@ -25498,7 +25509,7 @@ async function wcLeagueBrowser(lid){
       const shown = pr != null ? pr.toFixed(1) : '—';
       const tip = pr != null ? ` title="${feed.source} week ${feed.week} projection"` : '';
       return `<div class="wcfa-r">
-        <img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.display='none'">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.display='none'">
         <div class="wcfa-nm"><div>${p.name} <span class="pos">${p.pos} ${p.team?'· '+p.team:''}</span></div>
           <div class="wcfa-sub">${p.val.toLocaleString()} val · <b>${shown}</b> proj</div></div>
         <span class="wcfa-v">${p.val.toLocaleString()}</span>
@@ -25647,14 +25658,14 @@ async function renderTaxiCommand(){
     const full = v.open<=0;
     const onTaxiRows = v.onTaxi.length ? v.onTaxi.map(p => `
       <div class="cx-txr">
-        <img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
         <span class="nm">${p.name}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}${p.agedOut?' <span class="cx-aged">AGED OUT</span>':''}</span>
         <span class="vv">${p.val?p.val.toLocaleString():'—'}</span>
         ${conn.connected?`<button class="cx-btn ${p.agedOut?'red':'outline'} sm" onclick="txRemove('${lid}','${p.pid}')">Remove</button>`:''}
       </div>`).join('') : `<div class="cx-mut" style="font-size:12px;padding:7px 0">No players on taxi</div>`;
     const eligRows = v.eligible.length ? v.eligible.slice(0,12).map(p => `
       <div class="cx-txr">
-        <img src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
         <span class="nm">${p.name}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}</span>
         <span class="vv">${p.val?p.val.toLocaleString():'—'}</span>
         ${conn.connected?`<button class="cx-btn ${full?'outline':'green'} sm" ${full?'disabled':''} title="${full?'Taxi is full — remove someone first':'Move to taxi (frees an active roster spot)'}" onclick="txAdd('${lid}','${p.pid}')">${_cxIc('plus',13)}Taxi</button>`:''}
@@ -28690,7 +28701,7 @@ function pickYear(year) {
 
   function boot(){
     injectIcons();
-    // Empty <img src=""> resolves to the page URL and 404s, strip until real src is set
+    // Empty <img alt="" src=""> resolves to the page URL and 404s, strip until real src is set
     [].slice.call(document.querySelectorAll('img')).forEach(function(im){ if(!im.getAttribute('src')) im.removeAttribute('src'); });
     ensureDD(); refreshDD(); watchSelect();
     // Exposed so a resume/heal that sets header-league-select.value programmatically
@@ -38177,7 +38188,7 @@ function _buildRedraftView(d){
   var stand = d.powerRank?('#'+d.powerRank):'—';
   var rec = d.rec?(d.rec.w+'-'+d.rec.l+(d.rec.t?'-'+d.rec.t:'')):'0-0';
   var ident = '<div class="rdv-ident">'
-    + '<div class="rdv-crest">'+(d.avatarUrl?'<img src="'+d.avatarUrl+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(d.managerName)+'\'">':_rdvInitials(d.managerName))+'</div>'
+    + '<div class="rdv-crest">'+(d.avatarUrl?'<img alt="" src="'+d.avatarUrl+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(d.managerName)+'\'">':_rdvInitials(d.managerName))+'</div>'
     + '<div class="rdv-who"><h1>'+(d.teamName||d.leagueName||'My Team')+'</h1>'
     + '<div class="meta">@'+(d.managerName||'manager')+' · <b>'+(d.leagueName||'League')+'</b> · '+(d.teamsN||12)+'-team redraft · '+(d.scoring||'PPR')+'</div></div>'
     + '<div class="rdv-stats">'
@@ -38221,7 +38232,7 @@ function _buildRedraftView(d){
   var dn=movers.slice().sort(function(a,b){return a.tr-b.tr;}).slice(0,2);
   function mvRow(p){ var c=p.tr>=0?'var(--rr)':'var(--rlose)'; var ph=vaultHeadshot(p.name, p.sid, 32);
     var clk=(p.pos!=='DEF'&&p.name)?' style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"':'';
-    return '<div class="rdv-mv"'+clk+'><span class="a" style="background:'+(posC[p.pos]||'#7d8aa0')+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+p.pos+'\'">':p.pos)+'</span><span class="nm">'+_rdvSurname(p.name)+'<span>'+(p.team||'')+'</span></span><span class="d" style="color:'+c+'">'+(p.tr>=0?'+':'')+p.tr+'</span></div>';
+    return '<div class="rdv-mv"'+clk+'><span class="a" style="background:'+(posC[p.pos]||'#7d8aa0')+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+p.pos+'\'">':p.pos)+'</span><span class="nm">'+_rdvSurname(p.name)+'<span>'+(p.team||'')+'</span></span><span class="d" style="color:'+c+'">'+(p.tr>=0?'+':'')+p.tr+'</span></div>';
   }
   var moversHtml = (up.length||dn.length)
     ? '<div class="rdv-two" style="gap:0 22px"><div><div class="rdv-st" style="margin-bottom:5px"><div class="k" style="color:var(--rr)">▲ Trending up</div></div>'+(up.map(mvRow).join('')||'<div class="rdv-pmeta">—</div>')+'</div><div><div class="rdv-st" style="margin-bottom:5px"><div class="k" style="color:var(--rlose)">▼ Trending down</div></div>'+(dn.map(mvRow).join('')||'<div class="rdv-pmeta">—</div>')+'</div></div>'
@@ -38275,7 +38286,7 @@ function _buildRedraftPreview(d){
   var tileHealth='<div class="mth-snap-item"><span class="mth-snap-k">🩹 Roster Health</span><span class="mth-snap-v">'+activeN+'/'+rosterN+' <span class="mth-snap-rank">active</span></span></div>';
 
   /* ── LEFT: manager rail ── */
-  var avatar='<div class="mth-avatar">'+(d.avatarUrl?'<img src="'+_rrpEsc(d.avatarUrl)+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(d.managerName)+'\'">':_rdvInitials(d.managerName))+'</div>';
+  var avatar='<div class="mth-avatar">'+(d.avatarUrl?'<img alt="" src="'+_rrpEsc(d.avatarUrl)+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(d.managerName)+'\'">':_rdvInitials(d.managerName))+'</div>';
   var tierLabel = (winPct>=0.6?'🔥 Playoff Track':winPct>=0.4?'Playoff Hunt':gp?'Chasing':'Season Start');
   var heroStats='<div class="mth-hero-stats">'
     + '<div class="mth-hero-stat"><div class="mth-hero-label">Record</div><div class="mth-hero-val">'+rec.w+'-'+rec.l+(rec.t?'-'+rec.t:'')+'</div><div class="mth-hero-sub">'+(gp?Math.round(winPct*100)+'% win':'0-0')+'</div></div>'
@@ -38519,7 +38530,7 @@ function _buildRedraftPreview(d){
       _rosterX+='<div class="mthx-sec"><div class="mthx-ghead">'+pz+' <span class="acc">· '+arr.length+'</span></div><div class="mthx-list">'
         + arr.map(function(p){ var col=posC[pz]||'var(--muted)'; var ph=vaultHeadshot(p.name,p.sleeperId,34); var st=_startSet[String(p.sleeperId)]; var v=_rval(p.name);
             return '<div class="mthx-prow"'+((p.pos!=='DEF'&&p.name)?' onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sleeperId||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"':'')+'>'
-              +'<div class="mthx-pav" style="box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 2px '+col+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>'
+              +'<div class="mthx-pav" style="box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 0 0 2px '+col+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>'
               +'<div class="mthx-pid"><div class="mthx-pn">'+_rrpEsc(p.name)+(st?' <span class="mthx-start">STARTER</span>':'')+'</div><div class="mthx-pmeta"><span style="color:'+col+';font-weight:700">'+pz+'</span> · '+_rrpEsc(p.team||'FA')+'</div></div>'
               +'<div class="mthx-pval" style="color:'+col+'">'+(v?(v/1000).toFixed(1)+'k':'—')+'</div></div>';
           }).join('') + '</div></div>';
@@ -38577,7 +38588,7 @@ async function _mthxRenderMatchup(d){
       return {name:name,pos:pos,team:team,pts:pts,sid:pid}; }
     function _pAv(p){ if(!p||p.name==='—') return '<span class="av"></span>';
       var col=_RDV_POSC[p.pos]||'var(--muted)'; var ph=vaultHeadshot(p.name,p.sid,30);
-      return '<span class="av" style="box-shadow:0 0 0 2px '+col+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</span>'; }
+      return '<span class="av" style="box-shadow:0 0 0 2px '+col+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</span>'; }
     if(!mine || mine.matchup_id==null || !(mine.starters||[]).length){
       el.innerHTML='<div class="mthx-mu-empty">This week\'s matchup isn\'t posted yet. Check back when Week '+week+' lineups lock.</div>'; return;
     }
@@ -38597,7 +38608,7 @@ async function _mthxRenderMatchup(d){
         +'</div>';
     }
     var wpMe=opp?_rdvWinProb(myTot-opTot):100, wpOp=100-wpMe;
-    var av=function(t){ return t.avatar?'<img src="'+t.avatar+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(t.team)+'\'">':_rdvInitials(t.team); };
+    var av=function(t){ return t.avatar?'<img alt="" src="'+t.avatar+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(t.team)+'\'">':_rdvInitials(t.team); };
     var head='<div class="mthx-card mthx-mu-card"><div class="mthx-mu-top">'
       +'<div class="mthx-mu-team"><div class="av" style="box-shadow:0 0 0 2px var(--accent2)">'+av(myT)+'</div><div class="tn">'+_e(myT.team)+'</div><div class="sc">'+myTot.toFixed(1)+'</div></div>'
       +'<div class="mthx-mu-vs">VS</div>'
@@ -38721,7 +38732,7 @@ async function _ovRenderRedraftMatchup(){
         gcRows.push({slotLabel:_rdvSlotLabel(slot), base:base, me:a, op:b});
         function cell(p,side){ if(!p) return '<div class="rdv-side '+side+'"><div class="rdv-pav">—</div><div class="rdv-pinfo"><div class="rdv-pn">Empty</div><div class="rdv-pmeta">—</div></div><div class="rdv-pproj">—</div></div>';
           var ph=vaultHeadshot(p.name, p.sid, 40); var prj=p.pts!=null?p.pts.toFixed(1):'—'; var winc=( side==='me'?ap>=bp:bp>=ap)&&p.pts!=null?'win':'';
-          var av='<div class="rdv-pav" style="border-color:'+(_RDV_POSC[p.pos]||'var(--muted)')+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>';
+          var av='<div class="rdv-pav" style="border-color:'+(_RDV_POSC[p.pos]||'var(--muted)')+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>';
           var info='<div class="rdv-pinfo"><div class="rdv-pn">'+_rdvSurname(p.name)+'</div><div class="rdv-pmeta">'+(p.team||'FA')+(p.pos?' · '+p.pos:'')+'</div></div>';
           var pr='<div class="rdv-pproj '+winc+'">'+prj+'</div>';
           var clk=(p.pos!=='DEF'&&p.name&&p.name!=='—')?' style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"':'';
@@ -38731,7 +38742,7 @@ async function _ovRenderRedraftMatchup(){
       }
       var wpMe=opp?_rdvWinProb(myTot-opTot):100, wpOp=100-wpMe;
       var edge=(myTot-opTot);
-      var crest=function(t){ return t.avatar?'<img src="'+t.avatar+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(t.team)+'\'">':_rdvInitials(t.team); };
+      var crest=function(t){ return t.avatar?'<img alt="" src="'+t.avatar+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(t.team)+'\'">':_rdvInitials(t.team); };
       // ── coaching rail data: best bench upgrade + bench watch ──
       var _railMove=null, _railBench=[], _railOptimal=false;
       try{
@@ -38813,9 +38824,9 @@ async function _ovRenderRedraftMatchup(){
       var myAvN=(teamInfo[myRid]&&teamInfo[myRid].avatar)||ctx.avatarUrl||'';
       nEl.innerHTML='<div class="rdv-sechd" style="margin-bottom:2px"><div class="rdv-sectitle"><span class="tick" style="background:var(--rw)"></span>Next Up · Week '+(week+1)+'</div></div>'
         + '<div class="rdv-nw">'
-        + '<div class="rdv-nwt me"><div class="av">'+(myAvN?'<img src="'+myAvN+'" onerror="this.style.display=\'none\'">':_rdvInitials(ctx.teamName||'Me'))+'</div><div class="nm">'+(ctx.teamName||'My Team')+'</div><div class="pj" style="color:var(--rr)">'+(myN?myN.toFixed(1):'—')+'</div></div>'
+        + '<div class="rdv-nwt me"><div class="av">'+(myAvN?'<img alt="" src="'+myAvN+'" onerror="this.style.display=\'none\'">':_rdvInitials(ctx.teamName||'Me'))+'</div><div class="nm">'+(ctx.teamName||'My Team')+'</div><div class="pj" style="color:var(--rr)">'+(myN?myN.toFixed(1):'—')+'</div></div>'
         + '<div class="rdv-nwmid"><div class="vs">VS</div><div class="tot">'+(oppN?'Σ '+(myN+opN).toFixed(1):'')+'</div></div>'
-        + '<div class="rdv-nwt opp"><div class="av">'+(oppAv?'<img src="'+oppAv+'" onerror="this.style.display=\'none\'">':_rdvInitials(oppNm))+'</div><div class="nm">'+oppNm+'</div><div class="pj" style="color:var(--muted)">'+(oppN?opN.toFixed(1):'—')+'</div></div>'
+        + '<div class="rdv-nwt opp"><div class="av">'+(oppAv?'<img alt="" src="'+oppAv+'" onerror="this.style.display=\'none\'">':_rdvInitials(oppNm))+'</div><div class="nm">'+oppNm+'</div><div class="pj" style="color:var(--muted)">'+(oppN?opN.toFixed(1):'—')+'</div></div>'
         + '</div>'
         + (oppN?'<div class="rdv-wp" style="padding:6px 0 4px"><span class="pct me">'+wpN+'%</span><div class="bar"><span class="me" style="width:'+wpN+'%"></span><span class="opp" style="width:'+(100-wpN)+'%"></span></div><span class="pct opp">'+(100-wpN)+'%</span></div>':'')
         + '<div style="font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.5">Projected from current starters &amp; Week '+(week+1)+' projections. Lineups firm up as the week approaches.</div>';
@@ -38893,7 +38904,7 @@ async function _rdvEspnMatchup(ctx, lg){
     gcRows.push({slotLabel:lbl, base:badgeBase(lbl), me:a, op:b});
     function cell(p,side,win){ if(!p) return '<div class="rdv-side '+side+'"><div class="rdv-pav">—</div><div class="rdv-pinfo"><div class="rdv-pn">Empty</div><div class="rdv-pmeta">—</div></div><div class="rdv-pproj">—</div></div>';
       var ph=vaultHeadshot(p.name, p.sid, 40); var prj=p.pts!=null?p.pts.toFixed(1):'—';
-      var av='<div class="rdv-pav" style="border-color:'+(_RDV_POSC[p.pos]||'var(--muted)')+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>';
+      var av='<div class="rdv-pav" style="border-color:'+(_RDV_POSC[p.pos]||'var(--muted)')+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div>';
       var info='<div class="rdv-pinfo"><div class="rdv-pn">'+_rdvSurname(p.name)+'</div><div class="rdv-pmeta">'+(p.team||'FA')+(p.pos?' · '+p.pos:'')+(p.inj?' · <span class="q">'+p.inj.slice(0,1)+'</span>':'')+'</div></div>';
       var pr='<div class="rdv-pproj '+(win?'win':'')+'">'+prj+'</div>';
       var clk=(p.pos!=='DEF'&&p.name&&p.name!=='—')?' style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"':'';
@@ -38989,7 +39000,7 @@ window._gcMatchupHTML=function(d){
   function av(p){ if(!p) return '';
     var pc=POS[p.pos]||'#7d8aa0', ph=vaultHeadshot(p.name, p.sid, 46);
     return '<div class="vtr-pav" style="--ring:'+pc+'"><span class="ini">'+_rdvInitials(p.name)+'</span>'
-      + (ph?'<img src="'+ph+'" data-vh-n="'+p.name+'" data-vh-sid="'+(p.sid||'')+'" data-vh-px="46" loading="lazy" onerror="this.style.display=\'none\'">':'')
+      + (ph?'<img alt="" src="'+ph+'" data-vh-n="'+p.name+'" data-vh-sid="'+(p.sid||'')+'" data-vh-px="46" loading="lazy" onerror="this.style.display=\'none\'">':'')
       + '</div>'; }
   function pclk(p){ if(!p||!p.name||p.name==='—'||p.pos==='DEF') return '';
     return ' role="button" style="cursor:pointer" onclick="event.stopPropagation();openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"'; }
@@ -39024,7 +39035,7 @@ window._gcMatchupHTML=function(d){
       + '<div class="vtr-cell info opp"><div class="vtr-pwrap"'+pclk(r.op)+'>'+av(r.op)+'<div class="vtr-ptxt">'+_vtrInfo(r.op,live)+'</div></div></div>'
       + '</div>';
   }).join('');
-  function crest(t){ return '<div class="vtr-avt"><span class="vtr-tini">'+_rdvInitials(t.name||'?')+'</span>'+(t.avatar?'<img src="'+t.avatar+'" onerror="this.style.display=\'none\'">':'')+'</div>'; }
+  function crest(t){ return '<div class="vtr-avt"><span class="vtr-tini">'+_rdvInitials(t.name||'?')+'</span>'+(t.avatar?'<img alt="" src="'+t.avatar+'" onerror="this.style.display=\'none\'">':'')+'</div>'; }
   var comp=(function(){ var order=['QB','RB','WR','TE','K','FLEX','SUPER_FLEX','DEF'],lbl={QB:'QB',RB:'RB',WR:'WR',TE:'TE',K:'K',FLEX:'FLEX',SUPER_FLEX:'SF',DEF:'DEF'},cnt={};
     rows.forEach(function(r){ var b=r.base||'FLEX'; cnt[b]=(cnt[b]||0)+1; });
     return order.filter(function(b){return cnt[b];}).map(function(b){ return (cnt[b]>1?cnt[b]+' ':'')+(lbl[b]||b); }).join(' · '); })();
@@ -39085,7 +39096,7 @@ window._gcMatchupHTML=function(d){
   if(rl.bench && rl.bench.length){
     benchMod='<div class="rmod rmod-fx rmod-bench"><div class="rmh"><span class="t">Bench watch</span><span class="tag">TOP PROJ</span></div><div class="rbench">'
       + rl.bench.slice(0,3).map(function(b){ var col=POS[b.pos]||'#7d8aa0', bph=vaultHeadshot(b.name, b.sid, 26);
-          return '<div class="rbp"'+pclk(b)+'>'+(bph?'<span class="pav" style="--ring:'+col+'"><img src="'+bph+'" data-vh-n="'+b.name+'" data-vh-sid="'+(b.sid||'')+'" data-vh-px="26" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></span>':'')+'<span class="pos" style="background:'+col+'">'+b.pos+'</span><span class="nm">'+abbr(b.name)+'</span><span class="tm">'+(b.team||'')+'</span><span class="pr">'+(b.pts!=null?b.pts.toFixed(2):'—')+'</span></div>';
+          return '<div class="rbp"'+pclk(b)+'>'+(bph?'<span class="pav" style="--ring:'+col+'"><img alt="" src="'+bph+'" data-vh-n="'+b.name+'" data-vh-sid="'+(b.sid||'')+'" data-vh-px="26" loading="lazy" onerror="this.parentNode.style.display=\'none\'"></span>':'')+'<span class="pos" style="background:'+col+'">'+b.pos+'</span><span class="nm">'+abbr(b.name)+'</span><span class="tm">'+(b.team||'')+'</span><span class="pr">'+(b.pts!=null?b.pts.toFixed(2):'—')+'</span></div>';
         }).join('')
       + '</div>'+(rl.optimal?'<div class="rbench-note">Nothing here out-projects a starter at its position.</div>':'')+'</div>';
   }
@@ -39207,7 +39218,7 @@ async function _ovRenderRedraftWaiverWC(ctx, el, budget, faabLeft, hasFaab){
       + (p.tr?(' · '+(p.tr>0?'▲':'▼')+Math.abs(p.tr)+' 7d'):'');
     var ph=vaultHeadshot(p.name,p.pid,36);
     return '<div class="rrp-wt" style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.pid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')">'
-      + '<div class="rrp-wt-ph">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\'">':'')+'</div>'
+      + '<div class="rrp-wt-ph">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\'">':'')+'</div>'
       + '<div class="rrp-wt-main"><div class="rrp-wt-nm">'+_rrpEsc(p.name)+'<span class="pos" style="color:'+col+'">'+p.pos+' · '+(p.team||'FA')+'</span></div><div class="rrp-wt-why">'+why+'</div></div>'
       + '<div class="rrp-wt-bid t-'+b.tier+'">'+(hasFaab?('<b>$'+b.bid+'</b><small>'+b.tier+'</small>'):'<b>#'+(i+1)+'</b><small>'+b.tier+'</small>')+'</div>'
       + '</div>';
@@ -39279,7 +39290,7 @@ async function _ovRenderRedraftWaiver(){
         var bidV=faabLeft?Math.max(i<3?1:0,Math.min(faabLeft,Math.round((p.rd/maxRd)*faabLeft*0.42))):0;
         var why=(p.pr!=null?('proj '+p.pr.toFixed(1)+' Wk'+week):('ROS +'+(p.rd||0).toLocaleString()))+(p.tr?(' · '+(p.tr>0?'▲':'▼')+Math.abs(p.tr)+' 7d'):'');
         return '<div class="rrp-wt" style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')">'
-          + '<div class="rrp-wt-ph">'+(vaultHeadshot(p.name,p.sid,36)?'<img src="'+vaultHeadshot(p.name,p.sid,36)+'" onerror="this.style.display=\'none\'">':'')+'</div>'
+          + '<div class="rrp-wt-ph">'+(vaultHeadshot(p.name,p.sid,36)?'<img alt="" src="'+vaultHeadshot(p.name,p.sid,36)+'" onerror="this.style.display=\'none\'">':'')+'</div>'
           + '<div class="rrp-wt-main"><div class="rrp-wt-nm">'+p.name+'<span class="pos" style="color:'+col+'">'+p.pos+' · '+(p.team||'FA')+'</span></div><div class="rrp-wt-why">'+why+'</div></div>'
           + '<div class="rrp-wt-bid">'+(hasFaab?('<b>$'+bidV+'</b><small>suggested</small>'):'<b style="color:var(--accent2)">#'+(i+1)+'</b><small>priority</small>')+'</div>'
           + '</div>';
@@ -39295,7 +39306,7 @@ async function _ovRenderRedraftWaiver(){
       var dropName=(benchSorted[i]&&benchSorted[i].rd<p.rd)?_rdvSurname(benchSorted[i].name):'';
       var trC=p.tr>0?'up':p.tr<0?'dn':'flat';
       return '<tr>'
-        + '<td class="player"><div class="pcell" style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"><div class="pav" style="border-color:'+col+'">'+(ph?'<img src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div><div><div class="pn2">'+p.name+'</div><div class="pteam">'+(p.team||'FA')+'</div></div></div></td>'
+        + '<td class="player"><div class="pcell" style="cursor:pointer" onclick="openPlayerProfile(\''+ppArg(p.name)+'\',\''+(p.sid||'')+'\',\''+(p.pos||'')+'\',\''+(p.team||'')+'\')"><div class="pav" style="border-color:'+col+'">'+(ph?'<img alt="" src="'+ph+'" onerror="this.style.display=\'none\';this.parentNode.textContent=\''+_rdvInitials(p.name)+'\'">':_rdvInitials(p.name))+'</div><div><div class="pn2">'+p.name+'</div><div class="pteam">'+(p.team||'FA')+'</div></div></div></td>'
         + '<td><span class="rdv-pill" style="background:'+col+'">'+p.pos+'</span></td>'
         + '<td class="trend '+trC+'">'+(p.tr>0?'+':'')+(p.tr||0)+'</td>'
         + '<td class="proj">'+(p.pr!=null?p.pr.toFixed(1):'—')+'</td>'
@@ -43498,7 +43509,9 @@ window.VaultMarketProj = (function () {
 #page-betting .bx-split i{height:100%}
 #page-betting .bx-split i.g{background:var(--bt-green)}#page-betting .bx-split i.r{background:var(--red)}
 #page-betting .bx-etag{display:inline-flex;align-items:center;gap:1px;font-family:var(--bt-mono);font-size:var(--t-nano);font-weight:700;color:var(--bt-green);border:1px solid color-mix(in srgb,var(--bt-green) 34%,transparent);background:var(--bt-s1);border-radius:5px;padding:1px 4px}
-#page-betting .bx-book{width:17px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-family:var(--bt-mono);font-size:8px;font-weight:800;color:#fff;letter-spacing:-.02em}
+#page-betting .bx-book{width:17px;height:16px;border-radius:4px;display:inline-grid;place-items:center;font-family:var(--bt-mono);font-size:8px;font-weight:800;color:#fff;letter-spacing:-.02em;
+  /* brand fills vary and some are light, which left white 8px text near 3:1. An inset wash darkens any fill without touching it. */
+  box-shadow:inset 0 0 0 20px rgba(0,0,0,.32)}
 /* Squared Vault-projection footer: label under the matchup column, then Vault's
    spread / total / win% aligned beneath the market columns above (.bx-markets). */
 #page-betting .bx-gfoot{display:grid;grid-template-columns:248px 1fr;border-top:1px solid var(--bt-border);background:var(--bt-s2)}
@@ -50911,7 +50924,7 @@ function _mvAvatar(p, size=32) {
   const fbCls = size === 32 ? 'adp-mv-avatar-fb' : 'adp-pl-avatar-fb';
   const u = (typeof vaultHeadshot === 'function') ? vaultHeadshot(p.name, p.sleeperId || '', size) : (p.sleeperId ? `https://sleepercdn.com/content/nfl/players/thumb/${p.sleeperId}.jpg` : '');
   if (u) {
-    return `<img class="${cls}" src="${u}"
+    return `<img alt="" class="${cls}" src="${u}"
       onerror="this.outerHTML='<div class=\\'${fbCls}\\'>${(p.pos||'?')}</div>'" loading="lazy" alt="">`;
   }
   return `<div class="${fbCls}">${(p.pos||'?')}</div>`;
@@ -51171,7 +51184,7 @@ function _adpAbbrevName(n) {
 function _bdAvatar(p) {
   const u = (typeof vaultHeadshot === 'function') ? vaultHeadshot(p.name, p.sleeperId || '', 26)
           : (p.sleeperId ? `https://sleepercdn.com/content/nfl/players/thumb/${p.sleeperId}.jpg` : '');
-  if (u) return `<img class="adp-bd-av" src="${u}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>${(p.pos||'?')}</div>'" loading="lazy" alt="">`;
+  if (u) return `<img alt="" class="adp-bd-av" src="${u}" onerror="this.outerHTML='<div class=\\'adp-bd-av-fb\\'>${(p.pos||'?')}</div>'" loading="lazy" alt="">`;
   return `<div class="adp-bd-av-fb">${(p.pos||'?')}</div>`;
 }
 
@@ -56566,5 +56579,14 @@ function vpLpSkip(){
 </script>
 <script src="/football-sidebar.js?v=5"></script>
 <script src="/auth/vault-product-menu.js?v=2" defer></script>
+<style id="vault-ios-nozoom">
+/* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
+   so touch-sized screens get 16px fields. Scoped to coarse pointers so a narrow desktop window is unchanged. */
+@media (max-width:768px) and (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),
+  select, textarea,
+  input#search#search#search, input#research-search#research-search#research-search { font-size:16px !important; }
+}
+</style>
 </body>
 </html>
