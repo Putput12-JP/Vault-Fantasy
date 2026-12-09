@@ -178,10 +178,10 @@ window.VAULT_SHOT_DRAFT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBM
 <script src="auth/vault-espn.js?v=20260813"></script>
 <script>try{ if(window.VaultAuth) VaultAuth.guard(); }catch(e){}</script>
 
-<!-- ANALYTICS: Firebase + Google Analytics (GA4 measurement id G-E2XHWWQDEQ) -->
+<!-- ANALYTICS: Firebase + Google Analytics (GA4 measurement id G-E2XHWWQDEQ). Starts ONLY after the user allows it (legal/vault-consent.js). -->
+<script src="legal/vault-consent.js"></script>
 <script type="module">
   import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
-  import { getAnalytics, isSupported, logEvent } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-analytics.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyCzpvgL1Ez6-6T6mEewZWHMfseWizD4HWU",
@@ -213,7 +213,10 @@ window.VAULT_SHOT_DRAFT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBM
       localStorage.removeItem('vault-ref');
     }
   } catch (e) {}
-  isSupported().then((ok) => {
+  // Consent gate: until the user says yes, events stay in the queue and nothing is sent to Google.
+  // A "no" (or a later withdrawal) drops them.
+  // The analytics library itself is only fetched after consent (dynamic import).
+  const _vfStart = () => import("https://www.gstatic.com/firebasejs/10.13.0/firebase-analytics.js").then(({ getAnalytics, isSupported, logEvent }) => isSupported().then((ok) => {
     if (!ok) { window.vfTrack = () => {}; _vfQueue.length = 0; return; }
     const analytics = getAnalytics(app);
     window.vaultAnalytics = analytics;
@@ -222,7 +225,10 @@ window.VAULT_SHOT_DRAFT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBM
     };
     try { _vfQueue.forEach(([n, p]) => logEvent(analytics, n, p)); } catch (e) {}
     _vfQueue.length = 0;
-  }).catch(() => { window.vfTrack = () => {}; _vfQueue.length = 0; });
+  })).catch(() => { window.vfTrack = () => {}; _vfQueue.length = 0; });
+  if (window.VaultConsent) window.VaultConsent.whenGranted(_vfStart);
+  else _vfQueue.length = 0;
+  if (window.VaultConsent && window.VaultConsent.get() === 'denied') { window.vfTrack = () => {}; _vfQueue.length = 0; }
 </script>
 
 
@@ -3626,6 +3632,22 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
             <div class="sd-row-hint" id="sd-cl-latest">Recent updates to Vault, in plain English</div>
           </div>
           <button class="sd-control" onclick="openChangelog()">View</button>
+        </div>
+      </div>
+
+      <!-- Legal & privacy section -->
+      <div class="sd-section">
+        <div class="sd-section-title">Legal &amp; privacy</div>
+        <div class="sd-row">
+          <div class="sd-row-label">
+            <div class="sd-row-name">Analytics</div>
+            <div class="sd-row-hint">Off unless you allow it</div>
+          </div>
+          <button class="sd-control" onclick="VaultConsent.open()">Change</button>
+        </div>
+        <div class="sd-row">
+          <div class="sd-row-label"><div class="sd-row-name">Policies</div></div>
+          <span><a class="sd-control" style="text-decoration:none" href="/privacy.html" target="_blank" rel="noopener">Privacy</a> <a class="sd-control" style="text-decoration:none" href="/terms.html" target="_blank" rel="noopener">Terms</a></span>
         </div>
       </div>
 
@@ -13475,6 +13497,9 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-09T15:00', tag:'New', title:'Privacy Policy, Terms and an analytics choice',
+    items:['Vault now has a Privacy Policy and Terms of Use, linked in Settings under Legal & privacy.',
+           'Usage analytics are now off unless you allow them, and you can change your mind any time in Settings.'] },
   { ts:'2026-12-09T14:00', tag:'Improved', title:'New logo in the Football sidebar',
     items:['The Vault Football header in the sidebar now shows the new Vault Fantasy logo.'] },
   { ts:'2026-12-09T13:00', tag:'New', title:'A new Vault Fantasy logo',
