@@ -13,12 +13,75 @@
  function close(){B.classList.remove('sb-open')}
  var curView='games';
  function setActive(){
-  var on=$('.desktop-nav button.on'); var id=on?on.id.replace('nb-',''):'overview';
+  var on=$('.desktop-nav button.on'); var pg=$('.page.on'); var id=on?on.id.replace('nb-',''):(pg&&pg.id?pg.id.replace('page-',''):'overview');
   $$('.sb-a[data-page]').forEach(function(b){
    var p=b.getAttribute('data-page'), v=b.getAttribute('data-view');
    b.classList.toggle('on', p===id && (!v || v===curView));
   });
+  if(typeof syncSubs==='function') syncSubs();
  }
+ /* Sub-pages. The old top nav held these in dropdowns; the sidebar had only the top level. Each one reuses the
+    dropdown item the app already builds (still in the DOM, nav hidden), so every view handler stays the same. */
+ var IC={
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  swap:'<path d="M7 7h13l-3-3M17 17H4l3 3"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  log:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+  gauge:'<path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  box:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+  globe:'<path d="M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18M3 12h18"/><circle cx="12" cy="12" r="9"/>',
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+ };
+ /* after: parent data-page. page: its own showPage id. par/src: parent page plus the dropdown item that switches the view. */
+ var SUBS=[
+  {after:'overview',id:'matchup',label:'Matchup',ic:'grid',par:'overview',src:'.lc-mt-item[data-dynview="matchup"]',hideUnlessSrc:1},
+  {after:'overview',id:'compare',label:'Lineup Compare',ic:'swap',page:'compare'},
+  {after:'portfolio',id:'lineup',label:'Lineup Command',ic:'bolt',page:'lineup'},
+  {after:'portfolio',id:'trades',label:'Trade Center',ic:'swap',par:'portfolio',src:'.lc-mt-item[data-pfview="trades"]'},
+  {after:'portfolio',id:'waivers',label:'Waiver Command',ic:'target',par:'portfolio',src:'.lc-mt-item[data-pfview="waivers"]'},
+  {after:'portfolio',id:'taxi',label:'Taxi Manager',ic:'box',par:'portfolio',src:'.lc-mt-item[data-pfview="taxi"]'},
+  {after:'draft',id:'adp',label:'ADP Explorer',ic:'chart',par:'draft',src:'#dv-dd-menu .lc-mt-item[data-go="adp-explorer"]'},
+  {after:'draft',id:'strategy',label:'Redraft Strategy',ic:'flask',par:'draft',src:'#dv-dd-menu .lc-mt-item[data-go="redraft-strategy"]'},
+  {after:'draft',id:'seasonsim',label:'Season Sim',ic:'globe',page:'seasonsim'},
+  {after:'research',id:'advstats',label:'Advanced Stats',ic:'list',page:'advstats'},
+  {after:'research',id:'statcompare',label:'Player Comparison',ic:'swap',page:'statcompare'},
+  {after:'research',id:'gamelogs',label:'Game Logs',ic:'log',page:'gamelogs'},
+  {after:'research',id:'blueprints',label:'Offense Blueprints',ic:'gauge',page:'blueprints'},
+  {after:'research',id:'playerprofile',label:'Player Profile',ic:'user',page:'playerprofile'}
+ ];
+ var lastAfter={};
+ SUBS.forEach(function(d){
+  var anchor=lastAfter[d.after]||$('.sb-a[data-page="'+d.after+'"]'); if(!anchor) return;
+  var b=document.createElement('button'); b.type='button'; b.className='sb-a sb-sub'; b.setAttribute('data-sub',d.id); b.setAttribute('data-tip',d.label); b.title=d.label;
+  b.innerHTML='<span class="sb-ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+IC[d.ic]+'</svg></span><span class="sb-l">'+d.label+'</span>';
+  anchor.insertAdjacentElement('afterend',b); lastAfter[d.after]=b; d.el=b;
+  b.addEventListener('click',function(){
+   if(d.page){ if(typeof showPage==='function') showPage(d.page); }
+   else {
+    var tries=0; (function go(){var t=document.querySelector(d.src); if(t){t.click()} else if(tries++<20) setTimeout(go,150); else if(typeof showPage==='function') showPage(d.par)})();
+   }
+   setActive(); if(innerWidth<=900) close();
+  });
+ });
+ function subOn(d){
+  if(d.page){ var pg=document.getElementById('page-'+d.page); return !!(pg&&pg.classList.contains('on')); }
+  var par=document.getElementById('page-'+d.par), src=document.querySelector(d.src);
+  return !!(par&&par.classList.contains('on')&&src&&src.classList.contains('active'));
+ }
+ function syncSubs(){
+  var parentsOn={};
+  SUBS.forEach(function(d){
+   if(!d.el) return;
+   if(d.hideUnlessSrc){ var s=document.querySelector(d.src); d.el.style.display=(s&&s.style.display!=='none')?'':'none'; }
+   var on=subOn(d); d.el.classList.toggle('on',on); if(on) parentsOn[d.after]=1;
+  });
+  if(Object.keys(parentsOn).length) $$('.sb-a[data-page]').forEach(function(p){p.classList.remove('on')});
+ }
+ if(typeof window.showPage==='function'){ var _sp=window.showPage; window.showPage=function(){var r=_sp.apply(this,arguments); setTimeout(setActive,0); setTimeout(setActive,400); return r}; }
  $$('.sb-a[data-page]').forEach(function(b){
   b.addEventListener('click',function(){
    var p=b.getAttribute('data-page'), v=b.getAttribute('data-view');

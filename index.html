@@ -3580,7 +3580,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 }
 
 </style>
-<link rel="stylesheet" href="/football-sidebar.css?v=1">
+<link rel="stylesheet" href="/football-sidebar.css?v=2">
 </head>
 <body>
 <!-- ONYX ethereal shadow background, soft gold/charcoal smoke drifting at the bottom, only visible in onyx theme -->
@@ -13474,6 +13474,10 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-08T20:00', tag:'Fixed', title:'Advanced Stats and the other missing pages are back in the sidebar',
+    items:['Advanced Stats, Player Comparison, Game Logs, Offense Blueprints and Player Profile now sit under Research.',
+           'Matchup and Lineup Compare are under My Team. Lineup Command, Trade Center, Waiver Command and Taxi Manager are under Portfolio.',
+           'ADP Explorer, Redraft Strategy and Season Sim are under Draft Vault.'] },
   { ts:'2026-12-08T18:00', tag:'New', title:'Vault NBA saves your watchlist and bets to your account',
     items:['Players you watch, your alerts and your My bets now follow your login, so what you add on your computer shows up on your phone.',
            'Signing out clears them from that browser, so the next person starts fresh. Signing back in brings yours back.',
@@ -56558,7 +56562,7 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=1"></script>
+<script src="/football-sidebar.js?v=4"></script>
 <script src="/auth/vault-product-menu.js?v=2" defer></script>
 </body>
 </html>
