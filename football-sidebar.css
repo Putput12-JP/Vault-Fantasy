@@ -62,6 +62,8 @@ body.sb-rail .sb-a:hover::after,body.sb-rail .sb-tog:hover::after{content:attr(d
 .sb-prod:focus-visible{outline:2px solid var(--sb-fg3);outline-offset:1px}
 .sb-upd{color:var(--sb-fg3);display:grid;place-items:center;flex:none}
 .sb-tile{width:36px;height:36px;border-radius:8px;background:var(--sb-tile);color:var(--sb-tilefg);display:grid;place-items:center;font:700 10px/1.45 Geist,system-ui,sans-serif;flex:none}
+.sb-tile.sb-tile-logo{background:transparent}
+.sb-tile-logo img{width:36px;height:36px;object-fit:contain;display:block}
 .sb-menu{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;background:var(--s2);border:1px solid var(--sb-bd);border-radius:10px;padding:4px;box-shadow:0 16px 40px rgba(0,0,0,.4)}
 .sb-menu[hidden]{display:none}
 .sb-mi{display:flex;align-items:center;gap:12px;padding:7px 8px;border-radius:8px;color:var(--sb-fg2);text-decoration:none}
