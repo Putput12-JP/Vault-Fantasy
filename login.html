@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vault — Sign in</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link href="fonts/fonts.css" rel="stylesheet">
+<link rel="preload" href="fonts/archivo-variable-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-variable-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link href="fonts/fonts.css?v=20261209" rel="stylesheet">
 <script src="auth/firebase-config.js"></script>
 <script src="auth/vault-appcheck.js"></script>
 <script src="auth/vault-auth.js"></script>
@@ -30,6 +32,9 @@ body{background:var(--bg);color:#eef1f6;font-family:var(--font-sans);-webkit-fon
 .d-lp{position:relative;display:grid;grid-template-columns:1.02fr 0.98fr;height:100vh;height:100svh;background:#070a10;overflow:hidden}
 .d-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
 .d-bg iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+/* The animated backdrop is decorative and heavy (about 300 KB plus WebGL). It loads after the page is usable and fades in. */
+.d-bg iframe{opacity:0;transition:opacity .8s ease}.d-bg iframe.ready{opacity:1}
+@media (prefers-reduced-motion:reduce){.d-bg iframe{display:none}}
 .d-blend{position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(7,10,16,0.74) 0%,rgba(7,10,16,0.58) 38%,rgba(7,10,16,0.46) 68%,rgba(7,10,16,0.4) 100%)}
 .d-blend2{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(130% 90% at 78% 46%,transparent 48%,rgba(7,10,16,0.42) 100%)}
 .d-left{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px 84px;overflow-y:auto}
@@ -139,7 +144,7 @@ window.VAULT_SHOT_DRAFT="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QBM
 <body>
 
 <div class="d-lp">
-  <div class="d-bg"><iframe class="lp-spline" src="https://my.spline.design/spaceparticlesanimation-UGnU6SB7nUK6sFI6N5WzasEx" frameborder="0" title="bg" tabindex="-1"></iframe></div>
+  <div class="d-bg"><iframe class="lp-spline" data-src="https://my.spline.design/spaceparticlesanimation-UGnU6SB7nUK6sFI6N5WzasEx" frameborder="0" title="" aria-hidden="true" tabindex="-1"></iframe></div>
   <div class="d-blend"></div>
   <div class="d-blend2"></div>
 
@@ -384,6 +389,16 @@ function onSignedIn(user){
   dots.forEach(function(d,k){ d.addEventListener('click',function(){ i=k; upd(); }); });
   var timer=setInterval(function(){ i=(i+1)%n; upd(); }, 4200);
   upd();
+})();
+</script>
+<script>
+/* Load the animated backdrop only after the page has finished, and never for reduced-motion or data-saver users. */
+(function(){
+  var f=document.querySelector('.lp-spline'); if(!f) return;
+  var sd=navigator.connection&&navigator.connection.saveData;
+  if(sd||matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  function go(){ f.addEventListener('load',function(){ f.classList.add('ready'); }); f.src=f.getAttribute('data-src'); }
+  if(document.readyState==='complete') setTimeout(go,800); else window.addEventListener('load',function(){ setTimeout(go,800); });
 })();
 </script>
 </body>
