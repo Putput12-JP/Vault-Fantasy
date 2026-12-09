@@ -1,0 +1,19 @@
+{
+  "_note": "Floors for scripts/check_lighthouse.py. Scores are 0-100 (mobile emulation, throttled). Set a little under the last measured value so only a real regression trips it; raise them as the site improves. Measured 2026-12-09 on production: login.html performance 66, accessibility 100, best-practices 96, seo 82 (before the meta description fix); calculators.html performance 97, accessibility 95, best-practices 96, seo 100, 239 KiB.",
+  "pages": {
+    "https://vaultfantasy.com/login.html": {
+      "performance": 55,
+      "accessibility": 95,
+      "best-practices": 90,
+      "seo": 80,
+      "max_total_kib": 3000
+    },
+    "https://vaultfantasy.com/calculators.html": {
+      "performance": 90,
+      "accessibility": 90,
+      "best-practices": 90,
+      "seo": 95,
+      "max_total_kib": 400
+    }
+  }
+}
