@@ -3,28 +3,72 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vault Fantasy</title>
+<title>Page not found | Vault Fantasy</title>
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/png" href="/icon-192.png">
 <!--
-  GitHub Pages single-page-app fallback.
-  Vault is one index.html with client-side routing (/teamreview, /calc, …).
-  When someone hits a clean route directly (bookmark, refresh, shared link),
-  GitHub Pages can't find a file at that path and serves this 404 page.
-  We bounce to /?/<original-path>; the decode snippet in index.html's <head>
-  rewrites that back to the clean URL before the app boots. Apex custom
-  domain → the app lives at the root, so keep 0 path segments.
-  Technique: rafgraph/spa-github-pages (MIT).
+  GitHub Pages fallback, two jobs.
+
+  1) SPA routes. Vault is one index.html with client-side routing (/teamreview, /calc, ...).
+     A bookmark, refresh or shared link to one of those has no file, so Pages serves this page.
+     If the first path segment is a known app route we bounce to /?/<original-path>; the decode
+     snippet in index.html's <head> rewrites it back to the clean URL before the app boots.
+     Technique: rafgraph/spa-github-pages (MIT). Apex custom domain, so 0 segments kept.
+
+  2) Everything else is a genuine miss and gets a visible "not found" page instead of silently
+     dropping the visitor on the home screen.
+
+  KEEP THE LIST BELOW IN SYNC with PAGE_SLUGS and the page-* ids in index.html (URL ROUTING
+  section). scripts/check_links.py fails if they drift.
 -->
 <script>
-  var pathSegmentsToKeep = 0;
-  var l = window.location;
-  l.replace(
-    l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-    l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-    l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-    (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-    l.hash
-  );
+  var APP_ROUTES = ['teamreview','calc','portfolio','research','rankings','draft','league','betting',
+    'draft-room','sync','stats','gamelogs','player-comparison','season-sim',
+    'overview','trade','myrankings','teams','visual','myteams','advstats','statcompare',
+    'seasonsim','lineup','compare','blueprints','playerprofile'];
+  (function () {
+    var l = window.location;
+    var seg = l.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
+    if (APP_ROUTES.indexOf(seg) === -1) { window.__vfMiss = true; return; }
+    l.replace(
+      l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') + '/?/' +
+      l.pathname.slice(1).replace(/&/g, '~and~') +
+      (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
+      l.hash
+    );
+  })();
 </script>
+<style>
+:root{--bg:#0e0f13;--ink:#e8edf5;--mute:#9aa7bb;--line:#242c3b;--accent:#ff6680}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,system-ui,-apple-system,sans-serif;
+  display:none;align-items:center;justify-content:center;padding:24px}
+body.miss{display:flex}
+main{max-width:460px;text-align:center}
+.code{font:700 14px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--accent);margin:0 0 14px}
+h1{font-size:30px;line-height:1.15;margin:0 0 10px}
+p{color:var(--mute);margin:0 0 26px}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+a.btn{display:inline-block;padding:12px 20px;border-radius:12px;border:1px solid var(--line);color:var(--ink);
+  text-decoration:none;font-weight:600;min-height:44px;background:#151b27;
+  transition:transform var(--dur-release,.5s) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+a.btn.primary{background:var(--accent);border-color:var(--accent);color:#0e0f13}
+a.btn:active{transform:scale(.94);transition:transform 80ms ease-out}
+a.btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){a.btn{transition:none}}
+</style>
 </head>
-<body></body>
+<body>
+<main>
+  <p class="code">404</p>
+  <h1>We can't find that page</h1>
+  <p>The link may be old or mistyped. Your leagues and drafts are safe, so head back to Vault.</p>
+  <div class="row">
+    <a class="btn primary" href="/">Back to Vault</a>
+    <a class="btn" href="/calculators.html">Free calculators</a>
+  </div>
+</main>
+<script>if (window.__vfMiss) document.body.className = 'miss';</script>
+</body>
 </html>
