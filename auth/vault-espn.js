@@ -122,7 +122,8 @@
     var user = await authUser(6000);
     if (!user) throw new Error('Sign in to Vault before connecting ESPN.');
     var res = await fns.httpsCallable(name)(data || {});
-    return res.data;
+    // names in the response are set by other people; neutralise markup (auth/vault-sanitize.js)
+    return window.VaultSanitize ? window.VaultSanitize.clean(res.data) : res.data;
   }
 
   var VaultEspn = {
