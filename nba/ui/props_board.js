@@ -114,6 +114,8 @@ window.PBX = (() => {
     prop: x => x.r.name, line: x => x.r.line, odds: x => x.edge, proj: x => x.diff, fair: x => x.fair, edge: x => x.edge,
     sig: x => { const g = rowSig(x); return g && (x.side === 'o' ? 'O' : 'U') === g.ms ? g.kf - g.ka / 10 : null; },
     grade: x => { const g = rowGrade(x); return g && g.over === (x.side === 'o') ? Math.abs(g.t) + (g.t ? 0 : -.5) : null; },
+    lv: x => { const g = rowSig(x); return g && (x.side === 'o' ? 'O' : 'U') === g.ms ? g.lv : null; },
+    min: x => { const m = minInfo(x); return m ? Math.abs(m.d) : null; },
     opp: x => x.orank ? (x.side === 'o' ? x.orank[0] : 31 - x.orank[0]) : null,
     L5: x => (hits(x).L5 || {}).pct, L10: x => (hits(x).L10 || {}).pct, L20: x => (hits(x).L20 || {}).pct, H2H: x => (hits(x).H2H || {}).pct, S0: x => (hits(x).S0 || {}).pct, S1: x => (hits(x).S1 || {}).pct,
   };
@@ -175,6 +177,17 @@ window.PBX = (() => {
       : `<span class="pbx-sigc ${g.tier}" title="${tip}"><b>${g.kf}</b><small>/5</small></span>`; };
   // 0 when the row shows no signal count (no model price, or the model is on the other side): the bar stays grey
   const sigN = x => { const g = rowSig(x); return g && (x.side === 'o' ? 'O' : 'U') === g.ms ? g.kf : 0; };
+  // Minutes: the game model's projected minutes beside the player's average over his last 10 games played (both stored; no threshold, just the gap).
+  // The minutes autopsy (docs/minutes-autopsy-and-implied-results.md) found rotation changes cause 31% of 8-minute misses on 5% of games, so a big gap is the thing to look at.
+  const minInfo = x => { const r = x.r; if (x._mi !== undefined) return x._mi; let o = null;
+    if (r.min != null && r.min > 0){ const gl = windowGames(r, 'L10').gl.filter(g => !g[4] && g[5] > 0); if (gl.length >= 3){ const avg = gl.reduce((a, g) => a + g[5], 0) / gl.length; o = {pm: r.min, avg, n: gl.length, d: r.min - avg}; } }
+    return x._mi = o; };
+  const minC = x => { const m = minInfo(x); if (!m) return '<span class="muted" title="No projected minutes or fewer than 3 recent games">-</span>';
+    return `<span class="pbx-two" title="Projected ${fmt(m.pm)} min; last ${m.n} games averaged ${fmt(m.avg)}"><b>${fmt(m.pm)}</b><small>${sgn(m.d)}</small></span>`; };
+  // Props Sim level (L1 to L4): how far the model's price is from 50%, on the frozen confidence ladder. Shown only on the side the model is on, like Signals.
+  const lvC = x => { const g = rowSig(x); if (!g) return '<span class="muted" title="No model price">-</span>';
+    if ((x.side === 'o' ? 'O' : 'U') !== g.ms) return `<span class="muted" title="The model is on the ${g.ms === 'O' ? 'over' : 'under'}">-</span>`;
+    return `<span class="pbx-sigc lv${g.lv}" title="Props Sim level ${g.lv} of 4"><b>L${g.lv}</b></span>`; };
   const projC = x => x.r.mu == null ? '<span class="muted">-</span>' : `<span class="pbx-two"><b>${fmt(x.r.mu)}</b><small class="${x.diff > 0 ? 'pos' : 'neg'}">${sgn(x.diff)}</small></span>`;
 
   function filterPanel(n){
@@ -1082,8 +1095,8 @@ window.PBX = (() => {
           <span class="pbx-star${w ? ' on' : ''}" title="${w ? 'Watching' : ''}">${w ? '★' : ''}</span>
           <span class="pbx-prop">${face(x)}<span class="who"><b>${esc(r.name)} ${injTag(r)}<small>${who}</small></b><span>${sideW(x.side)} <b>${r.line}</b> ${esc(SLABEL[r.e.s])}</span></span></span>
           <span class="c">${lineC(x)}</span><span>${odds(x)}</span>
-          <span class="c v">${projC(x)}</span><span class="c v"><b>${pc0(x.fair)}</b></span><span class="c v">${edgeC(x)}</span><span class="c">${sigC(x, true)}</span><span class="c">${gradeC(x)}</span>
-          <span class="c">${oppC(x)}</span>${WIN.map(([k]) => `<span class="c">${hcell(h[k])}</span>`).join('')}
+          <span class="c v">${projC(x)}</span><span class="c v"><b>${pc0(x.fair)}</b></span><span class="c v">${edgeC(x)}</span><span class="c">${sigC(x, true)}</span><span class="c">${gradeC(x)}</span><span class="c">${lvC(x)}</span>
+          <span class="c">${oppC(x)}</span><span class="c">${minC(x)}</span>${WIN.map(([k]) => `<span class="c">${hcell(h[k])}</span>`).join('')}
         </button>
         <button type="button" class="pbx-card press" aria-expanded="${open}">
           <span class="t">${face(x)}<span class="who"><b>${esc(r.name)} ${injTag(r)}</b><small>${who}</small></span></span>
@@ -1109,7 +1122,7 @@ window.PBX = (() => {
       ${act.length ? `<div class="pbx-chips">${act.map(([k, l]) => `<span>${esc(l)}<button type="button" data-fclear="${k}" aria-label="Remove ${esc(l)}">×</button></span>`).join('')}</div>` : ''}
       <p class="pbx-key"><span class="v">Vault model columns</span><span>Hit rates: share of games over (or under) tonight's line</span><span>Opp rank: 1st allows the fewest to his position, 30th the most</span></p>
       <div class="pbx-tbl"><div class="pbx-scroll">
-        <div class="pbx-th"><span></span>${th('prop', 'Proposition')}${th('line', 'Line', 1)}${th('odds', 'Best odds')}${th('proj', 'Vault proj', 1, 1)}${th('fair', 'Fair', 1, 1)}${th('edge', 'Edge', 1, 1)}${th('sig', 'Signals', 1)}${th('grade', 'Grade', 1)}${th('opp', 'Opp rank', 1)}${WIN.map(([k, l]) => th(k, l, 1)).join('')}</div>
+        <div class="pbx-th"><span></span>${th('prop', 'Proposition')}${th('line', 'Line', 1)}${th('odds', 'Best odds')}${th('proj', 'Vault proj', 1, 1)}${th('fair', 'Fair', 1, 1)}${th('edge', 'Edge', 1, 1)}${th('sig', 'Signals', 1)}${th('grade', 'Grade', 1)}${th('lv', 'Sim lvl', 1)}${th('opp', 'Opp rank', 1)}${th('min', 'Minutes', 1)}${WIN.map(([k, l]) => th(k, l, 1)).join('')}</div>
         ${show.map(row).join('') || `<p class="empty" style="padding:24px">${!all.length ? 'Nothing on the board yet.' : S.f.watch && !nWatch ? 'Nothing on your watch list. Open a prop and tap Watch to add it here.' : `No props match these filters.<br><small style="color:var(--fg3)">${all.length} on the board, ${all.filter(x => x.best || x.pk).length} with a price. Stat ${esc(S.stat)}, side ${esc(S.side)}, game ${esc(S.game)}, search "${esc(S.q)}", venues ${esc(Object.entries(S.f.ven).filter(([, v]) => v).map(([k]) => k).join('+') || 'none')}.</small><br><button type="button" class="pbx-alt" style="margin-top:12px" data-pbreset="1">Reset all filters</button>`}</p>`}
       </div></div>
       ${rows.length > S.limit ? `<div class="pbx-more"><button type="button" class="btn" data-more="1">Show ${Math.min(60, rows.length - S.limit)} more</button></div>` : ''}`;
@@ -1201,7 +1214,7 @@ window.PBX = (() => {
 .pbx-key .v{color:var(--pbx-v);font-weight:600}
 .pbx-tbl{border-radius:16px;background:var(--surface);border:1px solid rgb(var(--ink) / .06);overflow:hidden}
 .pbx-scroll{overflow-x:auto}
-.pbx-th,.pbx-tr{display:grid;grid-template-columns:28px minmax(280px,1fr) 100px 132px 86px 64px 86px 84px 64px 70px repeat(6,60px);align-items:center;min-width:1428px}
+.pbx-th,.pbx-tr{display:grid;grid-template-columns:28px minmax(280px,1fr) 100px 132px 86px 64px 86px 84px 64px 64px 70px 74px repeat(6,60px);align-items:center;min-width:1566px}
 .pbx-th{background:var(--surface2);height:38px;position:sticky;top:0;z-index:1}
 .pbx-th button{display:flex;align-items:center;gap:4px;height:100%;padding:0 8px;background:none;border:0;color:var(--fg3);font-size:11px;font-weight:600;white-space:nowrap}
 .pbx-th button.c{justify-content:center}
@@ -1535,7 +1548,7 @@ window.PBX = (() => {
 .pbx-back{font-size:14px}
 /* Player Props remake: bigger faces and names, sentence-case headers, 13px floor, roomier rows */
 .pbx-th{height:44px}
-.pbx-th,.pbx-tr{grid-template-columns:28px minmax(280px,500px) 100px 132px 86px 64px 86px 84px 64px 70px repeat(6,60px);justify-content:start}
+.pbx-th,.pbx-tr{grid-template-columns:28px minmax(280px,500px) 100px 132px 86px 64px 86px 84px 64px 64px 70px 74px repeat(6,60px);justify-content:start}
 .pbx-th button{font-size:13px;font-weight:600}
 .pbx-tr > span{padding:6px 8px}
 .pbx-face,.pbx-face .hs{width:44px;height:44px}.pbx-face .hs{font-size:13px}.pbx-face .lo{width:22px;height:22px;right:-5px;bottom:-4px}.pbx-face .lo img{width:16px;height:16px}
