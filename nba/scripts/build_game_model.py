@@ -43,7 +43,7 @@ OUT_JSON = os.path.join(C.HERE, '..', 'data', 'game_model.json')
 OUT_MD = os.path.join(C.HERE, '..', 'docs', 'game-model.md')
 
 DEFAULT = {'K': 0.06, 'KP': 0.05, 'CARRY': 0.6, 'C': 1.0, 'CT': 0.8, 'REP': 0.30, 'B2B': 1.5,
-           'ALPHA': 0.12, 'ROT_MIN': 12.0, 'ROT_DAYS': 21}
+           'ALPHA': 0.12, 'ROT_MIN': 12.0, 'ROT_DAYS': 180, 'ROSTER_K': 0.5}
 
 
 class Model:
@@ -134,9 +134,10 @@ class Model:
         P = self.P
         hfa = 0.0 if g['neutral'] else self.hfa
         bh, ba = self.b2b(g['home'], g['tip']), self.b2b(g['away'], g['tip'])
-        margin = self.R[g['home']] - self.R[g['away']] + hfa - P['C'] * (miss_h - miss_a) + P['B2B'] * (ba - bh)
-        ph = self.base + self.O[g['home']] - self.D[g['away']] + hfa / 2 - P['CT'] * miss_h - P['B2B'] / 2 * bh
-        pa = self.base + self.O[g['away']] - self.D[g['home']] - hfa / 2 - P['CT'] * miss_a - P['B2B'] / 2 * ba
+        b2b_h, b2b_a = P.get('B2B_H', P['B2B']), P.get('B2B_A', P['B2B'])
+        margin = self.R[g['home']] - self.R[g['away']] + hfa - P['C'] * (miss_h - miss_a) + b2b_a * ba - b2b_h * bh
+        ph = self.base + self.O[g['home']] - self.D[g['away']] + hfa / 2 - P['CT'] * miss_h - b2b_h / 2 * bh
+        pa = self.base + self.O[g['away']] - self.D[g['home']] - hfa / 2 - P['CT'] * miss_a - b2b_a / 2 * ba
         return margin, ph + pa, ph, pa
 
     def update(self, g, rows):
@@ -188,13 +189,18 @@ class Model:
                 self.status_counts[st][0 if a not in played else 1] += 1
 
 
-def run(P, seasons, box, lines=None, inj=None, record_from=None):
+def run(P, seasons, box, lines=None, inj=None, record_from=None, cur_roster=None, cur_season=None):
     """Walk forward over seasons. Returns per-game records for seasons >= record_from."""
     m = Model(P)
     recs = []
-    first = season_rosters(seasons, box) if P.get('ROSTER_K') else {}
+    first = season_rosters(seasons, box) if (P.get('ROSTER_K') or cur_roster is not None) else {}
+    if cur_roster is not None and cur_season is not None:
+        merged = dict(first.get(cur_season) or {})
+        merged.update(cur_roster)
+        first[cur_season] = merged
     for g in C.games(seasons):
-        m.new_season(g['season'], first.get(g['season']) if P.get('ROSTER_K') else None)
+        use_roster = first.get(g['season']) if (P.get('ROSTER_K') or (cur_roster is not None and g['season'] == cur_season)) else None
+        m.new_season(g['season'], use_roster)
         rows = box.get(g['game_id'], [])
         if not rows:
             continue

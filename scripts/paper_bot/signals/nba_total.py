@@ -87,11 +87,12 @@ def project_total(state, home, away, tip, games):
     base = float(state['base'])
     hfa = float(state.get('hfa') or 0)
     O, D = state.get('O') or {}, state.get('D') or {}
-    b2b = float(P.get('B2B') or 0)
+    b2b_h = float(P.get('B2B_H', P.get('B2B') or 0))
+    b2b_a = float(P.get('B2B_A', P.get('B2B') or 0))
     bh = 1.0 if is_b2b(home, tip, state, games) else 0.0
     ba = 1.0 if is_b2b(away, tip, state, games) else 0.0
-    ph = base + float(O.get(home) or 0) - float(D.get(away) or 0) + hfa / 2 - b2b / 2 * bh
-    pa = base + float(O.get(away) or 0) - float(D.get(home) or 0) - hfa / 2 - b2b / 2 * ba
+    ph = base + float(O.get(home) or 0) - float(D.get(away) or 0) + hfa / 2 - b2b_h / 2 * bh
+    pa = base + float(O.get(away) or 0) - float(D.get(home) or 0) - hfa / 2 - b2b_a / 2 * ba
     return ph + pa, bh, ba
 
 

@@ -89,15 +89,20 @@ def game_state(box, seasons, cur, roster=None, names=None):
     current rosters (the Minutes Lab's ESPN rosters): at a season start players take their new team, the moves are
     exported (who joined and left each team, with the model's value), and with ROSTER_K they move team ratings."""
     gm = json.load(open(GM.OUT_JSON))
-    m, _ = GM.run(gm['params'], seasons, box)
-    if m.season is not None and cur != m.season:              # the season-start carry the backtest applies
+    m, _ = GM.run(gm['params'], seasons, box, cur_roster=roster, cur_season=cur)
+    if m.season is not None and cur != m.season:              # the season-start carry the backtest applies (pre-Game 1)
         m.new_season(cur, roster)
     rates = gm.get('status_play_rates') or {}
     tune = gm.get('tune_mae') or [10.53, 14.61]               # as backtest_game_vs_kalshi.py: Normal sigma from the tune MAE
-    lim = max(m.team_last.values()) - dt.timedelta(days=60) if m.team_last else None
+    keep_days = max(60, int(gm['params'].get('ROT_DAYS') or 21))
+    lim = max(m.team_last.values()) - dt.timedelta(days=keep_days) if m.team_last else None
+    p_export = {k: gm['params'][k] for k in ('C', 'CT', 'B2B', 'REP', 'ROT_MIN', 'ROT_DAYS')}
+    for k in ('B2B_H', 'B2B_A'):
+        if k in gm['params']:
+            p_export[k] = gm['params'][k]
     return {'R': {t: round(v, 3) for t, v in m.R.items()}, 'O': {t: round(v, 3) for t, v in m.O.items()},
             'D': {t: round(v, 3) for t, v in m.D.items()}, 'base': round(m.base, 3), 'hfa': round(m.hfa, 3),
-            'P': {k: gm['params'][k] for k in ('C', 'CT', 'B2B', 'REP', 'ROT_MIN', 'ROT_DAYS')},
+            'P': p_export,
             'p_out': {'Out': 1.0, **{s: round(1 - r, 4) for s, r in rates.items()}},
             'players': {str(a): [round(p['gs'], 3), round(p['mpg'], 2), p['team'], int(p['last'].timestamp())]
                         for a, p in m.pl.items() if p['mpg'] >= gm['params']['ROT_MIN'] and (lim is None or p['last'] >= lim)},

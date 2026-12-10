@@ -33,8 +33,9 @@ import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 LOCK_FALLBACK_MIN = 20                         # a game is picked when both fives are confirmed, or from this many minutes before tip if they are not (docs/game-pick-lock.md)
-LOCK_V2_FROM = '2026-11-24'                    # first ET tip day written under this rule; earlier days are rebuilt at it (rebuild_game_picks_lineup_lock.py), the 4h record is kept apart
-BOOK_ORDER = ['DraftKings', 'Pinnacle', 'FanDuel', 'BetMGM', 'bet365', 'Consensus']   # the backtest's book first (data/game_model.json: DraftKings where available)
+LOCK_V2_FROM = '2026-12-10'                    # first ET tip day written under the updated Option 1 model + best-book shopping; earlier days are rebuilt in game_picks_backfill.json
+BOOK_ORDER = ['DraftKings', 'Pinnacle', 'FanDuel', 'BetMGM', 'bet365', 'Consensus']   # reference book order when no preferred side is supplied
+SHOP_BOOKS = ['DraftKings', 'FanDuel', 'BetMGM', 'BetRivers', 'bet365']               # US retail books shopped for the best spread and moneyline on the model's picked side
 DAY_KEYS = ('f', 'c')                          # clock: first sighting (the headline) and last before tip
 COLS = ['game', 'clock', 'margin', 'total', 'p_home', 'book', 'spread', 'ats_side', 'ats_edge', 'ats_px', 'ats_res', 'ats_units',
         'ml_side', 'ml_px', 'ml_res', 'ml_units', 'ml_book', 'am', 'clv_pts', 'clv_p', 'src']
@@ -42,6 +43,19 @@ COLS = ['game', 'clock', 'margin', 'total', 'p_home', 'book', 'spread', 'ats_sid
 
 def phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
+
+
+def _am_dec(px):
+    """American price -> decimal payout multiplier, or None when missing/unreadable."""
+    if px in (None, ''):
+        return None
+    try:
+        p = float(px)
+    except (TypeError, ValueError):
+        return None
+    if p == 0:
+        return None
+    return (1.0 + p / 100.0) if p > 0 else (1.0 + 100.0 / (-p))
 
 
 def pick_line(g):
@@ -56,6 +70,57 @@ def pick_line(g):
     ml = next((by[b] for b in order if b in by and by[b][4] not in (None, '') and by[b][5] not in (None, '')), None)
     return {'book': sp[0], 'spread': float(sp[1]), 'home_px': sp[2], 'away_px': sp[3],
             'home_ml': ml[4] if ml else None, 'away_ml': ml[5] if ml else None, 'ml_book': ml[0] if ml else None}
+
+
+def best_line(g, margin, p_home):
+    """Shop across SHOP_BOOKS for the best available spread and moneyline for the model's picked sides.
+    Uses pick_line(g) as the reference line to decide ATS side and as fallback when no SHOP_BOOKS row has valid prices."""
+    ref = pick_line(g)
+    if not ref:
+        return None
+    books = ((g.get('mk') or {}).get('books')) or []
+    by = {r[0]: r for r in books}
+    ats = ats_pick(margin, ref['spread'])
+    best_sp = None
+    if ats:
+        side = ats[0]
+        for b in SHOP_BOOKS:
+            r = by.get(b)
+            if not r or r[1] is None:
+                continue
+            px = r[2] if side == 'H' else r[3]
+            dec = _am_dec(px)
+            if dec is None:
+                continue
+            sp_val = float(r[1])
+            # Prefer a better number for the picked side; ~0.5 pt ~= 10 cents of juice
+            score = (sp_val if side == 'H' else -sp_val) + 0.045 * (dec - 1.909) * 10.0
+            if best_sp is None or score > best_sp[0]:
+                best_sp = (score, r)
+    mside = winner_pick(p_home)
+    best_ml = None
+    if mside:
+        idx = 4 if mside == 'H' else 5
+        for b in SHOP_BOOKS:
+            r = by.get(b)
+            if not r or r[4] in (None, '') or r[5] in (None, ''):
+                continue
+            dec = _am_dec(r[idx])
+            if dec is None:
+                continue
+            if best_ml is None or dec > best_ml[0]:
+                best_ml = (dec, r)
+    sp_row = best_sp[1] if best_sp else None
+    ml_row = best_ml[1] if best_ml else None
+    return {
+        'book': sp_row[0] if sp_row else ref['book'],
+        'spread': float(sp_row[1]) if sp_row else ref['spread'],
+        'home_px': sp_row[2] if sp_row else ref['home_px'],
+        'away_px': sp_row[3] if sp_row else ref['away_px'],
+        'home_ml': ml_row[4] if ml_row else ref['home_ml'],
+        'away_ml': ml_row[5] if ml_row else ref['away_ml'],
+        'ml_book': ml_row[0] if ml_row else ref['ml_book'],
+    }
 
 
 def ats_pick(margin, spread):
@@ -133,12 +198,13 @@ def log(board, now, lineups=None):
             mean = SE.vault_mean(pr, g, board)               # None before the regular season, or with no game model state
             if not mean:
                 continue
-            ln = pick_line(g)
+            m = float(mean['m'])
+            p_home = phi(m / G['sd_margin'])
+            ln = best_line(g, m, p_home)
             if not ln:                                       # no book has posted a spread yet: wait, so the first look is a pick with a line, never a bare lean
                 continue
-            m = float(mean['m'])
             k = str(g['id'])
-            rows[k] = [round(m, 2), round(float(mean['t']), 1), round(phi(m / G['sd_margin']), 4), ln.get('book'), ln.get('spread'),
+            rows[k] = [round(m, 2), round(float(mean['t']), 1), round(p_home, 4), ln.get('book'), ln.get('spread'),
                        ln.get('home_px'), ln.get('away_px'), ln.get('home_ml'), ln.get('away_ml')]
             meta[k] = {'game': k, 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'away': g['away'], 'home': g['home'],
                        'ml_book': ln.get('ml_book'), 'kind': 'gpick'}
