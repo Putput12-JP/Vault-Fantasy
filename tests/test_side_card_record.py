@@ -64,6 +64,12 @@ class Grade(unittest.TestCase):
         rows, wait = G.grade(card(LOCK, sport="cfb"), "k", None, FACT, CLOSES, GST + 3600)
         self.assertEqual(([r["kind"] for r in rows], wait), (["result"], []))
 
+    def test_cbb_writes_close_row_when_close_exists(self):
+        cbb_closes = {"games": {"cbb|nba-orl-uta-2026-11-11": CLOSES["games"]["nba|nba-orl-uta-2026-11-11"]}}
+        rows, wait = G.grade(card(LOCK, sport="cbb"), "k", None, FACT, cbb_closes, GST + 3600)
+        self.assertEqual(([r["kind"] for r in rows], wait), (["result", "close"], []))
+        self.assertAlmostEqual(rows[1]["clv"], 0.48 - 0.515)
+
     def test_stale_price_is_unpriced_and_kept_out_of_roi(self):
         lock = {**LOCK, "price_t": CUT - G.STALE_PRICE - 1}
         r = G.grade(card(lock), "k", None, FACT, CLOSES, GST + 3600)[0][0]

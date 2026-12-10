@@ -41,7 +41,7 @@ GROUP_MT = {"ml": "moneyline", "spread": "spreads", "total": "totals"}
 CLOSE_KEY = {"ml": "ml", "spread": "spreads", "total": "totals"}
 STALE_PRICE = 30 * 60              # prereg "Unpriced": price_t more than 30 minutes before the cut
 UNPRICED_FAIL = 0.10               # prereg: unpriced over 10% of a sport's counted moneyline locks = data-quality failure, no verdict
-NO_CLOSES = {"cfb", "cbb"}         # prereg: CFB has no stored close, read on ROI only; CBB likewise (data/pm_closes.json has none)
+NO_CLOSES = {"cfb"}                # CFB has no stored close; CBB closes live in data/pm_closes.json (1,023 games as of 2026-12-10) and grade historical + new rows
 BOOT_N, BOOT_SEED = 10000, 20261111
 VERSION = 1
 NOT_PLAYS = ("close", "pinclose")  # row kinds that hold a close, not a play: `close` (Polymarket CLV) and `pinclose` (Pinnacle's close, scripts/sharps_v2/pinclose.py)

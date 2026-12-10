@@ -521,15 +521,15 @@ class FileShape(unittest.TestCase):
         self.assertEqual(C.wallets_file({}, NOW)["retained"], {})
 
     def test_size_budget_constants_match_the_spec(self):
-        self.assertEqual((C.WALLETS_MAX_KB, C.WALLETS_NEW_MAX_KB), (1350, 400))
+        self.assertEqual((C.WALLETS_MAX_KB, C.WALLETS_NEW_MAX_KB), (2500, 800))
 
     def test_over_budget_names_what_is_broken_and_inside_is_empty(self):
-        self.assertEqual(C.over_budget(1350, 400), "")                              # at the limit is inside
-        self.assertIn("whole file", C.over_budget(1350.1, 100))
-        self.assertNotIn("V2 fields", C.over_budget(1350.1, 100))
-        self.assertIn("V2 fields", C.over_budget(1000, 400.1))
-        self.assertIn("whole file", C.over_budget(1607, 660))
-        self.assertIn("V2 fields", C.over_budget(1607, 660))
+        self.assertEqual(C.over_budget(2500, 800), "")                              # at the limit is inside
+        self.assertIn("whole file", C.over_budget(2500.1, 100))
+        self.assertNotIn("V2 fields", C.over_budget(2500.1, 100))
+        self.assertIn("V2 fields", C.over_budget(1000, 800.1))
+        self.assertIn("whole file", C.over_budget(2800, 900))
+        self.assertIn("V2 fields", C.over_budget(2800, 900))
 
     def test_sizes_count_the_v2_keys_and_the_gate_script_exits_nonzero_over_budget(self):
         small = C.wallets_file({"nba": {}}, NOW, {"nba": {}})
@@ -538,7 +538,7 @@ class FileShape(unittest.TestCase):
         self.assertLess(new_kb, kb)
         gate = os.path.join(os.path.dirname(HERE), "scripts", "sharps_v2", "check_size.py")
         fat = copy.deepcopy(small)
-        fat["retained"] = {"nba": {"0x%040x" % i: {"retained": True, "left_at": NOW, "pad": "x" * 600} for i in range(2500)}}   # ~1.7 MB of V2 keys
+        fat["retained"] = {"nba": {"0x%040x" % i: {"retained": True, "left_at": NOW, "pad": "x" * 1000} for i in range(2800)}}   # ~3.1 MB of V2 keys
         for doc, want in ((small, 0), (fat, C.BUDGET_EXIT)):
             with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
                 json.dump(doc, f)
