@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-10T20:09:13Z",
- "generated_ct": "Thu Dec 10, 2:09 PM CT",
+ "generated": "2026-12-10T20:39:20Z",
+ "generated_ct": "Thu Dec 10, 2:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9229,
- "pending": 304,
+ "ledger_rows": 9230,
+ "pending": 305,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -1030,6 +1030,25 @@
      "expires_ct": "Sun Dec 13, 12:00 PM CT",
      "start_utc": "2026-12-13T18:00:00Z",
      "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:5001|rec_yd|2026w14|under",
+     "game": "Dalton Schultz (HOU TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 22.5 Receiving yards",
+     "line": 22.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Thu Dec 10, 2:37 PM CT",
+     "fired_utc": "2026-12-10T20:37:44Z",
+     "hours_before": 69.37,
+     "expires_ct": "Sun Dec 13, 12:00 PM CT",
+     "start_utc": "2026-12-13T18:00:00Z",
+     "price_to_beat": 142
     }
    ]
   },
@@ -1327,10 +1346,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 10, 2:08 PM CT",
-   "cfb": "Thu Dec 10, 1:38 PM CT",
-   "nba": "Thu Dec 10, 2:08 PM CT",
-   "nfl": "Thu Dec 10, 2:00 PM CT"
+   "cbb": "Thu Dec 10, 2:38 PM CT",
+   "cfb": "Thu Dec 10, 2:38 PM CT",
+   "nba": "Thu Dec 10, 2:38 PM CT",
+   "nfl": "Thu Dec 10, 2:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
