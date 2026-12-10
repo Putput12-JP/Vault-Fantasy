@@ -190,8 +190,8 @@
     else if (!items.length) body = h(k.K, { padding: 20 }, h(k.M, { size: 'md', weight: 'medium' }, tier === 'play' ? 'Nothing clears every gate right now' : 'Nothing on watch'),
       h('div', { style: { marginTop: 4 } }, h(k.T, { size: 'base' }, tier === 'play' ? 'That is the honest answer.' + (nW ? ' ' + nW + ' price' + (nW === 1 ? ' has' : 's have') + ' one reference only (Watch).' : '') + (nX ? ' ' + nX + ' looked good against one price but failed a gate (Passed).' : '') : 'Prices that beat one reference but have no second price to confirm them.')));
     else if (tier === 'play') {
-      /* Plays remake: lead with the best edge, then a compact board. Rank is by the same worst-case edge the page already uses. */
-      var edgeOf = function (c) { var e = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null); return e == null ? -9 : e; };
+      /* Plays remake: lead with the best edge, then a compact board. Rank is by worst-case edge (or M6 calibrated edge for nba-m6-edge). */
+      var edgeOf = function (c) { if (c.rule === 'nba-m6-edge' && c.m6Edge != null) return c.m6Edge; var e = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null); return e == null ? -9 : e; };
       var ranked = items.slice().sort(function (a, b) { return edgeOf(b) - edgeOf(a); });
       var face = function (c, mode) { var go = c.gk && props.openGame ? function () { props.openGame(c.gk); } : undefined; return h('div', { key: c.id, onClick: go, style: { cursor: go ? 'pointer' : 'default' }, dangerouslySetInnerHTML: { __html: cardHtml(c, F, palOf(n), props.D, mode) } }); };
       body = h('div', { style: { display: 'grid', gap: 20 } }, face(ranked[0], 'lead'), ranked.length > 1 ? h('div', null, h(k.je, { hint: ranked.length - 1 + ' more clear every gate' }, 'The rest of the board'), h(k.K, { padding: 0 }, ranked.slice(1).map(function (c) { return face(c, 'row'); }))) : null);
@@ -223,7 +223,8 @@
         h(k.T, { key: 5, size: 'sm' }, '5. Both sides of the same market are not flagged at once.'),
         h(k.T, { key: 'g1', size: 'sm' }, '6. Games and NFL props: the price is ' + Math.round(gates.MIN_PRICE * 100) + '% or better: plays priced under that went 67-79 (ROI -6%) on 146 settled live plays; at ' + Math.round(gates.MIN_PRICE * 100) + '% and up they went 33-11 (ROI +26%).'),
         h(k.T, { key: 'g2', size: 'sm' }, '7. The game is under ' + gates.EARLY_H + ' hours away: calls made ' + gates.EARLY_H + 'h or more out went 18-27 (ROI -22%) on 45 settled live plays.'),
-        h(k.T, { key: 7, size: 'sm' }, 'NBA props use rule C in place of step 6: Pinnacle and the exchange must agree within ' + Math.round(gates.NBA_FAIR_AGREE * 100) + ' point (not ' + gates.AGREE * 100 + '), Kalshi must be quoting the line, and the price must beat the exchange by ' + Math.round(gates.NBA_MIN_EDGE * 100) + '% or more. There is no price floor: rebuilt it went 32-16 (ROI +29.1%) on 48 settled NBA props, against 48-26 (ROI +9.1%) on 74 under the price floor. At most ' + gates.NBA_CAP + ' a night: the top ' + gates.NBA_CAP + ' by edge, plus every other NBA play, lock 15 minutes before its own tip, and a later play only fills a cap slot left open (rebuilt 29-12, ROI +34.9%, on 41). The rules were found on that same data, so the record from Nov 3 is the real test. Pick the NBA filter to see its record on its own.'),
+        h(k.T, { key: 7, size: 'sm' }, 'NBA props (market edge — Rule C): in place of step 6, Pinnacle and the exchange must agree within ' + Math.round(gates.NBA_FAIR_AGREE * 100) + ' point, Kalshi must quote the line, and the price must beat the exchange by ' + Math.round(gates.NBA_MIN_EDGE * 100) + '% or more (unders on threes, rebounds and points are held back since Dec 8). Capped at ' + gates.NBA_CAP + ' a night, locked 15 minutes before each game\u2019s tip.'),
+        h(k.T, { key: 'm6', size: 'sm' }, 'NBA props (model rules, tagged Untested): M6 Edge (Grade v2 B+ or better on the M6 model\u2019s side, 75/25 calibrated edge 2%+ at -100 or shorter, max 1 prop per player and top 5 a night, registered Dec 10) and Rebounds A grades (top 3 a night). Both lock 15 minutes before each game\u2019s tip. Legacy 5-of-5 signals and Assists A- over were retired forward-only Dec 10.'),
         h(k.T, { key: 6, size: 'sm' }, 'A play is a better price than the market, not a prediction. Sharp-account money is context only and never ranks a play.')]),
       h(k.je, { hint: 'Every prop on the board against both references' }, 'Prop prices'), table);
   }
@@ -527,6 +528,9 @@
     if (untested) tags.push(pill('Untested rule', pal.warn, mix(pal.warn, 10)));
     if (lockT) tags.push(pill('Locks ' + lockT, pal.mut, pal.tile));
     var rows = refsShown.map(function (r) { return drow(ESC(r.n) + (anchored ? (r.n === 'Exchange' ? ' fair (anchor)' : ' fair (check)') : ' fair'), pct(r.p) + ' (' + spct(r.edge) + ')'); });
+    if (c.rule === 'nba-m6-edge' && c.m6Edge != null) {
+      rows.unshift(drow('M6 calibrated fair (75/25)', pct(c.m6Fair) + ' (' + spct(c.m6Edge) + ')'), drow('Symmetric Grade v2', ESC(c.m6Grade)));
+    }
     if (c.refs.length > 1 && c.worst != null) rows.push(drow(anchored ? 'Edge vs exchange' : 'Worst case edge', spct(c.worst)));
     if (c.rec && c.rec.w + c.rec.l) rows.push(drow(ESC(c.market) + ' so far', c.rec.w + '-' + c.rec.l + ' · ROI ' + spct(c.rec.roi)));
     if (c.kind === 'book' && c.gk && F.age && F.age.games && F.age.games[c.gk]) {
@@ -539,7 +543,8 @@
     var sub = c.kind === 'prop' ? c.sub + (away && home ? ' · ' + away.abbr + ' @ ' + home.abbr : '') : c.sub;
     if (mode === 'lead' || mode === 'row') {
       /* Plays remake: the best play opens as one ticket with the photo built into the card, the rest are compact rows. Same data and gates as the card; only the face changes. */
-      var edge = c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null), ev = edge == null ? '-' : spct(edge);
+      var isM6 = c.rule === 'nba-m6-edge' && c.m6Edge != null;
+      var edge = isM6 ? c.m6Edge : (c.refs.length > 1 && c.worst != null ? c.worst : (c.refs[0] ? c.refs[0].edge : null)), ev = edge == null ? '-' : spct(edge);
       var when1 = c.start ? when(c.start) : '', tagsH = tags.length ? '<div style="display:flex;flex-wrap:wrap;gap:6px">' + tags.join('') + '</div>' : '';
       var srcOf = function (hh, px) { var m = /<img[^>]*src="([^"]+)"/.exec(hh || ''); var u = m ? m[1].replace(/&amp;/g, '&') : ''; return px ? u.replace(/w_\d+,h_\d+/, 'w_' + px + ',h_' + px) : u; };
       var isProp = c.kind === 'prop', imgA = srcOf(hero[0], mode === 'row' ? 160 : 720), imgB = srcOf(hero[1]);
@@ -549,7 +554,7 @@
         var av = isProp
           ? '<span style="position:relative;width:52px;height:52px;flex:none">' + (imgA ? '<img src="' + ESC(imgA) + '" alt="" onerror="this.remove()" style="width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 12%;background:' + pal.tile + ';box-shadow:inset 0 0 0 1.5px ' + pal.line + '">' : '<span style="display:block;width:52px;height:52px;border-radius:50%;background:' + pal.tile + '"></span>') + (imgB ? '<img src="' + ESC(imgB) + '" alt="" onerror="this.remove()" style="position:absolute;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;padding:2px;object-fit:contain;background:' + pal.bg + ';box-shadow:0 0 0 1.5px ' + pal.line + '">' : '') + '</span>'
           : '<span style="position:relative;width:60px;height:44px;flex:none">' + (imgA ? '<img src="' + ESC(imgA) + '" alt="" onerror="this.remove()" style="position:absolute;left:0;top:0;width:40px;height:40px;object-fit:contain">' : '') + (imgB ? '<img src="' + ESC(imgB) + '" alt="" onerror="this.remove()" style="position:absolute;right:0;bottom:0;width:40px;height:40px;object-fit:contain">' : '') + '</span>';
-        return '<div style="padding:14px 16px;border-top:1px solid ' + pal.line + ';display:grid;gap:8px;color:' + pal.text + '"><div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center">' + av + '<div style="min-width:0"><div style="font-size:13px;font-weight:600;color:' + pal.mut + '">' + SPORT[sport] + (when1 ? ' · ' + when1 : '') + '</div><div style="font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + '">' + ESC(sub) + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="font-size:13px;color:' + (edge != null && edge > 0 ? pal.good : pal.mut) + ';font-variant-numeric:tabular-nums">' + ev + ' · ' + ESC(c.price.book) + '</div></div></div>' + tagsH + det + '</div>';
+        return '<div style="padding:14px 16px;border-top:1px solid ' + pal.line + ';display:grid;gap:8px;color:' + pal.text + '"><div style="display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center">' + av + '<div style="min-width:0"><div style="font-size:13px;font-weight:600;color:' + pal.mut + '">' + SPORT[sport] + (when1 ? ' · ' + when1 : '') + '</div><div style="font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2;color:' + titleCol + '">' + ESC(c.title) + '</div><div style="font-size:13px;color:' + pal.mut + '">' + ESC(sub) + '</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums">' + am(c.price.am) + '</div><div style="font-size:13px;color:' + (edge != null && edge > 0 ? pal.good : pal.mut) + ';font-variant-numeric:tabular-nums">' + ev + (isM6 ? ' M6' : '') + ' · ' + ESC(c.price.book) + '</div></div></div>' + tagsH + det + '</div>';
       }
       var css = '<style>.pl-lead{position:relative;overflow:hidden;border-radius:26px}.pl-lead .pl-body{position:relative;z-index:1;display:grid;gap:16px;padding:clamp(18px,3vw,30px);max-width:66%;min-height:250px;align-content:center}' +
         '.pl-lead .pl-photo{position:absolute;right:0;top:0;bottom:0;width:44%;pointer-events:none}' +
@@ -561,7 +566,7 @@
       return css + '<div class="pl-lead" style="color:' + pal.text + ';border:1px solid ' + pal.line + ';background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,' + pal.acc + ' 26%,transparent),transparent 55%),' + pal.tile + '"><div class="pl-photo">' + photo + '</div><div class="pl-body">' +
         '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:13px;font-weight:500;color:' + pal.mut + '"><span style="color:' + pal.acc + ';font-weight:700">' + (edge != null && edge > 0 ? 'Best edge now' : 'Top of the board') + '</span><b style="color:' + pal.text + ';font-weight:600">' + SPORT[sport] + '</b>' + (when1 ? '<span>' + when1 + '</span>' : '') + '</div>' +
         '<div><div style="font-size:clamp(1.9rem,4.6vw,3.5rem);font-weight:800;letter-spacing:-.04em;line-height:1;color:' + titleCol + ';overflow-wrap:anywhere">' + ESC(c.title) + '</div><div style="font-size:clamp(14px,1.6vw,17px);color:' + pal.mut + ';margin-top:8px">' + ESC(sub) + '</div></div>' +
-        '<div style="display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,40px);align-items:end">' + big(am(c.price.am), 'at ' + ESC(c.price.book)) + big(ev, anchored ? 'edge vs exchange' : c.refs.length > 1 ? 'worst-case edge' : 'edge', edge != null && edge > 0 ? pal.good : pal.text) + (c.rec && c.rec.w + c.rec.l ? big(c.rec.w + '-' + c.rec.l, ESC(c.market) + ' so far') : '') + '</div>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:clamp(16px,3vw,40px);align-items:end">' + big(am(c.price.am), 'at ' + ESC(c.price.book)) + big(ev, isM6 ? 'M6 cal edge (' + ESC(c.m6Grade) + ')' : anchored ? 'edge vs exchange' : c.refs.length > 1 ? 'worst-case edge' : 'edge', edge != null && edge > 0 ? pal.good : pal.text) + (c.rec && c.rec.w + c.rec.l ? big(c.rec.w + '-' + c.rec.l, ESC(c.market) + ' so far') : '') + '</div>' +
         tagsH + det + '</div></div>';
     }
     return '<div style="display:grid;gap:14px;border-radius:20px;padding:16px;color:' + pal.text + ';border:1px solid ' + pal.line + '">' +
@@ -629,7 +634,7 @@
       /* Plays rules (gates.js Plays rules block): each rule's own record, from the plays that matched it. CFB Novig also shows its rebuild from the
          Watch and Passed logs before the rule existed (in-sample: the rule was chosen on those rows). Not added to the record above. */
       var rl = [];
-      [['nba-sig5', '5 of 5 signals', 'nba'], ['nba-aplus', 'A+ grade (PRA, RA, PA)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-ast-a', 'Assists A- over', 'nba'], ['cfb-novig', 'CFB Novig', 'cfb']].forEach(function (x) {
+      [['nba-m6-edge', 'M6 Edge (B+ & 2%+)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-sig5', '5 of 5 signals (retired)', 'nba'], ['nba-ast-a', 'Assists A- over (retired)', 'nba'], ['nba-aplus', 'A+ grade (retired)', 'nba'], ['cfb-novig', 'CFB Novig', 'cfb']].forEach(function (x) {
         if (sport && sport !== 'all' && sport !== x[2]) return;
         var mine = rows.filter(function (r) { return r.p.rules && r.p.rules.indexOf(x[0]) >= 0; }), t = stat(mine);
         rl.push(x[1] + ' ' + (t.n ? t.w + '-' + t.l + ' ' + (t.units == null ? '+0.0u' : su(t.units)) : mine.length ? mine.length + ' open' : 'none yet'));

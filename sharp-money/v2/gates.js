@@ -481,35 +481,60 @@
       });
     }
     rows.forEach(p => { if (p && p.rebCapOut) out.add(p.id) });
+    /* nba-m6-edge: at most 1 prop per player per night and at most M6_CAP (5) a night, earlier tip first, then first-sight calibrated edge. */
+    const m6 = {};
+    rows.filter(p => p && p.rule === 'nba-m6-edge' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.m6CapOut).forEach(p => (m6[nightOf(p.start)] || (m6[nightOf(p.start)] = [])).push(p));
+    for (const list of Object.values(m6)) {
+      const me = p => p.first && p.first.m6Edge != null ? p.first.m6Edge : (p.first && p.first.worst != null ? p.first.worst : -9);
+      const seenPid = new Set(), dedup = [];
+      list.slice().sort((a, b) => a.start - b.start || me(b) - me(a) || a.firstSeen - b.firstSeen).forEach(p => {
+        const pid = p.prop && p.prop.pid;
+        if (pid && seenPid.has(pid)) { out.add(p.id); return }
+        if (pid) seenPid.add(pid);
+        dedup.push(p);
+      });
+      const g = {}; dedup.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = M6_CAP;
+      Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
+        const rs = g[start], lock = start - GATES.NBA_LOCK_MIN * 60;
+        const early = rs.filter(p => p.firstSeen <= lock).sort((a, b) => me(b) - me(a)), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
+        let used = 0;
+        [...early, ...late].forEach(p => { if (used < slots) used++; else out.add(p.id) });
+        slots -= used;
+      });
+    }
+    rows.forEach(p => { if (p && p.m6CapOut) out.add(p.id) });
     return out;
   }
 
   /* ════════ Plays rules (2026-11-25, Jacob's request). One block, kept apart from the reference gates above so the two can change on their own. ════════
-     Three tagged rules make a Play out of a price the gates pass over. A rule play is logged with row.rule (the rule that made it a Play) and
+     Tagged rules make a Play out of a price the gates pass over. A rule play is logged with row.rule (the rule that made it a Play) and
      row.rules (every rule it matches), so each rule keeps its own record next to the gates' record. Every number below is a stored record at the
-     date the rule was set; all of it is in-sample except where it says otherwise, so the live record from 2026-11-25 is the test.
-       nba-sig5   NBA prop: all five counted Signals checks agree with the Vault model, on the model's side, at the board's main line
-                  (nba/scripts/prop_rules.py writes board.rules from build_prop_signals.py). Not checked against fair.
-       nba-aplus  NBA prop: A+ grade on Pts + Reb + Ast, Reb + Ast or Pts + Ast, on the grade's side, at the main line (build_prop_grades.py).
-       nba-reb-a  NBA prop: Rebounds graded A+, A or A- with the grade on the Vault model's side, at the main line (build_prop_grades.py).
-                  Capped at REB_CAP a night (Jacob, 2026-11-25): ranked by grade (A+, then A, then A-), then by model edge (the model's chance of
-                  its side minus the no-vig market's, board.rules[6]), then the better price, then the id. From NBA_T15_SINCE the slots lock
-                  15 min before each game's tip (shown, not logged, until then); a slot logged earlier in the night stays taken.
-                  Outside the top REB_CAP it is a Pass. A rebounds prop that also matches nba-sig5 plays as nba-sig5 and is not capped.
-       nba-ast-a  NBA prop: Assists graded A- on the over, with the grade and the model both on the over and 3 or 4 of the 5 signals agreeing, at the main
-                  line (nba/scripts/prop_rules.py). Registered 2026-12-03, docs/nba-ast-a-prereg.md. No nightly cap.
-       cfb-novig  CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+ (on the board at all: Watch or Passed).
-                  Also sorts first in Plays, ahead of the gates' plays, as do CFB Novig prices that clear every gate.
+     date the rule was set; all of it is in-sample except where it says otherwise, so the live record from registration is the test.
+       nba-sig5     [Retired forward-only 2026-12-10] NBA prop: all five legacy Signals checks agreed with the model. Stopped at 9-7 (-1.76u, -5.19% CLV);
+                    settled rows remain in the Play Record (not in ruleHeld).
+       nba-aplus    [Retired 2026-12-08] NBA prop: legacy A+ grade on PRA/RA/PA. Re-scored out of the Play Record via ruleHeld.
+       nba-reb-a    NBA prop: Rebounds graded A+, A or A- (legacy Grade v1) with the grade on the Vault model's side, at the main line.
+                    Capped at REB_CAP (3) a night: ranked by grade (A+, then A, then A-), then by model edge (board.rules[6]), then better price.
+       nba-ast-a    [Retired forward-only 2026-12-10] NBA prop: legacy Assists A- over with 3-4/5 signals. Stopped at 0-2 (-2.00u); settled rows remain
+                    in the Play Record (not in ruleHeld).
+       nba-m6-edge  NBA prop: M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter
+                    (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night,
+                    ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
+       cfb-novig    CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+ (on the board at all: Watch or Passed).
+                    Also sorts first in Plays, ahead of the gates' plays, as do CFB Novig prices that clear every gate.
      A rule play still needs a live pregame price (the board's US book for NBA, Novig for CFB), keeps one side per market (against the logged
      plays and against this run's plays) and is never capped by the nightly NBA cap, which stays rule C's. */
   const RULES = {
-    'nba-sig5': { label: '5 of 5 signals', why: 'All five checks (market, matchup, minutes, shot volume, form) agree with the Vault model.', rec: 'NBA prop board record when the rule was set: 20-3, ROI +28.3% on 23 (Oct 22 - Nov 24), 12-1 (+40.8%) after the Nov 8 freeze.' },
+    'nba-sig5': { label: '5 of 5 signals', why: 'All five checks (market, matchup, minutes, shot volume, form) agree with the Vault model.', rec: 'Retired forward-only 2026-12-10 (9-7, -1.76u live; legacy opp check retired).' },
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
-    'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'NBA prop board record when the rule was set: 42-11 on 53, +17.6u, ROI +33.2% (Oct 22 - Dec 2), 32-8 on 40 (+32.7%) since the Nov 8 signals freeze. The slice was picked on these rows: in-sample, so the live record from 2026-12-03 is the test.' },
+    'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
+    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player and top 5 a night.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more.', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
+  const M6_GRADES = new Set(['A+', 'A', 'A-', 'B+']), M6_MIN_EDGE = 0.02, M6_MIN_PRICE = 0.50, M6_CAP = 5, M6_GRADE_RANK = { 'A+': 4, 'A': 3, 'A-': 2, 'B+': 1 };
   /* CFB Novig's in-sample record, rebuilt from the stored Play, Watch and Passed rows logged before the rule (no row.rules): one row per id (its first
      sighting), CFB at the exchange, first-sight edge at least MIN_EDGE (the rule's own test), settled. Used by the Record card and by the chip below. */
   function cfbNovigRebuild(lists) {
@@ -536,10 +561,14 @@
       const sd = c.side === 'over' ? 'O' : 'U';
       if (r && sameLine(r[0], c.row.line)) {
         c.ruleRow = r;
-        if (r[2] === 5 && r[1] === sd) out.push('nba-sig5');
-        /* nba-aplus is retired from new plays (2026-12-08): its forward record was 46-48, -8.3% on 94, against 58-25 when it was set. Stored rows stay in the ledger and are re-scored out of the Play record (ruleHeld). */
+        /* nba-sig5 and nba-ast-a retired forward-only (2026-12-10, docs/nba-m6-edge-prereg.md): no new plays fire; stored rows stay in the Play record.
+           nba-aplus retired 2026-12-08 (re-scored out of the Play record via ruleHeld). */
         if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
-        if (c.row.mkt === 'ast' && r[4] === 'A-' && r[5] === 'O' && r[1] === 'O' && sd === 'O' && (r[2] === 3 || r[2] === 4)) out.push('nba-ast-a');
+        if (r.length >= 10 && M6_GRADES.has(r[7]) && r[8] === sd && r[1] === sd && r[9] != null
+            && c.price && c.price.p != null && c.price.p >= M6_MIN_PRICE && r[9] - c.price.p >= M6_MIN_EDGE - 1e-9) {
+          c.m6Grade = r[7]; c.m6Fair = r[9]; c.m6Edge = +(r[9] - c.price.p).toFixed(4);
+          out.push('nba-m6-edge');
+        }
       }
     }
     if (c.sport === 'cfb' && c.kind === 'exch' && c.best != null && c.best >= GATES.MIN_EDGE) out.push('cfb-novig');
@@ -556,15 +585,18 @@
       const s = sideOfCand(c), mk = mktOfCand(c);
       if ((kept[mk] || []).some(x => x.side !== s && Math.abs(x.start - c.start) <= SIDE_GAME)) return;     // the other side is already logged
       if (all.some(o => o !== c && o.tier === 'play' && mktOfCand(o) === mk && sideOfCand(o) !== s && Math.abs(o.start - c.start) <= SIDE_GAME)) return;
-      const v = c.best == null ? -9 : c.best;
+      const v = c.m6Edge != null ? c.m6Edge : (c.best == null ? -9 : c.best);
       if (!pick[mk] || v > pick[mk].v) pick[mk] = { v, c };      // one side per market among the rule plays: the better price against a reference
     });
     Object.values(pick).forEach(({ c }) => {
       c.rule = c.rules[0]; c.gateTier = c.tier; c.gateReasons = c.reasons; c.tier = 'play';
-      c.reasons = ['Rule play: ' + RULES[c.rule].why + (c.gateTier === 'none' ? ' No reference edge.' : ' The gates said: ' + (c.reasons || []).join(' '))];
+      const extra = c.rule === 'nba-m6-edge' && c.m6Edge != null ? ' Grade v2 ' + c.m6Grade + ' \u00b7 M6 fair ' + pct(c.m6Fair) + ' (' + spct(c.m6Edge) + ' cal edge).' : '';
+      c.reasons = ['Rule play: ' + RULES[c.rule].why + extra + (c.gateTier === 'none' ? ' No reference edge.' : ' The gates said: ' + (c.reasons || []).join(' '))];
       c.gateCautions = c.cautions; c.cautions = [ruleUntested(c.rule, X), ...(c.cautions || [])];
     });
-    capReb(Object.values(pick).map(x => x.c).filter(c => c.rule === 'nba-reb-a'), X);
+    const picked = Object.values(pick).map(x => x.c);
+    capReb(picked.filter(c => c.rule === 'nba-reb-a'), X);
+    capM6(picked.filter(c => c.rule === 'nba-m6-edge'), X);
   }
   /* nba-reb-a nightly cap: see the rule list above. */
   const REB_CAP_WHY = 'Outside tonight\u2019s top ' + REB_CAP + ' rebounds plays (ranked by grade, then the model\u2019s edge over the market). The rebounds rule is capped at ' + REB_CAP + ' a night.';
@@ -603,6 +635,53 @@
       });
     }
   }
+  /* nba-m6-edge nightly volume controls: max 1 prop per player per night, then top M6_CAP (5) a night ranked by calibrated edge, locked T-15 before tip. */
+  const M6_PLAYER_WHY = 'Another prop for this player has a higher calibrated edge tonight (M6 Edge allows max 1 prop per player per night).';
+  const M6_CAP_WHY = 'Outside tonight\u2019s top ' + M6_CAP + ' M6 Edge plays (ranked by calibrated edge, then Grade v2). The M6 Edge rule is capped at ' + M6_CAP + ' a night.';
+  const m6EdgeOf = c => c.m6Edge != null ? c.m6Edge : -9;
+  const m6Rank = (a, b) => m6EdgeOf(b) - m6EdgeOf(a) || (M6_GRADE_RANK[b.m6Grade] || 0) - (M6_GRADE_RANK[a.m6Grade] || 0) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  function capM6(cs, X) {
+    if (!cs.length) return;
+    const done = {}, takenPid = {}, by = {}, seenM6 = new Set();
+    const takeM6 = r => {
+      if (!r || r.rule !== 'nba-m6-edge' || r.status === 'void' || r.m6CapOut || seenM6.has(r.id)) return;
+      seenM6.add(r.id);
+      const nk = nightOf(r.start);
+      (done[nk] || (done[nk] = new Set())).add(r.prop ? [r.prop.pid, r.prop.mkt, r.prop.line, r.prop.side].join('|') : r.id);
+      if (r.prop && r.prop.pid) (takenPid[nk] || (takenPid[nk] = new Set())).add(r.prop.pid);
+    };
+    Object.values((X.L && X.L.plays) || {}).forEach(takeM6);
+    lockLogRows(X).forEach(takeM6);
+    cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
+    const demote = (c, why) => { c.tier = 'pass'; c.m6Capped = true; delete c.rule; c.reasons = [why]; c.cautions = c.gateCautions || [] };
+    const m6CandKey = c => [c.row.pid, c.row.mkt, c.row.line, c.side].join('|');
+    for (const [k, list] of Object.entries(by)) {
+      const logged = done[k] || new Set(), pids = new Set(takenPid[k] || []);
+      const open = list.filter(c => !logged.has(m6CandKey(c))).sort(m6Rank);
+      open.forEach(c => { c.capLock = gameLockOf(c) });
+      const dedup = [];
+      open.forEach(c => {
+        if (pids.has(c.row.pid)) { demote(c, M6_PLAYER_WHY); return }
+        pids.add(c.row.pid); dedup.push(c);
+      });
+      const slots = Math.max(0, M6_CAP - logged.size);
+      if (slots === 0) { dedup.forEach(c => demote(c, M6_CAP_WHY)); continue }
+      const ready = dedup.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || m6Rank(a, b));
+      const wait = dedup.filter(c => X.now < c.capLock);
+      ready.forEach((c, i) => { if (i >= slots) demote(c, M6_CAP_WHY) });
+      let left = Math.max(0, slots - Math.min(slots, ready.length));
+      const groups = {};
+      wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        const gs = groups[start]; /* already in m6Rank order */
+        gs.forEach((c, i) => {
+          if (i >= left) { demote(c, M6_CAP_WHY); return }
+          c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
+        });
+        left = Math.max(0, left - gs.length);
+      });
+    }
+  }
   /* A stored rule row re-scored from its own fields (heldBack): a price, and an NBA prop inside the early-call window. */
   function ruleHeld(p) {
     const px = (p.first && p.first.price) || {}, out = [];
@@ -615,8 +694,8 @@
   /* ════════ end of the Plays rules block ════════ */
   /* Every candidate with its tier, and the ones that are not 'none' ranked by worst-case edge. X.L, the Play ledger, is optional: it tells the
      nightly NBA cap how many slots are already logged. X.locks (the T-15 lock log) counts too, so a wiped ledger cannot reopen a taken slot. */
-  /* Any NBA play still marked Play that has not reached T-15 of its own tip waits: shown, not logged. capNba and capReb already stamped
-     their own pending rows. This covers rule plays (sig5, aplus) and NBA game lines, which had no lock wait before NBA_T15_SINCE. */
+  /* Any NBA play still marked Play that has not reached T-15 of its own tip waits: shown, not logged. capNba, capReb and capM6 already stamped
+     their own pending rows. This covers NBA game lines and any uncapped rule plays, which had no lock wait before NBA_T15_SINCE. */
   function nbaPending(all, X) {
     all.forEach(c => {
       if (c.sport !== 'nba' || c.tier !== 'play' || !c.start || c.capPending) return;
@@ -634,7 +713,7 @@
     sideLive(all, X);
     capNba(all, X);
     applyRules(all, X);                                              // Plays rules block: after the cap, which stays rule C's
-    nbaPending(all, X);                                              // every remaining NBA play (sig5, aplus, game lines) waits for T-15 of its own tip
+    nbaPending(all, X);                                              // every remaining NBA play (game lines) waits for T-15 of its own tip
     const cand = all.filter(c => c.tier !== 'none').sort((a, b) => ((b.prio || 0) - (a.prio || 0)) || (b.worst == null ? -9 : b.worst) - (a.worst == null ? -9 : a.worst));
     cand.noneCount = all.length - cand.length;
     return { all, cand };
@@ -643,8 +722,8 @@
   /* One side per market. For each prop (player, stat, line) and each game market keep the side with the better edge and drop the other, so a bet never
      shows up as both Over and Under. Candidates on the favoured side stay (the same side can be priced at a book and at an exchange). */
   function stance(list) {
-    // A rule Play (Plays rules block), and a rebounds rule row the nightly cap made a Pass (c.rebCapped, no rule tag or chip), always win their market: applyRules already kept one side per market, and its reference edge is often none or negative.
-    const score = c => (c.rule && c.tier === 'play') || c.rebCapped ? Infinity : c.worst != null && c.refs.length > 1 ? c.worst : c.best != null ? c.best : -9;
+    // A rule Play (Plays rules block), and a capped rule Pass (c.rebCapped / c.m6Capped, no rule tag or chip), always win their market: applyRules already kept one side per market, and its reference edge is often none or negative.
+    const score = c => (c.rule && c.tier === 'play') || c.rebCapped || c.m6Capped ? Infinity : c.worst != null && c.refs.length > 1 ? c.worst : c.best != null ? c.best : -9;
     const key = c => c.kind === 'prop' ? 'p|' + c.row.pid + '|' + c.row.mkt + '|' + c.row.line : 'g|' + c.gk + '|' + c.m;
     const top = {};
     list.forEach(c => { const k = key(c), v = score(c); if (!top[k] || v > top[k].v) top[k] = { v, side: c.side } });

@@ -40,35 +40,50 @@ class PropRules(unittest.TestCase):
         out = R.evaluate(rows, meta, {}, {}, FakeLogs())
         self.assertEqual(out['g1|1|pra'][:4], [30.5, 'O', 5, 0])
 
-    def test_four_of_five_is_left_off_unless_a_plus(self):
-        rows, meta = lean(p_mkt=0.5)                      # the market is within 2 points of even: no market call
-        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=15))   # and an unranked-middle matchup: 3 agree, A+ not reached
+    def test_four_of_five_is_left_off_unless_in_m6_or_v1(self):
+        rows, meta = lean(p=0.55, p_mkt=0.50, mins=30.0)   # level 2 (+1), neutral rank, flat minutes -> B/C, below M6 B+ floor
+        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=15))
         self.assertEqual(out, {})
 
-    def test_a_plus_only_on_the_combo_stats(self):
-        # rank 28 (+2), level 4 projection (+3), minutes +3 (+1), a 30-minute teammate out (+2) = 8: A+ over
-        for stat, want in (('pra', True), ('ra', True), ('pa', True), ('pts', False)):
+    def test_a_plus_only_on_the_combo_stats_for_v1(self):
+        # rank 28 (+2), level 4 projection (+3), minutes +3 (+1), a 30-minute teammate out (+2) = 8: v1 A+ over
+        for stat, want in (('pra', True), ('ra', True), ('pa', True)):
             rows, meta = lean(stat=stat, p=0.70, p_mkt=0.5)
             out = R.evaluate(rows, meta, {2: 'Out'}, {'BOS': [(1, 33), (2, 30)]}, FakeLogs(rank=28))
             k = f'g1|1|{stat}'
             self.assertEqual(k in out and out[k][4] == 'A+', want, stat)
 
     def test_rebounds_a_grades_on_the_model_side(self):
-        # rank 28 (+2), level 3 projection (+2), minutes +3 (+1) = 5: A- over, model over
+        # rank 28 (+2), level 3 projection (+2), minutes +3 (+1) = 5: v1 A- over, model over
         rows, meta = lean(stat='reb', line=7.5, p=0.62, p_mkt=0.5)
         out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
-        self.assertEqual(out['g1|1|reb'][4:], ['A-', 'O', 0.12])     # model edge: .62 model vs .50 market
-        rows, meta = lean(stat='reb', line=7.5, p=0.62, p_mkt=0.5)
-        self.assertEqual(R.evaluate(rows, meta, {}, {}, FakeLogs(rank=15)), {}, 'B (3 points) is left off')
+        self.assertEqual(out['g1|1|reb'][4:7], ['A-', 'O', 0.12])     # v1 fields: grade, side, model edge
+        self.assertEqual(out['g1|1|reb'][7:9], ['A', 'O'])           # v2 fields: +1 form (10/10 > 7.5) lifts A- -> A
+        self.assertAlmostEqual(out['g1|1|reb'][9], 0.5306, places=4) # 75/25 log-odds blend of 0.50 and 0.62
+        rows, meta = lean(stat='reb', line=9.5, p=0.55, p_mkt=0.5, mins=30.0)  # level 2 (+1), rank 15 (0), form 0/10 (-1)
+        self.assertEqual(R.evaluate(rows, meta, {}, {}, FakeLogs(rank=15)), {}, 'below B+ is left off')
+
+    def test_m6_edge_emits_grade_v2_and_calibrated_prob_with_spread(self):
+        # Under with mid-favorite spread (-6.5): rank 3 (-2), level 3 (-2), minutes -3 (-1), form 0/10 (-1), fav (-1) = -7 -> A+ under
+        rows, meta = lean(stat='pts', line=25.5, p=0.35, p_mkt=0.50, mins=27.0)
+        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=3), spreads={'g1': -6.5})
+        self.assertIn('g1|1|pts', out)
+        r = out['g1|1|pts']
+        self.assertEqual(r[1], 'U')
+        self.assertEqual(r[7:9], ['A+', 'U'])
+        self.assertGreater(r[9], 0.53)                               # p_cal on Under side
+
+    def test_m6_pcal_floor_drops_low_prob_underdogs(self):
+        # Model 0.55 vs market 0.40 -> p_cal_over ~ 0.437 < 0.515 floor (cannot clear price >= 0.50 & cal_edge >= 0.02)
+        rows, meta = lean(stat='pts', line=18.5, p=0.55, p_mkt=0.40, mins=33.0)
+        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
+        self.assertEqual(out, {})
 
     def test_assists_a_minus_over_needs_3_or_4_signals(self):
         # same A- setup as the rebounds test (rank 28, level 3, minutes +3), on assists
         rows, meta = lean(stat='ast', line=5.5, p=0.62, p_mkt=0.5)
         out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
         self.assertEqual(out['g1|1|ast'][:6], [5.5, 'O', 3, 0, 'A-', 'O'])
-        rows, meta = lean(stat='ast', line=5.5, p=0.38, p_mkt=0.5)      # the model on the under: not in the rule
-        out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
-        self.assertTrue('g1|1|ast' not in out or out['g1|1|ast'][1] == 'U' and out['g1|1|ast'][2] == 5)
 
     def test_no_market_chance_no_row(self):
         rows, meta = lean(p_mkt=None)
