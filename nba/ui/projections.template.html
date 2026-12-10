@@ -3627,7 +3627,8 @@ const CTL = /*CONTROL*/null;       // Control Room: frozen models, dated tests, 
 const TR0 = /*TRACK*/null;      // shadow ledger summary + recent bets (ledger.py via build_data_health.py)
 const TRACK_FILE = /*TRACKFILE*/null;   // the website page leaves the snapshot out (7.6 MB and growing) and fetches data/track.json; the --full artifact copy inlines it
 const GBM_MODEL = /*GBMMODEL*/null;   // minutes GBM trees (data/minutes_gbm.json): the conditional minutes inside GP
-const ROT_MODEL = /*ROTMODEL*/null;   // rotation model (data/rotation_minutes_model.json): P(plays) inside GP
+const GP2_MODEL = /*GP2MODEL*/null;   // minutes GP2 trees (data/minutes_gp2_model.json): GBM + confirmed starting five inside M6
+const ROT_MODEL = /*ROTMODEL*/null;   // rotation model (data/rotation_minutes_model.json): P(plays) inside GP / M6 soft-norm
 /*MINUTES_GBM_JS*/
 /*ROTATION_MINUTES_JS*/
 /*PROPS_BOARD_JS*/
@@ -4923,33 +4924,63 @@ function gameMinutes(team, g, cache){
     }
     pm = rescale(project(Object.keys(info).map(Number)))[0];
   }
+  cache[`labs|${team}|${g.id}`] = Object.fromEntries([...labs].map(a => [a, {base: info[a][0], stt: info[a][1], pos: info[a][2]}]));
   const v2min = {...pm};                                          // v2's own minutes, before GP and the early-season blend
+  const rid = (D.teams[team] ? D.teams[team].players : []).map(p => p.id);
+  const rt = PS.mode !== 'example' && ROT_MODEL && state.gbm ? rotMinutes(ROT_MODEL, M, state, team, g, out, rid) : {};
   // GP (pricing.py gp_minutes, proven equal by check_rotation_minutes_js_parity.py): GBM minutes x P(plays), the pool's expected minutes set to T. Priced from 2026-10-29.
-  const gp = PS.mode !== 'example' && ROT_MODEL && GBM_MODEL && state.gbm ? gpMinutes(ROT_MODEL,
-    rotMinutes(ROT_MODEL, M, state, team, g, out, (D.teams[team] ? D.teams[team].players : []).map(p => p.id)),
-    gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, (D.teams[team] ? D.teams[team].players : []).map(p => p.id)), v2min) : {};
+  const gp = PS.mode !== 'example' && ROT_MODEL && GBM_MODEL && state.gbm ? gpMinutes(ROT_MODEL, rt,
+    gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, rid), v2min) : {};
   for (const a in gp) if (a in pm) pm[a] = gp[a].min;
   { const eb = M.early_blend, f3 = state.first3, gn = state.team_gn;      // pricing.py blend_minutes: team games 4 to 10, 2 of his first 3 games with this team (v2's correction: players GP covers skip it)
     const k = gn ? (gn[team] || 0) + 1 : 0;
     if (eb && f3 && gn && g.season_type !== 1 && k >= eb.lo && k <= eb.hi) for (const a in pm){ if (a in gp) continue; const v = f3[a];
       if (v && v[0] === team && v.length - 1 >= eb.min_games) pm[a] = Math.min(48, Math.max(0, pm[a] + eb.w * (v.slice(1).reduce((x, y) => x + y, 0) / (v.length - 1) - pm[a]))); } }
-  const PROP_MIN_CAP = 3.0;
+  const PROP_MIN_CAP = 3.0, PROP_MIN_SOFT_ALPHA = 0.50, PROP_MIN_SOFT_LO = 0.92, PROP_MIN_SOFT_HI = 1.08, PROP_MIN_V3_W = 0.20;
   const poolMin = {...pm};                                         // the pool's conditional minutes (GP / v2 / blend)
-  // Prop minutes (pricing.py prop_minutes, docs/prop-minutes-fix.md): the raw GBM's minutes if he plays, moved by (1 - q) x the change when each Questionable
-  // teammate (q = the frozen role rate) is out. No rescale to a team total: GP's stretch gave Podziemski 38.6 against a raw 32.1.
-  if (PS.mode !== 'example' && GBM_MODEL && state.gbm && g.season_type !== 1){
-    const rid = (D.teams[team] ? D.teams[team].players : []).map(p => p.id), st0 = cache.__status || {};
-    const base = gbmMinutes(GBM_MODEL, state.gbm, team, g, st0, rid);
-    if (Object.keys(base).length >= 7){
-      const qs = [];
-      for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
-      qs.sort((x, y) => y[0] - x[0]);
-      const move = {};
-      for (const [, u, q] of qs.slice(0, 4)){
-        const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
-        for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+  // Prop minutes (pricing.py gp2_m6_minutes, docs/minutes-m6-signals-grades-v2.md): GP2 (GBM + confirmed five) +
+  // first-order Questionable teammate weighting + dampened soft-norm (alpha=0.50, [0.92, 1.08]) + 20% v3 blend.
+  if (PS.mode !== 'example' && state.gbm && g.season_type !== 1){
+    const st0 = cache.__status || {};
+    if (PROP_MIN_MODE === 'gp2_m6' && GP2_MODEL){
+      const five = (PS.board && PS.board.starters && PS.board.starters[team]) || null;
+      const base = gp2Minutes(GP2_MODEL, state.gbm, team, g, st0, rid, five);
+      if (Object.keys(base).length >= 7){
+        const qs = [];
+        for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
+        qs.sort((x, y) => y[0] - x[0]);
+        const move = {};
+        for (const [, u, q] of qs.slice(0, 4)){
+          const alt = gp2Minutes(GP2_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid, five);
+          for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+        }
+        const scen = {};
+        for (const a in base) scen[a] = Math.max(0, Math.min(48, base[a] + (move[a] || 0)));
+        let softF = 1;
+        if (ROT_MODEL && Object.keys(rt).length){
+          let expSum = 0;
+          for (const a in scen) expSum += (a in rt ? rt[a].p_plays : 0.85) * scen[a];
+          if (expSum > 0) softF = Math.max(PROP_MIN_SOFT_LO, Math.min(PROP_MIN_SOFT_HI, 1 + PROP_MIN_SOFT_ALPHA * (ROT_MODEL.T / expSum - 1)));
+        }
+        const v3 = (gameMinutesV3(team, g, cache) || {}).pm || {};
+        for (const a in scen) if (a in pm){
+          const ms = Math.max(0, Math.min(48, scen[a] * softF));
+          pm[a] = a in v3 ? Math.max(0, Math.min(48, (1 - PROP_MIN_V3_W) * ms + PROP_MIN_V3_W * v3[a])) : ms;
+        }
       }
-      for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, Math.min(pm[a], base[a] + (move[a] || 0) + PROP_MIN_CAP)));    // 'cap' mode: GP's number, never more than 3.0 minutes above the scenario number (pricing.py PROP_MIN_CAP)
+    } else if (PROP_MIN_MODE === 'cap' && GBM_MODEL){
+      const base = gbmMinutes(GBM_MODEL, state.gbm, team, g, st0, rid);
+      if (Object.keys(base).length >= 7){
+        const qs = [];
+        for (const k in st0){ const a = +k; if (st0[k] === 'Questionable' && a in base){ const sr = (state.gbm.players[a] || [])[5], q = sr != null && sr >= .5 ? .598 : .420; qs.push([base[a], a, q]); } }
+        qs.sort((x, y) => y[0] - x[0]);
+        const move = {};
+        for (const [, u, q] of qs.slice(0, 4)){
+          const alt = gbmMinutes(GBM_MODEL, state.gbm, team, g, {...st0, [u]: 'Out'}, rid);
+          for (const a in base) if (+a !== u && a in alt) move[a] = (move[a] || 0) + (1 - q) * (alt[a] - base[a]);
+        }
+        for (const a in base) if (a in pm) pm[a] = Math.max(0, Math.min(48, Math.min(pm[a], base[a] + (move[a] || 0) + PROP_MIN_CAP)));    // 'cap' rollback mode
+      }
     }
   }
   const ids = Object.keys(info).map(Number);
@@ -4989,13 +5020,14 @@ function gameMinutes(team, g, cache){
   cache[key] = res;
   return res;
 }
-// Shadow: minutes model v3 (scripts/pricing.py game_minutes_v3, proven equal to the v3 test's walk). Shown and logged
-// next to v2, never priced: the pre-registered test kept v2 (docs/minutes-v3-pricing.md).
+// Minutes model v3 (scripts/pricing.py game_minutes_v3, proven equal to the v3 test's walk), blended 20% inside gp2_m6.
 function gameMinutesV3(team, g, cache){
   const key = `gm3|${team}|${g.id}`;
   if (cache[key]) return cache[key];
   const state = MS && (PS.mode === 'example' ? MS.example : MS.live), M3 = MS && MS.minutes_v3, tg = state && state.m3_games;
   if (!state || !M3 || !tg){ cache[key] = {}; return cache[key]; }
+  const labsKey = `labs|${team}|${g.id}`;
+  if (!(labsKey in cache)){ gameMinutes(team, g, cache); if (cache[key]) return cache[key]; }
   const P = state.players, S = a => P[String(a)] || {}, tip = g.tip;
   if (!cache.__status) cache.__status = statusFromBoard(PS.board || slateBoard().board);
   const five = (PS.board && PS.board.starters && PS.board.starters[team]) || null, starters = five ? new Set(five.map(Number)) : null;
@@ -5021,8 +5053,7 @@ function gameMinutesV3(team, g, cache){
     const x = [vs, vo, vs * share, vo * share, starter ? blow : 0, starter ? 0 : blow, b2b, b2b * share, role, k === 0 ? m : 0, (k === 1 || k === 2) ? m : 0, (k === 3 || k === 4 || k === 5) ? m : 0, 1];
     pm[a] = Math.max(0, Math.min(48, m + beta.reduce((acc, b, i) => acc + b * x[i], 0)));
   }
-  for (const [a, L] of Object.entries(gameMinutes(team, g, cache))){      // a team gameMinutes folded arrivals into: the shadow does too, or it stretches the known few
-    if (!L.lab) continue;
+  for (const [a, L] of Object.entries(cache[labsKey] || {})){      // a team gameMinutes folded arrivals into: v3 does too, or it stretches the known few
     const m = L.base, pos = L.pos, share = m / 48, starter = L.stt >= .5;
     let vs = 0, vo = 0;
     for (const [b, q] of Object.entries(rot)){ if (q[2] === pos) vs += q[0] * (out[+b] || 0); else vo += q[0] * (out[+b] || 0); }
@@ -5043,7 +5074,8 @@ function gameMinutesGbm(team, g, cache){
   cache[key] = gbmMinutes(GBM_MODEL, state.gbm, team, g, cache.__status, (D.teams[team] ? D.teams[team].players : []).map(p => p.id));
   return cache[key];
 }
-const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B
+const PROP_MIN_MODE = 'gp2_m6';                                           // pricing.py PROP_MIN_MODE ('gp2_m6' | 'cap' | 'gp')
+const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B (active only in 'cap' rollback mode)
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -5055,7 +5087,7 @@ function muFor(pid, stat, cache, g, bteam){
       const parts = COMBO[stat] || [stat];
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
-      const cut = G.min > 0 && G.min_pool != null ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: the per-minute lift a cut-down player keeps
+      const cut = G.min > 0 && G.min_pool != null && PROP_MIN_MODE === 'cap' ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: active only in 'cap' rollback mode
       for (const s of parts){
         const t = v2Terms(pl, s, G.mu[s], G.min, g, state0);
         build.base += G.mu[s];

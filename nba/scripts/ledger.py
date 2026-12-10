@@ -381,7 +381,7 @@ def minutes_log(board, now):
                     shadow[name] = {}
             v3, gb, g2 = shadow['v3'], shadow['gbm'], shadow['gp2']
             try:
-                gm = pr.game_minutes(team, g, status, cache)
+                gm = pr.game_minutes(team, g, status, cache, starters=five)
             except Exception as e:
                 PX.row_error(f"minutes {g['id']}|{team}", e)
                 continue

@@ -120,6 +120,9 @@ def pricing_base():
     (build_prop_model_v2.py): stacker weights, variance with the minutes term, calibration, and blend weights fit
     on all the priced history (Kalshi 2025-26, ESPN 2024-25 open + 2025-26 close). Else v1's held-out blend."""
     coef = lambda c: c and {'a': round(c['a'], 4), 'wm': round(c['w_market'], 4), 'wp': round(c['w_model'], 4), 't': c.get('t')}
+    # Zero-fit convex closing blend for sportsbooks (docs/minutes-m6-signals-grades-v2.md): replaces opening-line-fitted
+    # blend_live['book'] (whose wm + wp > 1.15 and negative intercept inverted sportsbook Edge OOS).
+    book_close = {'a': 0.0, 'wm': 0.75, 'wp': 0.25, 't': None}
     v2 = load('prop_model_v2.json')
     if v2:
         return {'model': 'v2', 'features': v2['features'],
@@ -127,7 +130,7 @@ def pricing_base():
                 'variance': v2['variance']['v2'],
                 'calibration': {k: [[round(x, 4), round(y, 4)] for x, y in v] for k, v in v2['calibration']['v2'].items() if v},
                 'kalshi': {s: coef(c) for s, c in v2['blend_live']['kalshi'].items() if c},
-                'book': {s: coef(c) for s, c in v2['blend_live']['book'].items() if c},
+                'book': {s: dict(book_close) for s, c in v2['blend_live']['book'].items() if c},
                 'verdict': v2['verdict']['v2'], 'backtest': backtest(v2), 'consensus': consensus_params(), 'generated': v2['generated']}
     pm = load('prop_model.json')
     if not pm:
@@ -239,6 +242,7 @@ def render(full=False):
                .replace('/*GPICKS*/null', json.dumps(load('game_picks.json'), separators=(',', ':')))
                .replace('/*LIVESEASON*/null', json.dumps(load('live_season.json'), separators=(',', ':')))
                .replace('/*GBMMODEL*/null', json.dumps(load('minutes_gbm.json'), separators=(',', ':')))
+               .replace('/*GP2MODEL*/null', json.dumps(load('minutes_gp2_model.json'), separators=(',', ':')))
                .replace('/*ROTMODEL*/null', json.dumps(load('rotation_minutes_model.json'), separators=(',', ':')))
                .replace('/*STATE*/null', json.dumps(model_state(), separators=(',', ':')) if full else '__LZ.state')
                .replace('/*BACKTESTS*/null', json.dumps(load('backtests.json'), separators=(',', ':')))

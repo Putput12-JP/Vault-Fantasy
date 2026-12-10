@@ -89,8 +89,9 @@ def evaluate(lrows, lmeta, status, roster, L):
         row = {'pid': pid, 'stat': s_, 'line': line, 'p': p, 'p_mkt': p_mkt, 'min': mins, '_day': day}
         sg = S.signals(row, None, L, opp, None)
         ms = sg['model']
-        kf = sum(sg[c] == ms for c in S.COUNTED)
-        ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
+        sig5 = ('market', 'matchup', 'minutes', 'opp', 'form')     # frozen Sharp Money V2 nba-sig5 / nba-ast-a contract
+        kf = sum(sg[c] == ms for c in sig5)
+        ka = sum(sg[c] is not None and sg[c] != ms for c in sig5)
         prev = L.before(pid, day)
         if len(prev) < 8:                                   # build_prop_grades.py grades a player only with 8+ earlier games
             gr, gs = None, None
@@ -100,7 +101,7 @@ def evaluate(lrows, lmeta, status, roster, L):
             l5 = prev[:5]
             md = (mins - sum(x[S.GI['min']] for x in l5) / 5) if mins is not None and len(l5) == 5 else None
             mo = [mp for q, mp in roster.get(team, []) if q != pid and mp >= GR.MATE_MPG and OUT_RE.search(status.get(q) or '')]
-            *_, total = GR.points(rank, p, md, mo)
+            *_, total = GR.points_v1(rank, p, md, mo)
             gr, gs = (GR.grade_of(total), 'O' if total > 0 else 'U') if total else ('D', ms)
         if kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms) \
                 or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE):

@@ -12,12 +12,13 @@ the side it points to, so a check "works" only if its side won more often than t
             21st-30th (gives up the most) -> Over, 1st-10th -> Under.
   minutes   projected minutes ('min') vs his last 5 games: +2 or more -> Over, -2 or more -> Under.
   opp       opportunity: shot attempts last 5 games vs the 15 before (FGA for points and points combos, 3PA for threes):
-            +10% -> Over, -10% -> Under. Not scored for rebounds, assists, steals, blocks (no potential REB / AST source).
+            +10% -> Over, -10% -> Under. CONTEXT ONLY: shown with its record, never counted in the agree total (the 2026-27
+            audit found shot-volume Overs lost against the market; docs/minutes-m6-signals-grades-v2.md).
   form      hit rate at that night's line over his last 10 games: 70%+ -> Over, 30% or less -> Under.
   move      DraftKings line from first look to last look: up -> Over, down -> Under. CONTEXT ONLY: shown with its record,
             never counted in the agree total (market moves are context, the same rule as sharp money).
 
-Agree total = how many of the counted checks (market, matchup, minutes, opp, form) point the same way as the model.
+Agree total = how many of the 4 counted checks (market, matchup, minutes, form) point the same way as the model.
 
 Writes data/prop_signals.json:
   {"t", "through", "first", "n", "defs": {...cuts}, "sig": {name: {"all": rec, "o": rec, "u": rec, "h1": rec, "h2": rec}},
@@ -45,14 +46,14 @@ RANK_SOFT, RANK_TOUGH, RANK_MIN_GAMES = 21, 10, 5
 MIN_DELTA = 2.0
 OPP_DELTA = 0.10
 FORM_HI, FORM_LO = 0.7, 0.3
-COUNTED = ('market', 'matchup', 'minutes', 'opp', 'form')
-CONTEXT = ('move',)
+COUNTED = ('market', 'matchup', 'minutes', 'form')
+CONTEXT = ('opp', 'move')
 
 GI = {'min': 5, 'pts': 6, 'reb': 7, 'ast': 8, '3pm': 9, 'stl': 10, 'blk': 11, 'tov': 12, 'fgm': 13, 'fga': 14, 'ftm': 15,
       'fta': 16, 'tpa': 17, 'oreb': 18, 'dreb': 19, 'pf': 20}
 COMBO = {'pra': ['pts', 'reb', 'ast'], 'pr': ['pts', 'reb'], 'pa': ['pts', 'ast'], 'ra': ['reb', 'ast'], 'sb': ['stl', 'blk']}
 OPP_STAT = {'pts': 'fga', 'pra': 'fga', 'pr': 'fga', 'pa': 'fga', 'fgm': 'fga', '3pm': 'tpa'}
-SIG_FWD = '2026-11-08'                                  # forward test freeze: tiers frozen before this date are rebuilt (rb), after it forward (fw)
+SIG_FWD = '2026-12-10'                                  # forward test freeze (4 clean checks on M6): nights before are rebuilt (rb), on/after are forward (fw)
 RANK_STATS = ('pts', 'reb', 'ast', '3pm', 'stl', 'blk', 'tov', 'pra', 'pr', 'pa', 'ra', 'sb')
 
 
@@ -142,14 +143,23 @@ def git(*a):
 
 def load_days():
     out = {}
-    for name in sorted(git('ls-tree', '--name-only', f'{BRANCH}:leans').split()):
-        if name.endswith('.json'):
-            try:
-                out[name[:-5]] = json.loads(git('show', f'{BRANCH}:leans/{name}'))
-            except ValueError:
-                pass
+    local = os.environ.get('VAULT_NBA_DATA')
+    if local and os.path.isdir(os.path.join(local, 'leans')):
+        for name in sorted(os.listdir(os.path.join(local, 'leans'))):
+            if name.endswith('.json'):
+                try:
+                    out[name[:-5]] = json.load(open(os.path.join(local, 'leans', name)))
+                except ValueError:
+                    pass
+    else:
+        for name in sorted(git('ls-tree', '--name-only', f'{BRANCH}:leans').split()):
+            if name.endswith('.json'):
+                try:
+                    out[name[:-5]] = json.loads(git('show', f'{BRANCH}:leans/{name}'))
+                except ValueError:
+                    pass
     import restate_prop_minutes
-    return restate_prop_minutes.apply(out)          # the season on the capped prop minutes (docs/prop-minutes-fix.md)
+    return restate_prop_minutes.apply(out)          # the season restated on the active prop minutes model
 
 
 class Rec:

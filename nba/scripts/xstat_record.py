@@ -35,19 +35,21 @@ def log(board, now):
     status, outs, cache = PX.status_from_board(board), PX.outs_from_board(board), {}
     names = {p['id']: p['name'] for T in pr.D['teams'].values() for p in T['players']}
     names.update({int(k): v[0] for k, v in (board.get('players') or {}).items() if v})
+    fives = board.get('starters') or {}
     for g in board['games']:
         if not (now < g['tip'] <= now + TRACK_H * 3600) or g.get('season_type') == 1:
             continue
         for team in (g['away'], g['home']):
+            five = fives.get(team)
             try:
-                gm = pr.game_minutes(team, g, status, cache)
+                gm = pr.game_minutes(team, g, status, cache, starters=five)
             except Exception as ex:
                 PX.row_error(f"xstat minutes {g['id']}|{team}", ex)
                 continue
             for pid in gm:
                 for s in STATS:
                     try:
-                        x = pr.mu_extra(int(pid), s, g, cache, outs, team, status)
+                        x = pr.mu_extra(int(pid), s, g, cache, outs, team, status, starters=five)
                         if not x:
                             continue
                         k = f"{g['id']}|{pid}|{s}"

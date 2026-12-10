@@ -35,8 +35,8 @@ def apply(days):
 
 
 def meta():
-    """{'n', 'through', 'cap'} of the restatement laid over the stored rows, or None; written into prop_signals.json and prop_grades.json for the page note."""
+    """{'n', 'through', 'mode', 'cap'} of the restatement laid over the stored rows, or None; written into prop_signals.json and prop_grades.json for the page note."""
     if os.environ.get('VAULT_NO_RESTATE') or not os.path.exists(FILE):
         return None
     j = json.load(open(FILE))
-    return {'n': j['n'], 'through': j['through'], 'cap': j['cap']}
+    return {'n': j['n'], 'through': j['through'], 'mode': j.get('mode', 'cap'), 'cap': j.get('cap')}
