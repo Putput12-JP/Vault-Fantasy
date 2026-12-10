@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-10T23:29:13Z",
- "generated_ct": "Thu Dec 10, 5:29 PM CT",
+ "generated": "2026-12-10T23:39:36Z",
+ "generated_ct": "Thu Dec 10, 5:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9250,
- "pending": 325,
+ "ledger_rows": 9251,
+ "pending": 326,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -1049,6 +1049,25 @@
      "expires_ct": "Sun Dec 13, 12:00 PM CT",
      "start_utc": "2026-12-13T18:00:00Z",
      "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8155|rec_yd|2026w14|under",
+     "game": "Breece Hall (NYJ RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 17.5 Receiving yards",
+     "line": 17.5,
+     "book": "FanDuel",
+     "price": -114,
+     "fired_ct": "Thu Dec 10, 5:38 PM CT",
+     "fired_utc": "2026-12-10T23:38:23Z",
+     "hours_before": 66.36,
+     "expires_ct": "Sun Dec 13, 12:00 PM CT",
+     "start_utc": "2026-12-13T18:00:00Z",
+     "price_to_beat": 142
     }
    ]
   },
@@ -1314,7 +1333,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2134,
+  "rows": 2135,
   "record": {
    "n": 1057,
    "w": 529,
@@ -1346,9 +1365,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 10, 5:28 PM CT",
+   "cbb": "Thu Dec 10, 5:38 PM CT",
    "cfb": "Thu Dec 10, 5:18 PM CT",
-   "nba": "Thu Dec 10, 5:28 PM CT",
+   "nba": "Thu Dec 10, 5:38 PM CT",
    "nfl": "Thu Dec 10, 5:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
