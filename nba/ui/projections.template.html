@@ -1765,28 +1765,39 @@ table.nt.sx-tk{min-width:420px}
 .sv-mp{display:flex;gap:4px;justify-content:flex-end}
 /* Game Lines scan list (mocks/lines/lines-c-scan.html): slim rows, open one for the tiles, sharp read and book board */
 .lw-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
-.lw-hd,.lw-b{display:grid;grid-template-columns:70px minmax(200px,1.1fr) 124px 96px 130px minmax(170px,1.3fr) 96px 150px 22px;gap:14px;align-items:center}   /* fixed tracks 688px + game 200 + prices 170 + 8 gaps 112 = 1170px + padding 36: the row needs a 1210px card, the stacked layout below that */
-.lw-hd{padding:4px 18px;font:500 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.lw-hd,.lw-b{display:grid;grid-template-columns:58px minmax(188px,1.05fr) 102px 76px 104px minmax(154px,1fr) 168px 134px 18px;gap:10px;align-items:center}   /* fits ~1114px container (1440px desktop with sidebar) with zero overlap */
+.lw-hd{padding:4px 16px;font:500 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
 .lw{container:lw / inline-size;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .15s}
 .lw:hover{border-color:var(--fg3)}.lw.open{border-color:var(--fg3)}
-.lw-b{width:100%;text-align:left;padding:14px 18px;background:transparent;border:0;color:inherit;cursor:pointer;transition:background-color .12s,transform .08s}
+.lw-b{width:100%;text-align:left;padding:14px 16px;background:transparent;border:0;color:inherit;cursor:pointer;transition:background-color .12s,transform .08s}
+.lw-b>*{min-width:0}
 .lw-b:hover{background:rgba(255,255,255,.025)}.lw-b:active{transform:scale(.995)}
-.lw-t{font:600 13px var(--mono,ui-monospace,monospace);color:var(--fg2)}.lw-t small{display:block;margin-top:2px;color:var(--fg3);font-weight:400;font-size:11px;font-family:inherit}
-.lw-mt{display:flex;align-items:center;gap:10px;font-size:17px}.lw-mt b{font-weight:700}.lw-mt i{font-style:normal;color:var(--fg3);font-size:13px}.lw-mt img.lg{width:28px;height:28px}
+.lw-t{font:600 13px var(--mono,ui-monospace,monospace);color:var(--fg2);white-space:nowrap}.lw-t small{display:block;margin-top:2px;color:var(--fg3);font-weight:400;font-size:11px;font-family:inherit}
+.lw-mt{display:flex;align-items:center;gap:6px;font-size:16.5px;white-space:nowrap;overflow:hidden}.lw-mt b{font-weight:700}.lw-mt i{font-style:normal;color:var(--fg3);font-size:12.5px}.lw-mt img.lg{width:26px;height:26px;flex:none}
 .lw-bd{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
-.lw-v{font:700 19px var(--mono,ui-monospace,monospace);letter-spacing:-.02em;white-space:nowrap}.lw-v small{display:block;margin-top:3px;font-weight:500;font-size:11.5px;font-family:inherit;letter-spacing:0;color:var(--fg3)}.lw-v small b,.lw-mv{color:var(--warn);font-weight:600}
+.lw-v{font:700 17px var(--mono,ui-monospace,monospace);letter-spacing:-.02em;white-space:nowrap}.lw-v small{display:block;margin-top:3px;font-weight:500;font-size:11.5px;font-family:inherit;letter-spacing:0;color:var(--fg3)}.lw-v small b,.lw-mv{color:var(--warn);font-weight:600}
 .lw-split{display:flex;height:10px;border-radius:6px;overflow:hidden;background:var(--bg);margin:2px 0 4px}.lw-split i{display:block;height:100%}
 .lw-wl{display:flex;justify-content:space-between;font:600 11px var(--mono,ui-monospace,monospace);color:var(--fg2)}
-.lw-bs{display:grid;gap:4px}.lw-bs span{display:flex;justify-content:space-between;gap:10px;padding:4px 9px;border-radius:9px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.26);font:600 12.5px var(--mono,ui-monospace,monospace);white-space:nowrap}.lw-bs span em{font-weight:500;font-size:11px;font-family:inherit;font-style:normal;color:var(--fg2)}
-.lw-sk{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
-.lw-vd{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12.5px;font-family:inherit;background:var(--raised);color:var(--fg)}.lw-vd.mix{background:rgba(251,191,36,.16);color:var(--warn)}.lw-vd.lean{background:rgba(255,255,255,.14)}
-.lw-pips{display:flex;gap:4px}.lw-pips i{display:block;width:26px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);position:relative}.lw-pips i::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--fg3)}.lw-pips b{position:absolute;top:0;bottom:0;border-radius:3px}
+.lw-bs{display:grid;gap:4px}.lw-bs span{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-radius:9px;background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.26);font:600 12px var(--mono,ui-monospace,monospace);white-space:nowrap}.lw-bs span em{font-weight:500;font-size:11px;font-family:inherit;font-style:normal;color:var(--fg2)}
+.lw-sk{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
+.lw-vd{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;font-weight:700;font-size:12px;font-family:inherit;background:var(--raised);color:var(--fg);max-width:100%;white-space:nowrap}.lw-vd.mix{background:rgba(251,191,36,.16);color:var(--warn)}.lw-vd.lean{background:rgba(255,255,255,.14)}.lw-vd.mild{background:var(--raised);color:var(--fg2)}
+.lw-mg{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:6px;font:800 11px var(--mono,ui-monospace,monospace);background:rgba(255,255,255,.1);color:var(--fg)}
+.lw-mg.g-A{background:rgba(95,207,140,.22);color:var(--up)}.lw-mg.g-B{background:rgba(127,180,236,.22);color:#7fb4ec}.lw-mg.g-C{background:rgba(251,191,36,.18);color:var(--warn)}.lw-mg.g-D{background:var(--raised);color:var(--fg3)}
+.lw-pips{display:flex;gap:4px;align-items:center}.lw-pips i{display:block;width:22px;height:6px;border-radius:3px;background:rgba(255,255,255,.1);position:relative}.lw-pips i::after{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:var(--fg3)}.lw-pips b{position:absolute;top:0;bottom:0;border-radius:3px}
+.lw-totl{font:500 11.5px var(--mono,ui-monospace,monospace);color:var(--fg3);white-space:nowrap}
 .lw-chv{width:12px;height:12px;border-right:2px solid var(--fg3);border-bottom:2px solid var(--fg3);transform:rotate(45deg);transition:transform .18s}.lw.open .lw-chv{transform:rotate(225deg)}
 .lw-dt{display:none;padding:6px 18px 18px;border-top:1px solid var(--border);background:rgba(0,0,0,.14)}.lw.open .lw-dt{display:block}
 .lw-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 16px;color:var(--fg3);font-size:12px;min-height:6px;padding-top:4px}
 .lw-meta .lv-vault{padding:0;border:0;background:none;color:var(--fg2)}.lw-meta .lv-vault small{margin-left:0}.lw-asof{margin-left:auto}
 .lw-note{margin:0 2px 10px;font-size:12.5px;line-height:1.45;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
-.lw-evc{display:grid;gap:2px;justify-items:start}.lw-evc{min-width:0;width:100%}.lw-evc small{color:var(--fg3);font:500 11px var(--mono,ui-monospace,monospace);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.lw-ev{color:var(--up);font:700 15px var(--mono,ui-monospace,monospace)}.lw-ev.sm{color:var(--fg2);font-weight:600}
+.lw-evc{display:grid;gap:3px;justify-items:start;min-width:0;width:100%}.lw-evc small{color:var(--fg3);font:500 11.5px var(--mono,ui-monospace,monospace);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}.lw-ev{color:var(--up);font:700 15px var(--mono,ui-monospace,monospace)}.lw-ev.sm{color:var(--fg2);font-weight:600}
+.lw-opp{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;font:800 11px var(--mono,ui-monospace,monospace);letter-spacing:.03em;white-space:nowrap}
+.lw-opp.o-stale{background:rgba(251,191,36,.18);color:var(--warn);border:1px solid rgba(251,191,36,.35)}
+.lw-opp.o-dual{background:rgba(74,222,128,.16);color:var(--up);border:1px solid rgba(74,222,128,.32)}
+.lw-opp.o-lag{background:rgba(127,180,236,.16);color:#7fb4ec;border:1px solid rgba(127,180,236,.32)}
+.lw-opp.o-shop{background:var(--raised);color:var(--fg2);border:1px solid var(--border);font-weight:700}
+.lw-oppl{font:700 12.5px var(--mono,ui-monospace,monospace);color:var(--fg);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.lw-ctxdiv{margin-top:4px;padding-top:8px;border-top:1px dashed var(--border);font:600 11px var(--mono,ui-monospace,monospace);text-transform:uppercase;letter-spacing:.06em;color:var(--fg3)}
 .lw .lv-chart{padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:rgba(0,0,0,.2)}
 .lw .lv-chart .vlm-edge{display:none}   /* the Novig-vs-Pinnacle table under the chart is ~500px tall and sits next to a short sharp read: the Sharp Money page keeps it */
 .lw-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
@@ -1806,36 +1817,36 @@ table.nt.sx-tk{min-width:420px}
 .lw-bar{position:relative;height:12px;border-radius:6px;background:rgba(255,255,255,.06)}.lw-bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--fg3);border-radius:2px}.lw-bar i{position:absolute;top:0;bottom:0;border-radius:6px}
 .lw-key{padding:12px 14px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--border);display:grid;gap:2px}
 .lw-kh{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}.lw-kh span{font-family:var(--mono,ui-monospace,monospace);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--fg)}.lw-kh small{font-size:12px;color:var(--muted)}
-.lw-kr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
-.lw-tag{justify-self:start;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--raised);color:var(--fg)}
-.lw-tag.t-watch{background:rgba(95,207,140,.16);color:var(--up)}.lw-tag.t-shop{background:rgba(127,180,236,.16);color:#7fb4ec}.lw-tag.t-avoid{background:rgba(236,127,127,.16);color:var(--down)}.lw-tag.t-wait{background:rgba(251,191,36,.16);color:var(--warn)}.lw-tag.t-lean{background:rgba(255,255,255,.12)}.lw-tag.t-quiet{color:var(--muted)}
+.lw-kr{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--border)}
+.lw-tag{justify-self:start;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;background:var(--raised);color:var(--fg);white-space:nowrap}
+.lw-tag.t-watch{background:rgba(95,207,140,.16);color:var(--up)}.lw-tag.t-shop{background:rgba(127,180,236,.16);color:#7fb4ec}.lw-tag.t-avoid{background:rgba(236,127,127,.16);color:var(--down)}.lw-tag.t-wait{background:rgba(251,191,36,.16);color:var(--warn)}.lw-tag.t-stale{background:rgba(251,191,36,.2);color:var(--warn)}.lw-tag.t-lean{background:rgba(255,255,255,.12)}.lw-tag.t-quiet{color:var(--muted)}
 .lw-kb{min-width:0}.lw-kb b{display:block;font-size:13px;font-weight:600}.lw-kb small{display:block;font-size:12px;color:var(--muted);line-height:1.35}
 .lw-kd{display:inline-flex;gap:3px}.lw-kd i{width:7px;height:7px;border-radius:50%;background:var(--raised);border:1px solid var(--border)}.lw-kd i.on{background:var(--up);border-color:var(--up)}
 .lw-kf{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
 .lw-vl{display:grid;gap:10px;min-width:0}.lw .lv-board{margin-top:12px}
-@container lw (max-width:1210px){.lw-b{grid-template-columns:62px minmax(0,1fr) 22px;grid-template-areas:"t m c" "t s c" "t w c" "t b c" "t e c" "t k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){display:none}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}}
-@container lw (max-width:1020px){.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1540px){.lw-hd{display:none}}   /* below this the card is under 1180px and the rows stack, so the column header would not line up */
+.lv-ref{font-size:10.5px;color:var(--fg3);border:1px solid var(--border);border-radius:9999px;padding:1px 7px;margin-left:8px;font-weight:500}
+@container lw (max-width:1100px){.lw-b{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"t m m c" "t s o c" "t w w c" "t b b c" "t e k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){grid-area:o}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1360px){.lw-hd{display:none}}   /* below this the card is under 1100px and the rows stack, so the column header would not line up */
 /* Game Lines remake: games first, bigger names and numbers, sentence-case labels, 13px floor, summary tiles below the list */
 #v-slate>.banner{order:0}#v-slate>.tbar{order:1}#v-slate>#sgames{order:2}#v-slate>#skpis{order:3}#v-slate>#sratings{order:4}
 #v-slate #skpis .kpi .val{font-size:22px}#v-slate #skpis .kpi .card-h h2{font-size:13px}#v-slate #skpis .kpi .hint{font-size:13px}
 .lw-hd{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none;color:var(--fg3)}
 .lw{border-radius:20px}
-.lw-b{padding:18px 20px}
-.lw-t{font-size:15px;color:var(--fg)}.lw-t small{font-size:13px}
-.lw-mt{font-size:22px;gap:12px;letter-spacing:-.02em}.lw-mt b{font-weight:800}.lw-mt i{font-size:14px}.lw-mt img.lg{width:40px;height:40px}
-.lw-v{font-size:22px;font-weight:800}.lw-v small{font-size:13px}
-.lw-wl{font-size:13px}.lw-split{height:12px}
-.lw-bs span{font-size:13px}.lw-bs span em{font-size:13px}
-.lw-evc small{font-size:13px}.lw-ev{font-size:18px}
-.lw-vd{font-size:13px}
+.lw-b{padding:14px 16px}
+.lw-t{font-size:13.5px;color:var(--fg)}.lw-t small{font-size:12px}
+.lw-mt{font-size:16.5px;gap:6px;letter-spacing:-.02em}.lw-mt b{font-weight:800}.lw-mt i{font-size:12.5px}.lw-mt img.lg{width:26px;height:26px}
+.lw-v{font-size:17px;font-weight:800}.lw-v small{font-size:12px}
+.lw-wl{font-size:12px}.lw-split{height:10px}
+.lw-bs span{font-size:12px}.lw-bs span em{font-size:11.5px}
+.lw-evc small{font-size:11.5px}.lw-ev{font-size:16px}
+.lw-vd{font-size:12px}
 .lw-meta,.lw-note,.lw-sub,.lw-sg,.lw-sg>span:last-child,.lw-vh small,.lw-kb small,.lw-kh small,.lw-kf{font-size:13px}
 .lw-tile h4,.lw-bl,.lw-kh span{font:600 13px var(--font-sans,system-ui,sans-serif);letter-spacing:0;text-transform:none}
 .lw-big{font-size:32px;font-weight:800}
 .lw-bp b{font-size:17px}.lw-bp b i,.lw-bp span{font-size:13px}
-.lw-ex span{font-size:13px}.lw-dvh{font-size:13px}.lw-tag{font-size:13px;letter-spacing:0}
+.lw-ex span{font-size:13px}.lw-dvh{font-size:13px}.lw-tag{font-size:12px;letter-spacing:0}
 .lw-list>.lw:first-child{border-color:var(--fg3)}
-.lw-list>.lw:first-child .lw-mt{font-size:26px}.lw-list>.lw:first-child .lw-mt img.lg{width:48px;height:48px}
+.lw-list>.lw:first-child .lw-mt{font-size:17.5px}.lw-list>.lw:first-child .lw-mt img.lg{width:28px;height:28px}
 @media (prefers-reduced-motion:reduce){.lw,.lw-b,.lw-chv{transition:none}}
 .mu-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
 .mu-ctl .seg button img.lg{vertical-align:-3px;margin:0 3px 0 0}.mu-ctl .seg button img.lg+img.lg{margin-left:0}
@@ -2570,9 +2581,9 @@ table.sx-feed td:nth-child(4):empty,table.sx-feed td:nth-child(6):empty{display:
 @media (min-width:561px) and (max-width:820px) and (min-height:701px){
   .lw-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
-/* A game card narrower than 760px puts its tip-off time on top instead of in a 62px side column, where it broke onto four lines */
+/* A game card narrower than 760px puts its tip-off time on top instead of in a 62px side column, keeping Spread and Total side by side */
 @container lw (max-width:760px){
-  .lw-b{grid-template-columns:minmax(0,1fr) 22px;grid-template-areas:"t c" "m c" "s c" "w c" "b c" "e c" "k c";padding:12px 14px}
+  .lw-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"t t c" "m m c" "s o c" "w w c" "b b c" "e e c" "k k c";padding:12px 14px}
 }
 
 /* Summary (Focus layout): your team's game and tonight's three best things first, then a time scrubber over uniform game tiles,
@@ -2972,6 +2983,11 @@ rd-x.go>rd-n{opacity:1;transform:none}
 /* Game Lines was drawn for dark: black 14% and 20% overlays stacked into a muddy grey in light. The open row's detail area is a soft panel and its tiles are white cards on it. */
 :root[data-theme="light"] .lw-dt{background:var(--surface2)}
 :root[data-theme="light"] .lw-tile,:root[data-theme="light"] .lw .lv-chart,:root[data-theme="light"] .lw-sh,:root[data-theme="light"] .lw-key{background:var(--surface);box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 8px 16px -8px oklch(.3 .07 var(--acc-h) / .22)}
+:root[data-theme="light"] .lw-bar{background:rgba(0,0,0,.07)}
+:root[data-theme="light"] .lw-pips i{background:rgba(0,0,0,.1)}
+:root[data-theme="light"] .lw-opp.o-lag,:root[data-theme="light"] .lw-tag.t-shop,:root[data-theme="light"] .lw-mg.g-B{color:#1d64b8}
+:root[data-theme="light"] .lw-opp.o-stale,:root[data-theme="light"] .lw-tag.t-stale,:root[data-theme="light"] .lw-mg.g-C{color:#9a5b00}
+:root[data-theme="light"] .lw-opp.o-dual,:root[data-theme="light"] .lw-mg.g-A{color:#157a3c}
 :root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
 :root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
 :root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
@@ -8287,11 +8303,37 @@ function slateGame(g, B, status, openAll, parts){
       <div class="sl-meta">${badges}<span>${etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)} ${TZL}</span></div></header>
     ${tbl}${why}${early ? movesHtml(g) : ''}${injChips.length ? `<div class="sl-inj">${injChips.join('')}</div>` : ''}${splitH}${lines}</article>`;
 }
-// ── Game Lines V2 card (mocks/game-lines-v2.html): headline numbers, one slim sharp-money row with a drawer, a stale-book callout and one book board with a market switch.
+// ── Game Lines V2 card: two-layer read separating Market Lean (direction + Move Grade) from Best Opportunity (US-book stale lines, dual-ref +EV, exchange lag).
 const lvNum = s => s == null ? null : parseInt(String(s).replace('+', ''), 10);
 const lvF1 = n => (n > 0 ? '+' : '') + n.toFixed(1);
 const lvPx = a => a == null ? '' : (a > 0 ? '+' : '') + a;
 const lvPr = a => a == null ? -1e9 : a > 0 ? a - 100 : a + 100;                 // price quality: -105 beats -115, +112 beats +105
+const lvPay = a => a < 0 ? 100 / -a : a / 100;
+const lvOkPx = a => a != null && a >= -300 && a <= 300 && a !== 0;
+const lvIsRef = b => !b || b.pin || b.n === 'Pinnacle';                        // Pinnacle is reference-only, never highlighted as a bettable US book
+const lvAb = t => ({WAS: 'WSH', NOP: 'NO', NYK: 'NY', GSW: 'GS', SAS: 'SA', UTA: 'UTAH', PHO: 'PHX', BRK: 'BKN'})[t] || t;
+const lvAbbr = n => ({DraftKings: 'DK', FanDuel: 'FD', BetRivers: 'BR', BetMGM: 'MGM', bet365: '365', Caesars: 'CZR', 'ESPN BET': 'ESPN', ESPNBet: 'ESPN', Fanatics: 'FAN', Pinnacle: 'PIN', Novig: 'NOV', Kalshi: 'KAL'})[n] || String(n || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
+// Live Sharp Money data.json cache (stale-number alerts + xref exchange quotes), lazy-loaded only on Game Lines.
+const SML = {games: null, ts: 0, tried: false, timer: null};
+async function lvLoadSharpData(){
+  SML.tried = true;
+  if (typeof location === 'undefined' || !/^(vaultfantasy\.com|.*\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  try {
+    const u = 'https://raw.githubusercontent.com/Putput12-JP/Vault-Fantasy/sharp-data/data.json?t=' + Math.floor(Date.now() / 300000);
+    const r = await fetch(u, {cache: 'no-store'});
+    if (!r.ok) return;
+    const j = await r.json();
+    SML.games = (j.games || []).filter(x => x.sport === 'nba');
+    SML.ts = j.ts || Date.now() / 1000;
+    if (view === 'lines') renderSlate();
+  } catch (e) { /* works from B.sharp + B.novig without it */ }
+  clearTimeout(SML.timer);
+  SML.timer = setTimeout(() => { if (view === 'lines') lvLoadSharpData(); else SML.tried = false; }, 5 * 60 * 1000);
+}
+function lvSharpGame(g){
+  if (!SML.games || !g) return null;
+  return SML.games.find(x => lvAb(x.away && x.away.abbr) === g.away && lvAb(x.home && x.home.abbr) === g.home && Math.abs((x.start || 0) - (g.tip || 0)) < 6 * 3600) || null;
+}
 function lvBooks(mk){                                                        // the board's rows, one per book ("Draft Kings" and "DraftKings" are the same book)
   const by = {};
   for (const r of mk.books || []){ const k = String(r[0]).toLowerCase().replace(/\s+/g, ''); if (!by[k] || (r[10] || 0) > (by[k][10] || 0)) by[k] = r; }
@@ -8302,16 +8344,15 @@ function lvBooks(mk){                                                        // 
       s: okS ? {l: r[1], h: lvNum(r[2]), a: lvNum(r[3])} : null, m: {h: lvNum(r[4]), a: lvNum(r[5])}, t: okT ? {l: r[6], o: lvNum(r[7]), u: lvNum(r[8])} : null};
   });
 }
-// The best price against Pinnacle's no-vig fair on a game, from every book's quote at a number Pinnacle also prices (its stored ladder, the same
-// power de-vig as sharp.py). It can be negative: when no book beats Pinnacle, the closest one is shown so the column says how far off the market is. Up to the recorder's 25% cap (past it the quote is more likely stale than real), down to -15% (past that it is a junk quote), and a book more than 30 minutes behind the newest quote is skipped. Null with no ladder.
+// The best US-book price against Pinnacle's no-vig fair on a game, from every fresh book's quote at a number Pinnacle also prices (its stored ladder, the same
+// power de-vig as sharp.py). Excludes Pinnacle (reference only) and books more than 30 minutes behind the newest quote. Null with no ladder.
 function lvBestEv(books, lad){
   if (!lad) return null;
-  const ref = Math.max(0, ...books.map(b => b.ts || 0));   // a book that has not changed in 30 minutes while the market did is stale, not good (the same rule as "behind the market")
-  const pay = a => a < 0 ? 100 / -a : a / 100, ok = a => a != null && a >= -300 && a <= 300 && a !== 0;
+  const ref = Math.max(0, ...books.map(b => b.ts || 0));
   let best = null;
-  const take = (n, m, side, line, price, f) => { if (!ok(price) || f == null) return; const ev = f * (1 + pay(price)) - 1; if (ev > -.15 && ev < .25 && (!best || ev > best.ev)) best = {venue: n, m, side, line, price, ev}; };
+  const take = (n, m, side, line, price, f) => { if (!lvOkPx(price) || f == null) return; const ev = f * (1 + lvPay(price)) - 1; if (ev > -.15 && ev < .25 && (!best || ev > best.ev)) best = {venue: n, m, side, line, price, ev, fair: f}; };
   for (const b of books){
-    if (b.pin || b.n === 'Pinnacle' || (b.ts && ref - b.ts > 1800)) continue;
+    if (lvIsRef(b) || (b.ts && ref - b.ts > 1800)) continue;
     if (b.s){ take(b.n, 'sp', 'home', b.s.l, b.s.h, ladFair(lad, 'sp', 'home', b.s.l)); take(b.n, 'sp', 'away', b.s.l, b.s.a, ladFair(lad, 'sp', 'away', b.s.l)); }
     if (b.t){ take(b.n, 'tot', 'over', b.t.l, b.t.o, ladFair(lad, 'tot', 'over', b.t.l)); take(b.n, 'tot', 'under', b.t.l, b.t.u, ladFair(lad, 'tot', 'under', b.t.l)); }
     take(b.n, 'ml', 'home', null, b.m.h, ladFair(lad, 'ml', 'home')); take(b.n, 'ml', 'away', null, b.m.a, ladFair(lad, 'ml', 'away'));
@@ -8330,27 +8371,287 @@ function nvLine(g, x){                                                       // 
   if (!x || x.mid == null) return null;
   const side = nvTeam(g, (x.o || [])[0]), home = side === 'h' ? 0 : side === 'a' ? 1 : null; if (home == null) return null;
   const num = parseFloat(String((x.o[0] || '').split(/\s+/)[1]));
-  return {win: home === 0 ? x.mid : 1 - x.mid, bid: x.bid[home], ask: x.ask[home], line: isNaN(num) ? null : (home === 0 ? num : -num), depth: x.depth, rest: x.rest};
+  return {win: home === 0 ? x.mid : 1 - x.mid, bid: x.bid[home], ask: x.ask[home], abid: x.bid[1 - home], aask: x.ask[1 - home], line: isNaN(num) ? null : (home === 0 ? num : -num), depth: x.depth, rest: x.rest};
 }
-function nvFlow(g, B){                                                       // net dollars toward the home team on moneyline and spread tickets, last 24 h
-  const T = ((B.novig && B.novig.tape) || []).filter(t => String(t.g) === String(g.id) && t.t > Date.now() / 1000 - 86400);
-  let net = 0, side = 0, tot = 0;
-  for (const t of T){ tot += t.usd; if (t.kd === 'MONEY' || t.kd === 'SPREAD'){ const k = nvTeam(g, t.on); if (k){ net += k === 'h' ? t.usd : -t.usd; side += t.usd; } } }
-  return {net, side, tot, n: T.length, T};
+function nvFlow(g, B){                                                       // net dollars toward the home team (ML+spread) and over (total), last 24 h
+  const refT = (B && B.t) || Date.now() / 1000;
+  const T = ((B && B.novig && B.novig.tape) || []).filter(t => String(t.g) === String(g.id) && t.t > refT - 86400);
+  let net = 0, side = 0, tot = 0, totNet = 0, totSide = 0;
+  for (const t of T){
+    tot += t.usd;
+    if (t.kd === 'MONEY' || t.kd === 'SPREAD'){ const k = nvTeam(g, t.on); if (k){ net += k === 'h' ? t.usd : -t.usd; side += t.usd; } }
+    else if (t.kd === 'TOTAL'){ const s = String(t.on || ''); if (/^Over\b/i.test(s)){ totNet += t.usd; totSide += t.usd; } else if (/^Under\b/i.test(s)){ totNet -= t.usd; totSide += t.usd; } }
+  }
+  return {net, side, tot, totNet, totSide, n: T.length, T};
 }
-function lvSignals(g, mk, o, nf){                                               // each signal in [-1, 1]: negative leans the away team, positive the home team
+// NBA Move Grade (mg-1 frozen cutoffs from docs/sharps-v2-movegrade-spec.md): measures how far Pinnacle moved in the last 24h on spread, total, and moneyline.
+// A = 95th percentile move, B = 80th percentile (flag fired), C = above median day's move, D = flat. Context only; limit rise is a fact note and never enters the grade.
+const LV_MG_CUTS = {
+  sp:  {ma: 0.5, ta: 1.5, xa: 2.0, mc: 1.0, tc: 2.0, xc: 3.5},
+  tot: {ma: 1.0, ta: 1.5, xa: 2.5, mc: 1.5, tc: 3.0, xc: 4.0},
+  ml:  {ma: 2.0, ta: 4.0, xa: 9.0}
+};
+function lvMoveGrade(g, o){
+  const P = (o && o.pin) || [];
+  if (P.length < 2) return {sp: null, tot: null, ml: null, top: null};
+  const z = P[P.length - 1], winStart = z[0] - 86400;
+  const inWin = P.filter(p => p[0] >= winStart);
+  const series = inWin.length >= 2 ? inWin : P;
+  const limUp = (a, b, idx) => !!(a && b && a[6] && b[6] && a[6][idx] > 0 && b[6][idx] >= a[6][idx] * 1.5);
+  const gradeOf = (m, pts, cPts) => {
+    const C = LV_MG_CUTS[m], ap = Math.abs(pts || 0), ac = Math.abs(cPts || 0);
+    if ((C.xc != null && ac >= C.xc) || ap >= C.xa) return 'A';
+    if ((C.tc != null && ac >= C.tc) || ap >= C.ta) return 'B';
+    if ((C.mc != null && ac >= C.mc) || ap >= C.ma) return 'C';
+    return 'D';
+  };
+  const spS = series.filter(p => p[1] != null);
+  let sp = null;
+  if (spS.length >= 2){
+    const a = spS[0], b = spS[spS.length - 1], cPts = +(a[1] - b[1]).toFixed(2);
+    const pts = cPts === 0 && a[2] != null && b[2] != null ? +((b[2] - a[2]) * 100).toFixed(2) : 0;
+    const dir = cPts !== 0 ? (cPts > 0 ? 1 : -1) : pts !== 0 ? (pts > 0 ? 1 : -1) : 0;
+    sp = {m: 'sp', letter: gradeOf('sp', pts, cPts), dir, side: dir > 0 ? 'home' : dir < 0 ? 'away' : null, team: dir > 0 ? g.home : dir < 0 ? g.away : null,
+      from: a[1], to: b[1], cPts, pts, limUp: limUp(a, b, 1)};
+  }
+  const totS = series.filter(p => p[3] != null);
+  let tot = null;
+  if (totS.length >= 2){
+    const a = totS[0], b = totS[totS.length - 1], cPts = +(b[3] - a[3]).toFixed(2);
+    const pts = cPts === 0 && a[4] != null && b[4] != null ? +((b[4] - a[4]) * 100).toFixed(2) : 0;
+    const dir = cPts !== 0 ? (cPts > 0 ? 1 : -1) : pts !== 0 ? (pts > 0 ? 1 : -1) : 0;
+    tot = {m: 'tot', letter: gradeOf('tot', pts, cPts), dir, side: dir > 0 ? 'over' : dir < 0 ? 'under' : null, label: dir > 0 ? 'Over' : dir < 0 ? 'Under' : null,
+      from: a[3], to: b[3], cPts, pts, limUp: limUp(a, b, 2)};
+  }
+  const mlS = series.filter(p => p[5] != null);
+  let ml = null;
+  if (mlS.length >= 2){
+    const a = mlS[0], b = mlS[mlS.length - 1], pts = +((b[5] - a[5]) * 100).toFixed(2);
+    const dir = pts > 0 ? 1 : pts < 0 ? -1 : 0;
+    ml = {m: 'ml', letter: gradeOf('ml', pts, 0), dir, side: dir > 0 ? 'home' : dir < 0 ? 'away' : null, team: dir > 0 ? g.home : dir < 0 ? g.away : null,
+      from: a[5], to: b[5], cPts: null, pts, limUp: limUp(a, b, 0)};
+  }
+  const ord = {A: 4, B: 3, C: 2, D: 1};
+  const top = [sp, tot, ml].filter(Boolean).sort((a, b) => (ord[b.letter] - ord[a.letter]) || (Math.abs(b.cPts || 0) - Math.abs(a.cPts || 0)) || (Math.abs(b.pts || 0) - Math.abs(a.pts || 0)))[0] || null;
+  return {sp, tot, ml, top};
+}
+// Exchange fair at exact same line from sharp-data xref and/or Novig board, enforcing V2Gates liquidity (>= $1k) and tightness (<= 3c).
+function lvExchFair(g, m, side, line, NV, smGame, now){
+  const out = [];
+  const xr = smGame && smGame.xref;
+  if (xr && (m === 'sp' || m === 'tot') && line != null){
+    for (const [k, n] of [['kal', 'Kalshi'], ['pm', 'Polymarket'], ['nov', 'Novig']]){
+      const s = xr[k]; if (!s || !s[m] || (s.t != null && now - s.t > 45 * 60)) continue;
+      const q = s[m].find(r => Math.abs(r[0] - line) < 1e-9); if (!q) continue;
+      const [ , bid, ask, liq] = q;
+      if (!(bid > 0 && ask < 1 && ask >= bid) || ask - bid > 0.0301 || !(liq >= 1000)) continue;
+      const ph = (bid + ask) / 2;
+      out.push({n, p: side === 'home' || side === 'over' ? ph : 1 - ph, liq});
+    }
+  }
+  if (NV && !out.some(x => x.n === 'Novig')){
+    const addNv = (bid, ask, depth) => {
+      if (bid == null || ask == null || !(bid > 0 && ask < 1 && ask >= bid) || ask - bid > 0.0301 || !(depth >= 1000)) return;
+      out.push({n: 'Novig', p: (bid + ask) / 2, liq: depth});
+    };
+    if (m === 'ml' && NV.ml){
+      const nl = nvLine(g, NV.ml);
+      if (nl) addNv(side === 'home' ? nl.bid : nl.abid, side === 'home' ? nl.ask : nl.aask, nl.depth);
+    } else if (m === 'sp' && NV.main_spread && line != null){
+      const nl = nvLine(g, NV.main_spread);
+      if (nl && nl.line != null && Math.abs(nl.line - line) < 1e-9) addNv(side === 'home' ? nl.bid : nl.abid, side === 'home' ? nl.ask : nl.aask, nl.depth);
+    } else if (m === 'tot' && NV.main_total && line != null && Math.abs(NV.main_total.k - line) < 1e-9){
+      const t = NV.main_total, idx = side === 'over' ? 0 : 1;
+      if (t.bid && t.ask) addNv(t.bid[idx], t.ask[idx], t.depth);
+    }
+  }
+  if (!out.length) return null;
+  const L = out.reduce((a, r) => a + r.liq, 0);
+  return {p: L > 0 ? out.reduce((a, r) => a + r.p * r.liq, 0) / L : out[0].p, srcs: out.map(r => r.n), liq: L};
+}
+// Tiered Best Opportunity detector (US bettable books + exchanges only, never Pinnacle):
+// Tier 1: STALE LINE (untested rule, docs/stale-number-results.md) — Pinnacle moved >= 2 pts (or >= 1 pt for T1), >= 2 books followed, 1 US book still >= 1 pt behind on the moved side.
+// Tier 2: 2-REF +EV (V2Gates rules) — fresh US book beats BOTH Pinnacle fair and a tight liquid exchange quote agreeing within 4 pts, 2% to 10% EV, < 48h.
+// Tier 3: EXCH LAG (exchange_edge_record.json NBA stale slice, monitor) — Pinnacle moved >= 1 prob pt in 4h while Novig ask still offers 1% to 10% EV at the same line.
+// Tier 4: 1-REF +EV (>= 2% vs Pinnacle alone) or BEST SHOP (muted, no sharp price edge).
+function lvOpportunity(g, books, o, NV, smGame, now){
+  const ref = Math.max(0, ...books.map(b => b.ts || 0)), lad = o && o.lad, P = (o && o.pin) || [];
+  const staleList = [], staleBooks = new Set();
+  // Tier 1a: exact registered stale alerts from sharp-data/data.json
+  for (const s of (smGame && smGame.stale) || []){
+    if (!s.book || s.book === 'Pinnacle') continue;
+    const bRow = books.find(b => b.n === s.book);
+    const ageMin = bRow && bRow.ts ? Math.max(1, Math.round((Math.max(now, ref) - bRow.ts) / 60)) : (s.since ? Math.max(1, Math.round((now - s.since) / 60)) : null);
+    const ln = s.m === 'sp' ? (s.hline != null ? s.hline : (s.side === 'home' ? s.line : -s.line)) : s.line;
+    staleBooks.add(s.book + '|' + s.m);
+    staleList.push({tier: 'stale', tag: 'STALE LINE', cls: 'o-stale', rank: 4, venue: s.book, m: s.m, side: s.side, line: ln, price: s.price,
+      ev: s.ev, fair: s.fair, gapPts: s.gap, pinFrom: s.pin && s.pin.from, pinTo: s.pin && s.pin.to, agree: s.agree, limUp: !!(s.limit && s.limit.up), ageMin, untested: true, src: 'registered'});
+  }
+  // Tier 1b: fallback from board Pinnacle series (90m window) + current US books when sharp-data stale isn't loaded
+  if (!staleList.length && P.length >= 2){
+    const z = P[P.length - 1], win90 = z[0] - 90 * 60;
+    const usBooks = books.filter(b => !lvIsRef(b));
+    const checkMkt = (m, idx) => {
+      const ser = P.filter(p => p[idx] != null); if (ser.length < 2) return;
+      let a = ser[0];
+      for (const p of ser){ if (p[0] <= win90) a = p; else break; }
+      if (z[0] - a[0] > 4 * 3600) return;
+      const curL = ser[ser.length - 1][idx], mv = curL - a[idx];
+      if (Math.abs(mv) < 1.0) return;
+      const dir = mv > 0 ? 1 : -1, side = m === 'tot' ? (dir > 0 ? 'over' : 'under') : (dir > 0 ? 'away' : 'home');
+      const withMkt = usBooks.filter(b => m === 'sp' ? b.s : b.t);
+      const atNew = withMkt.filter(b => Math.abs((m === 'sp' ? b.s.l : b.t.l) - curL) <= 0.5).length;
+      if (atNew < 2) return;
+      let best = null;
+      for (const b of withMkt){
+        if (b.ts && ref && ref - b.ts > 3 * 3600) continue;   // > 3h old: more likely a dead feed than a live stale number
+        const ln = m === 'sp' ? b.s.l : b.t.l;
+        const gap = dir > 0 ? curL - ln : ln - curL;
+        if (gap < 1.0) continue;
+        const price = m === 'sp' ? (side === 'home' ? b.s.h : b.s.a) : (side === 'over' ? b.t.o : b.t.u);
+        if (!lvOkPx(price)) continue;
+        if (!best || gap > best.gap || (gap === best.gap && lvPr(price) > lvPr(best.price))) best = {b, ln, gap: +gap.toFixed(1), price};
+      }
+      if (!best) return;
+      const isT2 = Math.abs(mv) >= 2.0;
+      const f = ladFair(lad, m, side, best.ln), ev = f != null ? f * (1 + lvPay(best.price)) - 1 : null;
+      const ageMin = best.b.ts && ref ? Math.max(1, Math.round((Math.max(now, ref) - best.b.ts) / 60)) : null;
+      staleBooks.add(best.b.n + '|' + m);
+      staleList.push({tier: isT2 ? 'stale' : 'stale1', tag: isT2 ? 'STALE LINE' : 'STALE T1', cls: 'o-stale', rank: isT2 ? 4 : 3.5, venue: best.b.n, m, side, line: best.ln,
+        price: best.price, ev, fair: f, gapPts: best.gap, pinFrom: a[idx], pinTo: curL, agree: atNew, limUp: false, ageMin, untested: true, src: 'board'});
+    };
+    checkMkt('sp', 1); checkMkt('tot', 3);
+  }
+  staleList.sort((a, b) => (b.rank - a.rank) || ((b.gapPts || 0) - (a.gapPts || 0)) || ((b.ev || -1) - (a.ev || -1)));
+  // Tier 2: Dual-reference +EV (Pinnacle + tight liquid exchange agree within 4 pts, US book beats both by 2% to 10%, < 48h)
+  let bestDual = null;
+  const within48 = g.tip == null || (g.tip > now && g.tip - now < 48 * 3600);
+  if (lad && within48){
+    const tryDual = (b, m, side, line, price) => {
+      if (!lvOkPx(price)) return;
+      const pf = ladFair(lad, m, side, line); if (pf == null) return;
+      const ex = lvExchFair(g, m, side, line, NV, smGame, now); if (!ex) return;
+      if (Math.abs(pf - ex.p) > 0.0401) return;
+      const evP = pf * (1 + lvPay(price)) - 1, evE = ex.p * (1 + lvPay(price)) - 1, worst = Math.min(evP, evE);
+      if (worst < 0.02 || worst > 0.10) return;
+      const impP = amP(price), aboveFloor = impP != null && impP >= 0.55;
+      const cand = {tier: 'dual', tag: '2-REF +EV', cls: 'o-dual', rank: aboveFloor ? 3.2 : 3.0, venue: b.n, m, side, line, price, ev: worst, evPin: evP, evEx: evE,
+        fair: pf, exFair: ex.p, refs: ['Pinnacle', ...ex.srcs], aboveFloor, untested: !aboveFloor};
+      if (!bestDual || cand.rank > bestDual.rank || (cand.rank === bestDual.rank && cand.ev > bestDual.ev)) bestDual = cand;
+    };
+    for (const b of books){
+      if (lvIsRef(b) || (b.ts && ref - b.ts > 1800)) continue;
+      if (b.s){ tryDual(b, 'sp', 'home', b.s.l, b.s.h); tryDual(b, 'sp', 'away', b.s.l, b.s.a); }
+      if (b.t){ tryDual(b, 'tot', 'over', b.t.l, b.t.o); tryDual(b, 'tot', 'under', b.t.l, b.t.u); }
+      tryDual(b, 'ml', 'home', null, b.m.h); tryDual(b, 'ml', 'away', null, b.m.a);
+    }
+  }
+  // Tier 3: Exchange lag (Pinnacle fair moved >= 1 prob pt in 4h, Novig ask still +1% to +10% vs Pinnacle fair at the same line)
+  let bestLag = null;
+  if (lad && NV && P.length >= 2){
+    const z = P[P.length - 1], win4h = z[0] - 4 * 3600;
+    const find4h = idx => { const s = P.filter(p => p[idx] != null); if (s.length < 2) return null; let a = s[0]; for (const p of s){ if (p[0] <= win4h) a = p; else break; } return [a, s[s.length - 1]]; };
+    const tryLag = (m, side, line, ask, bid, depth, pMove) => {
+      if (ask == null || bid == null || !(ask > 0.05 && ask < 0.95) || ask - bid > 0.0401 || !(depth >= 500) || !(pMove >= 0.01)) return;
+      const pf = ladFair(lad, m, side, line); if (pf == null) return;
+      const ev = pf / ask - 1;
+      if (ev < 0.01 || ev > 0.10) return;
+      const cand = {tier: 'lag', tag: 'EXCH LAG', cls: 'o-lag', rank: 2, venue: 'Novig', m, side, line, price: ask, isCents: true, ev, fair: pf, pMove, depth, untested: true};
+      if (!bestLag || cand.ev > bestLag.ev) bestLag = cand;
+    };
+    const mlP = find4h(5);
+    if (mlP && NV.ml){
+      const nl = nvLine(g, NV.ml), dm = mlP[1][5] - mlP[0][5];
+      if (nl && dm > 0) tryLag('ml', 'home', null, nl.ask, nl.bid, nl.depth, dm);
+      if (nl && dm < 0) tryLag('ml', 'away', null, nl.aask, nl.abid, nl.depth, -dm);
+    }
+    const spP = find4h(1);
+    if (spP && NV.main_spread){
+      const nl = nvLine(g, NV.main_spread);
+      const dm = spP[1][1] !== spP[0][1] ? (spP[0][1] - spP[1][1]) * 0.025 : ((spP[1][2] || 0) - (spP[0][2] || 0));
+      if (nl && nl.line != null){
+        if (dm > 0) tryLag('sp', 'home', nl.line, nl.ask, nl.bid, nl.depth, dm);
+        if (dm < 0) tryLag('sp', 'away', nl.line, nl.aask, nl.abid, nl.depth, -dm);
+      }
+    }
+    const totP = find4h(3);
+    if (totP && NV.main_total && NV.main_total.bid && NV.main_total.ask){
+      const t = NV.main_total;
+      const dm = totP[1][3] !== totP[0][3] ? (totP[1][3] - totP[0][3]) * 0.025 : ((totP[1][4] || 0) - (totP[0][4] || 0));
+      if (dm > 0) tryLag('tot', 'over', t.k, t.ask[0], t.bid[0], t.depth, dm);
+      if (dm < 0) tryLag('tot', 'under', t.k, t.ask[1], t.bid[1], t.depth, -dm);
+    }
+  }
+  // Tier 4: Single-ref +EV or best US shop (never Pinnacle)
+  const rawBehind = (o && o.behind || []).filter(x => x.venue !== 'Pinnacle');
+  const ev1 = [...rawBehind, lvBestEv(books, lad)].filter(Boolean).reduce((a, b) => !a || b.ev > a.ev ? b : a, null);
+  const shop = ev1 ? {tier: ev1.ev >= 0.02 ? 'ref1' : 'shop', tag: ev1.ev >= 0.02 ? '1-REF +EV' : 'BEST SHOP', cls: 'o-shop', rank: ev1.ev >= 0.02 ? 1 : 0,
+    venue: ev1.venue, m: ev1.m, side: ev1.side, line: ev1.line, price: ev1.price, isCents: ev1.venue === 'Kalshi' || ev1.venue === 'Novig', ev: ev1.ev, fair: ev1.fair, untested: true} : null;
+  const top = staleList[0] || bestDual || bestLag || shop || null;
+  return {top, stale: staleList, staleBooks, dual: bestDual, lag: bestLag, shop};
+}
+// Noise-filtered Market Lean signals. Voting signals must clear a real threshold (vote = -1, 0, +1) before counting toward a lean.
+// Sharp accts (Polymarket wallets) are always ctx: true — shown strictly for context and never counted in the lean or agree total (CLAUDE.md).
+function lvSignals(g, mk, o, nf){
   const out = [], F = o && o.flow, P = o && (o.pin || []).filter(p => p[1] != null);
-  if (P && P.length >= 2){ const a = P[0], z = P[P.length - 1], mx = P.reduce((m, x) => x[1] > m[1] ? x : m, a), mn = P.reduce((m, x) => x[1] < m[1] ? x : m, a);
-    out.push({k: 'Pinnacle', v: Math.max(-1, Math.min(1, (a[1] - z[1]) / 3)), tiny: z[1] === a[1] ? 'no move' : `${Math.abs(z[1] - a[1]).toFixed(1)} to ${z[1] < a[1] ? g.home : g.away}`,
-      tip: `Pinnacle's ${g.home} spread: ${lvF1(a[1])} at ${clock(a[0])} ${TZL} to ${lvF1(z[1])} now${mx[1] > a[1] + 1 ? `, after a high of ${lvF1(mx[1])}` : mn[1] < a[1] - 1 ? `, after a low of ${lvF1(mn[1])}` : ''}`}); }
-  if (F && (F.sharpN || F.vol)) out.push({k: 'Sharp accts', ctx: true, v: Math.max(-1, Math.min(1, (F.sharp || 0) / 5000)), tiny: `${usdK(F.sharp || 0)} ${(F.sharp || 0) < 0 ? g.away : g.home}`, tip: `Polymarket sharp accounts, last 24 hours, net: ${usdK(F.sharp || 0)} on ${(F.sharp || 0) < 0 ? g.away : g.home} over ${F.sharpN || 0} trades. Shown for context only; never counted in the read.`});
-  if (F && F.kalVol) out.push({k: 'Kalshi big', v: Math.max(-1, Math.min(1, (F.kal || 0) / 10000)), tiny: `${usdK(F.kal || 0)} ${(F.kal || 0) < 0 ? g.away : g.home}`, tip: `Kalshi tickets of $500 and up: ${usdK(F.kalVol)} traded, net ${usdK(F.kal || 0)} on ${(F.kal || 0) < 0 ? g.away : g.home}`});
-  if (nf && nf.side >= 100) out.push({k: 'Novig', v: Math.max(-1, Math.min(1, nf.net / 5000)), tiny: `${usdK(Math.abs(nf.net))} ${nf.net < 0 ? g.away : g.home}`, tip: `Novig exchange tickets of $25 and up on the winner and spread markets, last 24 hours: ${usdK(nf.side)} traded, net ${usdK(Math.abs(nf.net))} on ${nf.net < 0 ? g.away : g.home}`});
-  const sp = mk.splits && mk.splits.spread; if (sp && (sp[0] || sp[1])) out.push({k: 'Money', v: Math.max(-1, Math.min(1, (sp[1] - sp[0]) / 12)), tiny: `${sp[1] - sp[0] >= 0 ? '+' : ''}${sp[1] - sp[0]} pts ${sp[1] >= sp[0] ? g.home : g.away}`, tip: `${g.home} spread: ${sp[0]}% of bets and ${sp[1]}% of the money`});
+  if (P && P.length >= 2){
+    const a = P[0], z = P[P.length - 1], mx = P.reduce((m, x) => x[1] > m[1] ? x : m, a), mn = P.reduce((m, x) => x[1] < m[1] ? x : m, a);
+    const dLine = a[1] - z[1], dProb = dLine === 0 && a[2] != null && z[2] != null ? (z[2] - a[2]) * 100 : 0;
+    const vote = Math.abs(dLine) >= 0.5 ? (dLine > 0 ? 1 : -1) : Math.abs(dProb) >= 1.5 ? (dProb > 0 ? 1 : -1) : 0;
+    const v = dLine !== 0 ? Math.max(-1, Math.min(1, dLine / 3)) : Math.max(-1, Math.min(1, dProb / 6));
+    const tiny = dLine !== 0 ? `${Math.abs(dLine).toFixed(1)} to ${dLine > 0 ? g.home : g.away}` : Math.abs(dProb) >= 1 ? `${Math.abs(dProb).toFixed(1)}% to ${dProb > 0 ? g.home : g.away}` : 'no move';
+    out.push({k: 'Pinnacle', v, vote, tiny,
+      tip: `Pinnacle's ${g.home} spread: ${lvF1(a[1])} at ${clock(a[0])} ${TZL} to ${lvF1(z[1])} now${mx[1] > a[1] + 1 ? `, after a high of ${lvF1(mx[1])}` : mn[1] < a[1] - 1 ? `, after a low of ${lvF1(mn[1])}` : ''}`});
+  }
+  if (F && F.kalVol){
+    const net = F.kal || 0, vote = Math.abs(net) >= 1000 ? (net > 0 ? 1 : -1) : 0;
+    out.push({k: 'Kalshi big', v: Math.max(-1, Math.min(1, net / 10000)), vote, tiny: `${usdK(net)} ${net < 0 ? g.away : g.home}`,
+      tip: `Kalshi tickets of $500 and up: ${usdK(F.kalVol)} traded, net ${usdK(net)} on ${net < 0 ? g.away : g.home}. Needs $1k+ net to count.`});
+  }
+  if (nf && nf.side >= 100){
+    const vote = Math.abs(nf.net) >= 500 ? (nf.net > 0 ? 1 : -1) : 0;
+    out.push({k: 'Novig', v: Math.max(-1, Math.min(1, nf.net / 5000)), vote, tiny: `${usdK(Math.abs(nf.net))} ${nf.net < 0 ? g.away : g.home}`,
+      tip: `Novig exchange tickets of $25 and up on winner and spread, last 24h: ${usdK(nf.side)} traded, net ${usdK(Math.abs(nf.net))} on ${nf.net < 0 ? g.away : g.home}. Needs $500+ net to count.`});
+  }
+  const sp = mk.splits && mk.splits.spread;
+  if (sp && (sp[0] || sp[1])){
+    const diff = sp[1] - sp[0], vote = Math.abs(diff) >= 6 ? (diff > 0 ? 1 : -1) : 0;
+    out.push({k: 'Money', v: Math.max(-1, Math.min(1, diff / 15)), vote, tiny: `${diff >= 0 ? '+' : ''}${diff} pts ${diff >= 0 ? g.home : g.away}`,
+      tip: `${g.home} spread: ${sp[0]}% of bets and ${sp[1]}% of money (${diff >= 0 ? '+' : ''}${diff} pts). Needs 6+ pts gap to count.`});
+  }
+  if (F && (F.sharpN || F.vol)){
+    out.push({k: 'Sharp accts', ctx: true, vote: 0, v: Math.max(-1, Math.min(1, (F.sharp || 0) / 5000)), tiny: `${usdK(F.sharp || 0)} ${(F.sharp || 0) < 0 ? g.away : g.home}`,
+      tip: `Polymarket past-winner accounts, last 24 hours, net: ${usdK(F.sharp || 0)} on ${(F.sharp || 0) < 0 ? g.away : g.home} over ${F.sharpN || 0} trades. Context only; never counted in the lean.`});
+  }
   return out;
 }
+// Shared Market Lean summarizer (used identically by lineCard, renderSlate KPI, and slateCard — always includes Novig + Totals).
+function lvLean(g, mk, o, nf, mg){
+  const SIG = lvSignals(g, mk, o, nf), VOTE = SIG.filter(x => !x.ctx), CTX = SIG.filter(x => x.ctx);
+  const nA = VOTE.filter(x => x.vote < 0).length, nH = VOTE.filter(x => x.vote > 0).length;
+  let verdict = 'Quiet', cls = '', dir = 0, agreeN = 0, oppN = 0;
+  if (VOTE.length < 2){ verdict = 'Early'; }
+  else if (nH >= 2 && nA === 0){ verdict = `Leaning ${g.home}`; cls = 'lean'; dir = 1; agreeN = nH; }
+  else if (nA >= 2 && nH === 0){ verdict = `Leaning ${g.away}`; cls = 'lean'; dir = -1; agreeN = nA; }
+  else if (nH >= 3 && nA === 1){ verdict = `Leaning ${g.home}`; cls = 'lean'; dir = 1; agreeN = nH; oppN = 1; }
+  else if (nA >= 3 && nH === 1){ verdict = `Leaning ${g.away}`; cls = 'lean'; dir = -1; agreeN = nA; oppN = 1; }
+  else if (nA && nH){ verdict = 'Mixed'; cls = 'mix'; }
+  else if (nH === 1){ verdict = `1 sig → ${g.home}`; cls = 'mild'; dir = 1; agreeN = 1; }
+  else if (nA === 1){ verdict = `1 sig → ${g.away}`; cls = 'mild'; dir = -1; agreeN = 1; }
+  // Total market lean (Pinnacle total move + total money split + Novig total flow)
+  const tVotes = [];
+  if (mg && mg.tot && mg.tot.dir && (Math.abs(mg.tot.cPts || 0) >= 1.0 || Math.abs(mg.tot.pts || 0) >= 1.5)) tVotes.push({k: 'Pinnacle', dir: mg.tot.dir, txt: `${Math.abs(mg.tot.cPts || 0) ? Math.abs(mg.tot.cPts).toFixed(1) + ' pts' : Math.abs(mg.tot.pts).toFixed(1) + '%'} ${mg.tot.label}`});
+  const ts = mk.splits && mk.splits.total;
+  if (ts && (ts[0] || ts[1]) && Math.abs(ts[1] - ts[0]) >= 6) tVotes.push({k: 'Money', dir: ts[1] > ts[0] ? 1 : -1, txt: `${ts[1] - ts[0] > 0 ? '+' : ''}${ts[1] - ts[0]} pts ${ts[1] > ts[0] ? 'Over' : 'Under'}`});
+  if (nf && Math.abs(nf.totNet || 0) >= 500) tVotes.push({k: 'Novig', dir: nf.totNet > 0 ? 1 : -1, txt: `${usdK(Math.abs(nf.totNet))} ${nf.totNet > 0 ? 'Over' : 'Under'}`});
+  const tO = tVotes.filter(x => x.dir > 0).length, tU = tVotes.filter(x => x.dir < 0).length;
+  const totLean = tO && !tU ? {side: 'Over', n: tO, items: tVotes} : tU && !tO ? {side: 'Under', n: tU, items: tVotes} : null;
+  const team = dir > 0 ? g.home : dir < 0 ? g.away : null;
+  const str = VOTE.filter(x => x.vote === dir && dir !== 0).reduce((s, x) => s + Math.abs(x.v), 0);
+  return {SIG, VOTE, CTX, nA, nH, verdict, cls, dir, team, agreeN, oppN, str, totLean};
+}
 // The shared line-movement chart (sharp-money/line-chart.js): every book's spread, total and moneyline from the book tape, matched to this game by teams and tip.
-const lvChartHost = gid => `<div class="lv-chart"><p class="lv-lab">Line movement, every book</p><div data-vlm-key="${gid}"></div></div>`;   // sits right of the sharp read, only while the row is open
+const lvChartHost = gid => `<div class="lv-chart"><p class="lv-lab">Line movement, every book</p><div data-vlm-key="${gid}"></div></div>`;   // sits right of the market lean, only while the row is open
 function lvCharts(){
   if (!window.VaultLineChart) return;
   const B = (slateBoard() || {}).board || {}, games = [...(B.games || []), ...(B.opening || [])];
@@ -8365,21 +8666,22 @@ function lineCard(g, B, status){
   const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason: no Vault line</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
   const asof = cons && cons.ts ? `Odds as of ${Math.max(1, Math.round((now - cons.ts) / 60))} min ago` : '';
-  // sharp read
+  // market lean + move grade + tiered opportunity
   const NV = B.novig && B.novig.games && B.novig.games[gid], nf = NV ? nvFlow(g, B) : null, nvM = NV ? nvLine(g, NV.ml) : null, nvS = NV ? nvLine(g, NV.main_spread) : null, nvT = NV && NV.main_total && NV.main_total.mid != null ? NV.main_total : null;
-  const SIG = lvSignals(g, mk, o, nf), VOTE = SIG.filter(x => !x.ctx), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, L = VOTE.map(x => side(x.v)), nA = L.filter(x => x < 0).length, nH = L.filter(x => x > 0).length;
-  const verdict = VOTE.length < 2 ? 'Early' : nA && nH ? 'Mixed' : nA ? `Leaning ${g.away}` : nH ? `Leaning ${g.home}` : 'Quiet';
+  const mg = lvMoveGrade(g, o), smGame = lvSharpGame(g);
+  const ln = lvLean(g, mk, o, nf, mg), {SIG, VOTE, CTX, nA, nH, verdict, cls: vcls, dir, agreeN, oppN, totLean} = ln;
+  const opp = lvOpportunity(g, books, o, NV, smGame, now);
   const drawer = () => {
     const F = o.flow || {}, mx = Math.max(1, ...[F.sharp, F.dull, F.all].map(x => Math.abs(x || 0)), 2500);
-    const fr = [['Sharp accounts', F.sharp], ['Usually losing', F.dull], ['Everyone', F.all]].filter(x => x[1] != null).map(([l, v]) => `<div class="lv-fr"><span>${l}</span>${lvMini(Math.max(-1, Math.min(1, v / mx)))}<span class="num">${usdK(v)} ${v < 0 ? g.away : g.home}</span></div>`).join('');
+    const fr = [['Past winners', F.sharp], ['Usually losing', F.dull], ['Everyone', F.all]].filter(x => x[1] != null).map(([l, v]) => `<div class="lv-fr"><span>${l}</span>${lvMini(Math.max(-1, Math.min(1, v / mx)))}<span class="num">${usdK(v)} ${v < 0 ? g.away : g.home}</span></div>`).join('');
     const tk = (o.tickets || []).slice().reverse().slice(0, 4).map(x => `<div class="lv-tk"><span class="num">${clock(x[0])}</span><span><b>${esc(x[1])}</b> ${esc(x[7] || '')} ${xSide({m: x[2], side: x[3], line: x[8]}, g)} at ${Math.round(x[5] * 100)}¢</span><span class="num">${usdK(x[4])}</span></div>`).join('');
-    const beh = (o.behind || []).map(b => `<span class="sx-chip ${b.ev >= .03 ? 'go' : ''}">${esc(b.venue)} ${xSide(b, g)} ${pc(b.ev, 1)} EV</span>`).join('');
+    const beh = (o.behind || []).filter(b => b.venue !== 'Pinnacle').map(b => `<span class="sx-chip ${b.ev >= .03 ? 'go' : ''}">${esc(b.venue)} ${xSide(b, g)} ${pc(b.ev, 1)} EV</span>`).join('');
     const spl = Object.entries(mk.splits || {}).filter(([, v]) => v && (v[0] || v[1])), SPK = {spread: `${g.home} spread`, total: 'Over', moneyline: `${g.home} ML`};
-    return `<div class="lv-sd"><div><p class="lv-lab">Pinnacle's ${g.home} spread</p>${P && P.length > 1 ? xSpark(o.pin, g.tip) : '<p class="muted">No move recorded yet.</p>'}<p class="lv-fine">Pinnacle takes the biggest limits and moves first: its line is the benchmark.</p>
+    return `<div class="lv-sd"><div><p class="lv-lab">Pinnacle's ${g.home} spread</p>${P && P.length > 1 ? xSpark(o.pin, g.tip) : '<p class="muted">No move recorded yet.</p>'}<p class="lv-fine">Pinnacle takes the biggest limits and moves first: its line is the benchmark, never a place to bet.</p>
         <p class="lv-lab">Priced better than Pinnacle</p>${beh ? `<div class="sx-chips">${beh}</div>` : '<p class="muted">None right now.</p>'}</div>
       <div><p class="lv-lab">Polymarket winner market, 24 h net</p><div class="lv-fl">${fr || '<p class="muted">No trades yet.</p>'}</div>${F.kalVol ? `<p class="lv-fine">Kalshi tickets of $500 and up: ${usdK(F.kalVol)} traded.</p>` : ''}
         <p class="lv-lab">Bets against money</p>${spl.length ? spl.map(([k, [b, m]]) => `<div class="lv-fr"><span>${SPK[k] || k}</span><span class="num">${b}% bets</span><span class="num">${m}% money${Math.abs(m - b) >= 6 ? ` <b class="lv-hi">${m > b ? '+' : ''}${m - b}</b>` : ''}</span></div>`).join('') : '<p class="muted">Splits post closer to tip.</p>'}</div>
-      <div><p class="lv-lab">Largest sharp tickets</p>${tk || '<p class="muted">None yet.</p>'}<p class="lv-fine">Context, not a bet: in our tests, copying sharp money after the fact lost money. Each signal is graded on Sharp Price.</p></div></div>`;
+      <div><p class="lv-lab">Largest tickets</p>${tk || '<p class="muted">None yet.</p>'}<p class="lv-fine">Context only: in our tests, copying sharp wallets after the fact lost money. Each signal is graded on Sharp Price.</p></div></div>`;
   };
   const nvDrawer = () => {
     const q = (l, x) => x && x.mid != null ? `<div class="lv-fr"><span>${l}</span><span class="num">${Math.round(x.bid * 100)}¢ / ${Math.round(x.ask * 100)}¢</span><span class="num">${usdK(x.depth)} deep</span></div>` : '';
@@ -8389,7 +8691,7 @@ function lineCard(g, B, status){
       <div><p class="lv-lab">Novig liquidity, ${NV.n} markets</p><div class="lv-fl"><div class="lv-fr"><span>Resting orders</span><span class="num">${usdK(NV.rest)}</span></div><div class="lv-fr"><span>Within 3¢ of best</span><span class="num">${usdK(NV.depth)}</span></div><div class="lv-fr"><span>New trades</span><span class="num">${NV.tr} · ${usdK(NV.usd)}</span></div></div></div>
       <div><p class="lv-lab">Novig tickets of $25 and up</p>${tk || '<p class="muted">None yet.</p>'}<p class="lv-fine">Anonymous, like Kalshi. A ticket shows size and side, not who. Context, not a bet.</p></div></div>`;
   };
-  const sharpRow = SIG.length ? `<div class="lv-sr"><span class="lv-vd" title="Context, not a bet. In our tests, copying sharp money after the fact lost money.">Sharp read: ${esc(verdict)}</span>${SIG.map(x => `<span class="lv-sp" title="${esc(x.tip)}"><b>${x.k}</b>${lvMini(x.v)}<span>${esc(x.tiny)}</span></span>`).join('')}
+  const sharpRow = SIG.length ? `<div class="lv-sr"><span class="lv-vd" title="Context, not a bet. In our tests, copying sharp money after the fact lost money.">Market lean: ${esc(verdict)}</span>${VOTE.map(x => `<span class="lv-sp" title="${esc(x.tip)}"><b>${x.k}</b>${lvMini(x.v)}<span>${esc(x.tiny)}</span></span>`).join('')}
       ${o || NV ? `<button class="linkbtn lv-tog" type="button" data-lsd="${gid}" aria-expanded="${sdOpen}">Details<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}</div>${sdOpen && o ? drawer() : ''}${sdOpen && NV && nf ? nvDrawer() : ''}` : '';
   // tiles
   const spVal = c ? `${g.home} ${lvF1(c[1])}` : M && M.spread != null ? spTxt(g, M.spread) : 'n/a', toVal = c && c[3] != null ? c[3].toFixed(1) : M && M.total != null ? fmt(M.total) : 'n/a', wnVal = c && c[5] != null ? pc(c[5], 1) : M && M.win != null ? pc(M.win, 1) : 'n/a';
@@ -8405,83 +8707,129 @@ function lineCard(g, B, status){
   const vaultRow = V ? `<div class="lv-vault"><b>Vault</b><span>${spTxt(g, V.spread)}</span><span>${noT ? '<span class="muted" title="Left out for the first weeks of a season: it ran about 4 points under the close">total later</span>' : fmt(V.total)}</span><span>${g.home} ${pc(V.win)}</span>
       <small>${dS != null ? (Math.abs(dS) < .25 ? 'matches the market' : `leans ${dS < 0 ? g.home : g.away} by ${fmt(Math.abs(dS))} vs the market`) : ''} · context, not a bet${early ? " · last season's rosters" : ''}</small></div>` : '';
   const vaultMoves = V && early ? movesHtml(g) : '', vault = vaultRow + vaultMoves;
-  // books behind the market
-  const behind = cons ? books.filter(b => !b.pin && b.ts && cons.ts - b.ts > 1800 && ((b.s && cons.s && Math.abs(b.s.l - cons.s.l) >= 1) || (b.t && cons.t && Math.abs(b.t.l - cons.t.l) >= 1))) : [];
-  const spot = behind.length ? `<div class="lv-spot"><i></i><p><b>${behind.map(b => esc(b.n)).join(' and ')}</b> ${behind.length === 1 ? 'is' : 'are'} behind the market (${behind.map(b => `${b.s ? `${g.home} ${lvF1(b.s.l)}` : ''}${b.s && b.t ? ', ' : ''}${b.t ? `total ${b.t.l}` : ''}`).join(' and ')} against ${cons.s ? `${g.home} ${lvF1(cons.s.l)}` : ''}${cons.s && cons.t ? ' and ' : ''}${cons.t ? cons.t.l : ''}), updated up to ${Math.round((cons.ts - Math.min(...behind.map(b => b.ts))) / 60)} minutes earlier.</p></div>` : '';
-  // book board
+  // Separate genuine stale-number opportunities (on the moved side) from dead/off-market feeds (avoid)
+  const behindRaw = cons ? books.filter(b => !lvIsRef(b) && b.ts && cons.ts - b.ts > 1800 && ((b.s && cons.s && Math.abs(b.s.l - cons.s.l) >= 1) || (b.t && cons.t && Math.abs(b.t.l - cons.t.l) >= 1))) : [];
+  const behind = behindRaw.filter(b => !(opp.staleBooks.has(b.n + '|sp') || opp.staleBooks.has(b.n + '|tot')));
+  const spotStale = opp.stale.length ? `<div class="lv-spot"><i></i><p><b>Stale line (untested rule):</b> ${opp.stale.map(s => `${esc(s.venue)} still hangs <b>${esc(xSide(s, g))} ${lvPx(s.price)}</b> (${s.gapPts.toFixed(1)} pts behind Pinnacle's ${s.pinFrom} → ${s.pinTo} move, ${s.agree} books followed${s.ev != null ? `, ${s.ev >= 0 ? '+' : ''}${(s.ev * 100).toFixed(1)}% vs Pinnacle` : ''}${s.ageMin != null ? `, unchanged ${s.ageMin}m — verify live on book` : ''})`).join('; ')}.</p></div>` : '';
+  const spotAvoid = behind.length ? `<div class="lv-spot"><i></i><p><b>${behind.map(b => esc(b.n)).join(' and ')}</b> ${behind.length === 1 ? 'is' : 'are'} behind the market (${behind.map(b => `${b.s ? `${g.home} ${lvF1(b.s.l)}` : ''}${b.s && b.t ? ', ' : ''}${b.t ? `total ${b.t.l}` : ''}`).join(' and ')} against ${cons.s ? `${g.home} ${lvF1(cons.s.l)}` : ''}${cons.s && cons.t ? ' and ' : ''}${cons.t ? cons.t.l : ''}), updated up to ${Math.round((cons.ts - Math.min(...behind.map(b => b.ts))) / 60)} minutes earlier.</p></div>` : '';
+  const spot = spotStale + spotAvoid;
+  // book board — highlight best US bettable book (never Pinnacle, never dead-feed behind books)
   const rows = books.filter(b => !b.pin && (mkt === 'm' ? (b.m.h != null || b.m.a != null) : mkt === 's' ? b.s : b.t));
-  const fresh = rows.filter(b => !behind.includes(b)), best = [0, 1].map(s => Math.max(...(fresh.length ? fresh : rows).map(b => lvScore(b, mkt, s))));   // a book behind the market is never "best price": its number is stale, not good
-  const sorted = [...rows].sort((a, b) => (behind.includes(a) - behind.includes(b)) || (lvScore(b, mkt, 0) + lvScore(b, mkt, 1)) - (lvScore(a, mkt, 0) + lvScore(a, mkt, 1))), shown = showAll ? sorted : sorted.slice(0, 4);
+  const usRows = rows.filter(b => !lvIsRef(b)), freshUs = usRows.filter(b => !behind.includes(b));
+  const bestPool = freshUs.length ? freshUs : usRows.length ? usRows : rows;
+  const best = [0, 1].map(s => Math.max(...bestPool.map(b => lvScore(b, mkt, s))));
+  const sorted = [...rows].sort((a, b) => ((a.n === 'Pinnacle') - (b.n === 'Pinnacle')) || (behind.includes(a) - behind.includes(b)) || (lvScore(b, mkt, 0) + lvScore(b, mkt, 1)) - (lvScore(a, mkt, 0) + lvScore(a, mkt, 1))), shown = showAll ? sorted : sorted.slice(0, 5);
   const cell = (b, s, pin) => { let inner;
     if (mkt === 'm'){ const v = s ? b.m.a : b.m.h; inner = v == null ? '<span class="muted">-</span>' : `<b>${lvPx(v)}</b>`; }
     else if (mkt === 's'){ if (!b.s) inner = '<span class="muted">-</span>'; else { const l = s ? -b.s.l : b.s.l; inner = `<span class="lv-c"><b>${s ? g.away : g.home} ${lvF1(l)}</b><small>${lvPx(s ? b.s.a : b.s.h)}</small></span>`; } }
     else { if (!b.t) inner = '<span class="muted">-</span>'; else inner = `<span class="lv-c"><b>${s ? 'U' : 'O'} ${b.t.l}</b><small>${lvPx(s ? b.t.u : b.t.o)}</small></span>`; }
-    return `<td><span class="${!pin && !behind.includes(b) && lvScore(b, mkt, s) === best[s] && rows.length > 1 ? 'lv-best' : ''}">${inner}</span></td>`; };
+    const isBest = !pin && !lvIsRef(b) && !behind.includes(b) && lvScore(b, mkt, s) === best[s] && bestPool.length > 1;
+    return `<td><span class="${isBest ? 'lv-best' : ''}">${inner}</span></td>`; };
   const tr = (b, pin) => { let vs = '';
     if (mkt !== 'm' && !pin && cons){ const d = mkt === 's' ? (b.s && cons.s ? b.s.l - cons.s.l : null) : (b.t && cons.t ? b.t.l - cons.t.l : null); if (d != null) vs = d === 0 ? '<span class="muted">in line</span>' : `<span class="${Math.abs(d) >= 1 ? 'neg' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)} pts</span>`; }
-    return `<tr class="${pin ? 'lv-pin' : ''}"><td class="l">${esc(b.n)}${behind.includes(b) ? '<span class="lv-stale">behind</span>' : ''}</td>${cell(b, 0, pin)}${cell(b, 1, pin)}${mkt === 'm' ? '' : `<td>${vs}</td>`}</tr>`; };
+    const tag = b.n === 'Pinnacle' ? '<span class="lv-ref">ref</span>' : (opp.staleBooks.has(b.n + '|' + (mkt === 's' ? 'sp' : 'tot')) ? '<span class="lv-stale">stale opp</span>' : behind.includes(b) ? '<span class="lv-stale">behind</span>' : '');
+    return `<tr class="${pin ? 'lv-pin' : ''}"><td class="l">${esc(b.n)}${tag}</td>${cell(b, 0, pin)}${cell(b, 1, pin)}${mkt === 'm' ? '' : `<td>${vs}</td>`}</tr>`; };
   const hd = mkt === 'm' ? [g.home, g.away] : mkt === 's' ? [`${g.home} spread`, `${g.away} spread`, 'vs consensus'] : ['Over', 'Under', 'vs consensus'];
-  const board = books.length ? `<div class="lv-board"><div class="lv-bh"><div><h3>Book board</h3><p>The best price on each side is highlighted (books behind the market are never picked). Open and Consensus are pinned; books are sorted best first.</p></div>
+  const board = books.length ? `<div class="lv-board"><div class="lv-bh"><div><h3>Book board</h3><p>The best US book price on each side is highlighted (Pinnacle is reference only; lagging books are flagged). Open and Consensus are pinned.</p></div>
       <div class="seg" role="group" aria-label="Market">${[['s', 'Spread'], ['t', 'Total'], ['m', 'Moneyline']].map(([k, l]) => `<button type="button" data-lm="${k}" data-g="${gid}" aria-pressed="${mkt === k}">${l}</button>`).join('')}</div></div>
     <div class="nt-tw"><table class="nt lv-t"><thead><tr><th class="l">Book</th>${hd.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${books.filter(b => b.pin).map(b => tr(b, true)).join('')}${shown.map(b => tr(b, false)).join('')}</tbody></table></div>
-    ${rows.length > 4 ? `<div class="lv-more"><button class="linkbtn" type="button" data-lall="${gid}">${showAll ? 'Show fewer books' : `Show all ${rows.length} books`}</button></div>` : ''}</div>` : '';
+    ${rows.length > 5 ? `<div class="lv-more"><button class="linkbtn" type="button" data-lall="${gid}">${showAll ? 'Show fewer books' : `Show all ${rows.length} books`}</button></div>` : ''}</div>` : '';
   // phone card: two team rows with spread, total and win (same sources as the tiles below; hidden above 820px)
   const hsP = c ? c[1] : M && M.spread != null ? M.spread : null, ttP = c && c[3] != null ? c[3] : M && M.total != null ? M.total : null, hwP = c && c[5] != null ? c[5] : M && M.win != null ? M.win : null;
   const spC = v => v == null ? '-' : Math.abs(v) < .05 ? 'PK' : lvF1(v), pm = hsP != null || ttP != null || hwP != null ? `<div class="lv-pm"><div class="lv-ph"><span></span><span>Spread</span><span>Total</span><span>Win</span></div>
     <div class="lv-pt"><span class="lv-tm">${lgImg(g.away, 28)}<b>${g.away}</b><small>${esc(tn(g.away))}</small></span><span class="n">${spC(hsP == null ? null : -hsP)}</span><span class="n">${ttP != null ? 'O ' + fmt(ttP) : '-'}</span><span class="n w">${hwP != null ? pc(1 - hwP) : '-'}</span></div>
     <div class="lv-pt"><span class="lv-tm">${lgImg(g.home, 28)}<b>${g.home}</b><small>${esc(tn(g.home))}</small></span><span class="n">${spC(hsP)}</span><span class="n">${ttP != null ? 'U ' + fmt(ttP) : '-'}</span><span class="n w">${hwP != null ? pc(hwP) : '-'}</span></div></div>` : '';
   if (!slate){
-    // ── the scan-list row (mocks/lines/): one slim row per game; open it for the tiles, the sharp read, the Vault line and the book board
+    // ── the scan-list row: one slim row per game; open it for the tiles, Market Lean, Signal Board, chart and book board
     const ac = muTeamCol(g.away), hcl = muTeamCol(g.home), ro = !!sv.ro[gid];
     const hs = c ? c[1] : M && M.spread != null ? M.spread : null, tt = c && c[3] != null ? c[3] : M && M.total != null ? M.total : null, hw = c && c[5] != null ? c[5] : M && M.win != null ? M.win : null;
     const op = mk.open || {}, mvS = hs != null && op.spread != null ? hs - op.spread : 0, mvT = tt != null && op.total != null ? tt - op.total : 0;
-    const abbr = n => ({DraftKings: 'DK', FanDuel: 'FD', BetRivers: 'BR', BetMGM: 'MGM', bet365: '365', Caesars: 'CZR', ESPNBet: 'ESPN', Fanatics: 'FAN'})[n] || String(n).replace(/[^A-Za-z0-9]/g, '').slice(0, 3).toUpperCase();
     const inMkt = (b, k) => k === 's' ? b.s : k === 't' ? b.t : (b.m.h != null || b.m.a != null);
-    const top = (k, s) => { let p = books.filter(b => !b.pin && !behind.includes(b) && inMkt(b, k)); if (!p.length) p = books.filter(b => !b.pin && inMkt(b, k)); return p.length ? p.reduce((a, b) => lvScore(b, k, s) > lvScore(a, k, s) ? b : a) : null; };
+    // Best US bettable book (never Pinnacle, never dead-feed behind books)
+    const top = (k, s) => {
+      let p = books.filter(b => !lvIsRef(b) && !behind.includes(b) && inMkt(b, k));
+      if (!p.length) p = books.filter(b => !lvIsRef(b) && inMkt(b, k));
+      if (!p.length) p = books.filter(b => !b.pin && inMkt(b, k));
+      return p.length ? p.reduce((a, b) => lvScore(b, k, s) > lvScore(a, k, s) ? b : a) : null;
+    };
     const bSa = top('s', 1), bSh = top('s', 0), bTo = top('t', 0), bTu = top('t', 1), bMa = top('m', 1), bMh = top('m', 0);
-    const bp = (tag, val, px, bk) => `<div class="lw-bp"><span>${esc(tag)}</span><b>${val}<i>${px}</i></b><em>${esc(abbr(bk))}</em></div>`;
+    const bp = (tag, val, px, bk) => `<div class="lw-bp"><span>${esc(tag)}</span><b>${val}<i>${px}</i></b><em>${esc(lvAbbr(bk))}</em></div>`;
     const mvTxt = (v, hi, lo) => v ? `<b class="lw-mv">${Math.abs(v).toFixed(1)} toward ${v > 0 ? hi : lo}</b>` : 'unmoved';
-    const tS = `<div class="lw-tile"><h4><span>Spread</span><span>${esc(from)}</span></h4><div class="lw-big">${spVal}</div><div class="lw-sub">${op.spread != null ? `Opened ${esc(spTxt(g, op.spread))}, ${mvTxt(mvS, g.away, g.home)}` : esc(opened)}</div>
-      ${bSa && bSh ? `<div class="lw-bl">Best number</div>${bp(g.away, lvF1(-bSa.s.l), lvPx(bSa.s.a), bSa.n)}${bp(g.home, lvF1(bSh.s.l), lvPx(bSh.s.h), bSh.n)}` : ''}
+    const mgPill = x => x && x.letter && x.letter !== 'D' ? `<span class="lw-mg g-${x.letter}" title="Move grade ${x.letter} (mg-1): 24h Pinnacle move${x.limUp ? ' · limit up' : ''}">${x.letter}</span>` : '';
+    const tS = `<div class="lw-tile"><h4><span>Spread</span><span>${esc(from)} ${mgPill(mg.sp)}</span></h4><div class="lw-big">${spVal}</div><div class="lw-sub">${op.spread != null ? `Opened ${esc(spTxt(g, op.spread))}, ${mvTxt(mvS, g.away, g.home)}` : esc(opened)}</div>
+      ${bSa && bSh ? `<div class="lw-bl">Best US book</div>${bp(g.away, lvF1(-bSa.s.l), lvPx(bSa.s.a), bSa.n)}${bp(g.home, lvF1(bSh.s.l), lvPx(bSh.s.h), bSh.n)}` : ''}
       <div class="lw-ex">${pill('Kalshi', K.spread != null ? spTxt(g, K.spread) : '')}${pill('Novig', nvS && nvS.line != null ? `${g.home} ${lvF1(nvS.line)}` : '')}${pill('Books', M && M.spread != null ? spTxt(g, M.spread) : '')}</div></div>`;
-    const tT = `<div class="lw-tile"><h4><span>Total</span><span>${esc(from)}</span></h4><div class="lw-big">${toVal}</div><div class="lw-sub">${p0 && c && p0[3] != null ? `Pinnacle started at <b>${p0[3].toFixed(1)}</b>, ${mvT ? `<b class="lw-mv">${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved'}` : op.total != null ? `Books opened ${fmt(op.total)}, ${mvT ? `<b class="lw-mv">${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved'}` : ''}</div>
-      ${bTo && bTu ? `<div class="lw-bl">Best number</div>${bp('O', bTo.t.l.toFixed(1), lvPx(bTo.t.o), bTo.n)}${bp('U', bTu.t.l.toFixed(1), lvPx(bTu.t.u), bTu.n)}` : ''}
+    const tT = `<div class="lw-tile"><h4><span>Total</span><span>${esc(from)} ${mgPill(mg.tot)}</span></h4><div class="lw-big">${toVal}</div><div class="lw-sub">${p0 && c && p0[3] != null ? `Pinnacle started at <b>${p0[3].toFixed(1)}</b>, ${mvT ? `<b class="lw-mv">${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved'}` : op.total != null ? `Books opened ${fmt(op.total)}, ${mvT ? `<b class="lw-mv">${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved'}` : ''}</div>
+      ${bTo && bTu ? `<div class="lw-bl">Best US book</div>${bp('O', bTo.t.l.toFixed(1), lvPx(bTo.t.o), bTo.n)}${bp('U', bTu.t.l.toFixed(1), lvPx(bTu.t.u), bTu.n)}` : ''}
       <div class="lw-ex">${pill('Kalshi', K.total != null ? fmt(K.total) : '')}${pill('Novig', nvT ? String(nvT.k) : '')}${pill('Polymarket', PM.total != null ? fmt(PM.total) : '')}${pill('Over', PM.over != null ? pc(PM.over) : '')}</div></div>`;
-    const tW = `<div class="lw-tile"><h4><span>${esc(g.home)} win</span><span>${c ? 'no vig' : ''}</span></h4><div class="lw-big">${wnVal}</div><div class="lw-sub">${hw != null ? `${esc(g.away)} ${pc(1 - hw, 1)}` : ''}${p0 && c && p0[5] != null ? `, started the day at <b>${pc(p0[5], 1)}</b>` : ''}</div>
+    const tW = `<div class="lw-tile"><h4><span>${esc(g.home)} win</span><span>${c ? 'no vig' : ''} ${mgPill(mg.ml)}</span></h4><div class="lw-big">${wnVal}</div><div class="lw-sub">${hw != null ? `${esc(g.away)} ${pc(1 - hw, 1)}` : ''}${p0 && c && p0[5] != null ? `, started the day at <b>${pc(p0[5], 1)}</b>` : ''}</div>
       ${hw != null ? `<div class="lw-split"><i style="width:${(1 - hw) * 100}%;background:${ac}"></i><i style="width:${hw * 100}%;background:${hcl}"></i></div>` : ''}
-      ${bMa && bMh ? `<div class="lw-bl">Best price</div>${bp(g.away, lvPx(bMa.m.a), '', bMa.n)}${bp(g.home, lvPx(bMh.m.h), '', bMh.n)}` : ''}
+      ${bMa && bMh ? `<div class="lw-bl">Best US price</div>${bp(g.away, lvPx(bMa.m.a), '', bMa.n)}${bp(g.home, lvPx(bMh.m.h), '', bMh.n)}` : ''}
       <div class="lw-ex">${pill('Kalshi', K.win != null ? pc(K.win) : '')}${pill('Novig', nvM ? pc(nvM.win) : '')}${pill('Polymarket', PM.win != null ? pc(PM.win) : '')}</div></div>`;
-    const evTop = [...(o && o.behind || []), lvBestEv(books, o && o.lad)].filter(Boolean).reduce((a, b) => !a || b.ev > a.ev ? b : a, null);   // the recorder's behind list (exchanges too) or any book's price over Pinnacle's fair, whichever is bigger
-    const sumEv = evTop ? `<b class="lw-ev${evTop.ev < .02 ? ' sm' : ''}" title="${esc(evTop.venue)} ${esc(xSide(evTop, g))}: ${evTop.ev >= 0 ? pc(evTop.ev, 1) + ' over' : pc(-evTop.ev, 1) + ' under'} Pinnacle's no-vig fair at the same number. Context, not a bet.${evTop.ev < 0 ? ' No book beats Pinnacle right now; this is the closest.' : evTop.ev < .02 ? ' Under 2%, so too small to alert on.' : ''}">${evTop.ev >= 0 ? '+' : ''}${(evTop.ev * 100).toFixed(1)}%</b><small>${esc(abbr(evTop.venue))} ${esc(xSide(evTop, g))}</small>` : `<span class="muted">${o ? 'none' : '-'}</span>`;
-    const vcls = nA && nH ? 'mix' : nA || nH ? 'lean' : '';
-    const bars = SIG.map(x => { const w = Math.min(50, Math.abs(x.v) * 50); return `<div class="lw-sg" title="${esc(x.tip)}"><span>${esc(x.k)}</span><div class="lw-bar"><i style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${w}%;background:${x.v < 0 ? ac : hcl}"></i></div><span class="num">${esc(x.tiny)}</span></div>`; }).join('');
-    const sh = SIG.length ? `<section class="lw-sh"><div class="lw-vh"><span class="lw-vd ${vcls}" title="Context, not a bet. In our tests, copying sharp money after the fact lost money.">Sharp read: ${esc(verdict)}</span><small>${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. Context, not a bet.</small></div>
-      <div class="lw-dvh"><span></span><span><span style="color:${ac}">← ${esc(g.away)}</span><span style="color:${hcl}">${esc(g.home)} →</span></span><span></span></div>${bars}
+    // Tiered Opportunity cell for the scan row
+    const oppPx = x => x.price == null ? '' : x.isCents ? `${Math.round(x.price * 100)}¢` : lvPx(x.price);
+    const oppShort = x => x.m === 'tot' ? `${x.side === 'over' ? 'O' : 'U'} ${fmt(x.line)}` : x.m === 'ml' ? `${x.side === 'home' ? g.home : g.away} ML` : xSide(x, g);
+    let sumOpp = `<span class="muted">${o ? 'No edge' : '-'}</span>`;
+    if (opp.top){
+      const x = opp.top, sideTxt = xSide(x, g), shortTxt = oppShort(x);
+      if (x.tier === 'stale' || x.tier === 'stale1'){
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.gapPts.toFixed(1)} pts better than Pinnacle after a ${x.pinFrom} → ${x.pinTo} move (${x.agree} books followed). Untested rule (context only) — check live on book${x.ageMin != null ? ` (unchanged ${x.ageMin}m)` : ''}.`;
+        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${x.gapPts.toFixed(1)}pt</span><span class="lw-oppl">${esc(lvAbbr(x.venue))} ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>${x.ageMin != null ? `Verify live · ${x.ageMin}m` : 'Verify live on book'}</small>`;
+      } else if (x.tier === 'dual'){
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: beats both ${x.refs.join(' & ')} by +${(x.ev * 100).toFixed(1)}% (references agree within 4 pts).${x.aboveFloor ? '' : ' Under 55% game floor (monitor).'}`;
+        const refShort = x.refs.length > 2 ? `Pin + ${x.refs.length - 1} exch` : x.refs.map(r => r === 'Pinnacle' ? 'Pin' : r === 'Polymarket' ? 'PM' : r).join(' + ');
+        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${(x.ev * 100).toFixed(1)}%</span><span class="lw-oppl">${esc(lvAbbr(x.venue))} ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>${esc(refShort)}${x.aboveFloor ? '' : ' · <55%'}</small>`;
+      } else if (x.tier === 'lag'){
+        const tip = `Novig ${sideTxt} at ${oppPx(x)}: Pinnacle fair moved +${(x.pMove * 100).toFixed(1)} pts in 4h while Novig lagged (+${(x.ev * 100).toFixed(1)}% EV, ${usdK(x.depth)} deep). Monitor · context only.`;
+        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${(x.ev * 100).toFixed(1)}%</span><span class="lw-oppl">NOV ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>Pin moved · ${usdK(x.depth)}</small>`;
+      } else {
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.ev >= 0 ? pc(x.ev, 1) + ' over' : pc(-x.ev, 1) + ' under'} Pinnacle fair alone (single reference — no confirmed stale line or dual-ref edge).`;
+        sumOpp = `<b class="lw-ev${x.ev < .02 ? ' sm' : ''}" title="${esc(tip)}">${x.ev >= 0 ? '+' : ''}${(x.ev * 100).toFixed(1)}%</b><small>${esc(lvAbbr(x.venue))} ${esc(shortTxt)}${x.ev >= .02 ? ' · 1-ref' : ''}</small>`;
+      }
+    }
+    const barRow = x => { const w = Math.min(50, Math.abs(x.v) * 50); return `<div class="lw-sg" title="${esc(x.tip)}"><span>${esc(x.k)}</span><div class="lw-bar"><i style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${w}%;background:${x.v < 0 ? ac : hcl}"></i></div><span class="num">${esc(x.tiny)}</span></div>`; };
+    const voteBars = VOTE.map(barRow).join('');
+    const ctxBars = CTX.length ? `<div class="lw-ctxdiv">Wallet context (not counted in lean)</div>${CTX.map(barRow).join('')}` : '';
+    const totSub = totLean ? ` · Total: ${totLean.side} (${totLean.items.map(i => i.k).join(', ')})` : '';
+    const sh = SIG.length ? `<section class="lw-sh"><div class="lw-vh"><span class="lw-vd ${vcls}" title="Context only. Voting signals must clear noise floors; Polymarket wallets are shown separately and never counted.">Market lean: ${esc(verdict)} ${mgPill(mg.sp)}</span><small>${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}${oppN ? ' (3-to-1 majority)' : ''}${esc(totSub)}. Context, not a bet.</small></div>
+      <div class="lw-dvh"><span></span><span><span style="color:${ac}">← ${esc(g.away)}</span><span style="color:${hcl}">${esc(g.home)} →</span></span><span></span></div>${voteBars}${ctxBars}
       ${o || NV ? `<button class="linkbtn lv-tog" type="button" data-lsd="${gid}" aria-expanded="${sdOpen}">Details<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}${sdOpen && o ? drawer() : ''}${sdOpen && NV && nf ? nvDrawer() : ''}</section>` : '';
-    // signal board: the chart read as a ranked list of tags (WATCH / SHOP / AVOID / WAIT). Every row comes from a stored number and an existing threshold; none is a bet signal.
+    // Signal board: Opportunity first, then Move Grades (Spread & Total), then Market Lean, then stale-feed Avoids.
     const kr = (cls, tag, title, sub, dots) => `<div class="lw-kr"><span class="lw-tag ${cls}">${tag}</span><div class="lw-kb"><b>${title}</b><small>${sub}</small></div>${dots || ''}</div>`;
-    const maj = nA > nH ? -1 : nH > nA ? 1 : 0, agreeN = maj ? Math.max(nA, nH) : 0, majTm = maj < 0 ? g.away : g.home;
-    const kdots = VOTE.length ? `<span class="lw-kd" title="${agreeN} of ${VOTE.length} signals point the same way">${L.map(x => `<i class="${maj && x === maj ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    const kdots = VOTE.length ? `<span class="lw-kd" title="${agreeN} of ${VOTE.length} voting signals agree">${VOTE.map(x => `<i class="${dir && x.vote === dir ? 'on' : ''}"></i>`).join('')}</span>` : '';
     const keyRows = [];
-    if (VOTE.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two signals have posted.'));
-    else if (nA && nH) keyRows.push(kr('t-wait', 'WAIT', 'Signals disagree', `${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. A split is no read.`, kdots));
-    else if (maj) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${VOTE.length} signals point to ${esc(majTm)}`, 'Pinnacle, big tickets and money, read together. Sharp accounts are shown above for context and are not counted. Context only.', kdots));
-    else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has left the middle.'));
-    if (Math.abs(mvS) >= 1) keyRows.push(kr('t-watch', 'MOVED', `Spread moved ${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}`, `${esc(spTxt(g, op.spread))} at the open, ${esc(spTxt(g, hs))} now. Steps on the chart are books catching up.`));
-    if (evTop && evTop.ev >= .02) keyRows.push(kr('t-shop', 'SHOP', `${esc(abbr(evTop.venue))} beats Pinnacle by ${pc(evTop.ev, 1)}`, `${esc(xSide(evTop, g))} against Pinnacle's no-vig fair. A price gap, not a pick.`));
-    if (behind.length) keyRows.push(kr('t-avoid', 'AVOID', `${behind.map(b => esc(abbr(b.n))).join(', ')} ${behind.length === 1 ? 'is' : 'are'} stale`, 'Not updated while the market moved. Dashed lines on the chart. Not a good price.'));
-    const spS = mk.splits && mk.splits.spread;
-    if (spS && Math.abs(spS[1] - spS[0]) >= 6) keyRows.push(kr('t-lean', 'MONEY', `${Math.abs(spS[1] - spS[0])} pts ${spS[1] > spS[0] ? 'more money' : 'fewer dollars'} than bets on ${esc(g.home)}`, spS[1] > spS[0] ? 'Bigger bets are on this side than the ticket count shows.' : 'The crowd is on this side; the big money is not.'));
-    const keyBox = `<section class="lw-key"><div class="lw-kh"><span>Signal board</span><small>how to read the chart</small></div>${keyRows.join('')}<p class="lw-kf">Context, not a bet. Copying sharp money after the fact lost money in our tests.</p></section>`;
+    if (opp.top && (opp.top.tier === 'stale' || opp.top.tier === 'stale1')){
+      const s = opp.top;
+      keyRows.push(kr('t-stale', s.tag, `${esc(s.venue)} ${esc(xSide(s, g))} ${esc(oppPx(s))} (${s.gapPts.toFixed(1)} pts behind)`, `Pinnacle moved ${s.pinFrom} → ${s.pinTo} and ${s.agree} books followed. Untested rule (context only) — verify live on book${s.ageMin != null ? ` (unchanged ${s.ageMin}m)` : ''}.`));
+    } else if (opp.top && opp.top.tier === 'dual'){
+      const d = opp.top;
+      keyRows.push(kr('t-watch', '2-REF +EV', `${esc(d.venue)} ${esc(xSide(d, g))} ${esc(oppPx(d))} (+${(d.ev * 100).toFixed(1)}%)`, `Beats both ${esc(d.refs.join(' and '))} (within 4 pts of each other).${d.aboveFloor ? ' Clears 55% game floor.' : ' Under 55% game price floor — monitor.'}`));
+    } else if (opp.top && opp.top.tier === 'lag'){
+      const l = opp.top;
+      keyRows.push(kr('t-shop', 'EXCH LAG', `Novig ${esc(xSide(l, g))} at ${esc(oppPx(l))} (+${(l.ev * 100).toFixed(1)}%)`, `Pinnacle fair moved +${(l.pMove * 100).toFixed(1)} pts in 4h while Novig stayed flat (${usdK(l.depth)} deep). Monitor · context only.`));
+    } else if (opp.shop && opp.shop.ev >= .02){
+      keyRows.push(kr('t-shop', '1-REF', `${esc(lvAbbr(opp.shop.venue))} beats Pinnacle by ${pc(opp.shop.ev, 1)}`, `${esc(xSide(opp.shop, g))} against Pinnacle fair alone (no second exchange confirmation). Context, not a pick.`));
+    }
+    if (mg.sp && mg.sp.letter !== 'D') keyRows.push(kr(mg.sp.letter === 'A' || mg.sp.letter === 'B' ? 't-watch' : 't-lean', `MOVE ${mg.sp.letter}`, `Spread moved ${mg.sp.cPts ? Math.abs(mg.sp.cPts).toFixed(1) + ' pts' : Math.abs(mg.sp.pts).toFixed(1) + '%'} to ${esc(mg.sp.team)}`, `24h Pinnacle move (${lvF1(mg.sp.from)} → ${lvF1(mg.sp.to)})${mg.sp.limUp ? ' · limit raised' : ''}.`));
+    if (mg.tot && mg.tot.letter !== 'D') keyRows.push(kr(mg.tot.letter === 'A' || mg.tot.letter === 'B' ? 't-watch' : 't-lean', `TOT ${mg.tot.letter}`, `Total moved ${mg.tot.cPts ? Math.abs(mg.tot.cPts).toFixed(1) + ' pts' : Math.abs(mg.tot.pts).toFixed(1) + '%'} ${esc(mg.tot.label)}`, `24h Pinnacle move (${mg.tot.from.toFixed(1)} → ${mg.tot.to.toFixed(1)})${mg.tot.limUp ? ' · limit raised' : ''}.`));
+    if (VOTE.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two market signals have posted.'));
+    else if (verdict === 'Mixed') keyRows.push(kr('t-wait', 'WAIT', 'Signals disagree', `${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. A split is no lean.`, kdots));
+    else if (agreeN >= 2) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${VOTE.length} signals point to ${esc(ln.team)}`, `${oppN ? 'One opposing signal. ' : ''}Pinnacle, Kalshi big tickets, Novig and money splits (6+ pts). Wallets stay context only.`, kdots));
+    else if (agreeN === 1) keyRows.push(kr('t-quiet', 'MILD', `1 signal points to ${esc(ln.team)}`, 'Only one signal cleared its threshold; wait for a second confirmation.', kdots));
+    else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has cleared its noise threshold.'));
+    if (totLean) keyRows.push(kr('t-lean', 'TOTAL', `Total leans ${esc(totLean.side)}`, totLean.items.map(i => `${i.k}: ${i.txt}`).join(' · ')));
+    if (behind.length) keyRows.push(kr('t-avoid', 'AVOID', `${behind.map(b => esc(lvAbbr(b.n))).join(', ')} ${behind.length === 1 ? 'is' : 'are'} stale`, 'Off-market on the wrong side or feed lag. Dashed lines on the chart.'));
+    const keyBox = `<section class="lw-key"><div class="lw-kh"><span>Signal board</span><small>opportunity &amp; market read</small></div>${keyRows.join('')}<p class="lw-kf">Price dislocation beats chasing moved lines. Stale line &amp; Exch lag are untested rules (context only); copying wallets lost money in our tests.</p></section>`;
     const sumSpread = hs != null ? `${esc(spTxt(g, hs))}<small>${op.spread != null ? (mvS ? `<b>${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}</b>` : 'unmoved') : ''}</small>` : '<span class="muted">n/a</span>';
     const sumTotal = tt != null ? `${fmt(tt)}<small>${op.total != null ? (mvT ? `<b>${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved') : ''}</small>` : '<span class="muted">n/a</span>';
     const sumWin = hw != null ? `<div class="lw-split"><i style="width:${(1 - hw) * 100}%;background:${ac}"></i><i style="width:${hw * 100}%;background:${hcl}"></i></div><div class="lw-wl"><span>${esc(g.away)} ${Math.round((1 - hw) * 100)}</span><span>${Math.round(hw * 100)} ${esc(g.home)}</span></div>` : '<span class="muted">n/a</span>';
-    const sumBest = bSa && bSh ? `<span>${esc(g.away)} ${lvF1(-bSa.s.l)} ${lvPx(bSa.s.a)}<em>${esc(abbr(bSa.n))}</em></span><span>${esc(g.home)} ${lvF1(bSh.s.l)} ${lvPx(bSh.s.h)}<em>${esc(abbr(bSh.n))}</em></span>` : '<span class="muted">No book yet</span>';
-    const pips = SIG.map(x => `<i title="${esc(x.k)}: ${esc(x.tiny)}"><b style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${Math.min(50, Math.abs(x.v) * 50)}%;background:${x.v < 0 ? ac : hcl}"></b></i>`).join('');
+    const sumBest = bSa && bSh ? `<span>${esc(g.away)} ${lvF1(-bSa.s.l)} ${lvPx(bSa.s.a)}<em>${esc(lvAbbr(bSa.n))}</em></span><span>${esc(g.home)} ${lvF1(bSh.s.l)} ${lvPx(bSh.s.h)}<em>${esc(lvAbbr(bSh.n))}</em></span>` : '<span class="muted">No US book</span>';
+    const pips = VOTE.map(x => `<i title="${esc(x.k)}: ${esc(x.tiny)}${x.vote ? '' : ' (below vote floor)'}"><b style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${Math.min(50, Math.abs(x.v) * 50)}%;background:${x.v < 0 ? ac : hcl};opacity:${x.vote ? 1 : .4}"></b></i>`).join('');
+    const totTag = totLean ? `<span class="lw-totl" title="Total market lean: ${esc(totLean.items.map(i => i.k + ' ' + i.txt).join(', '))}">Tot: ${esc(totLean.side)}${mg.tot && mg.tot.letter !== 'D' ? ' ' + mg.tot.letter : ''}</span>` : '';
     return `<article class="lw${ro ? ' open' : ''}" id="sg-${gid}" style="--a:${ac};--h:${hcl}"><button class="lw-b" type="button" data-lrow="${gid}" aria-expanded="${ro}">
       <div class="lw-t">${clock(g.tip)}<small>${etFmt(g.tip, {weekday: 'short'})} ${TZL}</small></div><div class="lw-m"><div class="lw-mt">${lgImg(g.away, 28)}<b>${esc(g.away)}</b><i>@</i>${lgImg(g.home, 28)}<b>${esc(g.home)}</b></div>${badges ? `<div class="lw-bd">${badges}</div>` : ''}</div>
-      <div class="lw-v">${sumSpread}</div><div class="lw-v">${sumTotal}</div><div class="lw-wn">${sumWin}</div><div class="lw-bs">${sumBest}</div><div class="lw-evc">${sumEv}</div>
-      <div class="lw-sk">${SIG.length ? `<span class="lw-vd ${vcls}">${esc(verdict)}</span><span class="lw-pips">${pips}</span>` : '<span class="muted">Early</span>'}</div><span class="lw-chv"></span></button>
+      <div class="lw-v">${sumSpread}</div><div class="lw-v">${sumTotal}</div><div class="lw-wn">${sumWin}</div><div class="lw-bs">${sumBest}</div><div class="lw-evc">${sumOpp}</div>
+      <div class="lw-sk">${VOTE.length ? `<span class="lw-vd ${vcls}">${esc(verdict)}${mgPill(mg.sp)}</span><span class="lw-pips">${pips}</span>${totTag}` : '<span class="muted">Early</span>'}</div><span class="lw-chv"></span></button>
       <div class="lw-dt"><div class="lw-meta">${vaultRow}${asof ? `<span class="lw-asof">${asof}</span>` : ''}</div>${M || c ? `<div class="lw-tiles">${tS}${tT}${tW}</div>` : '<p class="muted lv-none">No book has posted yet.</p>'}
         <div class="lw-two"><div class="lw-vl">${sh}${keyBox}${spot}${vaultMoves}</div><div class="lw-vl">${ro ? lvChartHost(gid) : ''}</div></div>${board}</div></article>`;
   }
@@ -8491,11 +8839,17 @@ function lineCard(g, B, status){
 }
 function lwMetric(g, B, how){                                   // sort keys for the Game Lines list
   const mk = g.mk || {}, o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], P = o && (o.pin || []).filter(p => p[1] != null), c = P && P.length ? P[P.length - 1] : null, M = marketLine(mk), op = mk.open || {};
-  if (how === 'move'){ const hs = c ? c[1] : M && M.spread, tt = c && c[3] != null ? c[3] : M && M.total; return (hs != null && op.spread != null ? Math.abs(hs - op.spread) : 0) + (tt != null && op.total != null ? Math.abs(tt - op.total) / 4 : 0); }
   const NV = B.novig && B.novig.games && B.novig.games[String(g.id)], nf = NV ? nvFlow(g, B) : null;
-  return Math.abs(lvSignals(g, mk, o, nf).filter(x => !x.ctx).reduce((a, x) => a + x.v, 0));
+  if (how === 'opp'){
+    const books = lvBooks(mk), opp = lvOpportunity(g, books, o, NV, lvSharpGame(g), Date.now() / 1000).top;
+    if (!opp) return -1e9;
+    return opp.rank * 1000 + (opp.gapPts || 0) * 20 + (opp.ev || 0) * 100;
+  }
+  if (how === 'move'){ const hs = c ? c[1] : M && M.spread, tt = c && c[3] != null ? c[3] : M && M.total; return (hs != null && op.spread != null ? Math.abs(hs - op.spread) : 0) + (tt != null && op.total != null ? Math.abs(tt - op.total) / 4 : 0); }
+  const ln = lvLean(g, mk, o, nf, lvMoveGrade(g, o));
+  return ln.agreeN * 10 + ln.str + (ln.totLean ? ln.totLean.n * 2 : 0);
 }
-const lwHead = '<div class="lw-hd"><span>Tip</span><span>Game</span><span>Spread</span><span>Total</span><span>Win chance</span><span>Best spread prices</span><span>Best EV</span><span>Sharp read</span><span></span></div>';
+const lwHead = '<div class="lw-hd"><span>Tip</span><span>Game</span><span>Spread</span><span>Total</span><span>Win chance</span><span>Best US spread</span><span>Opportunity</span><span>Market lean</span><span></span></div>';
 function lvRefresh(gid){ const pick = slateBoard(), B = pick.board, g = [...(B.games || []), ...(B.opening || [])].find(x => String(x.id) === gid), el = $('sg-' + gid); if (g && el){ el.outerHTML = lineCard(g, B, statusFromBoard(B)); lvCharts(); } }
 $('sgames').addEventListener('click', e => {
   if (e.target.closest('[data-golines]')){ goView('lines'); return; }
@@ -8874,8 +9228,9 @@ function slateCard(g, B, status){
   const gid = String(g.id), mk = g.mk || {}, M = marketLine(mk), V = vaultLine(g, B, status), o = B.sharp && B.sharp.games && B.sharp.games[gid], pre = g.season_type === 1;
   const tn = t => (D.teams[t] && D.teams[t].name) || t, early = isEarly(g, B);
   const A = svSide(g.away, g.home, g, B, status), H = svSide(g.home, g.away, g, B, status);
-  const SG = lvSignals(g, mk, o).filter(x => !x.ctx), sd = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1, nA = SG.filter(x => sd(x.v) < 0).length, nH = SG.filter(x => sd(x.v) > 0).length;
-  const read = SG.length < 2 ? '' : nA && nH ? 'Sharp read: mixed' : nA ? `Sharp read: leaning ${g.away}` : nH ? `Sharp read: leaning ${g.home}` : '';
+  const NV = B.novig && B.novig.games && B.novig.games[gid], nf = NV ? nvFlow(g, B) : null;
+  const ln = lvLean(g, mk, o, nf, lvMoveGrade(g, o));
+  const read = ln.VOTE.length < 2 || ln.verdict === 'Quiet' ? '' : `Market lean: ${ln.verdict.toLowerCase()}`;
   const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
   const tl = (k, v) => `<div class="sv-tl"><small>${k}</small><b>${v}</b></div>`;
@@ -8884,11 +9239,12 @@ function slateCard(g, B, status){
   const nh = notes.length ? `<div class="sv-nt"><h4>Matchups to know</h4>${notes.map(n => `<p class="${n.soft ? 'soft' : 'tough'}"><i>${n.soft ? '▲' : '▼'}</i><span>${cutImg(n.p.id, n.p.name, 22)}<b>${esc(n.p.name)}</b> <small>${n.p.slot.toUpperCase()}</small> ${esc(muWords(n.opp, n.p.slot.toUpperCase(), n.s, n.r))}</span></p>`).join('')}</div>` : '';
   return `<article class="card sl-card sv-card" id="sg-${gid}"><header class="sl-h"><div class="sl-teams">${lgImg(g.away, 24)}<b>${g.away}</b><small>${esc(tn(g.away))}</small><span>@</span>${lgImg(g.home, 24)}<b>${g.home}</b><small>${esc(tn(g.home))}</small></div>
     <div class="sl-meta">${badges}<span>${etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)} ${TZL}</span></div></header>
-    <div class="sv-body">${A.html}<div class="sv-mid"><div class="sv-tls">${mkt}</div>${read ? `<p class="sv-rd">${esc(read)} · <button class="linkbtn" type="button" data-golines="1">every book</button></p>` : `<p class="sv-rd"><button class="linkbtn" type="button" data-golines="1">Every book and the sharp read</button></p>`}${nh}</div>${H.html}</div></article>`;
+    <div class="sv-body">${A.html}<div class="sv-mid"><div class="sv-tls">${mkt}</div>${read ? `<p class="sv-rd">${esc(read)} · <button class="linkbtn" type="button" data-golines="1">every book</button></p>` : `<p class="sv-rd"><button class="linkbtn" type="button" data-golines="1">Every book and the market lean</button></p>`}${nh}</div>${H.html}</div></article>`;
 }
 const sgn = x => `${x >= 0 ? '+' : ''}${fmt(x)}`;
 function renderSlate(){
   const pick = slateBoard(), B = pick.board, now = Date.now() / 1000, lines = view === 'lines';
+  if (lines && !SML.tried) lvLoadSharpData();
   $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>`
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   // one-time opening pass (snapshot.py OPENER_PASS_END): games past the 3-day board with lines already posted, here only
@@ -8898,21 +9254,25 @@ function renderSlate(){
   $('sbanner').hidden = !!games.length;
   $('sbanner').innerHTML = `<b>No games on the board yet.</b><span>The recorder lists games within 3 days of tip. ${noGamesWhy()}</span>`;
   $('sdays').innerHTML = days.length ? `<div class="seg" id="sday">${days.map(d => { const n = games.filter(g => etDay(g.tip) === d).length;
-    return `<button type="button" data-d="${d}" aria-pressed="${d === sv.day}">${slDay(games.find(g => etDay(g.tip) === d).tip)} · ${n}</button>`; }).join('')}</div>${lines ? `<div class="seg" id="lsort" role="group" aria-label="Sort">${[['time', 'By time'], ['move', 'Biggest move'], ['lean', 'Sharp lean']].map(([k, l]) => `<button type="button" data-ls="${k}" aria-pressed="${sv.sort === k}">${l}</button>`).join('')}</div>` : MU && MU.now ? `<div class="seg" id="sdv" role="group" aria-label="Defense by position">${[['blend', 'Blended', `${MU.season}: each team's weight on this season is its games played out of games + ${MU.anchor}`], ['now', 'This season', `${MU.now.season} games only (${MU.now.games[0]} to ${MU.now.games[1]} a team so far). Noisier this early`]].map(([k, l, tip]) => `<button type="button" data-dv="${k}" aria-pressed="${sv.dv === k}" title="${esc(tip)}">${l}</button>`).join('')}</div>` : ''}` : '';
+    return `<button type="button" data-d="${d}" aria-pressed="${d === sv.day}">${slDay(games.find(g => etDay(g.tip) === d).tip)} · ${n}</button>`; }).join('')}</div>${lines ? `<div class="seg" id="lsort" role="group" aria-label="Sort">${[['time', 'By time'], ['opp', 'Best opportunity'], ['move', 'Biggest move'], ['lean', 'Market lean']].map(([k, l]) => `<button type="button" data-ls="${k}" aria-pressed="${sv.sort === k}">${l}</button>`).join('')}</div>` : MU && MU.now ? `<div class="seg" id="sdv" role="group" aria-label="Defense by position">${[['blend', 'Blended', `${MU.season}: each team's weight on this season is its games played out of games + ${MU.anchor}`], ['now', 'This season', `${MU.now.season} games only (${MU.now.games[0]} to ${MU.now.games[1]} a team so far). Noisier this early`]].map(([k, l, tip]) => `<button type="button" data-dv="${k}" aria-pressed="${sv.dv === k}" title="${esc(tip)}">${l}</button>`).join('')}</div>` : ''}` : '';
   $('sdays').parentElement.hidden = !days.length;
   // KPIs over the chosen day
   const kpi = (label, icon, val, hint) => `<section class="card kpi"><div class="card-h"><h2>${label}</h2>${icon}</div><div class="card-b"><p class="val">${val}</p><p class="hint">${hint}</p></div></section>`;
   const vs = G.map(g => ({g, V: vaultLine(g, B, status), M: marketLine(g.mk)}));
   const gaps = vs.filter(x => x.V && x.M && x.M.spread != null).map(x => ({...x, d: x.V.spread - x.M.spread})).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
-  const spl = G.flatMap(g => Object.entries((g.mk && g.mk.splits) || {}).filter(([, v]) => v && (v[0] || v[1])).map(([k, v]) => ({g, k, b: v[0], m: v[1]}))).sort((a, b) => Math.abs(b.m - b.b) - Math.abs(a.m - a.b));
   const b2b = vs.flatMap(x => x.V ? [x.V.ba ? x.g.away : null, x.V.bh ? x.g.home : null].filter(Boolean) : []);
-  const reg = G.filter(g => g.season_type >= 2).length, top = gaps[0], s0 = spl[0];
-  const lean = G.map(g => { const SG = lvSignals(g, g.mk || {}, B.sharp && B.sharp.games && B.sharp.games[String(g.id)]).filter(x => !x.ctx), side = v => Math.abs(v) < .06 ? 0 : v < 0 ? -1 : 1;
-    const A = SG.filter(x => side(x.v) < 0), H = SG.filter(x => side(x.v) > 0), w = H.length > A.length ? H : A, o = w === H ? A : H;
-    if (w.length < 2 || o.length) return null;
-    return {g, team: w === H ? g.home : g.away, n: w.length, of: SG.length, names: w.map(x => x.k), str: w.reduce((m, x) => m + Math.abs(x.v), 0)}; })
-    .filter(Boolean).sort((a, b) => b.n - a.n || b.str - a.str)[0];
-  const SPK = {spread: g => `${g.home} spread`, total: () => 'Over', moneyline: g => `${g.home} moneyline`};
+  const reg = G.filter(g => g.season_type >= 2).length, top = gaps[0];
+  const lean = G.map(g => {
+    const o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], NV = B.novig && B.novig.games && B.novig.games[String(g.id)], nf = NV ? nvFlow(g, B) : null;
+    const mg = lvMoveGrade(g, o), ln = lvLean(g, g.mk || {}, o, nf, mg);
+    if (ln.agreeN < 2) return null;
+    return {g, team: ln.team, n: ln.agreeN, of: ln.VOTE.length, oppN: ln.oppN, names: ln.VOTE.filter(x => x.vote === ln.dir).map(x => x.k), str: ln.str, mg: mg.sp && mg.sp.letter !== 'D' ? mg.sp.letter : null};
+  }).filter(Boolean).sort((a, b) => b.n - a.n || (a.oppN - b.oppN) || b.str - a.str)[0];
+  const topOpp = lines ? G.map(g => {
+    const o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], NV = B.novig && B.novig.games && B.novig.games[String(g.id)];
+    const x = lvOpportunity(g, lvBooks(g.mk || {}), o, NV, lvSharpGame(g), now).top;
+    return x && x.rank >= 2 ? {g, x} : null;
+  }).filter(Boolean).sort((a, b) => (b.x.rank - a.x.rank) || ((b.x.gapPts || 0) - (a.x.gapPts || 0)) || ((b.x.ev || 0) - (a.x.ev || 0)))[0] : null;
   const svk = () => {
     const sides = G.flatMap(g => [g.away, g.home].map(t => svSide(t, t === g.away ? g.home : g.away, g, B, status)));
     const out = sides.flatMap(x => (x.hurt || []).filter(h => /^(Out|Inactive)/.test(h.v) && h.p.min0 >= 15)), best = sides.flatMap(x => x.notes).filter(n => n.soft).sort((a, b) => a.x - b.x || b.p.min0 - a.p.min0)[0];
@@ -8922,17 +9282,19 @@ function renderSlate(){
       kpi('Softest matchup', ICON.pts, best ? esc(last(best.p.name)) : 'None stands out', best ? `${best.p.slot.toUpperCase()} vs ${best.opp}: ${esc(muWords(best.opp, best.p.slot.toUpperCase(), best.s, best.r))}. Context, not a bet` : 'No starter faces a top-5 soft spot') +
       kpi('Back-to-backs', ICON.edit, `${b2b.length}`, b2b.length ? `${b2b.join(', ')} · ${MS.game.P.B2B} pts each in the Vault line` : 'Nobody on the second night');
   };
+  const oppKpiVal = topOpp ? `${esc(topOpp.x.tag)}` : 'No sharp edge';
+  const oppKpiHint = topOpp ? `${esc(lvAbbr(topOpp.x.venue))} ${esc(xSide(topOpp.x, topOpp.g))} (${topOpp.g.away} @ ${topOpp.g.home})${topOpp.x.gapPts ? ` · +${topOpp.x.gapPts.toFixed(1)} pts behind move` : ` · +${(topOpp.x.ev * 100).toFixed(1)}% EV`}. ${topOpp.x.untested ? 'Untested rule · context only.' : 'Confirmed by two references.'}` : 'No US book has a stale line, 2-ref +EV, or exchange lag right now.';
   $('skpis').innerHTML = !G.length ? '' : !lines ? svk() :
-    kpi('Games', ICON.clock, `${G.length}`, `${reg ? `${reg} regular season` : ''}${reg && G.length - reg ? ' · ' : ''}${G.length - reg ? `${G.length - reg} preseason` : ''}`) +
-    kpi('Biggest Vault gap', ICON.pts, top ? `${fmt(Math.abs(top.d))} pts` : 'n/a', top ? `${top.g.away} @ ${top.g.home}: Vault leans ${top.d < 0 ? top.g.home : top.g.away}. Context, not a bet` : reg ? 'Needs a posted spread' : 'No Vault line in preseason') +
-    kpi('Strongest sharp lean', ICON.star, lean ? lean.team : 'No clear lean', lean ? `${lean.n} of ${lean.of} sharp signals point to ${lean.team} in ${lean.g.away} @ ${lean.g.home}: ${lean.names.join(', ')}.${lean.n < lean.of ? ` ${lean.of - lean.n} stayed quiet or disagree.` : ''} Context, not a bet.` : 'Needs two sharp signals to agree. Splits and sharp trades fill in closer to tip.') +
-    kpi('Back-to-backs', ICON.edit, `${b2b.length}`, b2b.length ? `${b2b.join(', ')} · ${MS.game.P.B2B} pts each in the Vault line` : 'Nobody on the second night');
+    kpi('Games', ICON.clock, `${G.length}`, `${reg ? `${reg} regular season` : ''}${reg && G.length - reg ? ' · ' : ''}${G.length - reg ? `${G.length - reg} preseason` : ''}${b2b.length ? ` · ${b2b.length} B2B (${b2b.join(', ')})` : ''}`) +
+    kpi('Top opportunity', ICON.star, oppKpiVal, oppKpiHint) +
+    kpi('Strongest market lean', ICON.edit, lean ? `${lean.team}${lean.mg ? ` (${lean.mg})` : ''}` : 'No clear lean', lean ? `${lean.n} of ${lean.of} voting signals point to ${lean.team} in ${lean.g.away} @ ${lean.g.home}: ${lean.names.join(', ')}.${lean.oppN ? ' 1 disagrees.' : ''} Context, not a bet.` : 'Needs two signals above their noise floor to agree (Pinnacle, Kalshi big, Novig, or 6+ pt money split).') +
+    kpi('Biggest Vault gap', ICON.pts, top ? `${fmt(Math.abs(top.d))} pts` : 'n/a', top ? `${top.g.away} @ ${top.g.home}: Vault leans ${top.d < 0 ? top.g.home : top.g.away}. Context, not a bet` : reg ? 'Needs a posted spread' : 'No Vault line in preseason');
   $('sgames').classList.add('lv');
   for (const k in svMin) delete svMin[k];
   $('sgames').classList.toggle('lw-list', lines);
   if (lines && !sv.roInit && G.length){ sv.roInit = true; if (innerWidth >= 1000) sv.ro[G[0].id] = true; }   // the first game opens on a wide screen; the rest stay slim
   const GL = lines && sv.sort !== 'time' ? [...G].sort((a, b) => lwMetric(b, B, sv.sort) - lwMetric(a, B, sv.sort)) : G;
-  const sharpNote = lines && !(B.sharp && B.sharp.games) ? '<p class="muted lw-note">Sharp data is not on the board right now, so the sharp read shows only Novig and the money split: Pinnacle moves, Polymarket accounts, Kalshi tickets and the Behind Pinnacle prices are missing. The recorder retries every poll.</p>' : '';
+  const sharpNote = lines && !(B.sharp && B.sharp.games) ? '<p class="muted lw-note">Sharp data is not on the board right now, so the market lean shows only Novig and the money split: Pinnacle moves, Polymarket accounts, Kalshi tickets and price gaps are missing. The recorder retries every poll.</p>' : '';
   $('sgames').innerHTML = sharpNote + (lines ? lwHead : '') + GL.map(g => lines ? lineCard(g, B, status) : slateCard(g, B, status)).join('');
   if (lines) lvCharts();
   renderSlateRatings();
@@ -8943,9 +9305,9 @@ function renderSlate(){
     return;
   }
   $('sfoot').innerHTML = `
-    <div><b>The Vault line</b> is the game model: each team's rating (points better than an average team on a neutral floor, updated after every game and carried into a new season at the rate the backtest chose), ${MS && MS.game ? fmt(MS.game.hfa) : ''} points of home court, ${MS && MS.game ? MS.game.P.B2B : ''} points off a team on the second night of a back-to-back, and the injury report: each listed player's game score above replacement times how often players with that status actually sat (Questionable ${MS && MS.game ? pc(MS.game.p_out.Questionable) : ''}, Doubtful ${MS && MS.game ? pc(MS.game.p_out.Doubtful) : ''}), for players who played in the last ${MS && MS.game ? MS.game.P.ROT_DAYS : 21} days. Win % is a normal curve around the margin, sigma ${MS && MS.game ? fmt(MS.game.sd_margin) : ''} points, as backtested.</div>
-    <div><b>Context, not an edge.</b> Tested on 2,641 games of 2024-25 and 2025-26, the model adds nothing the closing spread has not priced (t = 1.23), and at prices you could actually trade (Kalshi at 1pm) its moneyline lost after fees. A big gap means the market knows something the model does not, more often than the reverse. Nothing here is logged to the shadow ledger.</div>
-    <div><b>Market</b> is Pinnacle's main line (the pair priced closest to even), else Action Network's consensus, else DraftKings; win % removes the vig from the moneyline. Kalshi's spread and total are where its ladder crosses 50%; Kalshi and Polymarket quotes wider than 10 cents are left out. Splits are Action Network's share of bets and of money on the home side or the over.</div>`;
+    <div><b>Opportunity tiers (US books &amp; exchanges only, never Pinnacle).</b> <b>STALE LINE</b> (untested rule, collecting toward 100 games) flags a US book still hanging 1+ pt better on the side Pinnacle moved toward by 2+ pts (<b>STALE T1</b> at 1–1.5 pts) after at least 2 other books moved; verify live on the book to rule out feed lag. <b>2-REF +EV</b> flags a fresh US book beating both Pinnacle no-vig fair and a tight liquid exchange quote (≤3¢ spread, ≥$1k depth, within 4 pts of Pinnacle) by 2%–10% inside 48 hours. <b>EXCH LAG</b> (monitor) flags Novig lagging a 1+ prob pt Pinnacle move in 4 hours. Without one of those, the column shows the closest single-reference US book price.</div>
+    <div><b>Market lean &amp; Move grade (context only).</b> Voting signals require real movement before counting (Pinnacle ≥0.5 pt spread / ≥1.0 pt total / ≥1.5% price, Kalshi ≥$1k net, Novig ≥$500 net, money split ≥6 pts). <b>Move grade (A–D, rule mg-1)</b> sizes the 24-hour Pinnacle move on NBA spread (C 1.0, B 2.0, A 3.5 pts), total (C 1.5, B 3.0, A 4.0 pts) and moneyline (C 2%, B 4%, A 9%). Polymarket past-winner wallets are shown separately for context only and never count toward a lean: copying sharp wallets after the fact lost money in our tests.</div>
+    <div><b>The Vault line</b> is the game model: team ratings, ${MS && MS.game ? fmt(MS.game.hfa) : ''} pts of home court, ${MS && MS.game ? MS.game.P.B2B : ''} pts for back-to-backs, and rotation injury values. Tested on 2,641 games, it adds nothing the closing spread has not priced (t = 1.23) — context, not a bet. <b>Market</b> is Pinnacle's main line (reference only), else Action Network consensus, else DraftKings; green highlights always pick the best US bettable book.</div>`;
 }
 function renderSlateRatings(){
   const G = MS && MS.game;
