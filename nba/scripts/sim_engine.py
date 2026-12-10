@@ -216,9 +216,10 @@ def vault_mean(pricer, g, board):
     h, a = g['home'], g['away']
     R, O, D = (lambda k: G['R'].get(k) or 0), (lambda k: G['O'].get(k) or 0), (lambda k: G['D'].get(k) or 0)
     Hm, Am, bh, ba, hfa = side(h), side(a), b2b(h), b2b(a), G['hfa']
-    margin = R(h) - R(a) + hfa - P['C'] * (Hm - Am) + P['B2B'] * (ba - bh)
-    ph = G['base'] + O(h) - D(a) + hfa / 2 - P['CT'] * Hm - P['B2B'] / 2 * bh
-    pa = G['base'] + O(a) - D(h) - hfa / 2 - P['CT'] * Am - P['B2B'] / 2 * ba
+    b2b_h, b2b_a = P.get('B2B_H', P['B2B']), P.get('B2B_A', P['B2B'])
+    margin = R(h) - R(a) + hfa - P['C'] * (Hm - Am) + b2b_a * ba - b2b_h * bh
+    ph = G['base'] + O(h) - D(a) + hfa / 2 - P['CT'] * Hm - b2b_h / 2 * bh
+    pa = G['base'] + O(a) - D(h) - hfa / 2 - P['CT'] * Am - b2b_a / 2 * ba
     return {'m': margin, 't': ph + pa}
 
 

@@ -8169,11 +8169,12 @@ function vaultLine(g, B, status){
   };
   const h = g.home, a = g.away, R = k => G.R[k] || 0, O = k => G.O[k] || 0, Dd = k => G.D[k] || 0;
   const H = side(h), A = side(a), bh = b2b(h), ba = b2b(a), hfa = G.hfa;
-  const margin = R(h) - R(a) + hfa - P.C * (H.m - A.m) + P.B2B * (ba - bh);
-  const ph = G.base + O(h) - Dd(a) + hfa / 2 - P.CT * H.m - P.B2B / 2 * bh;
-  const pa = G.base + O(a) - Dd(h) - hfa / 2 - P.CT * A.m - P.B2B / 2 * ba;
+  const b2bh = P.B2B_H != null ? P.B2B_H : P.B2B, b2ba = P.B2B_A != null ? P.B2B_A : P.B2B;
+  const margin = R(h) - R(a) + hfa - P.C * (H.m - A.m) + b2ba * ba - b2bh * bh;
+  const ph = G.base + O(h) - Dd(a) + hfa / 2 - P.CT * H.m - b2bh / 2 * bh;
+  const pa = G.base + O(a) - Dd(h) - hfa / 2 - P.CT * A.m - b2ba / 2 * ba;
   return {spread: -margin, total: ph + pa, win: Phi(margin / G.sd_margin), bh, ba, inj: {[h]: H, [a]: A},
-          parts: {rating: R(h) - R(a), hfa, inj: -P.C * (H.m - A.m), rest: P.B2B * (ba - bh)}};
+          parts: {rating: R(h) - R(a), hfa, inj: -P.C * (H.m - A.m), rest: b2ba * ba - b2bh * bh}};
 }
 function marketLine(mk){
   if (!mk) return null;
@@ -8928,10 +8929,11 @@ $('sgames').addEventListener('toggle', e => { const d = e.target.closest('detail
 // (rebuild_game_picks_lineup_lock.py): they are tagged, and the filter can leave them out. Not a bet signal: the game model adds
 // nothing the closing spread has not priced (docs/game-model.md), so this page measures it in public. No rate is quoted under GP_MIN graded picks.
 const GP_MIN = 100, GP_TOL = 0.04, GP_BE = 110 / 210;
-const GP_LOCK_FALLBACK_MIN = 20, GP_LOCK_FROM = '2026-11-24';    // same as game_pick_record.LOCK_FALLBACK_MIN and LOCK_V2_FROM: older live day files were written at 4 hours and are not read
+const GP_LOCK_FALLBACK_MIN = 20, GP_LOCK_FROM = '2026-12-10';    // same as game_pick_record.LOCK_FALLBACK_MIN and LOCK_V2_FROM: earlier days are rebuilt under Option 1 + best-book shopping
 const GP_COLS = ['game', 'clock', 'margin', 'total', 'p_home', 'book', 'spread', 'ats_side', 'ats_edge', 'ats_px', 'ats_res', 'ats_units',
   'ml_side', 'ml_px', 'ml_res', 'ml_units', 'ml_book', 'am', 'clv_pts', 'clv_p', 'src'];
 const GP_BOOKS = ['DraftKings', 'Pinnacle', 'FanDuel', 'BetMGM', 'bet365', 'Consensus'];       // same order as game_pick_record.BOOK_ORDER
+const GP_SHOP = ['DraftKings', 'FanDuel', 'BetMGM', 'BetRivers', 'bet365'];                    // same order as game_pick_record.SHOP_BOOKS
 let GPD = {}, GPO = null, gpClock = 'f', gpSrc = 'all', gpLoading = false, gpTried = false, gpShow = 30;
 function gpAbsorb(days){                                                                       // union by game; the newer source replaces a game it already has
   for (const [day, d] of Object.entries(days || {})){
@@ -8993,9 +8995,9 @@ const MINUS = '−', DASH = '–';
 const gpS = (x, d = 1) => x == null ? '' : (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x).toFixed(d);
 // Shadow grades (nba/docs/pick-grades.md): fixed cut-offs, derived from the stored edge and chance, so the rebuilt days are graded too. A label to track, not a
 // recommendation: against the closing line the biggest spread edges have done worse than the small ones, and winner confidence is calibrated but already priced.
-const GP_CUT = {ats: [[5, 'A'], [3, 'B'], [0, 'C']], ml: [[.7, 'A'], [.6, 'B'], [0, 'C']]};
+const GP_CUT = {ats: [[5, 'A'], [3, 'B'], [0, 'C']], ml: [[.75, 'A'], [.6, 'B'], [0, 'C']]};
 const gpGrade = (kind, v) => v == null ? null : GP_CUT[kind].find(([lo]) => v >= lo)[1];
-const gpSd = () => (MS && MS.game && MS.game.sd_margin) || (GPICKS && GPICKS.sd_margin) || 13.19;
+const gpSd = () => (MS && MS.game && MS.game.sd_margin) || (GPICKS && GPICKS.sd_margin) || 13.15;
 const gpMktP = r => r.spread == null || !r.ml_side ? null : (p => r.ml_side === 'H' ? p : 1 - p)(Phi(-r.spread / gpSd()));
 function gpRanks(entries){                                                                       // 1 = the day's most confident; entries: [{id, edge, p}]
   const ats = {}, ml = {};
@@ -9045,7 +9047,7 @@ function gp2Form(items, selDay){
 function gp2Grades(items, note = true){
   const row = (label, kind, val) => `<div class="gp2-fr"><span>${label}</span><div class="gp2-gl">${['A', 'B', 'C'].map(L => { const a = gpStats(items.filter(x => gpGrade(kind, val(x)) === L), kind);
     return `<span><i class="gp2-gr ${L}">${L}</i>${a.n || a.p ? `<b>${gpRec(a)}</b>` : '<em>none</em>'}</span>`; }).join('')}</div></div>`;
-  return items.length ? `<div class="gp2-form gp2-grades" aria-label="Record by shadow grade">${row('Spread', 'ats', x => x.r.ats_edge)}${row('Winner', 'ml', x => x.r.ml_side ? gpPickP(x.r) : null)}${note ? '<p class="gp2-note">Shadow grades, tracked not recommended. Spread: edge 5+ is A, 3 to 5 is B. Winner: 70%+ is A, 60 to 70% is B.</p>' : ''}</div>` : '';
+  return items.length ? `<div class="gp2-form gp2-grades" aria-label="Record by shadow grade">${row('Spread', 'ats', x => x.r.ats_edge)}${row('Winner', 'ml', x => x.r.ml_side ? gpPickP(x.r) : null)}${note ? '<p class="gp2-note">Shadow grades, tracked not recommended. Spread: edge 5+ is A, 3 to 5 is B. Winner: 75%+ is A, 60 to 75% is B.</p>' : ''}</div>` : '';
 }
 function gp2Hero(items, selDay){
   const A = gpStats(items, 'ats'), M = gpStats(items, 'ml'), F = gpFav(items), rb = items.filter(x => x.f.src === 'bf').length, games = A.n + A.p;
@@ -9094,6 +9096,37 @@ function gpLine(g){                                                             
   const sp = order.map(b => by[b]).find(r => r && r[1] != null), ml = order.map(b => by[b]).find(r => r && r[4] != null && r[4] !== '' && r[5] != null && r[5] !== '');
   return sp ? {book: sp[0], spread: +sp[1], home_px: sp[2], away_px: sp[3], home_ml: ml ? ml[4] : null, away_ml: ml ? ml[5] : null} : null;
 }
+function gpAmDec(px){
+  if (px == null || px === '') return null;
+  const p = +px; if (!isFinite(p) || p === 0) return null;
+  return p > 0 ? 1 + p / 100 : 1 + 100 / (-p);
+}
+function gpBestLine(g, margin, pHome){                                                            // game_pick_record.best_line: shop US books for best spread & ML on picked sides
+  const ref = gpLine(g); if (!ref) return null;
+  const by = Object.fromEntries((((g.mk || {}).books) || []).map(r => [r[0], r]));
+  const e = margin + ref.spread; let bestSp = null;
+  if (e !== 0){
+    const side = e > 0 ? 'H' : 'A';
+    for (const b of GP_SHOP){
+      const r = by[b]; if (!r || r[1] == null) continue;
+      const px = side === 'H' ? r[2] : r[3], dec = gpAmDec(px); if (dec == null) continue;
+      const spVal = +r[1], score = (side === 'H' ? spVal : -spVal) + 0.045 * (dec - 1.909) * 10;
+      if (!bestSp || score > bestSp[0]) bestSp = [score, r];
+    }
+  }
+  let bestMl = null;
+  if (pHome !== .5){
+    const idx = pHome > .5 ? 4 : 5;
+    for (const b of GP_SHOP){
+      const r = by[b]; if (!r || r[4] == null || r[4] === '' || r[5] == null || r[5] === '') continue;
+      const dec = gpAmDec(r[idx]); if (dec == null) continue;
+      if (!bestMl || dec > bestMl[0]) bestMl = [dec, r];
+    }
+  }
+  const sp = bestSp && bestSp[1], ml = bestMl && bestMl[1];
+  return {book: sp ? sp[0] : ref.book, spread: sp ? +sp[1] : ref.spread, home_px: sp ? sp[2] : ref.home_px, away_px: sp ? sp[3] : ref.away_px,
+    home_ml: ml ? ml[4] : ref.home_ml, away_ml: ml ? ml[5] : ref.away_ml};
+}
 function gpFromRow(v){ return {margin: v[0], total: v[1], p_home: v[2], book: v[3], spread: v[4], home_px: v[5], away_px: v[6], home_ml: v[7], away_ml: v[8]}; }
 function gpPickOf(m){                                                                           // {ats: {side, edge, px}, ml: {side, p, px, mkt}} from {margin, p_home, spread, prices}
   const e = m.spread == null ? 0 : m.margin + m.spread, ats = m.spread == null || e === 0 ? null : {side: e > 0 ? 'H' : 'A', edge: Math.abs(e), px: e > 0 ? m.home_px : m.away_px};
@@ -9111,7 +9144,7 @@ function gp2Chips(m, g, locked, rk){
   return `<div class="gp2-picks">${ats}${ml}</div>`;
 }
 function gpUse(g, B, status){                                                                    // the locked pick when there is one, else the live lean
-  const open = GPO && GPO.games[String(g.id)], L = gpLine(g), V = vaultLine(g, B, status), locked = open ? gpFromRow(open.f) : null;
+  const open = GPO && GPO.games[String(g.id)], V = vaultLine(g, B, status), L = V ? gpBestLine(g, -V.spread, V.win) : gpLine(g), locked = open ? gpFromRow(open.f) : null;
   const live = V ? {margin: -V.spread, total: V.total, p_home: V.win, ...(L || {spread: null})} : null;
   return {open, locked, live, use: locked || live};
 }
@@ -9165,7 +9198,7 @@ function renderTrackGames(){
   const grp = [['Home team', ats.filter(x => x.r.ats_side === 'H')], ['Road team', ats.filter(x => x.r.ats_side === 'A')], ['Takes the favourite', ats.filter(x => gpSideSp(x.r) < 0)], ['Takes the underdog', ats.filter(x => gpSideSp(x.r) > 0)]];
   $('tgameo').innerHTML = !ats.length ? empty : gpHead('The side taken', EX) + '<tbody>' + grp.map(([l, it]) => row(l, it)).join('') + '</tbody>';
   const mls = items.filter(x => x.r.ml_res), pcx = x => gpPickP(x.r), band = (lo, hi) => mls.filter(x => pcx(x) >= lo && pcx(x) < hi), F = gpFav(items);
-  const mlRows = [['All winner picks', mls], ['A &middot; 70% or more', band(.7, 1.01)], ['B &middot; 60 to 70%', band(.6, .7)], ['C &middot; under 60%', band(.5, .6)], ['Top 1 of each day', topN(mls, 1, pcx)], ['Top 3 of each day', topN(mls, 3, pcx)]];
+  const mlRows = [['All winner picks', mls], ['A &middot; 75% or more', band(.75, 1.01)], ['B &middot; 60 to 75%', band(.6, .75)], ['C &middot; under 60%', band(.5, .6)], ['Top 1 of each day', topN(mls, 1, pcx)], ['Top 3 of each day', topN(mls, 3, pcx)]];
   $('tgamec').innerHTML = !mls.length ? empty : `<thead><tr><th class="l" scope="col">Shadow grade, by the model's chance of its winner</th><th scope="col">Graded</th><th scope="col">Record</th><th scope="col" title="Average chance the model gave the side it picked">Model says</th><th scope="col" title="The chance the closing spread implied for the same side, through the same normal curve">Market says</th><th scope="col">Hit</th><th scope="col" title="Verified when the hit rate is within 4 points of the model's chance over ${GP_MIN}+ picks">Check</th></tr></thead><tbody>${
     mlRows.map(([l, it]) => { const a = gpStats(it, 'ml'); if (!a.n) return '';
       const ok = a.n >= GP_MIN ? (Math.abs(a.hit - a.pred) <= GP_TOL ? pill('ok', 'verified') : pill('warn', 'off by ' + ((a.hit - a.pred) * 100).toFixed(0) + ' pts')) : pill('idle', 'collecting');
@@ -9175,7 +9208,7 @@ function renderTrackGames(){
   $('tgamemore').hidden = items.length <= gpShow;
   $('tgamemore').innerHTML = `<button class="btn" id="tgamemorebtn" type="button">Show all ${items.length.toLocaleString()}</button>`;
   const rb = all.filter(x => x.f.src === 'bf').length;
-  $('tgamenote').textContent = `The spread pick is the side the model gives an edge: its margin plus DraftKings' home spread, taken at DraftKings' price for that side (Pinnacle, FanDuel, BetMGM, bet365 or the consensus when DraftKings has none). The winner pick is the team the model gives better than even odds, at that book's moneyline. A price that was not stored is never filled in, so units cover only priced picks. A push is zero units. Closing-line value is the move of the spread between the pick and the last look before tip. Grades are shadow labels with fixed cut-offs (nba/docs/pick-grades.md), not recommendations: over 2,641 games against the closing line the spread A tier won 47.3% and the winner A tier won about what the market already implied.${rb ? ` ${rb} games before the recorder existed were rebuilt from the Game Simulation rows and ESPN lines already on the tape: the model's margin there is the simulation's mean, within about 0.4 points of the exact figure, so a pick with an edge under 0.4 could differ. They are labelled and the filter can leave them out.` : ''}`;
+  $('tgamenote').textContent = `The spread pick is the side the model gives an edge: its margin plus the best available US sportsbook home spread (shopped across DraftKings, FanDuel, BetMGM, BetRivers, and bet365; falling back to Pinnacle/Consensus when unavailable), taken at that book's posted price. The winner pick is the team the model gives better than even odds, at the best available US book moneyline. A price that was not stored is never filled in, so units cover only priced picks. A push is zero units. Closing-line value is the move of the spread between the pick and the last look before tip. Grades are shadow labels with fixed cut-offs (Spread: 5+ A, 3–5 B; Winner: 75%+ A, 60–75% B).${rb ? ` ${rb} games before the ${GP_LOCK_FROM} cutover were rebuilt with the updated Option 1 game model (ROT_DAYS=180, ROSTER_K=0.5) against the recorded multi-book pre-tip tape. They are labelled and the filter can leave them out.` : ''}`;
 }
 $('tgameclk').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; gpClock = b.dataset.v; for (const x of $('tgameclk').children) x.setAttribute('aria-pressed', x === b); renderTrackGames(); });
 $('tgamesrc').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; gpSrc = b.dataset.v; for (const x of $('tgamesrc').children) x.setAttribute('aria-pressed', x === b); renderTrackGames(); });

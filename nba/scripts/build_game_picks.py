@@ -66,7 +66,7 @@ def snapshot():
     if b and b.get('cols') != G.COLS:
         print('game_picks_backfill.json uses another column layout: ignored. Rebuild it with backfill_game_picks.py')
         b = {}
-    subprocess.run(['git', '-C', ROOT, 'fetch', '-q', 'origin', 'nba-data'], check=False)
+    subprocess.run(['git', '-C', ROOT, 'fetch', '--depth=1', '-q', 'origin', 'nba-data'], check=False)
     live = live_days()
     days = merge(live, b.get('days'))
     if not days:
