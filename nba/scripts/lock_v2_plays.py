@@ -97,7 +97,7 @@ def official_new_rows(after, before_ids):
             continue
         if row.get('sport') != 'nba':
             continue
-        if row.get('capOut') or row.get('rebCapOut'):
+        if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut'):
             continue
         rows.append(row)
     return rows
@@ -105,7 +105,7 @@ def official_new_rows(after, before_ids):
 
 def append_lock_log(path, now, rows, tier='play'):
     """Append newly locked rows. An id already in the log is not written again.
-    Caps must already have been stamped so a night never logs past 5 gate or 3 reb-a."""
+    Caps must already have been stamped so a night never logs past 5 gate, 3 reb-a, or 5 m6-edge."""
     if not path or not rows:
         return 0
     have = load_lock_logs(path, lock_log_fallback_path())
@@ -116,7 +116,7 @@ def append_lock_log(path, now, rows, tier='play'):
             i = row.get('id')
             if not i or i in have:
                 continue
-            if row.get('capOut') or row.get('rebCapOut'):
+            if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut'):
                 continue
             f.write(json.dumps({'t': int(now), 'id': i, 'tier': tier, 'row': row}, separators=(',', ':')) + '\n')
             have[i] = True

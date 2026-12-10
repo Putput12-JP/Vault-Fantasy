@@ -30,11 +30,14 @@ TEAMMATE OUT (grade part 4) reads the board's injury and lineup tags (Out, Doubt
 player_projections.json (min0, else last season's), the same as the Props page's live grade column. The rebuilt record counted a teammate as
 out when he had no game that night, which knows late scratches, so the live grade can be a notch lower than the rebuild's on a late scratch.
 
-Writes board['rules'] = {'v': 1, 't': poll time, 'rows': {'<game>|<pid>|<stat>': [line, model side, agree, against, grade, grade side, model edge]}}
-  model side and grade side are 'O' or 'U'; grade is 'A+'..'D'; model edge = model chance of its side minus the no-vig market chance of that side
-  (gates.js ranks the nightly nba-reb-a cap by it). Only rows in at least one rule group are written, to keep the board small.
+  nba-m6-edge M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter (price >= 50%),
+              max 1 prop per player and capped at 5/night in gates.js. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
+
+Writes board['rules'] = {'v': 1, 't': poll time, 'rows': {'<game>|<pid>|<stat>': [line, model side, agree, against, grade_v1, grade_v1_side, model_edge, grade_v2, grade_v2_side, p_cal]}}
+  Indices 0..6 keep the frozen v1 contract (nba-reb-a). Indices 7..9 carry Symmetric Grade v2 and the 75/25 calibrated probability on the model's side (nba-m6-edge).
+  Only rows in at least one active/legacy rule pre-filter are written, to keep the board small.
 """
-import datetime as dt, json, os, re, sys
+import datetime as dt, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -44,11 +47,19 @@ import build_prop_grades as GR      # noqa: E402
 RULES_V = 1
 APLUS_STATS = ('pra', 'ra', 'pa')
 REB_GRADES = ('A+', 'A', 'A-')
-AST_AGREE = (3, 4)          # nba-ast-a: 3 or 4 of the 5 counted signals agree with the model (frozen 2026-12-03)
+M6_GRADES = ('A+', 'A', 'A-', 'B+')
+M6_PCAL_FLOOR = 0.515       # mathematical floor for p_cal - price.p >= 0.02 with price.p >= 0.50 (with rounding cushion)
+AST_AGREE = (3, 4)          # nba-ast-a: 3 or 4 of the 5 counted signals agree with the model (frozen 2026-12-03; retired in gates.js 2026-12-10)
 ET = dt.timezone(dt.timedelta(hours=-5))      # the lean files name a night by its ET date; only the date matters, so a fixed offset is enough a few hours either side
 OUT_RE = re.compile(r'out|doubt|inactive', re.I)
 
 _LOGS = {'mt': None, 'logs': None}
+
+
+def _cal_prob(p_mkt, p_mdl, wm=0.75, wp=0.25):
+    """Zero-fit convex closing log-odds blend (75% market + 25% M6 model), matching render_app.py pricing_base()."""
+    lg = lambda x: math.log(min(max(x, 1e-4), 1.0 - 1e-4) / (1.0 - min(max(x, 1e-4), 1.0 - 1e-4)))
+    return 1.0 / (1.0 + math.exp(-(wm * lg(p_mkt) + wp * lg(p_mdl))))
 
 
 def logs():
@@ -71,10 +82,11 @@ def roster_mins(proj):
     return out
 
 
-def evaluate(lrows, lmeta, status, roster, L):
-    """{lean key: [line, model side, agree, against, grade, grade side, model edge]} for the leans in a rule group.
-    lrows / lmeta: lean_record.log output. status: pid -> injury / lineup tag. roster: roster_mins(). L: Logs."""
+def evaluate(lrows, lmeta, status, roster, L, spreads=None):
+    """{lean key: [line, model side, agree, against, grade_v1, grade_v1_side, model edge, grade_v2, grade_v2_side, p_cal]} for leans in a rule group.
+    lrows / lmeta: lean_record.log output. status: pid -> injury / lineup tag. roster: roster_mins(). L: Logs. spreads: {game_id: home_spread}."""
     out = {}
+    spreads = spreads or {}
     for k, v in lrows.items():
         m = lmeta.get(k) or {}
         if not m or m.get('stat') is None:
@@ -93,8 +105,10 @@ def evaluate(lrows, lmeta, status, roster, L):
         kf = sum(sg[c] == ms for c in sig5)
         ka = sum(sg[c] is not None and sg[c] != ms for c in sig5)
         prev = L.before(pid, day)
+        p_cal_o = _cal_prob(p_mkt, p)
+        p_cal = round(p_cal_o if ms == 'O' else 1.0 - p_cal_o, 4)
         if len(prev) < 8:                                   # build_prop_grades.py grades a player only with 8+ earlier games
-            gr, gs = None, None
+            gr, gs, gr2, gs2 = None, None, None, None
         else:
             g = L.grp.get(pid)
             rank = L.rank(opp, g, s_, day) if g and s_ in S.RANK_STATS and opp else None
@@ -103,10 +117,21 @@ def evaluate(lrows, lmeta, status, roster, L):
             mo = [mp for q, mp in roster.get(team, []) if q != pid and mp >= GR.MATE_MPG and OUT_RE.search(status.get(q) or '')]
             *_, total = GR.points_v1(rank, p, md, mo)
             gr, gs = (GR.grade_of(total), 'O' if total > 0 else 'U') if total else ('D', ms)
-        if kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms) \
-                or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE):
+            # Symmetric Grade v2 (docs/minutes-m6-signals-grades-v2.md) for nba-m6-edge
+            l10 = [S.gval(x, s_) for x in prev[:10]] if s_ in S.GI or s_ in S.COMBO else []
+            form_hr = (sum(val > line for val in l10) / 10) if len(l10) == 10 and all(val is not None for val in l10) else None
+            starter = v[8] if len(v) > 8 else None
+            sf = GR.starter_flip(starter, prev)
+            home_sp = spreads.get(str(m.get('game')))
+            team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
+            *_, total2 = GR.points(rank, p, md, form_hr, sf, team_sp)
+            gr2, gs2 = (GR.grade_of(total2), 'O' if total2 > 0 else 'U') if total2 else ('D', ms)
+        in_v1 = (kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms)
+                 or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE))
+        in_m6 = (gr2 in M6_GRADES and gs2 == ms and p_cal >= M6_PCAL_FLOOR)
+        if in_v1 or in_m6:
             edge = round((p - p_mkt) if ms == 'O' else (p_mkt - p), 4)   # model edge: the model's chance of its side minus the no-vig market's
-            out[k] = [line, ms, kf, ka, gr, gs, edge]
+            out[k] = [line, ms, kf, ka, gr, gs, edge, gr2, gs2, p_cal]
     return out
 
 
@@ -114,5 +139,6 @@ def attach(board, lrows, lmeta, now):
     """Add board['rules'] for this poll. Never raises into the recorder: a failure leaves the board without rules (no rule plays this poll)."""
     import pricing as PX
     proj = json.load(open(os.path.join(S.DATA, 'player_projections.json')))
-    board['rules'] = {'v': RULES_V, 't': now, 'rows': evaluate(lrows, lmeta, PX.status_from_board(board), roster_mins(proj), logs())}
+    spreads = {str(g['id']): float(g['spread']) for g in (board.get('games') or []) if g.get('spread') is not None}
+    board['rules'] = {'v': RULES_V, 't': now, 'rows': evaluate(lrows, lmeta, PX.status_from_board(board), roster_mins(proj), logs(), spreads=spreads)}
     return board['rules']

@@ -1,0 +1,44 @@
+# NBA M6 Edge (`nba-m6-edge`): a registered "untested rule" & v1 rule retirements. Frozen 2026-12-10 (Central)
+
+Requested by Jacob on 2026-12-10 after the M6 minutes, 75/25 closing Calibrated Edge, 4 Clean Signals, and Symmetric Grade v2 rollout (`nba/docs/minutes-m6-signals-grades-v2.md`).
+
+This registration makes two changes to Sharp Money V2 NBA Plays (`sharp-money/v2/gates.js`, `nba/scripts/prop_rules.py`):
+1. **Add `nba-m6-edge`**, a single clean M6-era model rule built for high win % and disciplined nightly volume.
+2. **Freeze-forward retire `nba-sig5` and `nba-ast-a`**: both stop firing new plays (they ran the retired v1 `opp` signal / `points_v1` stack and posted negative CLV), while their 18 already-settled historical rows stay untouched in the live V2 Play Record (no retroactive scrubbing). `nba-reb-a` (22-11, +8.60u live) and guarded `Rule C` (36-24, +13.42u, +4.33% CLV live) stay active.
+
+## Definition of `nba-m6-edge` (frozen)
+
+An NBA player prop is an `nba-m6-edge` Play when all of these hold at the board's main line:
+1. **Symmetric Grade v2** (`nba/scripts/build_prop_grades.py` `points()`) is **B+, A-, A, or A+** (`|total| >= 4`).
+2. **Same side:** Grade v2 side, M6 model side, and the bet side all match (`O` or `U`).
+3. **Calibrated Edge >= 2.0%:** Using the zero-fit convex closing blend `p_cal = sigmoid(0.75 * logit(p_mkt) + 0.25 * logit(p_m6))` on that side, `p_cal - price.p >= 0.02` against the live US sportsbook price.
+4. **Price floor >= 50.0% (`-100` or shorter):** Excludes plus-money underdogs (which hit 48.6% on the M6 restatement, echoing `GATES.MIN_PRICE`).
+5. **Volume controls:**
+   - **Max 1 prop per player per night:** If multiple stats for the same player qualify, only the highest `CalEdge` prop plays (eliminates correlated PTS/PRA/PR/PA stacks on one player).
+   - **Capped at 5 plays per night (`M6_CAP = 5`):** Ranked by `CalEdge` (then Grade v2, then better price), locking 15 minutes before each game's tip (`NBA_LOCK_MIN = 15`), matching `Rule C` and `nba-reb-a`.
+6. **Live pregame US book price** (not pick'em / exchange), inside `EARLY_H` (48h), one side per market.
+
+No backfill into the live Play Record: only plays locked from 2026-12-10 onward enter the ledger under `nba-m6-edge`.
+
+## In-sample restated benchmark when set (46 M6-restated nights, `2026-10-22` to `2026-12-08`)
+
+- **With 1/player + Cap 5/night:** **92-50 on 142** (**64.8% win**), **+30.0u**, **+21.1% ROI** (`+12.11 pts` vs no-vig market, clustered `z = +2.98`), **3.1 plays/night**.
+- **Chronological half split (half = `2026-11-15`):** H1 **+21.6%** ROI, H2 **+20.5%** ROI.
+- **Unfiltered `B+ & CalEdge >= 2%` odds bands (why the 50% floor was set):**
+  - Plus-money underdogs (`price < 50%`): `51-54 (105)`, 48.6% win, +3.1% ROI (`z = +0.47`).
+  - Even to `-135` (`50% <= price <= 57.5%`): `120-69 (189)`, 63.5% win, +20.1% ROI (`z = +3.06`).
+  - Heavy favorites (`price > 57.5%`): `18-11 (29)`, 62.1% win, +3.8% ROI.
+- **In-sample note:** Chosen on the 2026-27 M6 restatement; expect live ROI to compress toward high single digits / low teens. The live record from `2026-12-10` is the real test.
+
+## Retired v1 rules (freeze-forward 2026-12-10)
+
+- **`nba-sig5`** (stopped at `9-7`, `-1.76u`, `-11.0%` ROI, `-5.19%` CLV): relied on the retired `opp` shot-volume check; restated M6 `4/4` lost `-2.7%` ROI due to `-172` average juice.
+- **`nba-ast-a`** (stopped at `0-2`, `-2.00u`, `-100.0%` ROI, `-1.91%` CLV): relied on legacy `points_v1` + `sig5`; restated on M6 it went `16-12` (`-5.4%` ROI; H1 `-14.3%`, H2 `-1.8%`).
+- Both remain in `RULES` in `sharp-money/v2/gates.js` and are **not** added to `ruleHeld`, so their 18 already-settled rows stay permanently in the official Play Record.
+
+## Forward test
+
+- **Window:** Plays locked from `2026-12-10` onward.
+- **Read gate:** **100 settled `nba-m6-edge` plays** or **2027-02-01**, whichever is later; before that, report counts only (`Untested rule`).
+- **Pass criteria:** Positive flat-1u ROI (`> 0`) and win rate clearly above implied price (`z >= 1.64` or positive vs no-vig market across both halves).
+- **Kill / hold rule:** If after 100 settled plays ROI is negative (`< 0`) and win rate trails implied price, retire `nba-m6-edge` freeze-forward.

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { logPlays } from '../scripts/track-v2-plays.mjs';
+import { logPlays, stampLedgerCaps } from '../scripts/track-v2-plays.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
@@ -24,7 +24,7 @@ function board(rules, extra = []) {
       { p: 1, s: 'pts', g: 'g1', kal: [[24.5, 0.59, 0.61, 0.60, 10, 10, NOW - 100]], books: [DK(24.5, '-125', '-105'), PIN(24.5, '-160', '+140')] },
       /* gates: Pass (Pinnacle prices the over the other way) */
       { p: 2, s: 'reb', g: 'g1', kal: [[8.5, 0.59, 0.61, 0.60, 10, 10, NOW - 100]], books: [DK(8.5, '-125', '-105'), PIN(8.5, '+120', '-140')] },
-      /* gates: no edge at all (fair price) */
+      /* gates: no edge at all (fair price, -110 = 52.38% implied) */
       { p: 7, s: 'pra', g: 'g1', kal: [[30.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(30.5, '-110', '-110'), PIN(30.5, '-105', '-105')] },
       { p: 8, s: 'ast', g: 'g1', kal: [[6.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(6.5, '-110', '-110'), PIN(6.5, '-105', '-105')] },
       ...extra,
@@ -42,27 +42,18 @@ test('without board.rules nothing changes: the gates decide alone', () => {
   assert.ok(r.all.every(c => !c.rule));
 });
 
-test('nba-sig5: five of five on the model side at the main line makes a tagged Play, whatever the gates said', () => {
-  const r = build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }));
-  const c = nba(r, 'Disagree Dan Over 8.5 Rebounds');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5'); assert.deepEqual(c.rules, ['nba-sig5']);
-  assert.equal(c.gateTier, 'pass');
-  assert.match(c.cautions[0], /^Untested rule \(5 of 5 signals\)/);
-  assert.match(c.reasons[0], /^Rule play:/);
-  assert.equal(nba(r, 'Disagree Dan Under 8.5 Rebounds').tier !== 'play', true, 'the other side is not a play');
-  assert.ok(r.cand.includes(c));
-});
-
-test('nba-sig5 needs all five, the same side and the same line', () => {
-  for (const row of [[8.5, 'O', 4, 0, 'B', 'O'], [8.5, 'U', 5, 0, 'B', 'U'], [9.5, 'O', 5, 0, 'B', 'O']]) {
-    const c = nba(build(board({ 'g1|2|reb': row })), 'Disagree Dan Over 8.5 Rebounds');
-    assert.equal(c.tier, 'pass', JSON.stringify(row));
-  }
+test('nba-sig5 and nba-ast-a are retired forward-only (2026-12-10): no new plays fire, stored rows stay in Play record', () => {
+  const r = build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'], 'g1|8|ast': [6.5, 'O', 3, 1, 'A-', 'O'] }));
+  assert.equal(nba(r, 'Disagree Dan Over 8.5 Rebounds').tier, 'pass');
+  assert.notEqual(nba(r, 'Assist Al Over 6.5 Assists').tier, 'play');
+  const row = rule => ({ id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 600, first: { price: { p: 0.52 }, refs: [] }, rule });
+  assert.deepEqual(gates.heldBack(row('nba-sig5')), [], 'historical sig5 rows stay in Play record');
+  assert.deepEqual(gates.heldBack(row('nba-ast-a')), [], 'historical ast-a rows stay in Play record');
 });
 
 test('a stale rules block is not read (older than the reference age limit)', () => {
-  const N = board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }); N.rules.t = NOW - gates.GATES.MAX_AGE - 1;
-  assert.equal(nba(build(N), 'Disagree Dan Over 8.5 Rebounds').tier, 'pass');
+  const N = board({ 'g1|7|pra': [30.5, 'O', 3, 0, 'B', 'O', 0.08, 'A-', 'O', 0.56] }); N.rules.t = NOW - gates.GATES.MAX_AGE - 1;
+  assert.equal(nba(build(N), 'Combo Cal Over 30.5 Pts + Reb + Ast').tier, 'none');
 });
 
 test('nba-aplus is retired (2026-12-08): an A+ combo prop no longer plays as a rule', () => {
@@ -78,19 +69,32 @@ test('guardrail: rule C holds NBA unders on threes, rebounds and points, and pla
     first: { price: { p: 0.52, kal: true }, refs: [{ n: 'Exchange', p: 0.56, edge: 0.07 }, { n: 'Pinnacle', p: 0.56, edge: 0.07 }] } });
   for (const m of ['3pm', 'reb', 'pts']) assert.ok(gates.heldBack(row(m, 'under')).includes('under'), m + ' under is held');
   for (const [m, sd] of [['ast', 'under'], ['3pm', 'over'], ['reb', 'over'], ['pts', 'over']]) assert.deepEqual(gates.heldBack(row(m, sd)), [], m + ' ' + sd + ' still plays');
-  assert.ok(gates.heldBack({ ...row('reb', 'under'), rule: 'nba-sig5' }).every(x => x !== 'under'), 'a rule row keeps its own test');
+  assert.ok(gates.heldBack({ ...row('reb', 'under'), rule: 'nba-m6-edge' }).every(x => x !== 'under'), 'a rule row keeps its own test');
 });
 
-test('nba-ast-a: assists A- over with the grade and model on the over and 3 or 4 signals agreeing', () => {
-  const play = row => nba(build(board({ 'g1|8|ast': row })), 'Assist Al Over 6.5 Assists');
-  for (const k of [3, 4]) { const c = play([6.5, 'O', k, 1, 'A-', 'O']); assert.equal(c.tier, 'play', 'agree ' + k); assert.equal(c.rule, 'nba-ast-a'); }
-  assert.notEqual(play([6.5, 'O', 2, 1, 'A-', 'O']).tier, 'play', '2 agreeing is not in the rule');
-  assert.notEqual(play([6.5, 'O', 3, 1, 'A', 'O']).tier, 'play', 'A is not A-');
-  assert.notEqual(play([6.5, 'O', 3, 1, 'A-', 'U']).tier, 'play', 'the grade must be on the over');
-  assert.notEqual(play([6.5, 'U', 3, 1, 'A-', 'O']).tier, 'play', 'the model must be on the over');
-  assert.notEqual(play([7.5, 'O', 3, 1, 'A-', 'O']).tier, 'play', 'only at the board line');
-  const five = play([6.5, 'O', 5, 0, 'A-', 'O']); assert.equal(five.rule, 'nba-sig5', '5 of 5 stays nba-sig5');
-  const reb = nba(build(board({ 'g1|2|reb': [8.5, 'O', 3, 1, 'A-', 'O'] })), 'Disagree Dan Over 8.5 Rebounds'); assert.equal(reb.rule, 'nba-reb-a', 'other stats unchanged');
+test('nba-m6-edge: Grade v2 B+/A-/A/A+ on model side with CalEdge >= 2% and price >= 50% (-100 or shorter)', () => {
+  /* Combo Cal PRA Over is -110 (52.38% implied): needs p_cal >= 54.38% */
+  for (const g of ['A+', 'A', 'A-', 'B+']) {
+    const c = nba(build(board({ 'g1|7|pra': [30.5, 'O', 2, 0, 'B', 'O', 0.08, g, 'O', 0.55] })), 'Combo Cal Over 30.5 Pts + Reb + Ast');
+    assert.equal(c.tier, 'play', g); assert.equal(c.rule, 'nba-m6-edge');
+    assert.equal(c.m6Grade, g); assert.equal(c.m6Fair, 0.55);
+    assert.ok(c.m6Edge >= 0.025);
+    assert.match(c.cautions[0], /^Untested rule \(M6 Edge/);
+  }
+  /* Grade B, mismatched side, CalEdge < 2%, or legacy 7-element row do not qualify */
+  for (const row of [
+    [30.5, 'O', 2, 0, 'B', 'O', 0.08, 'B', 'O', 0.56],
+    [30.5, 'U', 2, 0, 'B', 'O', 0.08, 'A-', 'O', 0.56],
+    [30.5, 'O', 2, 0, 'B', 'O', 0.08, 'A-', 'U', 0.56],
+    [30.5, 'O', 2, 0, 'B', 'O', 0.08, 'A-', 'O', 0.54],   // 54% - 52.38% = 1.62% < 2%
+    [30.5, 'O', 2, 0, 'A+', 'O', 0.08],                    // legacy 7-slot row
+  ]) {
+    assert.notEqual(nba(build(board({ 'g1|7|pra': row })), 'Combo Cal Over 30.5 Pts + Reb + Ast').tier, 'play', JSON.stringify(row));
+  }
+  /* Underdog (+105 -> 48.78% implied < 50% floor) is excluded even with 4% CalEdge */
+  const dog = [{ p: 9, s: 'pts', g: 'g1', kal: [[18.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(18.5, '+105', '-125'), PIN(18.5, '+100', '-120')] }];
+  const N = board({ 'g1|9|pts': [18.5, 'O', 2, 0, 'B', 'O', 0.08, 'A-', 'O', 0.53] }, dog); N.players[9] = ['Dog Dan', 'BOS', null, 's'];
+  assert.notEqual(nba(build(N), 'Dog Dan Over 18.5 Points').tier, 'play', 'plus-money underdog excluded by 50% price floor');
 });
 
 test('nba-reb-a: rebounds graded A+, A or A- with grade and model on the same side', () => {
@@ -104,9 +108,9 @@ test('nba-reb-a: rebounds graded A+, A or A- with grade and model on the same si
 
 test('stance(): a rule Play wins its market even when the other side has the better reference edge (QA: Brunson PRA Over 35.5)', () => {
   const extra = [{ p: 9, s: 'pra', g: 'g1', kal: [[35.5, 0.44, 0.46, 0.45, 10, 10, NOW - 100]], books: [DK(35.5, '-110', '-110'), PIN(35.5, '+105', '-125')] }];
-  const N = board({ 'g1|9|pra': [35.5, 'O', 5, 1, 'A+', 'O'] }, extra); N.players[9] = ['Jalen Brunson', 'NYK', null, 's'];
+  const N = board({ 'g1|9|pra': [35.5, 'O', 3, 1, 'A', 'O', 0.09, 'A-', 'O', 0.56] }, extra); N.players[9] = ['Jalen Brunson', 'NYK', null, 's'];
   const r = build(N), over = nba(r, 'Jalen Brunson Over 35.5 Pts + Reb + Ast'), under = nba(r, 'Jalen Brunson Under 35.5 Pts + Reb + Ast');
-  assert.equal(over.rule, 'nba-sig5'); assert.equal(over.tier, 'play');
+  assert.equal(over.rule, 'nba-m6-edge'); assert.equal(over.tier, 'play');
   assert.ok((under.best ?? -9) > (over.best ?? -9), 'the Under has the better reference edge');
   for (const list of [r.all, r.cand]) {
     const kept = gates.stance(list).filter(c => /Jalen Brunson .* 35\.5 Pts \+ Reb \+ Ast/.test(c.title));
@@ -190,40 +194,114 @@ test('on a late run, two games already inside T-15 fill the rebounds cap in earl
   assert.equal(passed.length, 2);
 });
 
-test('a rebounds prop that is also five of five plays as nba-sig5, outside the cap', () => {
-  const N = rebBoard(['A', 'A', 'A', 'A'], [0.04, 0.03, 0.02, 0.01]); N.rules.rows['g1|14|reb'][2] = 5;
-  const c = rebPlays(build(N)).find(x => x.title === 'Reb 3 Over 5.5 Rebounds');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5');
-  assert.equal(rebPlays(build(N)).filter(x => x.rule === 'nba-reb-a').length, 3);
+/* helper for nba-m6-edge volume control tests */
+function m6Board(specs, tip = TIP) {
+  // specs: [{ pid, stat, grade, pcal, am?, g? }]
+  const extra = [], rows = {};
+  const N = board({}, []); N.games[0].tip = tip;
+  specs.forEach((sp, i) => {
+    const g = sp.g || 'g1', am = sp.am || '-110';
+    N.players[sp.pid] = ['M6 ' + sp.pid, 'BOS', null, 's'];
+    extra.push({ p: sp.pid, s: sp.stat, g, kal: [[10.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(10.5, am, '-110'), PIN(10.5, '-105', '-105')] });
+    rows[g + '|' + sp.pid + '|' + sp.stat] = [10.5, 'O', 2, 0, 'B', 'O', 0.08, sp.grade, 'O', sp.pcal];
+  });
+  N.props.push(...extra); N.rules.rows = rows;
+  return N;
+}
+const m6Plays = r => r.all.filter(c => c.side === 'over' && /^M6 /.test(c.title));
+
+test('nba-m6-edge: max 1 prop per player per night (keeps highest CalEdge) and top 5 per night', () => {
+  const N = m6Board([
+    { pid: 21, stat: 'pts', grade: 'A-', pcal: 0.58 }, // Player 21 best (+5.6%) -> kept
+    { pid: 21, stat: 'pra', grade: 'A+', pcal: 0.56 }, // Player 21 second (+3.6%) -> demoted (1/player)
+    { pid: 22, stat: 'pts', grade: 'B+', pcal: 0.57 }, // #2
+    { pid: 23, stat: 'ast', grade: 'A-', pcal: 0.565 }, // #3
+    { pid: 24, stat: '3pm', grade: 'A',  pcal: 0.56 }, // #4
+    { pid: 25, stat: 'pra', grade: 'B+', pcal: 0.555 }, // #5
+    { pid: 26, stat: 'pts', grade: 'A+', pcal: 0.55 }, // #6 -> demoted (cap 5)
+  ]);
+  const r = build(N), ms = m6Plays(r);
+  const plays = ms.filter(c => c.tier === 'play');
+  assert.equal(plays.length, 5);
+  assert.ok(plays.every(c => c.rule === 'nba-m6-edge'));
+  assert.ok(plays.some(c => c.row.pid === 'nba:21' && c.row.mkt === 'pts'), 'keeps player 21 highest CalEdge prop');
+  const p21Pra = ms.find(c => c.row.pid === 'nba:21' && c.row.mkt === 'pra');
+  assert.equal(p21Pra.tier, 'pass'); assert.equal(p21Pra.m6Capped, true); assert.match(p21Pra.reasons[0], /max 1 prop per player/);
+  const p26 = ms.find(c => c.row.pid === 'nba:26');
+  assert.equal(p26.tier, 'pass'); assert.equal(p26.m6Capped, true); assert.match(p26.reasons[0], /top 5 M6 Edge/);
 });
 
-test('a rule C play that also matches is tagged but stays rule C (no rule id), and rule plays never take a cap slot', () => {
-  const r = build(board({ 'g1|1|pts': [24.5, 'O', 5, 0, 'A', 'O'] }));
+test('nba-m6-edge: waits for T-15 before logging; already-logged player/slots block duplicates and stay Play', () => {
+  const early = m6Board([{ pid: 21, stat: 'pts', grade: 'A-', pcal: 0.58 }], NOW + 2 * 3600);
+  const rEarly = build(early);
+  const cEarly = m6Plays(rEarly)[0];
+  assert.equal(cEarly.tier, 'play'); assert.equal(cEarly.rule, 'nba-m6-edge');
+  assert.ok(cEarly.capPending && /locks 15 min before tip/.test(cEarly.cautions[0]));
+  const L0 = { plays: {} };
+  assert.equal(logPlays(L0, rEarly.cand, NOW, {}).filter(id => /nba:21/.test(id)).length, 0, 'pending M6 plays are not logged');
+
+  /* Once locked at T-15, logPlays records m6Edge/m6Grade/m6Fair; next poll keeps logged prop as Play and blocks player 21 second prop */
+  const live = m6Board([
+    { pid: 21, stat: 'pts', grade: 'A-', pcal: 0.58 },
+    { pid: 21, stat: 'pra', grade: 'A+', pcal: 0.59 },
+  ], TIP);
+  const L = { plays: { 'p1': { id: 'p1', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 60, rule: 'nba-m6-edge',
+    first: { price: { p: 0.5238 }, m6Edge: 0.0562 }, prop: { pid: 'nba:21', mkt: 'pts', side: 'over', line: 10.5 } } } };
+  const rAfter = build(live, L);
+  const pts = m6Plays(rAfter).find(c => c.row.mkt === 'pts'), pra = m6Plays(rAfter).find(c => c.row.mkt === 'pra');
+  assert.equal(pts.tier, 'play', 'already-logged M6 play stays shown until tip');
+  assert.equal(pra.tier, 'pass', 'second prop for already-logged player is blocked');
+  assert.match(pra.reasons[0], /max 1 prop per player/);
+});
+
+test('nba-m6-edge: capOut and stampLedgerCaps enforce 1/player and 5/night on merged ledgers', () => {
+  const mk = (id, pid, mkt, edge) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: TIP - 600, rule: 'nba-m6-edge',
+    first: { price: { p: 0.52 }, m6Edge: edge, worst: -0.01 }, prop: { pid, mkt, side: 'over', line: 10.5 } });
+  const L = { plays: {
+    a1: mk('a1', 'nba:1', 'pts', 0.06),
+    a2: mk('a2', 'nba:1', 'pra', 0.04), // dup player -> capped
+    b:  mk('b',  'nba:2', 'pts', 0.05),
+    c:  mk('c',  'nba:3', 'pts', 0.045),
+    d:  mk('d',  'nba:4', 'pts', 0.04),
+    e:  mk('e',  'nba:5', 'pts', 0.035),
+    f:  mk('f',  'nba:6', 'pts', 0.025), // 6th play -> capped
+  } };
+  const stamped = stampLedgerCaps(L);
+  assert.equal(stamped, 2);
+  assert.equal(L.plays.a2.m6CapOut, true);
+  assert.equal(L.plays.f.m6CapOut, true);
+  assert.ok(!L.plays.a1.m6CapOut && !L.plays.e.m6CapOut);
+});
+
+test('a rule C play that also matches nba-m6-edge is tagged but stays rule C (no rule id), and rule plays never take a rule C cap slot', () => {
+  const r = build(board({ 'g1|1|pts': [24.5, 'O', 3, 0, 'A', 'O', 0.08, 'A-', 'O', 0.60] }));
   const c = nba(r, 'Play Er Over 24.5 Points');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, undefined); assert.deepEqual(c.rules, ['nba-sig5']);
+  assert.equal(c.tier, 'play'); assert.equal(c.rule, undefined); assert.deepEqual(c.rules, ['nba-m6-edge']);
   const rows = [1, 2, 3, 4, 5, 6].map(i => ({ id: 'r' + i, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 7200, first: { worst: 0.05, price: { p: 0.5 } }, prop: { pid: 'nba:' + i, mkt: 'pts', side: 'over' }, rule: 'nba-sig5' }));
-  assert.equal(gates.capOut(rows).size, 0, 'six rule rows on one night: none capped');
+  assert.equal(gates.capOut(rows).size, 0, 'six legacy rule rows on one night: none capped by rule C');
 });
 
 test('one side per market: a rule play never takes the side opposite a logged play', () => {
-  const L = { plays: { x: { id: 'x', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 3600, first: { price: { p: 0.55 }, refs: [{ n: 'Exchange', p: 0.6, edge: 0.05 }, { n: 'Pinnacle', p: 0.6, edge: 0.05 }], worst: 0.05 }, prop: { pid: 'nba:2', mkt: 'reb', side: 'under', line: 8.5 }, rule: 'nba-sig5' } } };
-  const c = nba(build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }), L), 'Disagree Dan Over 8.5 Rebounds');
+  const L = { plays: { x: { id: 'x', sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: NOW - 3600, first: { price: { p: 0.55 }, refs: [{ n: 'Exchange', p: 0.6, edge: 0.05 }, { n: 'Pinnacle', p: 0.6, edge: 0.05 }], worst: 0.05 }, prop: { pid: 'nba:7', mkt: 'pra', side: 'under', line: 30.5 }, rule: 'nba-m6-edge' } } };
+  const c = nba(build(board({ 'g1|7|pra': [30.5, 'O', 2, 0, 'B', 'O', 0.08, 'A-', 'O', 0.56] }), L), 'Combo Cal Over 30.5 Pts + Reb + Ast');
   assert.notEqual(c.tier, 'play');
 });
 
 test('heldBack: a stored rule row is judged by its own test, not rule C', () => {
-  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: NOW, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-sig5' };
+  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: NOW, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-m6-edge' };
   assert.deepEqual(gates.heldBack(row), []);
   assert.deepEqual(gates.heldBack({ ...row, rule: 'nba-aplus' }), ['retired'], 'a stored A+ row is re-scored out of the Play record');
   assert.deepEqual(gates.heldBack({ ...row, rule: undefined }).sort(), ['edge', 'fairs', 'kalshi']);
   assert.deepEqual(gates.heldBack({ ...row, rule: 'nope' }), ['rule']);
 });
 
-test('the ledger stores the rule on the row', () => {
-  const r = build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] })), L = { plays: {} };
+test('the ledger stores the rule and M6 metadata on the row', () => {
+  const r = build(board({ 'g1|7|pra': [30.5, 'O', 2, 0, 'B', 'O', 0.08, 'A-', 'O', 0.56] })), L = { plays: {} };
   logPlays(L, r.cand, NOW, {});
-  const row = Object.values(L.plays).find(p => p.prop && p.prop.mkt === 'reb');
-  assert.equal(row.rule, 'nba-sig5'); assert.deepEqual(row.rules, ['nba-sig5']);
+  const row = Object.values(L.plays).find(p => p.prop && p.prop.mkt === 'pra');
+  assert.equal(row.rule, 'nba-m6-edge'); assert.deepEqual(row.rules, ['nba-m6-edge']);
+  assert.equal(row.first.m6Grade, 'A-'); assert.equal(row.first.m6Fair, 0.56);
+  assert.ok(row.first.m6Edge >= 0.036);
 });
 
 /* ---- cfb-novig ---- */
@@ -246,29 +324,8 @@ test('cfb-novig needs a 2% edge on some reference, and one side per market', () 
   assert.equal(r.all.find(c => c.tier === 'play').side, 'KSU');
 });
 
-test('sig5 waits for T-15 of its own tip and is not logged before then', () => {
-  const earlyTip = NOW + 2 * 3600;
-  const r = build(board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }, []), null, NOW);
-  // default board tips at TIP (10 min out): should already be locked at NOW
-  const locked = nba(r, 'Disagree Dan Over 8.5 Rebounds');
-  assert.equal(locked.tier, 'play'); assert.equal(locked.rule, 'nba-sig5'); assert.ok(!locked.capPending);
-  const N = board({ 'g1|2|reb': [8.5, 'O', 5, 0, 'B', 'O'] }); N.games[0].tip = earlyTip;
-  const c = nba(build(N, null, NOW), 'Disagree Dan Over 8.5 Rebounds');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5');
-  assert.ok(c.capPending && /locks 15 min before tip/.test(c.cautions[0]));
-  const L = { plays: {} };
-  assert.equal(logPlays(L, build(N, null, NOW).cand, NOW, {}).length, 0, 'pending rule plays are not logged');
-});
-
-test('nba-sig5 waits for T-15 the same way', () => {
-  const N = board({ 'g1|7|pra': [30.5, 'O', 5, 0, 'A+', 'O'] }); N.games[0].tip = NOW + 2 * 3600;
-  const c = nba(build(N, null, NOW), 'Combo Cal Over 30.5 Pts + Reb + Ast');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-sig5');
-  assert.ok(c.capPending && /locks 15 min before tip/.test(c.cautions[0]));
-});
-
 test('heldBack: a stored rule row first seen too early after the T-15 cut is held', () => {
-  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-sig5' };
+  const row = { id: 'r', sport: 'nba', kind: 'prop', status: 'won', start: TIP, firstSeen: TIP - 2 * 3600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-m6-edge' };
   assert.ok(gates.heldBack(row).includes('t15'));
   assert.deepEqual(gates.heldBack({ ...row, firstSeen: TIP - 10 * 60 }), []);
   assert.ok(!gates.heldBack({ ...row, firstSeen: gates.GATES.NBA_T15_SINCE - 100 }).includes('t15'));
