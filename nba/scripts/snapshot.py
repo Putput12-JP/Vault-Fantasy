@@ -346,7 +346,7 @@ def src_action(slate):
             for book, per in (g.get('markets') or {}).items():
                 for mtype, outs in ((per or {}).get('event') or {}).items():
                     for o in outs or []:
-                        if o.get('is_live'):
+                        if o.get('is_live') or o.get('is_alt_market'):
                             continue
                         side = o.get('side')
                         if mtype == 'team_total' or (side in ('home', 'away') and o.get('team_id')):

@@ -8180,7 +8180,9 @@ function marketLine(mk){
   if (!mk) return null;
   const by = Object.fromEntries((mk.books || []).map(r => [r[0], r])), order = [...SL_BOOKS, ...Object.keys(by)];
   const first = f => order.map(b => by[b]).find(r => r && f(r));
-  const sp = first(r => r[1] != null), to = first(r => r[6] != null), ml = first(r => amP(r[4]) && amP(r[5]));
+  const sp = first(r => r[1] != null && (((r[2] == null || r[2] === '') && (r[3] == null || r[3] === '')) || gpMainSpread(r[2], r[3]))) || first(r => r[1] != null);
+  const to = first(r => r[6] != null && (((r[7] == null || r[7] === '') && (r[8] == null || r[8] === '')) || gpMainSpread(r[7], r[8]))) || first(r => r[6] != null);
+  const ml = first(r => amP(r[4]) && amP(r[5]));
   const win = ml ? amP(ml[4]) / (amP(ml[4]) + amP(ml[5])) : null;          // no-vig
   return {spread: sp ? sp[1] : null, spFrom: sp && sp[0], total: to ? to[6] : null, toFrom: to && to[0], win, winFrom: ml && ml[0]};
 }
@@ -8241,7 +8243,9 @@ function slateGame(g, B, status, openAll, parts){
   const open = openAll || sv.open[gid];
   const lines = books.length || K.win != null || PM.win != null ? `<details class="sl-lines" data-g="${gid}"${open ? ' open' : ''}><summary>Every book · ${books.length} ${books.length === 1 ? 'book' : 'books'}${K.win != null ? ', Kalshi' : ''}${PM.win != null ? ', Polymarket' : ''}</summary>
     <div class="nt-tw"><table class="nt sl-bt"><thead><tr><th class="l">Book</th><th>${g.home} spread</th><th>${g.home} / ${g.away}</th><th>Total</th><th>Over / under</th><th>Moneyline ${g.home} / ${g.away}</th><th>Changed</th></tr></thead><tbody>
-    ${books.map(r => `<tr><td class="l">${esc(r[0])}</td><td>${r[1] != null ? (r[1] > 0 ? '+' : '') + fmt(r[1]) : ''}</td><td class="muted">${[r[2], r[3]].filter(x => x != null).join(' / ')}</td><td>${r[6] != null ? fmt(r[6]) : ''}</td><td class="muted">${[r[7], r[8]].filter(x => x != null).join(' / ')}</td><td>${[r[4], r[5]].filter(x => x != null).join(' / ')}</td><td class="muted">${r[10] ? clock(r[10]) : ''}</td></tr>`).join('')}
+    ${books.map(r => { const okS = r[1] != null && (((r[2] == null || r[2] === '') && (r[3] == null || r[3] === '')) || gpMainSpread(r[2], r[3]));
+      const okT = r[6] != null && (((r[7] == null || r[7] === '') && (r[8] == null || r[8] === '')) || gpMainSpread(r[7], r[8]));
+      return `<tr><td class="l">${esc(r[0])}</td><td>${okS ? (r[1] > 0 ? '+' : '') + fmt(r[1]) : ''}</td><td class="muted">${okS ? [r[2], r[3]].filter(x => x != null).join(' / ') : ''}</td><td>${okT ? fmt(r[6]) : ''}</td><td class="muted">${okT ? [r[7], r[8]].filter(x => x != null).join(' / ') : ''}</td><td>${[r[4], r[5]].filter(x => x != null).join(' / ')}</td><td class="muted">${r[10] ? clock(r[10]) : ''}</td></tr>`; }).join('')}
     ${K.win != null ? `<tr><td class="l">Kalshi</td><td>${K.spread != null ? (K.spread > 0 ? '+' : '') + fmt(K.spread) : ''}</td><td></td><td>${K.total != null ? fmt(K.total) : ''}</td><td></td><td>${pc(K.win)} / ${pc(1 - K.win)}</td><td></td></tr>` : ''}
     ${PM.win != null || PM.total != null ? `<tr><td class="l">Polymarket</td><td></td><td></td><td>${PM.total != null ? fmt(PM.total) : ''}</td><td class="muted">${PM.over != null ? `${pc(PM.over)} / ${pc(1 - PM.over)}` : ''}</td><td>${PM.win != null ? `${pc(PM.win)} / ${pc(1 - PM.win)}` : ''}</td><td></td></tr>` : ''}
     </tbody></table></div></details>` : '';
@@ -8259,8 +8263,12 @@ const lvPr = a => a == null ? -1e9 : a > 0 ? a - 100 : a + 100;                 
 function lvBooks(mk){                                                        // the board's rows, one per book ("Draft Kings" and "DraftKings" are the same book)
   const by = {};
   for (const r of mk.books || []){ const k = String(r[0]).toLowerCase().replace(/\s+/g, ''); if (!by[k] || (r[10] || 0) > (by[k][10] || 0)) by[k] = r; }
-  return Object.values(by).map(r => ({n: r[0], pin: r[0] === 'Consensus' || r[0] === 'Open', ts: r[10] || 0,
-    s: r[1] == null ? null : {l: r[1], h: lvNum(r[2]), a: lvNum(r[3])}, m: {h: lvNum(r[4]), a: lvNum(r[5])}, t: r[6] == null ? null : {l: r[6], o: lvNum(r[7]), u: lvNum(r[8])}}));
+  return Object.values(by).map(r => {
+    const okS = r[1] != null && (((r[2] == null || r[2] === '') && (r[3] == null || r[3] === '')) || gpMainSpread(r[2], r[3]));
+    const okT = r[6] != null && (((r[7] == null || r[7] === '') && (r[8] == null || r[8] === '')) || gpMainSpread(r[7], r[8]));
+    return {n: r[0], pin: r[0] === 'Consensus' || r[0] === 'Open', ts: r[10] || 0,
+      s: okS ? {l: r[1], h: lvNum(r[2]), a: lvNum(r[3])} : null, m: {h: lvNum(r[4]), a: lvNum(r[5])}, t: okT ? {l: r[6], o: lvNum(r[7]), u: lvNum(r[8])} : null};
+  });
 }
 // The best price against Pinnacle's no-vig fair on a game, from every book's quote at a number Pinnacle also prices (its stored ladder, the same
 // power de-vig as sharp.py). It can be negative: when no book beats Pinnacle, the closest one is shown so the column says how far off the market is. Up to the recorder's 25% cap (past it the quote is more likely stale than real), down to -15% (past that it is a junk quote), and a book more than 30 minutes behind the newest quote is skipped. Null with no ladder.
@@ -9091,26 +9099,36 @@ function gp2Gauge(m, spread, home, away){
     <text x="0" y="10" text-anchor="start" class="tm">${away}</text><text x="${W}" y="10" text-anchor="end" class="tm">${home}</text></svg>
     <div class="gp2-leg"><span class="md"><i></i>Model <b>${m === 0 ? 'even' : `${who(m)} ${Math.abs(m).toFixed(1)}`}</b></span>${k == null ? '<span>no line posted</span>' : `<span class="mk"><i></i>Line <b>${k === 0 ? 'even' : `${who(k)} ${Math.abs(k).toFixed(1)}`}</b></span><span>Gap <b>${edge.toFixed(1)}</b></span>`}</div>`;
 }
-function gpLine(g){                                                                              // game_pick_record.pick_line, from the board's books
-  const by = Object.fromEntries((((g.mk || {}).books) || []).map(r => [r[0], r])), order = [...GP_BOOKS, ...Object.keys(by).filter(b => !GP_BOOKS.includes(b))];
-  const sp = order.map(b => by[b]).find(r => r && r[1] != null), ml = order.map(b => by[b]).find(r => r && r[4] != null && r[4] !== '' && r[5] != null && r[5] !== '');
-  return sp ? {book: sp[0], spread: +sp[1], home_px: sp[2], away_px: sp[3], home_ml: ml ? ml[4] : null, away_ml: ml ? ml[5] : null} : null;
+function gpAmNum(px){
+  if (px == null || px === '') return null;
+  const p = +px; return isFinite(p) && p !== 0 ? p : null;
 }
 function gpAmDec(px){
-  if (px == null || px === '') return null;
-  const p = +px; if (!isFinite(p) || p === 0) return null;
+  const p = gpAmNum(px); if (p == null) return null;
   return p > 0 ? 1 + p / 100 : 1 + 100 / (-p);
 }
-function gpBestLine(g, margin, pHome){                                                            // game_pick_record.best_line: shop US books for best spread & ML on picked sides
+function gpMainSpread(hp, ap){                                                                   // standard main-line juice only (rejects alt spreads like +290/-425)
+  const h = gpAmNum(hp), a = gpAmNum(ap);
+  return h != null && a != null && h >= -135 && h <= 125 && a >= -135 && a <= 125;
+}
+function gpLine(g){                                                                              // game_pick_record.pick_line, from the board's books
+  const by = Object.fromEntries((((g.mk || {}).books) || []).map(r => [r[0], r])), order = [...GP_BOOKS, ...Object.keys(by).filter(b => !GP_BOOKS.includes(b))];
+  const sp = order.map(b => by[b]).find(r => r && r[1] != null && (((r[2] == null || r[2] === '') && (r[3] == null || r[3] === '')) || gpMainSpread(r[2], r[3])))
+    || order.map(b => by[b]).find(r => r && r[1] != null);
+  const ml = order.map(b => by[b]).find(r => r && r[4] != null && r[4] !== '' && r[5] != null && r[5] !== '');
+  return sp ? {book: sp[0], spread: +sp[1], home_px: sp[2], away_px: sp[3], home_ml: ml ? ml[4] : null, away_ml: ml ? ml[5] : null} : null;
+}
+function gpBestLine(g, margin, pHome){                                                            // game_pick_record.best_line: shop US books for best main spread & ML on picked sides
   const ref = gpLine(g); if (!ref) return null;
   const by = Object.fromEntries((((g.mk || {}).books) || []).map(r => [r[0], r]));
   const e = margin + ref.spread; let bestSp = null;
   if (e !== 0){
     const side = e > 0 ? 'H' : 'A';
     for (const b of GP_SHOP){
-      const r = by[b]; if (!r || r[1] == null) continue;
+      const r = by[b]; if (!r || r[1] == null || !gpMainSpread(r[2], r[3])) continue;
+      const spVal = +r[1]; if (Math.abs(spVal - ref.spread) > 4) continue;
       const px = side === 'H' ? r[2] : r[3], dec = gpAmDec(px); if (dec == null) continue;
-      const spVal = +r[1], score = (side === 'H' ? spVal : -spVal) + 0.045 * (dec - 1.909) * 10;
+      const score = (side === 'H' ? spVal : -spVal) - (1 / dec - 110 / 210) * 23;
       if (!bestSp || score > bestSp[0]) bestSp = [score, r];
     }
   }
