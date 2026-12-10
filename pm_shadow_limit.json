@@ -1,5 +1,5 @@
 {
- "asof": 1796775390,
+ "asof": 1796877276,
  "before_window": 85,
  "groups": {
   "nba-ast-a": {
@@ -21,12 +21,12 @@
    "skipped_no_market": 1
   },
   "primary": {
-   "fill_rate": 0.5,
-   "fill_rate_strict": 0.375,
+   "fill_rate": 0.4444,
+   "fill_rate_strict": 0.3333,
    "filled": 4,
    "filled_strict": 3,
-   "logged": 8,
-   "plays": 17,
+   "logged": 9,
+   "plays": 18,
    "skipped_no_market": 9
   },
   "rule_c_other": {
@@ -562,6 +562,27 @@
    "side": "over",
    "start": 1796774400,
    "stat": "reb",
+   "status": "logged"
+  },
+  {
+   "best_ask": 0.54,
+   "fill_ask": null,
+   "fill_strict_t": null,
+   "fill_t": null,
+   "first_quote_t": 1796706703,
+   "first_seen": 1796782619,
+   "group": "primary",
+   "id": "p|1796783400|nba:4432810|pts|9.5|over",
+   "line": 9.5,
+   "lock": 1796782500,
+   "market_id": "7673437",
+   "p": 0.5,
+   "q": 0.49,
+   "reason": null,
+   "rule": null,
+   "side": "over",
+   "start": 1796783400,
+   "stat": "pts",
    "status": "logged"
   }
  ],
