@@ -71,10 +71,12 @@ def inputs(pricer, g, board, mode='live'):
     names = {int(k): v.get('nm') for k, v in (pricer.state['players'] if pricer.state else {}).items() if v.get('nm')}
     names.update({x['id']: x['name'] for T in pricer.D['teams'].values() for x in T['players']})
     names.update({int(k): v[0] for k, v in (board.get('players') or {}).items()})
+    fives = board.get('starters') or {}
     teams = []
     for team in (g['away'], g['home']):
         cache = {}
-        model = pricer.game_minutes(team, g, status, cache)
+        five = fives.get(team)
+        model = pricer.game_minutes(team, g, status, cache, starters=five)
         rows, seen = [], set()
 
         def add(pid, src):
@@ -83,7 +85,7 @@ def inputs(pricer, g, board, mode='live'):
                 return
             mu, ex, mn = {}, {}, 0
             for s in STATS:
-                m = pricer.mu_for(pid, s, g, cache, outs, team, status)
+                m = pricer.mu_for(pid, s, g, cache, outs, team, status, starters=five)
                 if not m or not (m['min'] > 0):
                     return
                 mu[s], ex[s], mn = m['mu'], m['extra'], m['min']
@@ -104,7 +106,7 @@ def inputs(pricer, g, board, mode='live'):
                 for s in STATS:
                     r['mu'][s] *= f
         rows.sort(key=lambda r: -r['min'])
-        teams.append({'team': team, 'rows': rows, 'f': f, 'sumMin': sum_min, 'hold': pricer.roster_hold(team, g, status, cache, None)})
+        teams.append({'team': team, 'rows': rows, 'f': f, 'sumMin': sum_min, 'hold': pricer.roster_hold(team, g, status, cache, None, starters=five)})
     return Game(g, teams, G)
 
 

@@ -160,12 +160,12 @@ class Pricer:
         lo, hi = self.MT.get('clip', [0.7, 1.3])
         return mu * (min(hi, max(lo, 1 + x)) - 1)
 
-    def mu_extra(self, pid, stat, g, cache, outs, team, status):
+    def mu_extra(self, pid, stat, g, cache, outs, team, status, starters=None):
         """The extra-stat projection the xstat record logs (steals, turnovers): minutes tonight x the player's Minutes Lab rate for the stat, and the matchup term on it.
         Returns {'min', 'mu0', 'mt'} or None. The page projects the extras through its own path; this is the number the forward read scores the term on."""
         if stat not in ('stl', 'tov') or not team or not g:
             return None
-        gm = self.game_minutes(team, g, status or {}, cache) if self.MM else {}
+        gm = self.game_minutes(team, g, status or {}, cache, starters=starters) if self.MM else {}
         G = gm.get(pid)
         pl = self.pidx.get(pid)
         rate = ((pl[1] or {}).get('rate') or {}).get(stat) if pl else None
@@ -202,12 +202,14 @@ class Pricer:
                 'matchup': self.matchup_term(p['id'], opp, s, mu)}
 
     # ── tonight's minutes: minutes model v2 on the backtest's own state (build_prop_model_v2.walk) ─────────
-    def game_minutes(self, team, g, status, cache):
+    def game_minutes(self, team, g, status, cache, starters=None):
         """{pid: {'min', 'rate', 'pos', 'mu'}} for the team's players who have minutes state with this team, exactly
         as the backtest projected them: EWMA minutes + minutes model v2 (vacated minutes, blowout from the spread,
         back-to-back), the candidates rescaled to team_min, then per-minute rate x minutes plus the usage cascade.
-        status: pid -> injury / lineup status; Out and Doubtful are out (as in the backtest), Inactive too."""
-        key = ('gm', team, str(g['id']))
+        status: pid -> injury / lineup status; Out and Doubtful are out (as in the backtest), Inactive too.
+        starters: optional collection of confirmed starting player ids for this team (used by GP2/v3 inside gp2_m6)."""
+        st_set = frozenset(int(x) for x in starters) if starters else None
+        key = ('gm', team, str(g['id']), st_set)
         if key in cache:
             return cache[key]
         M, P, tip = self.MM, self.state['players'], g['tip']
@@ -262,6 +264,7 @@ class Pricer:
                 info[x['id']] = (x['min0'], 1.0 if x['name'].lower() in start else 0.0, x['grp'], (S(x['id']).get('r') or x['rate']))
                 labs.add(x['id'])
             pm, _ = rescale(project(list(info)))
+        cache[('labs', team, str(g['id']))] = {a: {'base': info[a][0], 'stt': info[a][1], 'pos': info[a][2]} for a in labs}
         v2min = dict(pm)                                  # v2's own minutes, kept for the Minutes record's v2 column
         gp = self.gp_minutes(team, g, status, cache, v2min)         # docs/minutes-bakeoff-results.md: priced from 2026-10-29, replaces v2's minutes for the players it covers
         for a, v in gp.items():
@@ -270,7 +273,11 @@ class Pricer:
         for a, nm in self.blend_minutes(team, g, {a: v for a, v in pm.items() if a not in gp}).items():       # early-season blend (docs/early-minutes-blend-test.md): v2's correction, so only for players GP does not cover
             pm[a] = min(48.0, max(0.0, nm))
         pool = dict(pm)                                    # the pool's conditional minutes (GP / v2 / blend), kept for the Lab's chance-of-playing view
-        if self.PROP_MIN_MODE in ('scenario', 'cap'):
+        if self.PROP_MIN_MODE == 'gp2_m6':
+            for a, v in self.gp2_m6_minutes(team, g, status, cache, v2min, starters=st_set).items():
+                if a in pm:
+                    pm[a] = v
+        elif self.PROP_MIN_MODE in ('scenario', 'cap'):
             for a, v in self.prop_minutes(team, g, status, cache, v2min).items():
                 if a in pm:
                     pm[a] = v if self.PROP_MIN_MODE == 'scenario' else min(pm[a], v + self.PROP_MIN_CAP)      # the cap only ever lowers GP's number
@@ -314,11 +321,15 @@ class Pricer:
         cache[key] = {a: {'min': v, 'p_plays': rt[a]['p_plays'], 'p_rot': rt[a]['p_rot']} for a, v in zip(ids, cm)}
         return cache[key]
 
-    # ── prop minutes: "if he plays", given who is out; no pool stretch (docs/prop-minutes-fix.md) ─────────
-    PROP_MIN_MODE = 'cap'               # 'cap' = GP's number, never more than PROP_MIN_CAP above the scenario number; 'scenario' = the scenario number alone; 'gp' = the old pool-stretched GP number (one-line rollback)
-    STRETCH_B = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}   # fitted once on 2024-25 starters at cap 3.0 (residual of the capped projection on projection x cut / minutes), tested on 2025-26; frozen
-    PROP_MIN_CAP = 3.0                  # minutes. Chosen 2026-12-07 by the owner from the cap 2/3/4 trade-off (docs/prop-minutes-fix.md); frozen, forward test only
+    # ── prop minutes: "if he plays", given who is out + confirmed starting five (docs/minutes-m6-signals-grades-v2.md) ──
+    PROP_MIN_MODE = 'gp2_m6'            # 'gp2_m6' = 80% GP2_soft50 + 20% v3; 'cap' = GP capped at scenario + PROP_MIN_CAP; 'scenario' = scenario alone; 'gp' = pool-stretched GP (one-line rollbacks)
+    STRETCH_B = {'pts': 0.78, 'reb': -0.28, 'ast': 0.73, '3pm': 0.39}   # fitted once on 2024-25 starters at cap 3.0 (docs/prop-minutes-fix.md); active only in 'cap' mode
+    PROP_MIN_CAP = 3.0                  # minutes. Active only in 'cap' rollback mode
     PROP_MIN_MAX_U = 4                  # most Questionable teammates weighed per team (by minutes); the rest are counted as playing
+    PROP_MIN_SOFT_ALPHA = 0.50          # dampened soft-normalization strength toward ROTM['T'] inside gp2_m6
+    PROP_MIN_SOFT_LO = 0.92             # soft-normalization clamp floor
+    PROP_MIN_SOFT_HI = 1.08             # soft-normalization clamp ceiling
+    PROP_MIN_V3_W = 0.20                # blend weight on game_minutes_v3 inside gp2_m6 (80% GP2_soft50 + 20% v3)
 
     def prop_minutes(self, team, g, status, cache, v2):
         """{pid: minutes if he plays} for the players the raw minutes GBM scores, else {} (v2 stays).
@@ -353,10 +364,55 @@ class Pricer:
         cache[key] = {a: max(0.0, min(48.0, m + move[a])) for a, m in base.items()}
         return cache[key]
 
+    def gp2_m6_minutes(self, team, g, status, cache, v2, starters=None):
+        """{pid: minutes if he plays} from M6 (80% GP2_soft50 + 20% v3, docs/minutes-m6-signals-grades-v2.md):
+        1. GP2 conditional minutes (GBM + confirmed starting five when posted; NaN default-left splits pre-lineup).
+        2. First-order Questionable teammate weighting (top PROP_MIN_MAX_U by minutes, frozen GP2.q_plays).
+        3. Dampened soft-normalization toward ROTM['T'] using C3 p_plays (alpha = 0.50, clamped [0.92, 1.08]).
+        4. 80/20 blend with game_minutes_v3 (using the same confirmed starting five when posted).
+        Returns {} in example mode, preseason, or when GP2 scores fewer than 7 players (pool/v2 stays)."""
+        st_set = frozenset(int(x) for x in starters) if starters else None
+        key = ('gp2_m6', team, str(g['id']), st_set)
+        if key in cache:
+            return cache[key]
+        cache[key] = {}
+        if self.example or (g or {}).get('season_type') == 1:
+            return {}
+        base = self.game_minutes_gp2(team, g, status, cache, starters=st_set)
+        if len(base) < 7:
+            return {}
+        gbp = ((self.state or {}).get('gbm') or {}).get('players') or {}
+        qs = []
+        for a, stt in status.items():
+            if stt == 'Questionable' and a in base:
+                q = GP2.q_plays(stt, (gbp.get(str(a)) or [None] * 6)[5], None)
+                if q is not None and q < 1:
+                    qs.append((base[a], a, q))
+        qs = sorted(qs, reverse=True)[:self.PROP_MIN_MAX_U]
+        move = {a: 0.0 for a in base}
+        for _, u, q in qs:
+            alt = self.game_minutes_gp2(team, g, {**status, u: 'Out'}, {}, starters=st_set)
+            for a, m0 in base.items():
+                if a != u and a in alt:
+                    move[a] += (1.0 - q) * (alt[a] - m0)
+        scen = {a: max(0.0, min(48.0, m + move[a])) for a, m in base.items()}
+        rt = self.game_minutes_rot(team, g, status, cache) if self.ROTM else {}
+        soft_f = 1.0
+        if rt and self.ROTM:
+            exp_sum = sum((rt[a]['p_plays'] if a in rt else 0.85) * m for a, m in scen.items())
+            if exp_sum > 0:
+                soft_f = max(self.PROP_MIN_SOFT_LO, min(self.PROP_MIN_SOFT_HI, 1.0 + self.PROP_MIN_SOFT_ALPHA * (self.ROTM['T'] / exp_sum - 1.0)))
+        gp2_soft = {a: max(0.0, min(48.0, m * soft_f)) for a, m in scen.items()}
+        v3 = self.game_minutes_v3(team, g, status, cache, starters=st_set)
+        w = self.PROP_MIN_V3_W
+        out = {a: max(0.0, min(48.0, (1.0 - w) * m + w * v3[a])) if a in v3 else m for a, m in gp2_soft.items()}
+        cache[key] = out
+        return out
+
     # ── roster guard (docs/moved-players-results.md) ───────────────────────────────────────────────────────
     HOLD_MIN_PLAYERS, HOLD_MAX_MIN, HOLD_MAX_STRETCH = 8, 44.0, 1.10
 
-    def roster_hold(self, team, g, status, cache, src=None):
+    def roster_hold(self, team, g, status, cache, src=None, starters=None):
         """None, or why a prop is held: priced and shown, but never a Bet / Lean, an edge, a pick'em leg or a shadow bet.
         The page's rosterHold is the same rule. Measured in the backtest (2022-24 and 2025-26, see
         docs/moved-players-results.md): with 7 or fewer players projected, or anyone projected at 44+ minutes, the
@@ -373,9 +429,10 @@ class Pricer:
             return None
         if g.get('season_type') == 1:      # preseason: never tested; on 2026-10-03 a starter projected 42 minutes played 17
             return {'why': 'preseason'}
-        key = ('hold', team, str(g['id']))
+        st_set = frozenset(int(x) for x in starters) if starters else None
+        key = ('hold', team, str(g['id']), st_set)
         if key not in cache:
-            gm = self.game_minutes(team, g, status, cache)
+            gm = self.game_minutes(team, g, status, cache, starters=st_set)
             top = max((v['min'] for v in gm.values()), default=0.0)
             st = cache.get(('stretch', team, str(g['id'])), 1.0)
             forced = cache.get(('forced', team, str(g['id'])))     # game_minutes folded arrivals in: the guard reads the numbers from before that
@@ -402,7 +459,7 @@ class Pricer:
         gap = (tl - ms[4]) / 86400
         return {'why': 'returning', 'gap': round(gap)} if gap >= self.RET_DAYS else None
 
-    # ── shadow: minutes model v3 (docs/minutes-v3-pricing.md), logged next to v2, never priced ─────────────
+    # ── minutes model v3 (docs/minutes-v3-pricing.md), blended 20% inside gp2_m6 ─────────────
     def game_minutes_v3(self, team, g, status, cache, starters=None):
         """{pid: minutes} from minutes model v3 on its own state, as build_prop_model_v2.walk(base='v3') ran it:
         v2's terms plus role (minutes as a starter or off the bench vs overall, keyed on last game's role, or on
@@ -412,9 +469,15 @@ class Pricer:
         tg = self.state.get('m3_games') if self.state else None
         if not M3 or tg is None:
             return {}
-        key = ('gm3', team, str(g['id']), bool(starters))
+        st_set = frozenset(int(x) for x in starters) if starters else None
+        key = ('gm3', team, str(g['id']), st_set)
         if key in cache:
             return cache[key]
+        labs_key = ('labs', team, str(g['id']))
+        if labs_key not in cache:
+            self.game_minutes(team, g, status, cache, starters=st_set)
+            if key in cache:
+                return cache[key]
         P, tip = self.state['players'], g['tip']
         S = lambda a: P.get(str(a)) or {}
         out = {a: 1.0 for a, stt in status.items() if stt in ('Out', 'Doubtful', 'Inactive')}
@@ -425,7 +488,7 @@ class Pricer:
         cand = self.cand_override.get((team, str(g['id'])))
         cand = [a for a in (cand if cand is not None else sorted(roster))
                 if S(a).get('m3') and S(a)['m3'][3] == team and S(a).get('r') and a not in out]
-        beta = M3['beta_starters'] if starters else M3['beta']
+        beta = M3['beta_starters'] if st_set else M3['beta']
         tl = (self.state.get('team_last') or {}).get(team)
         b2b = 1.0 if tl and tip - tl < 30 * 3600 else 0.0
         sp = g.get('blow_spread3', g.get('spread'))
@@ -436,7 +499,7 @@ class Pricer:
             vs = sum(q[0] * out.get(b, 0) for b, q in rot.items() if b != a and q[2] == pos)
             vo = sum(q[0] * out.get(b, 0) for b, q in rot.items() if b != a and q[2] != pos)
             share, starter = m / 48.0, stt >= 0.5
-            started = (a in starters) if starters else st_last
+            started = (a in st_set) if st_set else st_last
             ref = mst if started else mbn
             role = (ref - m) if ref is not None else 0.0
             missed = tg.get(team, 0) - (idx if idx is not None else tg.get(team, 0)) - 1 if tm == team else 0
@@ -444,9 +507,7 @@ class Pricer:
             x = [vs, vo, vs * share, vo * share, blow if starter else 0.0, 0.0 if starter else blow, b2b, b2b * share,
                  role, m * (k == 0), m * (k in (1, 2)), m * (k in (3, 4, 5)), 1.0]
             pm[a] = max(0.0, min(48.0, m + sum(b * v for b, v in zip(beta, x))))
-        for a, L in self.game_minutes(team, g, status, cache).items():      # a team game_minutes folded arrivals into: the shadow does too, or it stretches the known few
-            if not L.get('lab'):
-                continue
+        for a, L in (cache.get(labs_key) or {}).items():      # a team game_minutes folded arrivals into: v3 does too, or it stretches the known few
             m, pos, share, starter = L['base'], L['pos'], L['base'] / 48.0, L['stt'] >= 0.5
             vs = sum(q[0] * out.get(b, 0) for b, q in rot.items() if q[2] == pos)
             vo = sum(q[0] * out.get(b, 0) for b, q in rot.items() if q[2] != pos)
@@ -454,7 +515,7 @@ class Pricer:
             pm[a] = max(0.0, min(48.0, m + sum(b * v for b, v in zip(beta, x))))
         tot = sum(pm.values())
         if tot > 0 and len(pm) >= 7:
-            f = (M3['team_min_starters'] if starters else M3['team_min']) / tot
+            f = (M3['team_min_starters'] if st_set else M3['team_min']) / tot
             pm = {a: min(48.0, v * f) for a, v in pm.items()}
         cache[key] = pm
         return pm
@@ -558,13 +619,14 @@ class Pricer:
         return pm
 
     def game_minutes_gp2(self, team, g, status, cache, starters=None):
-        """{pid: minutes} from the GP2 shadow (scripts/minutes_gp2.py, docs/minutes-gp2.md): the minutes GBM plus the team's confirmed five when it is
+        """{pid: minutes} from GP2 (scripts/minutes_gp2.py, docs/minutes-gp2.md): the minutes GBM plus the team's confirmed five when it is
         posted (about 30 minutes before tip). Same Out set and market-spread margin as game_minutes_gbm (the backtest used the game model's margin); candidates are the
-        roster, and unlike game_minutes_gbm it does not honour cand_override (replay and parity tests). Never priced."""
+        roster, and unlike game_minutes_gbm it does not honour cand_override (replay and parity tests)."""
         GB = (self.state or {}).get('gbm')
         if not GB or not GP2.load_model():
             return {}
-        key = ('gmg2', team, str(g['id']), bool(starters))
+        st_set = frozenset(int(x) for x in starters) if starters else None
+        key = ('gmg2', team, str(g['id']), st_set)
         if key in cache:
             return cache[key]
         if not hasattr(self, '_gbm_pl'):
@@ -583,17 +645,17 @@ class Pricer:
             p = pl.get(a)
             if not p or a in out_ids or p['n'] < 5:
                 continue
-            x = MG.features(p, a, rot, out, tip, ctx, 1 if team == g['home'] else 0, margin, p['pos']) + GP2.lineup_features(a, starters)
+            x = MG.features(p, a, rot, out, tip, ctx, 1 if team == g['home'] else 0, margin, p['pos']) + GP2.lineup_features(a, st_set)
             pm[a] = max(0.0, min(48.0, GP2.predict(x)))
         cache[key] = pm
         return pm
 
-    def mu_for(self, pid, stat, g, cache, outs, team=None, status=None):
+    def mu_for(self, pid, stat, g, cache, outs, team=None, status=None, starters=None):
         if pid not in self.pidx and not (self.MM and g and team):
             return None
         rteam, p = self.pidx.get(pid, (team, None))
         team = team or rteam
-        gm = self.game_minutes(team, g, status or {}, cache) if self.MM and g else {}
+        gm = self.game_minutes(team, g, status or {}, cache, starters=starters) if self.MM and g else {}
         if pid in gm:                                 # the backtest's path: per-game minutes, the model's own rates
             G = gm[pid]
             mn, x = G['min'], G['mu']
@@ -604,11 +666,11 @@ class Pricer:
         else:
             return self.mu_lab(pid, stat, g, cache, outs, team, p)
         mu = mt = 0
-        cut = max(0.0, G.get('min_pool', mn) - mn) / mn if mn > 0 else 0.0       # minutes the cap took off GP's number, as a share of his minutes
+        cut = max(0.0, G.get('min_pool', mn) - mn) / mn if mn > 0 and self.PROP_MIN_MODE == 'cap' else 0.0   # STRETCH_B applies only in 'cap' rollback mode
         for s in COMBO.get(stat, [stat]):
             t = self.v2_terms(team, p, s, x[s], mn, g)
             full = x[s] + sum(t.values())
-            mu += max(0, full + self.STRETCH_B.get(s, 0.0) * full * cut)    # stretch term: the per-minute lift a cut-down player keeps (docs/prop-minutes-fix.md)
+            mu += max(0, full + self.STRETCH_B.get(s, 0.0) * full * cut)    # stretch term: active only in 'cap' mode (docs/prop-minutes-fix.md)
             mt += t.get('matchup', 0)                                       # the shot-matchup term inside mu, logged so a forward read can take it out
         P = self.state['players'].get(str(pid)) if self.state else None
         sdm = P['sdm'] if P else 6
@@ -666,8 +728,8 @@ class Pricer:
         return m.group(1).lower()
 
     # ── one prop, every venue (priceRow) ─────────────────────────────────────────────────────
-    def price(self, e, g, cache, outs, team=None, status=None):
-        mm = self.mu_for(e['p'], e['s'], g, cache, outs, team, status)
+    def price(self, e, g, cache, outs, team=None, status=None, starters=None):
+        mm = self.mu_for(e['p'], e['s'], g, cache, outs, team, status, starters=starters)
         if not mm:
             return None
         s = e['s']
@@ -903,6 +965,7 @@ def price_board(board, pricer=None):
     games = {str(g['id']): g for g in board.get('games', [])}
     outs, cache, rows = outs_from_board(board), {}, []
     status = status_from_board(board)
+    fives = board.get('starters') or {}
     news = {}
     for n in board.get('news') or []:
         if n[0]:
@@ -913,12 +976,13 @@ def price_board(board, pricer=None):
         try:
             g = games.get(str(e['g']))
             P = (board.get('players') or {}).get(str(e['p'])) or (board.get('players') or {}).get(e['p'])
-            r = pricer.price(e, g, cache, outs, P[1] if P else None, status)
+            team0 = P[1] if P else None
+            r = pricer.price(e, g, cache, outs, team0, status, starters=fives.get(team0) if team0 else None)
             if r:
                 times = [(row[0], row[6]) for row in e.get('books', []) if len(row) > 6 and row[6]] + \
                         [('Kalshi', rung[6]) for rung in e.get('kal', []) if len(rung) > 6 and rung[6]] + \
                         [(row[0], row[5]) for row in e.get('pk', []) if len(row) > 5 and row[5]]
-                hold = pricer.roster_hold(r['team'], g, status, cache, r.get('src')) or source_hold(e, board) or pricer.returning_hold(e['p'], r['team'], g)
+                hold = pricer.roster_hold(r['team'], g, status, cache, r.get('src'), starters=fives.get(r['team'])) or source_hold(e, board) or pricer.returning_hold(e['p'], r['team'], g)
                 part = []
                 for c in r['cands']:
                     c['types'] = edge_types(c, [t for v, t in times if v != c['bk']], news.get(r['team'], []), board.get('t'))

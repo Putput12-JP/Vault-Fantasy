@@ -74,10 +74,12 @@ def log(board, now, mu_of=None):
             line, p_mkt, src = ml
             P = (board.get('players') or {}).get(str(e['p'])) or (board.get('players') or {}).get(e['p'])
             team = P[1] if P else None
-            m = pr.mu_for(int(e['p']), s, g, cache, outs, team, status)
+            five = fives.get(team) if team else None
+            m = pr.mu_for(int(e['p']), s, g, cache, outs, team, status, starters=five)
             if not m or not (m['min'] > 0):
                 continue
-            hold = pr.roster_hold(m['team'], g, status, cache, m.get('src')) or pr.returning_hold(int(e['p']), m['team'], g)
+            five = fives.get(m['team'])
+            hold = pr.roster_hold(m['team'], g, status, cache, m.get('src'), starters=five) or pr.returning_hold(int(e['p']), m['team'], g)
             mu = m['mu']
             if mu_of and mu_of(f"{e['g']}|{e['p']}|{s}") is not None:
                 mu = mu_of(f"{e['g']}|{e['p']}|{s}")

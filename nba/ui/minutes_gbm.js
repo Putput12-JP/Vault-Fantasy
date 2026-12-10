@@ -57,4 +57,41 @@ function gbmMinutes(model, gb, team, g, status, rosterIds){
   }
   return pm;
 }
-if (typeof module !== 'undefined') module.exports = {gbmMinutes, gbmFeatures, gbmPredict, gbmRotation, gbmTeamContext, gbmPlayer};
+function gp2LineupFeatures(aid, five){
+  if (!five || !five.size) return [NaN, NaN];
+  return [five.has(Number(aid)) ? 1 : 0, 1];
+}
+function gp2Predict(model, x){
+  let s = 0;
+  for (const tr of model.trees){
+    let i = 0;
+    const f = tr.f, t = tr.t, l = tr.l, r = tr.r, dl = tr.dl;
+    while (f[i] >= 0){
+      const v = x[f[i]];
+      i = v !== v ? (dl[i] ? l[i] : r[i]) : (v <= t[i] ? l[i] : r[i]);
+    }
+    s += tr.v[i];
+  }
+  return s;
+}
+// {pid: minutes} for one team in one game from GP2 (GBM + confirmed five). starters = array/Set of player ids or null.
+function gp2Minutes(model, gb, team, g, status, rosterIds, starters){
+  if (!model || !gb) return {};
+  const players = {};
+  for (const [a, r] of Object.entries(gb.players)) players[a] = gbmPlayer(r);
+  const tip = g.tip, outIds = new Set(Object.entries(status).filter(([, s]) => s === 'Out' || s === 'Doubtful' || s === 'Inactive').map(([a]) => String(a)));
+  const rot = gbmRotation(players, team, tip), out = new Set(Object.keys(rot).filter(a => outIds.has(a)));
+  const ctx = gbmTeamContext(gb.team_tips[team] || [], tip), sp = g.spread, margin = sp != null ? -sp : null;
+  const roster = new Set(rosterIds.map(String));
+  for (const [a, p] of Object.entries(players)) if (p.team === team && p.last >= tip - 30 * GBM_DAY) roster.add(a);
+  const five = starters instanceof Set ? (starters.size ? starters : null) : (starters && starters.length ? new Set(starters.map(Number)) : null);
+  const pm = {};
+  for (const a of [...roster].sort((x, y) => x - y)){
+    const p = players[a];
+    if (!p || outIds.has(a) || p.n < 5) continue;
+    const x = gbmFeatures(p, a, rot, out, tip, ctx, team === g.home ? 1 : 0, margin, p.pos).concat(gp2LineupFeatures(a, five));
+    pm[a] = Math.max(0, Math.min(48, gp2Predict(model, x)));
+  }
+  return pm;
+}
+if (typeof module !== 'undefined') module.exports = {gbmMinutes, gbmFeatures, gbmPredict, gbmRotation, gbmTeamContext, gbmPlayer, gp2Minutes, gp2Predict, gp2LineupFeatures};

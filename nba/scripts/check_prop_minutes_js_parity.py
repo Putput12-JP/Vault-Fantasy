@@ -10,7 +10,7 @@ import pricing as PX
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 T = open(os.path.join(HERE, '..', 'ui', 'projections.template.html')).read()
-i, j = T.index('  const PROP_MIN_CAP = 3.0;'), T.index('  const ids = Object.keys(info).map(Number);')
+i, j = T.index('  const PROP_MIN_CAP = 3.0,'), T.index('  const ids = Object.keys(info).map(Number);')
 block = T[i:j]
 stretch_js = re.search(r"const STRETCH_B = (\{[^}]*\});", T).group(1)
 cut_line = re.search(r"      const cut = (G\.min > 0[^;]*);", T).group(1)
@@ -39,7 +39,7 @@ for i_, team in enumerate(teams):
     roster = [x['id'] for x in pr.D['teams'].get(team, {}).get('players', [])]
     cases.append({'team': team, 'g': g, 'status': {str(k): v for k, v in status.items()}, 'roster': roster, 'pool': {str(a): v for a, v in pool.items()},
                   'expect': {str(a): v for a, v in expect.items()}})
-# stretch arithmetic: random minutes, pool, terms
+# stretch arithmetic: random minutes, pool, terms (under 'cap' rollback mode)
 st = []
 for _ in range(400):
     mn = random.uniform(8, 44); pool_ = mn + random.uniform(-3, 9); s = random.choice(['pts', 'reb', 'ast', '3pm']); mu0 = random.uniform(0.5, 28); terms = random.uniform(-3, 3)
@@ -52,12 +52,13 @@ with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
 runner = f"""
 const m = require({json.dumps(os.path.abspath(os.path.join(HERE, '..', 'ui', 'minutes_gbm.js')))}), d = JSON.parse(require('fs').readFileSync({json.dumps(path)}, 'utf8'));
 const STRETCH_B = {stretch_js};
+const PROP_MIN_MODE = 'cap';
 const gbmMinutes = m.gbmMinutes;
 let worst = 0, n = 0, missing = 0;
 for (const c of d.cases){{
-  const run = new Function('PS', 'GBM_MODEL', 'state', 'g', 'team', 'D', 'cache', 'pm', 'gbmMinutes', {json.dumps(block)} + '; return {{pm, capSeen: PROP_MIN_CAP}};');
+  const run = new Function('PS', 'GBM_MODEL', 'GP2_MODEL', 'ROT_MODEL', 'PROP_MIN_MODE', 'state', 'g', 'team', 'rid', 'rt', 'cache', 'pm', 'gbmMinutes', 'gp2Minutes', 'gameMinutesV3', {json.dumps(block)} + '; return {{pm, capSeen: PROP_MIN_CAP}};');
   const pm = {{...c.pool}};
-  const r = run({{mode: 'live'}}, d.model, {{gbm: d.gb}}, c.g, c.team, {{teams: {{[c.team]: {{players: c.roster.map(id => ({{id}}))}}}}}}, {{__status: c.status}}, pm, gbmMinutes);
+  const r = run({{mode: 'live'}}, d.model, null, null, 'cap', {{gbm: d.gb}}, c.g, c.team, c.roster, {{}}, {{__status: c.status}}, pm, gbmMinutes, m.gp2Minutes, () => ({{}}));
   if (r.capSeen !== d.py_cap) {{ console.log(JSON.stringify({{capMismatch: [r.capSeen, d.py_cap]}})); process.exit(0); }}
   for (const [a, v] of Object.entries(c.expect)){{ if (!(a in r.pm)) {{ missing++; continue; }} worst = Math.max(worst, Math.abs(r.pm[a] - v)); n++; }}
 }}

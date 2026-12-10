@@ -19,12 +19,28 @@ class GP(unittest.TestCase):
         gm = self.pr.game_minutes(self.team, self.game(), {}, {})
         cov = [v for v in gm.values() if v['p_plays'] is not None]
         self.assertGreaterEqual(len(cov), 7)
-        self.assertAlmostEqual(sum(v['min'] * v['p_plays'] for v in cov if v['min'] < 48), self.pr.ROTM['T'], delta=1.0)
+        self.assertAlmostEqual(sum(v['min_pool'] * v['p_plays'] for v in cov if v['min_pool'] < 48), self.pr.ROTM['T'], delta=1.0)
 
-    def test_priced_minutes_are_gp_not_v2(self):
+    def test_priced_minutes_are_m6_not_v2(self):
         gm = self.pr.game_minutes(self.team, self.game(), {}, {})
         self.assertTrue(any(abs(v['min'] - v['min_v2']) > 0.5 for v in gm.values() if v['p_plays'] is not None))
         self.assertTrue(all(0 <= v['min'] <= 48 for v in gm.values()))
+
+    def test_m6_responds_to_confirmed_starters(self):
+        g = self.game()
+        pre = self.pr.game_minutes(self.team, g, {}, {})
+        ranked = sorted(pre, key=lambda a: -pre[a]['min'])
+        # Promote 7th player into starting five and move 1st to bench: projected minutes must shift
+        five = ranked[1:5] + [ranked[6]]
+        post = self.pr.game_minutes(self.team, g, {}, {}, starters=five)
+        self.assertGreater(post[ranked[6]]['min'], pre[ranked[6]]['min'])
+        self.assertLess(post[ranked[0]]['min'], pre[ranked[0]]['min'])
+
+    def test_book_blend_is_convex_75_25(self):
+        for s, c in self.pr.PR['book'].items():
+            self.assertEqual(c['a'], 0.0, s)
+            self.assertEqual(c['wm'], 0.75, s)
+            self.assertEqual(c['wp'], 0.25, s)
 
     def test_preseason_stays_v2(self):
         gm = self.pr.game_minutes(self.team, self.game(season_type=1), {}, {})
