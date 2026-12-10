@@ -56,7 +56,7 @@ def fmt_px(px):
 def valid_sp(q):
     if not q or len(q) < 3 or q[0] is None or q[1] is None or q[2] is None:
         return False
-    return -180 <= float(q[1]) <= 150 and -180 <= float(q[2]) <= 150
+    return G.MAIN_SP_MIN <= float(q[1]) <= G.MAIN_SP_MAX and G.MAIN_SP_MIN <= float(q[2]) <= G.MAIN_SP_MAX
 
 
 def valid_ml(q):

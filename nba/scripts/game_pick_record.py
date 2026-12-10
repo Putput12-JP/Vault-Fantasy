@@ -45,17 +45,33 @@ def phi(x):
     return 0.5 * (1 + math.erf(x / math.sqrt(2)))
 
 
-def _am_dec(px):
-    """American price -> decimal payout multiplier, or None when missing/unreadable."""
+MAIN_SP_MIN = -135
+MAIN_SP_MAX = 125
+MAX_SP_DEV = 4.0
+
+
+def _am_num(px):
     if px in (None, ''):
         return None
     try:
         p = float(px)
     except (TypeError, ValueError):
         return None
-    if p == 0:
+    return p if p != 0 else None
+
+
+def _am_dec(px):
+    """American price -> decimal payout multiplier, or None when missing/unreadable."""
+    p = _am_num(px)
+    if p is None:
         return None
     return (1.0 + p / 100.0) if p > 0 else (1.0 + 100.0 / (-p))
+
+
+def _is_main_spread(home_px, away_px):
+    """True when both sides carry standard main-line juice (rejects alternate spreads like +290/-425)."""
+    hp, ap = _am_num(home_px), _am_num(away_px)
+    return hp is not None and ap is not None and MAIN_SP_MIN <= hp <= MAIN_SP_MAX and MAIN_SP_MIN <= ap <= MAIN_SP_MAX
 
 
 def pick_line(g):
@@ -64,7 +80,10 @@ def pick_line(g):
     books = ((g.get('mk') or {}).get('books')) or []
     by = {r[0]: r for r in books}
     order = BOOK_ORDER + [b for b in by if b not in BOOK_ORDER]
-    sp = next((by[b] for b in order if b in by and by[b][1] is not None), None)
+    sp = next((by[b] for b in order if b in by and by[b][1] is not None
+               and ((by[b][2] in (None, '') and by[b][3] in (None, '')) or _is_main_spread(by[b][2], by[b][3]))), None)
+    if not sp:
+        sp = next((by[b] for b in order if b in by and by[b][1] is not None), None)
     if not sp:
         return None
     ml = next((by[b] for b in order if b in by and by[b][4] not in (None, '') and by[b][5] not in (None, '')), None)
@@ -73,8 +92,8 @@ def pick_line(g):
 
 
 def best_line(g, margin, p_home):
-    """Shop across SHOP_BOOKS for the best available spread and moneyline for the model's picked sides.
-    Uses pick_line(g) as the reference line to decide ATS side and as fallback when no SHOP_BOOKS row has valid prices."""
+    """Shop across SHOP_BOOKS for the best available main spread and moneyline for the model's picked sides.
+    Uses pick_line(g) as the reference line to decide ATS side and as fallback when no SHOP_BOOKS row has valid main prices."""
     ref = pick_line(g)
     if not ref:
         return None
@@ -86,15 +105,17 @@ def best_line(g, margin, p_home):
         side = ats[0]
         for b in SHOP_BOOKS:
             r = by.get(b)
-            if not r or r[1] is None:
+            if not r or r[1] is None or not _is_main_spread(r[2], r[3]):
+                continue
+            sp_val = float(r[1])
+            if abs(sp_val - ref['spread']) > MAX_SP_DEV:
                 continue
             px = r[2] if side == 'H' else r[3]
             dec = _am_dec(px)
             if dec is None:
                 continue
-            sp_val = float(r[1])
-            # Prefer a better number for the picked side; ~0.5 pt ~= 10 cents of juice
-            score = (sp_val if side == 'H' else -sp_val) + 0.045 * (dec - 1.909) * 10.0
+            # Prefer a better number for the picked side; ~0.5 pt ~= 10 cents of juice (-110 -> -120 = -0.50 pts)
+            score = (sp_val if side == 'H' else -sp_val) - (1.0 / dec - 110.0 / 210.0) * 23.0
             if best_sp is None or score > best_sp[0]:
                 best_sp = (score, r)
     mside = winner_pick(p_home)

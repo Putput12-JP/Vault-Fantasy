@@ -143,16 +143,13 @@ class Option1GameModelFixes(unittest.TestCase):
         # Verify JS gpBestLine matches Python best_line identically
         with open(os.path.join(ROOT, 'nba', 'ui', 'projections.template.html')) as f:
             tpl = f.read()
-        m1 = re.search(r'function gpLine\(g\)\{.*?\n\}', tpl, re.S)
-        m2 = re.search(r'function gpAmDec\(px\)\{.*?\n\}', tpl, re.S)
-        m3 = re.search(r'function gpBestLine\(g, margin, pHome\)\{.*?\n\}', tpl, re.S)
-        self.assertTrue(m1 and m2 and m3)
+        fns = [re.search(rf'function {n}\(.*?\n\}}', tpl, re.S) for n in ('gpAmNum', 'gpAmDec', 'gpMainSpread', 'gpLine', 'gpBestLine')]
+        self.assertTrue(all(fns))
+        js_fns = '\n'.join(m.group(0) for m in fns)
         js = f"""
         const GP_BOOKS = {json.dumps(G.BOOK_ORDER)};
         const GP_SHOP = {json.dumps(G.SHOP_BOOKS)};
-        {m1.group(0)}
-        {m2.group(0)}
-        {m3.group(0)}
+        {js_fns}
         const g = {json.dumps(g)};
         console.log(JSON.stringify([gpBestLine(g, 8.0, 0.78), gpBestLine(g, 2.0, 0.40)]));
         """
@@ -160,6 +157,80 @@ class Option1GameModelFixes(unittest.TestCase):
         jh, ja = json.loads(r.stdout.strip())
         self.assertEqual((jh['book'], jh['spread'], jh['home_ml']), (ln_h['book'], ln_h['spread'], ln_h['home_ml']))
         self.assertEqual((ja['book'], ja['spread'], ja['away_ml']), (ln_a['book'], ln_a['spread'], ln_a['away_ml']))
+
+    def test_best_line_rejects_alt_spreads_python_and_js(self):
+        import game_pick_record as G
+        # Reproduces Action Network BetMGM alt spread bug (-5.5 at +290/-425 vs main +4.5 at -105/-115)
+        g = {
+            'mk': {
+                'books': [
+                    ['DraftKings', 4.5, '-105', '-115', '+165', '-197'],
+                    ['FanDuel', 4.5, '-108', '-112', '+160', '-190'],
+                    ['BetRivers', 4.5, '-106', '-115', '+163', '-205'],
+                    ['BetMGM', -5.5, '+290', '-425', None, None],
+                    ['bet365', 4.5, '-106', '-114', '+163', '-196'],
+                ]
+            }
+        }
+        ln = G.best_line(g, -5.9, 0.33)
+        self.assertEqual((ln['book'], ln['spread'], ln['away_px']), ('FanDuel', 4.5, '-112'))
+        self.assertEqual((ln['ml_book'], ln['away_ml']), ('FanDuel', '-190'))
+
+        # Also rejects closer alt line like BetMGM -5.5 (+130/-175) when main is -1.5
+        g2 = {
+            'mk': {
+                'books': [
+                    ['DraftKings', -1.5, '+100', '-121', '-110', '-110'],
+                    ['BetMGM', -5.5, '+130', '-175', None, None],
+                ]
+            }
+        }
+        ln2 = G.best_line(g2, 1.4, 0.54)
+        self.assertEqual((ln2['book'], ln2['spread'], ln2['away_px']), ('DraftKings', -1.5, '-121'))
+
+        # Verify JS gpBestLine matches Python on both alt-spread fixtures
+        with open(os.path.join(ROOT, 'nba', 'ui', 'projections.template.html')) as f:
+            tpl = f.read()
+        fns = [re.search(rf'function {n}\(.*?\n\}}', tpl, re.S) for n in ('gpAmNum', 'gpAmDec', 'gpMainSpread', 'gpLine', 'gpBestLine')]
+        self.assertTrue(all(fns))
+        js = f"""
+        const GP_BOOKS = {json.dumps(G.BOOK_ORDER)};
+        const GP_SHOP = {json.dumps(G.SHOP_BOOKS)};
+        {'\n'.join(m.group(0) for m in fns)}
+        console.log(JSON.stringify([gpBestLine({json.dumps(g)}, -5.9, 0.33), gpBestLine({json.dumps(g2)}, 1.4, 0.54)]));
+        """
+        r = subprocess.run(['node', '-e', js], capture_output=True, text=True, check=True)
+        j1, j2 = json.loads(r.stdout.strip())
+        self.assertEqual((j1['book'], j1['spread'], j1['away_px']), ('FanDuel', 4.5, '-112'))
+        self.assertEqual((j2['book'], j2['spread'], j2['away_px']), ('DraftKings', -1.5, '-121'))
+
+    def test_prop_board_drops_action_alt_spreads(self):
+        import prop_board as PB
+        start = 1796947200  # 2026-12-10 19:00 ET
+        games = [{'id': '401937107', 'home': 'CHA', 'away': 'NY', 'home_name': 'Charlotte Hornets', 'away_name': 'New York Knicks'}]
+        gkey = {('2026-12-10', 'CHA'): games[0]}
+        last = {
+            'action': {
+                'g|15|spread|home': [4.5, -106, 0, 0],
+                'g|15|spread|away': [-4.5, -115, 0, 0],
+                'g|68|spread|home': [4.5, -105, 0, 0],
+                'g|68|spread|away': [-4.5, -115, 0, 0],
+                'g|75|spread|home': [-5.5, 290, 0, 0],
+                'g|75|spread|away': [5.5, -425, 0, 0],
+            }
+        }
+        meta = {
+            'action': {
+                k: {'book': int(k.split('|')[1]), 'type': 'spread', 'side': k.split('|')[3], 'start': start, 'home': 'CHA'}
+                for k in last['action']
+            }
+        }
+        mk = PB.game_markets(games, last, meta, gkey, {})['401937107']
+        by = {r[0]: r for r in mk['books']}
+        self.assertEqual((by['DraftKings'][1], by['DraftKings'][2], by['DraftKings'][3]), (4.5, '-105', '-115'))
+        self.assertIsNone(by['BetMGM'][1])
+        self.assertIsNone(by['BetMGM'][2])
+        self.assertIsNone(by['BetMGM'][3])
 
     def test_rebuilt_game_picks_json_is_valid(self):
         import game_pick_record as G
@@ -169,6 +240,12 @@ class Option1GameModelFixes(unittest.TestCase):
         self.assertEqual(gp['sd_margin'], 13.15)
         n_games = sum(len(d['games']) for d in gp['days'].values())
         self.assertGreaterEqual(n_games, 342)
+        for day, d in gp['days'].items():
+            for r in d['rows']:
+                if r[1] == 'f' and r[9] not in (None, ''):
+                    p = float(r[9])
+                    self.assertGreaterEqual(p, G.MAIN_SP_MIN, f'{day} {r[0]} {r[5]} px={p}')
+                    self.assertLessEqual(p, G.MAIN_SP_MAX, f'{day} {r[0]} {r[5]} px={p}')
 
 
 if __name__ == '__main__':
