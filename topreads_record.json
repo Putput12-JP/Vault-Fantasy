@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-10T18:39:34Z",
- "generated_ct": "Thu Dec 10, 12:39 PM CT",
+ "generated": "2026-12-10T19:09:03Z",
+ "generated_ct": "Thu Dec 10, 1:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9218,
- "pending": 293,
+ "ledger_rows": 9221,
+ "pending": 296,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -1011,6 +1011,25 @@
      "expires_ct": "Sun Dec 13, 12:00 PM CT",
      "start_utc": "2026-12-13T18:00:00Z",
      "price_to_beat": 142
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11762|rec|2026w14|under",
+     "game": "Anthony Gould (IND WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "FanDuel",
+     "price": -114,
+     "fired_ct": "Thu Dec 10, 1:07 PM CT",
+     "fired_utc": "2026-12-10T19:07:58Z",
+     "hours_before": 70.87,
+     "expires_ct": "Sun Dec 13, 12:00 PM CT",
+     "start_utc": "2026-12-13T18:00:00Z",
+     "price_to_beat": 142
     }
    ]
   },
@@ -1276,7 +1295,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2124,
+  "rows": 2125,
   "record": {
    "n": 1057,
    "w": 529,
@@ -1308,10 +1327,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 10, 12:38 PM CT",
-   "cfb": "Thu Dec 10, 12:38 PM CT",
-   "nba": "Thu Dec 10, 12:38 PM CT",
-   "nfl": "Thu Dec 10, 12:20 PM CT"
+   "cbb": "Thu Dec 10, 1:08 PM CT",
+   "cfb": "Thu Dec 10, 1:08 PM CT",
+   "nba": "Thu Dec 10, 1:08 PM CT",
+   "nfl": "Thu Dec 10, 1:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
