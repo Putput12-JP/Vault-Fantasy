@@ -17,7 +17,10 @@
     nba:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/></svg>',
     'sharp-money':'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>'
   };
+  IC.all = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
   var LABEL = {football:'Football', nba:'NBA', 'sharp-money':'Sharp'};
+  // NBA and Sharp Money get an All products row under the tabs; Football has its own in its sidebar.
+  var ALL = here !== 'football' ? P.filter(function(p){ return p.id === 'all'; })[0] : null;
   var TABS = P.filter(function(p){ return p.id !== 'all'; });
   var css = document.createElement('style');
   css.textContent =
@@ -33,6 +36,9 @@
   'nav.vpt.vpt-c a{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:12px;background:color-mix(in srgb,currentColor 10%,transparent)}' +
   '.vpt.vpt-c a[aria-current=true]{background:currentColor}' +
   '.vpt.vpt-c span{display:none}' +
+  'nav.vpt a.vpt-all{grid-column:1/-1;flex-direction:row!important;gap:7px;padding:7px 0!important;font-size:11.5px}' +
+  'nav.vpt.vpt-c a.vpt-all{grid-column:auto;background:none}' +
+  'nav.vpt.vpt-c a.vpt-all:hover{background:color-mix(in srgb,currentColor 10%,transparent)}' +
   '@media(prefers-reduced-motion:reduce){.vpt a{transition:none}}';
   document.head.appendChild(css);
 
@@ -43,6 +49,7 @@
       var on = p.id === here;
       return '<a href="' + p.href + '" data-vpt="' + p.id + '" title="' + p.name + '"' + (on ? ' aria-current="true"' : '') + '>' + IC[p.id] + '<span>' + LABEL[p.id] + '</span></a>';
     }).join('');
+    if (ALL) n.innerHTML += '<a class="vpt-all" href="' + ALL.href + '" title="Switch between Football, NBA and Sharp Money">' + IC.all + '<span>' + ALL.name + '</span></a>';
     return n;
   }
   function sync(){

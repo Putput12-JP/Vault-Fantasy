@@ -13505,6 +13505,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-11T21:15', tag:'Improved', title:'All products link in NBA and Sharp Money',
+    items:['The NBA and Sharp Money sidebars now have an All products link under the product tabs, so you can get back to the product page from anywhere.'] },
   { ts:'2026-12-11T21:00', tag:'Improved', title:'Product picker shows the real apps',
     items:['The product page now shows a real screenshot of Football, NBA and Sharp Money, so you can see what each one looks like before you open it.',
            'Hover a product to preview it, click to open it. On phones each product is its own card.'] },
@@ -56630,7 +56632,7 @@ function vpLpSkip(){
 }
 </script>
 <script src="/football-sidebar.js?v=6"></script>
-<script src="/auth/vault-product-menu.js?v=2" defer></script>
+<script src="/auth/vault-product-menu.js?v=3" defer></script>
 <style id="vault-ios-nozoom">
 /* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
    so touch-sized screens get 16px fields. Scoped to coarse pointers so a narrow desktop window is unchanged. */
