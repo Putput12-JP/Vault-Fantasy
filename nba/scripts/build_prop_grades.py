@@ -40,6 +40,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_prop_signals as S
+import pricing as PX
 
 OUT = os.path.join(S.DATA, 'prop_grades.json')
 PLAYS = os.path.join(S.DATA, 'prop_grade_plays.json')
@@ -51,6 +52,26 @@ FAV_LO, FAV_HI = -8.5, -4.5
 FLIP_ST_LO, FLIP_ST_HI = 0.35, 0.65
 START_I = 21                                # gamelogs.json column 21: 1 if started, 0 if bench
 SIG_FWD = '2026-12-10'                      # the Signals forward-test freeze: must match SIG_FWD in ui/props_board.js (the page ignores the grade filter if they differ)
+PRESET_FWD = '2026-12-11'                   # #propboard quick-filter presets forward-test freeze (must match PRESET_FWD in ui/props_board.js)
+PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook blend (must match render_app.py pricing_base)
+# Mirror of GPRESETS + MPRESETS in ui/props_board.js:
+# (id, stat_or_None, side_or_None, grade_min, sig_tier_or_None, agree_min, lvl_min, min_edge_or_None, odds_cap_150)
+PRESET_DEFS = (
+    ('top',        None,  None, 5, None,     0, 0, 0.02, True),
+    ('lock',       None,  None, 5, None,     2, 0, 0.02, False),
+    ('siml4',      None,  None, 0, None,     0, 4, 0.02, True),
+    ('edge2',      None,  None, 0, None,     0, 0, 0.02, True),
+    ('pts_ov_l4',  'pts', 'o',  4, None,     0, 4, 0.00, False),
+    ('pts_ov_sig', 'pts', 'o',  5, None,     2, 0, None, False),
+    ('reb_ov_sig', 'reb', 'o',  4, None,     2, 0, None, False),
+    ('reb_l4_e2',  'reb', None, 0, None,     0, 4, 0.02, True),
+    ('ast_un_str', 'ast', 'u',  5, 'strong', 0, 0, 0.00, False),
+    ('3pm_un_str', '3pm', 'u',  0, 'strong', 0, 0, None, True),
+    ('pra_ov_e2',  'pra', 'o',  4, None,     0, 0, 0.02, False),
+    ('pr_ov_e2',   'pr',  'o',  4, None,     0, 0, 0.02, False),
+    ('pa_ov_l4',   'pa',  'o',  4, None,     0, 4, 0.01, False),
+    ('ra_un_e2',   'ra',  'u',  5, None,     0, 0, 0.02, False),
+)
 
 
 def grade_of(total):
@@ -121,6 +142,7 @@ def build():
     T = lambda: defaultdict(S.Rec)
     allr, side, h1, h2, by_day = T(), defaultdict(S.Rec), T(), T(), defaultdict(T)
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
+    pr_all, pr_rb, pr_fw, pr_h1, pr_h2 = T(), T(), T(), T(), T()
     # the Signals tables cut by grade (Track Record filter): only props whose graded side is also the model's side, so the Signals records
     # (model side wins) stay meaningful. grade -> stat -> o|u -> agree bucket, and grade -> stat -> o|u -> day -> Signals tier
     cube_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec)))))
@@ -172,27 +194,78 @@ def build():
             sg = S.signals(row, None, logs, opp, None)
             ms = sg['model']
             kf = sum(sg[c] == ms for c in S.COUNTED)
+            ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
+            lv_i = S.level(row['p'])
+            tier_s = S.tier_of(lv_i, kf, ka)
             if same:
                 agree[f'{gr}|{kf}'].add(win, exp, night, u)
-                ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
                 sd_ = 'o' if over_side else 'u'
-                lv_ = str(S.level(row['p']))
+                lv_ = str(lv_i)
                 cube_agree[gr][s_][sd_][lv_][f'{kf}|{ka}'].add(win, exp, night, u)
-                cube_tier[gr][s_][sd_][lv_]['fw' if day_s >= SIG_FWD else 'rb'][S.tier_of(S.level(row['p']), kf, ka)].add(win, exp, night, u)
+                cube_tier[gr][s_][sd_][lv_]['fw' if day_s >= SIG_FWD else 'rb'][tier_s].add(win, exp, night, u)
             bystat[f'{gr}|{s_}'].add(win, exp, night, u)
             if gr in ('A+', 'A') and kf == 3:
                 a3[s_].add(win, exp, night, u)
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
+            if not row.get('held'):
+                fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
+                gr_abs = abs(total)
+                for sd_s in ('o', 'u'):
+                    is_o = sd_s == 'o'
+                    win_s = over if is_o else not over
+                    mkt_s = pm_ if is_o else 1.0 - pm_
+                    fair_s = fair_o if is_o else 1.0 - fair_o
+                    cost_s = min(0.98, mkt_s * 1.045)
+                    sig_on = ms == ('O' if is_o else 'U')
+                    gr_pts = gr_abs if (over_side == is_o) else 0
+                    px_u = None
+                    am_s = -100.0 * cost_s / (1.0 - cost_s) if cost_s >= 0.5 else 100.0 * (1.0 - cost_s) / cost_s
+                    edge_s = fair_s - cost_s
+                    if sig_on and row.get('price') is not None:
+                        ap = PX.am_p(row['price'])
+                        if ap is not None:
+                            px_u = S.units(row['price'], win_s, row.get('book'))
+                            am_s = float(str(row['price']).replace('+', ''))
+                            if day_s >= PRESET_FWD:
+                                edge_s = fair_s - ap
+                    hit_mkt = False
+                    for pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_cap in PRESET_DEFS:
+                        if p_stat and s_ != p_stat:
+                            continue
+                        if p_side and sd_s != p_side:
+                            continue
+                        if p_gr and gr_pts < p_gr:
+                            continue
+                        if p_sig and (not sig_on or tier_s != p_sig):
+                            continue
+                        if p_ag and (not sig_on or kf < p_ag):
+                            continue
+                        if p_lv and (not sig_on or lv_i < p_lv):
+                            continue
+                        if p_ed is not None and not (edge_s > 0 and edge_s >= p_ed - 1e-9):
+                            continue
+                        if p_cap and not (-150.0 <= am_s <= 150.0):
+                            continue
+                        for bucket in (pr_all[pid_k], (pr_fw if day_s >= PRESET_FWD else pr_rb)[pid_k], (pr_h1 if day_s < half else pr_h2)[pid_k]):
+                            bucket.add(win_s, mkt_s, night, px_u)
+                        if p_stat:
+                            hit_mkt = True
+                    if hit_mkt:
+                        for bucket in (pr_all['_mkt65'], (pr_fw if day_s >= PRESET_FWD else pr_rb)['_mkt65'], (pr_h1 if day_s < half else pr_h2)['_mkt65']):
+                            bucket.add(win_s, mkt_s, night, px_u)
             plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr, kf if same else None])
             n_rows += 1
     out = lambda dd: {k: v.out() for k, v in sorted(dd.items())}
+    pkeys = [d[0] for d in PRESET_DEFS] + ['_mkt65']
+    presets_out = {k: {'all': pr_all[k].out(), 'rb': pr_rb[k].out(), 'fw': pr_fw[k].out(), 'h1': pr_h1[k].out(), 'h2': pr_h2[k].out()} for k in pkeys}
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows, 'half': half,
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'form': [FORM_LO, FORM_HI], 'fav': [FAV_LO, FAV_HI], 'flip': [FLIP_ST_LO, FLIP_ST_HI], 'grades': list(GRADES)},
             'grade': out(allr), 'side': out(side), 'agree': out(agree), 'stat': out(bystat), 'a3': out(a3), 'h1': out(h1), 'h2': out(h2),
             'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())},
             'cube_agree': {g_: {st: {sd: {lv: out(x) for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_agree.items())},
-            'cube_tier': {g_: {st: {sd: {lv: {w: out(t) for w, t in sorted(x.items())} for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_tier.items())}, 'sig_fwd': SIG_FWD}, \
+            'cube_tier': {g_: {st: {sd: {lv: {w: out(t) for w, t in sorted(x.items())} for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_tier.items())}, 'sig_fwd': SIG_FWD,
+            'presets': presets_out, 'preset_fwd': PRESET_FWD}, \
         {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
