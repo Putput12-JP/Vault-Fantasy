@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-11T21:38:21Z",
- "generated_ct": "Fri Dec 11, 3:38 PM CT",
+ "generated": "2026-12-11T22:08:39Z",
+ "generated_ct": "Fri Dec 11, 4:08 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9339,
- "pending": 315,
+ "ledger_rows": 9341,
+ "pending": 317,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 740,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5908,
-  "markets": 2954,
+  "rows": 5910,
+  "markets": 2955,
   "record": {
    "n": 2780,
    "w": 1430,
@@ -1166,6 +1166,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8131|rec_yd|2026w14|under",
+     "game": "Isaiah Likely (NYG TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 50.5 Receiving yards",
+     "line": 50.5,
+     "book": "FanDuel",
+     "price": -114,
+     "fired_ct": "Fri Dec 11, 4:07 PM CT",
+     "fired_utc": "2026-12-11T22:07:34Z",
+     "hours_before": 47.29,
+     "expires_ct": "Sun Dec 13, 3:25 PM CT",
+     "start_utc": "2026-12-13T21:25:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:4972|pass_td|2026w14|under",
      "game": "Mason Rudolph (PIT QB)",
      "sport": "nfl",
@@ -1536,10 +1555,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 11, 3:37 PM CT",
-   "cfb": "Fri Dec 11, 3:37 PM CT",
-   "nba": "Fri Dec 11, 3:37 PM CT",
-   "nfl": "Fri Dec 11, 3:20 PM CT"
+   "cbb": "Fri Dec 11, 4:08 PM CT",
+   "cfb": "Fri Dec 11, 4:08 PM CT",
+   "nba": "Fri Dec 11, 4:08 PM CT",
+   "nfl": "Fri Dec 11, 4:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
