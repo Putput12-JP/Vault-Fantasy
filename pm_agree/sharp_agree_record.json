@@ -1,9 +1,9 @@
 {
- "generated": 1796964321,
+ "generated": 1797026085,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 512,
+   "derived": 513,
    "pending": 0,
    "read_share": 0.883,
    "no_verdict_data": false,
@@ -18,8 +18,8 @@
      "rows_clv": 52,
      "games_clv": 48,
      "clv": 0.01011,
-     "rows_roi": 75,
-     "roi": 0.08725
+     "rows_roi": 77,
+     "roi": 0.11804
     },
     "against": {
      "rows": 58,
@@ -27,8 +27,8 @@
      "rows_clv": 42,
      "games_clv": 40,
      "clv": -0.00985,
-     "rows_roi": 56,
-     "roi": -0.20682
+     "rows_roi": 58,
+     "roi": -0.16733
     },
     "mixed": {
      "rows": 28,
@@ -36,17 +36,17 @@
      "rows_clv": 19,
      "games_clv": 18,
      "clv": 0.00547,
-     "rows_roi": 26,
-     "roi": -0.1565
+     "rows_roi": 28,
+     "roi": -0.14857
     },
     "none": {
-     "rows": 288,
+     "rows": 289,
      "plays": 0,
      "rows_clv": 90,
      "games_clv": 65,
      "clv": 0.0023,
-     "rows_roi": 285,
-     "roi": -0.08113
+     "rows_roi": 288,
+     "roi": -0.0907
     }
    },
    "tests": {
@@ -92,13 +92,13 @@
    "note": "plays-only counts are in cells[*].plays and carry no verdict"
   },
   "nfl": {
-   "derived": 230,
+   "derived": 232,
    "pending": 0,
-   "read_share": 0.304,
+   "read_share": 0.302,
    "no_verdict_data": false,
    "no_read_why": {
     "no_market_at_line": 60,
-    "read_too_old": 100
+    "read_too_old": 102
    },
    "cells": {
     "agree": {
