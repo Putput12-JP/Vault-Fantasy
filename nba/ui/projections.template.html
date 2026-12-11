@@ -8657,6 +8657,20 @@ function lvCharts(){
   const B = (slateBoard() || {}).board || {}, games = [...(B.games || []), ...(B.opening || [])];
   window.VaultLineChart.scan(document, id => { const g = games.find(x => String(x.id) === id); return g && {sport: 'nba', key: 'nba:' + id, byTeams: 1, start: g.tip, away: {abbr: g.away}, home: {abbr: g.home}}; });
 }
+// Live ATS record for large Vault-vs-market spread gaps (>= 2.0 pts, closing look) from GPICKS/GPD so the caution badge always reflects stored results.
+let _gpBigGapCache = null;
+function gpBigGapStats(minPts = 2.0){
+  if (typeof GPD === 'undefined' || !GPD) return null;
+  const days = Object.keys(GPD), nDays = days.length;
+  let nRows = 0; for (const d of days) nRows += ((GPD[d] && GPD[d].rows) || []).length;
+  const key = `${nDays}:${nRows}:${minPts}`;
+  if (_gpBigGapCache && _gpBigGapCache.key === key) return _gpBigGapCache.val;
+  const items = typeof gpItems === 'function' ? gpItems('all', 'c').filter(x => x.r && x.r.ats_edge != null && Math.abs(x.r.ats_edge) >= minPts) : [];
+  const st = items.length && typeof gpStats === 'function' ? gpStats(items, 'ats') : null;
+  const val = st && st.n > 0 ? {n: st.n, w: st.w, l: st.l, hit: st.hit, units: st.units, roi: st.nu ? st.units / st.nu : null} : null;
+  _gpBigGapCache = {key, val};
+  return val;
+}
 function lineCard(g, B, status){
   const slate = view !== 'lines', SP = slate ? slateGame(g, B, status, false, true) : null;
   const gid = String(g.id), mk = g.mk || {}, V = vaultLine(g, B, status), M = marketLine(g.mk), K = mk.kalshi || {}, PM = mk.poly || {}, o = B.sharp && B.sharp.games && B.sharp.games[gid];
@@ -8704,8 +8718,15 @@ function lineCard(g, B, status){
     ${tile(`${g.home} win`, wnVal, c ? 'no vig' : '', p0 && c && p0[5] != null ? `Started the day at <b>${pc(p0[5], 1)}</b>` : '', pill('Kalshi', K.win != null ? pc(K.win) : '') + pill('Novig', nvM ? pc(nvM.win) : '') + pill('Polymarket', PM.win != null ? pc(PM.win) : ''))}</div>` : '<p class="muted lv-none">No book has posted yet.</p>';
   // Vault line (regular season)
   const dS = V && M && M.spread != null ? V.spread - M.spread : null, dT = V && M && M.total != null && !noT ? V.total - M.total : null, dW = V && M && M.win != null ? V.win - M.win : null;
+  const bigGap = dS != null && Math.abs(dS) >= 2.0;
+  const bgSt = bigGap ? gpBigGapStats(2.0) : null;
+  const bgCopy = bigGap
+    ? (bgSt && bgSt.n >= GP_MIN
+      ? `Model gaps >= 2 pts went ${bgSt.w}-${bgSt.l} (${(bgSt.hit * 100).toFixed(1)}% ATS${bgSt.roi != null ? `, ${bgSt.roi >= 0 ? '+' : ''}${(bgSt.roi * 100).toFixed(1)}% ROI` : ''}); use Opportunity column instead`
+      : 'Model spread gaps >= 2 pts have underperformed the market; use Opportunity column instead')
+    : '';
   const vaultRow = V ? `<div class="lv-vault"><b>Vault</b><span>${spTxt(g, V.spread)}</span><span>${noT ? '<span class="muted" title="Left out for the first weeks of a season: it ran about 4 points under the close">total later</span>' : fmt(V.total)}</span><span>${g.home} ${pc(V.win)}</span>
-      <small>${dS != null ? (Math.abs(dS) < .25 ? 'matches the market' : `leans ${dS < 0 ? g.home : g.away} by ${fmt(Math.abs(dS))} vs the market`) : ''} · context, not a bet${early ? " · last season's rosters" : ''}</small></div>` : '';
+      <small>${dS != null ? (Math.abs(dS) < .25 ? 'matches the market' : `leans ${dS < 0 ? g.home : g.away} by ${fmt(Math.abs(dS))} vs the market`) : ''} · context, not a bet${early ? " · last season's rosters" : ''}</small>${bigGap ? `<span class="badge warn" title="${esc(bgCopy)}">Model caution: ${esc(bgCopy)}</span>` : ''}</div>` : '';
   const vaultMoves = V && early ? movesHtml(g) : '', vault = vaultRow + vaultMoves;
   // Separate genuine stale-number opportunities (on the moved side) from dead/off-market feeds (avoid)
   const behindRaw = cons ? books.filter(b => !lvIsRef(b) && b.ts && cons.ts - b.ts > 1800 && ((b.s && cons.s && Math.abs(b.s.l - cons.s.l) >= 1) || (b.t && cons.t && Math.abs(b.t.l - cons.t.l) >= 1))) : [];
@@ -8818,6 +8839,7 @@ function lineCard(g, B, status){
     else if (agreeN === 1) keyRows.push(kr('t-quiet', 'MILD', `1 signal points to ${esc(ln.team)}`, 'Only one signal cleared its threshold; wait for a second confirmation.', kdots));
     else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has cleared its noise threshold.'));
     if (totLean) keyRows.push(kr('t-lean', 'TOTAL', `Total leans ${esc(totLean.side)}`, totLean.items.map(i => `${i.k}: ${i.txt}`).join(' · ')));
+    if (bigGap) keyRows.push(kr('t-avoid', 'MODEL', `Vault spread differs by ${fmt(Math.abs(dS))} pts (context only)`, esc(bgCopy) + '.'));
     if (behind.length) keyRows.push(kr('t-avoid', 'AVOID', `${behind.map(b => esc(lvAbbr(b.n))).join(', ')} ${behind.length === 1 ? 'is' : 'are'} stale`, 'Off-market on the wrong side or feed lag. Dashed lines on the chart.'));
     const keyBox = `<section class="lw-key"><div class="lw-kh"><span>Signal board</span><small>opportunity &amp; market read</small></div>${keyRows.join('')}<p class="lw-kf">Price dislocation beats chasing moved lines. Stale line &amp; Exch lag are untested rules (context only); copying wallets lost money in our tests.</p></section>`;
     const sumSpread = hs != null ? `${esc(spTxt(g, hs))}<small>${op.spread != null ? (mvS ? `<b>${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}</b>` : 'unmoved') : ''}</small>` : '<span class="muted">n/a</span>';

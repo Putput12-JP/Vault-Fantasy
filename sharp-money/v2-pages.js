@@ -13,6 +13,7 @@
     props: RAW + 'sharp-data/props.json', nba: RAW + 'nba-live/board.json', tape: RAW + 'sharp-data/prop_close_tape.json', plays: RAW + 'sharp-data/v2_plays.json', watchLive: RAW + 'sharp-data/v2_watch.json', passedLive: RAW + 'sharp-data/v2_passed.json',
     edge: MAIN + 'data/exchange_edge_live.json', edgeRec: MAIN + 'data/exchange_edge_record.json', keys: MAIN + 'data/nfl_key_numbers.json',
     lag: MAIN + 'data/lead_lag.json', age: MAIN + 'data/book_age.json', sb: MAIN + 'data/model_scoreboard.json', backfill: MAIN + 'data/v2_backfill.json', kreads: MAIN + 'data/v2_nba_kalshi_reads.json', rg: MAIN + 'docs/prop-clv-regrade.json', tagRec: RAW + 'sharp-data/sharp_tag_record.json',
+    staleRec: MAIN + 'data/stale_number_record.json',
     sharpAgree: RAW + 'pm-holders-data/pm_agree/sharp_agree.json', sharpAgreeRec: RAW + 'pm-holders-data/pm_agree/sharp_agree_record.json', pmLive: RAW + 'pm-cards-live/live.json'
   };
   var CT = { timeZone: 'America/Chicago' };
@@ -225,9 +226,37 @@
         h(k.T, { key: 'g1', size: 'sm' }, '6. Games and NFL props: the price is ' + Math.round(gates.MIN_PRICE * 100) + '% or better: plays priced under that went 67-79 (ROI -6%) on 146 settled live plays; at ' + Math.round(gates.MIN_PRICE * 100) + '% and up they went 33-11 (ROI +26%).'),
         h(k.T, { key: 'g2', size: 'sm' }, '7. The game is under ' + gates.EARLY_H + ' hours away: calls made ' + gates.EARLY_H + 'h or more out went 18-27 (ROI -22%) on 45 settled live plays.'),
         h(k.T, { key: 7, size: 'sm' }, 'NBA props (market edge — Rule C): in place of step 6, Pinnacle and the exchange must agree within ' + Math.round(gates.NBA_FAIR_AGREE * 100) + ' point, Kalshi must quote the line, and the price must beat the exchange by ' + Math.round(gates.NBA_MIN_EDGE * 100) + '% or more (unders on threes, rebounds and points are held back since Dec 8). Capped at ' + gates.NBA_CAP + ' a night, locked 15 minutes before each game\u2019s tip.'),
-        h(k.T, { key: 'm6', size: 'sm' }, 'NBA props (model rules, tagged Untested): M6 Edge (Grade v2 B+ or better on the M6 model\u2019s side, 75/25 calibrated edge 2%+ at -100 or shorter, max 1 prop per player and top 5 a night, registered Dec 10) and Rebounds A grades (top 3 a night). Both lock 15 minutes before each game\u2019s tip. Legacy 5-of-5 signals and Assists A- over were retired forward-only Dec 10.'),
+        h(k.T, { key: 'm6', size: 'sm' }, 'NBA props (model rules, tagged Untested): M6 Edge (Grade v2 B+ or better on the M6 model\u2019s side, 75/25 calibrated edge 2%+ at -100 or shorter, max 1 prop per player and top 5 a night, registered Dec 10) and Rebounds A grades (top 3 a night; monitored for negative CLV). Both lock 15 minutes before each game\u2019s tip. Legacy 5-of-5 signals and Assists A- over were retired forward-only Dec 10; CFB Novig was retired forward-only Dec 11.'),
         h(k.T, { key: 6, size: 'sm' }, 'A play is a better price than the market, not a prediction. Sharp-account money is context only and never ranks a play.')]),
       h(k.je, { hint: 'Every prop on the board against both references' }, 'Prop prices'), table);
+  }
+
+  /* ---------- Stale number replay helpers (reads live data/stale_number_record.json; never hardcodes counts) ---------- */
+  function staleCut(F, sport, thr) {
+    var bs = F && F.staleRec && F.staleRec.by_sport && F.staleRec.by_sport[sport];
+    if (!bs || !Array.isArray(bs.cut)) return null;
+    for (var i = 0; i < bs.cut.length; i++) {
+      var c = bs.cut[i];
+      if (c && c.tag === 'all' && Math.abs(c.thr - thr) < 1e-6) return c;
+    }
+    return null;
+  }
+  function staleSummaryLine(F, sport) {
+    var c1 = staleCut(F, sport, 1.0), c2 = staleCut(F, sport, 2.0);
+    if (!c1 || !c1.games) return 'Live replay record is loading; verify the number and price on the book before acting.';
+    var pr = c1.priced || {}, exp = pr.exp || {}, real = pr.real || {}, evc = pr.exp_vs_control || null;
+    var parts = ['Replay (' + SPORT[sport] + ' ' + c1.games + ' games at 1+ pt): ' + pct(c1.beat, 0) + ' beat close'];
+    if (c1.mean != null) parts[0] += ' (' + (c1.mean >= 0 ? '+' : '') + c1.mean.toFixed(2) + ' pts CLV)';
+    if (exp.mean != null) parts.push(spct(exp.mean, 2) + (exp.ci95 != null ? ' +/- ' + pct(exp.ci95, 2) : '') + ' EV vs close' + (evc && evc.delta != null ? ' (' + spct(evc.delta, 1) + ' vs control)' : ''));
+    if (real.games && real.mean != null) parts.push(spct(real.mean, 1) + ' real ROI (' + real.games + ' games' + (pr.price_mean ? ', avg ' + Math.round(pr.price_mean) : '') + ')');
+    var tail = '';
+    if (c2 && c2.games >= 15 && c2.priced && c2.priced.exp && c2.priced.exp.mean != null) {
+      tail = ' At 2+ pts (' + c2.games + ' games): ' + pct(c2.beat, 0) + ' beat close, ' + spct(c2.priced.exp.mean, 2) + ' EV.';
+    }
+    if (sport === 'cbb' && real.mean != null && real.mean < 0) {
+      tail += ' Juice on CBB absorbs most of the line gap.';
+    }
+    return parts.join(', ') + '.' + tail;
   }
 
   /* ---------- Signals ---------- */
@@ -252,6 +281,34 @@
         u.kv('CLV on the old close (the price that raised the call)', spct(rec.clv), 'muted'), u.kv('CLV against the exchange close', hasX ? spct(rec.clvX) + ' (' + rec.clvXN + ')' : 'arrives with the next data update', hasX ? (rec.clvX > 0 ? 'ok' : 'bad') : 'muted')))); }
     if (er) out.push(h(k.je, { key: 'ej', hint: 'since ' + (F.edgeRec.since || '') }, 'Novig under Pinnacle'), h(k.K, { key: 'ek', padding: 16 }, h('div', { style: { display: 'grid', gap: 6 } },
       h(k.M, { size: 'lg', mono: true, weight: 'semibold' }, er.wins + '-' + (er.graded - er.wins)), h(k.T, { size: 'sm' }, 'Closing-line value ' + (er.mean_clv == null ? '-' : spct(er.mean_clv / 100, 2)) + ' on ' + er.n_same + ' same-line calls; beat the close ' + (er.beat_close == null ? '-' : pct(er.beat_close, 0)) + '.'))));
+    var staleCard = null;
+    if (F.staleRec && F.staleRec.by_sport) {
+      var stRows = [];
+      ['nba', 'cfb', 'cbb', 'nfl'].forEach(function (sp) {
+        var c1 = staleCut(F, sp, 1.0);
+        if (!c1 || !c1.games) return;
+        var pr = c1.priced || {}, exp = pr.exp || {}, real = pr.real || {}, evc = pr.exp_vs_control || null;
+        var val = c1.games + 'g · ' + pct(c1.beat, 0) + ' beat close · ' + (c1.mean >= 0 ? '+' : '') + c1.mean.toFixed(2) + ' pts';
+        if (exp.mean != null) val += ' · EV ' + spct(exp.mean, 2);
+        if (evc && evc.delta != null) val += ' (' + spct(evc.delta, 1) + ' vs ctrl)';
+        if (real.games && real.mean != null) val += ' · ROI ' + spct(real.mean, 1);
+        var strong = exp.mean != null && exp.ci95 != null && (exp.mean - exp.ci95) > 0;
+        var tone = sp === 'cbb' && real.mean != null && real.mean < 0 ? 'muted' : strong || (evc && evc.ci95 != null && evc.delta - evc.ci95 > 0) ? 'ok' : 'muted';
+        stRows.push(u.kv(SPORT[sp] + ' (1+ pt)', val, tone, 'stale-' + sp));
+      });
+      if (stRows.length) {
+        var nbaC2 = staleCut(F, 'nba', 2.0);
+        var nba2Note = nbaC2 && nbaC2.games && nbaC2.priced && nbaC2.priced.exp && nbaC2.priced.exp.mean != null
+          ? ' NBA at 2+ pts (' + nbaC2.games + ' games): ' + pct(nbaC2.beat, 0) + ' beat close, ' + spct(nbaC2.priced.exp.mean, 2) + ' EV vs close.'
+          : '';
+        staleCard = h(k.K, { key: 'stalerec', padding: 16 }, h('div', { style: { display: 'grid', gap: 6 } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
+            h(k.T, { size: 'xs', mono: true, style: u.lab }, 'Stale number (book tape replay)'),
+            h(k.oe, { variant: 'success' }, 'Positive EV: NBA & CFB')),
+          h(k.T, { size: 'sm' }, 'Live replay from data/stale_number_record.json when Pinnacle moves, 2+ US books follow, and one US book still hangs 1+ pt behind. Positive EV vs close on NBA and CFB; CBB juice absorbs the gap.' + nba2Note + ' Context only: not in Top Reads or any agree total.'),
+          stRows));
+      }
+    }
     var saCard = null;
     if (F.sharpAgreeRec && F.sharpAgreeRec.sports) {
       var saRows = [];
@@ -276,7 +333,7 @@
       }
     }
     out.push(h(k.je, { key: 'cj', hint: 'never ranks a play' }, 'Context only'),
-      u.grid(330, [SigCard(u, 'Sharp accounts (Polymarket)', 'Accounts whose past $1k+ bets beat the close. Held out, they did not beat it: 113-122 (48.1%). Shown for context only; never counts toward an agree total.', r.ctx), saCard].filter(Boolean)));
+      u.grid(330, [staleCard, SigCard(u, 'Sharp accounts (Polymarket)', 'Accounts whose past $1k+ bets beat the close. Held out, they did not beat it: 113-122 (48.1%). Shown for context only; never counts toward an agree total.', r.ctx), saCard].filter(Boolean)));
     return h('div', { style: { display: 'grid', gap: 14, marginTop: 20 } }, out);
   }
 
@@ -347,7 +404,12 @@
     var recent = rows.slice().sort(function (a, b) { return b.p.firstSeen - a.p.firstSeen; }).slice(0, 20);
     return h('div', { style: { display: 'grid', gap: 12 } },
       h(k.T, { size: 'sm' }, rows.length + ' play' + (rows.length === 1 ? '' : 's') + ' logged since ' + new Date(since * 1000).toLocaleDateString('en-US', Object.assign({ month: 'short', day: 'numeric' }, CT)) + '. Each is written once at first sight, then frozen. Flat 1 unit at the stored price; CLV is the exchange close over the stored price.'),
-      u.grid(330, [LedgerCard(u, 'All V2 plays', 'Props and games together.', rows), LedgerCard(u, 'Props', 'Player props, settled from the box score.', rows.filter(function (r) { return r.p.kind === 'prop'; })), LedgerCard(u, 'Games', 'Moneyline, spread and total, settled from the final score.', rows.filter(function (r) { return r.p.kind !== 'prop'; }))]),
+      u.grid(330, [
+        LedgerCard(u, 'All V2 plays', 'Props and games together (2-ref gates plus Untested Rules).', rows),
+        LedgerCard(u, 'Props', 'Player props, settled from the box score.', rows.filter(function (r) { return r.p.kind === 'prop'; })),
+        LedgerCard(u, 'Standard 2-ref Games', 'Games clearing every standard 2-ref gate (excludes Untested Rule plays).', rows.filter(function (r) { return r.p.kind !== 'prop' && !r.p.rule; })),
+        LedgerCard(u, 'Untested Rules', 'Tagged rule plays tracked separately (M6 Edge, Rebounds A, and retired CFB Novig / 5-of-5 / Assists A-).', rows.filter(function (r) { return !!r.p.rule; }))
+      ]),
       h(k.K, { padding: 0 }, recent.map(function (r) {
         var p = r.p, f = p.first || {}, st = PLAY_STATE[p.status] || ['', 'default'], px = f.price || {};
         return u.row('minmax(0,1fr) auto', [h('div', { key: 'a', style: { minWidth: 0 } }, h(k.M, { size: 'base', weight: 'semibold' }, f.title), h(k.T, { size: 'sm' }, '  at ' + px.book + ' ' + am(px.am)),
@@ -450,7 +512,7 @@
           row('This number vs Pinnacle now', x.gap + ' pts better'),
           row('Pinnacle limit', x.limit && x.limit.from != null ? usd(x.limit.from) + ' to ' + usd(x.limit.to) + (x.limit.up ? ' (limit up)' : '') : '-'),
           row('EV at this number', x.ev == null ? 'n/a' : (x.ev > 0 ? '+' : '') + (x.ev * 100).toFixed(1) + '%'),
-          h(k.T, { size: 'xs' }, 'Seen ' + dur(tnow() - x.since) + ' ago. Not a bet signal: it is not in Top Reads or any agree total. The replay (NBA 38 games, CFB 18) did not prove that a stale line beats the price you pay, so treat it as a reason to look, not a play.'));
+          h(k.T, { size: 'xs' }, 'Seen ' + dur(tnow() - x.since) + ' ago. Context only: not in Top Reads or any agree total. ' + staleSummaryLine(F, g.sport)));
       })) : null;
     return h('div', { style: { display: 'grid', gap: 12 } },
       staleBlock,
@@ -617,6 +679,13 @@
       if (m) lockT = m[1]; else { if (/^Untested rule/.test(x)) untested = true; notes.push(x); }
     });
     if (untested) tags.push(pill('Untested rule', pal.warn, mix(pal.warn, 10)));
+    if (c.rule === 'nba-reb-a' && F && F.plays && F.plays.plays) {
+      var rebSt = stat(rowsAll(F, 'play').filter(function (r) { return r.p.rules && r.p.rules.indexOf('nba-reb-a') >= 0; }));
+      if (rebSt.clv != null && rebSt.clv < 0 && rebSt.clvN >= 10) {
+        tags.push(pill('Monitor: ' + spct(rebSt.clv, 1) + ' CLV', pal.warn, mix(pal.warn, 14)));
+        notes.push('Rebounds A live CLV is ' + spct(rebSt.clv, 2) + ' on ' + rebSt.clvN + ' closes despite positive ROI (' + rebSt.w + '-' + rebSt.l + '); flagged for close monitoring.');
+      }
+    }
     if (lockT) tags.push(pill('Locks ' + lockT, pal.mut, pal.tile));
     var rows = refsShown.map(function (r) { return drow(ESC(r.n) + (anchored ? (r.n === 'Exchange' ? ' fair (anchor)' : ' fair (check)') : ' fair'), pct(r.p) + ' (' + spct(r.edge) + ')'); });
     if (c.rule === 'nba-m6-edge' && c.m6Edge != null) {
@@ -731,10 +800,11 @@
       /* Plays rules (gates.js Plays rules block): each rule's own record, from the plays that matched it. CFB Novig also shows its rebuild from the
          Watch and Passed logs before the rule existed (in-sample: the rule was chosen on those rows). Not added to the record above. */
       var rl = [];
-      [['nba-m6-edge', 'M6 Edge (B+ & 2%+)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-sig5', '5 of 5 signals (retired)', 'nba'], ['nba-ast-a', 'Assists A- over (retired)', 'nba'], ['nba-aplus', 'A+ grade (retired)', 'nba'], ['cfb-novig', 'CFB Novig', 'cfb']].forEach(function (x) {
+      [['nba-m6-edge', 'M6 Edge (B+ & 2%+)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-sig5', '5 of 5 signals (retired)', 'nba'], ['nba-ast-a', 'Assists A- over (retired)', 'nba'], ['nba-aplus', 'A+ grade (retired)', 'nba'], ['cfb-novig', 'CFB Novig (retired)', 'cfb']].forEach(function (x) {
         if (sport && sport !== 'all' && sport !== x[2]) return;
         var mine = rows.filter(function (r) { return r.p.rules && r.p.rules.indexOf(x[0]) >= 0; }), t = stat(mine);
-        rl.push(x[1] + ' ' + (t.n ? t.w + '-' + t.l + ' ' + (t.units == null ? '+0.0u' : su(t.units)) : mine.length ? mine.length + ' open' : 'none yet'));
+        var clvFlag = t.clv != null && t.clv < 0 && t.clvN >= 10 ? ' (CLV ' + spct(t.clv, 1) + ' on ' + t.clvN + ', monitor)' : '';
+        rl.push(x[1] + ' ' + (t.n ? t.w + '-' + t.l + ' ' + (t.units == null ? '+0.0u' : su(t.units)) + clvFlag : mine.length ? mine.length + ' open' : 'none yet'));
       });
       if (rl.length) hbNote += ' Untested Plays rules, live, each tracked on its own: ' + rl.join(' · ') + '.';
       if (!sport || sport === 'all' || sport === 'cfb') {
@@ -784,7 +854,7 @@
 
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */
   var core = {
-    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, sharpContextFor: sharpContextFor, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
+    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, sharpContextFor: sharpContextFor, staleCut: staleCut, staleSummaryLine: staleSummaryLine, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
     ensure: function () { loadAssets(); if (!STORE.ts || Date.now() - STORE.ts > 100000) fetchAll(); return STORE.ts > 0; },
     subscribe: function (fn) { STORE.subs.add(fn); return function () { STORE.subs.delete(fn); }; }
   };

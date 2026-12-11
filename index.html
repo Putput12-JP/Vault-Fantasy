@@ -13505,6 +13505,11 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-11T20:30', tag:'Improved', title:'Plays, Board and NBA Game Lines: cleaner records and live cautions',
+    items:['Retired the college football Novig rule going forward so standard two-reference game plays are no longer crowded out, and split Standard Games from Untested Rules on the Record page.',
+           'Added a close-monitoring badge on Rebounds A plays whenever their closing-line value runs negative.',
+           'Updated Stale Number cards on the Board and added a live Stale Number scorecard on Signals showing real replay results by sport.',
+           'NBA Game Lines now flags large model spread gaps (2+ points) with their live historical record so you lean on the Opportunity column instead.'] },
   { ts:'2026-12-11T16:00', tag:'Improved', title:'A new way to pick your product',
     items:['The product picker is now a set of cards: the product you pick fills the big card, and the others sit beside it ready to tap.','Press 1, 2 or 3 to switch products and Enter to open on a keyboard.','Vault remembers the last product you opened and shows it first next time.','Products that are not on your plan show a lock instead of an open button.'] },
   { ts:'2026-12-11T15:30', tag:'Fixed', title:'NBA Props Track Record: sportsbook-only pricing',

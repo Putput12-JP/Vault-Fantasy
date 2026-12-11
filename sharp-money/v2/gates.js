@@ -521,8 +521,9 @@
        nba-m6-edge  NBA prop: M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter
                     (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night,
                     ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
-       cfb-novig    CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+ (on the board at all: Watch or Passed).
-                    Also sorts first in Plays, ahead of the gates' plays, as do CFB Novig prices that clear every gate.
+       cfb-novig    [Retired forward-only 2026-12-11] CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+.
+                    Stopped at 47-45 (+6.56u driven by one +809 Temple ML fluke; -1.53u ex-Temple, -6.04u w/o top 5, -1.81% CLV on n=69, -15.9% H2);
+                    settled rows remain in the Play Record (not in ruleHeld) and its prio=1 sort override is removed.
      A rule play still needs a live pregame price (the board's US book for NBA, Novig for CFB), keeps one side per market (against the logged
      plays and against this run's plays) and is never capped by the nightly NBA cap, which stays rule C's. */
   const RULES = {
@@ -531,7 +532,7 @@
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
     'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player and top 5 a night.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
-    'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more.', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
+    'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more (retired forward-only 2026-12-11).', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
   const M6_GRADES = new Set(['A+', 'A', 'A-', 'B+']), M6_MIN_EDGE = 0.02, M6_MIN_PRICE = 0.50, M6_CAP = 5, M6_GRADE_RANK = { 'A+': 4, 'A': 3, 'A-': 2, 'B+': 1 };
@@ -571,7 +572,7 @@
         }
       }
     }
-    if (c.sport === 'cfb' && c.kind === 'exch' && c.best != null && c.best >= GATES.MIN_EDGE) out.push('cfb-novig');
+    /* cfb-novig retired forward-only (2026-12-11): no new plays fire; stored rows stay in the Play record. */
     return out;
   }
   function applyRules(all, X) {
@@ -579,7 +580,6 @@
     all.forEach(c => {
       const ids = rulesOf(c, X); if (!ids.length) return;
       c.rules = ids;
-      if (ids.includes('cfb-novig')) c.prio = 1;
       if (c.tier === 'play' || c.sideOut || !c.start || c.start <= X.now || !c.price || c.price.p == null || c.price.dfs || c.price.exch) return;
       if (c.sport === 'nba' && c.hoursOut != null && c.hoursOut >= GATES.EARLY_H) return;
       const s = sideOfCand(c), mk = mktOfCand(c);

@@ -189,8 +189,8 @@ a.btn{text-decoration:none}
 <script src="../edge-board.js?v=2"></script>
 <link rel="stylesheet" href="../control-room.css?v=4">
 <script src="../control-room.js?v=1"></script>
-<script src="../v2/gates.js?v=rules5"></script>
-<script src="../v2-pages.js?v=pages5"></script>
+<script src="../v2/gates.js?v=rules6"></script>
+<script src="../v2-pages.js?v=pages6"></script>
 <script src="../side-cards.js?v=64"></script>
 <script src="../following.js?v=15"></script>
 <script src="../sharps-v2/embed.js?v=36"></script>
@@ -218,7 +218,7 @@ const SPORT={all:'All',nfl:'NFL',cfb:'CFB',nba:'NBA',cbb:'CBB'};
    after the Nov 9 Top Reads freeze, so it never becomes a Top Read or a V2 play (the poller and build_topreads_ledger.py drop it too). */
 const TRS=new Set(['nfl','cfb','nba']),TRSPORT={all:'All',nfl:'NFL',cfb:'CFB',nba:'NBA'};
 const TYPES={steam:['Pinnacle move','acc',"Pinnacle, the book that takes the biggest limits and moves first, shifted a line past the sport's threshold within about 30 minutes. This is the market reacting to real money."],
- stale:['Stale number','gold','The market moved a line and a US book still hangs the old number. Pinnacle moved the number 2+ points in 90 minutes, at least 2 other US books moved with it, and this book is still 1+ point better for the side Pinnacle moved toward. UNTESTED: the replay (docs/stale-number-results.md) did not prove it. Context only, not a bet signal.'],
+ stale:['Stale number','gold','The market moved a line and a US book still hangs the old number. Pinnacle moved the number 2+ points in 90 minutes, at least 2 other US books moved with it, and this book is still 1+ point better for the side Pinnacle moved toward. Live replay shows positive EV vs close on NBA and CFB (juice absorbs most of the gap on CBB); check the Signals tab for the live scorecard. Context only, not a bet signal.'],
  behind:['Book behind','good',"A US book (DraftKings, FanDuel, BetMGM, BetRivers, bet365) still hangs a price that is +EV against Pinnacle's fair price at the same number. Priced from Pinnacle's own alternate ladder, so it only counts when the book is genuinely behind."],
  sharp:['Sharp accounts','warn','Polymarket accounts whose past $1k+ bets beat the closing price (t-stat 2+, 10+ bets, 5+ games) just bought. Their edge fades within about 30 minutes, so the age matters.'],
  whale:['Big ticket','',"A single large ticket on Polymarket or Kalshi. Size alone is not skill: $100k+ tickets lose to the close on average. Shown for context."],
