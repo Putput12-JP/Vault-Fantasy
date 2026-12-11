@@ -30,17 +30,18 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 TRACK_H = 24                               # same window as the ledger
 STATS = ['pts', 'reb', 'ast', '3pm', 'pra', 'pr', 'pa', 'ra']      # the priced markets; pricing.EXTRA stays out, as in the ledger
+NOT_A_BOOK = {'Polymarket'}                # matches prop_sim_record.NOT_A_LINE: exchange threshold ladder, not a sportsbook
 
 
 def best_price(e, line, side):
     """(american string, book) with the lowest implied chance (best payout) among sportsbook rows at this line, else (None, None).
-    e['books'] first. e['shop'] (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is read only when none of e['books'] posts the line, so a line
+    e['books'] first (excluding Polymarket, NOT_A_BOOK, which is an exchange ladder, not a sportsbook). e['shop'] (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is read only when none of e['books'] posts the line, so a line
     only the shop books post has a price, and a price the record already had (DraftKings, Pinnacle) is never replaced by a better one from a soft book."""
     import pricing as PX
     for rows in (e.get('books', []), e.get('shop', [])):
         best = None
         for r in rows:
-            if r[1] != line:
+            if r[0] in NOT_A_BOOK or r[1] != line:
                 continue
             a = r[2] if side == 'O' else r[3]
             p = PX.am_p(a)
@@ -160,7 +161,7 @@ def record(root, now, prev, rescan_days, games, L, sub='leans'):
             for clock, v in (('f', first), ('c', close)):
                 line, mu, sd, p, side, pb, pm, mn, starter, price, book, src = v
                 res = 'V' if y is None else grade(side, line, y)
-                units = None if res == 'V' or price is None else (0.0 if res == 'P' else round(L.profit('book', price, res == 'W'), 4))
+                units = None if res == 'V' or price is None or book in NOT_A_BOOK else (0.0 if res == 'P' else round(L.profit('book', price, res == 'W'), 4))
                 days.setdefault(L.tip_day(m['tip']), {'games': {}, 'rows': []})
                 d = days[L.tip_day(m['tip'])]
                 d['games'][gid] = [m['matchup'], m['tip']]

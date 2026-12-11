@@ -181,8 +181,13 @@ class Rec:
         return [self.n, self.w, round(self.e, 2), round(se, 4) if se is not None else None, self.pn, round(self.u, 2)]
 
 
-def units(price, win):
-    """1-unit result at an American price string, or None when no price is stored."""
+EXCLUDED_PRICE_BOOKS = {'Polymarket'}
+
+
+def units(price, win, book=None):
+    """1-unit result at an American sportsbook price string, or None when no sportsbook price is stored (Polymarket ladder asks are excluded)."""
+    if book in EXCLUDED_PRICE_BOOKS:
+        return None
     try:
         a = float(str(price).replace('+', ''))
     except (TypeError, ValueError):
@@ -252,7 +257,7 @@ def build():
             ms = sg['model']
             mwin = over if ms == 'O' else not over
             mexp = pm if ms == 'O' else 1 - pm
-            mu_ = units(row.get('price'), mwin)                        # the stored best price on the model's side at that look
+            mu_ = units(row.get('price'), mwin, row.get('book'))         # the stored best sportsbook price on the model's side at that look
             lev[str(level(row['p']))].add(mwin, mexp, night, mu_)
             k_for = sum(sg[c] == ms for c in COUNTED); k_against = sum(sg[c] is not None and sg[c] != ms for c in COUNTED)
             agree[f'{k_for}|{k_against}'].add(mwin, mexp, night, mu_)
