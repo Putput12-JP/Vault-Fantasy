@@ -189,6 +189,77 @@ class TestPmRealtimeAlerts(unittest.TestCase):
             t_all = rt.load_token_map(t_path, include_totals=True)
             self.assertIn(str(self.TOKEN_TOT), t_all)
 
+    def test_evaluate_data_api_trades_and_discord_embed(self):
+        now = 1_800_000_020
+        beats = {
+            self.SHARP: {
+                "sports": {
+                    "nba": {"wallet": self.SHARP, "sport": "nba", "name": "SharpOne", "clv_mean": 0.014, "clv_n": 240}
+                }
+            }
+        }
+        event_index = {
+            "nba-sas-mem-2026-12-11": {
+                "sport": "nba",
+                "gk": "nba:310282",
+                "ev": "nba-sas-mem-2026-12-11",
+                "start_ts": now + 3600,
+                "away_names": {"spurs", "san antonio spurs", "sas"},
+                "home_names": {"grizzlies", "memphis grizzlies", "mem"},
+                "away_abbr": "SAS",
+                "home_abbr": "MEM",
+            }
+        }
+        gamma_cache = {
+            "nba-sas-mem-2026-12-11": {
+                "0xcid_ml": {"market": "ml", "line": None, "outcomes": ["Spurs", "Grizzlies"]},
+                "0xcid_tot": {"market": "total", "line": 226.5, "outcomes": ["Over", "Under"]},
+            }
+        }
+        quotes = {
+            "nba": {
+                "nba:310282": {
+                    "t": now - 5,
+                    "start": now + 3600,
+                    "books": {
+                        "Pinnacle": [[100, -100], None, [226.5, -105, -105], None, None, None, None],
+                        "DraftKings": [[108, -128], None, [226.5, -102, -118], None, None, None, None],
+                    },
+                }
+            }
+        }
+        trades = {
+            self.SHARP: [
+                # Valid ML BUY >= $250
+                {"timestamp": now - 8, "side": "BUY", "eventSlug": "nba-sas-mem-2026-12-11", "conditionId": "0xcid_ml", "outcome": "Spurs", "price": 0.49, "size": 1000, "transactionHash": "0xtx1", "asset": "111"},
+                # Total BUY -> excluded by default
+                {"timestamp": now - 6, "side": "BUY", "eventSlug": "nba-sas-mem-2026-12-11", "conditionId": "0xcid_tot", "outcome": "Over", "price": 0.50, "size": 1000, "transactionHash": "0xtx2", "asset": "222"},
+                # SELL -> skipped
+                {"timestamp": now - 4, "side": "SELL", "eventSlug": "nba-sas-mem-2026-12-11", "conditionId": "0xcid_ml", "outcome": "Spurs", "price": 0.49, "size": 1000, "transactionHash": "0xtx3", "asset": "111"},
+            ]
+        }
+        seen = set()
+        last_ts = {}
+        alerts = rt.evaluate_data_api_trades(trades, beats, event_index, gamma_cache, quotes, now_ts=now, seen_keys=seen, last_ts_by_wallet=last_ts)
+        self.assertEqual(len(alerts), 1)
+        a = alerts[0]
+        self.assertEqual(a["source"], "pm_data_api")
+        self.assertEqual(a["best_venue"], "DraftKings")
+        self.assertEqual(a["detect_latency_s"], 8.0)
+        self.assertTrue(a["context_only"])
+        self.assertEqual(last_ts[self.SHARP], now - 4)
+
+        # Second pass with same trades -> deduped / watermarked to 0
+        alerts2 = rt.evaluate_data_api_trades(trades, beats, event_index, gamma_cache, quotes, now_ts=now + 10, seen_keys=seen, last_ts_by_wallet=last_ts)
+        self.assertEqual(len(alerts2), 0)
+
+        # Discord payload checks: context-only label, no @everyone mentions
+        emb = rt.format_discord_embed(a)
+        self.assertEqual(emb["allowed_mentions"], {"parse": []})
+        self.assertIn("[Context only]", emb["embeds"][0]["title"])
+        self.assertIn("DraftKings", emb["embeds"][0]["description"])
+        self.assertIn("Not a V2 Play or bet signal", emb["embeds"][0]["description"])
+
 
 if __name__ == "__main__":
     unittest.main()

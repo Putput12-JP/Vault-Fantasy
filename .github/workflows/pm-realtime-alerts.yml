@@ -1,0 +1,85 @@
+# Real-time CLV-wallet cross-book alert watcher (scripts/pm_realtime_alerts.py).
+# Watches NBA/NFL CLV-beats (`rk.tier == "sharp"`) Polymarket wallets in real time (uses Polygon
+# JSON-RPC OrderFilled logs if POLYGON_RPC_URL secret is set, otherwise Polymarket Data API + Gamma),
+# cross-checks Pinnacle no-vig fair, 5 US books, and Novig on the exact same line, appends rows to
+# pm_realtime_alerts/<sport>/<date>.jsonl on `pm-holders-data`, and posts context-only Discord alerts
+# when a US book or Novig still meets or beats Pinnacle fair.
+# Context only: never changes V2 Play/Watch/Passed gates, Top Reads, SM_GATE, or bet sizes.
+name: Sharp real-time alerts
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_minutes:
+        description: 'Loop duration in minutes (default 15 for manual test, 170 on schedule)'
+        required: false
+        default: '15'
+  schedule:
+    - cron: '23 */3 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pm-realtime-alerts
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Unit tests
+        run: python3 -m unittest tests.test_pm_realtime_alerts
+      - name: Fetch live cards and holders branch
+        run: |
+          if ! git ls-remote --exit-code --heads origin pm-holders-data >/dev/null 2>&1 || \
+             ! git ls-remote --exit-code --heads origin pm-cards-live >/dev/null 2>&1; then
+            echo "Required branches missing."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0
+          fi
+          git fetch -q --depth=1 origin +pm-holders-data:refs/remotes/origin/pm-holders-data +pm-cards-live:refs/remotes/origin/pm-cards-live
+          git worktree add -q --detach pmdata origin/pm-holders-data
+          git show origin/pm-cards-live:wallets.json > live_wallets.json
+          git show origin/pm-cards-live:live.json > live_cards.json
+          git -C pmdata config user.name  "vault-bot"
+          git -C pmdata config user.email "vault-bot@users.noreply.github.com"
+      - name: Watch CLV wallets and cross-check books
+        if: env.SKIP != '1'
+        env:
+          POLYGON_RPC_URL: ${{ secrets.POLYGON_RPC_URL }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          MAX_MIN="${{ github.event.inputs.max_minutes || '170' }}"
+          python3 scripts/pm_realtime_alerts.py \
+            --mode auto \
+            --wallets live_wallets.json \
+            --live-cards live_cards.json \
+            --book-tape data/book_tape \
+            --refresh-book-tape-raw \
+            --out-dir pmdata/pm_realtime_alerts \
+            --min-usd 250 \
+            --min-edge-pts -0.5 \
+            --discord-min-edge-pts 0.0 \
+            --poll-seconds 20 \
+            --max-minutes "$MAX_MIN" \
+            --prime
+      - name: Commit append-only alerts
+        if: env.SKIP != '1' && always()
+        run: |
+          python3 - <<'PY'
+          import os, sys, datetime as dt
+          sys.path.insert(0, "scripts")
+          import scan_pm_holders as H
+          root = os.path.join("pmdata", "pm_realtime_alerts")
+          if not os.path.isdir(root):
+              sys.exit(0)
+          sports = [s for s in ("nba", "nfl") if os.path.isdir(os.path.join(root, s))]
+          if not sports:
+              sys.exit(0)
+          ok = H.commit_push("pmdata", "pm_realtime_alerts", sports, "pm_realtime_alerts: " + dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC") + " [skip ci]")
+          sys.exit(0 if ok else 1)
+          PY
