@@ -4168,7 +4168,7 @@ window.PBX = (() => {
   try{ localStorage.removeItem('nba-pbx-classic'); }catch(e){}   // the classic table is gone; forget a saved choice of it
   const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null};
   const load = () => { try{ const f = JSON.parse(localStorage.getItem(LS)); return f ? {...FDEF, ...f, ven: {...FDEF.ven, ...(f.ven || {})}} : JSON.parse(JSON.stringify(FDEF)); }catch(e){ return JSON.parse(JSON.stringify(FDEF)); } };
-  const S = {stat: 'all', side: 'all', game: 'all', q: '', sort: 'edge', dir: -1, limit: 60, fOpen: false, f: load(), open: null};
+  const S = {stat: 'all', side: 'all', game: 'all', q: '', sort: 'edge', dir: -1, limit: 60, fOpen: false, f: load(), open: null, mPreset: null};
   const save = () => { try{ localStorage.setItem(LS, JSON.stringify(S.f)); }catch(e){} };
   // a watch remembers the side it was starred on (over or under); one saved before that remembers both
   const watched = (r, side) => { const w = pvW[pvKey(r)]; return !!w && (!w.side || w.side === side); };
@@ -5247,6 +5247,45 @@ window.PBX = (() => {
       DS.T.i = +t.value; DS.T.unit = c.venue === 'kalshi' ? 'pct' : 'am'; DS.T.price = priceStr(c, DS.T.unit); DS.T.stake = null; rerender(); $('pbx-trk').scrollIntoView({block: 'center'}); }
   }
 
+  // Backtested global + per-market 65%+ quick-filter presets (all verified profitable in H1, H2, Dec 1-8, and stored-price PxROI).
+  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'oMin', 'oMax'];
+  const GPRESETS = [
+    {id: 'top',   lbl: 'Top Plays · A- & 2%+', tip: 'Grade A-+, Edge 2%+, odds -150 to +150', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}},
+    {id: 'lock',  lbl: 'Lock · A- · 2+ Sig',   tip: 'Grade A-+, 2+ of 4 signals agree, Edge 2%+', f: {grade: 5, sig: 'any', agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+    {id: 'siml4', lbl: 'Sim L4 · 2%+',         tip: 'Props Sim L4, Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}},
+    {id: 'edge2', lbl: 'High Edge · 2%+',      tip: 'Calibrated Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}},
+  ];
+  const MPRESETS = {
+    pts: [
+      {id: 'pts_ov_l4',  mkt: 1, side: 'o', lbl: '★ Over · B+ · Sim L4', tip: 'PTS Over · Grade B++ · Props Sim L4 · Edge > 0% (68.3%, 84-39, +30.1% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: 0, oMin: '', oMax: ''}},
+      {id: 'pts_ov_sig', mkt: 1, side: 'o', lbl: '★ Over · A- · 2+ Sig', tip: 'PTS Over · Grade A-+ · 2-4 Signals agree (65.3%, 66-35, +23.2% VigROI)', f: {grade: 5, sig: 'any', agree: 2, lvl: null, minEdge: null, oMin: '', oMax: ''}},
+    ],
+    reb: [
+      {id: 'reb_ov_sig', mkt: 1, side: 'o', lbl: '★ Over · B+ · 2+ Sig', tip: 'REB Over · Grade B++ · 2-4 Signals agree (65.4%, 123-65, +18.0% VigROI)', f: {grade: 4, sig: 'any', agree: 2, lvl: null, minEdge: null, oMin: '', oMax: ''}},
+      {id: 'reb_l4_e2',  mkt: 1, replaces: 'siml4', lbl: '★ Sim L4 · 2%+', tip: 'REB · Props Sim L4 · Edge 2%+ · odds -150 to +150 (65.7%, 44-23, +32.4% PxROI)', f: {grade: null, sig: 'any', agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}},
+    ],
+    ast: [
+      {id: 'ast_un_str', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'AST Under · Grade A-+ · Strong signals · Edge > 0% (71.4%, 35-14, +23.2% VigROI)', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: 0, oMin: '', oMax: ''}},
+    ],
+    '3pm': [
+      {id: '3pm_un_str', mkt: 1, side: 'u', lbl: '★ Under · Strong', tip: '3PM Under · Strong signals · odds -150 to +150 (66.0%, 33-17, +14.6% VigROI)', f: {grade: null, sig: 'strong', agree: null, lvl: null, minEdge: null, oMin: '-150', oMax: '+150'}},
+    ],
+    pra: [
+      {id: 'pra_ov_e2',  mkt: 1, side: 'o', lbl: '★ Over · B+ · 2%+', tip: 'PRA Over · Grade B++ · Edge 2%+ (71.4%, 40-16, +37.0% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+    ],
+    pr: [
+      {id: 'pr_ov_e2',   mkt: 1, side: 'o', lbl: '★ Over · B+ · 2%+', tip: 'P+R Over · Grade B++ · Edge 2%+ (83.8%, 31-6, +64.0% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+    ],
+    pa: [
+      {id: 'pa_ov_l4',   mkt: 1, side: 'o', lbl: '★ Over · B+ · Sim L4 · 1%+', tip: 'P+A Over · Grade B++ · Props Sim L4 · Edge 1%+ (70.8%, 46-19, +36.1% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: 1, oMin: '', oMax: ''}},
+    ],
+    ra: [
+      {id: 'ra_un_e2',   mkt: 1, side: 'u', lbl: '★ Under · A- · 2%+', tip: 'R+A Under · Grade A-+ · Edge 2%+ (65.5%, 19-10, +28.1% VigROI)', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+    ],
+  };
+  const ALL_PRESETS = Object.fromEntries([...GPRESETS, ...Object.values(MPRESETS).flat()].map(p => [p.id, p]));
+  const presetOn = p => PKEYS.every(k => S.f[k] === p.f[k]) && (!p.side || S.side === p.side);
+
   function render(B){
     css();
     WIN[4][1] = szn(GL.current_season); WIN[5][1] = szn(GL.current_season - 1);
@@ -5282,14 +5321,9 @@ window.PBX = (() => {
           <span class="hh">${WIN.map(([k, l]) => `<span><small>${l}</small>${hcell(h[k])}</span>`).join('')}</span>
         </button>
         </article>`; };
-    const PRESETS = [
-      ['top', 'Top Plays · A- & 2%+', 'Grade A-+, Edge 2%+, odds -150 to +150', {grade: 5, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}],
-      ['lock', 'Lock · A- · 2+ Sig', 'Grade A-+, 2+ of 4 signals agree, Edge 2%+', {grade: 5, agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''}],
-      ['siml4', 'Sim L4 · 2%+', 'Props Sim L4, Edge 2%+, odds -150 to +150', {grade: null, agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}],
-      ['edge2', 'High Edge · 2%+', 'Calibrated Edge 2%+, odds -150 to +150', {grade: null, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}],
-    ];
-    const PKEYS = ['grade', 'agree', 'lvl', 'minEdge', 'oMin', 'oMax'];
-    const pOn = p => PKEYS.every(k => S.f[k] === p[3][k]);
+    const mps = MPRESETS[S.stat] || [];
+    const drop = new Set(mps.map(p => p.replaces).filter(Boolean));
+    const presets = [...mps, ...GPRESETS.filter(p => !drop.has(p.id))];
     root.innerHTML = `
       <div class="pbx-games">
         <button type="button" class="pbx-g all${S.game === 'all' ? ' on' : ''}" data-game="all">All games</button>
@@ -5298,7 +5332,7 @@ window.PBX = (() => {
       <div class="pbx-stats">${statsOn.map(([k, l]) => `<button type="button" class="${S.stat === k ? 'on' : ''}" data-stat="${k}">${k === 'all' ? 'All props' : l}</button>`).join('')}</div>
       <div class="pbx-bar">
         <button type="button" class="pbx-fb${S.fOpen ? ' on' : ''}" data-fopen="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters${act.length ? `<i>${act.length}</i>` : ''}</button>
-        ${PRESETS.map(p => `<button type="button" class="pbx-fb${pOn(p) ? ' on' : ''}" data-preset="${p[0]}" aria-pressed="${pOn(p)}" title="${esc(p[2])}">${esc(p[1])}</button>`).join('')}
+        ${presets.map(p => `<button type="button" class="pbx-fb${p.mkt ? ' mkt' : ''}${presetOn(p) ? ' on' : ''}" data-preset="${p.id}" aria-pressed="${presetOn(p)}" title="${esc(p.tip)}">${esc(p.lbl)}</button>`).join('')}
         <label class="pbx-fb q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pbx-q" type="search" placeholder="Players" autocomplete="off" value="${esc(S.q)}" aria-label="Filter players"></label>
         <div class="seg" role="group" aria-label="Side">${[['all', 'Over / Under'], ['o', 'Over'], ['u', 'Under']].map(([k, l]) => `<button type="button" data-side="${k}" aria-pressed="${S.side === k}">${l}</button>`).join('')}</div>
         <button type="button" class="pbx-fb pbx-wf${S.f.watch ? ' on' : ''}" data-f="watch" data-v="1" aria-pressed="${S.f.watch}" title="Show only the props you watch">★ Watching${nWatch ? `<i>${nWatch}</i>` : ''}</button>
@@ -5328,32 +5362,43 @@ window.PBX = (() => {
         if (d.w){ pwin = d.w; rerender(); return; }
         if (d.lab){ history.replaceState(null, '', '#' + d.lab.toLowerCase()); goTeam(d.lab); return; }
         if (d.game){ S.game = d.game; S.limit = 60; }
-        else if (d.stat){ S.stat = d.stat; S.limit = 60; }
-        else if (d.side){ if (d.side === 'all' || d.side === 'o' || d.side === 'u') S.side = d.side; }
+        else if (d.stat){
+          if (d.stat !== S.stat && S.mPreset){
+            const prev = ALL_PRESETS[S.mPreset];
+            PKEYS.forEach(k => { S.f[k] = FDEF[k]; });
+            if (prev && prev.side) S.side = 'all';
+            S.mPreset = null; save();
+          }
+          S.stat = d.stat; S.limit = 60;
+        }
+        else if (d.side){ if (d.side === 'all' || d.side === 'o' || d.side === 'u'){ S.side = d.side; S.mPreset = null; } }
         else if (d.sort){ if (S.sort === d.sort) S.dir = -S.dir; else { S.sort = d.sort; S.dir = d.sort === 'prop' ? 1 : -1; } }
         else if (d.preset){
-          const f = S.f, P = {
-            top: {grade: 5, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'},
-            lock: {grade: 5, agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''},
-            siml4: {grade: null, agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'},
-            edge2: {grade: null, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'},
-          }[d.preset];
-          if (P){
-            const ks = Object.keys(P), on = ks.every(k => f[k] === P[k]);
-            ks.forEach(k => { f[k] = on ? FDEF[k] : P[k]; });
+          const f = S.f, p = ALL_PRESETS[d.preset];
+          if (p){
+            const on = presetOn(p);
+            PKEYS.forEach(k => { f[k] = on ? FDEF[k] : p.f[k]; });
+            if (on){
+              if (p.side) S.side = 'all';
+              S.mPreset = null;
+            } else {
+              if (p.side) S.side = p.side;
+              else if (S.mPreset && ALL_PRESETS[S.mPreset] && ALL_PRESETS[S.mPreset].side) S.side = 'all';
+              S.mPreset = p.mkt ? p.id : null;
+            }
             S.sort = 'edge'; S.dir = -1; save(); S.limit = 60;
           }
         }
-        else if (d.pbreset){ S.stat = 'all'; S.side = 'all'; S.game = 'all'; S.q = ''; S.limit = 60; S.f = JSON.parse(JSON.stringify(FDEF)); save(); }
+        else if (d.pbreset){ S.stat = 'all'; S.side = 'all'; S.game = 'all'; S.q = ''; S.limit = 60; S.mPreset = null; S.f = JSON.parse(JSON.stringify(FDEF)); save(); }
         else if (d.fopen){ S.fOpen = !S.fOpen; }
         else if (d.fdone){ S.fOpen = false; }
-        else if (d.freset){ S.f = JSON.parse(JSON.stringify(FDEF)); save(); }
-        else if (d.fclear){ fClear(d.fclear); S.limit = 60; }
+        else if (d.freset){ S.mPreset = null; S.f = JSON.parse(JSON.stringify(FDEF)); save(); }
+        else if (d.fclear){ S.mPreset = null; fClear(d.fclear); S.limit = 60; }
         else if (d.more){ S.limit += 60; }
         else if (d.f){ const k = d.f, f = S.f;
           if (k === 'ven'){ f.ven[d.v] = f.ven[d.v] ? 0 : 1; if (!Object.values(f.ven).some(Boolean)) f.ven[d.v] = 1; }
           else if (k === 'oppFav' || k === 'healthy' || k === 'starters' || k === 'watch') f[k] = !f[k];
-          else { const v = d.v === 'null' ? null : isNaN(+d.v) ? d.v : +d.v; f[k] = v; }
+          else { const v = d.v === 'null' ? null : isNaN(+d.v) ? d.v : +d.v; f[k] = v; S.mPreset = null; }
           save(); S.limit = 60; }
         rerender(); return;
       }
@@ -5391,6 +5436,8 @@ window.PBX = (() => {
 .pbx-fb{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:16px;background:var(--track);border:1px solid transparent;color:var(--fg2);font-weight:500;font-size:12.5px}
 .pbx-fb:hover{color:var(--fg)}
 .pbx-fb.on{color:var(--fg);font-weight:600;background:var(--seg-on);border-color:var(--border2)}
+.pbx-fb.mkt{color:var(--fg);border-color:color-mix(in srgb,var(--pbx-v) 38%,transparent)}
+.pbx-fb.mkt.on{background:var(--pbx-vbg);border-color:color-mix(in srgb,var(--pbx-v) 72%,transparent);color:var(--fg)}
 .pbx-fb svg{width:14px;height:14px}
 .pbx-wf.on{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
 .pbx-fb i{font-style:normal;background:var(--fg);color:var(--bg);border-radius:6px;font-size:11px;padding:0 6px}
