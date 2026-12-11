@@ -118,3 +118,14 @@ No UI change in this PR. The page reads only `result` and `close` rows (`sv2-rec
 list and frozen list are identical with and without the 225 new rows). Showing the Pinnacle close next to the Polymarket close is a design decision, not plumbing: the label "vs the close" is
 Polymarket's today, only 48 of 225 plays have a Pinnacle close after the cut (NFL 4, CBB 2), and the rest are prices against Pinnacle's fair at the cut. It needs its own label, a small-sample tag, and a decision
 on whether tiers get a column. Recommended once forward CBB has a few dozen plays with a close after the cut.
+
+## Update 2026-12-04: CBB now gets a close
+
+The table above (dated before 2026-11-16) says CBB has no stored Polymarket close. That was true then and is left as written. `data/pm_closes.json` on main now holds CBB closes (771 games, Nov 16 to Dec 3),
+so `scripts/grade_side_cards.py` no longer skips CBB for closes (`NO_CLOSES` is `{"cfb"}`). CFB still has none and is still read on ROI only. The registered text of `docs/sharp-card-prereg-cbb.md`
+(which says CBB CLV is "not available") is not changed; this note is the record that the data changed after it was registered.
+
+Effect, measured on a scratch copy of the `pm_record` rows on pm-holders-data (nothing written to a data branch): CBB graded result rows 1,332, with a close before 0, after 1,193 (139 have no close for their game and
+wait as "no close stored yet"). Mean CLV on the 1,193 rows is -0.0005 (-0.05 points of probability, se 0.0003); 429 of them are exactly 0 (the last quote before kickoff equals the price at the cut). These rows repeat the same
+market across the lock, shown-size and shadow plays, so on distinct card, market and side it is n = 213, mean -0.0005, se 0.0008. Neither is distinguishable from 0. Close rows are append-only and keyed `...|close`, so the
+next scheduled run backfills them for the CBB plays already graded.

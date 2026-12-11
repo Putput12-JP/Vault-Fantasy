@@ -343,9 +343,12 @@ def _absorb_tip(dest, src, log_path, workspace):
     """
     try:
         sys.path.insert(0, os.path.join(workspace, 'scripts'))
-        from publish_sharp_data import absorb_plays
+        from publish_sharp_data import absorb_plays, absorb_ledger
         log = log_path if log_path and os.path.isfile(log_path) else None
         absorb_plays(dest, src, log, stamp_workspace=workspace)
+        for name in LEDGERS:
+            if name != 'v2_plays.json':
+                absorb_ledger(dest, src, name)
         return None
     except (Exception, SystemExit) as e:
         print('v2 lock absorb skipped', type(e).__name__, str(e)[:200], flush=True)
@@ -371,8 +374,9 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
             err = _absorb_tip(dest, tmp, log_path, workspace)
             if err:
                 return 'absorb-fail'
+            # watch/passed were merged with the tip in _absorb_tip; a plain copy here would erase rows another job pushed.
             for f in changed:
-                if f == 'v2_plays.json':
+                if f in LEDGERS:
                     continue
                 src_f, dest_f = os.path.join(tmp, f), os.path.join(dest, f)
                 if os.path.isfile(src_f):

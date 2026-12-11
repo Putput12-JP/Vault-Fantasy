@@ -59,14 +59,9 @@ def stamp_caps(path, workspace=None):
         raise PublishError('stamp-caps failed (exit %s): %s' % (r.returncode, _scrub((r.stderr or r.stdout or '')[-300:]).strip().replace('\n', ' ')))
 
 
-def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
-    """Keep dest's first-sight and graded fields for any id dest already has; add missing dest ids;
-    re-assert lock-log rows. Write ONLY dest/v2_plays.json. Never mutates src. Then stamp caps."""
-    dpath, spath = os.path.join(dest, 'v2_plays.json'), os.path.join(src, 'v2_plays.json')
-    if not os.path.isfile(spath) and not os.path.isfile(dpath):
-        return
-    ours = json.load(open(spath)) if os.path.isfile(spath) else {'v': 1, 'plays': {}}
-    tip = json.load(open(dpath)) if os.path.isfile(dpath) else {'v': 1, 'plays': {}}
+def _union_rows(ours, tip):
+    """Plays/tombstones after merging the tip into this run's ledger: dest's first-sight and graded fields win for ids dest has,
+    ids only dest has are added, tombstoned ids stay gone."""
     tomb = dict(ours.get('merged') or {})
     tomb.update(tip.get('merged') or {})
     plays = dict(ours.get('plays') or {})
@@ -85,6 +80,18 @@ def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
             for k in ('status', 'units', 'actual', 'close', 'clv', 'closeFrom', 'settledAt', 'voidWhy', 'regraded', 'actualSrc', 'statWeek'):
                 if k in row:
                     have[k] = row[k]
+    return plays, tomb
+
+
+def absorb_ledger(dest, src, name, lock_log=None):
+    """Merge the tip's copy of one V2 ledger (dest/name) into this run's copy (src/name) and write dest/name only. Never mutates src.
+    Used for v2_watch.json and v2_passed.json (the NBA lock job writes them between polls) and, with a lock log, v2_plays.json."""
+    dpath, spath = os.path.join(dest, name), os.path.join(src, name)
+    if not os.path.isfile(spath) and not os.path.isfile(dpath):
+        return None
+    ours = json.load(open(spath)) if os.path.isfile(spath) else {'v': 1, 'plays': {}}
+    tip = json.load(open(dpath)) if os.path.isfile(dpath) else {'v': 1, 'plays': {}}
+    plays, tomb = _union_rows(ours, tip)
     if lock_log:
         if not os.path.isfile(lock_log):
             raise PublishError('lock log not found: ' + lock_log)
@@ -98,7 +105,15 @@ def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
     os.makedirs(dest, exist_ok=True)
     with open(dpath, 'w') as f:
         json.dump(merged, f, separators=(',', ':'))
-    stamp_caps(dpath, stamp_workspace or ROOT)
+    return dpath
+
+
+def absorb_plays(dest, src, lock_log=None, stamp_workspace=None):
+    """Keep dest's first-sight and graded fields for any id dest already has; add missing dest ids;
+    re-assert lock-log rows. Write ONLY dest/v2_plays.json. Never mutates src. Then stamp caps."""
+    dpath = absorb_ledger(dest, src, 'v2_plays.json', lock_log)
+    if dpath:
+        stamp_caps(dpath, stamp_workspace or ROOT)
 
 
 def _copy_tree(src, dest, skip=()):
@@ -127,13 +142,10 @@ def prepare_dest(dest, src, lock_log=None):
     """dest must already be the sharp-data tip. Copy this run's non-ledger files, then absorb ledgers into dest only."""
     _copy_tree(src, dest, skip=LEDGERS)
     absorb_plays(dest, src, lock_log)
-    # watch/passed are not lock-absorbed; copy this run's files after absorb so dest keeps tip plays.
+    # watch/passed get the same id-union as plays (NBA lock job writes them to sharp-data between polls); no lock-log reassert or cap stamp.
     for name in LEDGERS:
-        if name == 'v2_plays.json':
-            continue
-        s = os.path.join(src, name)
-        if os.path.isfile(s):
-            shutil.copy2(s, os.path.join(dest, name))
+        if name != 'v2_plays.json':
+            absorb_ledger(dest, src, name)
 
 
 def publish(src, repo, lock_log=None, retries=2):
