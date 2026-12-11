@@ -13505,6 +13505,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-11T16:00', tag:'Improved', title:'A new way to pick your product',
+    items:['The product picker is now a set of cards: the product you pick fills the big card, and the others sit beside it ready to tap.','Press 1, 2 or 3 to switch products and Enter to open on a keyboard.','Vault remembers the last product you opened and shows it first next time.','Products that are not on your plan show a lock instead of an open button.'] },
   { ts:'2026-12-11T15:30', tag:'Fixed', title:'NBA Props Track Record: sportsbook-only pricing',
     items:['Excluded thin Polymarket exchange asks (which could log extreme prices like -9900) from NBA prop lean pricing and historical unit records so Grade and Signal ROI reflects real sportsbook odds.'] },
   { ts:'2026-12-11T15:00', tag:'Improved', title:'Sharps, Sharp Accounts and Plays: clearer signals and honest records',
