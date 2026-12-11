@@ -93,7 +93,7 @@
     return p.facts && isNum(p.facts.pts) ? p.facts.pts : null;
   }
   /* sortable columns. dir is the first-click direction: 1 ascending, -1 descending. Freezes is the default and is the only one with bands. */
-  var SORTS = { freeze: { label: 'Freezes', dir: 1 }, price: { label: 'Price', dir: -1 }, fair: { label: 'vs fair', dir: -1 }, tier: { label: 'Tier', dir: 1 }, size: { label: 'Size', dir: -1 } };
+  var SORTS = { freeze: { label: 'Freezes', dir: 1 }, price: { label: 'Price', dir: -1 }, fair: { label: 'vs fair', dir: -1 }, tier: { label: 'Move & value', dir: 1 }, size: { label: 'Size', dir: -1 } };
   var SORT_ORDER = ['freeze', 'price', 'fair', 'tier', 'size'];
   function cleanSort(o) {
     var k = o && SORTS[o.k] ? o.k : 'freeze';
@@ -104,11 +104,24 @@
     if (!SORTS[k]) return cleanSort(cur);
     return cur && cur.k === k ? { k: k, dir: -cur.dir } : { k: k, dir: SORTS[k].dir };
   }
+  var MG_SORT = { A: 0, B: 1, C: 2, D: 3 };
+  function mgRank(p) {
+    var b = mgBlock(p);
+    if (!b) return null;
+    if (b.against === true) return 5;
+    if (b.letter in MG_SORT) return MG_SORT[b.letter];
+    return 4;
+  }
   function sortValue(p, k) {
     if (k === 'freeze') return isNum(p.cut) ? p.cut : null;
     if (k === 'price') return isNum(p.sf.price) ? p.sf.price : null;
     if (k === 'fair') return fairPts(p);
-    if (k === 'tier') { var i = copy.tierOrder.indexOf(p.tier); return i < 0 ? null : i; }
+    if (k === 'tier') {
+      var mr = mgRank(p);
+      if (mr != null) return mr;
+      var i = copy.tierOrder.indexOf(p.tier);
+      return i < 0 ? null : i;
+    }
     if (k === 'size') return p.units > 0 ? p.units : 0;
     return null;
   }
@@ -144,6 +157,41 @@
     var pts = fairPts(p);
     if (pts == null) return { text: '', tone: null };
     return { text: pts === 0 ? '0' : fmt.line(pts, { signed: true }), tone: pts > 0 ? 'pos' : pts < 0 ? 'neg' : 'zero' };
+  }
+  function amerProb(o) { return isNum(o) && o !== 0 ? (o < 0 ? (-o) / (-o + 100) : 100 / (o + 100)) : null; }
+  /* Executable cross-book / Novig price value against Pinnacle's no-vig fair (stored fields only, never invented).
+     Checks fresh Novig ask (<= 30 min, live card) and stored US best book on the same line; returns the better executable quote vs fair. */
+  function bookValueCell(p) {
+    var fair = vsFairOf(p);
+    if (fair == null) return null;
+    var m = mktOf(p.game, p.g), vf = m && m.v2 && m.v2.vs_fair, ex = m && m.v2 && m.v2.exec, cands = [];
+    var nv = novigOf(p);
+    if (nv && nv.fresh && validP(nv.px)) {
+      cands.push({ venue: 'Novig', px: nv.px, odds: fmt.american(nv.px), pts: Math.round((fair - nv.px) * 1000) / 10, preFee: true });
+    }
+    var ub = ex && isObj(ex.us_best) ? ex.us_best : null;
+    if (ub) {
+      var sameLine = p.g === 'ml' || !isNum(ub.line) || !isNum(vf && vf.line) || Math.abs(ub.line - vf.line) <= 0.01;
+      var uPx = validP(ub.px) ? ub.px : amerProb(ub.odds);
+      if (sameLine && validP(uPx) && isNum(ub.odds)) {
+        var bk = ub.book && BOOKS.indexOf(ub.book) >= 0 ? ub.book : 'US book';
+        cands.push({ venue: bk, px: uPx, odds: amer(ub.odds), pts: Math.round((fair - uPx) * 1000) / 10, preFee: false });
+      }
+    }
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return b.pts - a.pts; });
+    var best = cands[0];
+    var state = best.pts >= 0 ? 'value' : best.pts > -1.0 ? 'near' : 'gone';
+    var ptsTxt = best.pts === 0 ? 'even' : fmt.line(best.pts, { signed: true }) + ' pts';
+    var label = state === 'gone' ? 'Price gone (' + ptsTxt + ')' : best.venue + ' ' + ptsTxt + ' vs fair';
+    var tip = best.venue + (best.odds ? ' ' + best.odds : '') + ' (' + fmt.cents(best.px) + ') vs Pinnacle fair ' + fmt.cents(fair) +
+      (best.preFee ? ' (before fees)' : '') + '. Context only.';
+    return { venue: best.venue, px: best.px, odds: best.odds, pts: best.pts, state: state, label: label, tip: tip, preFee: best.preFee };
+  }
+  function bookValueChipHtml(p) {
+    var bv = bookValueCell(p);
+    if (!bv) return '';
+    return '<span class="sv2-bv sv2-bv--' + bv.state + '" data-bv="' + bv.state + '" title="' + esc(bv.tip) + '">' + esc(bv.label) + '</span>';
   }
   /* Action Network splits on the play's own side: whole percents, or null when the market has none */
   function splitCell(p) {
@@ -304,7 +352,7 @@
     tier: ['all'].concat(copy.tierOrder),
     market: ['all'].concat(T.marketOrder),
     starts: ['all', 'hour', 'today'],
-    moves: ['all', 'pin', 'line']
+    moves: ['all', 'toward', 'value', 'pin', 'line']
   };
   function cleanFilters(o) {
     var f = { sport: 'all', tier: 'all', market: 'all', starts: 'all', moves: 'all' };
@@ -368,10 +416,13 @@
       return '<span class="sv2-fl" data-flag="' + c.k + '" title="' + esc(c.tip) + '">' + flagIcon(c.state) + '<span>' + esc(c.text) + '</span><span class="sv2-sr">. ' + esc(c.tip) + '</span></span>';
     }).join('') + '</span>';
   }
-  /* the Filters group: which plays had a Pinnacle move or a market move (either direction), from the stored flags only */
+  /* the Filters group: which plays had a Pinnacle move, market move, Move Grade A/B/C toward, or executable book/Novig value vs fair */
   function movesOf(p) {
     var f = flagsOf(p), a = f && flagState(f.pin), c = f && flagState(f.line);
-    return { pin: a === 'toward' || a === 'away', line: c === 'toward' || c === 'away', any: !!f };
+    var g = mgOf(p), bv = bookValueCell(p);
+    var toward = !!(g && g.kind === 'letter');
+    var value = !!(bv && bv.state === 'value');
+    return { pin: a === 'toward' || a === 'away', line: c === 'toward' || c === 'away', toward: toward, value: value, any: !!(f || toward || value) };
   }
 
   /* ---- the Move grade label (rule mg-1, docs/sharp-movegrade-prereg.md): a description of how far the market moved toward the play, read from the stored v2.move_grade.
@@ -883,7 +934,7 @@
     var date = ctx.date;
     var head = '<div class="sv2-wu-hd sv2-ac-hd"><div class="sv2-wu-hl1"><h3 class="sv2-wu-t sv2-ac-t" id="' + id + '-t"><span class="sv2-sr">The read on </span>' + esc(p.g === 'ml' ? sf.side + ' ML' : playTitle(p.game, p.g, sf)) + '</h3></div>' +
       (date ? '<span class="sv2-wu-date">' + esc(date) + '</span>' : '') + '</div>';
-    var sub = '<p class="sv2-ac-sub"><span>' + esc(gameLabel(p.game)) + ', ' + esc(marketLabel(p.g)) + '</span>' + ui.tier(p.tier) + '</p>';
+    var sub = '<p class="sv2-ac-sub"><span>' + esc(gameLabel(p.game)) + ', ' + esc(marketLabel(p.g)) + '</span>' + bookValueChipHtml(p) + '</p>';
     /* the plain sentences: the label's sentence when there is a label, else the first takeaway sentence; the rest of the takeaway follows, its closer is the note */
     var tk = ctx.tk, closer = tk[tk.length - 1], body = tk.slice(0, -1), lead = mgs;
     if (!lead && body.length) lead = body.shift();
@@ -1065,8 +1116,8 @@
     collectPlays: collectPlays, sortPlays: sortPlays, groupBands: groupBands, reasonOf: reasonOf, evidenceLines: evidenceLines,
     contextRows: contextRows, passes: passes, cleanFilters: cleanFilters, playTitle: playTitle, gameLabel: gameLabel, nextCut: nextCut,
     execLines: execLines, fairLine: fairLine,
-    SORTS: SORTS, SORT_ORDER: SORT_ORDER, cleanSort: cleanSort, nextSort: nextSort, sortFlat: sortFlat, viewOf: viewOf, fairPts: fairPts,
-    vsFairCell: vsFairCell, splitCell: splitCell, walletsCell: walletsCell, sizeCell: sizeCell,
+    SORTS: SORTS, SORT_ORDER: SORT_ORDER, cleanSort: cleanSort, nextSort: nextSort, sortFlat: sortFlat, viewOf: viewOf, fairPts: fairPts, mgRank: mgRank,
+    vsFairCell: vsFairCell, bookValueCell: bookValueCell, bookValueChipHtml: bookValueChipHtml, splitCell: splitCell, walletsCell: walletsCell, sizeCell: sizeCell, leadPick: leadPick,
     flagsOf: flagsOf, flagChips: flagChips, chipsHtml: chipsHtml, movesOf: movesOf, chartPoints: chartPoints, stepPath: stepPath, extremes: extremes, seriesOf: seriesOf,
     chartTable: chartTable, moneyOf: moneyOf, sideRows: sideRows, limitMoney: limitMoney, takeaway: takeaway, limitLine: limitLine, fullChips: fullChips, writeupHtml: writeupHtml, mgMoveSentence: mgMoveSentence, tileFacts: tileFacts, spreadOf: spreadOf, spreadWindow: spreadWindow, limitRow: limitRow, detailFor: detailFor, whyToggle: whyToggle, alertCardHtml: alertCardHtml, shareDataOf: shareDataOf, shareButtonHtml: shareButtonHtml, booksUsed: booksUsed,
     rowHtml: rowHtml, theadHtml: theadHtml, priceHtml: priceHtml, COLS: COLS, novigGap: novigGap, gapTxt: gapTxt, gapWords: gapWords, gapPct: gapPct, novigAge: novigAge, novigTile: novigTile, novigSentence: novigSentence, novigText: novigText, novigOf: novigOf, pmAskOf: pmAskOf, pmAskText: pmAskText, vsFairOf: vsFairOf, priceChips: priceChips, priceWhy: priceWhy, PRICE_WHY: PRICE_WHY, mgOf: mgOf, mgChipHtml: mgChipHtml, mgBadgeHtml: mgBadgeHtml, mgSentence: mgSentence, mgWhy: mgWhy, MGC: MGC,
@@ -1244,7 +1295,7 @@
   /* ---- the plays table ---- */
   var COLS = [
     { c: 'time', label: 'Freezes', k: 'freeze' }, { c: 'sport', label: 'Sport' }, { c: 'play', label: 'Play' }, { c: 'mkt', label: 'Market' },
-    { c: 'px', label: 'Price', k: 'price' }, { c: 'fair', label: 'vs fair (pts)', k: 'fair' }, { c: 'tier', label: 'Tier and move', k: 'tier' },
+    { c: 'px', label: 'Price', k: 'price' }, { c: 'fair', label: 'vs fair (pts)', k: 'fair' }, { c: 'tier', label: 'Move & value', k: 'tier' },
     { c: 'spl', label: 'Bets vs money on the play' }, { c: 'wal', label: 'Wallets that beat the close' }, { c: 'size', label: 'Size', k: 'size' },
     { c: 'chev', label: '', sr: 'Details' }
   ];
@@ -1275,10 +1326,17 @@
     return z.text ? '<span class="sv2-nosize">' + esc(z.text) + '</span>' : '';
   }
 
+  function moveValueCellHtml(p) {
+    var mg = mgChipHtml(p), bv = bookValueChipHtml(p);
+    if (!mg && !bv) return '<span class="sv2-tb-na">Quiet</span>';
+    return mg + bv;
+  }
+
   function rowHtml(p, st, sameKeys) {
     var open = !!st.open[p.key], id = keyId('sv2-sp-x-', p.key);
-    var title = playTitle(p.game, p.g, p.sf), c = fmt.cents(p.sf.price), reason = reasonOf(p), vf = vsFairCell(p);
-    var label = title + ', ' + gameLabel(p.game) + ', ' + (copy.tier[p.tier] ? copy.tier[p.tier].word : '') + '. ' + (reason || '');
+    var title = playTitle(p.game, p.g, p.sf), c = fmt.cents(p.sf.price), vf = vsFairCell(p);
+    var bv = bookValueCell(p);
+    var label = title + ', ' + gameLabel(p.game) + (bv ? ', ' + bv.label : '');
     var ncol = COLS.length;
     var tr = '<tr class="sv2-tb-r' + (open ? ' is-open' : '') + '" data-key="' + esc(p.key) + '" data-tier="' + esc(p.tier) + '">' +
       '<td class="sv2-tb-c c-time sv2-num">' + esc(timeText(p)) + '</td>' +
@@ -1287,7 +1345,7 @@
       '<td class="sv2-tb-c c-mkt">' + esc(marketLabel(p.g)) + '</td>' +
       '<td class="sv2-tb-c c-px sv2-num">' + esc(c || '') + '</td>' +
       '<td class="sv2-tb-c c-fair sv2-num' + (vf.tone ? ' is-' + vf.tone : '') + '">' + esc(vf.text) + '</td>' +
-      '<td class="sv2-tb-c c-tier">' + ui.tier(p.tier) + mgChipHtml(p) + '</td>' +
+      '<td class="sv2-tb-c c-tier">' + moveValueCellHtml(p) + '</td>' +
       '<td class="sv2-tb-c c-spl">' + splitCellHtml(p) + '</td>' +
       '<td class="sv2-tb-c c-wal">' + walletsCellHtml(p) + '</td>' +
       '<td class="sv2-tb-c c-size">' + sizeCellHtml(p) + '</td>' +
@@ -1312,39 +1370,49 @@
       return '<th scope="col" class="c-' + c.c + ' is-sort" aria-sort="' + (on ? (s.dir === 1 ? 'ascending' : 'descending') : 'none') + '"><button type="button" class="sv2-tb-sort sv2-press sv2-press-chip" data-sp-sort="' + c.k + '" data-fid="sort:' + c.k + '">' + esc(c.label) + ui.sortArrow(on, s.dir) + '</button></th>';
     }).join('') + '</tr></thead>';
   }
-  /* ------------------------------------------------------------------ lead ticket (Gemini frontend design pass)
-     The play whose past-winner wallets have the best 30-day ROI, among plays with at least 50 settled bets on record. Every number is a stored
-     field (the side's proven block, the price, the vs-fair points, the shown size). Context only: it does not rank the table, set a size or feed
-     any total. No play qualifies: no lead is drawn. The table below still holds every play. */
-  var LEAD_MIN_BETS = 50;
-  function provenOf(p) { var s = sideAll(mktOf(p.game, p.g), p.sf.side); return s && s.proven || null; }
+  /* ------------------------------------------------------------------ lead ticket (audit 2026-12-10: Move Grade + executable book/Novig price vs fair)
+     Prioritizes a non-total play where the market moved toward the side (Move Grade A/B/C) and/or a US book or fresh Novig quote is still at or
+     better than Pinnacle's no-vig fair. Never leads with a play whose Move Grade is against. Context only: never changes size or gates. */
+  function leadScore(p) {
+    if (!p || p.g === 'total') return null;
+    var g = mgOf(p), bv = bookValueCell(p);
+    if (g && g.kind === 'against') return null;
+    var toward = g && g.kind === 'letter' ? (g.letter === 'A' ? 3 : g.letter === 'B' ? 2 : 1) : 0;
+    var hasVal = bv && bv.state === 'value' ? 1 : 0;
+    if (!toward && !hasVal) return null;
+    return [hasVal && toward ? 2 : hasVal ? 1 : 0, toward, bv ? bv.pts : -99, -(p.cut || 0)];
+  }
   function leadPick(list) {
-    var best = null, bv = null;
+    var best = null, bs = null;
     (list || []).forEach(function (p) {
-      var pr = provenOf(p);
-      if (!pr || !(pr.wallets > 0) || !isNum(pr.l30_roi) || !isNum(pr.w) || !isNum(pr.l) || pr.w + pr.l < LEAD_MIN_BETS) return;
-      if (best == null || pr.l30_roi > bv) { best = p; bv = pr.l30_roi; }
+      var sc = leadScore(p);
+      if (!sc) return;
+      if (!bs) { best = p; bs = sc; return; }
+      for (var i = 0; i < sc.length; i++) {
+        if (sc[i] !== bs[i]) { if (sc[i] > bs[i]) { best = p; bs = sc; } break; }
+      }
     });
     return best;
   }
-  function pctText(x) { return (x >= 0 ? '+' : '') + Math.round(x * 100) + '%'; }
   function leadHtml(list, st) {
     var p = leadPick(list), qual = !!p;
-    if (!p) {   /* no play has a past-winner record of LEAD_MIN_BETS or more: lead with the play that freezes soonest, and show only what is stored for it */
+    if (!p) {
       (list || []).forEach(function (q) { if (isNum(q.cut) && (p == null || q.cut < p.cut)) p = q; });
       if (!p) return '';
     }
-    var pr = provenOf(p), rec = pr && isNum(pr.w) && isNum(pr.l) && pr.w + pr.l > 0, title = playTitle(p.game, p.g, p.sf), c = fmt.cents(p.sf.price), vf = vsFairCell(p), tt = timeText(p);
+    var title = playTitle(p.game, p.g, p.sf), c = fmt.cents(p.sf.price), vf = vsFairCell(p), tt = timeText(p);
+    var bv = bookValueCell(p), mg = mgOf(p);
     var away = SV2.logoUrl(p.game, 'away'), home = SV2.logoUrl(p.game, 'home');
     var big = function (n, l, tone) { return '<div class="sv2-ld-big"><span class="sv2-ld-n' + (tone ? ' is-' + tone : '') + ' sv2-num">' + n + '</span><span class="sv2-ld-l">' + esc(l) + '</span></div>'; };
-    var l20 = qual && pr.last20 && pr.last20.length ? '<div class="sv2-ld-big"><span class="sv2-ld-form" aria-label="Last 20 results">' + pr.last20.map(function (r) { return '<i class="' + (r === 'W' ? 'w' : 'l') + '"></i>'; }).join('') + '</span><span class="sv2-ld-l">last 20</span></div>' : '';
-    return '<section class="sv2-ld" aria-label="' + (qual ? 'Best past-winner ROI' : 'Next to freeze') + '">' +
+    var kLabel = qual ? (bv && bv.state === 'value' && mg && mg.kind === 'letter' ? 'Move toward + book value' : bv && bv.state === 'value' ? 'Executable price vs fair' : 'Move toward side') : 'Next to freeze';
+    var bvTone = bv ? (bv.state === 'value' ? 'pos' : bv.state === 'gone' ? 'neg' : '') : '';
+    return '<section class="sv2-ld" aria-label="' + esc(kLabel) + '">' +
       '<div class="sv2-ld-ph" aria-hidden="true">' + (away ? '<img class="a" src="' + esc(away) + '" alt="" onerror="this.remove()">' : '') + (home ? '<img class="b" src="' + esc(home) + '" alt="" onerror="this.remove()">' : '') + '</div>' +
       '<div class="sv2-ld-body">' +
-      '<div class="sv2-ld-meta"><b class="sv2-ld-k">' + (qual ? 'Best past-winner ROI' : 'Next to freeze') + '</b><span>' + esc(SV2.sportName(p.sport)) + '</span><span>' + esc(marketLabel(p.g)) + '</span>' + (tt ? '<span>Freezes ' + esc(tt) + '</span>' : '') + '</div>' +
+      '<div class="sv2-ld-meta"><b class="sv2-ld-k">' + esc(kLabel) + '</b><span>' + esc(SV2.sportName(p.sport)) + '</span><span>' + esc(marketLabel(p.g)) + '</span>' + (tt ? '<span>Freezes ' + esc(tt) + '</span>' : '') + '</div>' +
       '<div><div class="sv2-ld-t">' + esc(title) + '</div><div class="sv2-ld-s">' + esc(gameLabel(p.game)) + '</div></div>' +
-      '<div class="sv2-ld-row">' + (c ? big(esc(c), 'price') : '') + (vf.text ? big(esc(vf.text), 'vs fair, pts', vf.tone) : '') + (rec ? big(esc(pr.w + '-' + pr.l), plural(pr.wallets, 'past winner', 'past winners') + ' record') : '') + (qual ? big(esc(pctText(pr.l30_roi)), '30-day ROI', pr.l30_roi >= 0 ? 'pos' : 'neg') : '') + l20 + '</div>' +
-      '<div class="sv2-ld-foot">' + ui.tier(p.tier) + sizeCellHtml(p) + '<button type="button" class="sv2-link" data-sp-lead="' + esc(p.key) + '" data-fid="lead:' + esc(p.key) + '">Show details in the table</button></div>' +
+      '<div class="sv2-ld-row">' + (c ? big(esc(c), 'PM price') : '') + (bv ? big(esc((bv.odds || fmt.cents(bv.px)) + ' (' + fmt.line(bv.pts, { signed: true }) + ' pts)'), bv.venue + ' vs fair', bvTone) : (vf.text ? big(esc(vf.text), 'vs fair, pts', vf.tone) : '')) + '</div>' +
+      '<div class="sv2-ld-foot">' + mgChipHtml(p) + bookValueChipHtml(p) + sizeCellHtml(p) + '<button type="button" class="sv2-link" data-sp-lead="' + esc(p.key) + '" data-fid="lead:' + esc(p.key) + '">Show details in the table</button></div>' +
       '</div></section>';
   }
   function tableHtml(vis, st, sameKeys, nowT) {
@@ -1372,7 +1440,9 @@
 
   /* ------------------------------------------------------------------ mount */
   SV2.register('sharps', function mount(el) {
-    var st = { f: loadFilters(), sort: cleanSort(null), wallet: null, open: {}, more: {}, why: {}, ctxOpen: null, ctxN: CTX_STEP, panel: false, deep: null, shell: false, sig: '', lastBands: '' };
+    var initF = loadFilters();
+    initF.tier = 'all';   /* retired 2026-12-10: Evidence Tiers were inverted forward; never trap users in a saved tier filter */
+    var st = { f: initF, showTotals: false, sort: cleanSort(null), wallet: null, open: {}, more: {}, why: {}, ctxOpen: null, ctxN: CTX_STEP, panel: false, deep: null, shell: false, sig: '', lastBands: '' };
     var refs = {}, model = null;
     function on(name, fn) { SV2.on(name, function (a) { if (document.contains(el)) fn(a); }); }   /* a re-mounted tab leaves the old closures behind: they stay quiet */
 
@@ -1382,29 +1452,31 @@
 
     function compute() {
       var cards = store.cards, now = nowT(), all = collectPlays(cards, now);
-      st.hasMoves = all.some(function (p) { var m = movesOf(p); return m.pin || m.line; });
+      st.hasMoves = all.some(function (p) { var m = movesOf(p); return m.any; });
       var same = rules.sameWallet(all.map(function (p) { return { game: p.game, g: p.g }; })), sameMap = {}, sameKeys = {};
       same.forEach(function (r) { sameMap[r.w] = r; r.keys.forEach(function (k) { sameKeys[k] = 1; }); });
       if (st.wallet && !sameMap[st.wallet]) st.wallet = null;
-      var vis = all.filter(function (p) { return passes(p, eff(), null, st.wallet, sameMap); });
+      var f = eff();
+      var baseVis = all.filter(function (p) { return passes(p, f, null, st.wallet, sameMap); });
+      var hideT = !st.showTotals && f.market !== 'total';
+      var hiddenTotals = hideT ? baseVis.filter(function (p) { return p.g === 'total'; }).length : 0;
+      var vis = hideT ? baseVis.filter(function (p) { return p.g !== 'total'; }) : baseVis;
       var ctx = contextRows(cards, all, now);
-      return { now: now, all: all, same: same, sameMap: sameMap, sameKeys: sameKeys, vis: vis, ctx: ctx, next: nextCut(cards, now) };
+      return { now: now, all: all, same: same, sameMap: sameMap, sameKeys: sameKeys, vis: vis, hiddenTotals: hiddenTotals, ctx: ctx, next: nextCut(cards, now) };
     }
 
     /* ---- shell: built once, when the first data lands. One toolbar row: summary on the left, Filters on the right.
        Sport is the host's (Sharp Money header chips); only a host that does not supply one gets V2's own sport strip. ---- */
     var STARTS = [['all', 'All'], ['hour', 'Next hour'], ['today', 'Today']];
-    function eff() { var f = Object.assign({}, st.f), hs = SV2.hostSport(); if (hs != null) f.sport = hs; if (!st.hasMoves) f.moves = 'all'; return f; }
+    function eff() { var f = Object.assign({}, st.f), hs = SV2.hostSport(); if (hs != null) f.sport = hs; f.tier = 'all'; if (!st.hasMoves) f.moves = 'all'; return f; }
     function isPhone() { return !!(window.matchMedia && window.matchMedia('(max-width: 767px)').matches); }
     function groupItems(key) {
-      if (key === 'tier') return [['all', 'All']].concat(copy.tierOrder.map(function (t) { return [t, copy.tier[t].word]; }));
       if (key === 'market') return [['all', 'All']].concat(T.marketOrder.map(function (m) { return [m, T.market[m]]; }));
-      if (key === 'moves') return [['all', 'All'], ['pin', 'Pinnacle moved'], ['line', 'Market line moved']];
+      if (key === 'moves') return [['all', 'All'], ['toward', 'Move toward (A/B/C)'], ['value', 'Book / Novig at fair'], ['pin', 'Pinnacle moved'], ['line', 'Market line moved']];
       return STARTS;
     }
-    var GROUPS_ALL = [['tier', 'Evidence tier'], ['market', 'Market'], ['starts', 'Starts'], ['moves', 'Market moves']];
-    /* the Market moves group exists only while some shown play carries stored flags; a saved value is ignored (eff) while it is hidden */
-    function groups() { return st.hasMoves ? GROUPS_ALL : GROUPS_ALL.slice(0, 3); }
+    var GROUPS_ALL = [['moves', 'Move & book value'], ['market', 'Market'], ['starts', 'Starts']];
+    function groups() { return st.hasMoves ? GROUPS_ALL : GROUPS_ALL.slice(1); }
     function buildShell() {
       st.hasHost = SV2.hostSport() != null;
       var sports = [['all', 'All']].concat(SPORT_ORDER.map(function (s) { return [s, SV2.sportName(s)]; }));
@@ -1514,33 +1586,44 @@
     }
 
     function railHtml(d) {
-      var counts = {}; copy.tierOrder.forEach(function (t) { counts[t] = 0; }); d.all.forEach(function (p) { counts[p.tier]++; });
+      var mvToward = 0, mvAgainst = 0, bvCount = 0, totCount = 0;
+      d.all.forEach(function (p) {
+        var g = mgOf(p), bv = bookValueCell(p);
+        if (g && g.kind === 'letter') mvToward++;
+        if (g && g.kind === 'against') mvAgainst++;
+        if (bv && bv.state === 'value') bvCount++;
+        if (p.g === 'total') totCount++;
+      });
       var nextP = sortPlays(d.all).sort(function (a, b) { return (a.cut || 0) - (b.cut || 0); })[0];
       var h = '';
       if (nextP) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Next to freeze</h2><p><b class="sv2-num" data-sp-cd data-cut="' + nextP.cut + '">' + esc(countdownText(nextP.cut, d.now) || '') + '</b> ' + esc(playTitle(nextP.game, nextP.g, nextP.sf)) + ' <span class="sv2-mut">' + esc(SV2.sportName(nextP.sport)) + '</span></p></section>';
       if (d.same.length) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Same wallet</h2>' + d.same.slice(0, 2).map(function (r) { return '<p><span class="sv2-num">' + esc(fmt.tail(r.w)) + '</span> on ' + r.n + ' plays</p>'; }).join('') + '</section>';
-      h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Tiers</h2><ul class="sv2-sp-tl">' + copy.tierOrder.map(function (t) { return '<li>' + ui.tier(t) + '<span class="sv2-num">' + counts[t] + '</span></li>'; }).join('') + '</ul>';
-      if (d.all.length && !counts.clear) h += '<p class="sv2-sp-note">' + esc(T.tierEmpty) + '</p>';
-      var R = SV2.rec, tf = R && R.tierFile ? R.tierFile() : null, line = tf && R.railLine ? R.railLine(tf, eff().sport) : null, sp = eff().sport;
-      if (line) {
-        h += '<p class="sv2-rec-railn">' + esc(line.label + (sp === 'cfb' ? ', flat 1u, no size shown' : '')) + ':</p><ul class="sv2-rec-railul">' + line.items.map(function (it) {
-          return '<li>' + esc(it.word) + ' <span class="sv2-num">' + esc(it.wl || '') + '</span></li>';
-        }).join('') + '</ul>';
-      } else if (R && R.tierFile && tf) h += '<p class="sv2-rec-railn">' + esc('No tier record for ' + (sp === 'all' ? 'these sports' : SV2.sportName(sp)) + ' yet.') + '</p>';
-      else {
-        var rec = store.cards && store.cards.v2_tier_record;
-        if (rec && typeof rec === 'object') {
-          h += copy.tierOrder.filter(function (t) { return rec[t] && isNum(rec[t].n); }).map(function (t) {
-            var r = rec[t]; return '<p class="sv2-sp-note">' + esc(copy.tier[t].word + ' ' + (fmt.wl(r.w, r.l, r.p) || '') + ', n=' + r.n + '. No verdict until n = 300.') + '</p>';
-          }).join('');
-        }
+      h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Move &amp; book value</h2><ul class="sv2-sp-tl">' +
+        '<li><span>Move toward (A/B/C)</span><span class="sv2-num">' + mvToward + '</span></li>' +
+        '<li><span>Book / Novig at fair</span><span class="sv2-num">' + bvCount + '</span></li>' +
+        '<li><span>Moved against</span><span class="sv2-num">' + mvAgainst + '</span></li>' +
+        '</ul>' +
+        '<p class="sv2-sp-note">Evidence tiers (Clear / Mixed / Thin / Contested) were retired after auditing inverted forward results. Totals are hidden by default (-0.40 pts CLV).</p>';
+      if (totCount > 0) {
+        h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sp-totals data-fid="totals-rail">' + (st.showTotals ? 'Hide totals (' + totCount + ')' : 'Show totals (' + totCount + ')') + '</button></p>';
       }
-      h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sv2-open-record>See the tier record</button></p>';
+      var R = SV2.rec, sp = eff().sport;
+      h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sv2-open-record>See the move &amp; play record</button></p>';
       h += '</section>';
       if (R && R.frozenBox) h += R.frozenBox(sp);   /* the Frozen plays box, from the record module (loads lazily, refreshes itself in place) */
       if (d.ctx.length) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Context</h2><p>' + esc(fmt.n(d.ctx.length)) + ' games with past-winner money on a side, no play <button type="button" class="sv2-sp-lnk" data-sp-ctxgo data-fid="ctxgo">show</button></p></section>';
       h += '<p class="sv2-sp-rec"><a class="sv2-link" href="../new/#vrecord">Play record</a></p>';
       return h;
+    }
+
+    function totalsNoticeHtml(d) {
+      if (d.hiddenTotals > 0) {
+        return '<p class="sv2-sp-totnote"><span class="sv2-num">' + d.hiddenTotals + '</span> ' + (d.hiddenTotals === 1 ? 'total' : 'totals') + ' hidden (negative CLV in audit). <button type="button" class="sv2-sp-lnk" data-sp-totals data-fid="totals-bar">Show totals</button></p>';
+      }
+      if (st.showTotals && d.vis.some(function (p) { return p.g === 'total'; })) {
+        return '<p class="sv2-sp-totnote">Showing totals (negative CLV in audit). <button type="button" class="sv2-sp-lnk" data-sp-totals data-fid="totals-bar">Hide totals</button></p>';
+      }
+      return '';
     }
 
     function sameHtml(d) {
@@ -1586,10 +1669,12 @@
       refreshPanel();
       refs.same.innerHTML = sameHtml(d); refs.same.hidden = !refs.same.innerHTML;
       if (st.ctxOpen == null) st.ctxOpen = !d.all.length;   /* zero plays: the context list is the real content, open it */
+      var totNote = totalsNoticeHtml(d);
       if (!d.all.length) refs.list.innerHTML = '';
+      else if (!d.vis.length && d.hiddenTotals > 0) refs.list.innerHTML = totNote;
       else if (!d.vis.length && !activeKeys().length && !st.wallet && eff().sport !== 'all') refs.list.innerHTML = '<p class="sv2-empty-line">No ' + esc(SV2.sportName(eff().sport)) + ' plays right now.</p>';
       else if (!d.vis.length) refs.list.innerHTML = '<p class="sv2-empty-line">' + esc(T.noMatch) + ' <button type="button" class="sv2-link" data-sp-clear data-fid="clear2">Clear filters</button></p>';
-      else refs.list.innerHTML = leadHtml(d.vis, st) + tableHtml(d.vis, st, d.sameKeys, d.now);
+      else refs.list.innerHTML = totNote + leadHtml(d.vis, st) + tableHtml(d.vis, st, d.sameKeys, d.now);
       st.lastBands = bandSig(d.all);
       refs.ctx.innerHTML = ctxHtml(d.ctx, st);
       refs.rail.innerHTML = railHtml(d);
@@ -1608,6 +1693,7 @@
       st.deep = null;
       if (!p) return;
       if (model.vis.indexOf(p) < 0) {
+        if (p.g === 'total') st.showTotals = true;
         st.f = cleanFilters(null); st.wallet = null; lsSet(FKEY, JSON.stringify(st.f));
         st.open[key] = true; paint(true); return;
       }
@@ -1697,6 +1783,7 @@
         var lab = cx.querySelector('.sv2-sp-ctxs'); if (lab) lab.textContent = co ? 'Hide' : 'Show';
         return;
       }
+      if (t.closest('[data-sp-totals]')) { st.showTotals = !st.showTotals; paint(true, true); return; }
       if (t.closest('[data-sp-ctxmore]')) { st.ctxN += CTX_STEP; st.ctxOpen = true; paint(true); return; }
       if (t.closest('[data-sp-ctxgo]')) {
         st.ctxOpen = true; paint(true);

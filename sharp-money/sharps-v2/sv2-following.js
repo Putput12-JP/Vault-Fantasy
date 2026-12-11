@@ -259,10 +259,60 @@
     return out;
   }
 
+  /* Honest aggregate forward record combining active wallets and dropped (retained) wallets, purely from stored fwd fields.
+     Prevents survivorship distortion where active-only views hide wallets that fell off the list. */
+  function sumFwdBucket(bucket, sport) {
+    var w = 0, l = 0, p = 0, n = 0, flatNum = 0, flatDen = 0, clvNum = 0, clvDen = 0, wallets = 0;
+    if (!bucket || typeof bucket !== 'object') return { w: 0, l: 0, p: 0, n: 0, flatRoi: null, clv: null, wallets: 0 };
+    Object.keys(bucket).forEach(function (sp) {
+      if (sport && sport !== 'all' && sp !== sport) return;
+      var ws = bucket[sp];
+      if (!ws || typeof ws !== 'object') return;
+      Object.keys(ws).forEach(function (addr) {
+        wallets++;
+        var r = ws[addr], f = r && r.fwd;
+        if (!f || typeof f !== 'object' || !isNum(f.n) || f.n <= 0) return;
+        w += isNum(f.w) ? f.w : 0;
+        l += isNum(f.l) ? f.l : 0;
+        p += isNum(f.p) ? f.p : 0;
+        n += f.n;
+        if (isNum(f.flat_roi)) { flatNum += f.flat_roi * f.n; flatDen += f.n; }
+        if (isNum(f.clv_mean) && isNum(f.clv_n) && f.clv_n > 0) { clvNum += f.clv_mean * f.clv_n; clvDen += f.clv_n; }
+      });
+    });
+    return {
+      w: w, l: l, p: p, n: n, wallets: wallets,
+      flatRoi: flatDen > 0 ? flatNum / flatDen : null,
+      clv: clvDen > 0 ? clvNum / clvDen : null,
+      _fn: flatNum, _fd: flatDen, _cn: clvNum, _cd: clvDen
+    };
+  }
+  function survivorshipSummary(file, sport) {
+    if (!file || !declared(file, 'fwd') || !file.sports) return null;
+    var act = sumFwdBucket(file.sports, sport);
+    var drp = declared(file, 'retained') ? sumFwdBucket(file.retained, sport) : sumFwdBucket(null, sport);
+    var n = act.n + drp.n;
+    if (n === 0) return null;
+    var fd = act._fd + drp._fd, cd = act._cd + drp._cd;
+    return {
+      active: { w: act.w, l: act.l, p: act.p, n: act.n, wallets: act.wallets, flatRoi: act.flatRoi, clv: act.clv },
+      dropped: { w: drp.w, l: drp.l, p: drp.p, n: drp.n, wallets: drp.wallets, flatRoi: drp.flatRoi, clv: drp.clv },
+      combined: {
+        w: act.w + drp.w, l: act.l + drp.l, p: act.p + drp.p, n: n, wallets: act.wallets + drp.wallets,
+        flatRoi: fd > 0 ? (act._fn + drp._fn) / fd : null,
+        clv: cd > 0 ? (act._cn + drp._cn) / cd : null
+      }
+    };
+  }
+  function beatsFilterActive(rows, sport, beatsOnly) {
+    if (!beatsOnly || (sport !== 'all' && !TIERED[sport])) return false;
+    return (rows || []).some(function (r) { return TIERED[r.sp] && r.tier === 'beats'; });
+  }
+
   /* ------------------------------------------------------------------ state */
   var S = {
     el: null, built: null, idx: {}, rows: [], ret: {},
-    sport: 'all', mkt: 'all', sort: 'price', sortUser: false, q: '', min20: false, inactive: false, shown: PAGE,
+    sport: 'all', mkt: 'all', sort: 'price', sortUser: false, q: '', min20: false, inactive: false, beatsOnly: true, showRetained: false, shown: PAGE,
     openRungs: {}, railOpen: false, sh: null, opener: null, lastOpened: null, pendingRoute: null, nextCut: null, mounted: false
   };
   function now() { return SV2.now(); }
@@ -363,6 +413,7 @@
   function openCell(row) { return '<span class="sv2-fw-cell"><span class="sv2-fw-c1">' + openInner(row) + '</span></span>'; }
   function chipsFor(row) {
     var c = [];
+    if (row.ret) c.push('<span class="sv2-fw-drop">Dropped from list</span>');
     if (row.past) c.push(ui.chip(copy.chip.past, 'muted'));
     if (row.sc) c.push(ui.chip(row.scn != null ? copy.chip.sc(row.sp, row.scn) : 'On the ' + sportName(row.sp) + ' price scorecard', 'muted'));
     if (row.inactive) c.push(ui.chip(copy.chip.inactive, 'muted'));
@@ -393,7 +444,7 @@
     if (S.sort === 'fwd') { var x = fwdInner(row); line2.push(x.a + (x.b ? ' ' + x.b : '')); }
     if (S.sort === 'act') { var y = actInner(row); line2.push(y.a + (y.b ? ' ' + y.b : '')); }
     var chips = chipsFor(row);
-    return '<li class="sv2-fw-row" data-k="' + esc(row.k) + '">' + ui.star(row.sp, row.w, row.name) +
+    return '<li class="sv2-fw-row' + (row.ret ? ' is-dropped' : '') + '" data-k="' + esc(row.k) + '">' + ui.star(row.sp, row.w, row.name) +
       '<button type="button" class="sv2-fw-main sv2-press sv2-press-row" data-fw-open="' + esc(row.k) + '" data-fk="open:' + esc(row.k) + '">' +
       '<span class="sv2-fw-who"><span class="sv2-fw-whol1">' + nm(row.name, 'sv2-ell') + '<span class="sv2-fw-sp sv2-fw-sp--d">' + esc(sportName(row.sp)) + '</span>' +
       (row._n ? '<span class="sv2-fw-openpill">' + openInner(row) + '</span>' : '') + '</span>' +
@@ -409,18 +460,36 @@
   var NOSORT = { dots: 1 };
   function sortStrip() { return document.querySelector('[data-rail-id="fw-sortseg"]'); }
   function sortAvailable(key) { return key !== 'fwd' || S.rows.some(function (r) { return r.fwdPub; }); }
+  function survBannerHtml(file, sport) {
+    var s = survivorshipSummary(file, sport);
+    if (!s) return '';
+    var c = s.combined, d = s.dropped;
+    var scope = sport === 'all' ? 'All sports' : sportName(sport);
+    var combWl = fmt.wl(c.w, c.l, c.p), combRoi = isNum(c.flatRoi) ? ' ' + roiHtml(c.flatRoi, ' flat') : '';
+    var line = '<b>' + esc(scope) + ' forward record (active + dropped):</b> <span class="sv2-num">' + esc(combWl) + '</span>' + combRoi + ' (<span class="sv2-num">' + fmt.n(c.n) + '</span> bets across <span class="sv2-num">' + fmt.n(s.active.wallets) + '</span> active and <span class="sv2-num">' + fmt.n(d.wallets) + '</span> dropped wallets).';
+    if (d.n > 0) {
+      var drpWl = fmt.wl(d.w, d.l, d.p), drpRoi = isNum(d.flatRoi) ? ' ' + roiHtml(d.flatRoi, ' flat') : '';
+      line += ' Active-only lists hide dropped wallets (<span class="sv2-num">' + esc(drpWl) + '</span>' + drpRoi + ', n=<span class="sv2-num">' + fmt.n(d.n) + '</span>) that fell off the list after losses.';
+    }
+    return line;
+  }
   function paintDir() {
     var list = document.getElementById('fw-list'); if (!list) return;
     var f = file();
     if (!f) return;
     var t = now(), q = S.q.trim(), base = S.rows.filter(function (r) { return S.sport === 'all' || r.sp === S.sport; });
-    annotate(base, t);
-    base.forEach(function (r) { r._rec = recOf(r, S.mkt); });
-    var nInactive = base.filter(function (r) { return r.inactive && !follows.has(r.sp, r.w); }).length;
+    var retList = Object.keys(S.ret).map(function (k) { return S.ret[k]; }).filter(function (r) { return S.sport === 'all' || r.sp === S.sport; });
+    var pool = S.showRetained ? base.concat(retList) : base;
+    annotate(pool, t);
+    pool.forEach(function (r) { r._rec = recOf(r, S.mkt); });
+    var nInactive = pool.filter(function (r) { return r.inactive && !follows.has(r.sp, r.w); }).length;
+    var nBeats = pool.filter(function (r) { return TIERED[r.sp] && r.tier === 'beats'; }).length;
+    var beatsOn = beatsFilterActive(pool, S.sport, S.beatsOnly);
     var rows;
-    if (q) rows = base.filter(function (r) { return matches(r, q); });      /* a search ignores the filters: you can find any wallet */
-    else rows = base.filter(function (r) {
+    if (q) rows = pool.filter(function (r) { return matches(r, q); });      /* a search ignores the filters: you can find any wallet */
+    else rows = pool.filter(function (r) {
       if (follows.has(r.sp, r.w)) return true;                              /* a wallet you follow is never hidden */
+      if (beatsOn && !(TIERED[r.sp] && r.tier === 'beats')) return false;
       if (r.inactive && !S.inactive) return false;
       if (S.min20 && !(r._rec && r._rec.n >= MIN_GAMES)) return false;
       if (S.mkt !== 'all' && !r._rec) return false;                         /* no graded bets in this market */
@@ -429,11 +498,26 @@
     var key = sortAvailable(S.sort) ? S.sort : defaultSort(S.sport);
     rows = sortRows(rows, key);
     var total = rows.length, show = rows.slice(0, S.shown);
-    var cnt = document.getElementById('fw-count'); if (cnt) cnt.textContent = fmt.n(base.length);
-    var sub = document.getElementById('fw-match'); if (sub) sub.textContent = q ? (total + (total === 1 ? ' match' : ' matches')) : '';
+    var cnt = document.getElementById('fw-count'); if (cnt) cnt.textContent = fmt.n(pool.length);
+    var sub = document.getElementById('fw-match'); if (sub) sub.textContent = q ? (total + (total === 1 ? ' match' : ' matches')) : (beatsOn ? fmt.n(total) + ' beat the close' : '');
+    var surv = document.getElementById('fw-surv');
+    if (surv) { var sh = survBannerHtml(f, S.sport); surv.innerHTML = sh; surv.hidden = !sh; }
     list.innerHTML = total ? show.map(dirRow).join('') : '<li class="sv2-empty-line">' + (q ? esc('No wallet matches "' + q + '".') : 'No wallets to show with these filters.') + '</li>';
     var more = document.getElementById('fw-more');
     if (more) { more.hidden = total <= show.length; more.textContent = 'Show ' + Math.min(PAGE, total - show.length) + ' more'; }
+    var bb = document.getElementById('fw-tog-beats');
+    if (bb) {
+      var canBeats = (S.sport === 'all' || !!TIERED[S.sport]) && nBeats > 0;
+      bb.hidden = !canBeats;
+      bb.textContent = 'Beats the close only (' + fmt.n(nBeats) + ')';
+      bb.setAttribute('aria-pressed', String(beatsOn));
+    }
+    var rb = document.getElementById('fw-tog-retained');
+    if (rb) {
+      rb.hidden = retList.length === 0;
+      rb.textContent = 'Show dropped (' + fmt.n(retList.length) + ')';
+      rb.setAttribute('aria-pressed', String(S.showRetained));
+    }
     var ib = document.getElementById('fw-tog-inactive'); if (ib) { ib.textContent = 'Show inactive (' + fmt.n(nInactive) + ')'; ib.setAttribute('aria-pressed', String(S.inactive)); }
     var mb = document.getElementById('fw-tog-min'); if (mb) mb.setAttribute('aria-pressed', String(S.min20));
     var cn = document.getElementById('fw-college'); if (cn) cn.hidden = !(S.sport === 'cfb' || S.sport === 'cbb');
@@ -909,11 +993,14 @@
       '<aside class="sv2-col-rail sv2-fw-rail" id="fw-rail" aria-label="Wallets you follow" hidden></aside></div>' +
       '<section class="sv2-fw-dir" aria-labelledby="fw-h-dir">' +
       '<div class="sv2-fw-dirh"><h2 class="sv2-h2 sv2-fw-h" id="fw-h-dir">Wallets <span class="sv2-num" id="fw-count"></span></h2><span class="sv2-fw-note" id="fw-match"></span></div>' +
+      '<p class="sv2-fw-surv" id="fw-surv" hidden></p>' +
       '<div class="sv2-fw-tools"><label class="sv2-fw-search"><span class="sv2-sr">Search name or address</span><input type="search" id="fw-q" placeholder="Search name or address" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></label>' +
       '<div class="sv2-fw-sortw"><span class="sv2-fw-sortl" id="fw-sortl">Sort</span><div id="fw-sorts"></div></div>' +
       '<div class="sv2-fw-mktw" id="fw-mkts">' + seg.html({ id: 'fw-mkt', label: 'Bet type', value: S.mkt, size: 'sm', scroll: true, items: MKTS.map(function (m) { return { v: m[0], label: m[1] }; }) }) + '</div>' +
-      '<div class="sv2-fw-togs"><button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-min" aria-pressed="false">20+ bets</button>' +
-      '<button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-inactive" aria-pressed="false">Show inactive</button></div></div>' +
+      '<div class="sv2-fw-togs"><button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-beats" aria-pressed="true" hidden>Beats the close only</button>' +
+      '<button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-min" aria-pressed="false">20+ bets</button>' +
+      '<button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-inactive" aria-pressed="false">Show inactive</button>' +
+      '<button type="button" class="sv2-fw-tog sv2-press sv2-press-chip" id="fw-tog-retained" aria-pressed="false" hidden>Show dropped</button></div></div>' +
       '<p class="sv2-fw-note" id="fw-college" hidden>' + esc(COLLEGE) + '</p>' +
       '<p class="sv2-fw-note sv2-fw-pastnote" id="fw-pastnote">Record, ROI and bets: past record in this sport, picked after the fact. Thin means under 20 graded bets.</p>' +
       '<div class="sv2-fw-head" id="fw-colhead"><button type="button" class="sv2-fw-hc sv2-fw-hc0" data-fw-sort="name" aria-pressed="false"><span>Wallet</span>' + ui.icon('chevron', 'sv2-fw-arrow') + '</button>' + COLS.map(function (c) {
@@ -998,8 +1085,10 @@
     if ((b = t.closest('[data-fw-sort]'))) { setSort(b.getAttribute('data-fw-sort')); return; }
     if ((b = t.closest('[data-rail-id="fw-mkt"] button[data-v]'))) { var mv = b.getAttribute('data-v'); if (mv !== S.mkt) { S.mkt = mv; S.shown = PAGE; paintDir(); } return; }
     if ((b = t.closest('[data-rail-id="fw-sortseg"] button[data-v]'))) { setSort(b.getAttribute('data-v')); return; }
+    if ((b = t.closest('#fw-tog-beats'))) { S.beatsOnly = !S.beatsOnly; S.shown = PAGE; paintDir(); return; }
     if ((b = t.closest('#fw-tog-min'))) { S.min20 = !S.min20; S.shown = PAGE; paintDir(); return; }
     if ((b = t.closest('#fw-tog-inactive'))) { S.inactive = !S.inactive; S.shown = PAGE; paintDir(); return; }
+    if ((b = t.closest('#fw-tog-retained'))) { S.showRetained = !S.showRetained; S.shown = PAGE; paintDir(); return; }
     if ((b = t.closest('#fw-more'))) { S.shown += PAGE; paintDir(); return; }
   }
   /* sheet events: the host persists across opens, so one delegated listener on it */
@@ -1079,8 +1168,8 @@
       /* a followed row is never hidden by the inactive or 20+ filters, so the list only needs a repaint when this toggle could change
          whether its row shows (or when the change came from another tab) */
       if (file()) {
-        var row = ev && ev.w ? S.idx[ev.sport + '|' + ev.w] : null;
-        if (!ev || !ev.w || (row && ((row.inactive && !S.inactive) || S.min20 || S.mkt !== 'all'))) withFocus(paintDir);
+        var row = ev && ev.w ? S.idx[ev.sport + '|' + ev.w] || S.ret[ev.sport + '|' + ev.w] : null;
+        if (!ev || !ev.w || (row && ((row.inactive && !S.inactive) || S.min20 || S.mkt !== 'all' || S.beatsOnly))) withFocus(paintDir);
       }
       paintFollowLabels();
     });
@@ -1108,6 +1197,7 @@
   /* pure functions for the node tests */
   SV2.fw = {
     declared: declared, ageText: ageText, pxAgeMin: pxAgeMin, pastWinner: pastWinner, mkRow: mkRow, buildFeed: buildFeed, liveGroups: liveGroups,
-    sortRows: sortRows, recOf: recOf, lastTen: lastTen, matches: matches, defaultSort: defaultSort, cutsOf: cutsOf, teamsOf: teamsOf, oddsBand: oddsBand, sizeBand: sizeBand, betKey: betKey
+    sortRows: sortRows, recOf: recOf, lastTen: lastTen, matches: matches, defaultSort: defaultSort, cutsOf: cutsOf, teamsOf: teamsOf, oddsBand: oddsBand, sizeBand: sizeBand, betKey: betKey,
+    survivorshipSummary: survivorshipSummary, beatsFilterActive: beatsFilterActive, survBannerHtml: survBannerHtml
   };
 })();

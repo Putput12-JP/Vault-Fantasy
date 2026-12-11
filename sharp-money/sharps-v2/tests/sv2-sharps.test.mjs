@@ -358,7 +358,7 @@ console.log('the card');
 {
   const p = mk(F(PIN('toward'), LIN('toward'), { limit: { from: 1100, to: 1450, pct: 31.8, rising: true, rows: 14 } }), { v2: { side: 'Hornets', exec: { us_best: { book: 'BetMGM', odds: -102 } }, vs_fair: { pts: 0.4, fair: 0.478, line: -3.5, why: null }, flags: F(PIN('toward'), LIN('toward'), { limit: { from: 1100, to: 1450, rows: 14 } }) } });
   const h = P.writeupHtml(p, { share: { nba: 0.99 } });
-  ok('top row, title, date pill, tier, no tile row', /sv2-ac-top/.test(h) && /Sharp Money, <\/span>Play breakdown/.test(h) && />NBA<span/.test(h) && />Spread<\/span>/.test(h) && /<span class="sv2-sr">The read on <\/span>Hornets -3\.5<\/h3>/.test(h) && /sv2-wu-date/.test(h) && /class="sv2-tier /.test(h) && !/sv2-wu-tile|sv2-wu-tiles|sv2-wu-take/.test(h));
+  ok('top row, title, date pill, book value chip (no retired tier chip or tile row)', /sv2-ac-top/.test(h) && /Sharp Money, <\/span>Play breakdown/.test(h) && />NBA<span/.test(h) && />Spread<\/span>/.test(h) && /<span class="sv2-sr">The read on <\/span>Hornets -3\.5<\/h3>/.test(h) && /sv2-wu-date/.test(h) && /class="sv2-bv /.test(h) && !/class="sv2-tier /.test(h) && !/sv2-wu-tile|sv2-wu-tiles|sv2-wu-take/.test(h));
   ok('shared card classes', /class="sv2-card sv2-acc-ink sv2-wu sv2-ac"/.test(h) && /<dl class="sv2-ac-rows sv2-card-inset">/.test(h));
   const rowKeys = (x) => (x.match(/data-ac="([a-z]+)"/g) || []).map((m) => m.slice(9, -1));
   eq('rows: Pinnacle price and limit, the price, fair, status (no Novig quote and no spread row on a spread play)', rowKeys(h), ['pin', 'limit', 'price', 'fair', 'status']);
@@ -376,6 +376,51 @@ console.log('the card');
   ok('card text has no banned word or em dash', !/\b(agree|proven|elite|lock|follow|lean|strong|weak|confidence|edge)\b/i.test(h.replace(/<[^>]+>/g, ' ')) && h.indexOf(String.fromCharCode(8212)) < 0);
   eq('eyebrow sport names', ['nba', 'nfl', 'cbb', 'cfb'].map(P.eyebrowOf), ['NBA', 'NFL', 'College basketball', 'College football']);
   eq('date pill is Central', P.dateWords(1795478400), 'MON NOV 23');
+}
+
+console.log('retool: cross-book value vs Pinnacle fair, move-grade ranking, and lead pick');
+{
+  const bvPlay = (opts) => {
+    const g = opts.g || 'ml';
+    const base = mk(undefined, { v2: { side: 'Hornets', exec: opts.exec || {}, vs_fair: opts.vs_fair || null, move_grade: opts.move_grade || null } });
+    base.g = g;
+    base.key = 'e1|' + g;
+    base.game.markets = { [g]: base.game.markets.spread };
+    return base;
+  };
+  const good = bvPlay({
+    vs_fair: { fair: 0.50, pts: 0.5, line: null },
+    exec: { us_best: { book: 'BetMGM', odds: 105 }, novig: { px: 0.48, since_min: 5 } },
+    move_grade: { letter: 'A', against: false, rule: 'mg-1' }
+  });
+  const bvGood = P.bookValueCell(good);
+  ok('bookValueCell picks Novig when better than US best vs Pinnacle fair', bvGood && bvGood.state === 'value' && bvGood.venue === 'Novig' && bvGood.pts > 1.5);
+  ok('bookValueChipHtml renders sv2-bv--value with venue and price', /sv2-bv--value/.test(P.bookValueChipHtml(good)) && /Novig/.test(P.bookValueChipHtml(good)));
+
+  const gone = bvPlay({
+    vs_fair: { fair: 0.50, pts: -2.0, line: null },
+    exec: { us_best: { book: 'FanDuel', odds: -120 } },
+    move_grade: { letter: null, against: true, rule: 'mg-1' }
+  });
+  const bvGone = P.bookValueCell(gone);
+  ok('bookValueCell marks stale/worse prices as gone when <= -1.0 pts vs fair', bvGone && bvGone.state === 'gone' && /Price gone/.test(P.bookValueChipHtml(gone)));
+
+  const diffLine = bvPlay({
+    g: 'spread',
+    vs_fair: { fair: 0.50, pts: 0.2, line: -3.5 },
+    exec: { us_best: { book: 'BetMGM', odds: 110, line: -4.5 } }
+  });
+  ok('bookValueCell refuses to compare US book on a different spread line', P.bookValueCell(diffLine) === null);
+
+  const tot = bvPlay({
+    g: 'total',
+    vs_fair: { fair: 0.50, pts: 1.0, line: 220.5 },
+    exec: { us_best: { book: 'BetMGM', odds: 105, line: 220.5 } },
+    move_grade: { letter: 'A', against: false, rule: 'mg-1' }
+  });
+  ok('leadPick skips totals and moved-against plays, picks Move Grade A/B/C with book value', P.leadPick([tot, gone]) === null && P.leadPick([tot, gone, good]) === good);
+  ok('movesOf detects toward (Move Grade A/B/C) and value (book/Novig >= fair)', P.movesOf(good).toward && P.movesOf(good).value && !P.movesOf(gone).toward);
+  ok('mgRank orders A < B < C < D < against', P.mgRank(good) < P.mgRank(gone));
 }
 
 console.log('plays table fit tiers (css)');
