@@ -167,7 +167,7 @@ def build():
             exp = pm_ if over_side else 1 - pm_
             night = (row['game'], pid)
             same = over_side == (row['p'] > 0.5)
-            u = S.units(row.get('price'), win) if same else None
+            u = S.units(row.get('price'), win, row.get('book')) if same else None
             row['_day'] = day
             sg = S.signals(row, None, logs, opp, None)
             ms = sg['model']

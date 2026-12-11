@@ -3,6 +3,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'nba', 'scripts'))
 import build_prop_signals as P
 import build_prop_grades as G
+import lean_record as LR
 
 
 class PropSignalsAndGrades(unittest.TestCase):
@@ -27,6 +28,26 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(P.units('-110', False), -1.0)
         self.assertIsNone(P.units(None, True))
         self.assertIsNone(P.units('', False))
+        self.assertIsNone(P.units('-9900', True, 'Polymarket'))
+        self.assertIsNone(P.units('-851', False, 'Polymarket'))
+        self.assertEqual(P.units('-110', True, 'DraftKings'), 100 / 110)
+
+    def test_lean_best_price_excludes_polymarket(self):
+        # Polymarket in e['books'] must be skipped so e['shop'] sportsbooks are used instead
+        e = {
+            'books': [['Polymarket', 1.5, '-110', '-947']],
+            'shop': [['FanDuel', 1.5, '-115', '-105'], ['BetMGM', 1.5, '-110', '-110']],
+        }
+        self.assertEqual(LR.best_price(e, 1.5, 'U'), ('-105', 'FanDuel'))
+        # When only Polymarket quotes the line, no sportsbook price is returned
+        e_pm_only = {'books': [['Polymarket', 1.5, '-110', '-10421']], 'shop': []}
+        self.assertEqual(LR.best_price(e_pm_only, 1.5, 'U'), (None, None))
+        # DraftKings/Pinnacle in e['books'] still take precedence over e['shop']
+        e_dk = {
+            'books': [['Polymarket', 1.5, '+120', '-947'], ['DraftKings', 1.5, '-115', '-115']],
+            'shop': [['FanDuel', 1.5, '-105', '-105']],
+        }
+        self.assertEqual(LR.best_price(e_dk, 1.5, 'O'), ('-115', 'DraftKings'))
 
     def test_record_counts_and_expected(self):
         r = P.Rec()
