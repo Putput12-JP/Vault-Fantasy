@@ -662,6 +662,73 @@ window.PBX = (() => {
       <div class="gpl"></div>`;
     gplDraw(el);
   }
+  // Track Record card for #propboard quick-filter presets (4 global + 10 per-market 65%+ presets), rebuilt + forward
+  const PRESET_FWD = '2026-12-11';
+  function presetCard(el, stat){
+    if (!el) return;
+    const G = PSIG && PSIG.grade, PR = G && G.presets;
+    if (!PR){ el.innerHTML = '<p class="hint">Preset records are not in this build.</p>'; return; }
+    if (!el._pr){
+      el._pr = 1;
+      const open = t => {
+        const r = t.closest('[data-open-preset]'); if (!r) return false;
+        const p = ALL_PRESETS[r.dataset.openPreset]; if (!p) return false;
+        PKEYS.forEach(k => { S.f[k] = p.f[k]; });
+        S.stat = r.dataset.openStat || 'all';
+        S.side = p.side || 'all';
+        S.mPreset = p.mkt ? p.id : null;
+        S.sort = 'edge'; S.dir = -1; S.limit = 60; save();
+        if (typeof goView === 'function') goView('propboard');
+        return true;
+      };
+      el.addEventListener('click', e => { open(e.target); });
+      el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open-preset]')){ e.preventDefault(); open(e.target); } });
+    }
+    const fwdD = (G.preset_fwd || PRESET_FWD).slice(5).replace('-', '/');
+    const fmtD = d => d ? d.slice(5).replace('-', '/') : '-';
+    const wl = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]}` : '-';
+    const pct = rc => rc && rc[0] ? `${Math.round(rc[1] / rc[0] * 1000) / 10}%` : '-';
+    const halfCell = rc => {
+      if (!rc || !rc[0]) return '<td class="num muted">-</td>';
+      const h = Math.round(rc[1] / rc[0] * 1000) / 10, d = recDiff(rc);
+      return `<td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${h}%</span> <small>${wl(rc)}</small></td>`;
+    };
+    const pRow = (lbl, sub, rc, h1, h2, statK, pid, showHalf) => {
+      const d = recDiff(rc), roi = recRoi(rc);
+      const act = pid ? ` class="gf" tabindex="0" role="button" data-open-preset="${esc(pid)}" data-open-stat="${esc(statK || 'all')}" title="Click to open this preset on the Props board"` : '';
+      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}</tr>`;
+    };
+    const mktEntries = Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => ({st, p})));
+    const allIds = [...GPRESETS.map(p => p.id), ...mktEntries.map(x => x.p.id), '_mkt65'];
+    const hasFwd = allIds.some(id => PR[id] && PR[id].fw && PR[id].fw[0]);
+    const topR = PR.top && (hasFwd && PR.top.fw[0] ? PR.top.fw : PR.top.all);
+    const m65R = PR._mkt65 && (hasFwd && PR._mkt65.fw[0] ? PR._mkt65.fw : PR._mkt65.all);
+    if (stat){
+      const tag = hasFwd ? `forward from ${fwdD}` : 'rebuilt, in-sample';
+      const parts = [];
+      if (topR && topR[0]) parts.push(`Top Plays: ${wl(topR)} (${pct(topR)}${recRoi(topR) != null ? `, ${sgnPt(recRoi(topR))}% ROI` : ''})`);
+      if (m65R && m65R[0]) parts.push(`Market 65%+: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''})`);
+      stat.textContent = parts.length ? `${parts.join(' · ')} (${tag})` : 'Global and per-market quick-filter presets, rebuilt and forward';
+    }
+    const thFull = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th><th>H1</th><th>H2</th></tr></thead>`;
+    const thFwd = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th></tr></thead>`;
+    const mktName = k => ({pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'})[k] || SLABEL[k] || k.toUpperCase();
+    const ruleTxt = p => p.tip.replace(/\s*\([^)]*\)\s*$/, '');
+    const fwdRows = hasFwd ? [
+      ...GPRESETS.filter(p => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(p => pRow(esc(p.lbl), 'Global · ' + ruleTxt(p), PR[p.id].fw, null, null, 'all', p.id, false)),
+      ...mktEntries.filter(({p}) => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(({st, p}) => pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), PR[p.id].fw, null, null, st, p.id, false)),
+      ...(PR._mkt65 && PR._mkt65.fw && PR._mkt65.fw[0] ? [pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.fw, null, null, null, null, false)] : []),
+    ].join('') : '';
+    const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
+    el.innerHTML = `<p class="hint tplain">Every row mirrors the exact quick-filter preset button on the <a href="#propboard" data-go="propboard">Props</a> board (zero-fit 75/25 closing sportsbook blend, Symmetric Grade v2, 4 clean Signals). Rebuilt on ${fmtD(G.first)} to ${fmtD(G.through)} (${rLbl}); live forward test frozen ${fwdD}. Click any preset row to open it live on the Props board.</p>
+      <h3 class="sim-h">Forward, from ${fwdD} (the real test)</h3>
+      ${hasFwd ? `<div class="tablewrap"><table class="ht tsim">${thFwd}<tbody>${fwdRows}</tbody></table></div>` : `<p class="hint">No settled props since ${fwdD} yet. The first forward night lands after tonight's games settle.</p>`}
+      <h3 class="sim-h">Global quick filters (rebuilt, in-sample)</h3>
+      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${GPRESETS.map(p => { const d = PR[p.id] || {}; return pRow(esc(p.lbl), ruleTxt(p), d.all, d.h1, d.h2, 'all', p.id, true); }).join('')}</tbody></table></div>
+      <h3 class="sim-h">Per-market 65%+ presets (rebuilt, in-sample)</h3>
+      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true); }).join('')}${PR._mkt65 ? pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true) : ''}</tbody></table></div>
+      <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. Held props and pushes are excluded.</p>`;
+  }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
   // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.
   const GPL = {f: {g: 'A+'}, n: 25, data: null, tried: false};
@@ -1730,6 +1797,7 @@ window.PBX = (() => {
     render(B){ if (!wired){ wire(); wired = true; } render(B); },
     trackCard,
     gradeCard,
+    presetCard,
     gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); },
   };
 })();
