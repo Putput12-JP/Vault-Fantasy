@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-11T01:43:31Z",
- "generated_ct": "Thu Dec 10, 7:43 PM CT",
+ "generated": "2026-12-11T01:53:40Z",
+ "generated_ct": "Thu Dec 10, 7:53 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9278,
- "pending": 353,
+ "ledger_rows": 9280,
+ "pending": 355,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5874,
-  "markets": 2937,
+  "rows": 5876,
+  "markets": 2938,
   "record": {
    "n": 2741,
    "w": 1413,
@@ -1152,6 +1152,25 @@
     },
     {
      "rule": "behind_spread_24h",
+     "key": "nfl:291033|sp|home",
+     "game": "NYG @ SEA",
+     "sport": "nfl",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "SEA -7.5",
+     "line": -7.5,
+     "book": "FanDuel",
+     "price": -100,
+     "fired_ct": "Thu Dec 10, 7:52 PM CT",
+     "fired_utc": "2026-12-11T01:52:27Z",
+     "hours_before": 67.54,
+     "expires_ct": "Sun Dec 13, 3:25 PM CT",
+     "start_utc": "2026-12-13T21:25:00Z",
+     "price_to_beat": 110
+    },
+    {
+     "rule": "behind_spread_24h",
      "key": "cfb:310341|sp|home",
      "game": "KENN @ TLSA",
      "sport": "cfb",
@@ -1314,7 +1333,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2142,
+  "rows": 2143,
   "record": {
    "n": 1057,
    "w": 529,
@@ -1349,7 +1368,7 @@
    "cbb": "Thu Dec 10, 7:38 PM CT",
    "cfb": "Thu Dec 10, 7:08 PM CT",
    "nba": "Thu Dec 10, 7:38 PM CT",
-   "nfl": "Thu Dec 10, 7:20 PM CT"
+   "nfl": "Thu Dec 10, 7:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
