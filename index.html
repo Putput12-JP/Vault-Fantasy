@@ -13505,6 +13505,11 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-11T15:00', tag:'Improved', title:'Sharps, Sharp Accounts and Plays: clearer signals and honest records',
+    items:['Sharps now leads with market move strength and whether a US sportsbook or Novig still offers a fair price, replacing the old Clear/Mixed/Thin/Contested labels.',
+           'Game totals are hidden by default on Sharps because they have lost to the closing line, with a one-tap button to show them.',
+           'NBA and NFL game cards on Plays now show a context badge when wallets that beat the close are on the same side or the other side.',
+           'Sharp Accounts now shows the full forward record including dropped wallets, lets you view dropped accounts, and defaults NBA and NFL to wallets that beat the closing line.'] },
   { ts:'2026-12-10T15:00', tag:'Improved', title:'NBA Game Lines: clearer opportunities and cleaner market leans',
     items:['New Opportunity column and sort option spotlight slow US books behind a market move, prices beating both Pinnacle and an exchange, and lagging Novig prices.',
            'Best price highlights now pick only bettable US sportsbooks instead of Pinnacle.',

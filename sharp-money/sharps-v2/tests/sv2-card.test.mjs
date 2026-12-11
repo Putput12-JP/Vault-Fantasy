@@ -47,7 +47,7 @@ console.log('every fact the old tiles and takeaway showed is in the card');
   const h = P.writeupHtml(p, { share: { nba: 0.99 } }), t = strip(h), top = strip(h.slice(h.indexOf('sv2-ac-top'), h.indexOf('sv2-ac-main')));
   ok('the title is the play (the side and ML), with the screen reader prefix "The read on"', /<h3[^>]*><span class="sv2-sr">The read on <\/span>Hornets ML<\/h3>/.test(h));
   ok('the date pill is kept', /<span class="sv2-wu-date">[A-Z]{3} [A-Z]{3} \d+<\/span>/.test(h));
-  ok('the game and the market, then the tier chip with its word and pips', /sv2-ac-sub"><span>MEM at CHA, ML<\/span><span class="sv2-tier/.test(h) && /Clear/.test(strip(/sv2-ac-sub[\s\S]*?<\/p>/.exec(h)[0])));
+  ok('the game and the market, then the cross-book value chip (retired tier chip omitted)', /sv2-ac-sub"><span>MEM at CHA, ML<\/span><span class="sv2-bv sv2-bv--value/.test(h) && !/sv2-tier/.test(/sv2-ac-sub[\s\S]*?<\/p>/.exec(h)[0]));
   ok('top row: Price move, the sport, the market word, the Move label with its bars and word', /Price move/.test(top) && /NBA/.test(top) && /Moneyline/.test(top) && /Move\s+LARGE/.test(top) && /sv2-mg-bars/.test(h.slice(h.indexOf('sv2-ac-top'), h.indexOf('sv2-ac-main'))));
   ok('status: the freeze time in Central and the size pill with its untested rule label', /Freezes \d+:\d\d [AP]M CT/.test(rowText(h, 'status')) && /1u/.test(rowText(h, 'status')) && /untested rule/.test(rowText(h, 'status')), rowText(h, 'status'));
   ok('price: cents, American and the best US book at its name', /52\.5c/.test(rowText(h, 'price')) && /-?\d+ in American/.test(rowText(h, 'price')) && /Best US book -102 at BetMGM/.test(rowText(h, 'price')), rowText(h, 'price'));
@@ -109,7 +109,7 @@ console.log('the spread row of a moneyline play');
   const sp = play(Object.assign(FULL(), { spread_ctx: SPREAD() }), { g: 'spread' }), tot = play(Object.assign(FULL(), { spread_ctx: SPREAD() }), { g: 'total' });
   ok('a spread play and a total play never get the row, even with the key stored', P.spreadOf(sp) === null && P.spreadOf(tot) === null && rowKeys(P.writeupHtml(sp, {})).indexOf('spread') < 0 && rowKeys(P.writeupHtml(tot, {})).indexOf('spread') < 0);
   ok('the spread row is not in the grade sentence, the takeaway or the chips', !/Spread/.test(strip(/sv2-ac-say[\s\S]*?<\/p>/.exec(h)[0])) && !/data-flag="spread"/.test(h) && !/spread/i.test(strip(/sv2-ac-tk[\s\S]*?<\/p>/.exec(h) ? /sv2-ac-tk[\s\S]*?<\/p>/.exec(h)[0] : '')));
-  ok('the grade and the tier do not read it: the Move label and tier are the same with and without the key', P.mgBadgeHtml(withSpread(SPREAD())) === P.mgBadgeHtml(withSpread(undefined)) && P.mgSentence(withSpread(SPREAD())) === P.mgSentence(withSpread(undefined)) && P.writeupHtml(withSpread(SPREAD()), {}).match(/class="sv2-tier [^"]*"/)[0] === P.writeupHtml(withSpread(undefined), {}).match(/class="sv2-tier [^"]*"/)[0]);
+  ok('the grade and book value do not read it: the Move label and value chip are the same with and without the key', P.mgBadgeHtml(withSpread(SPREAD())) === P.mgBadgeHtml(withSpread(undefined)) && P.mgSentence(withSpread(SPREAD())) === P.mgSentence(withSpread(undefined)) && P.bookValueChipHtml(withSpread(SPREAD())) === P.bookValueChipHtml(withSpread(undefined)));
 }
 
 console.log('share data: unchanged for every existing play, the spread line added only where there is one');

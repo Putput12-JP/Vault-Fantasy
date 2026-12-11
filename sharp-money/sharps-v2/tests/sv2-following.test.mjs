@@ -171,5 +171,45 @@ if (!wV2) { skip('feed'); skip('directory'); } else {
   eq('Wallet sort is by name', fw.sortRows(rows, 'name').map((x) => x.name), ['big', 'mid', 'thin6']);
 }
 
+console.log('survivorship banner and Beats the close default filter');
+{
+  const f = {
+    built: 2000000000,
+    v2_fields: 'fwd retained',
+    sports: {
+      nba: {
+        '0x1': { fwd: { w: 12, l: 8, p: 0, n: 20, flat_roi: 0.10, clv_n: 20, clv_mean: 0.01 } },
+        '0x2': { fwd: { w: 0, l: 0, p: 0, n: 0, flat_roi: null } }
+      },
+      nfl: {
+        '0x3': { fwd: { w: 6, l: 4, p: 0, n: 10, flat_roi: 0.20, clv_n: 10, clv_mean: 0.02 } }
+      }
+    },
+    retained: {
+      nba: {
+        '0x9': { fwd: { w: 8, l: 12, p: 0, n: 20, flat_roi: -0.20, clv_n: 20, clv_mean: -0.01 } }
+      }
+    }
+  };
+  const nba = fw.survivorshipSummary(f, 'nba');
+  ok('survivorshipSummary combines active + dropped forward bets for NBA', nba && nba.active.n === 20 && nba.dropped.n === 20 && nba.combined.n === 40 && Math.abs(nba.combined.flatRoi - (-0.05)) < 1e-9);
+  const all = fw.survivorshipSummary(f, 'all');
+  ok('survivorshipSummary combines all sports', all && all.combined.n === 50 && all.active.wallets === 3 && all.dropped.wallets === 1);
+  ok('survivorshipSummary returns null when fwd is not declared', fw.survivorshipSummary({ built: 1, sports: f.sports }, 'all') === null);
+  const banner = fw.survBannerHtml(f, 'nba');
+  ok('survBannerHtml shows active + dropped record and dropped wallet count without forbidden words or em dash',
+    /NBA forward record \(active \+ dropped\)/.test(banner) && /20-20/.test(banner) && /dropped wallets/.test(banner) &&
+    !/\b(agree|proven|elite|lock|lean|strong|weak|confidence)\b/i.test(banner.replace(/<[^>]+>/g, ' ')) && banner.indexOf('\u2014') < 0);
+  const rBeats = fw.mkRow({ built: 1 }, 'nba', '0xa', { rk: { tier: 'sharp', n: 50, mean: 0.01 } }, false);
+  const rMid = fw.mkRow({ built: 1 }, 'nba', '0xb', { rk: { tier: 'mid', n: 50, mean: 0.001 } }, false);
+  const rCfb = fw.mkRow({ built: 1 }, 'cfb', '0xc', { n: 20 }, false);
+  ok('beatsFilterActive is on for NBA/All when beats wallets exist, off for college or when toggled off',
+    fw.beatsFilterActive([rBeats, rMid], 'nba', true) === true &&
+    fw.beatsFilterActive([rBeats, rCfb], 'all', true) === true &&
+    fw.beatsFilterActive([rCfb], 'cfb', true) === false &&
+    fw.beatsFilterActive([rMid], 'nba', true) === false &&
+    fw.beatsFilterActive([rBeats, rMid], 'nba', false) === false);
+}
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + skipped + ' skipped');
 process.exit(fail ? 1 : 0);

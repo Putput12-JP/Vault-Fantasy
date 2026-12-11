@@ -12,7 +12,8 @@
   var SRC = {
     props: RAW + 'sharp-data/props.json', nba: RAW + 'nba-live/board.json', tape: RAW + 'sharp-data/prop_close_tape.json', plays: RAW + 'sharp-data/v2_plays.json', watchLive: RAW + 'sharp-data/v2_watch.json', passedLive: RAW + 'sharp-data/v2_passed.json',
     edge: MAIN + 'data/exchange_edge_live.json', edgeRec: MAIN + 'data/exchange_edge_record.json', keys: MAIN + 'data/nfl_key_numbers.json',
-    lag: MAIN + 'data/lead_lag.json', age: MAIN + 'data/book_age.json', sb: MAIN + 'data/model_scoreboard.json', backfill: MAIN + 'data/v2_backfill.json', kreads: MAIN + 'data/v2_nba_kalshi_reads.json', rg: MAIN + 'docs/prop-clv-regrade.json', tagRec: RAW + 'sharp-data/sharp_tag_record.json'
+    lag: MAIN + 'data/lead_lag.json', age: MAIN + 'data/book_age.json', sb: MAIN + 'data/model_scoreboard.json', backfill: MAIN + 'data/v2_backfill.json', kreads: MAIN + 'data/v2_nba_kalshi_reads.json', rg: MAIN + 'docs/prop-clv-regrade.json', tagRec: RAW + 'sharp-data/sharp_tag_record.json',
+    sharpAgree: RAW + 'pm-holders-data/pm_agree/sharp_agree.json', sharpAgreeRec: RAW + 'pm-holders-data/pm_agree/sharp_agree_record.json', pmLive: RAW + 'pm-cards-live/live.json'
   };
   var CT = { timeZone: 'America/Chicago' };
   var SPORT = { all: 'All', nfl: 'NFL', cfb: 'CFB', nba: 'NBA', cbb: 'CBB' };
@@ -251,7 +252,31 @@
         u.kv('CLV on the old close (the price that raised the call)', spct(rec.clv), 'muted'), u.kv('CLV against the exchange close', hasX ? spct(rec.clvX) + ' (' + rec.clvXN + ')' : 'arrives with the next data update', hasX ? (rec.clvX > 0 ? 'ok' : 'bad') : 'muted')))); }
     if (er) out.push(h(k.je, { key: 'ej', hint: 'since ' + (F.edgeRec.since || '') }, 'Novig under Pinnacle'), h(k.K, { key: 'ek', padding: 16 }, h('div', { style: { display: 'grid', gap: 6 } },
       h(k.M, { size: 'lg', mono: true, weight: 'semibold' }, er.wins + '-' + (er.graded - er.wins)), h(k.T, { size: 'sm' }, 'Closing-line value ' + (er.mean_clv == null ? '-' : spct(er.mean_clv / 100, 2)) + ' on ' + er.n_same + ' same-line calls; beat the close ' + (er.beat_close == null ? '-' : pct(er.beat_close, 0)) + '.'))));
-    out.push(h(k.je, { key: 'cj', hint: 'never ranks a play' }, 'Context only'), SigCard(u, 'Sharp accounts (Polymarket)', 'Accounts whose past $1k+ bets beat the close. Held out, they did not beat it: 113-122 (48.1%). Shown for context only; never counts toward an agree total.', r.ctx));
+    var saCard = null;
+    if (F.sharpAgreeRec && F.sharpAgreeRec.sports) {
+      var saRows = [];
+      ['nba', 'nfl'].forEach(function (sp) {
+        var sd = F.sharpAgreeRec.sports[sp], cs = sd && sd.cells;
+        if (!cs) return;
+        [['agree', 'On this side'], ['none', 'No CLV sharps'], ['against', 'Against']].forEach(function (pair) {
+          var cell = cs[pair[0]];
+          if (!cell || !cell.rows) return;
+          var clvTxt = cell.clv == null ? '-' : spct(cell.clv, 2) + ' CLV (' + (cell.rows_clv || 0) + ')';
+          var roiTxt = cell.roi == null ? '' : ' · ROI ' + spct(cell.roi, 1) + ' (' + cell.rows + ')';
+          saRows.push(u.kv(SPORT[sp] + ' · ' + pair[1], clvTxt + roiTxt, cell.clv == null ? 'muted' : cell.clv > 0 ? 'ok' : 'bad', sp + '-' + pair[0]));
+        });
+      });
+      if (saRows.length) {
+        saCard = h(k.K, { key: 'pmagree', padding: 16 }, h('div', { style: { display: 'grid', gap: 6 } },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', gap: 8 } },
+            h(k.T, { size: 'xs', mono: true, style: u.lab }, 'CLV sharps on V2 games (NBA / NFL)'),
+            h(k.oe, { variant: 'warning' }, 'Untested · underpowered')),
+          h(k.T, { size: 'sm' }, 'Point-in-time frozen Polymarket CLV wallets matched to V2 game candidates (Play, Watch, and Passed). Context badge only; never changes gates, sizes, ranking, or agree totals.'),
+          saRows));
+      }
+    }
+    out.push(h(k.je, { key: 'cj', hint: 'never ranks a play' }, 'Context only'),
+      u.grid(330, [SigCard(u, 'Sharp accounts (Polymarket)', 'Accounts whose past $1k+ bets beat the close. Held out, they did not beat it: 113-122 (48.1%). Shown for context only; never counts toward an agree total.', r.ctx), saCard].filter(Boolean)));
     return h('div', { style: { display: 'grid', gap: 14, marginTop: 20 } }, out);
   }
 
@@ -491,6 +516,69 @@
       '<i style="position:absolute;top:-4px;left:calc(' + pos(cost) + '% - 1.5px);width:3px;height:16px;border-radius:2px;background:' + pal.text + '"></i>' + dots + '</div>' +
       '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:' + pal.mut + '"><span>You pay ' + pct(cost) + '</span><span>Fair ' + (fairs.length > 1 ? pct(Math.min.apply(null, fairs)) + ' to ' + pct(Math.max.apply(null, fairs)) : pct(fairs[0])) + '</span></div></div>';
   }
+  /* Point-in-time / live Polymarket CLV-beats wallet context for NBA and NFL game candidates (Play/Watch/Passed).
+     Display-only context: never alters gates, sizes, ranking, or agree totals. Missing data returns null. */
+  function sharpContextFor(c, F) {
+    if (!c || !F || (c.kind !== 'book' && c.kind !== 'exch')) return null;
+    if (c.sport !== 'nba' && c.sport !== 'nfl') return null;
+    var rows = F.sharpAgree && F.sharpAgree.rows;
+    if (rows && typeof rows === 'object') {
+      var r = rows[ledgerKey(c)];
+      if (r && (r.cell === 'agree' || r.cell === 'against' || r.cell === 'mixed')) {
+        return {
+          cell: r.cell === 'agree' ? 'confirm' : r.cell,
+          beatsFor: typeof r.sharp_for === 'number' ? r.sharp_for : 0,
+          beatsAgainst: typeof r.sharp_against === 'number' ? r.sharp_against : 0,
+          src: 'sharp_agree'
+        };
+      }
+    }
+    var games = F.pmLive && Array.isArray(F.pmLive.games) ? F.pmLive.games : null;
+    if (!games || !c.gk) return null;
+    var gm = null;
+    for (var i = 0; i < games.length; i++) {
+      if (games[i] && games[i].vault && games[i].vault.key === c.gk) { gm = games[i]; break; }
+    }
+    if (!gm || !gm.markets) return null;
+    var pmMkt = c.m === 'ml' ? 'ml' : c.m === 'sp' ? 'spread' : c.m === 'tot' ? 'total' : null;
+    var mkt = pmMkt && gm.markets[pmMkt];
+    if (!mkt) return null;
+    var cLine = typeof c.line === 'number' ? c.line : (c.edgeRow && typeof c.edgeRow.line === 'number' ? c.edgeRow.line : null);
+    var pmLine = typeof mkt.line === 'number' ? mkt.line : (mkt.v2 && mkt.v2.vs_fair && typeof mkt.v2.vs_fair.line === 'number' ? mkt.v2.vs_fair.line : null);
+    if (pmMkt !== 'ml' && cLine != null && pmLine != null) {
+      var diff = pmMkt === 'spread' ? Math.abs(Math.abs(cLine) - Math.abs(pmLine)) : Math.abs(cLine - pmLine);
+      if (diff > 0.01) return null;
+    }
+    var v2Sides = mkt.v2 && mkt.v2.sides && typeof mkt.v2.sides === 'object' ? mkt.v2.sides : null;
+    var rawSides = mkt.sides && typeof mkt.sides === 'object' ? mkt.sides : null;
+    var keys = v2Sides ? Object.keys(v2Sides) : (rawSides ? Object.keys(rawSides) : []);
+    if (keys.length !== 2) return null;
+    var want = [];
+    if (pmMkt === 'total') {
+      want.push(String(c.side || '').toLowerCase());
+    } else {
+      var vTeams = gm.vault && gm.vault.teams && gm.vault.teams[c.side];
+      if (Array.isArray(vTeams)) vTeams.forEach(function (nm) { if (nm) want.push(String(nm).toLowerCase()); });
+      var gt = c.game && c.game[c.side];
+      if (gt) ['short', 'name', 'abbr'].forEach(function (k) { if (gt[k]) want.push(String(gt[k]).toLowerCase()); });
+    }
+    var myKey = null;
+    for (var j = 0; j < keys.length; j++) {
+      var kl = keys[j].toLowerCase();
+      if (want.indexOf(kl) >= 0) { myKey = keys[j]; break; }
+    }
+    if (!myKey) return null;
+    var othKey = keys[0] === myKey ? keys[1] : keys[0];
+    var beatsOf = function (k) {
+      if (v2Sides && v2Sides[k] && v2Sides[k].beats && typeof v2Sides[k].beats.n === 'number') return v2Sides[k].beats.n;
+      var rk = rawSides && rawSides[k] && rawSides[k].all && rawSides[k].all.rk;
+      return rk && typeof rk.sharp_n === 'number' ? rk.sharp_n : null;
+    };
+    var bf = beatsOf(myKey), ba = beatsOf(othKey);
+    if (bf == null || ba == null || (bf === 0 && ba === 0)) return null;
+    var cell = bf > 0 && ba === 0 ? 'confirm' : ba > 0 && bf === 0 ? 'against' : 'mixed';
+    return { cell: cell, beatsFor: bf, beatsAgainst: ba, src: 'pm_live' };
+  }
   /* The play card. pal: the layout's colours as CSS values (text, mut, dim, line, bg, tile, acc, good, bad, warn). */
   function cardHtml(c, F, pal, D, mode) {
     var GT = G().GATES, g = c.game, sport = c.sport, tier = c.tier;
@@ -521,6 +609,9 @@
     var tags = [], notes = [], lockT = null, untested = false, drow = function (a, b) { return '<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid ' + pal.line + ';padding-top:7px"><span>' + a + '</span><b style="color:' + pal.text + ';font-weight:600;font-variant-numeric:tabular-nums;text-align:right">' + b + '</b></div>'; };
     var L = F.plays && F.plays.plays && F.plays.plays[ledgerKey(c)];
     if (L) { var st = L.status, scol = st === 'won' ? pal.good : st === 'lost' ? pal.bad : pal.acc; tags.push(pill(st === 'open' ? 'Logged · open' : st === 'won' ? 'Won ' + (L.units > 0 ? '+' : '') + L.units.toFixed(2) + 'u' : st === 'lost' ? 'Lost ' + L.units.toFixed(2) + 'u' : st === 'push' ? 'Push' : 'Void', scol, mix(scol, 12))); }
+    var sc = sharpContextFor(c, F);
+    if (sc && sc.cell === 'confirm') tags.push(pill('CLV sharps on this side', pal.good, mix(pal.good, 12)));
+    else if (sc && sc.cell === 'against') tags.push(pill('Caution: CLV sharps against', pal.bad, mix(pal.bad, 12)));
     c.cautions.forEach(function (x) {
       var m = /^Not locked yet.*\(([^)]*)\)/.exec(x);
       if (m) lockT = m[1]; else { if (/^Untested rule/.test(x)) untested = true; notes.push(x); }
@@ -533,6 +624,12 @@
     }
     if (c.refs.length > 1 && c.worst != null) rows.push(drow(anchored ? 'Edge vs exchange' : 'Worst case edge', spct(c.worst)));
     if (c.rec && c.rec.w + c.rec.l) rows.push(drow(ESC(c.market) + ' so far', c.rec.w + '-' + c.rec.l + ' · ROI ' + spct(c.rec.roi)));
+    if (sc) {
+      var recCell = F.sharpAgreeRec && F.sharpAgreeRec.sports && F.sharpAgreeRec.sports[c.sport] && F.sharpAgreeRec.sports[c.sport].cells && F.sharpAgreeRec.sports[c.sport].cells[sc.cell === 'confirm' ? 'agree' : sc.cell];
+      var scVal = sc.beatsFor + ' for · ' + sc.beatsAgainst + ' against' + (recCell && recCell.rows ? ' (' + SPORT[c.sport] + ' record ' + (recCell.clv == null ? '-' : spct(recCell.clv, 2) + ' CLV') + ', n=' + recCell.rows + ')' : '');
+      rows.push(drow('Polymarket CLV sharps (context)', ESC(scVal)));
+      notes.push('Polymarket CLV sharps context only (untested, underpowered): does not change Play, Watch, or Passed gates, ranking, or size.');
+    }
     if (c.kind === 'book' && c.gk && F.age && F.age.games && F.age.games[c.gk]) {
       var a = F.age.games[c.gk][c.m], x = a && a.books && a.books[c.price.book]; if (x && x.changed) rows.push(drow(ESC(c.price.book) + ' price', 'unchanged ' + dur(tnow() - x.changed)));
     }
@@ -687,7 +784,7 @@
 
   /* The data layer and the scoring, for the phone layout (sharp-money/new/), which draws its own HTML from them. */
   var core = {
-    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
+    STORE: STORE, cfbRebuild: cfbRebuild, rowsAll: rowsAll, openRows: openRows, stance: stance, sharpContextFor: sharpContextFor, cardHtml: cardHtml, recordHtml: recordHtml, loadAssets: loadAssets, stat: stat, rules: rules, v2Rows: v2Rows, when: when, dur: dur, maxGapHours: maxGapHours, staleAge: staleAge, staleHtml: staleHtml, rec: function (key, open) { RECOPEN[key] = !!open; }, clockLine: clockLine, keyNote: keyNote,
     ensure: function () { loadAssets(); if (!STORE.ts || Date.now() - STORE.ts > 100000) fetchAll(); return STORE.ts > 0; },
     subscribe: function (fn) { STORE.subs.add(fn); return function () { STORE.subs.delete(fn); }; }
   };

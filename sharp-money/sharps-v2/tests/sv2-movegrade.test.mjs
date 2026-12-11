@@ -127,13 +127,13 @@ console.log('the table row');
   const FACTS = { tiered: true, side: 'Hornets', a1: { on: false, n: 0 }, a2: { on: false, n: 0 }, a3: { on: false }, a4: { on: false, pts: null }, b1: { on: false, n: 0 }, b2: { on: false }, b3: { on: false }, b4: { on: false }, pts: null, proven: 0 };
   const row = (g) => P.rowHtml(Object.assign(withGrade(g), { facts: FACTS }), { open: {}, more: {} }, {});
   const tier = (h) => (/<td class="sv2-tb-c c-tier">([\s\S]*?)<\/td>/.exec(h) || [])[1] || '';
-  ok('the chip sits in the Tier cell, after the tier chip', /^<span class="sv2-tier [^>]*>[\s\S]*<\/span><span class="sv2-mg sv2-mg--a"/.test(tier(row(A_MARK))), tier(row(A_MARK)).slice(0, 120));
+  ok('the move chip leads the Move & value cell without the retired tier chip', /^<span class="sv2-mg sv2-mg--a"/.test(tier(row(A_MARK))) && !/sv2-tier/.test(tier(row(A_MARK))), tier(row(A_MARK)).slice(0, 120));
   ok('no new column: the row has the same eleven cells with and without a grade', (row(A_MARK).match(/<td class="sv2-tb-c /g) || []).length === (row(null).match(/<td class="sv2-tb-c /g) || []).length && (row(A_MARK).match(/<td class="sv2-tb-c /g) || []).length === 11);
-  ok('D, no grade and absent: the Tier cell is the tier chip alone', [D_FLAT, NOGRADE('flags_unreadable'), null].every((g) => !/sv2-mg/.test(tier(row(g)))));
-  ok('the row keeps data-tier, and the toggle label does not repeat the move (the chip announces it once)', /data-tier="mixed"/.test(row(A_MARK)) && /aria-label="[^"]*Mixed\. /.test(row(A_MARK)) && !/move LARGE/.test((/aria-label="([^"]*)" data-sp-row/.exec(row(A_MARK)) || [])[1]));
+  ok('D, no grade and absent: no move chip in the Move & value cell', [D_FLAT, NOGRADE('flags_unreadable'), null].every((g) => !/sv2-mg/.test(tier(row(g)))));
+  ok('the row keeps data-tier, and the toggle label does not repeat the move or retired tier', /data-tier="mixed"/.test(row(A_MARK)) && !/move LARGE|Mixed\./i.test((/aria-label="([^"]*)" data-sp-row/.exec(row(A_MARK)) || [])[1]));
   ok('the against marker in the row is the neutral sentence', /Market moved the other way/.test(tier(row(AGAINST))));
   const th = P.theadHtml(null);
-  ok('the header is Tier and move and still sorts by tier', /<th scope="col" class="c-tier is-sort"[^>]*><button[^>]*data-sp-sort="tier"[^>]*>Tier and move/.test(th));
+  ok('the header is Move & value and sorts by Move & value', /<th scope="col" class="c-tier is-sort"[^>]*><button[^>]*data-sp-sort="tier"[^>]*>Move &amp; value/.test(th));
 }
 
 console.log('everything else in the dropdown is still there');
@@ -149,7 +149,7 @@ console.log('everything else in the dropdown is still there');
   const bare = (h) => h.replace(/<p class="sv2-mg-badge-row">[\s\S]*?<\/p>/, '').replace(/<p class="sv2-ac-say">[\s\S]*?<\/p>/, '').replace(/<p class="sv2-ac-tk">[\s\S]*?<\/p>/, '').replace(/<div class="sv2-ac-whywrap">[\s\S]*?<\/div><\/div><\/div><\/div>/, '').replace(/>Price move</, '>Play breakdown<');
   ok('with the grade additions removed (badge, sentence, takeaway paragraph, the toggle, the kicker word) the whole card is byte for byte the card without a grade', bare(withMg) === bare(base), [bare(withMg).length, bare(base).length]);
   ok('flag chips, the price move numbers and the limit line are all still shown', /data-flag="pin"/.test(withMg) && /data-flag="line"/.test(withMg) && /sv2-wu-big/.test(withMg) && /Pinnacle limit \$3\.7K to \$5\.3K in the last 22 hours\./.test(withMg));
-  eq('the table header says Tier and move and the sort is still the tier sort', [P.SORTS.tier.label, P.SORT_ORDER.indexOf('tier') >= 0], ['Tier', true]);
+  eq('the table header says Move & value and the sort key is tier', [P.SORTS.tier.label, P.SORT_ORDER.indexOf('tier') >= 0], ['Move & value', true]);
   ok('no grade: the card is exactly the old card', P.writeupHtml(mkp({ flags: f, move_grade: null }), { share: { nba: 0.99 } }) === base && P.writeupHtml(mkp({ flags: f, move_grade: D_FLAT }), { share: { nba: 0.99 } }) === base);
 }
 
