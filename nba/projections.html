@@ -5282,6 +5282,14 @@ window.PBX = (() => {
           <span class="hh">${WIN.map(([k, l]) => `<span><small>${l}</small>${hcell(h[k])}</span>`).join('')}</span>
         </button>
         </article>`; };
+    const PRESETS = [
+      ['top', 'Top Plays · A- & 2%+', 'Grade A-+, Edge 2%+, odds -150 to +150', {grade: 5, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}],
+      ['lock', 'Lock · A- · 2+ Sig', 'Grade A-+, 2+ of 4 signals agree, Edge 2%+', {grade: 5, agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''}],
+      ['siml4', 'Sim L4 · 2%+', 'Props Sim L4, Edge 2%+, odds -150 to +150', {grade: null, agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}],
+      ['edge2', 'High Edge · 2%+', 'Calibrated Edge 2%+, odds -150 to +150', {grade: null, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}],
+    ];
+    const PKEYS = ['grade', 'agree', 'lvl', 'minEdge', 'oMin', 'oMax'];
+    const pOn = p => PKEYS.every(k => S.f[k] === p[3][k]);
     root.innerHTML = `
       <div class="pbx-games">
         <button type="button" class="pbx-g all${S.game === 'all' ? ' on' : ''}" data-game="all">All games</button>
@@ -5290,8 +5298,7 @@ window.PBX = (() => {
       <div class="pbx-stats">${statsOn.map(([k, l]) => `<button type="button" class="${S.stat === k ? 'on' : ''}" data-stat="${k}">${k === 'all' ? 'All props' : l}</button>`).join('')}</div>
       <div class="pbx-bar">
         <button type="button" class="pbx-fb${S.fOpen ? ' on' : ''}" data-fopen="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5h18M6 12h12M10 19h4"/></svg>Filters${act.length ? `<i>${act.length}</i>` : ''}</button>
-        <button type="button" class="pbx-fb${S.f.grade === 5 && S.f.minEdge === 1 ? ' on' : ''}" data-preset="top" aria-pressed="${S.f.grade === 5 && S.f.minEdge === 1}" title="Grade A- or better with calibrated Edge 1%+">Top Plays · A- &amp; 1%+</button>
-        <button type="button" class="pbx-fb${S.f.minEdge === 2 && S.f.grade == null ? ' on' : ''}" data-preset="edge2" aria-pressed="${S.f.minEdge === 2 && S.f.grade == null}" title="Calibrated Edge 2%+ across all markets">High Edge · 2%+</button>
+        ${PRESETS.map(p => `<button type="button" class="pbx-fb${pOn(p) ? ' on' : ''}" data-preset="${p[0]}" aria-pressed="${pOn(p)}" title="${esc(p[2])}">${esc(p[1])}</button>`).join('')}
         <label class="pbx-fb q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="pbx-q" type="search" placeholder="Players" autocomplete="off" value="${esc(S.q)}" aria-label="Filter players"></label>
         <div class="seg" role="group" aria-label="Side">${[['all', 'Over / Under'], ['o', 'Over'], ['u', 'Under']].map(([k, l]) => `<button type="button" data-side="${k}" aria-pressed="${S.side === k}">${l}</button>`).join('')}</div>
         <button type="button" class="pbx-fb pbx-wf${S.f.watch ? ' on' : ''}" data-f="watch" data-v="1" aria-pressed="${S.f.watch}" title="Show only the props you watch">★ Watching${nWatch ? `<i>${nWatch}</i>` : ''}</button>
@@ -5325,15 +5332,17 @@ window.PBX = (() => {
         else if (d.side){ if (d.side === 'all' || d.side === 'o' || d.side === 'u') S.side = d.side; }
         else if (d.sort){ if (S.sort === d.sort) S.dir = -S.dir; else { S.sort = d.sort; S.dir = d.sort === 'prop' ? 1 : -1; } }
         else if (d.preset){
-          const f = S.f;
-          if (d.preset === 'top'){
-            const on = f.grade === 5 && f.minEdge === 1;
-            f.grade = on ? null : 5; f.minEdge = on ? null : 1;
-          } else if (d.preset === 'edge2'){
-            const on = f.minEdge === 2 && f.grade == null;
-            f.grade = null; f.minEdge = on ? null : 2;
+          const f = S.f, P = {
+            top: {grade: 5, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'},
+            lock: {grade: 5, agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''},
+            siml4: {grade: null, agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'},
+            edge2: {grade: null, agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'},
+          }[d.preset];
+          if (P){
+            const ks = Object.keys(P), on = ks.every(k => f[k] === P[k]);
+            ks.forEach(k => { f[k] = on ? FDEF[k] : P[k]; });
+            S.sort = 'edge'; S.dir = -1; save(); S.limit = 60;
           }
-          S.sort = 'edge'; S.dir = -1; save(); S.limit = 60;
         }
         else if (d.pbreset){ S.stat = 'all'; S.side = 'all'; S.game = 'all'; S.q = ''; S.limit = 60; S.f = JSON.parse(JSON.stringify(FDEF)); save(); }
         else if (d.fopen){ S.fOpen = !S.fOpen; }
