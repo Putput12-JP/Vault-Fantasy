@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-11T00:24:01Z",
- "generated_ct": "Thu Dec 10, 6:24 PM CT",
+ "generated": "2026-12-11T00:39:56Z",
+ "generated_ct": "Thu Dec 10, 6:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9261,
- "pending": 336,
+ "ledger_rows": 9270,
+ "pending": 345,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 732,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5862,
-  "markets": 2931,
+  "rows": 5870,
+  "markets": 2935,
   "record": {
    "n": 2741,
    "w": 1413,
@@ -1263,6 +1263,25 @@
      "expires_ct": "Tue Dec 15, 4:30 PM CT",
      "start_utc": "2026-12-15T22:30:00Z",
      "price_to_beat": 110
+    },
+    {
+     "rule": "behind_spread_24h",
+     "key": "cfb:310343|sp|home",
+     "game": "FRES @ USA",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "USA +5.5",
+     "line": 5.5,
+     "book": "DraftKings",
+     "price": -110,
+     "fired_ct": "Thu Dec 10, 6:36 PM CT",
+     "fired_utc": "2026-12-11T00:36:20Z",
+     "hours_before": 143.89,
+     "expires_ct": "Wed Dec 16, 6:30 PM CT",
+     "start_utc": "2026-12-17T00:30:00Z",
+     "price_to_beat": 110
     }
    ]
   },
@@ -1363,6 +1382,25 @@
      "expires_ct": "Tue Dec 15, 4:30 PM CT",
      "start_utc": "2026-12-15T22:30:00Z",
      "price_to_beat": null
+    },
+    {
+     "rule": "cfb_behind_spread_24h",
+     "key": "cfb:310343|sp|home",
+     "game": "FRES @ USA",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "USA +5.5",
+     "line": 5.5,
+     "book": "DraftKings",
+     "price": -110,
+     "fired_ct": "Thu Dec 10, 6:36 PM CT",
+     "fired_utc": "2026-12-11T00:36:20Z",
+     "hours_before": 143.89,
+     "expires_ct": "Wed Dec 16, 6:30 PM CT",
+     "start_utc": "2026-12-17T00:30:00Z",
+     "price_to_beat": null
     }
    ]
   }
@@ -1371,7 +1409,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2140,
+  "rows": 2141,
   "record": {
    "n": 1057,
    "w": 529,
@@ -1403,10 +1441,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 10, 6:08 PM CT",
-   "cfb": "Thu Dec 10, 5:18 PM CT",
-   "nba": "Thu Dec 10, 6:08 PM CT",
-   "nfl": "Thu Dec 10, 6:00 PM CT"
+   "cbb": "Thu Dec 10, 6:39 PM CT",
+   "cfb": "Thu Dec 10, 6:39 PM CT",
+   "nba": "Thu Dec 10, 6:39 PM CT",
+   "nfl": "Thu Dec 10, 6:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
