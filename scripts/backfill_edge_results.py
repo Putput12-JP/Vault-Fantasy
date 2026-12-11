@@ -22,9 +22,20 @@ RES = os.path.join(ROOT, 'data', 'exchange_edge_results.json')
 SCORE = {'nfl': 'football/nfl/scoreboard', 'cfb': 'football/college-football/scoreboard?groups=80&limit=400', 'nba': 'basketball/nba/scoreboard',
          'cbb': 'basketball/mens-college-basketball/scoreboard?groups=50&limit=400'}   # cbb added 2026-11-21: CBB plays had no fallback and sat open (groups=50 is all of Division I)
 ALIAS = {'WSH': 'WAS', 'LA': 'LAR', 'JAC': 'JAX', 'LVR': 'LV', 'OAK': 'LV'}
-SPORT_ALIAS = {'cfb': {'CHA': 'CLT'},
-               'cbb': {'NCSU': 'NCST'},
-               'nba': {'SA': 'SAS', 'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'UTAH': 'UTA'}}   # ESPN's short NBA codes -> the feed's      # the feed's college abbreviation where it differs from ESPN's (CHA is the Hornets in the NBA, so this is per sport)
+SPORT_ALIAS = {
+    'cfb': {'ARIZ': 'ARI', 'BOIS': 'BOISE', 'CHA': 'CLT', 'NCSU': 'NCST'},
+    'cbb': {
+        'ACU': 'AC', 'AF': 'AFA', 'APSU': 'PEAY', 'BCU': 'COOK', 'BOIS': 'BSU',
+        'CAM': 'CAMP', 'CCU': 'CCAR', 'CHST': 'CHS', 'COLU': 'CLMB', 'CSUF': 'CSF',
+        'GCU': 'GC', 'GWEB': 'WEBB', 'HPU': 'HP', 'IU': 'IND', 'JXST': 'JVST',
+        'KC': 'UMKC', 'LEM': 'LMC', 'LIN': 'LINW', 'LR': 'UALR', 'LUC': 'L-IL',
+        'MIZ': 'MIZZ', 'MOST': 'MOSU', 'MUR': 'MURR', 'NCSU': 'NCST', 'NU': 'NW',
+        'OMA': 'NEOM', 'OU': 'OKLA', 'RGV': 'UTRGV', 'STMN': 'UST', 'STO': 'STNH',
+        'TA&M': 'TXAM', 'TAR': 'TARL', 'UAPB': 'ARPB', 'UCR': 'UCRV', 'UIW': 'IW',
+        'UPST': 'SCUS', 'W&M': 'WM',
+    },
+    'nba': {'SA': 'SAS', 'GS': 'GSW', 'NY': 'NYK', 'NO': 'NOP', 'UTAH': 'UTA'},
+}   # ESPN's codes -> the feed's (per sport so e.g. CHA=Hornets in NBA never collides with Charlotte in CFB)
 n = lambda x, sp=None: SPORT_ALIAS.get(sp, {}).get(x) or ALIAS.get(x, x)
 
 
@@ -69,7 +80,8 @@ def main(argv=None):
     for sport, b in (rec.get('by_sport') or {}).items():
         for c in b.get('calls', []):
             if c.get('graded') and c.get('gk') and c['gk'] not in res and c['start'] < now and '@' in str(c.get('game')):
-                need[c['gk']] = (sport, c['game'], c['start'])
+                # Keep the later kickoff from open_plays if already present (early-week edge calls can hold a TBD placeholder time).
+                need.setdefault(c['gk'], (sport, c['game'], c['start']))
     if not need:
         return
     days = {}
@@ -83,6 +95,7 @@ def main(argv=None):
     for gk, (sport, game, start) in need.items():
         away, home = game.split('@')
         got = added
+        tol = 18 * 3600 if sport in ('cfb', 'cbb') else 6 * 3600
         for (sp, _), evs in days.items():
             if sp != sport:
                 continue
@@ -99,7 +112,7 @@ def main(argv=None):
                 # College games: the feed and ESPN disagree on which side is home (KU/HOU and NCST/HALL of Nov 19-20 were both reversed), so a college
                 # game matches the same two teams either way round and the score is stored on the feed's own sides, which is how a play is graded.
                 flip = sport == 'cbb' and ea == fh and eh == fa
-                if ((ea == fa and eh == fh) or flip) and abs(st - start) < 6 * 3600:
+                if ((ea == fa and eh == fh) or flip) and abs(st - start) < tol:
                     try:
                         hs, as_ = int(t['home']['score']), int(t['away']['score'])
                         if flip:
