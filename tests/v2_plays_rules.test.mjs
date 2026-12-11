@@ -304,24 +304,21 @@ test('the ledger stores the rule and M6 metadata on the row', () => {
   assert.ok(row.first.m6Edge >= 0.036);
 });
 
-/* ---- cfb-novig ---- */
+/* ---- cfb-novig (retired forward-only 2026-12-11) ---- */
 const T0 = NOW + 86400;
 const erow = (o) => Object.assign({ sport: 'cfb', gk: 'cfb:1', start: T0, m: 'ml', label: 'KU', line: null, home: 'KU', away: 'KSU', price: '+120', cost: 0.4545, fair: 0.47, ev: 0.034, second: null, nm: 0 }, o);
 const cfb = (rows, L = null) => gates.build({ D: { games: [] }, E: { rows }, now: NOW, L });
 
-test('cfb-novig: a CFB Novig price beating Pinnacle by 2%+ that the gates hold back (price under 55%) is a Play, sorted first', () => {
+test('cfb-novig is retired forward-only (2026-12-11): no new plays fire, no prio=1 override, stored rows stay in Play record', () => {
   const nfl = erow({ sport: 'nfl', gk: 'nfl:1', label: 'KC', home: 'KC', away: 'LV', price: '-150', cost: 0.6, fair: 0.64, second: { kal: 0.635 } });
   const r = cfb([nfl, erow()]);
   const c = r.all.find(x => x.sport === 'cfb');
-  assert.equal(c.tier, 'play'); assert.equal(c.rule, 'cfb-novig'); assert.equal(c.prio, 1);
-  assert.equal(r.cand[0], c, 'CFB Novig sorts ahead of the gates\u2019 plays');
-});
-
-test('cfb-novig needs a 2% edge on some reference, and one side per market', () => {
-  assert.notEqual(cfb([erow({ fair: 0.46 })]).all[0].tier, 'play', 'under 2% on every reference: not on the board, not a rule play');
-  const r = cfb([erow(), erow({ label: 'KSU', price: '+110', cost: 0.4762, fair: 0.5, ev: 0.05 })]);
-  assert.equal(r.all.filter(c => c.tier === 'play').length, 1, 'both sides clear: only the better one plays');
-  assert.equal(r.all.find(c => c.tier === 'play').side, 'KSU');
+  assert.notEqual(c.tier, 'play');
+  assert.equal(c.rule, undefined);
+  assert.equal(c.prio, undefined);
+  assert.equal(r.cand[0].sport, 'nfl', 'standard 2-ref play sorts ahead without cfb-novig prio override');
+  const hist = { id: 'e|cfb:1|ml|KU|null', sport: 'cfb', kind: 'exch', status: 'won', start: T0, firstSeen: NOW, first: { price: { p: 0.4545 }, refs: [] }, rule: 'cfb-novig', rules: ['cfb-novig'] };
+  assert.deepEqual(gates.heldBack(hist), [], 'historical cfb-novig rows remain in Play record');
 });
 
 test('heldBack: a stored rule row first seen too early after the T-15 cut is held', () => {
