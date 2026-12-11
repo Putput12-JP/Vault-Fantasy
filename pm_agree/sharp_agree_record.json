@@ -1,90 +1,90 @@
 {
- "generated": 1796902416,
+ "generated": 1796964321,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 473,
+   "derived": 512,
    "pending": 0,
-   "read_share": 0.882,
+   "read_share": 0.883,
    "no_verdict_data": false,
    "no_read_why": {
     "no_market_at_line": 29,
-    "read_too_old": 27
+    "read_too_old": 31
    },
    "cells": {
     "agree": {
-     "rows": 74,
+     "rows": 78,
      "plays": 1,
-     "rows_clv": 49,
-     "games_clv": 45,
-     "clv": 0.01294,
-     "rows_roi": 74,
-     "roi": 0.10195
+     "rows_clv": 52,
+     "games_clv": 48,
+     "clv": 0.01011,
+     "rows_roi": 75,
+     "roi": 0.08725
     },
     "against": {
-     "rows": 51,
+     "rows": 58,
      "plays": 1,
-     "rows_clv": 38,
-     "games_clv": 36,
-     "clv": -0.01298,
-     "rows_roi": 51,
-     "roi": -0.20463
+     "rows_clv": 42,
+     "games_clv": 40,
+     "clv": -0.00985,
+     "rows_roi": 56,
+     "roi": -0.20682
     },
     "mixed": {
-     "rows": 23,
+     "rows": 28,
      "plays": 2,
-     "rows_clv": 15,
-     "games_clv": 14,
-     "clv": 0.00677,
-     "rows_roi": 23,
-     "roi": -0.16726
+     "rows_clv": 19,
+     "games_clv": 18,
+     "clv": 0.00547,
+     "rows_roi": 26,
+     "roi": -0.1565
     },
     "none": {
-     "rows": 269,
+     "rows": 288,
      "plays": 0,
-     "rows_clv": 87,
-     "games_clv": 62,
-     "clv": 0.00289,
-     "rows_roi": 269,
-     "roi": -0.08473
+     "rows_clv": 90,
+     "games_clv": 65,
+     "clv": 0.0023,
+     "rows_roi": 285,
+     "roi": -0.08113
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.01006,
-      "lo": -0.02195,
-      "hi": 0.04617,
-      "lo95": -0.0152,
-      "hi95": 0.03874
+      "diff": 0.0078,
+      "lo": -0.02411,
+      "hi": 0.04339,
+      "lo95": -0.01742,
+      "hi95": 0.03492
      },
      "n": [
-      49,
-      87
+      52,
+      90
      ],
      "games": [
-      45,
-      62
+      48,
+      65
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.01587,
-      "lo": -0.05052,
-      "hi": 0.01412,
-      "lo95": -0.04223,
-      "hi95": 0.0083
+      "diff": -0.01216,
+      "lo": -0.04414,
+      "hi": 0.01628,
+      "lo95": -0.03562,
+      "hi95": 0.0103
      },
      "n": [
-      38,
-      87
+      42,
+      90
      ],
      "games": [
-      36,
-      62
+      40,
+      65
      ],
      "verdict": "underpowered"
     }
@@ -92,23 +92,23 @@
    "note": "plays-only counts are in cells[*].plays and carry no verdict"
   },
   "nfl": {
-   "derived": 214,
+   "derived": 230,
    "pending": 0,
-   "read_share": 0.308,
+   "read_share": 0.304,
    "no_verdict_data": false,
    "no_read_why": {
-    "no_market_at_line": 56,
-    "read_too_old": 92
+    "no_market_at_line": 60,
+    "read_too_old": 100
    },
    "cells": {
     "agree": {
-     "rows": 12,
+     "rows": 13,
      "plays": 0,
-     "rows_clv": 4,
-     "games_clv": 4,
-     "clv": 0.0115,
-     "rows_roi": 12,
-     "roi": 0.38483
+     "rows_clv": 5,
+     "games_clv": 5,
+     "clv": 0.00762,
+     "rows_roi": 13,
+     "roi": 0.27831
     },
     "against": {
      "rows": 12,
@@ -129,7 +129,7 @@
      "roi": 0.3935
     },
     "none": {
-     "rows": 26,
+     "rows": 29,
      "plays": 1,
      "rows_clv": 9,
      "games_clv": 8,
@@ -142,18 +142,18 @@
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.03037,
-      "lo": -0.01944,
-      "hi": 0.08497,
-      "lo95": -0.00905,
-      "hi95": 0.07346
+      "diff": 0.02649,
+      "lo": -0.02383,
+      "hi": 0.07821,
+      "lo95": -0.01263,
+      "hi95": 0.0668
      },
      "n": [
-      4,
+      5,
       9
      ],
      "games": [
-      4,
+      5,
       8
      ],
      "verdict": "underpowered"
@@ -162,10 +162,10 @@
      "contrast": "against minus none",
      "ci": {
       "diff": 0.02497,
-      "lo": -0.03771,
-      "hi": 0.09056,
-      "lo95": -0.0246,
-      "hi95": 0.07589
+      "lo": -0.03839,
+      "hi": 0.08862,
+      "lo95": -0.025,
+      "hi95": 0.07507
      },
      "n": [
       4,
