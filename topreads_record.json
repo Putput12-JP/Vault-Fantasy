@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-12T16:08:35Z",
- "generated_ct": "Sat Dec 12, 10:08 AM CT",
+ "generated": "2026-12-12T16:18:27Z",
+ "generated_ct": "Sat Dec 12, 10:18 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9399,
- "pending": 365,
+ "ledger_rows": 9402,
+ "pending": 368,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 743,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5946,
-  "markets": 2973,
+  "rows": 5950,
+  "markets": 2975,
   "record": {
    "n": 2784,
    "w": 1433,
@@ -1109,6 +1109,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12469|rec_yd|2026w14|under",
+     "game": "Dylan Sampson (CLE RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 20.5 Receiving yards",
+     "line": 20.5,
+     "book": "BetMGM",
+     "price": -120,
+     "fired_ct": "Sat Dec 12, 10:17 AM CT",
+     "fired_utc": "2026-12-12T16:17:35Z",
+     "hours_before": 25.71,
+     "expires_ct": "Sun Dec 13, 12:00 PM CT",
+     "start_utc": "2026-12-13T18:00:00Z",
+     "price_to_beat": 144
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:11565|pass_td|2026w14|under",
      "game": "J.J. McCarthy (NYG QB)",
      "sport": "nfl",
@@ -1504,7 +1523,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2176,
+  "rows": 2177,
   "record": {
    "n": 1096,
    "w": 548,
@@ -1536,9 +1555,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 12, 10:08 AM CT",
-   "cfb": "Sat Dec 12, 10:08 AM CT",
-   "nba": "Sat Dec 12, 10:08 AM CT",
+   "cbb": "Sat Dec 12, 10:17 AM CT",
+   "cfb": "Sat Dec 12, 10:17 AM CT",
+   "nba": "Sat Dec 12, 10:17 AM CT",
    "nfl": "Sat Dec 12, 10:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
