@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-12T19:58:44Z",
- "generated_ct": "Sat Dec 12, 1:58 PM CT",
+ "generated": "2026-12-12T20:08:29Z",
+ "generated_ct": "Sat Dec 12, 2:08 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9433,
- "pending": 399,
+ "ledger_rows": 9435,
+ "pending": 401,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 743,
@@ -1285,25 +1285,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:290431|sp|away",
-     "game": "NAVY @ ARMY",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "away",
-     "side_label": "NAVY +1.5",
-     "line": 1.5,
-     "book": "bet365",
-     "price": -115,
-     "fired_ct": "Mon Dec 7, 10:32 PM CT",
-     "fired_utc": "2026-12-08T04:32:11Z",
-     "hours_before": 111.46,
-     "expires_ct": "Sat Dec 12, 2:00 PM CT",
-     "start_utc": "2026-12-12T20:00:00Z",
-     "price_to_beat": 106
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "nfl:291023|sp|home",
      "game": "DEN @ NYJ",
      "sport": "nfl",
@@ -1461,25 +1442,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:290431|sp|away",
-     "game": "NAVY @ ARMY",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "away",
-     "side_label": "NAVY +1.5",
-     "line": 1.5,
-     "book": "bet365",
-     "price": -115,
-     "fired_ct": "Mon Dec 7, 10:32 PM CT",
-     "fired_utc": "2026-12-08T04:32:11Z",
-     "hours_before": 111.46,
-     "expires_ct": "Sat Dec 12, 2:00 PM CT",
-     "start_utc": "2026-12-12T20:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310341|sp|home",
      "game": "KENN @ TLSA",
      "sport": "cfb",
@@ -1555,10 +1517,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 12, 1:58 PM CT",
+   "cbb": "Sat Dec 12, 2:08 PM CT",
    "cfb": "Sat Dec 12, 1:58 PM CT",
-   "nba": "Sat Dec 12, 1:58 PM CT",
-   "nfl": "Sat Dec 12, 1:40 PM CT"
+   "nba": "Sat Dec 12, 2:08 PM CT",
+   "nfl": "Sat Dec 12, 2:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
