@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-12T00:53:57Z",
- "generated_ct": "Fri Dec 11, 6:53 PM CT",
+ "generated": "2026-12-12T01:08:06Z",
+ "generated_ct": "Fri Dec 11, 7:08 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 9360,
  "pending": 334,
@@ -1266,25 +1266,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "nba:310388|sp|home",
-     "game": "SAS @ BOS",
-     "sport": "nba",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "BOS +2.5",
-     "line": 2.5,
-     "book": "FanDuel",
-     "price": -105,
-     "fired_ct": "Thu Dec 10, 11:37 AM CT",
-     "fired_utc": "2026-12-10T17:37:07Z",
-     "hours_before": 31.38,
-     "expires_ct": "Fri Dec 11, 7:00 PM CT",
-     "start_utc": "2026-12-12T01:00:00Z",
-     "price_to_beat": 110
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:290431|sp|away",
      "game": "NAVY @ ARMY",
      "sport": "cfb",
@@ -1555,10 +1536,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 11, 6:38 PM CT",
+   "cbb": "Fri Dec 11, 7:07 PM CT",
    "cfb": "Fri Dec 11, 6:38 PM CT",
-   "nba": "Fri Dec 11, 6:38 PM CT",
-   "nfl": "Fri Dec 11, 6:40 PM CT"
+   "nba": "Fri Dec 11, 7:07 PM CT",
+   "nfl": "Fri Dec 11, 7:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
