@@ -1,28 +1,28 @@
 {
- "generated": 1797026085,
+ "generated": 1797076256,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 513,
+   "derived": 528,
    "pending": 0,
-   "read_share": 0.883,
+   "read_share": 0.877,
    "no_verdict_data": false,
    "no_read_why": {
-    "no_market_at_line": 29,
-    "read_too_old": 31
+    "no_market_at_line": 30,
+    "read_too_old": 35
    },
    "cells": {
     "agree": {
-     "rows": 78,
+     "rows": 81,
      "plays": 1,
-     "rows_clv": 52,
-     "games_clv": 48,
-     "clv": 0.01011,
-     "rows_roi": 77,
-     "roi": 0.11804
+     "rows_clv": 53,
+     "games_clv": 49,
+     "clv": 0.01114,
+     "rows_roi": 79,
+     "roi": 0.11433
     },
     "against": {
-     "rows": 58,
+     "rows": 60,
      "plays": 1,
      "rows_clv": 42,
      "games_clv": 40,
@@ -40,31 +40,31 @@
      "roi": -0.14857
     },
     "none": {
-     "rows": 289,
+     "rows": 294,
      "plays": 0,
      "rows_clv": 90,
      "games_clv": 65,
      "clv": 0.0023,
-     "rows_roi": 288,
-     "roi": -0.0907
+     "rows_roi": 289,
+     "roi": -0.09385
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.0078,
-      "lo": -0.02411,
-      "hi": 0.04339,
-      "lo95": -0.01742,
-      "hi95": 0.03492
+      "diff": 0.00884,
+      "lo": -0.02288,
+      "hi": 0.04257,
+      "lo95": -0.01627,
+      "hi95": 0.03577
      },
      "n": [
-      52,
+      53,
       90
      ],
      "games": [
-      48,
+      49,
       65
      ],
      "verdict": "underpowered"
@@ -73,10 +73,10 @@
      "contrast": "against minus none",
      "ci": {
       "diff": -0.01216,
-      "lo": -0.04414,
-      "hi": 0.01628,
-      "lo95": -0.03562,
-      "hi95": 0.0103
+      "lo": -0.04326,
+      "hi": 0.01451,
+      "lo95": -0.03642,
+      "hi95": 0.00957
      },
      "n": [
       42,
@@ -143,10 +143,10 @@
      "contrast": "agree minus none",
      "ci": {
       "diff": 0.02649,
-      "lo": -0.02383,
-      "hi": 0.07821,
-      "lo95": -0.01263,
-      "hi95": 0.0668
+      "lo": -0.02292,
+      "hi": 0.07964,
+      "lo95": -0.01257,
+      "hi95": 0.06674
      },
      "n": [
       5,
@@ -162,10 +162,10 @@
      "contrast": "against minus none",
      "ci": {
       "diff": 0.02497,
-      "lo": -0.03839,
-      "hi": 0.08862,
-      "lo95": -0.025,
-      "hi95": 0.07507
+      "lo": -0.03954,
+      "hi": 0.08784,
+      "lo95": -0.02501,
+      "hi95": 0.07523
      },
      "n": [
       4,
