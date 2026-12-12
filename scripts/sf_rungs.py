@@ -367,6 +367,12 @@ def _hot(l10):
     return w + l >= SOLO_Q_HOT_N and w / (w + l) >= SOLO_Q_HOT_WR
 
 
+def _max_ratio(rows):
+    """Largest stored ratio among rows; rows with ratio None (no usual-stake history) are skipped, not read as 0. None if none stored."""
+    vals = [r["ratio"] for r in rows if r["ratio"] is not None]
+    return max(vals) if vals else None
+
+
 def core(rows, market, implied, steam=None, pick_date=None, dated=True):
     """evaluatePressLadderCore. steam: True / False / None (unknown). dated=False switches the dated rungs (STEAM-S, SOLO-Q) off, as
     The benchmark's sibling read for PRESS-M does (it passes no pick date)."""
@@ -407,12 +413,12 @@ def core(rows, market, implied, steam=None, pick_date=None, dated=True):
         return res("PRESS-R6", R6_UNITS, "r6_two_veterans")
     seas_for = sum(1 for r in fo if r["n"] >= SEASONED_N)
     seas_ag = sum(1 for r in ag if r["n"] >= SEASONED_N)
-    ag_max = max((r["ratio"] or 0) for r in ag) if ag else None
+    ag_max = _max_ratio(ag)
     if (dated and _live(pick_date, STEAM_S_FROM) and steam_on and not gate["press"] and not press_ag and ag
-            and STEAM_S_AG_LO <= ag_max < STEAM_S_AG_HI and seas_ag >= 1 and seas_for <= seas_ag
+            and ag_max is not None and STEAM_S_AG_LO <= ag_max < STEAM_S_AG_HI and seas_ag >= 1 and seas_for <= seas_ag
             and money is not None and STEAM_S_MONEY_LO <= money < STEAM_S_MONEY_HI and implied is not None and implied >= STEAM_S_IMPLIED):
         return res("STEAM-S", STEAM_S_UNITS, "steam_s_seas%dv%d_ag%.2fx" % (seas_for, seas_ag, ag_max))
-    for_max = max((r["ratio"] or 0) for r in fo) if fo else None
+    for_max = _max_ratio(fo)  # None when no FOR wallet has a stored ratio: an unstored ratio is not 0, so dust needs a stored one
     dust = for_max is not None and for_max < SOLO_Q_DUST
     ordinary = for_max is not None and SOLO_Q_ORD_LO <= for_max < SOLO_Q_ORD_HI and any(_hot(r.get("l10")) for r in fo)
     if (dated and _live(pick_date, SOLO_Q_FROM) and not steam_on and not ag and fo and implied is not None
