@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-12T03:39:01Z",
- "generated_ct": "Fri Dec 11, 9:39 PM CT",
+ "generated": "2026-12-12T04:08:39Z",
+ "generated_ct": "Fri Dec 11, 10:08 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9366,
- "pending": 340,
+ "ledger_rows": 9369,
+ "pending": 338,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 741,
@@ -65,24 +65,24 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5922,
-  "markets": 2961,
+  "rows": 5924,
+  "markets": 2962,
   "record": {
-   "n": 2780,
-   "w": 1430,
-   "l": 1331,
+   "n": 2784,
+   "w": 1433,
+   "l": 1332,
    "p": 19,
-   "units": -12.69,
-   "roi": -0.0046,
+   "units": -10.52,
+   "roi": -0.0038,
    "breakeven": 0.5187,
-   "win": 0.5179,
-   "wilson_lo": 0.4993,
-   "wilson_hi": 0.5365,
-   "game_days": 68,
-   "games": 930,
-   "unpriced_n": 2985,
+   "win": 0.5183,
+   "wilson_lo": 0.4996,
+   "wilson_hi": 0.5369,
+   "game_days": 69,
+   "games": 931,
+   "unpriced_n": 2986,
    "unpriced_w": 1416,
-   "unpriced_l": 1492,
+   "unpriced_l": 1493,
    "meter": "Context only"
   }
  },
@@ -1220,18 +1220,18 @@
     "best_day_share": false
    },
    "forward": {
-    "n": 54,
-    "w": 33,
+    "n": 55,
+    "w": 34,
     "l": 21,
     "p": 0,
-    "units": 9.5,
-    "roi": 0.1759,
-    "breakeven": 0.5213,
-    "win": 0.6111,
-    "wilson_lo": 0.4779,
-    "wilson_hi": 0.7296,
-    "game_days": 16,
-    "games": 53,
+    "units": 10.45,
+    "roi": 0.19,
+    "breakeven": 0.5211,
+    "win": 0.6182,
+    "wilson_lo": 0.4861,
+    "wilson_hi": 0.7348,
+    "game_days": 17,
+    "games": 54,
     "unpriced_n": 0,
     "unpriced_w": 0,
     "unpriced_l": 0,
@@ -1258,9 +1258,9 @@
     "counts": false
    },
    "progress": {
-    "n": 54,
+    "n": 55,
     "need": 150,
-    "game_days": 16,
+    "game_days": 17,
     "need_days": 8
    },
    "today": [
@@ -1281,7 +1281,7 @@
      "hours_before": 111.46,
      "expires_ct": "Sat Dec 12, 2:00 PM CT",
      "start_utc": "2026-12-12T20:00:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     },
     {
      "rule": "behind_spread_24h",
@@ -1300,7 +1300,7 @@
      "hours_before": 125.94,
      "expires_ct": "Sun Dec 13, 12:00 PM CT",
      "start_utc": "2026-12-13T18:00:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     },
     {
      "rule": "behind_spread_24h",
@@ -1319,7 +1319,7 @@
      "hours_before": 121.52,
      "expires_ct": "Sun Dec 13, 3:05 PM CT",
      "start_utc": "2026-12-13T21:05:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     },
     {
      "rule": "behind_spread_24h",
@@ -1338,7 +1338,7 @@
      "hours_before": 67.54,
      "expires_ct": "Sun Dec 13, 3:25 PM CT",
      "start_utc": "2026-12-13T21:25:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     },
     {
      "rule": "behind_spread_24h",
@@ -1357,7 +1357,7 @@
      "hours_before": 124.41,
      "expires_ct": "Tue Dec 15, 4:30 PM CT",
      "start_utc": "2026-12-15T22:30:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     },
     {
      "rule": "behind_spread_24h",
@@ -1376,7 +1376,7 @@
      "hours_before": 143.89,
      "expires_ct": "Wed Dec 16, 6:30 PM CT",
      "start_utc": "2026-12-17T00:30:00Z",
-     "price_to_beat": 110
+     "price_to_beat": 106
     }
    ]
   },
@@ -1536,10 +1536,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 11, 9:38 PM CT",
-   "cfb": "Fri Dec 11, 9:38 PM CT",
-   "nba": "Fri Dec 11, 9:38 PM CT",
-   "nfl": "Fri Dec 11, 9:20 PM CT"
+   "cbb": "Fri Dec 11, 10:08 PM CT",
+   "cfb": "Fri Dec 11, 10:08 PM CT",
+   "nba": "Fri Dec 11, 10:08 PM CT",
+   "nfl": "Fri Dec 11, 10:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
