@@ -390,7 +390,7 @@ window.PBX = (() => {
     for (const d of days) if (!(d in HIST)){
       HIST[d] = 'loading'; wait = true;
       fetch(`${window.PBX_HIST_BASE || `https://raw.githubusercontent.com/${H0.repo}/${H0.branch}/`}snapshots/${d}/prophist.json`, {cache: 'no-store'})
-        .then(r => r.ok ? r.json() : null).catch(() => null).then(j => { HIST[d] = j; if (routeOf()) rerender(); });
+        .then(r => r.ok ? r.json() : null).catch(() => null).then(j => { HIST[d] = j; if (routeOf() || S.open) rerender(); });
     } else if (HIST[d] === 'loading') wait = true;
     if (wait) return {state: 'loading'};
     const ser = days.flatMap(d => (HIST[d] && HIST[d].p && HIST[d].p[`${pid}|${s}`]) || []).filter(z => z[0] <= Date.now() / 1000);
@@ -835,6 +835,56 @@ window.PBX = (() => {
       <p class="hint">vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price on the model's side; the count beside it is how many props had a stored price. Pushes are left out. Checks share props, so their records are not independent. Grade, market, side and Sim level filters apply to the tiers, the agree ladder and the two tables under it (a grade counts only props whose graded side is also the model's side, so it covers fewer props than All); the check and level tables are whole-season totals.</p>`;
   }
 
+  // ── summary strip: five tiles across the top of the prop page (grade, projection, signals, hit rate, matchup) ──
+  // Every value is read from what the page already computes (rowGrade, r.mu, sigOf, hits, ranks): the strip prices nothing.
+  // Colour is for or against the side being viewed. A tile with a section below scrolls to it.
+  function sumStrip(x, all0, hist){
+    const r = x.r, s = r.e.s, side = x.side, sw = side === 'o' ? 'Over' : 'Under', ow = side === 'o' ? 'Under' : 'Over', mine = side === 'o' ? 'O' : 'U', sgv = side === 'o' ? 1 : -1;
+    const sg = v => (v > 0 ? '+' : '') + v, tile = (k, lbl, aside, body, cls, title) => `<${k ? `button type="button" data-sum="${k}"` : 'div'} class="pbx-smt${cls ? ' ' + cls : ''}"${title ? ` title="${esc(title)}"` : ''}><small><span>${lbl}</span>${aside || ''}</small>${body}</${k ? 'button' : 'div'}>`;
+    const out = [];
+    // grade: the letter and which side its points favour, with its four parts read for the viewed side
+    const gr = rowGrade(x);
+    if (!gr) out.push(tile('', 'Grade', '<em class="ut">Untested</em>', '<div class="big muted">-</div><p>No model price</p>'));
+    else { const onMine = gr.over === (side === 'o'), parts = [['Matchup', gr.m], ['Projection', gr.pr], ['Minutes', gr.mi], ['Form', gr.fm], ['Context', gr.cx]];
+      const why = parts.map(([l, v]) => `${l} ${sg(v)}`).join(' · ');
+      out.push(tile('', 'Grade', '<em class="ut">Untested</em>', `<div class="big"><span class="pbx-gr ${onMine ? grCls(gr.g) : 'off'}"><b>${gr.g}</b></span><span class="gs">${onMine ? `on the <b>${sw}</b>` : `points favour<br><b class="neg">the ${ow}</b>`}</span></div>
+        <div class="pts" aria-hidden="true">${parts.map(([, v]) => `<i class="${v * sgv > 0 ? 'a' : v * sgv < 0 ? 'd' : ''}"></i>`).join('')}</div>`, '',
+        `Grade ${gr.g} for the ${gr.over ? 'over' : 'under'}. Points for the over: ${why}. Untested going forward: frozen ${GR_FWD.slice(5).replace('-', '/')}.`)); }
+    // Vault projection against the line
+    if (r.mu == null) out.push(tile('', 'Vault projection', '', '<div class="big muted">-</div><p>No projection yet</p>'));
+    else { const d = r.mu - r.line, top = Math.max(r.line, r.mu) * 1.3 || 1, at = v => (v / top * 100).toFixed(1) + '%';
+      out.push(tile('vault', 'Vault projection', '', `<div class="big"><b class="v">${fmt(r.mu)}</b><span class="${d * sgv > 0 ? 'pos' : d * sgv < 0 ? 'neg' : ''}">${sgn(d)} vs ${r.line}</span></div>
+        <div class="pbar" aria-hidden="true"><i class="fl" style="left:${at(Math.min(r.line, r.mu))};width:${(Math.abs(d) / top * 100).toFixed(1)}%"></i><i class="ln" style="left:${at(r.line)}"></i><i class="mu" style="left:${at(r.mu)}"></i></div>`)); }
+    // Signals: the tier, and how many checks agree with the model's side
+    const S0 = sigOf(x, all0, hist);
+    if (!S0) out.push(tile('sig', 'Signals', '', '<div class="big muted">-</div><p>No model price</p>'));
+    else { const onMine = S0.ms === mine, rest = Math.max(0, SIG_COUNTED.length - S0.kf - S0.ka);
+      out.push(tile('sig', 'Signals', `<em>Model: ${S0.ms === 'O' ? 'Over' : 'Under'}</em>`, `<div class="big"><b class="${onMine && (S0.tier === 'strong' || S0.tier === 'lean') ? 'pos' : !onMine || S0.tier === 'against' ? 'neg' : ''}">${TIER[S0.tier][0]}</b><span>${S0.kf} for${S0.ka ? ` · ${S0.ka} against` : ''}</span></div>
+        <div class="mtr" aria-hidden="true">${'<i class="a"></i>'.repeat(S0.kf)}${'<i class="d"></i>'.repeat(S0.ka)}${'<i></i>'.repeat(rest)}</div>`, onMine ? '' : 'warn',
+        `${TIER[S0.tier][0]}: ${TIER[S0.tier][1]}. ${S0.kf} of ${SIG_COUNTED.length} checks agree with the model's ${S0.ms === 'O' ? 'over' : 'under'}${onMine ? '' : `, not the ${sw.toLowerCase()} you are viewing`}.`)); }
+    // hit rate over the last 10, one square per game, oldest first
+    const L = hits(x).L10, g10 = all0.slice(0, 10).reverse();
+    out.push(tile('chart', 'Hit rate', `<em>${sw.toLowerCase()} ${r.line}</em>`, L ? `<div class="big"><b class="${L.pct > .5 ? 'pos' : L.pct < .5 ? 'neg' : ''}">${Math.round(L.pct * 100)}%</b><span>L10 · ${L.h} of ${L.n}</span></div>
+      <div class="dots" aria-hidden="true">${g10.map(z => { const v = gval(z, s); return `<i class="${v === r.line ? '' : (side === 'o' ? v > r.line : v < r.line) ? 'a' : 'd'}"></i>`; }).join('')}</div>` : '<div class="big muted">-</div><p>No games logged yet</p>'));
+    // matchup: tonight's opponent's rank against his position on this stat (1st allows the fewest)
+    const rk = ranks(), z = rk && x.opp && x.grp ? rk[`${x.opp}|${x.grp}|${s}`] : null, gw = x.grp === 'G' ? 'guards' : x.grp === 'C' ? 'centers' : 'forwards';
+    if (!z) out.push(tile('matchup', 'Matchup', '', '<div class="big muted">-</div><p>No position rank yet</p>'));
+    else { const gd = oppGood(z[0], side);
+      out.push(tile('matchup', 'Matchup', `<em>${esc(x.opp)} vs ${gw}</em>`, `<div class="big"><b class="${gd > 0 ? 'pos' : gd < 0 ? 'neg' : ''}">${ord(z[0])}</b><span>${fmt(z[1])} a game</span></div>
+        <p>Allows the ${z[0] <= 15 ? ord(z[0]) + ' fewest' : (z[0] === 30 ? 'most' : ord(31 - z[0]) + ' most')} ${esc(SLABEL[s])}</p>`)); }
+    return `<div class="pbx-sum" role="group" aria-label="Prop summary">${out.join('')}</div>`;
+  }
+  // lift the strip into the empty space beside the page's view tabs, on a wide screen only (measured, so a changed header cannot cover the tabs)
+  function sumPlace(){
+    const root = $('pbx-root'), top = root && root.querySelector('.pbx-top'); if (!top) return;
+    const f = $('famtabs'), sg = f && !f.hidden && f.querySelector('.seg');
+    if (!sg || innerWidth < 1100 || !root.offsetParent){ top.classList.remove('up'); return; }
+    const rr = root.getBoundingClientRect(), fr = f.getBoundingClientRect(), sr = sg.getBoundingClientRect();
+    if (fr.bottom > rr.top + 1){ top.classList.remove('up'); return; }
+    top.style.setProperty('--lift', Math.round(rr.top - sr.top) + 'px'); top.style.setProperty('--fam-w', Math.round(sr.right - rr.left) + 'px'); top.classList.add('up');
+  }
+  addEventListener('resize', () => { if (routeOf()) sumPlace(); });
+
   function detail(B, rt){
     const root = $('pbx-root'), all = build(B);
     all.forEach(pick);
@@ -970,7 +1020,7 @@ window.PBX = (() => {
     const pkey = pvKey(r), pw = pvW[pkey], watching = watched(r, side), both = watching && !pw.side;
     const kw = g && g.mk && g.mk.kalshi && g.mk.kalshi.win;
     root.innerHTML = `
-    <button type="button" class="pbx-back" data-back="1">← Props</button>
+    <div class="pbx-top"><button type="button" class="pbx-back" data-back="1">← Props</button>${sumStrip(x, all0, hist)}</div>
     <div class="pbx-detail"><div class="pbx-main">
       <section class="pbx-card2">
         <div class="pbx-dh">${face(x)}
@@ -1088,7 +1138,7 @@ window.PBX = (() => {
           <p class="note">${hist.state === 'loading' ? 'Loading the move-by-move history...' : 'No DraftKings history recorded for this prop, so only open and now are shown.'}</p>`}
       </section>
     </aside></div>`;
-    placeBar();
+    placeBar(); sumPlace();
   }
   function placeBar(){
     const st = $('pbx-stabs'); if (!st) return; const on = st.querySelector('button.on'), bar = st.querySelector('.pbx-ul'); if (!on) return;
@@ -1097,10 +1147,13 @@ window.PBX = (() => {
   }
   function trkUpdate(){ const rt = routeOf(); if (!rt) return; const x = build(PS.board).find(z => z.r.e.p === rt.pid && z.r.e.s === rt.s && z.side === rt.side); if (x && $('pbx-tro')) $('pbx-tro').innerHTML = trkReadout(x); }
   function detailClick(e){
-    const t = e.target, b = t.closest('[data-back],[data-mate],[data-mclear],[data-dside],[data-ds],[data-win],[data-nstep],[data-fo],[data-rw],[data-rf],[data-ft],[data-sg],[data-sim],[data-sp],[data-spclear],[data-rset],[data-rclear],[data-rngclear],[data-fclear],[data-med],[data-rtab],[data-totrk],[data-tside],[data-tunit],[data-tsave]'); if (!b) return false;
+    const t = e.target, b = t.closest('[data-back],[data-mate],[data-mclear],[data-dside],[data-ds],[data-win],[data-nstep],[data-fo],[data-rw],[data-rf],[data-ft],[data-sg],[data-sim],[data-sp],[data-spclear],[data-rset],[data-rclear],[data-rngclear],[data-fclear],[data-med],[data-rtab],[data-totrk],[data-tside],[data-tunit],[data-tsave],[data-sum]'); if (!b) return false;
     const d = b.dataset, rt = routeOf(); if (!rt && !d.back) return false;
     if (d.back){ history.length > 1 && /#propboard\//.test(location.hash) ? (location.hash = '#propboard') : goView('propboard'); return true; }
     if (d.totrk){ $('pbx-trk').scrollIntoView({behavior: 'smooth', block: 'center'}); return true; }
+    if (d.sum){ if (d.sum === 'matchup' && DS.rtab !== 'matchup'){ DS.rtab = 'matchup'; rerender(); }
+      const el = {vault: '.pbx-card2.vault', sig: '.pbx-sig', chart: '#pbx-stabs', matchup: '.pbx-rail .pbx-rt'}[d.sum], to = el && document.querySelector('#pbx-root ' + el);
+      if (to) to.closest('.pbx-card2').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'}); return true; }
     if (d.dside || d.tside){ DS.T = null; goProp(rt.pid, rt.s, d.dside || d.tside); return true; }
     if (d.ds){ const bar = document.querySelector('#pbx-stabs .pbx-ul'); DS.bar = bar ? [bar.style.left, bar.style.width] : null; DS.T = null; goProp(rt.pid, d.ds, rt.side); return true; }
     if (d.win){ DS.win = d.win; rerender(); return true; }
@@ -1194,11 +1247,182 @@ window.PBX = (() => {
   const ALL_PRESETS = Object.fromEntries([...GPRESETS, ...Object.values(MPRESETS).flat()].map(p => [p.id, p]));
   const presetOn = p => PKEYS.every(k => S.f[k] === p.f[k]) && (!p.side || S.side === p.side);
 
+  // ── side panel: on a wide screen a row opens a docked panel with the highlights of that prop; the full prop page is one click away ──
+  // Every number below is read from the same objects the full page uses (build rows, sigOf, gradeOf, hits, histFor): the panel prices nothing.
+  const PN_MIN = 1200;
+  let PN = null, pnKey = null, pnStyled = false;
+  const pnOn = () => innerWidth >= PN_MIN;
+  const pnRoot = () => $('pbx-root');
+  function panelHide(){ if (PN) PN.classList.remove('on'); const r = pnRoot(); if (r) r.classList.remove('pn-open'); }
+  function panelBars(all0, r, side, s, mu){
+    const g10 = all0.slice(0, 10).reverse(); if (!g10.length) return '<p class="note">No games logged yet.</p>';
+    const vals = g10.map(z => gval(z, s)), top = Math.max(r.line * 1.5, mu || 0, ...vals, 1), ok = v => side === 'o' ? v > r.line : v < r.line, push = v => v === r.line;
+    return `<div class="pn-ch" role="img" aria-label="Last ${g10.length} games against the line of ${r.line}">
+      <i class="ln" style="bottom:${(r.line / top * 100).toFixed(1)}%"><em>${r.line}</em></i>${mu != null ? `<i class="mu" style="bottom:${(mu / top * 100).toFixed(1)}%"><em>Vault ${fmt(mu)}</em></i>` : ''}
+      ${g10.map((z, i) => { const v = vals[i]; return `<div class="c"><span class="v">${fmt(v, v % 1 ? 1 : 0)}</span><b class="${push(v) ? 'p' : ok(v) ? 'h' : 'm'}" style="height:${Math.max(3, v / top * 100).toFixed(1)}%"></b><small>${esc(GL.teams[z[2]] || '')}</small></div>`; }).join('')}</div>`;
+  }
+  function panelHtml(x, B){
+    pick(x);
+    const r = x.r, side = x.side, s = r.e.s, g = x.g, sw = side === 'o' ? 'Over' : 'Under', all0 = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]), h = hits(x);
+    const hist = histFor(g, r.e.p, s), S0 = sigOf(x, all0, hist), gr = rowGrade(x), grp = x.grp, gw = grp === 'G' ? 'guards' : grp === 'C' ? 'centers' : 'forwards', mine = side === 'o' ? 'O' : 'U';
+    const am = x.best ? amOf(x.best) : null, imp = am == null ? null : am < 0 ? -am / (-am + 100) : 100 / (am + 100), key = pvKey(r), w = watched(r, side);
+    // the checks, read from the side being viewed: green agrees with it, red is against it
+    const rows = [];
+    if (S0){ SIG_COUNTED.forEach(k => { const c = S0.c[k]; rows.push([SIG_NAME[k], c.v, c.side == null ? 'n' : c.side === mine ? 'a' : 'd', c.why]); });
+      const mv = S0.c.move; rows.push([SIG_NAME.move, mv.v, mv.side == null ? 'n' : mv.side === mine ? 'a' : 'd', mv.why]); }
+    const NC = SIG_COUNTED.length, nA = rows.slice(0, NC).filter(z => z[2] === 'a').length, nD = rows.slice(0, NC).filter(z => z[2] === 'd').length;
+    // tonight: rest, home or away, spread, and who is out
+    const tday = g && g.day ? Math.floor(Date.parse(g.day + 'T00:00Z') / 864e5) : null, restT = tday != null && all0[0] ? tday - all0[0][0] - 1 : null, homeT = g ? r.team === g.home : null;
+    const spT = g && g.spread != null ? (r.team === g.home ? g.spread : -g.spread) : null, z = ranks() && x.opp && grp ? ranks()[`${x.opp}|${grp}|${s}`] : null;
+    const tn = [];
+    if (homeT != null) tn.push(['Venue', homeT ? 'Home' : 'Away', '']);
+    if (restT != null) tn.push(['Rest', restT === 0 ? 'Back-to-back' : `${restT} day${restT === 1 ? '' : 's'}`, restT === 0 ? 'w' : '']);
+    if (spT != null) tn.push(['Game script', spT < 0 ? `Favored by ${Math.abs(spT)}` : spT > 0 ? `Underdog by ${spT}` : "Pick'em", Math.abs(spT) >= 10 ? 'w' : '']);
+    if (r.min != null) tn.push(['Projected minutes', fmt(r.min), '']);
+    if (z && z[2] >= 5) tn.push([`${x.opp} vs ${gw}`, `${ord(z[0])} · ${fmt(z[1])} a game`, '']);
+    // rotation teammates (20+ minutes) tagged out or doubtful tonight, from the board's status tags
+    const outs = GST ? Object.entries(PIDX).filter(([id, v]) => v.t === r.team && +id !== +r.e.p && GST[+id] && /out|doubt|inactive/i.test(GST[+id]))
+      .map(([, v]) => ({name: v.p.name, mpg: v.p.min0 || v.p.last_mpg || 0})).filter(m => m.mpg >= 20) : [];
+    // venues: every price on this side at the main line, best edge first
+    const seen = new Set(), pr = (r.all || []).filter(c => c.line === r.line && c.price != null && isOver(c.side) === (side === 'o')).sort((a, b) => (b.edge ?? -9) - (a.edge ?? -9)).filter(c => { const n = c.bk || c.app || c.venue; if (seen.has(n)) return false; seen.add(n); return true; }).slice(0, 6);
+    const hc = [['L5', 'L5'], ['L10', 'L10'], ['L20', 'L20'], ['H2H', 'H2H'], ['S0', WIN[4][1]]];
+    return `<header class="pn-h">${face(x)}<div class="who"><b>${esc(r.name)} ${injTag(r)}</b><small>${g ? `${esc(g.away)} @ ${esc(g.home)} · ${clock(g.tip)} ${TZL}` : esc(r.team)}</small></div>
+        <div class="acts"><button type="button" class="ib" data-pnav="-1" title="Previous prop (K)" aria-label="Previous prop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>
+          <button type="button" class="ib" data-pnav="1" title="Next prop (J)" aria-label="Next prop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
+          <button type="button" class="ib" data-pnx="1" title="Close (Esc)" aria-label="Close panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div></header>
+      <div class="pn-b">
+        <section class="pn-play"><small class="k">The play</small><div class="big">${sideW(side)} <b>${r.line}</b> ${esc(SLABEL[s])}${x.best ? `<span class="px">${bkChip(x.best.bk)}<b>${esc(priceTxt(x.best))}</b></span>` : ''}</div>
+          <div class="kp"><div><small>Edge</small>${x.edge == null ? '<b class="muted">-</b>' : `<b class="${x.edge > 0 ? 'pos' : 'neg'}">${sgn(x.edge * 100)}%</b>`}</div>
+            <div><small>Fair vs price</small><b>${pc0(x.fair)}</b><i>${imp == null ? 'no price' : `${pc0(imp)} implied`}</i></div>
+            <div><small>Vault proj</small><b class="v">${r.mu == null ? '-' : fmt(r.mu)}</b><i class="${x.diff > 0 ? 'pos' : 'neg'}">${x.diff == null ? '' : sgn(x.diff) + ' vs line'}</i></div>
+            <div><small>Grade</small>${gradeC(x)}</div></div></section>
+        <section class="pn-s"><h4>Last ${Math.min(10, all0.length)} games vs ${r.line}<span>${h.L10 ? `${h.L10.h} of ${h.L10.n} ${sw.toLowerCase()}` : ''}</span></h4>${panelBars(all0, r, side, s, r.mu)}</section>
+        <section class="pn-s"><h4>${sw} ${r.line} hit rate</h4><div class="pn-hr">${hc.map(([k, l]) => `<div><small>${l}</small>${hcell(h[k])}<i>${h[k] ? `${h[k].h}/${h[k].n}` : ''}</i></div>`).join('')}</div></section>
+        ${S0 ? `<section class="pn-s"><h4>Why this play<span>${nA} of ${NC} checks agree${nD ? `, ${nD} against` : ''}</span></h4>
+          <div class="pn-mt" aria-hidden="true">${rows.slice(0, NC).map(z => `<i class="${z[2]}"></i>`).join('')}</div>
+          ${S0.ms !== mine ? `<p class="pn-warn">Vault's model leans the ${S0.ms === 'O' ? 'over' : 'under'}. You are looking at the ${sw.toLowerCase()}.</p>` : `<p class="pn-tier"><b>${TIER[S0.tier][0]}</b> ${esc(TIER[S0.tier][1])}</p>`}
+          <ul class="pn-ck">${rows.map(z => `<li class="${z[2]}" title="${esc(z[3])}"><i></i><span>${esc(z[0])}</span><b>${esc(z[1])}</b></li>`).join('')}</ul></section>` : ''}
+        <section class="pn-s"><h4>Tonight</h4><ul class="pn-tn">${tn.map(z => `<li><span>${esc(z[0])}</span><b class="${z[2]}">${esc(z[1])}</b></li>`).join('')}
+          ${outs.length ? `<li><span>Teammates out</span><b class="w">${outs.slice(0, 3).map(o => esc(o.name)).join(', ')}</b></li>` : ''}</ul></section>
+        <section class="pn-s"><h4>Prices<span>${sw} ${r.line}</span></h4>${pr.length ? `<ul class="pn-pr">${pr.map(c => { const n = c.bk || c.app || c.venue; return `<li class="${x.best && c === x.best ? 'best' : ''}"><span>${bkChip(c.bk || c.app)}${esc(PKN[n] || n)}</span><b>${esc(priceTxt(c))}</b><i class="${c.edge > 0 ? 'pos' : c.edge < 0 ? 'neg' : ''}">${c.edge == null ? '' : sgn(c.edge * 100) + '%'}</i></li>`; }).join('')}</ul>` : '<p class="note">No price on this side yet.</p>'}</section>
+      </div>
+      <footer class="pn-f"><button type="button" class="pn-go" data-pnfull="1">Open full page<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></button>
+        <button type="button" class="pn-w${w ? ' on' : ''}" data-pbstar="${esc(key)}" data-pbside="${side}" aria-pressed="${w}" title="${w ? 'Watching this prop' : 'Watch this prop'}">${w ? '★ Watching' : '☆ Watch'}</button>
+        <p class="hint"><kbd>J</kbd><kbd>K</kbd> next or previous <kbd>Esc</kbd> close</p></footer>`;
+  }
+  function panelSync(B, all){
+    const root = pnRoot(); if (!root) return;
+    if (!S.open || !pnOn()){ panelHide(); return; }
+    const [p, st, sd] = S.open.split('|'), x = all.find(z => z.r.e.p === +p && z.r.e.s === st && z.side === sd);
+    if (!x){ S.open = null; panelHide(); return; }
+    panelCss();
+    const fresh = !PN; if (!PN){ PN = document.createElement('aside'); PN.id = 'pbx-pn'; PN.className = 'pbx-pn'; PN.setAttribute('aria-label', 'Prop detail'); PN.addEventListener('click', panelClick); }
+    if (PN.parentNode !== root) root.appendChild(PN);
+    const old = PN.querySelector('.pn-b'), keepTop = old && pnKey === S.open ? old.scrollTop : 0;
+    PN.innerHTML = panelHtml(x, B); pnKey = S.open;
+    const nb = PN.querySelector('.pn-b'); if (nb) nb.scrollTop = keepTop;
+    root.classList.add('pn-open');
+    if (fresh || !PN.classList.contains('on')){ void PN.offsetWidth; PN.classList.add('on'); }
+  }
+  function panelRows(){                               // mark the open row without redrawing the table
+    const root = pnRoot(); if (!root || !root._show) return;
+    root.querySelectorAll('.pbx-row').forEach(el => { const x = root._show[+el.dataset.i], on = !!x && S.open === `${x.r.e.p}|${x.r.e.s}|${x.side}`; el.classList.toggle('open', on); el.querySelectorAll('.pbx-tr,.pbx-card').forEach(b => b.setAttribute('aria-expanded', on)); });
+  }
+  function panelOpen(k){ S.open = k; panelRows(); panelSync(PS.board, build(PS.board)); }
+  function panelStep(d){
+    const root = pnRoot(), sh = root && root._show; if (!sh || !sh.length) return;
+    const i = sh.findIndex(x => S.open === `${x.r.e.p}|${x.r.e.s}|${x.side}`), n = sh[(i + d + sh.length) % sh.length];
+    panelOpen(`${n.r.e.p}|${n.r.e.s}|${n.side}`);
+    const el = pnRoot().querySelector('.pbx-row.open'); if (el && el.scrollIntoView) el.scrollIntoView({block: 'nearest'});
+  }
+  function panelClick(e){
+    const t = e.target;
+    if (t.closest('[data-pnx]')){ e.stopPropagation(); panelOpen(null); return; }
+    const n = t.closest('[data-pnav]'); if (n){ e.stopPropagation(); panelStep(+n.dataset.pnav); return; }
+    if (t.closest('[data-pnfull]')){ e.stopPropagation(); const [p, st, sd] = S.open.split('|'); DS.T = null; S.scroll = scrollY; goProp(+p, st, sd); return; }
+    e.stopPropagation();                              // the Watch star is handled below, through the shared handler
+    if (t.closest('[data-pbstar]') && pbClick(e, rerender)) return;
+  }
+  addEventListener('keydown', e => {
+    if (!S.open || !pnOn() || routeOf() || e.metaKey || e.ctrlKey || e.altKey) return;
+    const root = pnRoot(); if (!root || !root.offsetParent) return;
+    const tg = e.target; if (tg && /^(input|textarea|select)$/i.test(tg.tagName)) return;
+    if (e.key === 'Escape'){ panelOpen(null); }
+    else if (e.key === 'j' || e.key === 'J'){ e.preventDefault(); panelStep(1); }
+    else if (e.key === 'k' || e.key === 'K'){ e.preventDefault(); panelStep(-1); }
+  });
+  function panelCss(){
+    if (pnStyled) return; pnStyled = true;
+    const st = document.createElement('style'); st.id = 'pbx-pn-css';
+    st.textContent = `
+#pbx-root{transition:padding-right .42s cubic-bezier(.32,.72,0,1)}
+#pbx-root.pn-open{padding-right:calc(var(--pn-w,440px) + 16px)}
+.pbx-row.open .pbx-tr{box-shadow:inset 3px 0 0 var(--pbx-g)}
+#pbx-root .pbx-pn{position:fixed;top:0;right:0;bottom:0;width:var(--pn-w,440px);z-index:60;display:flex;flex-direction:column;background:var(--surface);border-left:1px solid rgb(var(--ink) / .08);box-shadow:-18px 0 40px rgb(0 0 0 / .18);transform:translateX(100%);opacity:0;pointer-events:none;transition:transform .42s cubic-bezier(.32,.72,0,1),opacity .2s ease;visibility:hidden}
+#pbx-root .pbx-pn.on{transform:none;opacity:1;pointer-events:auto;visibility:visible}
+.pbx-pn .pn-h{display:flex;align-items:center;gap:12px;padding:16px 16px 14px;border-bottom:1px solid rgb(var(--ink) / .06)}
+#pbx-root .pbx-pn .pn-h .who{display:block;min-width:0;flex:1}#pbx-root .pbx-pn .pn-h .who b{display:block;white-space:normal;overflow:visible;text-overflow:clip;max-width:none}.pbx-pn .pn-h .who b{display:block;font-size:16px;font-weight:700;color:var(--fg);line-height:1.2;white-space:normal;overflow:visible;text-overflow:clip}
+.pbx-pn .pn-h .who small{display:block;color:var(--fg3);font-size:13px;margin-top:2px}
+.pbx-pn .acts{margin-left:auto;display:flex;gap:4px;flex:none}
+.pbx-pn .ib{width:30px;height:30px;border-radius:9px;border:1px solid rgb(var(--ink) / .1);background:none;color:var(--fg2);display:grid;place-items:center;cursor:pointer;transition:background .12s,transform .5s var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.pbx-pn .ib svg{width:15px;height:15px}.pbx-pn .ib:hover{background:var(--surface2);color:var(--fg)}.pbx-pn .ib:active{transform:scale(.88);transition:transform 80ms ease-out}
+.pbx-pn .pn-b{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:20px;overscroll-behavior:contain}
+.pbx-pn .pn-play{border:1px solid color-mix(in srgb,var(--pbx-g) 35%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--pbx-g) 14%,transparent),color-mix(in srgb,var(--pbx-g) 3%,transparent));border-radius:14px;padding:14px}
+.pbx-pn .k{display:block;font-size:12px;font-weight:600;color:var(--fg3);margin-bottom:2px}
+.pbx-pn .big{display:flex;align-items:center;gap:8px;font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:12px;color:var(--fg)}
+.pbx-pn .big .ov{color:var(--pbx-g)}.pbx-pn .big .un{color:var(--pbx-r)}
+.pbx-pn .big .px{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:15px}
+.pbx-pn .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pbx-pn .kp>div{background:rgb(0 0 0 / .14);border:1px solid rgb(var(--ink) / .06);border-radius:10px;padding:8px 9px;min-width:0}
+.pbx-pn .kp small{display:block;color:var(--fg3);font-size:12px;white-space:nowrap}
+.pbx-pn .kp b{display:block;font-size:16px;font-weight:700;color:var(--fg);font-variant-numeric:tabular-nums}.pbx-pn .kp b.v{color:var(--pbx-v)}
+.pbx-pn .kp i{display:block;font-style:normal;font-size:12px;color:var(--fg3);white-space:nowrap}
+.pbx-pn .pn-s h4{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--fg3);display:flex;justify-content:space-between;align-items:baseline}
+.pbx-pn .pn-s h4 span{color:var(--fg2);font-weight:500;letter-spacing:0}
+.pbx-pn .pn-ch{position:relative;display:flex;gap:5px;align-items:flex-end;height:118px;padding:18px 0 14px}
+.pbx-pn .pn-ch .c{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}
+.pbx-pn .pn-ch .c b{display:block;width:100%;border-radius:4px 4px 0 0;transform-origin:bottom;animation:pnGrow .55s cubic-bezier(.22,1,.36,1) both}
+.pbx-pn .pn-ch .c b.h{background:var(--pbx-g)}.pbx-pn .pn-ch .c b.m{background:rgb(var(--ink) / .16)}.pbx-pn .pn-ch .c b.p{background:var(--fg3)}
+.pbx-pn .pn-ch .v{position:absolute;top:-4px;font-size:11px;color:var(--fg3);font-variant-numeric:tabular-nums;display:none}
+.pbx-pn .pn-ch .c small{position:absolute;bottom:-14px;font-size:9px;color:var(--fg3)}
+.pbx-pn .pn-ch .ln,.pbx-pn .pn-ch .mu{position:absolute;left:0;right:0;height:0;border-top:1px dashed var(--fg3);pointer-events:none;margin-bottom:14px}
+.pbx-pn .pn-ch .mu{border-top:1px dotted var(--pbx-v)}
+.pbx-pn .pn-ch em{position:absolute;right:0;top:-15px;font-style:normal;font-size:11px;color:var(--fg3);background:var(--surface);padding:0 3px}.pbx-pn .pn-ch .mu em{color:var(--pbx-v)}
+@keyframes pnGrow{from{transform:scaleY(0)}}
+.pbx-pn .pn-hr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pbx-pn .pn-hr>div{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid rgb(var(--ink) / .06);border-radius:10px}
+.pbx-pn .pn-hr small{color:var(--fg3);font-size:12px}.pbx-pn .pn-hr i{font-style:normal;font-size:12px;color:var(--fg3)}
+.pbx-pn .pn-mt{display:flex;gap:4px;margin-bottom:8px}.pbx-pn .pn-mt i{flex:1;height:6px;border-radius:3px;background:rgb(var(--ink) / .12)}
+.pbx-pn .pn-mt i.a{background:var(--pbx-g)}.pbx-pn .pn-mt i.d{background:var(--pbx-r)}
+.pbx-pn .pn-tier,.pbx-pn .pn-warn{margin:0 0 8px;font-size:13px;color:var(--fg2);line-height:1.4}.pbx-pn .pn-tier b{color:var(--fg)}.pbx-pn .pn-warn{color:#e0a43a}
+.pbx-pn ul{list-style:none;margin:0;padding:0}
+.pbx-pn .pn-ck li,.pbx-pn .pn-tn li,.pbx-pn .pn-pr li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid rgb(var(--ink) / .06);font-size:13px}
+.pbx-pn .pn-ck li:first-child,.pbx-pn .pn-tn li:first-child,.pbx-pn .pn-pr li:first-child{border-top:0}
+.pbx-pn .pn-ck li i{width:8px;height:8px;border-radius:50%;background:rgb(var(--ink) / .2);flex:none}
+.pbx-pn .pn-ck li.a i{background:var(--pbx-g)}.pbx-pn .pn-ck li.d i{background:var(--pbx-r)}
+.pbx-pn .pn-ck li span,.pbx-pn .pn-tn li span{color:var(--fg2)}
+.pbx-pn .pn-ck li b,.pbx-pn .pn-tn li b{margin-left:auto;font-weight:600;color:var(--fg);text-align:right;font-variant-numeric:tabular-nums}
+.pbx-pn .pn-tn li b.w{color:#e0a43a}
+.pbx-pn .pn-pr li span{display:flex;align-items:center;gap:8px;color:var(--fg2)}.pbx-pn .pn-pr li b{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--fg)}
+.pbx-pn .pn-pr li i{width:56px;text-align:right;font-style:normal;font-size:12px;font-variant-numeric:tabular-nums;color:var(--fg3)}
+.pbx-pn .pn-pr li.best b{color:var(--pbx-g)}
+.pbx-pn .pn-f{padding:12px 16px 14px;border-top:1px solid rgb(var(--ink) / .06);display:grid;grid-template-columns:1fr auto;gap:8px;background:var(--surface)}
+.pbx-pn .pn-go{height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;background:var(--pbx-g);color:var(--bg);border:0;cursor:pointer;transition:transform .5s var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),filter .12s}
+.pbx-pn .pn-go svg{width:15px;height:15px}.pbx-pn .pn-go:hover{filter:brightness(1.08)}.pbx-pn .pn-go:active{transform:scale(.97);transition:transform 80ms ease-out}
+.pbx-pn .pn-w{height:42px;padding:0 16px;border-radius:11px;border:1px solid rgb(var(--ink) / .12);background:none;color:var(--fg);font-weight:600;font-size:14px;cursor:pointer}
+.pbx-pn .pn-w:hover{background:var(--surface2)}.pbx-pn .pn-w.on{color:#e0a43a;border-color:color-mix(in srgb,#e0a43a 45%,transparent)}
+.pbx-pn .hint{grid-column:1/-1;margin:0;text-align:center;color:var(--fg3);font-size:12px}
+.pbx-pn .hint kbd{font:inherit;font-size:11px;border:1px solid rgb(var(--ink) / .14);border-radius:4px;padding:0 5px;margin:0 2px}
+@media (prefers-reduced-motion:reduce){#pbx-root,#pbx-root .pbx-pn,.pbx-pn .pn-ch .c b{transition:none!important;animation:none!important}}
+@media (max-width:1199px){#pbx-root.pn-open{padding-right:0}#pbx-root .pbx-pn{display:none}}`;
+    document.head.appendChild(st);
+  }
+
   function render(B){
     css();
     WIN[4][1] = szn(GL.current_season); WIN[5][1] = szn(GL.current_season - 1);
     const rt = routeOf(), rk = rt ? `${rt.pid}|${rt.s}|${rt.side}` : null;
-    if (rt){ const fresh = DS.at !== rk; if (fresh && (!DS.at || DS.at.split('|')[0] !== String(rt.pid))) DS.mate = DS.gf = null, DS.rf = {}, DS.rng = {}, DS.sp = {}; DS.at = rk;
+    if (rt){ panelHide(); const fresh = DS.at !== rk; if (fresh && (!DS.at || DS.at.split('|')[0] !== String(rt.pid))) DS.mate = DS.gf = null, DS.rf = {}, DS.rng = {}, DS.sp = {}; DS.at = rk;
       try{ detail(B, rt); }
       catch(err){ console.error('prop page', err); const rootEl = $('pbx-root'); if (rootEl) rootEl.innerHTML = `<button type="button" class="pbx-back" data-back="1">← Props</button><section class="pbx-card2"><p class="empty" style="padding:24px">This prop page hit an error and could not draw. Send this line along: <b>${esc(String(err && err.message || err))}</b> (${esc(location.hash)})</p></section>`; }
       if (fresh) window.scrollTo(0, 0); return; }
@@ -1255,6 +1479,7 @@ window.PBX = (() => {
       </div></div>
       ${rows.length > S.limit ? `<div class="pbx-more"><button type="button" class="btn" data-more="1">Show ${Math.min(60, rows.length - S.limit)} more</button></div>` : ''}`;
     root._show = show;
+    panelSync(B, all);
   }
 
   function rerender(){ renderProps(); }
@@ -1311,7 +1536,9 @@ window.PBX = (() => {
         rerender(); return;
       }
       const tr = t.closest('.pbx-tr, .pbx-card');
-      if (tr){ const x = root._show[+tr.closest('.pbx-row').dataset.i]; DS.T = null; S.scroll = scrollY; goProp(x.r.e.p, x.r.e.s, x.side); }
+      if (tr){ const x = root._show[+tr.closest('.pbx-row').dataset.i], k = `${x.r.e.p}|${x.r.e.s}|${x.side}`;
+        if (pnOn()){ panelOpen(S.open === k ? null : k); return; }          // a wide screen opens the side panel; a phone goes straight to the prop's page
+        DS.T = null; S.scroll = scrollY; goProp(x.r.e.p, x.r.e.s, x.side); }
     });
     root.addEventListener('submit', e => { e.preventDefault(); pbSubmit(e, rerender); });
     root.addEventListener('change', e => { if (e.target.dataset && e.target.dataset.dh){ rerender(); return; } if (e.target.id === 'pbx-tven'){ detailInput(e); return; } if (e.target.id === 'pbx-gf'){ DS.gf = e.target.value || null; rerender(); return; } if (e.target.id === 'pbx-mate'){ const v = e.target.value; DS.mate = v ? {mode: v.split('|')[0], id: +v.split('|')[1]} : null; rerender(); return; } const i = e.target.closest('[data-fodds]'); if (i){ S.f[i.dataset.fodds] = i.value.trim(); save(); rerender(); } });
@@ -1788,6 +2015,46 @@ window.PBX = (() => {
   .pbx-card .hh .pbx-hc{width:100%;height:24px}
   .pbx-row .sc-dt{padding:0 8px 8px}
 }
+/* summary strip on the prop page: five tiles; on a wide screen it lifts into the space beside the view tabs (sumPlace) */
+.pbx-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px}
+.pbx-top .pbx-back{margin:0;justify-self:start}
+.pbx-top.up{grid-template-columns:var(--fam-w,220px) minmax(0,1fr);gap:16px;align-items:end;margin-top:calc(-1 * var(--lift,0px));pointer-events:none}
+.pbx-top.up > *{pointer-events:auto}
+.pbx-top.up .pbx-back{padding-bottom:2px}
+#pbx-root .pbx-card2{scroll-margin-top:72px}                                   /* a tile's jump lands below the sticky header */
+.pbx-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:0}
+.pbx-smt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 14px 11px;border-radius:16px;background:var(--surface);border:1px solid rgb(var(--ink) / .06);color:var(--fg);text-align:left;font:inherit}
+button.pbx-smt{cursor:pointer;transition:transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),border-color .12s ease}
+button.pbx-smt:hover{border-color:rgb(var(--ink) / .16)}
+button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transform var(--dur-press,80ms) ease-out}
+.pbx-smt.warn{border-color:color-mix(in srgb,#e0a43a 40%,transparent)}
+.pbx-smt > small{display:flex;justify-content:space-between;align-items:center;gap:6px;font:600 10.5px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg3);white-space:nowrap}
+.pbx-smt > small em{font-style:normal;letter-spacing:.01em;text-transform:none;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.pbx-smt > small em.ut{font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:1px 6px;border-radius:999px;background:color-mix(in srgb,#e0a43a 16%,transparent);color:#c98a1e}
+.pbx-smt .big{display:flex;align-items:center;gap:8px;min-height:30px;white-space:nowrap}
+.pbx-smt .big > b{font-size:23px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.pbx-smt .big > b.v{color:var(--pbx-v)}
+.pbx-smt .big > span{font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.pbx-smt .big.muted{font-size:23px;color:var(--fg3)}
+.pbx-smt .big .gs{line-height:1.2;white-space:normal}
+.pbx-smt .pbx-gr{min-width:36px;height:30px;font-size:15px;border-radius:9px}
+.pbx-smt .pbx-gr.off{color:var(--pbx-r);background:color-mix(in srgb,var(--pbx-r) 12%,transparent)}
+.pbx-smt > p{margin:0;font-size:11.5px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbx-smt .pts,.pbx-smt .mtr{display:flex;gap:3px;margin-top:3px}
+.pbx-smt .pts i,.pbx-smt .mtr i{flex:1;height:5px;border-radius:3px;background:rgb(var(--ink) / .12)}
+.pbx-smt .dots{display:flex;gap:3px;margin-top:3px}.pbx-smt .dots i{flex:1;max-width:12px;height:9px;border-radius:2px;background:rgb(var(--ink) / .16)}
+.pbx-smt i.a{background:var(--pbx-g)!important}.pbx-smt i.d{background:var(--pbx-r)!important}
+.pbx-smt .pbar{position:relative;height:6px;margin:6px 0 2px;border-radius:3px;background:rgb(var(--ink) / .08)}
+.pbx-smt .pbar i{position:absolute;top:0;bottom:0}
+.pbx-smt .pbar .fl{background:var(--pbx-vbg)}
+.pbx-smt .pbar .ln{width:2px;top:-4px;bottom:-4px;margin-left:-1px;background:var(--fg2);border-radius:1px}
+.pbx-smt .pbar .mu{width:11px;height:11px;top:-2.5px;margin-left:-5.5px;border-radius:50%;background:var(--pbx-v);box-shadow:0 0 0 3px var(--pbx-vbg)}
+@media (max-width:1099px){
+  .pbx-sum{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+  .pbx-sum::-webkit-scrollbar{display:none}
+  .pbx-smt{flex:0 0 172px;scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){button.pbx-smt,button.pbx-smt:active{transition:none}}
 @media (prefers-reduced-motion:reduce){.pbx-g,.pbx-tr,.pbx-tabs .pbx-ul{transition:none}}`;
     document.head.appendChild(st);
   }
