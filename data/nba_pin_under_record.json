@@ -1,5 +1,5 @@
 {
- "generated": 1797120497,
+ "generated": 1797122307,
  "logged_counted": 9,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -8,22 +8,28 @@
  "note": "shadow / context only, not a bet signal",
  "over_control": {
   "beat_close": 1.0,
-  "clv_ci95": null,
-  "clv_mean_pts": 2.0,
-  "clv_n": 1,
-  "decided": 1,
-  "graded": 1,
+  "clv_ci95": [
+   1.5,
+   2.0
+  ],
+  "clv_mean_pts": 1.75,
+  "clv_n": 2,
+  "decided": 2,
+  "graded": 2,
   "h1_roi": null,
   "h2_roi": null,
   "l": 1,
   "logged": 4,
   "p": 0,
-  "roi": -1.0,
-  "roi_ci95": null,
-  "units": -1.0,
-  "w": 0,
-  "win_rate": 0.0,
-  "z_vs_price": -1.07
+  "roi": -0.0615,
+  "roi_ci95": [
+   -1.0,
+   0.8772
+  ],
+  "units": -0.123,
+  "w": 1,
+  "win_rate": 0.5,
+  "z_vs_price": -0.1
  },
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
