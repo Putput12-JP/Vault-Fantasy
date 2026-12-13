@@ -951,6 +951,16 @@ window.PBX = (() => {
   }
   // lift the strip into the empty space beside the page's view tabs, on a wide screen only (measured, so a changed header cannot cover the tabs)
 
+  // Lock status on the prop page: every prop locks LOCK_MIN before tip (board_lock.py freezes the board then) and the Track Record counts it as shown at the lock
+  function lockBar(B, g){
+    if (!g || !g.tip) return '';
+    const lm = B.lock_min || 15, at = g.tip - lm * 60, lk = B.locks && B.locks[String(g.id)], now = Date.now() / 1000;
+    const ic = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+    if (lk) return `<div class="pbx-lockbar on" role="status">${ic}<span><b>Locked at ${clock(lk.at)} ${TZL}</b> · the line, price and grade are final. This is exactly what the Track Record counts.${lk.late ? ' Frozen at the first look after the lock (the recorder restarted near it).' : ''}</span></div>`;
+    if (now >= at) return `<div class="pbx-lockbar wait" role="status">${ic}<span><b>Locking</b> · it passed the ${clock(at)} ${TZL} lock and freezes with the next board update. The record counts it as it stood at ${clock(at)}.</span></div>`;
+    const m = Math.round((at - now) / 60), rel = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
+    return `<div class="pbx-lockbar" role="status"><span class="pbx-lockdot"></span><span><b>Open · locks at ${clock(at)} ${TZL}</b> (in ${rel}, ${lm} min before tip). Until then the line, price and grade can change; the Track Record counts the prop as it stands at the lock.</span></div>`;
+  }
   function detail(B, rt){
     const root = $('pbx-root'), all = build(B);
     all.forEach(pick);
@@ -1099,6 +1109,7 @@ window.PBX = (() => {
             <button class="pv-star" type="button" data-pbstar="${esc(pkey)}" data-pbside="${side}" aria-pressed="${watching}"${both ? ` title="Saved before watches kept a side. Tap to keep only the ${side === 'o' ? 'over' : 'under'}."` : ''}>${both ? '★ Watching both' : watching ? '★ Watching' : '☆ Watch'}</button>
             <button type="button" class="btn primary" data-totrk="1">Track a bet ↓</button>
           </div></div>
+        ${lockBar(B, g)}
         <div class="pbx-tabs" id="pbx-stabs">${stats.map(k => `<button type="button" data-ds="${k}" class="${k === s ? 'on' : ''}">${esc(SLABEL[k])}</button>`).join('')}<span class="pbx-ul"></span></div>
         <div class="pbx-wins"><span class="seg">${WIN.map(([k, l]) => `<button type="button" data-win="${k}" aria-pressed="${DS.win === k}">${l}</button>`).join('')}<button type="button" data-win="ALL" aria-pressed="${DS.win === 'ALL'}">Max</button></span>
           <span class="pbx-step" aria-label="Last N games" data-on="${DS.win === 'N'}"><button type="button" data-nstep="-1" aria-label="Fewer games">−</button><b>L${DS.n}</b><button type="button" data-nstep="1" aria-label="More games">+</button></span>
