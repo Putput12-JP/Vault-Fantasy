@@ -41,7 +41,7 @@ def main():
     a = sys.argv
     since = a[a.index('--since') + 1] if '--since' in a else '2026-12-01'
     until = a[a.index('--until') + 1] if '--until' in a else '9999-12-31'
-    days = S.load_days()
+    days = S.load_days(restate=True)
     win = {d: v for d, v in days.items() if since <= d <= until}
     if not win:
         print(f'no leans day files in {since}..{until}')

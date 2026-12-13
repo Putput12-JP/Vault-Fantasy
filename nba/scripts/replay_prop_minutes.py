@@ -24,7 +24,7 @@ out_path = args[1] if len(args) > 1 else '/tmp/replay_prop_minutes.json'
 cache = '/tmp/leans_cache.json'
 os.environ['VAULT_NO_RESTATE'] = '1'                 # the replay starts from the raw stored rows
 if not os.path.exists(cache):
-    days = S.load_days(); json.dump(days, open(cache, 'w'))
+    days = S.load_days(restate=True); json.dump(days, open(cache, 'w'))
 days = json.load(open(cache))
 pr = PX.Pricer(example=False)
 VAR = pr.PR['variance']
