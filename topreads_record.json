@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-13T19:53:48Z",
- "generated_ct": "Sun Dec 13, 1:53 PM CT",
+ "generated": "2026-12-13T20:07:59Z",
+ "generated_ct": "Sun Dec 13, 2:07 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9584,
- "pending": 507,
+ "ledger_rows": 9586,
+ "pending": 509,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 748,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6056,
-  "markets": 3028,
+  "rows": 6058,
+  "markets": 3029,
   "record": {
    "n": 2807,
    "w": 1445,
@@ -919,6 +919,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12497|rec_yd|2026w14|under",
+     "game": "Tory Horton (SEA WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 5.5 Receiving yards",
+     "line": 5.5,
+     "book": "BetMGM",
+     "price": -110,
+     "fired_ct": "Sun Dec 13, 2:07 PM CT",
+     "fired_utc": "2026-12-13T20:07:12Z",
+     "hours_before": 1.3,
+     "expires_ct": "Sun Dec 13, 3:25 PM CT",
+     "start_utc": "2026-12-13T21:25:00Z",
+     "price_to_beat": 144
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:4972|pass_td|2026w14|under",
      "game": "Mason Rudolph (PIT QB)",
      "sport": "nfl",
@@ -1213,10 +1232,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 13, 1:37 PM CT",
-   "cfb": "Sun Dec 13, 1:27 PM CT",
-   "nba": "Sun Dec 13, 1:37 PM CT",
-   "nfl": "Sun Dec 13, 1:40 PM CT"
+   "cbb": "Sun Dec 13, 2:07 PM CT",
+   "cfb": "Sun Dec 13, 2:07 PM CT",
+   "nba": "Sun Dec 13, 2:07 PM CT",
+   "nfl": "Sun Dec 13, 2:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
