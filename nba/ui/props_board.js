@@ -693,10 +693,10 @@ window.PBX = (() => {
       const h = Math.round(rc[1] / rc[0] * 1000) / 10, d = recDiff(rc);
       return `<td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${h}%</span> <small>${wl(rc)}</small></td>`;
     };
-    const pRow = (lbl, sub, rc, h1, h2, statK, pid, showHalf) => {
+    const pRow = (lbl, sub, rc, h1, h2, statK, pid, showHalf, last) => {
       const d = recDiff(rc), roi = recRoi(rc);
       const act = pid ? ` class="gf" tabindex="0" role="button" data-open-preset="${esc(pid)}" data-open-stat="${esc(statK || 'all')}" title="Click to open this preset on the Props board"` : '';
-      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}</tr>`;
+      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}${halfCell(last)}</tr>`;
     };
     const mktEntries = Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => ({st, p})));
     const allIds = [...GPRESETS.map(p => p.id), ...mktEntries.map(x => x.p.id), '_mkt65'];
@@ -710,24 +710,27 @@ window.PBX = (() => {
       if (m65R && m65R[0]) parts.push(`Market 65%+: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''})`);
       stat.textContent = parts.length ? `${parts.join(' · ')} (${tag})` : 'Global and per-market quick-filter presets, rebuilt and forward';
     }
-    const thFull = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th><th>H1</th><th>H2</th></tr></thead>`;
-    const thFwd = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th></tr></thead>`;
+    const ydCT = (() => { const t = new Date(Date.now() - 864e5); return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago'}).format(t); })();
+    const lastLbl = G.through === ydCT ? 'Yesterday' : `Last night ${fmtD(G.through)}`;
+    const lastTh = `<th title="Settled props on ${fmtD(G.through)} that met the preset">${lastLbl}</th>`;
+    const thFull = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th><th>H1</th><th>H2</th>${lastTh}</tr></thead>`;
+    const thFwd = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th>${lastTh}</tr></thead>`;
     const mktName = k => ({pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'})[k] || SLABEL[k] || k.toUpperCase();
     const ruleTxt = p => p.tip.replace(/\s*\([^)]*\)\s*$/, '');
     const fwdRows = hasFwd ? [
-      ...GPRESETS.filter(p => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(p => pRow(esc(p.lbl), 'Global · ' + ruleTxt(p), PR[p.id].fw, null, null, 'all', p.id, false)),
-      ...mktEntries.filter(({p}) => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(({st, p}) => pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), PR[p.id].fw, null, null, st, p.id, false)),
-      ...(PR._mkt65 && PR._mkt65.fw && PR._mkt65.fw[0] ? [pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.fw, null, null, null, null, false)] : []),
+      ...GPRESETS.filter(p => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(p => pRow(esc(p.lbl), 'Global · ' + ruleTxt(p), PR[p.id].fw, null, null, 'all', p.id, false, PR[p.id].last)),
+      ...mktEntries.filter(({p}) => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(({st, p}) => pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), PR[p.id].fw, null, null, st, p.id, false, PR[p.id].last)),
+      ...(PR._mkt65 && PR._mkt65.fw && PR._mkt65.fw[0] ? [pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.fw, null, null, null, null, false, PR._mkt65.last)] : []),
     ].join('') : '';
     const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
     el.innerHTML = `<p class="hint tplain">Every row mirrors the exact quick-filter preset button on the <a href="#propboard" data-go="propboard">Props</a> board (zero-fit 75/25 closing sportsbook blend, Symmetric Grade v2, 4 clean Signals). Rebuilt on ${fmtD(G.first)} to ${fmtD(G.through)} (${rLbl}); live forward test frozen ${fwdD}. Click any preset row to open it live on the Props board.</p>
       <h3 class="sim-h">Forward, from ${fwdD} (the real test)</h3>
       ${hasFwd ? `<div class="tablewrap"><table class="ht tsim">${thFwd}<tbody>${fwdRows}</tbody></table></div>` : `<p class="hint">No settled props since ${fwdD} yet. The first forward night lands after tonight's games settle.</p>`}
       <h3 class="sim-h">Global quick filters (rebuilt, in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${GPRESETS.map(p => { const d = PR[p.id] || {}; return pRow(esc(p.lbl), ruleTxt(p), d.all, d.h1, d.h2, 'all', p.id, true); }).join('')}</tbody></table></div>
+      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${GPRESETS.map(p => { const d = PR[p.id] || {}; return pRow(esc(p.lbl), ruleTxt(p), d.all, d.h1, d.h2, 'all', p.id, true, d.last); }).join('')}</tbody></table></div>
       <h3 class="sim-h">Per-market 65%+ presets (rebuilt, in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true); }).join('')}${PR._mkt65 ? pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true) : ''}</tbody></table></div>
-      <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. Held props and pushes are excluded.</p>`;
+      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true, d.last); }).join('')}${PR._mkt65 ? pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true, PR._mkt65.last) : ''}</tbody></table></div>
+      <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. ${lastLbl}: hit rate and won-lost for the props that met the preset on the latest settled night (${fmtD(G.through)}); a dash means none did. Held props and pushes are excluded.</p>`;
   }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
   // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.
