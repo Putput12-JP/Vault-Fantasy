@@ -142,13 +142,14 @@ def build():
     T = lambda: defaultdict(S.Rec)
     allr, side, h1, h2, by_day = T(), defaultdict(S.Rec), T(), T(), defaultdict(T)
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
-    pr_all, pr_rb, pr_fw, pr_h1, pr_h2 = T(), T(), T(), T(), T()
+    pr_all, pr_rb, pr_fw, pr_h1, pr_h2, pr_last = T(), T(), T(), T(), T(), T()
     # the Signals tables cut by grade (Track Record filter): only props whose graded side is also the model's side, so the Signals records
     # (model side wins) stay meaningful. grade -> stat -> o|u -> agree bucket, and grade -> stat -> o|u -> day -> Signals tier
     cube_agree = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec)))))
     cube_tier = defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(lambda: defaultdict(S.Rec))))))   # ... -> level -> 'rb' | 'fw' -> tier
     nights = sorted(days)
     half = nights[len(nights) // 2] if nights else None
+    last_night = nights[-1] if nights else None   # latest settled night: the Yesterday column on the presets card
     n_rows = 0
     plays = []
     for day_s in nights:
@@ -247,18 +248,18 @@ def build():
                             continue
                         if p_cap and not (-150.0 <= am_s <= 150.0):
                             continue
-                        for bucket in (pr_all[pid_k], (pr_fw if day_s >= PRESET_FWD else pr_rb)[pid_k], (pr_h1 if day_s < half else pr_h2)[pid_k]):
+                        for bucket in (pr_all[pid_k], (pr_fw if day_s >= PRESET_FWD else pr_rb)[pid_k], (pr_h1 if day_s < half else pr_h2)[pid_k], *((pr_last[pid_k],) if day_s == last_night else ())):
                             bucket.add(win_s, mkt_s, night, px_u)
                         if p_stat:
                             hit_mkt = True
                     if hit_mkt:
-                        for bucket in (pr_all['_mkt65'], (pr_fw if day_s >= PRESET_FWD else pr_rb)['_mkt65'], (pr_h1 if day_s < half else pr_h2)['_mkt65']):
+                        for bucket in (pr_all['_mkt65'], (pr_fw if day_s >= PRESET_FWD else pr_rb)['_mkt65'], (pr_h1 if day_s < half else pr_h2)['_mkt65'], *((pr_last['_mkt65'],) if day_s == last_night else ())):
                             bucket.add(win_s, mkt_s, night, px_u)
             plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr, kf if same else None])
             n_rows += 1
     out = lambda dd: {k: v.out() for k, v in sorted(dd.items())}
     pkeys = [d[0] for d in PRESET_DEFS] + ['_mkt65']
-    presets_out = {k: {'all': pr_all[k].out(), 'rb': pr_rb[k].out(), 'fw': pr_fw[k].out(), 'h1': pr_h1[k].out(), 'h2': pr_h2[k].out()} for k in pkeys}
+    presets_out = {k: {'all': pr_all[k].out(), 'rb': pr_rb[k].out(), 'fw': pr_fw[k].out(), 'h1': pr_h1[k].out(), 'h2': pr_h2[k].out(), 'last': pr_last[k].out()} for k in pkeys}
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows, 'half': half,
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'form': [FORM_LO, FORM_HI], 'fav': [FAV_LO, FAV_HI], 'flip': [FLIP_ST_LO, FLIP_ST_HI], 'grades': list(GRADES)},
             'grade': out(allr), 'side': out(side), 'agree': out(agree), 'stat': out(bystat), 'a3': out(a3), 'h1': out(h1), 'h2': out(h2),
