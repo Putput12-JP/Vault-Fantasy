@@ -687,7 +687,13 @@ window.PBX = (() => {
         if (typeof goView === 'function') goView('propboard');
         return true;
       };
-      el.addEventListener('click', e => { open(e.target); });
+      el.addEventListener('click', e => {
+        const go = e.target.closest('[data-ppl]');
+        if (go){ PPL.preset = go.dataset.ppl; PPL.day = G.through; PPL.view = 'all'; pplDraw(el); el.querySelector('.ppl-top').scrollIntoView({block: 'start'}); return; }
+        const b = e.target.closest('[data-pplday],[data-pplpre],[data-pplview]');
+        if (b){ if (b.dataset.pplday != null) PPL.day = b.dataset.pplday; else if (b.dataset.pplpre != null) PPL.preset = b.dataset.pplpre; else PPL.view = b.dataset.pplview; pplDraw(el); return; }
+        open(e.target);
+      });
       el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open-preset]')){ e.preventDefault(); open(e.target); } });
     }
     const fwdD = (G.preset_fwd || PRESET_FWD).slice(5).replace('-', '/');
@@ -702,7 +708,7 @@ window.PBX = (() => {
     const pRow = (lbl, sub, rc, h1, h2, statK, pid, showHalf, last) => {
       const d = recDiff(rc), roi = recRoi(rc);
       const act = pid ? ` class="gf" tabindex="0" role="button" data-open-preset="${esc(pid)}" data-open-stat="${esc(statK || 'all')}" title="Click to open this preset on the Props board"` : '';
-      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}${nightCell(last)}</tr>`;
+      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}${pid ? nightCell(last).replace('<td class="num', `<td data-ppl="${esc(pid)}" title="List these props" class="num ppl-go`) : nightCell(last)}</tr>`;
     };
     const mktEntries = Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => ({st, p})));
     const allIds = [...GPRESETS.map(p => p.id), ...mktEntries.map(x => x.p.id), '_mkt65'];
@@ -735,7 +741,61 @@ window.PBX = (() => {
       <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${GPRESETS.map(p => { const d = PR[p.id] || {}; return pRow(esc(p.lbl), ruleTxt(p), d.all, d.h1, d.h2, 'all', p.id, true, d.last); }).join('')}</tbody></table></div>
       <h3 class="sim-h">Per-market 65%+ presets (rebuilt, in-sample)</h3>
       <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true, d.last); }).join('')}${PR._mkt65 ? pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true, PR._mkt65.last) : ''}</tbody></table></div>
-      <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. ${lastLbl}: hit rate and won-lost for the props that met the preset on the latest settled night (${fmtD(G.through)}); a dash means none did. Held props and pushes are excluded.</p>`;
+      <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. ${lastLbl}: hit rate and won-lost for the props that met the preset on the latest settled night (${fmtD(G.through)}); a dash means none did. Tap it to list them. Held props and pushes are excluded.</p>
+      <h3 class="sim-h ppl-top">Props by night: counted and left out</h3>
+      <div class="ppl"></div>`;
+    pplDraw(el);
+  }
+  // Presets card: every prop that met a preset at the first look or at the last look before tip on one night, and why any was left out of the record
+  // (data/preset_plays.json from build_prop_grades.py, fetched the first time the list draws).
+  const PPL = {day: null, preset: 'top', view: 'all', data: null, tried: false};
+  function pplDraw(el){
+    const box = el.querySelector('.ppl'); if (!box) return;
+    if (!PPL.tried){ PPL.tried = true;
+      fetch('data/preset_plays.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { PPL.data = d; pplDraw(el); }).catch(() => { PPL.data = false; pplDraw(el); }); }
+    const D = PPL.data;
+    if (D === null){ box.innerHTML = '<p class="hint">Loading props.</p>'; return; }
+    if (D === false){ box.innerHTML = '<p class="hint">The night list is not in this build yet.</p>'; return; }
+    const ix = {}; D.cols.forEach((c, i) => { ix[c] = i; });
+    const nights = [...new Set(D.rows.map(r => r[ix.day]))].sort().reverse();
+    const G = PSIG && PSIG.grade || {};
+    if (!PPL.day || !nights.includes(PPL.day)) PPL.day = nights.includes(G.through) ? G.through : nights[0];
+    const mktName = k => ({pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'})[k] || SLABEL[k] || k.toUpperCase();
+    const pres = [['all', 'Any preset'], ...GPRESETS.map(p => [p.id, p.lbl]), ...Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => [p.id, `${mktName(st)} · ${p.lbl.replace(/^★\s*/, '')}`]))];
+    const pName = Object.fromEntries(pres);
+    const seg = (attr, cur, items) => `<div class="sg-seg" role="group">${items.map(([k, l]) => `<button type="button" data-${attr}="${esc(k)}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
+    // one entry per prop and side; with "Any preset" a prop lists every preset it met
+    const by = new Map();
+    D.rows.forEach(r => {
+      if (r[ix.day] !== PPL.day || (PPL.preset !== 'all' && r[ix.preset] !== PPL.preset)) return;
+      const k = `${r[ix.game]}|${r[ix.pid]}|${r[ix.stat]}|${r[ix.side]}`;
+      const z = by.get(k) || {r, ids: [], cnt: [], why: []};
+      z.ids.push(r[ix.preset]); if (r[ix.counted]) z.cnt.push(r[ix.preset]); else z.why.push(r[ix.why]);
+      by.set(k, z);
+    });
+    let list = [...by.values()].map(z => ({...z, counted: z.cnt.length > 0}));
+    const nC = list.filter(z => z.counted), nL = list.filter(z => !z.counted);
+    const rec = a => { const w = a.filter(z => z.r[ix.res] === 'W').length, l = a.filter(z => z.r[ix.res] === 'L').length; return w + l ? `${w}-${l}` : 'no results'; };
+    if (PPL.view === 'in') list = nC; else if (PPL.view === 'out') list = nL;
+    list.sort((a, b) => (b.counted - a.counted) || String(a.r[ix.game]).localeCompare(String(b.r[ix.game])) || String(a.r[ix.player]).localeCompare(String(b.r[ix.player])));
+    const mt = g => (D.games[PPL.day] || {})[g] || '';
+    const gE = (g, e) => g || e != null ? `${g ? `<b>${g}</b>` : '<span class="muted" title="The grade pointed to the other side">other side</span>'}${e != null ? ` <small class="${e > 0 ? 'pos' : 'neg'}">${sgnPt(e)}%</small>` : ''}` : '<span class="muted">-</span>';
+    const res = v => v === 'W' ? '<span class="pos">Won</span>' : v === 'L' ? '<span class="neg">Lost</span>' : v === 'P' ? 'Push' : '<span class="muted">-</span>';
+    const rowsH = list.map(z => { const r = z.r;
+      const st = z.counted ? `<span class="pos">Counted</span>${PPL.preset === 'all' ? `<small>${z.cnt.map(i => esc(pName[i] || i)).join(', ')}</small>` : ''}`
+        : `<span class="muted">Left out</span><small>${esc([...new Set(z.why)].join('; '))}</small>`;
+      return `<tr><td class="l">${esc(r[ix.player])}<small>${esc(r[ix.team])}${mt(r[ix.game]) ? ' · ' + esc(mt(r[ix.game])) : ''}</small></td>
+        <td>${r[ix.side] === 'o' ? 'Over' : 'Under'} ${r[ix.line]} ${esc(SLABEL[r[ix.stat]] || r[ix.stat])}${PPL.preset === 'all' && !z.counted ? `<small>${z.ids.map(i => esc(pName[i] || i)).join(', ')}</small>` : ''}</td>
+        <td class="num">${gE(r[ix.grade_first], r[ix.edge_first])}</td><td class="num">${gE(r[ix.grade_tip], r[ix.edge_tip])}${r[ix.odds_tip] != null ? `<small>${r[ix.odds_tip] > 0 ? '+' : ''}${r[ix.odds_tip]}</small>` : ''}</td>
+        <td class="l">${st}</td><td class="num">${res(r[ix.res])}${z.counted && r[ix.units] != null ? `<small>${sgnPt(r[ix.units])}u</small>` : ''}</td></tr>`; }).join('');
+    const fD = d => d.slice(5).replace('-', '/');
+    box.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Night</i>${seg('pplday', PPL.day, nights.slice(0, 10).map(d => [d, fD(d)]))}</div>
+        <div class="sg-f"><i>Show</i>${seg('pplview', PPL.view, [['all', 'All'], ['in', 'Counted'], ['out', 'Left out']])}</div></div>
+      <div class="sg-bar"><div class="sg-f"><i>Preset</i>${seg('pplpre', PPL.preset, pres)}</div></div>
+      <p class="gpl-f"><b>${esc(pName[PPL.preset] || PPL.preset)} on ${fD(PPL.day)}</b>: ${nC.length} counted (${rec(nC)}), ${nL.length} left out${nL.length ? ` (would have gone ${rec(nL)})` : ''}.</p>
+      ${list.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Play</th><th>First look</th><th>At tip</th><th class="l">In the record?</th><th>Result</th></tr></thead><tbody>${rowsH}</tbody></table></div>`
+        : '<p class="hint">No props met this preset at either look on this night.</p>'}
+      <p class="hint">The record counts a prop only from the last look before tip (the recorder checks every 5 minutes inside 3 hours of tip), at the one sportsbook price it stored. A prop that met the preset at the first look of the day but not at tip is listed with the check it missed then. Grade and edge are for this side; edge is after the book's cut. Left-out results are shown for reference and are not in any record. The Props board can show more than this list: it prices every venue (Kalshi, Polymarket, pick'em, every book) at the moment you look, and props move all day.</p>`;
   }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
   // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.

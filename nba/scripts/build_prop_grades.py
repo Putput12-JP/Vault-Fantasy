@@ -44,6 +44,7 @@ import pricing as PX
 
 OUT = os.path.join(S.DATA, 'prop_grades.json')
 PLAYS = os.path.join(S.DATA, 'prop_grade_plays.json')
+PRESET_PLAYS = os.path.join(S.DATA, 'preset_plays.json')   # every prop that met a preset at first look or at tip, counted or not (Track Record list)
 GRADES = ('A+', 'A', 'A-', 'B+', 'B', 'C', 'D')
 LEVEL_PTS = {1: 1, 2: 1, 3: 2, 4: 3}
 MATE_MPG, MATE_BIG = 20.0, 28.0             # kept for legacy points_v1 (prop_rules.py)
@@ -135,10 +136,104 @@ def load_spreads():
     return out
 
 
-def build():
-    days = S.load_days()
-    logs = S.Logs()
-    spreads = load_spreads()
+PDEF = {d[0]: d for d in PRESET_DEFS}
+
+
+def grade_eval(row, day, games, logs, spreads, min_prev=8):
+    """The grade and Signals of one lean row (no outcome used). None when the player has fewer than min_prev prior games."""
+    pid, s_, team = row['pid'], row['stat'], row['team']
+    prev = logs.before(pid, day)
+    if len(prev) < min_prev:
+        return None
+    mt = games.get(row['game'], [''])[0]
+    a, h = (mt.split(' @ ') + [None])[:2] if ' @ ' in mt else (None, None)
+    opp = h if team == a else a if team == h else None
+    g = logs.grp.get(pid)
+    rank = logs.rank(opp, g, s_, day) if g and s_ in S.RANK_STATS and opp else None
+    l5 = prev[:5]
+    md = (row['min'] - sum(x[S.GI['min']] for x in l5) / 5) if row.get('min') is not None and len(l5) == 5 else None
+    l10 = [S.gval(x, s_) for x in prev[:10]] if s_ in S.GI or s_ in S.COMBO else []
+    form_hr = (sum(v > row['line'] for v in l10) / 10) if len(l10) == 10 and all(v is not None for v in l10) else None
+    sf = starter_flip(row.get('starter'), prev)
+    home_sp = spreads.get(str(row['game']))
+    team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
+    *_, total = points(rank, row['p'], md, form_hr, sf, team_sp)
+    if total == 0:
+        gr, over_side = 'D', row['p'] > 0.5
+    else:
+        gr, over_side = grade_of(total), total > 0
+    row['_day'] = day
+    sg = S.signals(row, None, logs, opp, None)
+    ms = sg['model']
+    kf = sum(sg[c] == ms for c in S.COUNTED)
+    ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
+    lv_i = S.level(row['p'])
+    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka)}
+
+
+def side_metrics(row, ev, day_s):
+    """Per side ('o', 'u'): what the presets test, from one lean row (no outcome used)."""
+    pm_ = row['p_mkt']
+    fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
+    gr_abs = abs(ev['total'])
+    out = {}
+    for sd_s in ('o', 'u'):
+        is_o = sd_s == 'o'
+        mkt_s = pm_ if is_o else 1.0 - pm_
+        fair_s = fair_o if is_o else 1.0 - fair_o
+        cost_s = min(0.98, mkt_s * 1.045)
+        sig_on = ev['ms'] == ('O' if is_o else 'U')
+        priced = False
+        am_s = -100.0 * cost_s / (1.0 - cost_s) if cost_s >= 0.5 else 100.0 * (1.0 - cost_s) / cost_s
+        edge_s = fair_s - cost_s
+        if sig_on and row.get('price') is not None:
+            ap = PX.am_p(row['price'])
+            if ap is not None:
+                priced = True
+                am_s = float(str(row['price']).replace('+', ''))
+                if day_s >= PRESET_FWD:
+                    edge_s = fair_s - ap
+        out[sd_s] = {'side': sd_s, 'stat': row['stat'], 'sig_on': sig_on, 'gr_pts': gr_abs if (ev['over_side'] == is_o) else 0,
+                     'gr': ev['gr'] if ev['over_side'] == is_o else None,
+                     'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced}
+    return out
+
+
+def preset_fail(pdef, sm):
+    """None when the side passes the preset, else the first gate it misses, in plain words (the Track Record shows it)."""
+    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_cap = pdef
+    if p_stat and sm['stat'] != p_stat:
+        return 'other stat'
+    if p_side and sm['side'] != p_side:
+        return 'other side'
+    if p_gr and sm['gr_pts'] < p_gr:
+        return 'grade fell below ' + {4: 'B+', 5: 'A-'}.get(p_gr, str(p_gr))
+    if p_sig and (not sm['sig_on'] or sm['tier'] != p_sig):
+        return 'signals no longer strong'
+    if p_ag and (not sm['sig_on'] or sm['kf'] < p_ag):
+        return f'fewer than {p_ag} signals agree'
+    if p_lv and (not sm['sig_on'] or sm['lv'] < p_lv):
+        return f'Props Sim fell below L{p_lv}'
+    if p_ed is not None and not (sm['edge'] > 0 and sm['edge'] >= p_ed - 1e-9):
+        return 'edge fell below ' + (f'{p_ed * 100:g}%' if p_ed else '0%')
+    if p_cap and not (-150.0 <= sm['am'] <= 150.0):
+        return 'price outside -150 to +150'
+    return None
+
+
+def preset_matches(row, ev, day_s):
+    """Which #propboard quick-filter presets one lean row meets, per side (no outcome used):
+    [{'side': 'o'|'u', 'ids': [preset ids], 'edge', 'am', 'priced'}], one entry per side (ids may be empty)."""
+    out = []
+    for sm in side_metrics(row, ev, day_s).values():
+        out.append({**sm, 'ids': [d[0] for d in PRESET_DEFS if preset_fail(d, sm) is None]})
+    return out
+
+
+def build(days=None, logs=None, spreads=None):
+    days = S.load_days() if days is None else days
+    logs = S.Logs() if logs is None else logs
+    spreads = load_spreads() if spreads is None else spreads
     T = lambda: defaultdict(S.Rec)
     allr, side, h1, h2, by_day = T(), defaultdict(S.Rec), T(), T(), defaultdict(T)
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
@@ -163,27 +258,11 @@ def build():
             row = {c: r[i] for c, i in ix.items()}
             if row['y'] == row['line']:
                 continue
-            pid, s_, team = row['pid'], row['stat'], row['team']
-            prev = logs.before(pid, day)
-            if len(prev) < 8:
+            pid, s_ = row['pid'], row['stat']
+            ev = grade_eval(row, day, games, logs, spreads)
+            if ev is None:
                 continue
-            mt = games.get(row['game'], [''])[0]
-            a, h = (mt.split(' @ ') + [None])[:2] if ' @ ' in mt else (None, None)
-            opp = h if team == a else a if team == h else None
-            g = logs.grp.get(pid)
-            rank = logs.rank(opp, g, s_, day) if g and s_ in S.RANK_STATS and opp else None
-            l5 = prev[:5]
-            md = (row['min'] - sum(x[S.GI['min']] for x in l5) / 5) if row.get('min') is not None and len(l5) == 5 else None
-            l10 = [S.gval(x, s_) for x in prev[:10]] if s_ in S.GI or s_ in S.COMBO else []
-            form_hr = (sum(v > row['line'] for v in l10) / 10) if len(l10) == 10 and all(v is not None for v in l10) else None
-            sf = starter_flip(row.get('starter'), prev)
-            home_sp = spreads.get(str(row['game']))
-            team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
-            *_, total = points(rank, row['p'], md, form_hr, sf, team_sp)
-            if total == 0:
-                gr, over_side = 'D', row['p'] > 0.5
-            else:
-                gr, over_side = grade_of(total), total > 0
+            gr, over_side, total, ms, kf, ka, lv_i, tier_s = (ev[k] for k in ('gr', 'over_side', 'total', 'ms', 'kf', 'ka', 'lv', 'tier'))
             over = row['y'] > row['line']
             win = over if over_side else not over
             pm_ = row['p_mkt']
@@ -191,13 +270,6 @@ def build():
             night = (row['game'], pid)
             same = over_side == (row['p'] > 0.5)
             u = S.units(row.get('price'), win, row.get('book')) if same else None
-            row['_day'] = day
-            sg = S.signals(row, None, logs, opp, None)
-            ms = sg['model']
-            kf = sum(sg[c] == ms for c in S.COUNTED)
-            ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
-            lv_i = S.level(row['p'])
-            tier_s = S.tier_of(lv_i, kf, ka)
             if same:
                 agree[f'{gr}|{kf}'].add(win, exp, night, u)
                 sd_ = 'o' if over_side else 'u'
@@ -210,50 +282,13 @@ def build():
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
             if not row.get('held'):
-                fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
-                gr_abs = abs(total)
-                for sd_s in ('o', 'u'):
-                    is_o = sd_s == 'o'
-                    win_s = over if is_o else not over
-                    mkt_s = pm_ if is_o else 1.0 - pm_
-                    fair_s = fair_o if is_o else 1.0 - fair_o
-                    cost_s = min(0.98, mkt_s * 1.045)
-                    sig_on = ms == ('O' if is_o else 'U')
-                    gr_pts = gr_abs if (over_side == is_o) else 0
-                    px_u = None
-                    am_s = -100.0 * cost_s / (1.0 - cost_s) if cost_s >= 0.5 else 100.0 * (1.0 - cost_s) / cost_s
-                    edge_s = fair_s - cost_s
-                    if sig_on and row.get('price') is not None:
-                        ap = PX.am_p(row['price'])
-                        if ap is not None:
-                            px_u = S.units(row['price'], win_s, row.get('book'))
-                            am_s = float(str(row['price']).replace('+', ''))
-                            if day_s >= PRESET_FWD:
-                                edge_s = fair_s - ap
-                    hit_mkt = False
-                    for pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_cap in PRESET_DEFS:
-                        if p_stat and s_ != p_stat:
-                            continue
-                        if p_side and sd_s != p_side:
-                            continue
-                        if p_gr and gr_pts < p_gr:
-                            continue
-                        if p_sig and (not sig_on or tier_s != p_sig):
-                            continue
-                        if p_ag and (not sig_on or kf < p_ag):
-                            continue
-                        if p_lv and (not sig_on or lv_i < p_lv):
-                            continue
-                        if p_ed is not None and not (edge_s > 0 and edge_s >= p_ed - 1e-9):
-                            continue
-                        if p_cap and not (-150.0 <= am_s <= 150.0):
-                            continue
+                for m in preset_matches(row, ev, day_s):
+                    sd_s, ids = m['side'], m['ids']
+                    win_s = over if sd_s == 'o' else not over
+                    mkt_s = pm_ if sd_s == 'o' else 1.0 - pm_
+                    px_u = S.units(row['price'], win_s, row.get('book')) if m['priced'] else None
+                    for pid_k in ids + (['_mkt65'] if any(PDEF[k][1] for k in ids) else []):
                         for bucket in (pr_all[pid_k], (pr_fw if day_s >= PRESET_FWD else pr_rb)[pid_k], (pr_h1 if day_s < half else pr_h2)[pid_k], *((pr_last[pid_k],) if day_s == last_night else ())):
-                            bucket.add(win_s, mkt_s, night, px_u)
-                        if p_stat:
-                            hit_mkt = True
-                    if hit_mkt:
-                        for bucket in (pr_all['_mkt65'], (pr_fw if day_s >= PRESET_FWD else pr_rb)['_mkt65'], (pr_h1 if day_s < half else pr_h2)['_mkt65'], *((pr_last['_mkt65'],) if day_s == last_night else ())):
                             bucket.add(win_s, mkt_s, night, px_u)
             plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr, kf if same else None])
             n_rows += 1
@@ -270,11 +305,75 @@ def build():
         {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
+def preset_plays(days, logs, spreads):
+    """Every prop that met a #propboard preset at the first look or at the last look before tip, and whether the record counted it.
+    One row per (night, prop, side, preset): counted = 1 when it is in that preset's record; otherwise `why` says what kept it out.
+    The record only counts the last look before tip, so a prop that met a preset earlier in the day and not at tip is listed with
+    the gate it missed. `res` is the side's result (W / L / P, None when there is no result) even when it was not counted."""
+    rows = []
+    for day_s in sorted(days):
+        d = days[day_s]
+        ix = {c: i for i, c in enumerate(d['cols'])}
+        games = d.get('games', {})
+        day = (dt.date.fromisoformat(day_s) - S.EPOCH).days
+        by = defaultdict(dict)
+        for r in d['rows']:
+            row = {c: r[i] for c, i in ix.items()}
+            by[(row['game'], row['pid'], row['stat'])][row['clock']] = row
+
+        def look(row):
+            if row is None or row['p'] is None or row['p_mkt'] is None:
+                return None, {}
+            ev = grade_eval(dict(row), day, games, logs, spreads, 0)
+            return ev, side_metrics(row, ev, day_s)
+
+        for (gid, pid, s_), cl in sorted(by.items(), key=lambda z: (str(z[0][0]), z[0][1], z[0][2])):
+            f, c = cl.get('f'), cl.get('c')
+            ev_f, sm_f = look(f)
+            ev_c, sm_c = look(c)
+            for sd in ('o', 'u'):
+                for pdef in PRESET_DEFS:
+                    at_f = sd in sm_f and preset_fail(pdef, sm_f[sd]) is None
+                    at_c = sd in sm_c and preset_fail(pdef, sm_c[sd]) is None
+                    if not (at_f or at_c):
+                        continue
+                    base = c or f
+                    y, line = base['y'], base['line']
+                    res = None if y is None else 'P' if y == line else 'W' if (y > line) == (sd == 'o') else 'L'
+                    why, units = None, None
+                    if c is None or not sm_c:
+                        why = 'no market price at tip'
+                    elif not at_c:
+                        why = preset_fail(pdef, sm_c[sd])
+                        if ev_f and ev_c and ev_f['over_side'] != ev_c['over_side'] and why.startswith('grade'):
+                            why = 'grade flipped to the other side'
+                    elif len(logs.before(pid, day)) < 8:
+                        why = 'fewer than 8 games of history'
+                    elif c.get('held'):
+                        why = 'held at tip (injury or role check)'
+                    elif y is None:
+                        why = 'no result (did not play)'
+                    elif y == line:
+                        why = 'push'
+                    elif sm_c[sd]['priced']:
+                        u_ = S.units(c['price'], res == 'W', c.get('book'))
+                        units = None if u_ is None else round(u_, 2)
+                    g = lambda sm: sm[sd]['gr'] if sm else None          # None: the grade points to the other side
+                    e = lambda sm: round(sm[sd]['edge'] * 100, 1) if sm else None
+                    rows.append([day_s, pdef[0], str(gid), pid, base['player'], base['team'], s_, line, sd, int(why is None), why,
+                                 g(sm_f), e(sm_f), g(sm_c), e(sm_c), round(sm_c[sd]['am']) if sm_c else None, res, units])
+    return {'cols': ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
+                     'grade_first', 'edge_first', 'grade_tip', 'edge_tip', 'odds_tip', 'res', 'units'],
+            'games': {dd: {str(k): v[0] for k, v in (days[dd].get('games') or {}).items()} for dd in sorted(days)},
+            'rows': rows[::-1]}
+
+
 def write():
-    rep, plays = build()
+    days, logs, spreads = S.load_days(), S.Logs(), load_spreads()
+    rep, plays = build(days, logs, spreads)
     import restate_prop_minutes
     rep['restated'] = restate_prop_minutes.meta()
-    for path, obj in ((OUT, rep), (PLAYS, plays)):
+    for path, obj in ((OUT, rep), (PLAYS, plays), (PRESET_PLAYS, preset_plays(days, logs, spreads))):
         tmp = path + '.tmp'
         json.dump(obj, open(tmp, 'w'), separators=(',', ':'))
         os.replace(tmp, path)
