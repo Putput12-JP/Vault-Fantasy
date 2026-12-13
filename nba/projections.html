@@ -346,6 +346,7 @@ table.tsim td{white-space:nowrap}
 .gf-on{box-shadow:inset 0 0 0 1.5px var(--primary)}
 .gpl-h{margin:14px 0 4px;font-size:13px;font-weight:600}
 .gpl-h small{font-weight:400;color:var(--fg3);margin-left:6px}
+.pbx-lock{display:inline-block;margin-left:4px;padding:0 6px;border-radius:6px;font:600 10.5px/16px var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--fg2);background:var(--surface2);border:1px solid var(--border);vertical-align:1px}
 .ppl-go{cursor:pointer}.ppl-go:hover span,.ppl-go:focus-visible span{text-decoration:underline}
 .ppl td small{display:block;color:var(--fg3);font-size:11px}
 table.tsim td.sub{font-size:11.5px;color:var(--fg3);padding-top:0;border-top:0;text-align:left;white-space:normal}
@@ -5649,7 +5650,8 @@ window.PBX = (() => {
     const th = (k, l, c, v) => `<button type="button" class="${c ? 'c ' : ''}${v ? 'v ' : ''}${S.sort === k ? 'on' : ''}" data-sort="${k}" aria-sort="${S.sort === k ? (S.dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${S.sort === k ? `<i>${S.dir > 0 ? '▲' : '▼'}</i>` : ''}</button>`;
     const act = fActive();
     const row = (x, i) => { const r = x.r, h = hits(x), key = `${r.e.p}|${r.e.s}|${x.side}`, open = S.open === key, w = watched(r, x.side);
-      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}` : esc(r.team);
+      const lk = x.g && B.locks && B.locks[String(x.g.id)];
+      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}${lk ? ` <span class="pbx-lock" title="${lk.late ? 'Frozen late: the recorder restarted near the lock, so this is the first look after it. ' : ''}Locked at ${clock(lk.at)} ${TZL}, ${B.lock_min || 15} min before tip. The line, price and grade shown are what the Track Record counts and will not change.">Locked</span>` : ''}` : esc(r.team);
       return `<article class="pbx-row${open ? ' open' : ''}" data-i="${i}" data-n="${sigN(x)}">
         <button type="button" class="pbx-tr press" aria-expanded="${open}">
           <span class="pbx-star${w ? ' on' : ''}" title="${w ? 'Watching' : ''}">${w ? '★' : ''}</span>
