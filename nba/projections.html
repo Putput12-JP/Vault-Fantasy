@@ -6599,7 +6599,10 @@ new MutationObserver(() => { if (!$('aboutsheet').open) renderAbout(); }).observ
 const navPagesAll = () => window.__altsState === 'ok' || (() => { try { return SS_ON; } catch (e) { return false; } })() ? PAGES : PAGES.map(([g, items]) => [g, items.filter(x => x[3] !== 'bankroll')]);
 const ADMIN_VIEWS = ['track', 'pickrec', 'backtests'];   // Track Record family: admin only
 const isAdminNow = () => !!(window.VaultAdmin && VaultAdmin.is());
-const navPages = () => isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]);
+// Hidden from the sidebar by the user's choice (2026-12-13); the pages and their links (#props, #edges) still open.
+const NAV_HIDDEN = ['props', 'edges'];
+const navPages = () => (isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]))
+  .map(([g, items]) => [g, items.filter(x => !NAV_HIDDEN.includes(x[3]))]);
 function renderNav(){
   let n = 0; try { n = pvNavCount(); } catch (e) {}
   HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, pvCount: n, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
