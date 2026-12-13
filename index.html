@@ -13505,6 +13505,10 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-13T13:00', tag:'Improved', title:'Slimmer sidebar and a floating header',
+    items:['On a computer the open sidebar is a little narrower, so pages get more room.',
+           'In NBA and Sharp Money the bar across the top of each page now floats as a rounded panel that lines up with the sidebar.',
+           'The product bar now matches team-colour sidebars instead of turning pale.'] },
   { ts:'2026-12-13T12:00', tag:'Improved', title:'Product rail on desktop',
     items:['On a computer, Football, NBA and Sharp Money now sit in their own slim bar on the far left, so switching products is one click from any page.',
            'Each product keeps its own look: the bar and the floating sidebar take their colours from the product you are in, light or dark.',
@@ -56637,7 +56641,7 @@ function vpLpSkip(){
 }
 </script>
 <script src="/football-sidebar.js?v=6"></script>
-<script src="/auth/vault-product-menu.js?v=5" defer></script>
+<script src="/auth/vault-product-menu.js?v=7" defer></script>
 <style id="vault-ios-nozoom">
 /* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
    so touch-sized screens get 16px fields. Scoped to coarse pointers so a narrow desktop window is unchanged. */

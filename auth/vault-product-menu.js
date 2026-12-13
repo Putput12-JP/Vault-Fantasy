@@ -43,11 +43,11 @@
   /* ── Product rail (desktop, 901px and up). A floating strip left of every product's own sidebar; the in-sidebar
      tabs above stay as the phone/tablet switcher. It takes its colours from the product's sidebar, so each product
      keeps its own theme (Football onyx, NBA Graphite or team colour, Sharp graphite). */
-  '.vrl{display:none}' +
+  '.vrl,.vrl-cap{display:none}' +
   '@media(min-width:901px){' +
   ':root{--vr-w:80px}' +
   'nav.vrl{position:fixed;z-index:240;left:10px;top:10px;bottom:10px;width:60px;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 12px/1.2 Geist,system-ui,-apple-system,"Segoe UI",sans-serif}' +
-  '.vrl-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:10px 0;border-radius:20px;background:var(--vrl-bg,#16171c);border:1px solid color-mix(in srgb,currentColor 11%,transparent);box-shadow:0 12px 28px -16px rgba(0,0,0,.6)}' +
+  '.vrl-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:10px 0;border-radius:20px;background-color:var(--vrl-bg,#16171c);background-image:var(--vrl-img,none);border:1px solid color-mix(in srgb,currentColor 11%,transparent);box-shadow:0 12px 28px -16px rgba(0,0,0,.6)}' +
   '.vrl-main{flex:1;min-height:0}' +
   '.vrl-logo{width:40px;height:40px;display:grid;place-items:center}' +
   '.vrl-logo img{width:24px;height:24px;display:block}' +
@@ -71,7 +71,16 @@
   'html.vr-on body.sb-rail .sb-a:hover::after,html.vr-on body.sb-rail .sb-tog:hover::after,html.vr-on body.sb-rail .sb-menu{left:calc(var(--sbw) + var(--vr-w) + 8px)}' +
   'html.vr-on .app,html.vr-on .sm-app{margin-left:var(--vr-w);column-gap:10px}' +
   'html.vr-on .app>.sidebar,html.vr-on .sm-app>.sm-side{top:10px;height:calc(100vh - 20px);height:calc(100dvh - 20px);margin:10px 0;border:1px solid color-mix(in srgb,currentColor 11%,transparent);border-radius:20px}' +
+  /* open sidebars are 216px beside the rail (was 248px); collapsed widths are untouched */
+  'html.vr-on .sm-app:not([data-c="1"]){grid-template-columns:216px minmax(0,1fr)}' +
+  'html.vr-on body.sb-on:not(.sb-rail){--sbw:216px}' +
+  /* the page header floats as a rounded panel, its top edge in line with the rail and sidebar */
+  'html.vr-on .app>.inset>header.bar,html.vr-on .sm-main>header.sm-bar{top:10px;margin:10px 10px 0 0;border:1px solid color-mix(in srgb,currentColor 11%,transparent);border-radius:20px;box-shadow:0 12px 28px -18px rgba(0,0,0,.45)}' +
+  /* page-coloured strip under the floating header so scrolled content never shows in the gap above it */
+  '.vrl-cap{display:block;position:fixed;top:0;right:0;height:30px;pointer-events:none}' +
   '}' +
+  /* NBA keeps its own icon-only sidebar from 821 to 1100px on squarer screens, so only narrow it outside that band */
+  '@media(min-width:1101px),(min-width:901px) and (min-aspect-ratio:1751/1000){html.vr-on:not([data-side="1"]) .app{grid-template-columns:216px minmax(0,1fr)}}' +
   '@media(prefers-reduced-motion:reduce){.vrl a,.vrl button{transition:none}}';
   document.head.appendChild(css);
 
@@ -94,6 +103,18 @@
     n.style.setProperty('--vpt-on', (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') ? '#0b0c0e' : bg);
     n.classList.toggle('vpt-c', h.getBoundingClientRect().width < 120);
     syncRail(side);
+    syncCap();
+  }
+  function syncCap(){
+    var hd = document.querySelector('.app>.inset>header.bar, .sm-main>header.sm-bar');
+    var cap = document.querySelector('.vrl-cap');
+    if (!hd) { if (cap) cap.remove(); return; }
+    if (!cap) { cap = document.createElement('div'); cap.className = 'vrl-cap'; cap.setAttribute('aria-hidden', 'true'); document.body.appendChild(cap); }
+    var z = parseInt(getComputedStyle(hd).zIndex, 10);
+    if (isNaN(z)) { hd.style.zIndex = '20'; z = 20; }
+    cap.style.zIndex = String(z - 1);
+    cap.style.left = (hd.getBoundingClientRect().left - 2) + 'px';
+    cap.style.background = getComputedStyle(document.body).backgroundColor;
   }
   // ── Product rail
   var LOGO = { dark: root + 'vault-favicon-shield-dark.png', light: root + 'assets/vault-shield-light.png' };
@@ -122,11 +143,16 @@
   function syncRail(side){
     var r = document.querySelector('nav.vrl'); if (!r || !side) return;
     var c = getComputedStyle(side), bg = c.backgroundColor;
-    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = getComputedStyle(document.body).backgroundColor;
+    var img = c.backgroundImage && c.backgroundImage !== 'none' ? c.backgroundImage : 'none';
+    if (!bg || bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') {
+      var first = img !== 'none' && /rgba?\([^)]+\)/.exec(img);   // a gradient sidebar has no background colour
+      bg = first ? first[0] : getComputedStyle(document.body).backgroundColor;
+    }
     r.style.color = c.color;
     r.style.setProperty('--vrl-bg', bg);
-    var img = r.querySelector('.vrl-logo img'), want = lumOf(bg) > 0.55 ? LOGO.light : LOGO.dark;
-    if (img && img.getAttribute('src') !== want) img.setAttribute('src', want);
+    r.style.setProperty('--vrl-img', img);
+    var logo = r.querySelector('.vrl-logo img'), want = lumOf(bg) > 0.55 ? LOGO.light : LOGO.dark;
+    if (logo && logo.getAttribute('src') !== want) logo.setAttribute('src', want);
     var set = r.querySelector('.vrl-foot'); if (set) set.style.display = settingsAction() ? '' : 'none';
   }
   function decorate(){
@@ -168,7 +194,7 @@
     .then(null, function(){});
   window.addEventListener('resize', sync);
   decorate();
-  new MutationObserver(function(rs){ for (var i=0;i<rs.length;i++){ var t=rs[i].target; if (!(t.closest && t.closest('.vpt, .vrl'))) { decorate(); return; } } }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
+  new MutationObserver(function(rs){ for (var i=0;i<rs.length;i++){ var t=rs[i].target; if (!(t.closest && t.closest('.vpt, .vrl, .vrl-cap'))) { decorate(); return; } } }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
   new MutationObserver(sync).observe(document.documentElement, {attributes:true, attributeFilter:['class','data-theme','style']});
   document.addEventListener('transitionend', function(e){ if (e.target && e.target.closest && e.target.closest('.sb, .sm-side, aside')) sync(); }, true);
 })();
