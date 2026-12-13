@@ -623,8 +623,12 @@ window.PBX = (() => {
       <p class="note">This season, ${PSIG.n.toLocaleString()} props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. 4 counted checks (market, matchup, minutes, form); shot volume and line move are context only. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
     </section>`;
   }
+  // Latest settled night: "Yesterday" when it is yesterday in Central, else its date (never mislabel an older night)
+  const lastNightLbl = d => { const y = new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago'}).format(new Date(Date.now() - 864e5)); return d === y ? 'Yesterday' : `Last night ${d ? d.slice(5).replace('-', '/') : '-'}`; };
+  const nightCell = rc => { if (!rc || !rc[0]) return '<td class="num muted">-</td>'; const d = recDiff(rc);
+    return `<td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${Math.round(rc[1] / rc[0] * 1000) / 10}%</span> <small>${rc[1]}-${rc[0] - rc[1]}</small></td>`; };
   const gfAttr = gf => gf ? ` class="gf" tabindex="0" role="button" data-gf="${esc(JSON.stringify(gf))}"` : '';
-  const recRow = (lbl, rc, gf) => { const d = recDiff(rc), roi = recRoi(rc); return `<tr${gfAttr(gf)}><td class="l">${lbl}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td></tr>`; };
+  const recRow = (lbl, rc, gf, last) => { const d = recDiff(rc), roi = recRoi(rc); return `<tr${gfAttr(gf)}><td class="l">${lbl}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${last !== undefined ? nightCell(last) : ''}</tr>`; };
   const REC_TH = '<thead><tr><th class="l"></th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th></tr></thead>';
   // Track Record card for the A+ to D grades (data/prop_grades.json): forward, rebuilt, both sides, by Signals agreement, by stat, and the two halves
   function gradeCard(el, stat){
@@ -633,6 +637,8 @@ window.PBX = (() => {
     const GS = ['A+', 'A', 'A-', 'B+', 'B', 'C', 'D'], GD = {'A+': '7+ points', 'A': '6 points', 'A-': '5 points', 'B+': '4 points', 'B': '3 points', 'C': '2 points', 'D': '0 or 1 point'};
     const fwd = g => sumRec(Object.entries(G.grade_days || {}).filter(([d]) => d >= GR_FWD).map(([, o]) => o[g])), has = GS.some(g => fwd(g)[0]);
     const wl = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]}` : '-';
+    const lastD = G.through, lastLbl = lastNightLbl(lastD), lastG = g => ((G.grade_days || {})[lastD] || {})[g] || null;
+    const REC_TH_L = REC_TH.replace('</tr></thead>', `<th title="Settled props on ${lastD ? lastD.slice(5).replace('-', '/') : '-'} with this grade">${lastLbl}</th></tr></thead>`);
     const cell = (rc, gf) => { if (!rc || !rc[0]) return '<td class="num muted">-</td>'; const roi = recRoi(rc);
       return `<td${gfAttr(gf).replace('class="gf"', 'class="num gf"') || ' class="num"'}>${wl(rc)}<small> ${Math.round(rc[1] / rc[0] * 100)}%${roi == null ? '' : ` · <span class="${roi > 0 ? 'pos' : 'neg'}">${sgnPt(roi)}%</span>`}</small></td>`; };
     const a = G.grade.A, ap = G.grade['A+'];
@@ -644,9 +650,9 @@ window.PBX = (() => {
     const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
     el.innerHTML = `<p class="hint tplain">Every prop gets one grade (Symmetric Grade v2) from five signed parts for Over (+) or Under (−): matchup (opponent rank vs position, ±2), projection (M6 Props Sim level, ±1..3), minutes (M6 vs last 5, ±1..2), form (L10 hit rate ≥70% / ≤30%, ±1) and context (confirmed starter flip ±1; mid-favorite spread −4.5 to −8.5 → −1). The grade is the size of the total, on the side the points favour. Records use the graded side at the last look before tip, against the no-vig market's chance, and ROI is at the best stored price when the graded side is also the model's side. Rebuilt on ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props). Forward test from ${GR_FWD.slice(5).replace('-', '/')}.${G.restated ? ` Restated on ${rLbl} (${G.restated.n.toLocaleString()} props re-priced through ${G.restated.through.slice(5).replace('-', '/')}); a flipped side has no stored price, so its ROI is left out.` : ''}</p>
       <h3 class="sim-h">Forward, from ${GR_FWD.slice(5).replace('-', '/')} (the real test)</h3>
-      ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g), {g, fwd: 1})).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
+      ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g), {g, fwd: 1}, lastG(g))).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
       <h3 class="sim-h">Rebuilt, by grade (in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g], {g})).join('')}</tbody></table></div>
+      <div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g], {g}, lastG(g))).join('')}</tbody></table></div>
       <h3 class="sim-h">By side the grade points to</h3>
       ${grid([['o', 'Over'], ['u', 'Under']], gl, (g, s) => G.side[`${g}|${s}`], 'Grade', (g, s) => ({g, side: s}))}
       <h3 class="sim-h">By how many Signals checks agree with the model (of 4)</h3>
@@ -657,7 +663,7 @@ window.PBX = (() => {
       ${grid(['A+', 'A', 'A-'].map(g => [g, g]), stats.map(s => [s, esc(SLABEL[s] || s)]), (s, g) => G.stat[`${g}|${s}`], 'Stat', (s, g) => ({g, stat: s}))}
       <h3 class="sim-h">First half and second half of the season</h3>
       ${grid([['h1', `Before ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`], ['h2', `From ${G.half ? G.half.slice(5).replace('-', '/') : 'mid'}`]], gl, (g, h) => G[h] && G[h][g], 'Grade', (g, h) => ({g, half: h}))}
-      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way. Tap any record cell or row to list its plays at the bottom.</p>
+      <p class="hint">Each cell is won-lost, then hit rate, then ROI. vs market: the side's win rate minus the no-vig market's average chance for it, in points. ROI: 1 unit at the best stored price; the count beside it is how many props had a stored price. Pushes are left out. A+ and A are small samples, and the cells split by stat or agreement are smaller still, so one or two results move a row a long way. ${lastLbl}: hit rate and won-lost for each grade on the latest settled night (${lastD ? lastD.slice(5).replace('-', '/') : '-'}); a dash means no props. Tap any record cell or row to list its plays at the bottom.</p>
       <h3 class="sim-h gpl-top">Plays, open and past</h3>
       <div class="gpl"></div>`;
     gplDraw(el);
@@ -696,7 +702,7 @@ window.PBX = (() => {
     const pRow = (lbl, sub, rc, h1, h2, statK, pid, showHalf, last) => {
       const d = recDiff(rc), roi = recRoi(rc);
       const act = pid ? ` class="gf" tabindex="0" role="button" data-open-preset="${esc(pid)}" data-open-stat="${esc(statK || 'all')}" title="Click to open this preset on the Props board"` : '';
-      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}${halfCell(last)}</tr>`;
+      return `<tr${act}><td class="l">${lbl}${sub ? `<small>${esc(sub)}</small>` : ''}</td><td class="num">${rc && rc[0] ? rc[0].toLocaleString() : 0}</td><td class="num">${recHit(rc)}</td><td class="num">${rc && rc[0] ? Math.round(rc[2] / rc[0] * 1000) / 10 + '%' : '-'}</td><td class="num"><span class="${d > 0 ? 'pos' : d < 0 ? 'neg' : ''}">${sgnPt(d)}</span></td><td class="num"><span class="${roi > 0 ? 'pos' : roi < 0 ? 'neg' : ''}">${roi == null ? '-' : sgnPt(roi) + '%'}</span>${rc && rc[4] ? ` <small>${rc[4].toLocaleString()}</small>` : ''}</td>${showHalf ? halfCell(h1) + halfCell(h2) : ''}${nightCell(last)}</tr>`;
     };
     const mktEntries = Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => ({st, p})));
     const allIds = [...GPRESETS.map(p => p.id), ...mktEntries.map(x => x.p.id), '_mkt65'];
@@ -710,8 +716,7 @@ window.PBX = (() => {
       if (m65R && m65R[0]) parts.push(`Market 65%+: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''})`);
       stat.textContent = parts.length ? `${parts.join(' · ')} (${tag})` : 'Global and per-market quick-filter presets, rebuilt and forward';
     }
-    const ydCT = (() => { const t = new Date(Date.now() - 864e5); return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/Chicago'}).format(t); })();
-    const lastLbl = G.through === ydCT ? 'Yesterday' : `Last night ${fmtD(G.through)}`;
+    const lastLbl = lastNightLbl(G.through);
     const lastTh = `<th title="Settled props on ${fmtD(G.through)} that met the preset">${lastLbl}</th>`;
     const thFull = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th><th>H1</th><th>H2</th>${lastTh}</tr></thead>`;
     const thFwd = `<thead><tr><th class="l">Preset</th><th>Props</th><th>Won-lost</th><th>Market</th><th>vs market</th><th>ROI · priced</th>${lastTh}</tr></thead>`;
