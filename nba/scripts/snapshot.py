@@ -81,6 +81,7 @@ OPENER_PASS_END = '2026-10-20'      # one-time pass: until opening night the boa
                                     # ledger or alerts). Off once this ET date has passed.
 OPEN_CACHE = {}                     # ET day -> (fetched at, [games]): ESPN's schedule for those days, refreshed hourly
 FAST_S, SLOW_S, FAST_WITHIN_H, WINDOW_START_ET = 180, 900, 3, 9
+LOCK_WAKE_S = 5     # the loop's extra poll lands this long after a game's lock, so the poll's own time is past it and board_lock.py freezes the game
 
 
 def curl(url, headers=(), tries=2, raw=False, retry403=False, follow=False):
@@ -184,6 +185,14 @@ class Slate:
     def next_tip(self):
         tips = [g['tip'] for g in self.games if g['pre']]
         return min(tips) if tips else None
+
+    def next_lock(self, after):
+        """The first game lock (tip - LOCK_MIN) still ahead of `after`, or None. The loop wakes just past it so board_lock.py freezes that game
+        and the page shows it locked within a poll's time, not up to a full FAST_S later. Which poll the record counts does not change:
+        it is still the last poll at or before the lock."""
+        from build_prop_signals import LOCK_MIN          # the record's lock, the same constant board_lock.py freezes at
+        locks = [g['tip'] - LOCK_MIN * 60 for g in self.games if g['pre'] and g['tip'] - LOCK_MIN * 60 > after]
+        return min(locks) if locks else None
 
     def window(self):
         """(in game window, seconds to next poll). Window = 9am ET .. last tip of the ET day."""
@@ -1380,6 +1389,9 @@ def main(argv):
                 open(os.environ['GITHUB_OUTPUT'], 'a').write('handoff=true\n')
             return
         until = time.time() + max(30, wait - (time.time() - slate.now))
+        lk = slate.next_lock(time.time())
+        if lk is not None and lk + LOCK_WAKE_S < until:     # a game locks before the next regular poll: poll right after it instead
+            until = lk + LOCK_WAKE_S
         if os.environ.get('NO_FAST_POLL'):
             time.sleep(until - time.time())
         else:                                           # check sharp accounts' tickets every minute while waiting (fast_poll.py)

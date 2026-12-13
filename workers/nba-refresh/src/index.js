@@ -5,7 +5,8 @@
 //   cron */10, at 15:xx and 19:xx UTC -> the daily job again if it has not succeeded since 10:30 UTC today (GitHub sometimes
 //                     never starts a runner: the Oct 5 run died with 'job not acquired')
 //   GET /board     -> the live board from the nba-live branch, with raw.githubusercontent's 5 minute CDN cache bypassed (15 s here)
-//   POST {what}    -> a person asked: 'prices' (recorder) or 'daily'; a cooldown keeps it from being spammed
+//   POST {what}    -> a person asked: 'prices' (recorder) or 'daily'; a cooldown keeps it from being spammed.
+//                     'prices' while a recorder run is in progress answers {error:'running'} and starts nothing (its loop is already polling)
 
 const ORIGINS = ['https://vaultfantasy.com', 'https://www.vaultfantasy.com', 'http://localhost:4173', 'http://localhost:8000'];
 const FLOW = { prices: 'nba-snapshots.yml', daily: 'nba-daily.yml' };
@@ -76,6 +77,12 @@ export default {
 
     const cache = caches.default, key = new Request(`https://nba-refresh.internal/cooldown/${what}`);
     if (await cache.match(key)) return out({ ok: false, error: 'cooldown', retry: COOLDOWN_S[what] }, 429);
+    // A recorder already looping through the game window polls every few minutes on its own. A new run would only queue behind it
+    // (one recorder at a time) and the next press would cancel it, so say so instead: the page just reloads the board.
+    if (what === 'prices') {
+      const rr = await gh(env, `workflows/${FLOW.prices}/runs?status=in_progress&per_page=1`);
+      if (rr.ok && (await rr.json()).total_count > 0) return out({ ok: false, error: 'running' });
+    }
     const r = await dispatch(env, what, true);
     if (r.ok) await cache.put(key, new Response('1', { headers: { 'Cache-Control': `max-age=${COOLDOWN_S[what]}` } }));
     return out({ ok: r.ok, status: r.status }, r.ok ? 202 : 502);
