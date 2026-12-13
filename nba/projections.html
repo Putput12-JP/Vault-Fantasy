@@ -7959,8 +7959,11 @@ async function refreshNow(btn){
   try {
     const r = await fetch(`${NBA_WORKER}/`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({what: 'prices'})});
     const j = await r.json();
-    b.textContent = j.ok ? 'Running, about 2 min' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
+    // 'running': the recorder is already looping through tonight's games (a new board every ~3 min, and right after each game's lock),
+    // so nothing was started; fetch the newest board now and say when the next one comes instead of pretending a run began
+    b.textContent = j.ok ? 'Running, about 2 min' : j.error === 'running' ? 'Live: new board every ~3 min' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
     if (j.ok) { setTimeout(loadBoard, 90 * 1000); setTimeout(loadBoard, 150 * 1000); }
+    else if (j.error === 'running' || j.error === 'cooldown') loadBoard();
   } catch (e) { b.textContent = 'Could not start'; }
   setTimeout(() => { b.disabled = false; b.textContent = 'Refresh'; }, 60 * 1000);   // pages that re-render drop the button; the global one comes back here
 }
