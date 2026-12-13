@@ -8,7 +8,7 @@
 window.PBX = (() => {
   const LS = 'nba-pbx-f';
   try{ localStorage.removeItem('nba-pbx-classic'); }catch(e){}   // the classic table is gone; forget a saved choice of it
-  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null};
+  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null, maxEdge: null};
   const load = () => { try{ const f = JSON.parse(localStorage.getItem(LS)); return f ? {...FDEF, ...f, ven: {...FDEF.ven, ...(f.ven || {})}} : JSON.parse(JSON.stringify(FDEF)); }catch(e){ return JSON.parse(JSON.stringify(FDEF)); } };
   const S = {stat: 'all', side: 'all', game: 'all', q: '', sort: 'edge', dir: -1, limit: 60, fOpen: false, f: load(), open: null, mPreset: null};
   const save = () => { try{ localStorage.setItem(LS, JSON.stringify(S.f)); }catch(e){} };
@@ -95,6 +95,7 @@ window.PBX = (() => {
     if (VEN.some(([k]) => !f.ven[k])) o.push(['ven', 'Venues: ' + VEN.filter(([k]) => f.ven[k]).map(x => x[1]).join(', ')]);
     if (f.gate !== 'any') o.push(['gate', f.gate === 'go' ? 'Passing gates' : 'Go or watch']);
     if (f.minEdge != null) o.push(['minEdge', f.minEdge === 0 ? 'Positive edge' : `Edge ${f.minEdge}%+`]);
+    if (f.maxEdge != null) o.push(['maxEdge', `Edge under ${f.maxEdge}%`]);
     if (f.minGap != null) o.push(['minGap', `Projection ${f.minGap}+ past line`]);
     if (f.minL10 != null) o.push(['minL10', `L10 ${f.minL10}%+`]);
     if (f.oppFav) o.push(['oppFav', 'Soft matchup']);
@@ -132,6 +133,7 @@ window.PBX = (() => {
       if (f.gate === 'go' && x.gate !== 'go') return false;
       if (f.gate === 'gw' && x.gate !== 'go' && x.gate !== 'watch') return false;
       if (f.minEdge != null && !(x.edge != null && x.edge > 0 && x.edge * 100 >= f.minEdge - 1e-9)) return false;
+      if (f.maxEdge != null && !(x.edge != null && x.edge * 100 < f.maxEdge - 1e-9)) return false;      // a cap: in REB and P+R the biggest edges did not hit more often
       if (f.minGap != null && !(x.diff != null && x.diff >= f.minGap)) return false;
       if (f.minL10 != null){ const h = hits(x).L10; if (!h || h.pct * 100 < f.minL10) return false; }
       if (f.oppFav && !(x.orank && oppGood(x.orank[0], x.side) > 0)) return false;
@@ -197,6 +199,7 @@ window.PBX = (() => {
       <div><h6>Venues you can bet</h6><div>${VEN.map(([k, l]) => o('ven', k, l, f.ven[k])).join('')}</div></div>
       <div><h6>Gates</h6><div>${o('gate', 'any', 'Any', f.gate === 'any')}${o('gate', 'gw', 'Go or watch', f.gate === 'gw')}${o('gate', 'go', 'Go only', f.gate === 'go')}</div></div>
       <div><h6>Edge after fees</h6><div>${o('minEdge', 'null', 'Any', f.minEdge == null)}${[0, 1, 2, 3, 5].map(v => o('minEdge', v, v ? v + '%+' : 'Above 0', f.minEdge === v)).join('')}</div></div>
+      <div><h6>Edge cap</h6><div>${o('maxEdge', 'null', 'None', f.maxEdge == null)}${[3, 5, 10].map(v => o('maxEdge', v, 'Under ' + v + '%', f.maxEdge === v)).join('')}</div></div>
       <div><h6>Vault projection past line</h6><div>${o('minGap', 'null', 'Any', f.minGap == null)}${[.5, 1, 2, 3].map(v => o('minGap', v, '+' + v, f.minGap === v)).join('')}</div></div>
       <div><h6>L10 hit rate</h6><div>${o('minL10', 'null', 'Any', f.minL10 == null)}${[50, 60, 70, 80].map(v => o('minL10', v, v + '%+', f.minL10 === v)).join('')}</div></div>
       <div><h6>Best odds (American)</h6><div class="rng"><input data-fodds="oMin" placeholder="-200" value="${esc(f.oMin)}" aria-label="Shortest price">to<input data-fodds="oMax" placeholder="+200" value="${esc(f.oMax)}" aria-label="Longest price"></div></div>
@@ -735,7 +738,7 @@ window.PBX = (() => {
     const fwdRows = hasFwd ? [
       ...GPRESETS.filter(p => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(p => pRow(esc(p.lbl), 'Global · ' + ruleTxt(p), PR[p.id].fw, null, null, 'all', p.id, false, PR[p.id].last)),
       ...mktEntries.filter(({p}) => PR[p.id] && PR[p.id].fw && PR[p.id].fw[0]).map(({st, p}) => pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), PR[p.id].fw, null, null, st, p.id, false, PR[p.id].last)),
-      ...(PR._mkt65 && PR._mkt65.fw && PR._mkt65.fw[0] ? [pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.fw, null, null, null, null, false, PR._mkt65.last)] : []),
+      ...(PR._mkt65 && PR._mkt65.fw && PR._mkt65.fw[0] ? [pRow(`<b>All ${mktEntries.length} market 65%+ (unique)</b>`, `Deduplicated across all ${Object.keys(MPRESETS).length} markets`, PR._mkt65.fw, null, null, null, null, false, PR._mkt65.last)] : []),
     ].join('') : '';
     const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
     el.innerHTML = `<p class="hint tplain">Every row mirrors the exact quick-filter preset button on the <a href="#propboard" data-go="propboard">Props</a> board (zero-fit 75/25 sportsbook blend, Symmetric Grade v2, 4 clean Signals). Every prop locks ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} minutes before tip and counts exactly as the board showed it then: line, stored price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}; the presets were chosen on this season, so the season tables are in-sample. Forward test frozen ${fwdD}. Click any preset row to open it live on the Props board.</p>
@@ -744,7 +747,7 @@ window.PBX = (() => {
       <h3 class="sim-h">Global quick filters (locked ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} min before tip, in-sample)</h3>
       <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${GPRESETS.map(p => { const d = PR[p.id] || {}; return pRow(esc(p.lbl), ruleTxt(p), d.all, d.h1, d.h2, 'all', p.id, true, d.last); }).join('')}</tbody></table></div>
       <h3 class="sim-h">Per-market 65%+ presets (locked ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} min before tip, in-sample)</h3>
-      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true, d.last); }).join('')}${PR._mkt65 ? pRow('<b>All 10 market 65%+ (unique)</b>', 'Deduplicated across all 8 markets', PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true, PR._mkt65.last) : ''}</tbody></table></div>
+      <div class="tablewrap"><table class="ht tsim">${thFull}<tbody>${mktEntries.map(({st, p}) => { const d = PR[p.id] || {}; return pRow(`<b>${esc(mktName(st))}</b> · ${esc(p.lbl.replace(/^★\s*/, ''))}`, ruleTxt(p), d.all, d.h1, d.h2, st, p.id, true, d.last); }).join('')}${PR._mkt65 ? pRow(`<b>All ${mktEntries.length} market 65%+ (unique)</b>`, `Deduplicated across all ${Object.keys(MPRESETS).length} markets`, PR._mkt65.all, PR._mkt65.h1, PR._mkt65.h2, null, null, true, PR._mkt65.last) : ''}</tbody></table></div>
       <p class="hint">vs market: the preset's win rate minus the no-vig market's average implied chance, in points. ROI · priced: 1 unit flat stake at the best stored sportsbook price on unflipped rows (count beside it is priced plays; restated rows whose side flipped have no stored price). H1 / H2 split at ${fmtD(G.half)}. ${lastLbl}: hit rate and won-lost for the props that met the preset on the latest settled night (${fmtD(G.through)}); a dash means none did. Tap it to list them. Held props and pushes are excluded.</p>
       ${G.rebuilt && G.rebuilt.presets ? `<h3 class="sim-h">Reference: rebuilt with today's minutes model</h3>
       <p class="hint">The last look before tip, re-priced on the current minutes model. This was the headline before 12/13. The board never showed these, so they are not the record.</p>
@@ -1286,39 +1289,37 @@ window.PBX = (() => {
   }
 
   // Backtested global + per-market 65%+ quick-filter presets (all verified profitable in H1, H2, Dec 1-8, and stored-price PxROI).
-  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'oMin', 'oMax'];
+  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax'];
   const GPRESETS = [
-    {id: 'top',   lbl: 'Top Plays · A- & 2%+', tip: 'Grade A-+, Edge 2%+, odds -150 to +150', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}},
-    {id: 'lock',  lbl: 'Lock · A- · 2+ Sig',   tip: 'Grade A-+, 2+ of 4 signals agree, Edge 2%+', f: {grade: 5, sig: 'any', agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
-    {id: 'siml4', lbl: 'Sim L4 · 2%+',         tip: 'Props Sim L4, Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}},
-    {id: 'edge2', lbl: 'High Edge · 2%+',      tip: 'Calibrated Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150'}},
+    {id: 'top',   lbl: 'Top Plays · A- & 2%+', tip: 'Grade A-+, Edge 2%+, odds -150 to +150', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150', maxEdge: null}},
+    {id: 'lock',  lbl: 'Lock · A- · 2+ Sig',   tip: 'Grade A-+, 2+ of 4 signals agree, Edge 2%+', f: {grade: 5, sig: 'any', agree: 2, lvl: null, minEdge: 2, oMin: '', oMax: '', maxEdge: null}},
+    {id: 'siml4', lbl: 'Sim L4 · 2%+',         tip: 'Props Sim L4, Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150', maxEdge: null}},
+    {id: 'edge2', lbl: 'High Edge · 2%+',      tip: 'Calibrated Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150', maxEdge: null}},
   ];
+  // Per-market presets, re-searched on 2026-12-13 at the 15-minute lock (each prop as the board showed it): every filter combination the board
+  // offers, picked on nights before 11/24 and kept only when it also hit 65%+ on 11/24 to 12/12. In-sample; the forward record starts at merge.
+  // P+A has none: no setting cleared 65% on both halves. Luck check (20 shuffles of the results): REB, R+A and 3PM clear it, the rest do not.
   const MPRESETS = {
     pts: [
-      {id: 'pts_ov_l4',  mkt: 1, side: 'o', lbl: '★ Over · B+ · Sim L4', tip: 'PTS Over · Grade B++ · Props Sim L4 · Edge > 0% (68.3%, 84-39, +30.1% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: 0, oMin: '', oMax: ''}},
-      {id: 'pts_ov_sig', mkt: 1, side: 'o', lbl: '★ Over · A- · 2+ Sig', tip: 'PTS Over · Grade A-+ · 2-4 Signals agree (65.3%, 66-35, +23.2% VigROI)', f: {grade: 5, sig: 'any', agree: 2, lvl: null, minEdge: null, oMin: '', oMax: ''}},
+      {id: 'pts_ov_c_l4_e1', mkt: 1, side: 'o', lbl: '★ Over · C · Sim L4 · 1%+', tip: 'PTS Over · Grade C or better · Props Sim L4 · Edge 1%+ (70.7%, 70-29, +17.9% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: null, oMin: '', oMax: ''}},
     ],
     reb: [
-      {id: 'reb_ov_sig', mkt: 1, side: 'o', lbl: '★ Over · B+ · 2+ Sig', tip: 'REB Over · Grade B++ · 2-4 Signals agree (65.4%, 123-65, +18.0% VigROI)', f: {grade: 4, sig: 'any', agree: 2, lvl: null, minEdge: null, oMin: '', oMax: ''}},
-      {id: 'reb_l4_e2',  mkt: 1, replaces: 'siml4', lbl: '★ Sim L4 · 2%+', tip: 'REB · Props Sim L4 · Edge 2%+ · odds -150 to +150 (65.7%, 44-23, +32.4% PxROI)', f: {grade: null, sig: 'any', agree: null, lvl: 4, minEdge: 2, oMin: '-150', oMax: '+150'}},
+      {id: 'reb_b_lean_l4_e03', mkt: 1, lbl: '★ B · Lean · Sim L4 · 0-3%', tip: 'REB either side · Grade B or better · Signals Lean or Strong · Props Sim L4 · Edge above 0% to under 3% · odds -250 to -115 (66.4%, 83-42, +17.9% ROI)', f: {grade: 3, sig: 'lean', agree: null, lvl: 4, minEdge: 0, maxEdge: 3, oMin: '-250', oMax: '-115'}},
     ],
     ast: [
-      {id: 'ast_un_str', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'AST Under · Grade A-+ · Strong signals · Edge > 0% (71.4%, 35-14, +23.2% VigROI)', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: 0, oMin: '', oMax: ''}},
+      {id: 'ast_un_a_fav', mkt: 1, side: 'u', lbl: '★ Under · A · -250 to -115', tip: 'AST Under · Grade A or better · odds -250 to -115 (67.5%, 52-25, +10.6% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-250', oMax: '-115'}},
     ],
     '3pm': [
-      {id: '3pm_un_str', mkt: 1, side: 'u', lbl: '★ Under · Strong', tip: '3PM Under · Strong signals · odds -150 to +150 (66.0%, 33-17, +14.6% VigROI)', f: {grade: null, sig: 'strong', agree: null, lvl: null, minEdge: null, oMin: '-150', oMax: '+150'}},
+      {id: '3pm_un_bp_l4', mkt: 1, side: 'u', lbl: '★ Under · B+ · Sim L4', tip: '3PM Under · Grade B+ or better · Props Sim L4 (68.0%, 362-170, +3.0% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
     ],
     pra: [
-      {id: 'pra_ov_e2',  mkt: 1, side: 'o', lbl: '★ Over · B+ · 2%+', tip: 'PRA Over · Grade B++ · Edge 2%+ (71.4%, 40-16, +37.0% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (68.2%, 60-28, +22.0% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125'}},
     ],
     pr: [
-      {id: 'pr_ov_e2',   mkt: 1, side: 'o', lbl: '★ Over · B+ · 2%+', tip: 'P+R Over · Grade B++ · Edge 2%+ (83.8%, 31-6, +64.0% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
-    ],
-    pa: [
-      {id: 'pa_ov_l4',   mkt: 1, side: 'o', lbl: '★ Over · B+ · Sim L4 · 1%+', tip: 'P+A Over · Grade B++ · Props Sim L4 · Edge 1%+ (70.8%, 46-19, +36.1% VigROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: 1, oMin: '', oMax: ''}},
+      {id: 'pr_c_l4_e13', mkt: 1, lbl: '★ C · Sim L4 · 1-3%', tip: 'P+R either side · Grade C or better · Props Sim L4 · Edge 1% to under 3% · odds -125 to +125 (65.9%, 56-29, +21.8% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: 3, oMin: '-125', oMax: '+125'}},
     ],
     ra: [
-      {id: 'ra_un_e2',   mkt: 1, side: 'u', lbl: '★ Under · A- · 2%+', tip: 'R+A Under · Grade A-+ · Edge 2%+ (65.5%, 19-10, +28.1% VigROI)', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '', oMax: ''}},
+      {id: 'ra_un_am_lean_l4', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean · Sim L4', tip: 'R+A Under · Grade A- or better · Signals Lean or Strong · Props Sim L4 (67.6%, 50-24, +21.6% ROI)', f: {grade: 5, sig: 'lean', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
     ],
   };
   const ALL_PRESETS = Object.fromEntries([...GPRESETS, ...Object.values(MPRESETS).flat()].map(p => [p.id, p]));
