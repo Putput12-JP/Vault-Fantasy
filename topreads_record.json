@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-13T00:19:52Z",
- "generated_ct": "Sat Dec 12, 6:19 PM CT",
+ "generated": "2026-12-13T00:28:28Z",
+ "generated_ct": "Sat Dec 12, 6:28 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9456,
- "pending": 416,
+ "ledger_rows": 9460,
+ "pending": 420,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 743,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 5984,
-  "markets": 2992,
+  "rows": 5990,
+  "markets": 2995,
   "record": {
    "n": 2788,
    "w": 1436,
@@ -1204,6 +1204,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12718|rec|2026w14|under",
+     "game": "Konata Mumpfield (LAR WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 3.5 Receptions",
+     "line": 3.5,
+     "book": "FanDuel",
+     "price": 108,
+     "fired_ct": "Sat Dec 12, 6:28 PM CT",
+     "fired_utc": "2026-12-13T00:28:18Z",
+     "hours_before": 20.95,
+     "expires_ct": "Sun Dec 13, 3:25 PM CT",
+     "start_utc": "2026-12-13T21:25:00Z",
+     "price_to_beat": 144
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:4972|pass_td|2026w14|under",
      "game": "Mason Rudolph (PIT QB)",
      "sport": "nfl",
@@ -1485,7 +1504,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2189,
+  "rows": 2191,
   "record": {
    "n": 1096,
    "w": 548,
@@ -1520,7 +1539,7 @@
    "cbb": "Sat Dec 12, 6:07 PM CT",
    "cfb": "Sat Dec 12, 5:38 PM CT",
    "nba": "Sat Dec 12, 6:07 PM CT",
-   "nfl": "Sat Dec 12, 6:00 PM CT"
+   "nfl": "Sat Dec 12, 6:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
