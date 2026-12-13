@@ -64,7 +64,7 @@ def main(frm, root):
         st = {int(a): b for a, b in json.load(open(path)).items()}.get(int(m['pid']))
         if st and st.get('minutes'):
             m_rows.append((st['minutes'], v[10], v[14], v[1]))
-    days = {d: v for d, v in S.load_days().items() if d >= frm}
+    days = {d: v for d, v in S.load_days(restate=True).items() if d >= frm}
     p_rows = []
     pool = {}
     for k, x in series.items():

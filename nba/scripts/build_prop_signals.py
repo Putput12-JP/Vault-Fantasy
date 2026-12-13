@@ -141,7 +141,70 @@ def git(*a):
     return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True).stdout
 
 
-def load_days():
+LOCK_MIN = 15      # a prop locks for the record this many minutes before tip (the Sharp Money game-market lock, gst - 900); decided 2026-12-13
+CLOCK = 'k'        # the clock every Track Record prop record reads: 'k' = the lock. 'c' (last look before tip, restated) is the rebuilt view only
+
+
+def snap_read(day, name):
+    """One file of a snapshot day folder on the nba-data branch (local checkout when VAULT_NBA_DATA is set), '' when missing."""
+    local = os.environ.get('VAULT_NBA_DATA')
+    if local and os.path.isdir(os.path.join(local, 'snapshots')):
+        try:
+            return open(os.path.join(local, 'snapshots', day, name)).read()
+        except OSError:
+            return ''
+    return git('show', f'{BRANCH}:snapshots/{day}/{name}')
+
+
+def add_lock(days):
+    """Add clock 'k' rows: each prop as the board showed it LOCK_MIN minutes before tip (the last change logged at or before then, from
+    snapshots/<day>/leans.jsonl and the day before, never restated). A prop first seen after the lock gets no 'k' row, so it is not in any
+    record. Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
+    for day_s, d in days.items():
+        ix = {c: i for i, c in enumerate(d['cols'])}
+        if any(r[ix['clock']] == CLOCK for r in d['rows']):
+            continue
+        prev_s = (dt.date.fromisoformat(day_s) - dt.timedelta(days=1)).isoformat()
+        series = {}
+        for folder in (prev_s, day_s):
+            for ln in snap_read(folder, 'leans.jsonl').splitlines():
+                try:
+                    e = json.loads(ln)
+                except ValueError:
+                    continue
+                if e.get('v') is not None:
+                    series.setdefault(e['k'], []).append((e['t'], e['v']))
+        games = d.get('games', {})
+        firsts = {(r[ix['game']], r[ix['pid']], r[ix['stat']]): r for r in d['rows'] if r[ix['clock']] == 'f'}
+        add = []
+        for r in d['rows']:
+            if r[ix['clock']] != 'c':
+                continue
+            g = games.get(r[ix['game']]) or games.get(str(r[ix['game']]))
+            tip = g[1] if g and len(g) > 1 else None
+            if tip is None:
+                continue
+            pre = [v for t, v in sorted(series.get(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}", []), key=lambda z: z[0]) if t <= tip - LOCK_MIN * 60]
+            if not pre:
+                continue
+            line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
+            y = r[ix['y']]
+            res = 'V' if y is None else 'P' if y == line else 'W' if (y > line) == (side == 'O') else 'L'
+            u = None if res in ('V', 'P') else units(price, res == 'W', book)
+            k = list(r)
+            f = firsts.get((r[ix['game']], r[ix['pid']], r[ix['stat']]))
+            for c, v in (('clock', CLOCK), ('line', line), ('mu', mu), ('sd', sd), ('p', p), ('side', side), ('p_blend', pb), ('p_mkt', pm), ('min', mn),
+                         ('starter', starter), ('price', price), ('book', book), ('res', res), ('units', 0.0 if res == 'P' else u),
+                         ('flip', int(f is not None and f[ix['side']] != side))):
+                k[ix[c]] = v
+            add.append(k)
+        d['rows'].extend(add)
+    return days
+
+
+def load_days(restate=False):
+    """Every settled lean day. restate=False (the record): rows as the board showed them, plus the lock clock. restate=True: the rebuilt view,
+    the season re-priced on the active prop minutes model (only 'f' / 'c' rows are restated; 'k' rows stay as shown)."""
     out = {}
     local = os.environ.get('VAULT_NBA_DATA')
     if local and os.path.isdir(os.path.join(local, 'leans')):
@@ -158,8 +221,10 @@ def load_days():
                     out[name[:-5]] = json.loads(git('show', f'{BRANCH}:leans/{name}'))
                 except ValueError:
                     pass
-    import restate_prop_minutes
-    return restate_prop_minutes.apply(out)          # the season restated on the active prop minutes model
+    if restate:
+        import restate_prop_minutes
+        out = restate_prop_minutes.apply(out)       # the season restated on the active prop minutes model
+    return add_lock(out)
 
 
 class Rec:
@@ -233,7 +298,7 @@ def build():
                 first[(r[ix['game']], r[ix['pid']], r[ix['stat']])] = r[ix['line']]
         games = d.get('games', {})
         for r in d['rows']:
-            if r[ix['clock']] != 'c' or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None:
+            if r[ix['clock']] != CLOCK or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None:
                 continue
             row = {c: r[i] for c, i in ix.items()}; row['_day'] = day
             y, line = row['y'], row['line']

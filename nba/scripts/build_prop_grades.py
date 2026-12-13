@@ -230,7 +230,9 @@ def preset_matches(row, ev, day_s):
     return out
 
 
-def build(days=None, logs=None, spreads=None):
+def build(days=None, logs=None, spreads=None, clock=None):
+    """clock: which look is graded, S.CLOCK (the lock, as the board showed it) for the record, 'c' (last look before tip) for the rebuilt view."""
+    clock = clock or S.CLOCK
     days = S.load_days() if days is None else days
     logs = S.Logs() if logs is None else logs
     spreads = load_spreads() if spreads is None else spreads
@@ -253,7 +255,7 @@ def build(days=None, logs=None, spreads=None):
         day = (dt.date.fromisoformat(day_s) - S.EPOCH).days
         games = d.get('games', {})
         for r in d['rows']:
-            if r[ix['clock']] != 'c' or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None:
+            if r[ix['clock']] != clock or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None:
                 continue
             row = {c: r[i] for c, i in ix.items()}
             if row['y'] == row['line']:
@@ -308,8 +310,9 @@ def build(days=None, logs=None, spreads=None):
 def preset_plays(days, logs, spreads):
     """Every prop that met a #propboard preset at the first look or at the last look before tip, and whether the record counted it.
     One row per (night, prop, side, preset): counted = 1 when it is in that preset's record; otherwise `why` says what kept it out.
-    The record only counts the last look before tip, so a prop that met a preset earlier in the day and not at tip is listed with
-    the gate it missed. `res` is the side's result (W / L / P, None when there is no result) even when it was not counted."""
+    The record counts the lock (S.LOCK_MIN minutes before tip, as the board showed it), so a prop that met a preset at the first look and
+    not at the lock is listed with the gate it missed then. `res` is the side's result at the locked line (at the first-look line when
+    it never locked), even when it was not counted."""
     rows = []
     for day_s in sorted(days):
         d = days[day_s]
@@ -328,7 +331,7 @@ def preset_plays(days, logs, spreads):
             return ev, side_metrics(row, ev, day_s)
 
         for (gid, pid, s_), cl in sorted(by.items(), key=lambda z: (str(z[0][0]), z[0][1], z[0][2])):
-            f, c = cl.get('f'), cl.get('c')
+            f, c = cl.get('f'), cl.get(S.CLOCK)
             ev_f, sm_f = look(f)
             ev_c, sm_c = look(c)
             for sd in ('o', 'u'):
@@ -341,8 +344,10 @@ def preset_plays(days, logs, spreads):
                     y, line = base['y'], base['line']
                     res = None if y is None else 'P' if y == line else 'W' if (y > line) == (sd == 'o') else 'L'
                     why, units = None, None
-                    if c is None or not sm_c:
-                        why = 'no market price at tip'
+                    if c is None:
+                        why = 'first posted after the lock'
+                    elif not sm_c:
+                        why = 'no market price at the lock'
                     elif not at_c:
                         why = preset_fail(pdef, sm_c[sd])
                         if ev_f and ev_c and ev_f['over_side'] != ev_c['over_side'] and why.startswith('grade'):
@@ -350,7 +355,7 @@ def preset_plays(days, logs, spreads):
                     elif len(logs.before(pid, day)) < 8:
                         why = 'fewer than 8 games of history'
                     elif c.get('held'):
-                        why = 'held at tip (injury or role check)'
+                        why = 'held (injury or role check)'
                     elif y is None:
                         why = 'no result (did not play)'
                     elif y == line:
@@ -361,16 +366,21 @@ def preset_plays(days, logs, spreads):
                     g = lambda sm: sm[sd]['gr'] if sm else None          # None: the grade points to the other side
                     e = lambda sm: round(sm[sd]['edge'] * 100, 1) if sm else None
                     rows.append([day_s, pdef[0], str(gid), pid, base['player'], base['team'], s_, line, sd, int(why is None), why,
-                                 g(sm_f), e(sm_f), g(sm_c), e(sm_c), round(sm_c[sd]['am']) if sm_c else None, res, units])
-    return {'cols': ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
-                     'grade_first', 'edge_first', 'grade_tip', 'edge_tip', 'odds_tip', 'res', 'units'],
+                                 g(sm_f), e(sm_f), g(sm_c), e(sm_c), round(sm_c[sd]['am']) if sm_c else None, res, units,
+                                 f['line'] if f else None, c['line'] if c else None])
+    return {'lock_min': S.LOCK_MIN,
+            'cols': ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
+                     'grade_first', 'edge_first', 'grade_lock', 'edge_lock', 'odds_lock', 'res', 'units', 'line_first', 'line_lock'],
             'games': {dd: {str(k): v[0] for k, v in (days[dd].get('games') or {}).items()} for dd in sorted(days)},
             'rows': rows[::-1]}
 
 
 def write():
     days, logs, spreads = S.load_days(), S.Logs(), load_spreads()
-    rep, plays = build(days, logs, spreads)
+    rep, plays = build(days, logs, spreads)                                   # the record: the lock, as the board showed it
+    rb, _ = build(S.load_days(restate=True), logs, spreads, 'c')              # rebuilt view: last look before tip, re-priced on today's minutes model
+    rep['rebuilt'] = {k: rb[k] for k in ('first', 'through', 'n', 'half', 'grade', 'h1', 'h2', 'presets')}
+    rep['lock_min'] = S.LOCK_MIN
     import restate_prop_minutes
     rep['restated'] = restate_prop_minutes.meta()
     for path, obj in ((OUT, rep), (PLAYS, plays), (PRESET_PLAYS, preset_plays(days, logs, spreads))):
