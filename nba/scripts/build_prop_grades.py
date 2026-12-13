@@ -57,21 +57,22 @@ PRESET_FWD = '2026-12-11'                   # #propboard quick-filter presets fo
 PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook blend (must match render_app.py pricing_base)
 # Mirror of GPRESETS + MPRESETS in ui/props_board.js:
 # (id, stat_or_None, side_or_None, grade_min, sig_tier_or_None, agree_min, lvl_min, min_edge_or_None, odds_cap_150)
+# (id, stat, side, grade pts min, signal tier, agree min, Props Sim level min, edge min, edge cap (under), odds range (American, inclusive))
+# The per-market rows were re-searched on 2026-12-13 at the 15-minute lock: every combination the board offers, picked on nights before 11/24
+# and kept only when 11/24 to 12/12 also hit 65%+. Tier 'lean' = Lean or Strong. P+A has none. Mirrors MPRESETS in nba/ui/props_board.js.
+FAV, EVEN, WIDE = (-250.0, -115.0), (-125.0, 125.0), (-150.0, 150.0)
 PRESET_DEFS = (
-    ('top',        None,  None, 5, None,     0, 0, 0.02, True),
-    ('lock',       None,  None, 5, None,     2, 0, 0.02, False),
-    ('siml4',      None,  None, 0, None,     0, 4, 0.02, True),
-    ('edge2',      None,  None, 0, None,     0, 0, 0.02, True),
-    ('pts_ov_l4',  'pts', 'o',  4, None,     0, 4, 0.00, False),
-    ('pts_ov_sig', 'pts', 'o',  5, None,     2, 0, None, False),
-    ('reb_ov_sig', 'reb', 'o',  4, None,     2, 0, None, False),
-    ('reb_l4_e2',  'reb', None, 0, None,     0, 4, 0.02, True),
-    ('ast_un_str', 'ast', 'u',  5, 'strong', 0, 0, 0.00, False),
-    ('3pm_un_str', '3pm', 'u',  0, 'strong', 0, 0, None, True),
-    ('pra_ov_e2',  'pra', 'o',  4, None,     0, 0, 0.02, False),
-    ('pr_ov_e2',   'pr',  'o',  4, None,     0, 0, 0.02, False),
-    ('pa_ov_l4',   'pa',  'o',  4, None,     0, 4, 0.01, False),
-    ('ra_un_e2',   'ra',  'u',  5, None,     0, 0, 0.02, False),
+    ('top',               None,  None, 5, None,   0, 0, 0.02, None, WIDE),
+    ('lock',              None,  None, 5, None,   2, 0, 0.02, None, None),
+    ('siml4',             None,  None, 0, None,   0, 4, 0.02, None, WIDE),
+    ('edge2',             None,  None, 0, None,   0, 0, 0.02, None, WIDE),
+    ('pts_ov_c_l4_e1',    'pts', 'o',  2, None,   0, 4, 0.01, None, None),
+    ('reb_b_lean_l4_e03', 'reb', None, 3, 'lean', 0, 4, 0.00, 0.03, FAV),
+    ('ast_un_a_fav',      'ast', 'u',  6, None,   0, 0, None, None, FAV),
+    ('3pm_un_bp_l4',      '3pm', 'u',  4, None,   0, 4, None, None, None),
+    ('pra_3ag_even',      'pra', None, 0, None,   3, 0, None, None, EVEN),
+    ('pr_c_l4_e13',       'pr',  None, 2, None,   0, 4, 0.01, 0.03, EVEN),
+    ('ra_un_am_lean_l4',  'ra',  'u',  5, 'lean', 0, 4, None, None, None),
 )
 
 
@@ -137,6 +138,7 @@ def load_spreads():
 
 
 PDEF = {d[0]: d for d in PRESET_DEFS}
+GRADE_NAME = {2: 'C', 3: 'B', 4: 'B+', 5: 'A-', 6: 'A', 7: 'A+'}
 
 
 def grade_eval(row, day, games, logs, spreads, min_prev=8):
@@ -201,23 +203,27 @@ def side_metrics(row, ev, day_s):
 
 def preset_fail(pdef, sm):
     """None when the side passes the preset, else the first gate it misses, in plain words (the Track Record shows it)."""
-    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_cap = pdef
+    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds = pdef
     if p_stat and sm['stat'] != p_stat:
         return 'other stat'
     if p_side and sm['side'] != p_side:
         return 'other side'
     if p_gr and sm['gr_pts'] < p_gr:
-        return 'grade fell below ' + {4: 'B+', 5: 'A-'}.get(p_gr, str(p_gr))
-    if p_sig and (not sm['sig_on'] or sm['tier'] != p_sig):
+        return 'grade fell below ' + GRADE_NAME.get(p_gr, str(p_gr))
+    if p_sig == 'strong' and (not sm['sig_on'] or sm['tier'] != 'strong'):
         return 'signals no longer strong'
+    if p_sig == 'lean' and (not sm['sig_on'] or sm['tier'] not in ('strong', 'lean')):
+        return 'signals below Lean'
     if p_ag and (not sm['sig_on'] or sm['kf'] < p_ag):
         return f'fewer than {p_ag} signals agree'
     if p_lv and (not sm['sig_on'] or sm['lv'] < p_lv):
         return f'Props Sim fell below L{p_lv}'
     if p_ed is not None and not (sm['edge'] > 0 and sm['edge'] >= p_ed - 1e-9):
         return 'edge fell below ' + (f'{p_ed * 100:g}%' if p_ed else '0%')
-    if p_cap and not (-150.0 <= sm['am'] <= 150.0):
-        return 'price outside -150 to +150'
+    if p_emax is not None and not sm['edge'] < p_emax - 1e-9:
+        return f'edge {p_emax * 100:g}% or more (over the cap)'
+    if p_odds and not (p_odds[0] <= sm['am'] <= p_odds[1]):
+        return f'price outside {p_odds[0]:+.0f} to {p_odds[1]:+.0f}'
     return None
 
 
