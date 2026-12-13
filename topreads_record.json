@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-13T14:48:15Z",
- "generated_ct": "Sun Dec 13, 8:48 AM CT",
+ "generated": "2026-12-13T14:58:19Z",
+ "generated_ct": "Sun Dec 13, 8:58 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9528,
- "pending": 451,
+ "ledger_rows": 9531,
+ "pending": 454,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 748,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6026,
-  "markets": 3013,
+  "rows": 6028,
+  "markets": 3014,
   "record": {
    "n": 2807,
    "w": 1445,
@@ -1128,6 +1128,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:7002|rec|2026w14|under",
+     "game": "Juwan Johnson (NO TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 1.5 Receptions",
+     "line": 1.5,
+     "book": "FanDuel",
+     "price": 114,
+     "fired_ct": "Sun Dec 13, 8:57 AM CT",
+     "fired_utc": "2026-12-13T14:57:26Z",
+     "hours_before": 3.04,
+     "expires_ct": "Sun Dec 13, 12:00 PM CT",
+     "start_utc": "2026-12-13T18:00:00Z",
+     "price_to_beat": 144
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:11565|pass_td|2026w14|under",
      "game": "J.J. McCarthy (NYG QB)",
      "sport": "nfl",
@@ -1536,9 +1555,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 13, 8:47 AM CT",
-   "cfb": "Sun Dec 13, 8:07 AM CT",
-   "nba": "Sun Dec 13, 8:47 AM CT",
+   "cbb": "Sun Dec 13, 8:57 AM CT",
+   "cfb": "Sun Dec 13, 8:57 AM CT",
+   "nba": "Sun Dec 13, 8:57 AM CT",
    "nfl": "Sun Dec 13, 8:40 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
