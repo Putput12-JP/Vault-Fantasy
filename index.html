@@ -13505,6 +13505,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-13T15:00', tag:'Improved', title:'Glass product bar',
+    items:['The product bar on the far left is now dark frosted glass, the same on Football, NBA and Sharp Money, so it stands apart from each product\'s sidebar.'] },
   { ts:'2026-12-13T14:00', tag:'Improved', title:'Shorter NBA menu',
     items:['Prop Picks and All Edges are no longer in the NBA sidebar. Links that point to them still open them.'] },
   { ts:'2026-12-13T13:00', tag:'Improved', title:'Slimmer sidebar and a floating header',
@@ -56643,7 +56645,7 @@ function vpLpSkip(){
 }
 </script>
 <script src="/football-sidebar.js?v=6"></script>
-<script src="/auth/vault-product-menu.js?v=7" defer></script>
+<script src="/auth/vault-product-menu.js?v=9" defer></script>
 <style id="vault-ios-nozoom">
 /* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
    so touch-sized screens get 16px fields. Scoped to coarse pointers so a narrow desktop window is unchanged. */
