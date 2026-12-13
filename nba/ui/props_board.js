@@ -875,15 +875,6 @@ window.PBX = (() => {
     return `<div class="pbx-sum" role="group" aria-label="Prop summary">${out.join('')}</div>`;
   }
   // lift the strip into the empty space beside the page's view tabs, on a wide screen only (measured, so a changed header cannot cover the tabs)
-  function sumPlace(){
-    const root = $('pbx-root'), top = root && root.querySelector('.pbx-top'); if (!top) return;
-    const f = $('famtabs'), sg = f && !f.hidden && f.querySelector('.seg');
-    if (!sg || innerWidth < 1100 || !root.offsetParent){ top.classList.remove('up'); return; }
-    const rr = root.getBoundingClientRect(), fr = f.getBoundingClientRect(), sr = sg.getBoundingClientRect();
-    if (fr.bottom > rr.top + 1){ top.classList.remove('up'); return; }
-    top.style.setProperty('--lift', Math.round(rr.top - sr.top) + 'px'); top.style.setProperty('--fam-w', Math.round(sr.right - rr.left) + 'px'); top.classList.add('up');
-  }
-  addEventListener('resize', () => { if (routeOf()) sumPlace(); });
 
   function detail(B, rt){
     const root = $('pbx-root'), all = build(B);
@@ -1138,7 +1129,7 @@ window.PBX = (() => {
           <p class="note">${hist.state === 'loading' ? 'Loading the move-by-move history...' : 'No DraftKings history recorded for this prop, so only open and now are shown.'}</p>`}
       </section>
     </aside></div>`;
-    placeBar(); sumPlace();
+    placeBar();
   }
   function placeBar(){
     const st = $('pbx-stabs'); if (!st) return; const on = st.querySelector('button.on'), bar = st.querySelector('.pbx-ul'); if (!on) return;
@@ -2015,12 +2006,10 @@ window.PBX = (() => {
   .pbx-card .hh .pbx-hc{width:100%;height:24px}
   .pbx-row .sc-dt{padding:0 8px 8px}
 }
-/* summary strip on the prop page: five tiles; on a wide screen it lifts into the space beside the view tabs (sumPlace) */
+/* summary strip on the prop page: five tiles; on a wide screen it sits on one row with the back button */
 .pbx-top{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:0 0 14px}
 .pbx-top .pbx-back{margin:0;justify-self:start}
-.pbx-top.up{grid-template-columns:var(--fam-w,220px) minmax(0,1fr);gap:16px;align-items:end;margin-top:calc(-1 * var(--lift,0px));pointer-events:none}
-.pbx-top.up > *{pointer-events:auto}
-.pbx-top.up .pbx-back{padding-bottom:2px}
+@media (min-width:1100px){.pbx-top{grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}}
 #pbx-root .pbx-card2{scroll-margin-top:72px}                                   /* a tile's jump lands below the sticky header */
 .pbx-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;min-width:0}
 .pbx-smt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 14px 11px;border-radius:16px;background:var(--surface);border:1px solid rgb(var(--ink) / .06);color:var(--fg);text-align:left;font:inherit}
