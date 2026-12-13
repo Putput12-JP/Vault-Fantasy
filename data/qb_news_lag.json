@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-13T17:21:40.656324+00:00",
+ "generated": "2026-12-13T18:21:43.994443+00:00",
  "before_hours": 24,
  "min_lead_hours": 1,
  "summary": {
-  "n": 29,
-  "mean_moved_after": 0.75,
-  "share_after_1pt": 0.345,
-  "mean_moved_before": 0.42,
+  "n": 32,
+  "mean_moved_after": 0.74,
+  "share_after_1pt": 0.344,
+  "mean_moved_before": 0.4,
   "verdict": "market already moved: Vault is not early"
  },
  "events": [
@@ -668,7 +668,7 @@
    "spread_close": -3.5,
    "moved_before": -0.0,
    "moved_after": 2.0,
-   "settled": false
+   "settled": true
   },
   {
    "t": "2026-12-06T20:10:51.639Z",
@@ -686,7 +686,7 @@
    "spread_close": 3.0,
    "moved_before": 0.0,
    "moved_after": 0.5,
-   "settled": false
+   "settled": true
   },
   {
    "t": "2026-12-07T21:10:51.452Z",
@@ -705,7 +705,7 @@
    "spread_close": -3.5,
    "moved_before": 3.0,
    "moved_after": -1.0,
-   "settled": false
+   "settled": true
   },
   {
    "t": "2026-12-09T08:11:03.906Z",
@@ -722,7 +722,7 @@
    "spread_close": 3.0,
    "moved_before": 0.5,
    "moved_after": -0.5,
-   "settled": false
+   "settled": true
   }
  ]
 }
