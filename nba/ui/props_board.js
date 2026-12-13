@@ -1483,7 +1483,8 @@ window.PBX = (() => {
     const th = (k, l, c, v) => `<button type="button" class="${c ? 'c ' : ''}${v ? 'v ' : ''}${S.sort === k ? 'on' : ''}" data-sort="${k}" aria-sort="${S.sort === k ? (S.dir > 0 ? 'ascending' : 'descending') : 'none'}">${l}${S.sort === k ? `<i>${S.dir > 0 ? '▲' : '▼'}</i>` : ''}</button>`;
     const act = fActive();
     const row = (x, i) => { const r = x.r, h = hits(x), key = `${r.e.p}|${r.e.s}|${x.side}`, open = S.open === key, w = watched(r, x.side);
-      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}` : esc(r.team);
+      const lk = x.g && B.locks && B.locks[String(x.g.id)];
+      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}${lk ? ` <span class="pbx-lock" title="${lk.late ? 'Frozen late: the recorder restarted near the lock, so this is the first look after it. ' : ''}Locked at ${clock(lk.at)} ${TZL}, ${B.lock_min || 15} min before tip. The line, price and grade shown are what the Track Record counts and will not change.">Locked</span>` : ''}` : esc(r.team);
       return `<article class="pbx-row${open ? ' open' : ''}" data-i="${i}" data-n="${sigN(x)}">
         <button type="button" class="pbx-tr press" aria-expanded="${open}">
           <span class="pbx-star${w ? ' on' : ''}" title="${w ? 'Watching' : ''}">${w ? '★' : ''}</span>

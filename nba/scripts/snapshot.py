@@ -1312,6 +1312,13 @@ def flag_lock_failure(why):
 
 
 def commit(root):
+    try:                                                    # freeze each game on the published board at the lock, the poll the Track Record counts (board_lock.py). Never stops the recorder.
+        import board_lock
+        fz = board_lock.apply(root, BOARD, int(time.time()))
+        if fz:
+            print('board lock', ','.join(sorted(fz)), flush=True)
+    except Exception as e:
+        print('board lock skipped', type(e).__name__, str(e)[:200], flush=True)
     push_board(root)
     try:                                                    # Sharp Money V2 NBA lock (lock_v2_plays.py): write pending plays at T-15 using this poll's board. Never stops the recorder.
         import lock_v2_plays
@@ -1329,7 +1336,7 @@ def commit(root):
         print('v2 lock skipped', type(e).__name__, str(e)[:200], flush=True)
         flag_lock_failure('v2 lock raised ' + type(e).__name__ + ': ' + str(e)[:200])
     git = ['git', '-C', root]
-    extra = [p for p in ('novig', 'track.json', 'results', 'bets', 'leans', 'gpicks', 'xstats', 'season_types.json', 'v2_nba_locks.jsonl') if os.path.exists(os.path.join(root, p))]
+    extra = [p for p in ('novig', 'track.json', 'results', 'bets', 'leans', 'gpicks', 'xstats', 'season_types.json', 'v2_nba_locks.jsonl', 'board_lock.json') if os.path.exists(os.path.join(root, p))]
     subprocess.run(git + ['add', '-A', 'snapshots', 'status.json'] + extra, check=True)
     if subprocess.run(git + ['diff', '--cached', '--quiet']).returncode == 0:
         return
