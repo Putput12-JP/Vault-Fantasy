@@ -21,13 +21,17 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_prop_signals import LOCK_MIN
 
 STATE = 'board_lock.json'
-KEEP_AFTER_TIP_S = 6 * 3600          # drop a game's lock this long after tip (its props are off the board by then)
+KEEP_AFTER_TIP_S = 6 * 3600          # stop freezing a game on the board this long after tip (its props are off the board by then)
+KEEP_STATE_S = 18 * 3600             # keep a game's lock in board_lock.json this long after tip: snapshot.py publishes the file as locks.json on nba-live,
+                                     # where the Track Record lists the night's locked props until nba-daily (7:23 AM ET) settles the night
 
 
 def _game_state(board, g):
     teams = {g.get('away'), g.get('home')}
     gid = str(g['id'])
     return {'t': board.get('t'),
+            'game': g,                                              # the game as the board showed it (tip, spread, total): pricing and the grade read it
+            'starters': {t: v for t, v in (board.get('starters') or {}).items() if t in teams},
             'props': [p for p in board.get('props') or [] if str(p.get('g')) == gid],
             'players': {pid: v for pid, v in (board.get('players') or {}).items() if isinstance(v, list) and len(v) > 1 and v[1] in teams},
             'outs': [o for o in board.get('outs') or [] if len(o) > 1 and o[1] in teams]}
@@ -84,7 +88,7 @@ def apply(root, board_path, now):
         with open(board_path + '.tmp', 'w') as f:
             json.dump(board, f, separators=(',', ':'))
         os.replace(board_path + '.tmp', board_path)
-    for gid in [k for k, L in locked.items() if now >= L['tip'] + KEEP_AFTER_TIP_S]:
+    for gid in [k for k, L in locked.items() if now >= L['tip'] + KEEP_STATE_S]:
         locked.pop(gid, None)
     live = {str(g.get('id')) for g in board.get('games') or []}
     for gid in [k for k in pre if k not in live or k in locked]:

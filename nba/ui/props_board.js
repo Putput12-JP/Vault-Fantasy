@@ -55,12 +55,15 @@ window.PBX = (() => {
 
   // rows: one per prop and side, rebuilt when the board changes
   let cacheKey = null, ROWS = [];
-  function build(B){
-    const key = `${B.t}|${(B.props || []).length}|${priceVer}`; if (key === cacheKey) return ROWS;
-    cacheKey = key; ROWS = []; const cache = {}, games = B.games || [], now = Date.now() / 1000, rk = ranks();
+  // lockedOnly: just the games frozen at the lock (B.locks), tipped or not, uncached: the Track Record's night list reads tonight's locked props from it
+  function build(B, lockedOnly){
+    const key = `${B.t}|${(B.props || []).length}|${priceVer}`; if (!lockedOnly && key === cacheKey) return ROWS;
+    const out = [], cache = {}, games = B.games || [], now = Date.now() / 1000, rk = ranks();
+    if (!lockedOnly){ cacheKey = key; ROWS = out; }
     for (const e of B.props || []){
       if (!PR.variance[e.s]) continue;
-      const g = games.find(x => String(x.id) === String(e.g)); if (g && g.tip <= now) continue;     // a tipped game's pre-tip prices are not bettable
+      const g = games.find(x => String(x.id) === String(e.g));
+      if (lockedOnly ? !(g && B.locks && B.locks[String(g.id)]) : (g && g.tip <= now)) continue;     // a tipped game's pre-tip prices are not bettable
       let r; try{ r = priceRow(e, cache); }catch(err){ continue; }
       if (r.line == null) continue;
       r.game = g;
@@ -69,11 +72,11 @@ window.PBX = (() => {
       for (const side of ['o', 'u']){
         const fams = {};
         for (const c of r.all || []){ if (c.line !== r.line || c.edge == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
-        ROWS.push({r, sc, side, fams, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
+        out.push({r, sc, side, fams, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
           diff: r.mu == null ? null : side === 'o' ? r.mu - r.line : r.line - r.mu, h: null});
       }
     }
-    return ROWS;
+    return out;
   }
   function hits(x){
     if (x.h) return x.h;
@@ -696,9 +699,9 @@ window.PBX = (() => {
       };
       el.addEventListener('click', e => {
         const go = e.target.closest('[data-ppl]');
-        if (go){ PPL.preset = go.dataset.ppl; PPL.day = G.through; PPL.view = 'all'; pplDraw(el); el.querySelector('.ppl-top').scrollIntoView({block: 'start'}); return; }
+        if (go){ PPL.preset = go.dataset.ppl; PPL.day = G.through; PPL.autoDay = false; PPL.view = 'all'; pplDraw(el); el.querySelector('.ppl-top').scrollIntoView({block: 'start'}); return; }
         const b = e.target.closest('[data-pplday],[data-pplpre],[data-pplview]');
-        if (b){ if (b.dataset.pplday != null) PPL.day = b.dataset.pplday; else if (b.dataset.pplpre != null) PPL.preset = b.dataset.pplpre; else PPL.view = b.dataset.pplview; pplDraw(el); return; }
+        if (b){ if (b.dataset.pplday != null){ PPL.day = b.dataset.pplday; PPL.autoDay = false; } else if (b.dataset.pplpre != null) PPL.preset = b.dataset.pplpre; else PPL.view = b.dataset.pplview; pplDraw(el); return; }
         open(e.target);
       });
       el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open-preset]')){ e.preventDefault(); open(e.target); } });
@@ -759,17 +762,82 @@ window.PBX = (() => {
   // Presets card: every prop that met a preset at the first look or at the lock (LOCK_MIN before tip) on one night, and why any was left out of the record
   // (data/preset_plays.json from build_prop_grades.py, fetched the first time the list draws).
   const PPL = {day: null, preset: 'top', view: 'all', data: null, tried: false};
+  // Tonight's locked props, before the nightly build settles them into data/preset_plays.json. snapshot.py publishes board_lock.py's locked games
+  // (each game's props, players, outs, starters and the game itself, as the board showed them at the lock) as locks.json beside board.json on
+  // nba-live, kept until the next morning's settle. They are re-priced here on a board made of just those games and run through each preset exactly as
+  // the Props board's quick-filter button does (default venues). Rows use preset_plays' columns plus `pend` = 1. The nightly build still applies
+  // its own checks (8 games of history, injury holds) when it counts them. A lock stored without its game (before the game was kept) is skipped:
+  // its minutes read the game's spread, so it cannot be priced the way the board showed it.
+  const ctDay = t => new Date(t * 1000).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'});
+  const PPLK = {data: null, at: 0};
+  function pplLocksLoad(el){
+    if (Date.now() - PPLK.at < 60 * 1000) return; PPLK.at = Date.now();
+    const repo = (typeof PB !== 'undefined' && PB && PB.repo) || 'Putput12-JP/Vault-Fantasy', br = (typeof PB !== 'undefined' && PB && PB.branch) || 'nba-live';
+    fetch(`https://raw.githubusercontent.com/${repo}/${br}/locks.json?r=${Date.now()}`, {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(d => { const sig = JSON.stringify(Object.keys(d || {}).sort()) + Object.values(d || {}).map(v => v && v.t).join(','); if (sig !== PPLK.sig){ PPLK.sig = sig; PPLK.data = d; PPLK.B = null; pplDraw(el); } })
+      .catch(() => { if (PPLK.data == null) PPLK.data = false; });
+  }
+  function pplLockBoard(){
+    if (PPLK.B !== undefined && PPLK.B !== null) return PPLK.B;
+    const L = PPLK.data, live = PS && PS.live || (typeof PB !== 'undefined' && PB && PB.live) || {};
+    const G = Object.entries(L || {}).filter(([, v]) => v && v.game && v.game.tip && (v.props || []).length);
+    if (!G.length) return (PPLK.B = false);
+    const lm = live.lock_min || (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, B = {...live, t: Math.max(...G.map(([, v]) => v.t || 0)), games: [], props: [], players: {...(live.players || {})}, starters: {...(live.starters || {})}, outs: [], locks: {}};
+    G.forEach(([gid, v]) => { B.games.push(v.game); B.props.push(...v.props); Object.assign(B.players, v.players || {}); Object.assign(B.starters, v.starters || {}); B.outs.push(...(v.outs || []));
+      B.locks[gid] = {t: v.t, at: v.game.tip - lm * 60, late: !!v.late}; });
+    return (PPLK.B = B);
+  }
+  function pplTonight(cols){
+    const B = pplLockBoard();
+    if (!B || !ranks()) return null;
+    const keep = {board: PS.board, stat: S.stat, side: S.side, game: S.game, q: S.q, f: S.f}, hits_ = [];
+    try{
+      PS.board = B; GRK++; GST = statusFromBoard(B); GOUT = {};
+      const rows = build(B, true);
+      if (!rows.length) return null;
+      S.game = 'all'; S.q = '';
+      const defs = [...GPRESETS.map(p => [p, 'all']), ...Object.entries(MPRESETS).flatMap(([st, l]) => l.map(p => [p, st]))];
+      for (const [p, st] of defs){
+        S.f = {...JSON.parse(JSON.stringify(FDEF)), ...p.f}; S.stat = st; S.side = p.side || 'all';
+        filtered(rows.slice()).forEach(x => hits_.push([p.id, x, rowGrade(x)]));
+      }
+    } catch(err){ return null; }
+    finally { PS.board = keep.board; S.stat = keep.stat; S.side = keep.side; S.game = keep.game; S.q = keep.q; S.f = keep.f; GRK++; }
+    const out = {rows: [], games: {}};
+    hits_.forEach(([pid_, x, gr]) => {
+      const g = x.g, day = ctDay(g.tip), on = gr && gr.over === (x.side === 'o'), a = amOf(x.best);
+      (out.games[day] = out.games[day] || {})[String(g.id)] = `${g.away} @ ${g.home}`;
+      const v = {day, preset: pid_, game: String(g.id), pid: x.r.e.p, player: x.r.name, team: x.r.team, stat: x.r.e.s, line: x.r.line, side: x.side,
+        counted: 1, why: null, grade_first: null, edge_first: null, grade_lock: on ? gr.g : null, edge_lock: x.edge == null ? null : Math.round(x.edge * 1000) / 10,
+        odds_lock: a == null ? null : Math.round(a), res: null, units: null, line_first: null, line_lock: x.r.line, pend: 1};
+      out.rows.push(cols.map(c => v[c] === undefined ? null : v[c]));
+    });
+    return out;
+  }
   function pplDraw(el){
     const box = el.querySelector('.ppl'); if (!box) return;
     if (!PPL.tried){ PPL.tried = true;
       fetch('data/preset_plays.json').then(r => r.ok ? r.json() : Promise.reject(r.status)).then(d => { PPL.data = d; pplDraw(el); }).catch(() => { PPL.data = false; pplDraw(el); }); }
-    const D = PPL.data;
+    pplLocksLoad(el);
+    let D = PPL.data;
     if (D === null){ box.innerHTML = '<p class="hint">Loading props.</p>'; return; }
-    if (D === false){ box.innerHTML = '<p class="hint">The night list is not in this build yet.</p>'; return; }
+    if (D === false) D = {lock_min: (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, cols: ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
+      'grade_first', 'edge_first', 'grade_lock', 'edge_lock', 'odds_lock', 'res', 'units', 'line_first', 'line_lock'], games: {}, rows: []};
+    const settled = new Set(D.rows.map(r => r[D.cols.indexOf('day')]));
+    const cols = D.cols.includes('pend') ? D.cols : [...D.cols, 'pend'];
+    if (PPLK.T == null || PPLK.Tsig !== PPLK.sig + '|' + cols.length){ PPLK.Tsig = PPLK.sig + '|' + cols.length; PPLK.T = pplTonight(cols); }   // re-priced only when locks.json changes
+    const T = PPLK.T;
+    const liveDays = new Set();
+    if (T){ const add = T.rows.filter(r => !settled.has(r[0]));          // a night the nightly build already settled keeps its stored rows
+      add.forEach(r => liveDays.add(r[0]));
+      D = {...D, cols, rows: [...add, ...D.rows], games: {...T.games, ...D.games}}; }
+    if (!D.rows.length){ box.innerHTML = '<p class="hint">The night list is not in this build yet.</p>'; return; }
     const ix = {}; D.cols.forEach((c, i) => { ix[c] = i; });
     const nights = [...new Set(D.rows.map(r => r[ix.day]))].sort().reverse();
     const G = PSIG && PSIG.grade || {};
-    if (!PPL.day || !nights.includes(PPL.day)) PPL.day = nights.includes(G.through) ? G.through : nights[0];
+    if (PPL.day && liveDays.has(PPL.day) === false && PPL.autoDay && liveDays.size) PPL.day = null;     // tonight's first lock lands: move to it unless a night was picked
+    if (!PPL.day || !nights.includes(PPL.day)){ PPL.day = liveDays.size ? [...liveDays].sort().pop() : nights.includes(G.through) ? G.through : nights[0]; PPL.autoDay = true; }
+    const live = liveDays.has(PPL.day);
     const mktName = k => ({pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'})[k] || SLABEL[k] || k.toUpperCase();
     const pres = [['all', 'Any preset'], ...GPRESETS.map(p => [p.id, p.lbl]), ...Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => [p.id, `${mktName(st)} · ${p.lbl.replace(/^★\s*/, '')}`]))];
     const pName = Object.fromEntries(pres);
@@ -792,19 +860,21 @@ window.PBX = (() => {
     const gE = (g, e) => g || e != null ? `${g ? `<b>${g}</b>` : '<span class="muted" title="The grade pointed to the other side">other side</span>'}${e != null ? ` <small class="${e > 0 ? 'pos' : 'neg'}">${sgnPt(e)}%</small>` : ''}` : '<span class="muted">-</span>';
     const res = v => v === 'W' ? '<span class="pos">Won</span>' : v === 'L' ? '<span class="neg">Lost</span>' : v === 'P' ? 'Push' : '<span class="muted">-</span>';
     const rowsH = list.map(z => { const r = z.r;
-      const st = z.counted ? `<span class="pos">Counted</span>${PPL.preset === 'all' ? `<small>${z.cnt.map(i => esc(pName[i] || i)).join(', ')}</small>` : ''}`
+      const st = r[ix.pend] ? `<span class="pos">Locked</span><small>${PPL.preset === 'all' ? z.cnt.map(i => esc(pName[i] || i)).join(', ') + ' · ' : ''}counted when the night settles</small>`
+        : z.counted ? `<span class="pos">Counted</span>${PPL.preset === 'all' ? `<small>${z.cnt.map(i => esc(pName[i] || i)).join(', ')}</small>` : ''}`
         : `<span class="muted">Left out</span><small>${esc([...new Set(z.why)].join('; '))}</small>`;
       return `<tr><td class="l">${esc(r[ix.player])}<small>${esc(r[ix.team])}${mt(r[ix.game]) ? ' · ' + esc(mt(r[ix.game])) : ''}</small></td>
         <td>${r[ix.side] === 'o' ? 'Over' : 'Under'} ${r[ix.line]} ${esc(SLABEL[r[ix.stat]] || r[ix.stat])}${ix.line_first != null && r[ix.line_first] != null && r[ix.line_first] !== r[ix.line] ? `<small>first look: ${r[ix.side] === 'o' ? 'Over' : 'Under'} ${r[ix.line_first]}</small>` : ''}${PPL.preset === 'all' && !z.counted ? `<small>${z.ids.map(i => esc(pName[i] || i)).join(', ')}</small>` : ''}</td>
         <td class="num">${gE(r[ix.grade_first], r[ix.edge_first])}</td><td class="num">${gE(r[ix.grade_lock ?? ix.grade_tip], r[ix.edge_lock ?? ix.edge_tip])}${r[ix.odds_lock ?? ix.odds_tip] != null ? `<small>${r[ix.odds_lock ?? ix.odds_tip] > 0 ? '+' : ''}${r[ix.odds_lock ?? ix.odds_tip]}</small>` : ''}</td>
-        <td class="l">${st}</td><td class="num">${res(r[ix.res])}${z.counted && r[ix.units] != null ? `<small>${sgnPt(r[ix.units])}u</small>` : ''}</td></tr>`; }).join('');
+        <td class="l">${st}</td><td class="num">${r[ix.pend] ? '<span class="muted">Pending</span>' : res(r[ix.res])}${z.counted && r[ix.units] != null ? `<small>${sgnPt(r[ix.units])}u</small>` : ''}</td></tr>`; }).join('');
     const fD = d => d.slice(5).replace('-', '/');
-    box.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Night</i>${seg('pplday', PPL.day, nights.slice(0, 10).map(d => [d, fD(d)]))}</div>
+    box.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Night</i>${seg('pplday', PPL.day, nights.slice(0, 10).map(d => [d, liveDays.has(d) ? `${fD(d)} · Locked` : fD(d)]))}</div>
         <div class="sg-f"><i>Show</i>${seg('pplview', PPL.view, [['all', 'All'], ['in', 'Counted'], ['out', 'Left out']])}</div></div>
       <div class="sg-bar"><div class="sg-f"><i>Preset</i>${seg('pplpre', PPL.preset, pres)}</div></div>
-      <p class="gpl-f"><b>${esc(pName[PPL.preset] || PPL.preset)} on ${fD(PPL.day)}</b>: ${nC.length} counted (${rec(nC)}), ${nL.length} left out${nL.length ? ` (would have gone ${rec(nL)})` : ''}.</p>
+      <p class="gpl-f"><b>${esc(pName[PPL.preset] || PPL.preset)} on ${fD(PPL.day)}</b>: ${live ? `${nC.length} locked so far tonight. Results and any left out show once the night settles.` : `${nC.length} counted (${rec(nC)}), ${nL.length} left out${nL.length ? ` (would have gone ${rec(nL)})` : ''}.`}</p>
       ${list.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Play</th><th>First look</th><th>At lock</th><th class="l">In the record?</th><th>Result</th></tr></thead><tbody>${rowsH}</tbody></table></div>`
-        : '<p class="hint">No props met this preset at either look on this night.</p>'}
+        : live ? '<p class="hint">No locked prop meets this preset yet tonight. More games lock 15 minutes before each tip.</p>' : '<p class="hint">No props met this preset at either look on this night.</p>'}
+      ${live ? `<p class="hint">Tonight's props come from the Props board as each game froze at its lock, run through every preset the way its button does. The first look and any props that missed a preset fill in when the night settles, and the record then applies its own checks (8 games of history, injury holds).</p>` : ''}
       <p class="hint">A prop locks ${D.lock_min || 15} minutes before tip, and the record counts it exactly as the board showed it then: the line, the stored sportsbook price and the grade. A prop that met the preset at the first look of the day but not at the lock is listed with the check it missed; if the line moved, the first-look line is shown under the play. Left-out results are shown for reference and are not in any record. Grade and edge are for this side; edge is after the book's cut.</p>`;
   }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
@@ -2122,6 +2192,6 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
     trackCard,
     gradeCard,
     presetCard,
-    gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); },
+    gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); const pr = $('tppr'); if (pr && pr.querySelector('.ppl')) pplDraw(pr); },   // a board refresh can bring a new lock
   };
 })();
