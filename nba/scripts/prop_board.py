@@ -628,7 +628,9 @@ def game_markets(games, last, meta, gkey, nicks, when=None):
         if m['type'] == 'moneyline':
             po['win'] = round(mid if nick(first) == nicks_rev(g, 'home') else 1 - mid, 4)
         elif str(first).lower() == 'over' and m.get('line') is not None:
-            po['total'], po['over'] = float(m['line']), round(mid, 4)
+            # Polymarket lists alt totals beside the main one (255.5 at 5% over next to 226.5); keep the most balanced line, as for Pinnacle
+            if po.get('over') is None or abs(mid - 0.5) < abs(po['over'] - 0.5):
+                po['total'], po['over'] = float(m['line']), round(mid, 4)
     def _main_two_way(a, b):
         pa, pb = num(a), num(b)
         return pa is not None and pb is not None and -135 <= pa <= 125 and -135 <= pb <= 125 and pa != 0 and pb != 0
