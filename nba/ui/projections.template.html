@@ -356,6 +356,14 @@ tr.sg-cur td{box-shadow:inset 0 0 0 0 transparent;font-weight:600}
 @media (max-width:900px){.sg-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.sg-tiles{grid-template-columns:1fr}.sg-lh{display:none}
   .sg-lr{grid-template-columns:78px 1fr auto;grid-template-areas:"k t v" "k d r";gap:4px 10px}.sg-lk{grid-area:k}.sg-trk{grid-area:t}.sg-lv{grid-area:v}.sg-lv small{display:none}.sg-ld{grid-area:d;text-align:left}.sg-lroi{grid-area:r}}
+/* Prop presets card: the signals card's tiles and ladder, with preset names that need a wider label column */
+.pr-tile{cursor:pointer;transition:border-color .15s ease}.pr-tile:hover,.pr-tile:focus-visible{border-color:var(--border2)}
+.pr-act{display:flex;justify-content:flex-end;margin-top:-2px}.pr-act .linkbtn{font-size:13px}
+.pr-lad .sg-lh,.pr-lad .sg-lr{grid-template-columns:minmax(180px,auto) minmax(80px,1fr) minmax(140px,auto) 62px 64px}
+.pr-lad .sg-lk{white-space:normal;line-height:1.3}.pr-lad .sg-lk small{font-weight:400;font-size:12px;color:var(--fg3)}.pr-tile .sg-pair{gap:12px}
+.pr-go{cursor:pointer;border-radius:6px}.pr-go:hover .sg-lk b,.pr-go:focus-visible .sg-lk b{text-decoration:underline;text-underline-offset:3px}
+.pr-tot{border-top:1px solid var(--border2)}.pr-tot .sg-lk b{font-weight:700}
+@media (max-width:560px){.pr-lad .sg-lr{grid-template-columns:minmax(0,1.3fr) minmax(60px,1fr) auto}.pr-lad .sg-lk small{display:none}}
 @media (prefers-reduced-motion:reduce){.sg-fill,.sg-seg button{transition:none}}
 #v-track .sim-h:first-child{margin-top:0}
 .tscore .card-b{display:grid;gap:14px}
