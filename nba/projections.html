@@ -11648,15 +11648,23 @@ function muWords(def, slot, s, r){                           // "DAL gives up th
 function muPill(def, slot, s){
   const r = muGet(def, slot, s); if (!r) return '';
   const lab = (MUS.find(x => x[0] === s) || [])[1], cls = r[1] <= 6 ? 'soft' : r[1] >= 25 ? 'tough' : '';
-  return `<span class="mp ${cls}" title="${esc(muWords(def, slot, s, r))}. Last season, rank 1 gives up the most."><i>${lab}</i>${ordn(r[1])}</span>`;
+  return `<span class="mp ${cls}" title="${esc(muWords(def, slot, s, r))}. ${esc(muLabel())}: rank 1 gives up the most."><i>${lab}</i>${ordn(r[1])}</span>`;
 }
+// healthy minutes: the projection sets min0 = 0 for Out players, so fall back to his recent minutes (last_mpg, then the live EWMA)
+const hMin = p => p.min0 > 0 ? p.min0 : Math.max(p.last_mpg || 0, (((MS && MS.live && MS.live.players && MS.live.players[String(p.id)]) || {}).ms || [0])[0] || 0);
 function slateFive(team, g, B, st){
   const T = D.teams[team]; if (!T) return null;
   const P = B.players || {}, flag = p => P[p.id] ? P[p.id][3] : null, out = p => /^(Out|Inactive)/.test(st[p.id] || '');
   const conf = T.players.filter(p => flag(p) === 'S'), exp = T.players.filter(p => flag(p) === 's').sort((a, b) => b.min0 - a.min0), listed = [...conf, ...exp].slice(0, 5);
   const rest = T.players.filter(p => !listed.includes(p) && !['b', 'B', 'X'].includes(flag(p)) && !out(p)).sort((a, b) => ((a.rank === 1 && a.slotted ? 0 : 1) - (b.rank === 1 && b.slotted ? 0 : 1)) || b.min0 - a.min0);
   const five = [...listed, ...rest.slice(0, 5 - listed.length)];
-  return {five, tag: conf.length >= 5 ? 'Confirmed' : listed.length ? 'Expected' : 'Projected', note: conf.length >= 5 ? 'NBA.com lineup' : listed.length ? 'NBA.com lists part of the five' : 'depth chart: no official lineup yet'};
+  // one display slot per starter: depth slots can collide (two PFs when a starter is back), so the bigger-minutes player keeps his
+  // slot and the other moves to a free slot that fits his group (G: pg/sg, F: sf/pf, C: c/pf). Players with no depth slot stay out.
+  const SLOTS = ['pg', 'sg', 'sf', 'pf', 'c'], fit = p => p.grp === 'G' ? ['pg', 'sg', 'sf'] : p.grp === 'C' ? ['c', 'pf'] : ['sf', 'pf', 'c'];
+  const slots = {}, used = new Set(), withSlot = five.filter(p => p.slot).sort((a, b) => hMin(b) - hMin(a));
+  for (const p of withSlot) if (!used.has(p.slot)){ slots[p.id] = p.slot; used.add(p.slot); }
+  for (const p of withSlot) if (!slots[p.id]){ const s = [...fit(p), ...SLOTS].find(x => !used.has(x)); if (s){ slots[p.id] = s; used.add(s); } }
+  return {five, slots, tag: conf.length >= 5 ? 'Confirmed' : listed.length ? 'Expected' : 'Projected', note: conf.length >= 5 ? 'NBA.com lineup' : listed.length ? 'NBA.com lists part of the five' : 'depth chart: no official lineup yet'};
 }
 // ── Shot diet vs zone defense (build_diet_defense.py): the Matchups page below draws it; the Slate only links to it.
 const DDZ = {ra: ['Rim', 'restricted-area'], paint: ['Paint', 'non-restricted paint'], mid: ['Mid', 'mid-range'], c3: ['Corner 3', 'corner three'], ab3: ['Arc 3', 'above-the-break three']};
@@ -11982,15 +11990,15 @@ function svSide(team, opp, g, B, st){
   const key = g.id + '|' + team, gm = svMin[key] || (svMin[key] = (() => { try { return gameMinutes(team, g, svMin) || {}; } catch (e) { return {}; } })());
   const notes = [];
   const rows = F.five.map(p => {
-    const m = g.season_type >= 2 && gm[p.id] ? gm[p.id].min : p.min0, flags = st[p.id] && !/^(Out|Inactive)/.test(st[p.id]) ? `<em class="sv-q" title="${esc(st[p.id])}">${esc(st[p.id].slice(0, 1))}</em>` : '';
-    const SL = p.slot ? p.slot.toUpperCase() : null;
-    for (const [s] of MUS){ const r = muGet(opp, SL, s); if (r && (r[1] <= 5 || r[1] >= 26)) notes.push({p, team, opp, s, r, soft: r[1] <= 5, x: Math.min(r[1], 31 - r[1])}); }
+    const m = g.season_type >= 2 && gm[p.id] ? gm[p.id].min : p.min0, flags = st[p.id] && !/^(Out|Inactive|Available|Active)/.test(st[p.id]) ? `<em class="sv-q" title="${esc(st[p.id])}">${esc(st[p.id].slice(0, 1))}</em>` : '';
+    const sl = (F.slots || {})[p.id] || p.slot, SL = sl ? sl.toUpperCase() : null;
+    for (const [s] of MUS){ const r = muGet(opp, SL, s); if (r && (r[1] <= 5 || r[1] >= 26)) notes.push({p, team, opp, s, r, slot: SL, soft: r[1] <= 5, x: Math.min(r[1], 31 - r[1])}); }
     return `<div class="sv-p">${cutImg(p.id, p.name, 38)}<div class="sv-n"><b>${esc(p.name)}${flags}</b><small>${SL || esc(p.pos)} · ${fmt(m, 0)} min</small></div><div class="sv-mp">${MUS.map(([s]) => muPill(opp, SL, s)).join('')}</div></div>`;
   }).join('');
   const sts = Object.entries(st).filter(([pid, v]) => /^(Out|Inactive|Doubtful|Questionable)/.test(v)), ids = new Set(T.players.map(p => p.id));
-  const hurt = sts.map(([pid, v]) => ({p: T.players.find(x => x.id === +pid), v})).filter(x => x.p && ids.has(x.p.id) && x.p.min0 >= 8).sort((a, b) => b.p.min0 - a.p.min0);
-  const lost = hurt.filter(x => /^(Out|Inactive)/.test(x.v)).reduce((a, x) => a + x.p.min0, 0);
-  const chips = hurt.slice(0, 6).map(x => `<span class="badge ${/^(Out|Inactive|Doubtful)/.test(x.v) ? 'bad' : 'warn'}" title="${esc(x.p.name)} projects ${fmt(x.p.min0, 0)} minutes when healthy">${esc(last(x.p.name))} · ${esc(x.v)} · ${fmt(x.p.min0, 0)}m</span>`).join('');
+  const hurt = sts.map(([pid, v]) => ({p: T.players.find(x => x.id === +pid), v})).filter(x => x.p && ids.has(x.p.id)).map(x => ({...x, m: hMin(x.p)})).filter(x => x.m >= 8).sort((a, b) => b.m - a.m);
+  const lost = hurt.filter(x => /^(Out|Inactive)/.test(x.v)).reduce((a, x) => a + x.m, 0);
+  const chips = hurt.slice(0, 6).map(x => `<span class="badge ${/^(Out|Inactive|Doubtful)/.test(x.v) ? 'bad' : 'warn'}" title="${esc(x.p.name)} plays about ${fmt(x.m, 0)} minutes when healthy">${esc(last(x.p.name))} · ${esc(x.v)} · ${fmt(x.m, 0)}m</span>`).join('');
   const html = `<div class="sv-side"><div class="sv-sh"><h3>${lgImg(team, 20)}${team} <small>vs ${opp} defense</small></h3><span class="sv-tag ${F.tag.toLowerCase()}" title="${esc(F.note)}">${F.tag} five</span></div>
     ${rows}
     <div class="sv-out">${chips ? `<span class="sv-ol">Out or doubtful${lost >= 8 ? ` · ${fmt(lost, 0)} min` : ''}</span>${chips}${hurt.length > 6 ? `<span class="muted">+${hurt.length - 6} more</span>` : ''}` : '<span class="muted">No rotation player listed out.</span>'}</div>${svDef(opp)}</div>`;
@@ -12006,9 +12014,11 @@ function slateCard(g, B, status){
   const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
   const tl = (k, v) => `<div class="sv-tl"><small>${k}</small><b>${v}</b></div>`;
-  const mkt = M ? [M.spread != null ? tl('Spread', spTxt(g, M.spread)) : '', M.total != null ? tl('Total', fmt(M.total)) : '', M.win != null ? tl(`${g.home} win`, pc(M.win)) : ''].join('') : '<span class="muted">No book has posted yet</span>';
+  const xw = mk.kalshi && mk.kalshi.win != null ? ['Kalshi', mk.kalshi.win] : mk.poly && mk.poly.win != null ? ['Polymarket', mk.poly.win] : null;
+  const mkt = M ? [M.spread != null ? tl('Spread', spTxt(g, M.spread)) : '', M.total != null ? tl('Total', fmt(M.total)) : '', M.win != null ? tl(`${g.home} win`, pc(M.win)) : ''].join('')
+    : xw ? tl(`${g.home} win · ${xw[0]}`, pc(xw[1])) + '<span class="muted">No sportsbook line yet</span>' : '<span class="muted">No book has posted yet</span>';
   const notes = [...A.notes, ...H.notes].sort((a, b) => a.x - b.x || (b.soft - a.soft)).slice(0, 5);
-  const nh = notes.length ? `<div class="sv-nt"><h4>Matchups to know</h4>${notes.map(n => `<p class="${n.soft ? 'soft' : 'tough'}"><i>${n.soft ? '▲' : '▼'}</i><span>${cutImg(n.p.id, n.p.name, 22)}<b>${esc(n.p.name)}</b> <small>${n.p.slot.toUpperCase()}</small> ${esc(muWords(n.opp, n.p.slot.toUpperCase(), n.s, n.r))}</span></p>`).join('')}</div>` : '';
+  const nh = notes.length ? `<div class="sv-nt"><h4>Matchups to know</h4>${notes.map(n => `<p class="${n.soft ? 'soft' : 'tough'}"><i>${n.soft ? '▲' : '▼'}</i><span>${cutImg(n.p.id, n.p.name, 22)}<b>${esc(n.p.name)}</b> <small>${n.slot}</small> ${esc(muWords(n.opp, n.slot, n.s, n.r))}</span></p>`).join('')}</div>` : '';
   return `<article class="card sl-card sv-card" id="sg-${gid}"><header class="sl-h"><div class="sl-teams">${lgImg(g.away, 24)}<b>${g.away}</b><small>${esc(tn(g.away))}</small><span>@</span>${lgImg(g.home, 24)}<b>${g.home}</b><small>${esc(tn(g.home))}</small></div>
     <div class="sl-meta">${badges}<span>${etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)} ${TZL}</span></div></header>
     <div class="sv-body">${A.html}<div class="sv-mid"><div class="sv-tls">${mkt}</div>${read ? `<p class="sv-rd">${esc(read)} · <button class="linkbtn" type="button" data-golines="1">every book</button></p>` : `<p class="sv-rd"><button class="linkbtn" type="button" data-golines="1">Every book and the market lean</button></p>`}${nh}</div>${H.html}</div></article>`;
@@ -12047,11 +12057,11 @@ function renderSlate(){
   }).filter(Boolean).sort((a, b) => (b.x.rank - a.x.rank) || ((b.x.gapPts || 0) - (a.x.gapPts || 0)) || ((b.x.ev || 0) - (a.x.ev || 0)))[0] : null;
   const svk = () => {
     const sides = G.flatMap(g => [g.away, g.home].map(t => svSide(t, t === g.away ? g.home : g.away, g, B, status)));
-    const out = sides.flatMap(x => (x.hurt || []).filter(h => /^(Out|Inactive)/.test(h.v) && h.p.min0 >= 15)), best = sides.flatMap(x => x.notes).filter(n => n.soft).sort((a, b) => a.x - b.x || b.p.min0 - a.p.min0)[0];
+    const out = sides.flatMap(x => (x.hurt || []).filter(h => /^(Out|Inactive)/.test(h.v) && h.m >= 15)), best = sides.flatMap(x => x.notes).filter(n => n.soft).sort((a, b) => a.x - b.x || hMin(b.p) - hMin(a.p))[0];
     const confd = G.filter(g => [g.away, g.home].every(t => (slateFive(t, g, B, status) || {}).tag === 'Confirmed')).length;
     return kpi('Games', ICON.clock, `${G.length}`, `${reg ? `${reg} regular season` : ''}${reg && G.length - reg ? ' · ' : ''}${G.length - reg ? `${G.length - reg} preseason` : ''}${confd ? ` · ${confd} with confirmed lineups` : ''}`) +
-      kpi('Rotation players out', ICON.star, `${out.length}`, out.length ? out.sort((a, b) => b.p.min0 - a.p.min0).slice(0, 3).map(h => `${esc(last(h.p.name))} (${(Object.keys(D.teams).find(t => D.teams[t].players.includes(h.p)) || '')})`).join(', ') + (out.length > 3 ? ` and ${out.length - 3} more` : '') : 'Nobody with 15+ projected minutes') +
-      kpi('Softest matchup', ICON.pts, best ? esc(last(best.p.name)) : 'None stands out', best ? `${best.p.slot.toUpperCase()} vs ${best.opp}: ${esc(muWords(best.opp, best.p.slot.toUpperCase(), best.s, best.r))}. Context, not a bet` : 'No starter faces a top-5 soft spot') +
+      kpi('Rotation players out', ICON.star, `${out.length}`, out.length ? out.sort((a, b) => b.m - a.m).slice(0, 3).map(h => `${esc(last(h.p.name))} (${(Object.keys(D.teams).find(t => D.teams[t].players.includes(h.p)) || '')})`).join(', ') + (out.length > 3 ? ` and ${out.length - 3} more` : '') : 'Nobody who plays 15+ minutes when healthy') +
+      kpi('Softest matchup', ICON.pts, best ? esc(last(best.p.name)) : 'None stands out', best ? `${best.slot} vs ${best.opp}: ${esc(muWords(best.opp, best.slot, best.s, best.r))}. Context, not a bet` : 'No starter faces a top-5 soft spot') +
       kpi('Back-to-backs', ICON.edit, `${b2b.length}`, b2b.length ? `${b2b.join(', ')} · ${MS.game.P.B2B} pts each in the Vault line` : 'Nobody on the second night');
   };
   const oppKpiVal = topOpp ? `${esc(topOpp.x.tag)}` : 'No sharp edge';
