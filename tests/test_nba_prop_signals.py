@@ -79,6 +79,30 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(G.starter_flip(None, start_hist), 0)
         self.assertEqual(G.starter_flip(1, bench_hist[:4]), 0)   # fewer than 5 games -> 0
 
+    def test_preset_edge_and_odds_only_at_a_stored_price(self):
+        ev = {'total': 6, 'over_side': True, 'gr': 'A', 'ms': 'O', 'kf': 3, 'lv': 4, 'tier': 'strong'}
+        row = {'p_mkt': 0.50, 'p': 0.60, 'stat': 'pts', 'price': '+105'}
+        sm = G.side_metrics(row, ev, '2026-11-01')            # same answer on any night: no flat 4.5% cut before the forward date
+        fair = G.PX.blend(G.PRESET_BLEND, 0.50, 0.60)
+        self.assertAlmostEqual(sm['o']['edge'], fair - 100 / 205)
+        self.assertEqual(sm['o']['am'], 105.0)
+        self.assertTrue(sm['o']['priced'])
+        self.assertIsNone(sm['u']['edge'])                     # the other side has no stored price
+        self.assertIsNone(sm['u']['am'])
+        unpriced = G.side_metrics(dict(row, price=None), ev, '2026-12-12')['o']
+        self.assertIsNone(unpriced['edge'])
+        top, three = G.PDEF['top'], G.PDEF['3pm_un_bp_l4']
+        self.assertEqual(G.preset_fail(top, unpriced), 'no stored price, so no edge or odds')
+        self.assertEqual(G.preset_fail(G.PDEF['pra_3ag_even'], dict(unpriced, stat='pra')), 'no stored price, so no edge or odds')   # odds gate too
+        self.assertIsNone(G.preset_fail(three, dict(unpriced, stat='3pm', side='u', sig_on=True)))   # no edge or odds gate: a price is not needed
+        self.assertIsNone(G.preset_fail(top, sm['o']))
+
+    def test_preset_forward_dates(self):
+        self.assertEqual(G.preset_fwd('top'), G.PRESET_FWD)
+        self.assertEqual(G.preset_fwd('pts_ov_c_l4_e1'), G.MPRESET_FWD)
+        self.assertEqual(G.preset_fwd('_mkt65'), G.MPRESET_FWD)
+        self.assertLess(G.PRESET_FWD, G.MPRESET_FWD)
+
 
 if __name__ == '__main__':
     unittest.main()

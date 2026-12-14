@@ -678,8 +678,10 @@ window.PBX = (() => {
       <div class="gpl"></div>`;
     gplDraw(el);
   }
-  // Track Record card for #propboard quick-filter presets (4 global + 10 per-market 65%+ presets), rebuilt + forward
-  const PRESET_FWD = '2026-12-11';
+  // Track Record card for #propboard quick-filter presets (4 global + 7 per-market presets), in-sample + forward
+  // Forward-test starts: the global presets were frozen 12/11; the per-market ones were re-searched 12/13 on nights through 12/12, so theirs starts 12/13.
+  // Both must match PRESET_FWD / MPRESET_FWD in scripts/build_prop_grades.py.
+  const PRESET_FWD = '2026-12-11', MPRESET_FWD = '2026-12-13';
   function presetCard(el, stat){
     if (!el) return;
     const G = PSIG && PSIG.grade, PR = G && G.presets;
@@ -708,7 +710,7 @@ window.PBX = (() => {
       });
       el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-open-preset]')){ e.preventDefault(); open(e.target); } });
     }
-    const fwdD = (G.preset_fwd || PRESET_FWD).slice(5).replace('-', '/');
+    const fwdD = (G.preset_fwd || PRESET_FWD).slice(5).replace('-', '/'), mfwdD = (G.mpreset_fwd || MPRESET_FWD).slice(5).replace('-', '/');
     const fmtD = d => d ? d.slice(5).replace('-', '/') : '-';
     const wl = rc => rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]}` : '-';
     const pct = rc => rc && rc[0] ? `${Math.round(rc[1] / rc[0] * 1000) / 10}%` : '-';
@@ -719,19 +721,20 @@ window.PBX = (() => {
     const topR = PR.top && (hasFwd && PR.top.fw[0] ? PR.top.fw : PR.top.all);
     const m65R = PR._mkt65 && (hasFwd && PR._mkt65.fw[0] ? PR._mkt65.fw : PR._mkt65.all);
     if (stat){
-      const tag = hasFwd ? `forward from ${fwdD}` : 'locked, in-sample';
+      const tagOf = (rc, id, d) => rc === (PR[id] || {}).fw ? `forward from ${d}` : 'in-sample';
       const parts = [];
-      if (topR && topR[0]) parts.push(`Top Plays: ${wl(topR)} (${pct(topR)}${recRoi(topR) != null ? `, ${sgnPt(recRoi(topR))}% ROI` : ''})`);
-      if (m65R && m65R[0]) parts.push(`Market 65%+: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''})`);
-      stat.textContent = parts.length ? `${parts.join(' · ')} (${tag})` : 'Global and per-market quick-filter presets, rebuilt and forward';
+      if (topR && topR[0]) parts.push(`Top Plays: ${wl(topR)} (${pct(topR)}${recRoi(topR) != null ? `, ${sgnPt(recRoi(topR))}% ROI` : ''}, ${tagOf(topR, 'top', fwdD)})`);
+      if (m65R && m65R[0]) parts.push(`Per-market: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''}, ${tagOf(m65R, '_mkt65', mfwdD)})`);
+      stat.textContent = parts.length ? parts.join(' · ') : 'Global and per-market quick-filter presets, in-sample and forward';
     }
     const lm = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, lastLbl = lastNightLbl(G.through);
     const mktName = k => ({pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'})[k] || SLABEL[k] || k.toUpperCase();
     const ruleTxt = p => p.tip.replace(/\s*\([^)]*\)\s*$/, '');
     // the window every tile, bar and the ladder read: forward (the real test), the whole season (in-sample), either half, or the latest settled night
-    const WINS = [['fw', `Forward from ${fwdD}`], ['all', 'Season'], ['h1', `To ${fmtD(G.half)}`], ['h2', `From ${fmtD(G.half)}`], ['last', lastLbl]];
+    const WINS = [['fw', 'Forward'], ['all', 'Season'], ['h1', `To ${fmtD(G.half)}`], ['h2', `From ${fmtD(G.half)}`], ['last', lastLbl]];
     if (!WINS.some(([k]) => k === PR_WIN)) PR_WIN = hasFwd ? 'fw' : 'all';
     const W = PR_WIN, wName = Object.fromEntries(WINS)[W], inS = W !== 'fw';
+    const wG = W === 'fw' ? `Forward from ${fwdD}` : wName, wM = W === 'fw' ? `Forward from ${mfwdD}` : wName;   // each group's own forward start
     const recOf = id => (PR[id] || {})[W];
     const seg = (attr, cur, items) => `<div class="sg-seg" role="group">${items.map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
     const line = rc => { if (!rc || !rc[0]) return '<span class="muted">No props</span>'; const d = recDiff(rc), roi = recRoi(rc);
@@ -760,14 +763,14 @@ window.PBX = (() => {
     const hTh = (a, b, c) => `<thead><tr><th class="l"></th><th colspan="3">${a}</th><th colspan="3">${b}</th><th colspan="3">${c}</th></tr><tr><th class="l"></th>${'<th>Props</th><th>Hit · vs mkt</th><th>ROI</th>'.repeat(3)}</tr></thead>`;
     const RB = G.rebuilt && G.rebuilt.presets;
     el.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Record</i>${seg('prwin', W, WINS)}</div></div>
-      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: the presets were frozen then)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip and counts exactly as the board showed it then: line, stored price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
-      <h3 class="sim-h">Global quick filters <small class="sg-hs">${esc(wName)}, with ${W === 'fw' ? 'the season (in-sample)' : 'the forward test'} beneath</small></h3>
+      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ` (the real test: only nights after each preset was frozen, ${fwdD} for the global presets and ${mfwdD} for the per-market ones)`}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip and counts exactly as the board showed it then: line, stored price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
+      <h3 class="sim-h">Global quick filters <small class="sg-hs">${esc(wG)}, with ${W === 'fw' ? 'the season (in-sample)' : 'the forward test'} beneath</small></h3>
       <div class="sg-tiles">${GPRESETS.map(tile).join('')}</div>
-      <h3 class="sim-h">Per-market 65%+ presets <small class="sg-hs">${esc(wName)} · bar is the win rate, the tick is the market's chance</small></h3>
+      <h3 class="sim-h">Per-market presets <small class="sg-hs">${esc(wM)} · searched for 65%+ in-sample · bar is the win rate, the tick is the market's chance</small></h3>
       <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${lad}</div>
       <h3 class="sim-h">Does it hold up? <small class="sg-hs">both halves of the season, then forward</small></h3>
-      <div class="tablewrap"><table class="ht tsim">${hTh(`To ${fmtD(G.half)}`, `From ${fmtD(G.half)}`, `Forward from ${fwdD}`)}<tbody>${hRows.map(([l, id]) => { const d = PR[id] || {}; return `<tr><td class="l">${l}</td>${heat(d.h1)}${heat(d.h2)}${heat(d.fw)}</tr>`; }).join('')}</tbody></table></div>
-      <p class="hint">vs market: the preset's win rate minus the no-vig market's average chance, in points. ROI: 1 unit at the best stored sportsbook price; Props counts every prop, and rows whose side flipped have no stored price. ${esc(lastLbl)} is the latest settled night (${fmtD(G.through)}). Held props and pushes are left out.</p>
+      <div class="tablewrap"><table class="ht tsim">${hTh(`To ${fmtD(G.half)}`, `From ${fmtD(G.half)}`, `Forward <small>global from ${fwdD}, per-market from ${mfwdD}</small>`)}<tbody>${hRows.map(([l, id]) => { const d = PR[id] || {}; return `<tr><td class="l">${l}</td>${heat(d.h1)}${heat(d.h2)}${heat(d.fw)}</tr>`; }).join('')}</tbody></table></div>
+      <p class="hint">vs market: the preset's win rate minus the no-vig market's average chance, in points. ROI: 1 unit at the best stored sportsbook price; Props counts every prop, and rows whose side flipped have no stored price. Edge and odds are read at the stored price, as the board shows them, so a prop with no stored price never meets an edge or odds filter. ${esc(lastLbl)} is the latest settled night (${fmtD(G.through)}). Held props and pushes are left out.</p>
       ${RB ? `<h3 class="sim-h">Reference: rebuilt with today's minutes model <small class="sg-hs">not the record</small></h3>
       <p class="hint">The last look before tip, re-priced on the current minutes model. This was the headline before 12/13. The board never showed these.</p>
       <div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l"></th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th></tr></thead><tbody>${hRows.map(([l, id]) => `<tr><td class="l">${l}</td>${heat((RB[id] || {}).all)}</tr>`).join('')}</tbody></table></div>` : ''}
@@ -892,7 +895,7 @@ window.PBX = (() => {
       ${list.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Play</th><th>First look</th><th>At lock</th><th class="l">In the record?</th><th>Result</th></tr></thead><tbody>${rowsH}</tbody></table></div>`
         : live ? '<p class="hint">No locked prop meets this preset yet tonight. More games lock 15 minutes before each tip.</p>' : '<p class="hint">No props met this preset at either look on this night.</p>'}
       ${live ? `<p class="hint">Tonight's props come from the Props board as each game froze at its lock, run through every preset the way its button does. The first look and any props that missed a preset fill in when the night settles, and the record then applies its own checks (8 games of history, injury holds).</p>` : ''}
-      <p class="hint">A prop locks ${D.lock_min || 15} minutes before tip, and the record counts it exactly as the board showed it then: the line, the stored sportsbook price and the grade. A prop that met the preset at the first look of the day but not at the lock is listed with the check it missed; if the line moved, the first-look line is shown under the play. Left-out results are shown for reference and are not in any record. Grade and edge are for this side; edge is after the book's cut.</p>`;
+      <p class="hint">A prop locks ${D.lock_min || 15} minutes before tip, and the record counts it exactly as the board showed it then: the line, the stored sportsbook price and the grade. A prop that met the preset at the first look of the day but not at the lock is listed with the check it missed; if the line moved, the first-look line is shown under the play. Left-out results are shown for reference and are not in any record. Grade and edge are for this side; edge is measured at the stored price.</p>`;
   }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
   // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.
@@ -1375,7 +1378,8 @@ window.PBX = (() => {
       DS.T.i = +t.value; DS.T.unit = c.venue === 'kalshi' ? 'pct' : 'am'; DS.T.price = priceStr(c, DS.T.unit); DS.T.stake = null; rerender(); $('pbx-trk').scrollIntoView({block: 'center'}); }
   }
 
-  // Backtested global + per-market 65%+ quick-filter presets (all verified profitable in H1, H2, Dec 1-8, and stored-price PxROI).
+  // Global quick-filter presets (frozen 12/11) + per-market presets (re-searched 12/13). Their records, by half and forward, are on the Track Record presets card;
+  // at the 15-minute lock with edge at the stored price, Top Plays and Lock lose money from 11/17 on, so treat every one as in-sample until the forward test reads.
   const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax'];
   const GPRESETS = [
     {id: 'top',   lbl: 'Top Plays · A- & 2%+', tip: 'Grade A-+, Edge 2%+, odds -150 to +150', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150', maxEdge: null}},
@@ -1384,29 +1388,31 @@ window.PBX = (() => {
     {id: 'edge2', lbl: 'High Edge · 2%+',      tip: 'Calibrated Edge 2%+, odds -150 to +150', f: {grade: null, sig: 'any', agree: null, lvl: null, minEdge: 2, oMin: '-150', oMax: '+150', maxEdge: null}},
   ];
   // Per-market presets, re-searched on 2026-12-13 at the 15-minute lock (each prop as the board showed it): every filter combination the board
-  // offers, picked on nights before 11/24 and kept only when it also hit 65%+ on 11/24 to 12/12. In-sample; the forward record starts at merge.
+  // offers, picked on nights before 11/24 and kept only when it also hit 65%+ on 11/24 to 12/12. In-sample; the forward record starts 12/13.
+  // The search measured edge and odds against the no-vig chance plus a flat 4.5% cut; re-measured at the stored price (as the board shows them, from
+  // 12/14) PTS, P+R and REB no longer clear 65% on those nights. Records in the tips are the search nights (to 12/12) at the stored price.
   // P+A has none: no setting cleared 65% on both halves. Luck check (20 shuffles of the results): REB, R+A and 3PM clear it, the rest do not.
   const MPRESETS = {
     pts: [
-      {id: 'pts_ov_c_l4_e1', mkt: 1, side: 'o', lbl: '★ Over · C · Sim L4 · 1%+', tip: 'PTS Over · Grade C or better · Props Sim L4 · Edge 1%+ (70.7%, 70-29, +17.9% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: null, oMin: '', oMax: ''}},
+      {id: 'pts_ov_c_l4_e1', mkt: 1, side: 'o', lbl: '★ Over · C · Sim L4 · 1%+', tip: 'PTS Over · Grade C or better · Props Sim L4 · Edge 1%+ (to 12/12: 58.1%, 25-18, +24.9% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: null, oMin: '', oMax: ''}},
     ],
     reb: [
-      {id: 'reb_b_lean_l4_e03', mkt: 1, lbl: '★ B · Lean · Sim L4 · 0-3%', tip: 'REB either side · Grade B or better · Signals Lean or Strong · Props Sim L4 · Edge above 0% to under 3% · odds -250 to -115 (66.4%, 83-42, +17.9% ROI)', f: {grade: 3, sig: 'lean', agree: null, lvl: 4, minEdge: 0, maxEdge: 3, oMin: '-250', oMax: '-115'}},
+      {id: 'reb_b_lean_l4_e03', mkt: 1, lbl: '★ B · Lean · Sim L4 · 0-3%', tip: 'REB either side · Grade B or better · Signals Lean or Strong · Props Sim L4 · Edge above 0% to under 3% · odds -250 to -115 (to 12/12: 64.0%, 55-31, +22.6% ROI)', f: {grade: 3, sig: 'lean', agree: null, lvl: 4, minEdge: 0, maxEdge: 3, oMin: '-250', oMax: '-115'}},
     ],
     ast: [
-      {id: 'ast_un_a_fav', mkt: 1, side: 'u', lbl: '★ Under · A · -250 to -115', tip: 'AST Under · Grade A or better · odds -250 to -115 (67.5%, 52-25, +10.6% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-250', oMax: '-115'}},
+      {id: 'ast_un_a_fav', mkt: 1, side: 'u', lbl: '★ Under · A · -250 to -115', tip: 'AST Under · Grade A or better · odds -250 to -115 (to 12/12: 67.6%, 50-24, +10.6% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-250', oMax: '-115'}},
     ],
     '3pm': [
-      {id: '3pm_un_bp_l4', mkt: 1, side: 'u', lbl: '★ Under · B+ · Sim L4', tip: '3PM Under · Grade B+ or better · Props Sim L4 (68.0%, 362-170, +3.0% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
+      {id: '3pm_un_bp_l4', mkt: 1, side: 'u', lbl: '★ Under · B+ · Sim L4', tip: '3PM Under · Grade B+ or better · Props Sim L4 (to 12/12: 68.0%, 362-170, +3.0% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
     ],
     pra: [
-      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (68.2%, 60-28, +22.0% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125'}},
+      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (to 12/12: 66.7%, 54-27, +22.0% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125'}},
     ],
     pr: [
-      {id: 'pr_c_l4_e13', mkt: 1, lbl: '★ C · Sim L4 · 1-3%', tip: 'P+R either side · Grade C or better · Props Sim L4 · Edge 1% to under 3% · odds -125 to +125 (65.9%, 56-29, +21.8% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: 3, oMin: '-125', oMax: '+125'}},
+      {id: 'pr_c_l4_e13', mkt: 1, lbl: '★ C · Sim L4 · 1-3%', tip: 'P+R either side · Grade C or better · Props Sim L4 · Edge 1% to under 3% · odds -125 to +125 (to 12/12: 52.8%, 19-17, -1.0% ROI)', f: {grade: 2, sig: 'any', agree: null, lvl: 4, minEdge: 1, maxEdge: 3, oMin: '-125', oMax: '+125'}},
     ],
     ra: [
-      {id: 'ra_un_am_lean_l4', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean · Sim L4', tip: 'R+A Under · Grade A- or better · Signals Lean or Strong · Props Sim L4 (67.6%, 50-24, +21.6% ROI)', f: {grade: 5, sig: 'lean', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
+      {id: 'ra_un_am_lean_l4', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean · Sim L4', tip: 'R+A Under · Grade A- or better · Signals Lean or Strong · Props Sim L4 (to 12/12: 67.6%, 50-24, +21.6% ROI)', f: {grade: 5, sig: 'lean', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
     ],
   };
   const ALL_PRESETS = Object.fromEntries([...GPRESETS, ...Object.values(MPRESETS).flat()].map(p => [p.id, p]));
