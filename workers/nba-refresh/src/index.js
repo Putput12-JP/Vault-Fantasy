@@ -66,8 +66,20 @@ export default {
     const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: h });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: h });
     if (req.method === 'GET' && new URL(req.url).pathname === '/board') {
-      const r = await fetch(`https://raw.githubusercontent.com/${env.REPO}/nba-live/board.json?r=${Math.floor(Date.now() / 15000)}`, { cf: { cacheTtl: 15, cacheEverything: true } });
-      return new Response(r.body, { status: r.status, headers: { ...h, 'Cache-Control': 'public, max-age=15' } });
+      // raw.githubusercontent served this worker boards ~3.4 min older than the branch head even with a
+      // fresh query string (measured 2026-12-13: worker 382 s old vs raw/API 179 s), so read the branch
+      // through the contents API, which is always current, and hold it 15 s in this colo's cache.
+      const key = new Request(`https://nba-refresh.internal/board`);
+      let body = await caches.default.match(key).then(r => r ? r.text() : null);
+      if (body == null) {
+        const api = await fetch(`https://api.github.com/repos/${env.REPO}/contents/board.json?ref=nba-live`, {
+          headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'vault-nba-refresh' } });
+        const r = api.ok ? api : await fetch(`https://raw.githubusercontent.com/${env.REPO}/nba-live/board.json?r=${Date.now()}`);
+        if (!r.ok) return new Response(r.body, { status: r.status, headers: h });
+        body = await r.text();
+        await caches.default.put(key, new Response(body, { headers: { 'Cache-Control': 'public, max-age=15' } }));
+      }
+      return new Response(body, { headers: { ...h, 'Cache-Control': 'public, max-age=15' } });
     }
     if (req.method !== 'POST') return out({ ok: true, service: 'nba-refresh' });
     if (!ORIGINS.includes(origin)) return out({ ok: false, error: 'origin' }, 403);
