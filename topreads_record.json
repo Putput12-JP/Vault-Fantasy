@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-14T23:06:57Z",
- "generated_ct": "Mon Dec 14, 5:06 PM CT",
+ "generated": "2026-12-14T23:16:30Z",
+ "generated_ct": "Mon Dec 14, 5:16 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9676,
- "pending": 189,
+ "ledger_rows": 9678,
+ "pending": 191,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 783,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6112,
-  "markets": 3056,
+  "rows": 6114,
+  "markets": 3057,
   "record": {
    "n": 2892,
    "w": 1488,
@@ -821,6 +821,25 @@
      "expires_ct": "Mon Dec 14, 7:15 PM CT",
      "start_utc": "2026-12-15T01:15:00Z",
      "price_to_beat": 153
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13394|rec_yd|2026w14|under",
+     "game": "Josh Cameron (JAX WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 37.5 Receiving yards",
+     "line": 37.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Mon Dec 14, 5:15 PM CT",
+     "fired_utc": "2026-12-14T23:15:28Z",
+     "hours_before": 1.99,
+     "expires_ct": "Mon Dec 14, 7:15 PM CT",
+     "start_utc": "2026-12-15T01:15:00Z",
+     "price_to_beat": 153
     }
    ]
   },
@@ -1099,9 +1118,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 14, 5:06 PM CT",
-   "cfb": "Mon Dec 14, 5:06 PM CT",
-   "nba": "Mon Dec 14, 5:06 PM CT",
+   "cbb": "Mon Dec 14, 5:15 PM CT",
+   "cfb": "Mon Dec 14, 5:15 PM CT",
+   "nba": "Mon Dec 14, 5:15 PM CT",
    "nfl": "Mon Dec 14, 5:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
