@@ -80,7 +80,7 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(G.starter_flip(1, bench_hist[:4]), 0)   # fewer than 5 games -> 0
 
     def test_preset_edge_and_odds_only_at_a_stored_price(self):
-        ev = {'total': 6, 'over_side': True, 'gr': 'A', 'ms': 'O', 'kf': 3, 'lv': 4, 'tier': 'strong'}
+        ev = {'total': 6, 'over_side': True, 'gr': 'A', 'ms': 'O', 'kf': 3, 'lv': 4, 'tier': 'strong', 'rank': 24}
         row = {'p_mkt': 0.50, 'p': 0.60, 'stat': 'pts', 'price': '+105'}
         sm = G.side_metrics(row, ev, '2026-11-01')            # same answer on any night: no flat 4.5% cut before the forward date
         fair = G.PX.blend(G.PRESET_BLEND, 0.50, 0.60)
@@ -91,17 +91,31 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertIsNone(sm['u']['am'])
         unpriced = G.side_metrics(dict(row, price=None), ev, '2026-12-12')['o']
         self.assertIsNone(unpriced['edge'])
-        top, three = G.PDEF['top'], G.PDEF['3pm_un_bp_l4']
-        self.assertEqual(G.preset_fail(top, unpriced), 'no stored price, so no edge or odds')
-        self.assertEqual(G.preset_fail(G.PDEF['pra_3ag_even'], dict(unpriced, stat='pra')), 'no stored price, so no edge or odds')   # odds gate too
-        self.assertIsNone(G.preset_fail(three, dict(unpriced, stat='3pm', side='u', sig_on=True)))   # no edge or odds gate: a price is not needed
-        self.assertIsNone(G.preset_fail(top, sm['o']))
+        edge_gate = ('t', None, None, 5, None, 0, 0, 0.02, None, G.WIDE, 0)
+        odds_gate = ('t', 'pts', None, 0, None, 0, 0, None, None, G.EVEN, 0)
+        no_price_gate = ('t', 'pts', 'o', 5, None, 0, 0, None, None, None, 0)
+        self.assertEqual(G.preset_fail(edge_gate, unpriced), 'no stored price, so no edge or odds')
+        self.assertEqual(G.preset_fail(odds_gate, unpriced), 'no stored price, so no edge or odds')
+        self.assertIsNone(G.preset_fail(no_price_gate, unpriced))    # no edge or odds gate: a price is not needed
+        self.assertIsNone(G.preset_fail(edge_gate, sm['o']))
+
+    def test_preset_soft_matchup_is_the_boards_filter(self):
+        ev = {'total': -6, 'over_side': False, 'gr': 'A', 'ms': 'U', 'kf': 2, 'lv': 3, 'tier': 'lean', 'rank': 8}
+        row = {'p_mkt': 0.62, 'p': 0.40, 'stat': '3pm', 'price': '-190'}
+        sm = G.side_metrics(row, ev)
+        self.assertTrue(sm['u']['soft'])                       # rank 10 or better is soft for an Under
+        self.assertFalse(sm['o']['soft'])
+        self.assertIsNone(G.preset_fail(G.PDEF['3pm_un_a_soft'], sm['u']))
+        hard = G.side_metrics(row, dict(ev, rank=15))['u']
+        self.assertEqual(G.preset_fail(G.PDEF['3pm_un_a_soft'], hard), 'matchup not soft')
+        self.assertFalse(G.side_metrics(row, dict(ev, rank=None))['u']['soft'])
+        self.assertTrue(G.side_metrics(row, dict(ev, rank=21))['o']['soft'])    # rank 21+ is soft for an Over
 
     def test_preset_forward_dates(self):
-        self.assertEqual(G.preset_fwd('top'), G.PRESET_FWD)
-        self.assertEqual(G.preset_fwd('pts_ov_c_l4_e1'), G.MPRESET_FWD)
-        self.assertEqual(G.preset_fwd('_mkt65'), G.MPRESET_FWD)
-        self.assertLess(G.PRESET_FWD, G.MPRESET_FWD)
+        self.assertEqual(G.preset_fwd('ast_un_a_fav'), G.MPRESET_FWD)
+        self.assertEqual(G.preset_fwd('3pm_un_a_soft'), '2026-12-14')
+        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-14')
+        self.assertTrue(all(d[1] for d in G.PRESET_DEFS))      # per-market presets only: the global ones were removed on 2026-12-14
 
 
 if __name__ == '__main__':

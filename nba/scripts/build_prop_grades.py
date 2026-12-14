@@ -53,31 +53,31 @@ FAV_LO, FAV_HI = -8.5, -4.5
 FLIP_ST_LO, FLIP_ST_HI = 0.35, 0.65
 START_I = 21                                # gamelogs.json column 21: 1 if started, 0 if bench
 SIG_FWD = '2026-12-10'                      # the Signals forward-test freeze: must match SIG_FWD in ui/props_board.js (the page ignores the grade filter if they differ)
-PRESET_FWD = '2026-12-11'                   # #propboard global quick-filter presets forward-test freeze (must match PRESET_FWD in ui/props_board.js)
-# The per-market presets were re-searched on 2026-12-13 (PR 729) using nights through 12/12, so 12/11 and 12/12 are in their search and their
-# forward test starts 12/13 (must match MPRESET_FWD in ui/props_board.js). The combined '_mkt65' row follows them.
+# #propboard quick-filter presets. On 2026-12-14 the user set a rule: a preset under a 65% season win rate is not shown. That removed the 4
+# global presets (Top Plays, Lock, Sim L4, High Edge: 49.9% to 55.8%) and PTS, REB and P+R (52.8% to 62.9% once edge was read at the stored
+# price), and added 3PM Under, A or better, soft matchup. Their old records are in git and PR 738. One-time cleanup: a preset is not hidden
+# automatically if it later falls under 65%.
+# Forward tests: the per-market presets kept from PR 729 were re-searched on 12/13 using nights through 12/12, so theirs start 12/13. The 3PM
+# soft-matchup preset was picked on 12/14 using nights through 12/13, so its test starts 12/14; so does the combined '_mkt65' row, whose set of
+# presets changed that day. Must match ui/props_board.js (it reads preset_fwd_by from the build).
 MPRESET_FWD = '2026-12-13'
+PRESET_FWD_BY = {'3pm_un_a_soft': '2026-12-14', '_mkt65': '2026-12-14'}
 PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook blend (must match render_app.py pricing_base)
-# Mirror of GPRESETS + MPRESETS in ui/props_board.js:
-# (id, stat_or_None, side_or_None, grade_min, sig_tier_or_None, agree_min, lvl_min, min_edge_or_None, odds_cap_150)
-# (id, stat, side, grade pts min, signal tier, agree min, Props Sim level min, edge min, edge cap (under), odds range (American, inclusive))
-# The per-market rows were re-searched on 2026-12-13 at the 15-minute lock: every combination the board offers, picked on nights before 11/24
-# and kept only when 11/24 to 12/12 also hit 65%+. Tier 'lean' = Lean or Strong. P+A has none. Mirrors MPRESETS in nba/ui/props_board.js.
+# Mirror of MPRESETS in ui/props_board.js:
+# (id, stat, side, grade pts min, signal tier, agree min, Props Sim level min, edge min, edge cap (under), odds range (American, inclusive), soft matchup)
+# The PR 729 rows were re-searched on 2026-12-13 at the 15-minute lock: every combination the board offers, picked on nights before 11/24
+# and kept only when 11/24 to 12/12 also hit 65%+. Tier 'lean' = Lean or Strong. The 3PM soft-matchup row was found on 12/14 by a stricter
+# search (65%+ in each of three stretches of the season, beating the market) and was the top 3PM pick in 3 of 4 weekly re-searches, going
+# 38-14 in the weeks after it was picked. Soft matchup = the board's filter: opponent rank 21+ for an Over, 10 or better for an Under.
 # Edge and odds are read at the stored price, every night, as the board shows them. A side with no stored price has no edge and no odds,
 # so it never meets an edge or odds gate (until 2026-12-14 the record gave it the no-vig chance plus a flat 4.5% cut, which the board never shows).
 FAV, EVEN, WIDE = (-250.0, -115.0), (-125.0, 125.0), (-150.0, 150.0)
 PRESET_DEFS = (
-    ('top',               None,  None, 5, None,   0, 0, 0.02, None, WIDE),
-    ('lock',              None,  None, 5, None,   2, 0, 0.02, None, None),
-    ('siml4',             None,  None, 0, None,   0, 4, 0.02, None, WIDE),
-    ('edge2',             None,  None, 0, None,   0, 0, 0.02, None, WIDE),
-    ('pts_ov_c_l4_e1',    'pts', 'o',  2, None,   0, 4, 0.01, None, None),
-    ('reb_b_lean_l4_e03', 'reb', None, 3, 'lean', 0, 4, 0.00, 0.03, FAV),
-    ('ast_un_a_fav',      'ast', 'u',  6, None,   0, 0, None, None, FAV),
-    ('3pm_un_bp_l4',      '3pm', 'u',  4, None,   0, 4, None, None, None),
-    ('pra_3ag_even',      'pra', None, 0, None,   3, 0, None, None, EVEN),
-    ('pr_c_l4_e13',       'pr',  None, 2, None,   0, 4, 0.01, 0.03, EVEN),
-    ('ra_un_am_lean_l4',  'ra',  'u',  5, 'lean', 0, 4, None, None, None),
+    ('ast_un_a_fav',      'ast', 'u',  6, None,   0, 0, None, None, FAV,  0),
+    ('3pm_un_bp_l4',      '3pm', 'u',  4, None,   0, 4, None, None, None, 0),
+    ('3pm_un_a_soft',     '3pm', 'u',  6, None,   0, 0, None, None, None, 1),
+    ('pra_3ag_even',      'pra', None, 0, None,   3, 0, None, None, EVEN, 0),
+    ('ra_un_am_lean_l4',  'ra',  'u',  5, 'lean', 0, 4, None, None, None, 0),
 )
 
 
@@ -146,8 +146,10 @@ PDEF = {d[0]: d for d in PRESET_DEFS}
 
 
 def preset_fwd(k):
-    """The forward-test start of one preset id: per-market presets (and their combined row) from MPRESET_FWD, global ones from PRESET_FWD."""
-    return MPRESET_FWD if k == '_mkt65' or PDEF[k][1] else PRESET_FWD
+    """The forward-test start of one preset id (or '_mkt65', the combined row)."""
+    return PRESET_FWD_BY.get(k, MPRESET_FWD)
+
+
 GRADE_NAME = {2: 'C', 3: 'B', 4: 'B+', 5: 'A-', 6: 'A', 7: 'A+'}
 
 
@@ -180,7 +182,7 @@ def grade_eval(row, day, games, logs, spreads, min_prev=8):
     kf = sum(sg[c] == ms for c in S.COUNTED)
     ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
     lv_i = S.level(row['p'])
-    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka)}
+    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka), 'rank': rank}
 
 
 def side_metrics(row, ev, day_s=None):
@@ -189,6 +191,7 @@ def side_metrics(row, ev, day_s=None):
     pm_ = row['p_mkt']
     fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
     gr_abs = abs(ev['total'])
+    rk = ev.get('rank')                         # opponent rank for this stat: soft matchup is 21+ for an Over, 10 or better for an Under (the board's filter)
     out = {}
     for sd_s in ('o', 'u'):
         is_o = sd_s == 'o'
@@ -204,13 +207,14 @@ def side_metrics(row, ev, day_s=None):
                 edge_s = fair_s - ap
         out[sd_s] = {'side': sd_s, 'stat': row['stat'], 'sig_on': sig_on, 'gr_pts': gr_abs if (ev['over_side'] == is_o) else 0,
                      'gr': ev['gr'] if ev['over_side'] == is_o else None,
-                     'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced}
+                     'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced,
+                     'soft': rk is not None and (rk >= S.RANK_SOFT if is_o else rk <= S.RANK_TOUGH)}
     return out
 
 
 def preset_fail(pdef, sm):
     """None when the side passes the preset, else the first gate it misses, in plain words (the Track Record shows it)."""
-    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds = pdef
+    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds, p_soft = pdef
     if p_stat and sm['stat'] != p_stat:
         return 'other stat'
     if p_side and sm['side'] != p_side:
@@ -225,6 +229,8 @@ def preset_fail(pdef, sm):
         return f'fewer than {p_ag} signals agree'
     if p_lv and (not sm['sig_on'] or sm['lv'] < p_lv):
         return f'Props Sim fell below L{p_lv}'
+    if p_soft and not sm['soft']:
+        return 'matchup not soft'
     if (p_ed is not None or p_emax is not None or p_odds) and sm['edge'] is None:
         return 'no stored price, so no edge or odds'
     if p_ed is not None and not (sm['edge'] > 0 and sm['edge'] >= p_ed - 1e-9):
@@ -318,7 +324,7 @@ def build(days=None, logs=None, spreads=None, clock=None):
             'grade_days': {dd: out(a) for dd, a in sorted(by_day.items())},
             'cube_agree': {g_: {st: {sd: {lv: out(x) for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_agree.items())},
             'cube_tier': {g_: {st: {sd: {lv: {w: out(t) for w, t in sorted(x.items())} for lv, x in sorted(b.items())} for sd, b in sorted(a.items())} for st, a in sorted(c.items())} for g_, c in sorted(cube_tier.items())}, 'sig_fwd': SIG_FWD,
-            'presets': presets_out, 'preset_fwd': PRESET_FWD, 'mpreset_fwd': MPRESET_FWD}, \
+            'presets': presets_out, 'mpreset_fwd': MPRESET_FWD, 'preset_fwd_by': {k: preset_fwd(k) for k in pkeys}}, \
         {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
