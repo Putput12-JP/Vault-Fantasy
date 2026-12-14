@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-14T00:55:45Z",
- "generated_ct": "Sun Dec 13, 6:55 PM CT",
+ "generated": "2026-12-14T01:05:23Z",
+ "generated_ct": "Sun Dec 13, 7:05 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9615,
- "pending": 208,
+ "ledger_rows": 9616,
+ "pending": 203,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 777,
@@ -68,21 +68,21 @@
   "rows": 6082,
   "markets": 3041,
   "record": {
-   "n": 2871,
-   "w": 1478,
-   "l": 1374,
+   "n": 2874,
+   "w": 1479,
+   "l": 1376,
    "p": 19,
-   "units": -12.9,
-   "roi": -0.0045,
+   "units": -14.02,
+   "roi": -0.0049,
    "breakeven": 0.5186,
-   "win": 0.5182,
-   "wilson_lo": 0.4999,
-   "wilson_hi": 0.5365,
+   "win": 0.518,
+   "wilson_lo": 0.4997,
+   "wilson_hi": 0.5363,
    "game_days": 71,
-   "games": 952,
-   "unpriced_n": 3103,
-   "unpriced_w": 1473,
-   "unpriced_l": 1553,
+   "games": 953,
+   "unpriced_n": 3106,
+   "unpriced_w": 1475,
+   "unpriced_l": 1554,
    "meter": "Context only"
   }
  },
@@ -1062,9 +1062,9 @@
    "wilson_hi": 0.5331,
    "game_days": 56,
    "games": 491,
-   "unpriced_n": 995,
-   "unpriced_w": 480,
-   "unpriced_l": 494,
+   "unpriced_n": 1001,
+   "unpriced_w": 483,
+   "unpriced_l": 497,
    "meter": "Context only"
   }
  },
@@ -1080,10 +1080,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 13, 6:55 PM CT",
+   "cbb": "Sun Dec 13, 7:04 PM CT",
    "cfb": "Sun Dec 13, 6:34 PM CT",
-   "nba": "Sun Dec 13, 6:55 PM CT",
-   "nfl": "Sun Dec 13, 6:40 PM CT"
+   "nba": "Sun Dec 13, 7:04 PM CT",
+   "nfl": "Sun Dec 13, 7:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
