@@ -1295,12 +1295,18 @@ def write_flags(root, day, board, now, rec, counts):
 
 
 def push_board(root):
-    """Force-push board.json as a single parentless commit to nba-live: always one file, no history."""
+    """Force-push board.json (and locks.json, board_lock.py's locked games) as a single parentless commit to nba-live: no history."""
     if not os.path.exists(BOARD):
         return
     git = ['git', '-C', root]
     blob = subprocess.run(git + ['hash-object', '-w', BOARD], capture_output=True, text=True).stdout.strip()
-    tree = subprocess.run(git + ['mktree'], input=f'100644 blob {blob}\tboard.json\n', capture_output=True, text=True).stdout.strip()
+    ls = f'100644 blob {blob}\tboard.json\n'
+    lock_path = os.path.join(root, 'board_lock.json')       # board_lock.py's locked games, published beside the board as locks.json for the Track Record's night list
+    if os.path.exists(lock_path):
+        lb = subprocess.run(git + ['hash-object', '-w', lock_path], capture_output=True, text=True).stdout.strip()
+        if lb:
+            ls += f'100644 blob {lb}\tlocks.json\n'
+    tree = subprocess.run(git + ['mktree'], input=ls, capture_output=True, text=True).stdout.strip()
     c = subprocess.run(git + ['commit-tree', tree, '-m', 'nba live board'], capture_output=True, text=True).stdout.strip()
     if c and subprocess.run(git + ['push', '-q', '--force', 'origin', f'{c}:refs/heads/nba-live']).returncode != 0:
         print('board push failed', flush=True)
