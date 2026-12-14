@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-14T21:36:34Z",
- "generated_ct": "Mon Dec 14, 3:36 PM CT",
+ "generated": "2026-12-14T22:06:46Z",
+ "generated_ct": "Mon Dec 14, 4:06 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9669,
- "pending": 182,
+ "ledger_rows": 9671,
+ "pending": 184,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 783,
@@ -802,6 +802,25 @@
      "expires_ct": "Mon Dec 14, 7:15 PM CT",
      "start_utc": "2026-12-15T01:15:00Z",
      "price_to_beat": 153
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13200|rec|2026w14|under",
+     "game": "Max Hurleman (PIT WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 0.5 Receptions",
+     "line": 0.5,
+     "book": "FanDuel",
+     "price": 164,
+     "fired_ct": "Mon Dec 14, 4:05 PM CT",
+     "fired_utc": "2026-12-14T22:05:42Z",
+     "hours_before": 3.15,
+     "expires_ct": "Mon Dec 14, 7:15 PM CT",
+     "start_utc": "2026-12-15T01:15:00Z",
+     "price_to_beat": 153
     }
    ]
   },
@@ -1048,7 +1067,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2286,
+  "rows": 2287,
   "record": {
    "n": 1178,
    "w": 589,
@@ -1080,10 +1099,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 14, 3:35 PM CT",
-   "cfb": "Mon Dec 14, 3:35 PM CT",
-   "nba": "Mon Dec 14, 3:35 PM CT",
-   "nfl": "Mon Dec 14, 3:20 PM CT"
+   "cbb": "Mon Dec 14, 4:06 PM CT",
+   "cfb": "Mon Dec 14, 4:06 PM CT",
+   "nba": "Mon Dec 14, 4:06 PM CT",
+   "nfl": "Mon Dec 14, 4:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
