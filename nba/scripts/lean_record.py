@@ -33,15 +33,18 @@ STATS = ['pts', 'reb', 'ast', '3pm', 'pra', 'pr', 'pa', 'ra']      # the priced 
 NOT_A_BOOK = {'Polymarket'}                # matches prop_sim_record.NOT_A_LINE: exchange threshold ladder, not a sportsbook
 
 
-def best_price(e, line, side):
+def best_price(e, line, side, board=None):
     """(american string, book) with the lowest implied chance (best payout) among sportsbook rows at this line, else (None, None).
     e['books'] first (excluding Polymarket, NOT_A_BOOK, which is an exchange ladder, not a sportsbook). e['shop'] (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is read only when none of e['books'] posts the line, so a line
-    only the shop books post has a price, and a price the record already had (DraftKings, Pinnacle) is never replaced by a better one from a soft book."""
+    only the shop books post has a price, and a price the record already had (DraftKings, Pinnacle) is never replaced by a better one from a soft book.
+    A quote from a feed that has not answered a poll for pricing.STALE_SRC_S (board['src_ok']) is skipped: its price is carried over from the
+    feed's last good poll and may be gone (250 locked prices, Oct 23 to Dec 14, came from the shop feed after 30+ minutes without an answer)."""
     import pricing as PX
+    ok, now = (board or {}).get('src_ok'), (board or {}).get('t')
     for rows in (e.get('books', []), e.get('shop', [])):
         best = None
         for r in rows:
-            if r[0] in NOT_A_BOOK or r[1] != line:
+            if r[0] in NOT_A_BOOK or r[1] != line or PX.src_stale(r[0], ok, now):
                 continue
             a = r[2] if side == 'O' else r[3]
             p = PX.am_p(a)
@@ -91,7 +94,7 @@ def log(board, now, mu_of=None):
             bc = pr.PR['book'].get(s)
             pb = PX.blend(bc, p_mkt, pm) if bc and p_mkt is not None else None
             five = fives.get(m['team'])
-            price, book = best_price(e, line, side) if src == 'books' else (None, None)
+            price, book = best_price(e, line, side, board) if src == 'books' else (None, None)
             k = f"{e['g']}|{e['p']}|{s}"
             rows[k] = [line, round(mu, 3), round(sd, 3), round(pm, 4), side, None if pb is None else round(pb, 4),
                        None if p_mkt is None else round(p_mkt, 4), round(m['min'], 1),
