@@ -1,11 +1,11 @@
 {
- "generated": 1797237984,
+ "generated": 1797316349,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 574,
+   "derived": 607,
    "pending": 0,
-   "read_share": 0.882,
+   "read_share": 0.888,
    "no_verdict_data": false,
    "no_read_why": {
     "no_market_at_line": 33,
@@ -13,78 +13,78 @@
    },
    "cells": {
     "agree": {
-     "rows": 88,
+     "rows": 91,
      "plays": 1,
-     "rows_clv": 61,
-     "games_clv": 57,
-     "clv": 0.01656,
-     "rows_roi": 88,
-     "roi": 0.07497
+     "rows_clv": 62,
+     "games_clv": 58,
+     "clv": 0.01658,
+     "rows_roi": 91,
+     "roi": 0.03953
     },
     "against": {
-     "rows": 69,
+     "rows": 72,
      "plays": 1,
-     "rows_clv": 50,
-     "games_clv": 48,
-     "clv": -0.00713,
-     "rows_roi": 69,
-     "roi": -0.11019
+     "rows_clv": 53,
+     "games_clv": 50,
+     "clv": -0.00873,
+     "rows_roi": 72,
+     "roi": -0.06104
     },
     "mixed": {
-     "rows": 32,
+     "rows": 37,
      "plays": 2,
-     "rows_clv": 22,
-     "games_clv": 20,
-     "clv": -0.01354,
-     "rows_roi": 31,
-     "roi": -0.17977
+     "rows_clv": 26,
+     "games_clv": 23,
+     "clv": -0.00455,
+     "rows_roi": 37,
+     "roi": -0.18581
     },
     "none": {
-     "rows": 317,
+     "rows": 339,
      "plays": 0,
-     "rows_clv": 93,
-     "games_clv": 68,
-     "clv": 0.0026,
-     "rows_roi": 316,
-     "roi": -0.07867
+     "rows_clv": 102,
+     "games_clv": 75,
+     "clv": 0.00123,
+     "rows_roi": 337,
+     "roi": -0.08419
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.01395,
-      "lo": -0.01529,
-      "hi": 0.04487,
-      "lo95": -0.00872,
-      "hi95": 0.03825
+      "diff": 0.01536,
+      "lo": -0.01261,
+      "hi": 0.04688,
+      "lo95": -0.00702,
+      "hi95": 0.03951
      },
      "n": [
-      61,
-      93
+      62,
+      102
      ],
      "games": [
-      57,
-      68
+      58,
+      75
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.00974,
-      "lo": -0.03944,
-      "hi": 0.01698,
-      "lo95": -0.03276,
-      "hi95": 0.01193
+      "diff": -0.00995,
+      "lo": -0.04,
+      "hi": 0.01582,
+      "lo95": -0.03223,
+      "hi95": 0.01055
      },
      "n": [
-      50,
-      93
+      53,
+      102
      ],
      "games": [
-      48,
-      68
+      50,
+      75
      ],
      "verdict": "underpowered"
     }
@@ -131,49 +131,49 @@
     "none": {
      "rows": 34,
      "plays": 1,
-     "rows_clv": 14,
-     "games_clv": 12,
-     "clv": 0.00357,
-     "rows_roi": 33,
-     "roi": 0.00182
+     "rows_clv": 15,
+     "games_clv": 13,
+     "clv": 0.00464,
+     "rows_roi": 34,
+     "roi": -0.02765
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.00405,
-      "lo": -0.0413,
-      "hi": 0.05521,
-      "lo95": -0.03263,
-      "hi95": 0.04351
+      "diff": 0.00298,
+      "lo": -0.03916,
+      "hi": 0.0518,
+      "lo95": -0.03099,
+      "hi95": 0.04046
      },
      "n": [
       5,
-      14
+      15
      ],
      "games": [
       5,
-      12
+      13
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": 0.00884,
-      "lo": -0.04402,
-      "hi": 0.05903,
-      "lo95": -0.03173,
-      "hi95": 0.04889
+      "diff": 0.00777,
+      "lo": -0.04121,
+      "hi": 0.05592,
+      "lo95": -0.03105,
+      "hi95": 0.04608
      },
      "n": [
       7,
-      14
+      15
      ],
      "games": [
       6,
-      12
+      13
      ],
      "verdict": "underpowered"
     }
