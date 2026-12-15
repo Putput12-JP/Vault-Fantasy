@@ -159,7 +159,8 @@ def snap_read(day, name):
 def add_lock(days):
     """Add clock 'k' rows: each prop as the board showed it LOCK_MIN minutes before tip (the last change logged at or before then, from
     snapshots/<day>/leans.jsonl and the day before, never restated). A prop first seen after the lock gets no 'k' row, so it is not in any
-    record. Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
+    record; nor does one pulled from the board before the lock (its last change at or before the lock is a removal, v null): the board_lock.py
+    frozen board does not show it either, and keeping its last price counted a bet nobody could place (decided 2026-12-15). Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
     for day_s, d in days.items():
         ix = {c: i for i, c in enumerate(d['cols'])}
         if any(r[ix['clock']] == CLOCK for r in d['rows']):
@@ -172,8 +173,8 @@ def add_lock(days):
                     e = json.loads(ln)
                 except ValueError:
                     continue
-                if e.get('v') is not None:
-                    series.setdefault(e['k'], []).append((e['t'], e['v']))
+                if 'k' in e and 't' in e:
+                    series.setdefault(e['k'], []).append((e['t'], e.get('v')))     # v None = the prop left the board (kept: see below)
         games = d.get('games', {})
         firsts = {(r[ix['game']], r[ix['pid']], r[ix['stat']]): r for r in d['rows'] if r[ix['clock']] == 'f'}
         add = []
@@ -184,8 +185,10 @@ def add_lock(days):
             tip = g[1] if g and len(g) > 1 else None
             if tip is None:
                 continue
-            pre = [v for t, v in sorted(series.get(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}", []), key=lambda z: z[0]) if t <= tip - LOCK_MIN * 60]
-            if not pre:
+            pre = [v for t, v in sorted(series.get(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}", []), key=lambda z: (z[0], z[1] is not None)) if t <= tip - LOCK_MIN * 60]
+            if not pre or pre[-1] is None:     # not on the board at the lock (never shown, or pulled before it): no bettor could take it then
+                if pre:
+                    d.setdefault('pulled', []).append([r[ix['game']], r[ix['pid']], r[ix['stat']]])
                 continue
             line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
             y = r[ix['y']]
