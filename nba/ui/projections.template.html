@@ -5239,6 +5239,14 @@ function sourceHold(e){
   }
   return Object.keys(stale).length ? {why: 'source', srcs: stale} : null;
 }
+// pricing.src_stale, same rule: the feed a prop price comes from (every e.shop book is Action Network's props feed, 'actionprops') had not answered for
+// STALE_SRC_S, so its quote is carried over from its last good poll and may be gone. Such shop quotes are left out of the price (the record drops them too).
+const PROP_SRC_OF = {Pinnacle: 'pinnacle', DraftKings: 'espn', 'ESPN BET': 'espn', FanDuel: 'actionprops', BetMGM: 'actionprops', BetRivers: 'actionprops',
+  bet365: 'actionprops', Caesars: 'actionprops', Fanatics: 'actionprops'};
+function srcStale(bk){
+  const B = PS.board, ok = B && B.src_ok, now = B && B.t, s = PROP_SRC_OF[bk], last = s && ok && ok[s] ? ok[s].ok : null;
+  return PS.mode !== 'example' && !!now && last != null && now - last > STALE_SRC_S;
+}
 const holdLabel = h => h.why === 'preseason' ? 'On hold: preseason' : h.why === 'returning' ? 'On hold: returning from injury' : h.why === 'source' ? 'On hold: a price source is behind' : 'On hold: roster changed';
 function priceRow(e, cache){
   const P = PS.board.players[e.p] || [String(e.p), '', null];
@@ -5251,7 +5259,7 @@ function priceRow(e, cache){
   // headline line, shows in the price tables and can be the best price. The consensus (quotesOf, e.books) still never reads it, and DraftKings and
   // Pinnacle come first, so they win a tie for the line's source. Before 2026-11-24 the page ignored e.shop: a prop only FanDuel posted showed a
   // Polymarket rung or a pick'em line.
-  r.books = [...e.books, ...(e.shop || [])].map(([bk, line, o, u, l0, o0, t, dp]) => {
+  r.books = [...e.books, ...(e.shop || []).filter(x => !srcStale(x[0]))].map(([bk, line, o, u, l0, o0, t, dp]) => {
     const po = amP(o), pu = amP(u); if (po == null || pu == null || line == null) return null;
     const mkt = po / (po + pu), pm = model(line), fair = pm != null && bc ? blendP(bc, mkt, pm) : null;
     const b = {bk, line, o, u, l0, o0, mkt, pm, fair, dp};

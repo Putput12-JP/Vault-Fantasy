@@ -30,6 +30,44 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(locked, [2, 3])                      # 1 pulled before the lock; 2 came back before it; 3 left only after it
         self.assertEqual(out['pulled'], [['g1', 1, 'pts']])
 
+    def test_stale_feed_quotes_are_not_a_price(self):
+        import pricing as PX
+        now = 1_800_000_000
+        ok = {'espn': {'ok': now - 60}, 'actionprops': {'ok': now - PX.STALE_SRC_S - 60}}
+        self.assertTrue(PX.src_stale('Fanatics', ok, now))
+        self.assertTrue(PX.src_stale('Caesars', ok, now))
+        self.assertFalse(PX.src_stale('DraftKings', ok, now))
+        self.assertFalse(PX.src_stale('Pinnacle', ok, now))            # no status for a feed is not stale
+        e = {'books': [], 'shop': [['Fanatics', 1.5, '+120', '-150'], ['FanDuel', 1.5, '-105', '-115']]}
+        self.assertEqual(LR.best_price(e, 1.5, 'O', {'src_ok': ok, 't': now}), (None, None))
+        self.assertEqual(LR.best_price(e, 1.5, 'O'), ('+120', 'Fanatics'))   # no board status: unchanged
+        ok['actionprops']['ok'] = now - 60
+        self.assertEqual(LR.best_price(e, 1.5, 'O', {'src_ok': ok, 't': now}), ('+120', 'Fanatics'))
+
+    def test_lock_drops_a_price_whose_feed_was_stale(self):
+        import json
+        tip = 1_800_000_000
+        lock = tip - P.LOCK_MIN * 60
+        v = lambda bk: [10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', bk, 'books']
+        log = [{'t': lock - 3600, 'k': 'g1|1|pts', 'v': v('Fanatics')}, {'t': lock - 3600, 'k': 'g1|2|pts', 'v': v('DraftKings')}]
+        polls = [{'t': lock - 3600, 'src': 'actionprops', 'ok': True}, {'t': lock - 1200, 'src': 'actionprops', 'ok': False},
+                 {'t': lock - 600, 'src': 'espn', 'ok': True}]
+        cols = ['game', 'pid', 'player', 'team', 'stat', 'clock', 'line', 'mu', 'sd', 'p', 'side', 'p_blend', 'p_mkt', 'min', 'starter', 'price',
+                'book', 'held', 'flip', 'y', 'res', 'units']
+        row = lambda pid: ['g1', pid, 'X', 'BOS', 'pts', 'c', 10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', None, 0, 8.0, 'W', 0.909]
+        days = {'2027-01-05': {'cols': cols, 'games': {'g1': ['A @ B', tip]}, 'rows': [row(1), row(2)]}}
+        files = {'leans.jsonl': log, 'polls.jsonl': polls}
+        base = P.snap_read
+        P.snap_read = lambda day, name: '\n'.join(json.dumps(e) for e in files.get(name, [])) if day == '2027-01-05' else ''
+        try:
+            out = P.add_lock(days)['2027-01-05']
+        finally:
+            P.snap_read = base
+        k = {r[1]: r for r in out['rows'] if r[5] == P.CLOCK}
+        self.assertEqual((k[1][15], k[1][16], k[1][21]), (None, None, None))   # Fanatics: its feed last answered an hour before the lock
+        self.assertEqual((k[2][15], k[2][16]), ('-110', 'DraftKings'))
+        self.assertEqual(k[1][20], 'W')                                     # still graded, just unpriced
+
     def test_counted_and_context_checks(self):
         self.assertEqual(P.COUNTED, ('market', 'matchup', 'minutes', 'form'))
         self.assertEqual(P.CONTEXT, ('opp', 'move'))

@@ -31,6 +31,8 @@ Pushes and voids are left out. h1 / h2 split the season's nights in half by date
 """
 import datetime as dt, json, math, os, subprocess, sys, time
 from collections import defaultdict
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pricing as PX       # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
@@ -160,7 +162,8 @@ def add_lock(days):
     """Add clock 'k' rows: each prop as the board showed it LOCK_MIN minutes before tip (the last change logged at or before then, from
     snapshots/<day>/leans.jsonl and the day before, never restated). A prop first seen after the lock gets no 'k' row, so it is not in any
     record; nor does one pulled from the board before the lock (its last change at or before the lock is a removal, v null): the board_lock.py
-    frozen board does not show it either, and keeping its last price counted a bet nobody could place (decided 2026-12-15). Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
+    frozen board does not show it either, and keeping its last price counted a bet nobody could place (decided 2026-12-15). A locked price whose feed
+    had not answered a poll for pricing.STALE_SRC_S at the lock (snapshots/<day>/polls.jsonl) is dropped, so the prop is unpriced (decided 2026-12-15). Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
     for day_s, d in days.items():
         ix = {c: i for i, c in enumerate(d['cols'])}
         if any(r[ix['clock']] == CLOCK for r in d['rows']):
@@ -175,9 +178,18 @@ def add_lock(days):
                     continue
                 if 'k' in e and 't' in e:
                     series.setdefault(e['k'], []).append((e['t'], e.get('v')))     # v None = the prop left the board (kept: see below)
+        answered = defaultdict(list)          # feed -> times it answered a poll (polls.jsonl), for the quote-age check below
+        for folder in (prev_s, day_s):
+            for ln in snap_read(folder, 'polls.jsonl').splitlines():
+                try:
+                    e = json.loads(ln)
+                except ValueError:
+                    continue
+                if e.get('ok') and e.get('src') and e.get('t'):
+                    answered[e['src']].append(e['t'])
         games = d.get('games', {})
         firsts = {(r[ix['game']], r[ix['pid']], r[ix['stat']]): r for r in d['rows'] if r[ix['clock']] == 'f'}
-        add = []
+        add, ok_at = [], {}
         for r in d['rows']:
             if r[ix['clock']] != 'c':
                 continue
@@ -191,6 +203,11 @@ def add_lock(days):
                     d.setdefault('pulled', []).append([r[ix['game']], r[ix['pid']], r[ix['stat']]])
                 continue
             line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
+            lock = tip - LOCK_MIN * 60
+            if lock not in ok_at:              # each feed's last answer at or before this lock, in board['src_ok'] form
+                ok_at[lock] = {s_: {'ok': max(t for t in ts if t <= lock)} for s_, ts in answered.items() if any(t <= lock for t in ts)}
+            if price is not None and PX.src_stale(book, ok_at[lock], lock):
+                price, book = None, None       # its feed had not answered for pricing.STALE_SRC_S at the lock: a carried-over quote, not a price (2026-12-15)
             y = r[ix['y']]
             res = 'V' if y is None else 'P' if y == line else 'W' if (y > line) == (side == 'O') else 'L'
             u = None if res in ('V', 'P') else units(price, res == 'W', book)

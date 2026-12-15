@@ -910,6 +910,20 @@ SRC_OF = {'Pinnacle': 'pinnacle', 'DraftKings': 'espn', 'ESPN BET': 'espn', 'Fan
           'Kalshi': 'kalshi', 'Polymarket': 'polymarket', 'PrizePicks': 'prizepicks', 'Underdog': 'underdog', 'Sleeper': 'sleeper'}
 
 
+PROP_SRC_OF = {'Pinnacle': 'pinnacle', 'DraftKings': 'espn', 'ESPN BET': 'espn', 'FanDuel': 'actionprops', 'BetMGM': 'actionprops', 'BetRivers': 'actionprops',
+               'bet365': 'actionprops', 'Caesars': 'actionprops', 'Fanatics': 'actionprops'}
+# the feed a PLAYER PROP price comes from: e['books'] DraftKings is ESPN's feed, every e['shop'] book is Action Network's props feed ('actionprops',
+# snapshot.src_actionprops), not its game-lines feed ('action' in SRC_OF). Caesars and Fanatics were missing from SRC_OF altogether.
+
+
+def src_stale(book, ok, t):
+    """True when the feed `book`'s prop price comes from had not answered a poll for STALE_SRC_S at time t (ok = board['src_ok'] or
+    replay_polls.src_ok). Its quotes are then carried over from its last good poll, so the price may already be gone. Unknown status is not stale."""
+    s = PROP_SRC_OF.get(book)
+    last = (ok or {}).get(s, {}).get('ok') if s else None
+    return bool(t) and last is not None and t - last > STALE_SRC_S
+
+
 def source_hold(e, board):
     """None, or {'why': 'source', 'srcs': {source: minutes since it last answered}}: a prop whose price comes from a source that stopped
     answering is held (priced and shown, never an edge or a shadow bet), exactly like a roster hold. A last-change time cannot say this: the
