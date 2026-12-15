@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-15T17:07:35Z",
- "generated_ct": "Tue Dec 15, 11:07 AM CT",
+ "generated": "2026-12-15T17:37:07Z",
+ "generated_ct": "Tue Dec 15, 11:37 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9766,
- "pending": 179,
+ "ledger_rows": 9769,
+ "pending": 182,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 804,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6170,
-  "markets": 3085,
+  "rows": 6174,
+  "markets": 3087,
   "record": {
    "n": 2924,
    "w": 1503,
@@ -783,7 +783,27 @@
     "game_days": 17,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:4033|rec|2026w14|under",
+     "game": "David Njoku (LAC TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "DraftKings",
+     "price": 114,
+     "fired_ct": "Tue Dec 15, 11:36 AM CT",
+     "fired_utc": "2026-12-15T17:36:19Z",
+     "hours_before": 55.64,
+     "expires_ct": "Thu Dec 17, 7:15 PM CT",
+     "start_utc": "2026-12-18T01:15:00Z",
+     "price_to_beat": 150
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -1028,7 +1048,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2323,
+  "rows": 2324,
   "record": {
    "n": 1212,
    "w": 606,
@@ -1060,10 +1080,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Tue Dec 15, 11:06 AM CT",
-   "cfb": "Tue Dec 15, 11:06 AM CT",
-   "nba": "Tue Dec 15, 11:06 AM CT",
-   "nfl": "Tue Dec 15, 11:00 AM CT"
+   "cbb": "Tue Dec 15, 11:36 AM CT",
+   "cfb": "Tue Dec 15, 11:36 AM CT",
+   "nba": "Tue Dec 15, 11:36 AM CT",
+   "nfl": "Tue Dec 15, 11:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
