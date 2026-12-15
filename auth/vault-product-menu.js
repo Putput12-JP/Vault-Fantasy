@@ -47,18 +47,18 @@
   '@media(min-width:901px){' +
   ':root{--vr-w:80px}' +
   'nav.vrl{position:fixed;z-index:240;left:10px;top:10px;bottom:10px;width:60px;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 12px/1.2 Geist,system-ui,-apple-system,"Segoe UI",sans-serif}' +
-  'nav.vrl{color:#fff;--vrl-bg:#141821}' +
-  /* Liquid glass: one fixed ink tint on every product, a specular sheen on top, a bright rim and a soft drop */
-  '.vrl-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:10px 0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.07) 18%,rgba(255,255,255,0) 42%,rgba(255,255,255,0) 82%,rgba(255,255,255,.06) 100%),rgba(13,16,24,.84);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.08),inset 1px 0 0 rgba(255,255,255,.06),0 20px 40px -18px rgba(8,12,24,.6),0 2px 8px rgba(8,12,24,.18)}' +
+  'nav.vrl{color:#16233a;--vrl-bg:#fff}' +
+  /* Frost liquid glass: one white glass on every product, navy icons, a bright rim and a soft drop */
+  '.vrl-box{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;padding:10px 0;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0,rgba(255,255,255,.35) 18%,rgba(255,255,255,.18) 45%,rgba(255,255,255,.22) 85%,rgba(255,255,255,.45) 100%),rgba(220,232,246,.28);-webkit-backdrop-filter:blur(28px) saturate(200%);backdrop-filter:blur(28px) saturate(200%);border:1px solid rgba(255,255,255,.85);box-shadow:inset 0 1px 0 #fff,inset 0 -1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.25),0 16px 34px -16px rgba(20,50,90,.35),0 2px 6px rgba(20,50,90,.1)}' +
   '.vrl-main{flex:1;min-height:0}' +
   '.vrl-logo{width:40px;height:40px;display:grid;place-items:center}' +
   '.vrl-logo img{width:24px;height:24px;display:block}' +
   '.vrl-sep{width:26px;height:1px;background:color-mix(in srgb,currentColor 12%,transparent);margin:4px 0}' +
-  '.vrl a,.vrl button{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;border:0;background:none;color:inherit;opacity:.72;cursor:pointer;text-decoration:none;transition:transform 500ms var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),opacity .12s,background-color .12s}' +
+  '.vrl a,.vrl button{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;border:0;background:none;color:inherit;opacity:.78;cursor:pointer;text-decoration:none;transition:transform 500ms var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),opacity .12s,background-color .12s}' +
   '.vrl a:hover,.vrl button:hover{opacity:1;background:color-mix(in srgb,currentColor 9%,transparent)}' +
   '.vrl a:active,.vrl button:active{transform:scale(.88);transition:transform 80ms ease-out}' +
   '.vrl a:focus-visible,.vrl button:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-  '.vrl a[aria-current=true]{opacity:1;background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(255,255,255,.14),0 6px 14px -8px rgba(0,0,0,.5)}' +
+  '.vrl a[aria-current=true]{opacity:1;background:linear-gradient(180deg,#fff,rgba(255,255,255,.7));box-shadow:inset 0 1px 0 #fff,0 6px 14px -8px rgba(20,50,90,.45),0 0 0 1px rgba(20,50,90,.06)}' +
   '.vrl a.vpt-lock{opacity:.32}' +
   '.vrl a.vpt-lock[aria-current=true]{opacity:1}' +
   '.vrl svg{width:20px;height:20px}' +
@@ -129,7 +129,7 @@
   function buildRail(){
     var r = document.createElement('nav'); r.className = 'vrl'; r.setAttribute('aria-label', 'Products');
     var all = P.filter(function(p){ return p.id === 'all'; })[0];
-    r.innerHTML = '<div class="vrl-box vrl-main"><span class="vrl-logo"><img alt="Vault" src="' + LOGO.dark + '"></span><span class="vrl-sep"></span>' +
+    r.innerHTML = '<div class="vrl-box vrl-main"><span class="vrl-logo"><img alt="Vault" src="' + LOGO.light + '"></span><span class="vrl-sep"></span>' +
       TABS.map(function(p){
         var on = p.id === here;
         return '<a href="' + p.href + '" data-vpt="' + p.id + '" data-tip="' + LABEL[p.id] + '" aria-label="' + p.name + '"' + (on ? ' aria-current="true"' : '') + '>' + IC[p.id] + '</a>';
@@ -143,7 +143,7 @@
   }
   function syncRail(side){
     var r = document.querySelector('nav.vrl'); if (!r || !side) return;
-    // The rail is one fixed glass colour on every product (dark ink, white icons), so it no longer copies the sidebar.
+    // The rail is one fixed glass colour on every product (white Frost glass, navy icons), so it no longer copies the sidebar.
     var set = r.querySelector('.vrl-foot'); if (set) set.style.display = settingsAction() ? '' : 'none';
   }
   function decorate(){
