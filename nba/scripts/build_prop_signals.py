@@ -203,6 +203,7 @@ def add_lock(days):
                     d.setdefault('pulled', []).append([r[ix['game']], r[ix['pid']], r[ix['stat']]])
                 continue
             line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
+            held = pre[-1][12] if len(pre[-1]) > 12 else r[ix['held']]     # the hold at the lock (logged per poll from 2026-12-15), else first-seen meta
             lock = tip - LOCK_MIN * 60
             if lock not in ok_at:              # each feed's last answer at or before this lock, in board['src_ok'] form
                 ok_at[lock] = {s_: {'ok': max(t for t in ts if t <= lock)} for s_, ts in answered.items() if any(t <= lock for t in ts)}
@@ -214,7 +215,7 @@ def add_lock(days):
             k = list(r)
             f = firsts.get((r[ix['game']], r[ix['pid']], r[ix['stat']]))
             for c, v in (('clock', CLOCK), ('line', line), ('mu', mu), ('sd', sd), ('p', p), ('side', side), ('p_blend', pb), ('p_mkt', pm), ('min', mn),
-                         ('starter', starter), ('price', price), ('book', book), ('res', res), ('units', 0.0 if res == 'P' else u),
+                         ('starter', starter), ('price', price), ('book', book), ('held', held), ('res', res), ('units', 0.0 if res == 'P' else u),
                          ('flip', int(f is not None and f[ix['side']] != side))):
                 k[ix[c]] = v
             add.append(k)
