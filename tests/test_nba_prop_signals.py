@@ -7,6 +7,29 @@ import lean_record as LR
 
 
 class PropSignalsAndGrades(unittest.TestCase):
+    def test_lock_drops_props_pulled_before_the_lock(self):
+        # a prop whose last change at or before the lock is a removal (v null) gets no lock row and is listed as pulled
+        import json
+        tip = 1_800_000_000
+        lock = tip - P.LOCK_MIN * 60
+        v = [10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', 'books']
+        log = [{'t': lock - 3600, 'k': 'g1|1|pts', 'v': v}, {'t': lock - 600, 'k': 'g1|1|pts', 'v': None},
+               {'t': lock - 3600, 'k': 'g1|2|pts', 'v': v}, {'t': lock - 600, 'k': 'g1|2|pts', 'v': None}, {'t': lock - 300, 'k': 'g1|2|pts', 'v': v},
+               {'t': lock - 3600, 'k': 'g1|3|pts', 'v': v}, {'t': lock + 300, 'k': 'g1|3|pts', 'v': None}]
+        cols = ['game', 'pid', 'player', 'team', 'stat', 'clock', 'line', 'mu', 'sd', 'p', 'side', 'p_blend', 'p_mkt', 'min', 'starter', 'price',
+                'book', 'held', 'flip', 'y', 'res', 'units']
+        row = lambda pid: ['g1', pid, 'X', 'BOS', 'pts', 'c', 10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', None, 0, 8.0, 'W', 0.909]
+        days = {'2027-01-05': {'cols': cols, 'games': {'g1': ['A @ B', tip]}, 'rows': [row(1), row(2), row(3)]}}
+        base = P.snap_read
+        P.snap_read = lambda day, name: '\n'.join(json.dumps(e) for e in log) if day == '2027-01-05' else ''
+        try:
+            out = P.add_lock(days)['2027-01-05']
+        finally:
+            P.snap_read = base
+        locked = sorted(r[1] for r in out['rows'] if r[5] == P.CLOCK)
+        self.assertEqual(locked, [2, 3])                      # 1 pulled before the lock; 2 came back before it; 3 left only after it
+        self.assertEqual(out['pulled'], [['g1', 1, 'pts']])
+
     def test_counted_and_context_checks(self):
         self.assertEqual(P.COUNTED, ('market', 'matchup', 'minutes', 'form'))
         self.assertEqual(P.CONTEXT, ('opp', 'move'))

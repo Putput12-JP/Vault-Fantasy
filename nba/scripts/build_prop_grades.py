@@ -344,6 +344,7 @@ def preset_plays(days, logs, spreads):
         for r in d['rows']:
             row = {c: r[i] for c, i in ix.items()}
             by[(row['game'], row['pid'], row['stat'])][row['clock']] = row
+        pulled = {tuple(k) for k in d.get('pulled', [])}      # on the board earlier, gone at the lock (build_prop_signals.add_lock)
 
         def look(row):
             if row is None or row['p'] is None or row['p_mkt'] is None:
@@ -366,7 +367,7 @@ def preset_plays(days, logs, spreads):
                     res = None if y is None else 'P' if y == line else 'W' if (y > line) == (sd == 'o') else 'L'
                     why, units = None, None
                     if c is None:
-                        why = 'first posted after the lock'
+                        why = 'pulled from the board before the lock' if (gid, pid, s_) in pulled else 'first posted after the lock'
                     elif not sm_c:
                         why = 'no market price at the lock'
                     elif not at_c:
