@@ -68,6 +68,33 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual((k[2][15], k[2][16]), ('-110', 'DraftKings'))
         self.assertEqual(k[1][20], 'W')                                     # still graded, just unpriced
 
+    def test_lock_reads_the_hold_and_spread_at_the_lock(self):
+        import json
+        tip = 1_800_000_000
+        lock = tip - P.LOCK_MIN * 60
+        v = lambda held: [10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', 'books'] + ([held] if held != 'old' else [])
+        log = [{'t': lock - 7200, 'k': 'g1|1|pts', 'v': v('team')}, {'t': lock - 600, 'k': 'g1|1|pts', 'v': v(None)},     # cleared before the lock
+               {'t': lock - 7200, 'k': 'g1|2|pts', 'v': v(None)}, {'t': lock - 600, 'k': 'g1|2|pts', 'v': v('returning')},
+               {'t': lock - 7200, 'k': 'g1|3|pts', 'v': v('old')}]                                                     # a 12-field row from before the change
+        espn = [{'t': lock - 7200, 'k': 'g1|100|game', 'v': ['-3.5', '-110', '-110', '-160', '+140', '220.5', '-110', '-110']},
+                {'t': lock - 300, 'k': 'g1|100|game', 'v': ['-5', '-110', '-110', '-200', '+170', '221', '-110', '-110']},
+                {'t': lock + 300, 'k': 'g1|100|game', 'v': ['-7', '-110', '-110', '-260', '+215', '221', '-110', '-110']}]   # after the lock: not used
+        cols = ['game', 'pid', 'player', 'team', 'stat', 'clock', 'line', 'mu', 'sd', 'p', 'side', 'p_blend', 'p_mkt', 'min', 'starter', 'price',
+                'book', 'held', 'flip', 'y', 'res', 'units']
+        row = lambda pid: ['g1', pid, 'X', 'BOS', 'pts', 'c', 10.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', 'team', 0, 8.0, 'W', 0.909]
+        days = {'2027-01-05': {'cols': cols, 'games': {'g1': ['A @ B', tip]}, 'rows': [row(1), row(2), row(3)]}}
+        files = {'leans.jsonl': log, 'espn.jsonl': espn}
+        base = P.snap_read
+        P.snap_read = lambda day, name: '\n'.join(json.dumps(e) for e in files.get(name, [])) if day == '2027-01-05' else ''
+        try:
+            out = P.add_lock(days)['2027-01-05']
+            sp = G.load_lock_spreads(days)
+        finally:
+            P.snap_read = base
+        k = {r[1]: r[17] for r in out['rows'] if r[5] == P.CLOCK}
+        self.assertEqual(k, {1: None, 2: 'returning', 3: 'team'})     # 3 keeps the first-seen hold: no per-poll status was logged then
+        self.assertEqual(sp, {'g1': -5.0})
+
     def test_counted_and_context_checks(self):
         self.assertEqual(P.COUNTED, ('market', 'matchup', 'minutes', 'form'))
         self.assertEqual(P.CONTEXT, ('opp', 'move'))

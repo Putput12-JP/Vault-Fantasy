@@ -12,7 +12,7 @@ Points are signed: positive favours the Over, negative the Under. The grade is t
   minutes     projected minutes (M6) vs his last 5 games: +5 or more +2, +2 or more +1, -2 or less -1, -5 or less -2.
   form        hit rate over tonight's line in his last 10 games: 70%+ -> +1, 30% or less -> -1 (needs 10 games).
   context     confirmed starter flip (+1 newly starting with prior starter rate < 35%, -1 newly benched with prior starter rate > 65%,
-              needs 5+ prior games) + mid-favorite under (-1 when his team is favoured by 4.5 to 8.5 points, pre-tip spread).
+              needs 5+ prior games) + mid-favorite under (-1 when his team is favoured by 4.5 to 8.5 points, the spread at the lock).
 
   |total| 7+ A+   6 A   5 A-   4 B+   3 B   2 C   0 or 1 D
 
@@ -142,6 +142,40 @@ def load_spreads():
     return out
 
 
+def load_lock_spreads(days):
+    """game_id -> home spread at the lock (S.LOCK_MIN before tip), the line the board showed then: ESPN's DraftKings game line ('<gid>|<book>|game'
+    in snapshots/<day>/espn.jsonl, the board's prop_board.game_lines source), its last change at or before the lock. Before 2026-12-15 the record read
+    game_picks.json's last look before tip, up to 15 minutes after the lock and a different book on 72 of 366 games. A game with no ESPN line at
+    the lock has none here (no favourite point): a later line is information the lock did not have."""
+    out = {}
+    for day_s, d in days.items():
+        prev = (dt.date.fromisoformat(day_s) - dt.timedelta(days=1)).isoformat()
+        ev = defaultdict(list)
+        for folder in (prev, day_s):
+            for ln in S.snap_read(folder, 'espn.jsonl').splitlines():
+                if '|game"' not in ln:
+                    continue
+                try:
+                    e = json.loads(ln)
+                except ValueError:
+                    continue
+                if e.get('k', '').endswith('|game'):
+                    ev[e['k'].split('|')[0]].append((e['t'], e.get('v')))
+        for gid, g in (d.get('games') or {}).items():
+            tip = g[1] if len(g) > 1 else None
+            pre = sorted((x for x in ev.get(str(gid), []) if tip and x[0] <= tip - S.LOCK_MIN * 60), key=lambda z: z[0])
+            v = pre[-1][1] if pre else None
+            sp = None
+            try:
+                if v and v[0] not in (None, '') and v[5] not in (None, ''):
+                    sp = float(v[0])
+            except (TypeError, ValueError, IndexError):
+                sp = None
+            if sp is not None:
+                out[str(gid)] = sp
+    return out
+
+
 PDEF = {d[0]: d for d in PRESET_DEFS}
 
 
@@ -256,7 +290,7 @@ def build(days=None, logs=None, spreads=None, clock=None):
     clock = clock or S.CLOCK
     days = S.load_days() if days is None else days
     logs = S.Logs() if logs is None else logs
-    spreads = load_spreads() if spreads is None else spreads
+    spreads = (load_lock_spreads(days) if clock == S.CLOCK else load_spreads()) if spreads is None else spreads
     T = lambda: defaultdict(S.Rec)
     allr, side, h1, h2, by_day = T(), defaultdict(S.Rec), T(), T(), defaultdict(T)
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
@@ -398,9 +432,10 @@ def preset_plays(days, logs, spreads):
 
 
 def write():
-    days, logs, spreads = S.load_days(), S.Logs(), load_spreads()
+    days, logs, close = S.load_days(), S.Logs(), load_spreads()
+    spreads = load_lock_spreads(days)                                        # the spread the board showed at the lock (the record grades the lock)
     rep, plays = build(days, logs, spreads)                                   # the record: the lock, as the board showed it
-    rb, _ = build(S.load_days(restate=True), logs, spreads, 'c')              # rebuilt view: last look before tip, re-priced on today's minutes model
+    rb, _ = build(S.load_days(restate=True), logs, close, 'c')                # rebuilt view: last look before tip, re-priced on today's minutes model
     rep['rebuilt'] = {k: rb[k] for k in ('first', 'through', 'n', 'half', 'grade', 'h1', 'h2', 'presets')}
     rep['lock_min'] = S.LOCK_MIN
     import restate_prop_minutes

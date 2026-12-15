@@ -20,9 +20,11 @@ here is a bet and nothing here changes a price.
                         price    best American price for the leaned side at the line across sportsbooks, or null (never inferred)
                         book     the book that holds that price
                         src      'books' or 'pickem'
+                        held     the hold's reason (roster guard / returning / preseason) at THIS poll, or null. Added 2026-12-15, so a
+                                 change in hold status is logged as it happens; rows logged before then have 12 fields and the hold only in meta.
                       Two clocks come from the change log itself: the first row for a key is `first`, the last before tip is `close`.
-                      meta carries 'held' (roster guard / returning / preseason reason) when one applies: held leans are recorded and
-                      tagged, and the settle step decides what counts.
+                      meta carries 'held' as it stood when the key was first seen that day; the row's own `held` (above) is the status at
+                      each poll and wins when present. Held leans are recorded and tagged, and the settle step decides what counts.
 """
 import math, os, sys
 
@@ -98,7 +100,7 @@ def log(board, now, mu_of=None):
             k = f"{e['g']}|{e['p']}|{s}"
             rows[k] = [line, round(mu, 3), round(sd, 3), round(pm, 4), side, None if pb is None else round(pb, 4),
                        None if p_mkt is None else round(p_mkt, 4), round(m['min'], 1),
-                       (1 if int(e['p']) in {int(x) for x in five} else 0) if five else None, price, book, src]
+                       (1 if int(e['p']) in {int(x) for x in five} else 0) if five else None, price, book, src, hold['why'] if hold else None]
             meta[k] = {'game': str(e['g']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': int(e['p']),
                        'player': P[0] if P else str(e['p']), 'team': m['team'], 'stat': s, 'kind': 'lean'}
             if hold:
@@ -162,14 +164,15 @@ def record(root, now, prev, rescan_days, games, L, sub='leans'):
             st = bx.get(int(m['pid']))
             y = sum(st.get(c, 0) for c in L.STAT_COL[m['stat']]) if st else None
             for clock, v in (('f', first), ('c', close)):
-                line, mu, sd, p, side, pb, pm, mn, starter, price, book, src = v
+                line, mu, sd, p, side, pb, pm, mn, starter, price, book, src = v[:12]
+                held = v[12] if len(v) > 12 else m.get('held')            # the hold at that poll (rows from 2026-12-15 on), else first-seen meta
                 res = 'V' if y is None else grade(side, line, y)
                 units = None if res == 'V' or price is None or book in NOT_A_BOOK else (0.0 if res == 'P' else round(L.profit('book', price, res == 'W'), 4))
                 days.setdefault(L.tip_day(m['tip']), {'games': {}, 'rows': []})
                 d = days[L.tip_day(m['tip'])]
                 d['games'][gid] = [m['matchup'], m['tip']]
                 d['rows'].append([gid, m['pid'], m['player'], m['team'], m['stat'], clock, line, mu, sd, p, side, pb, pm, mn, starter, price, book,
-                                  m.get('held'), int(first[4] != close[4]), y, res, units])
+                                  held, int(first[4] != close[4]), y, res, units])
     os.makedirs(os.path.join(root, sub), exist_ok=True)
     for day, d in days.items():
         d['rows'].sort(key=lambda r: (r[0], r[2], r[4], r[5]))
