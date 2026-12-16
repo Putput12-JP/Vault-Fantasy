@@ -5229,8 +5229,12 @@ const holdTxt = (h, r) => h.why === 'returning'
 const STALE_SRC_S = 30 * 60;
 const SRC_OF = {Pinnacle: 'pinnacle', DraftKings: 'espn', 'ESPN BET': 'espn', FanDuel: 'action', BetMGM: 'action', BetRivers: 'action', bet365: 'action',
   Kalshi: 'kalshi', Polymarket: 'polymarket', PrizePicks: 'prizepicks', Underdog: 'underdog', Sleeper: 'sleeper'};
+function lockSrcCtx(gid){
+  const B = PS.board, lk = B && gid != null && B.locks && B.locks[String(gid)];
+  return lk && lk.src_ok && lk.t ? {ok: lk.src_ok, now: lk.t} : {ok: B && B.src_ok, now: B && B.t};
+}
 function sourceHold(e){
-  const B = PS.board, ok = B && B.src_ok, now = B && B.t;
+  const {ok, now} = lockSrcCtx(e && e.g);
   if (PS.mode === 'example' || !ok || !now) return null;
   const names = [...(e.books || []).map(x => x[0]), ...((e.kal || []).length ? ['Kalshi'] : []), ...(e.pk || []).map(x => x[0])], stale = {};
   for (const n of names){
@@ -5243,8 +5247,8 @@ function sourceHold(e){
 // STALE_SRC_S, so its quote is carried over from its last good poll and may be gone. Such shop quotes are left out of the price (the record drops them too).
 const PROP_SRC_OF = {Pinnacle: 'pinnacle', DraftKings: 'espn', 'ESPN BET': 'espn', FanDuel: 'actionprops', BetMGM: 'actionprops', BetRivers: 'actionprops',
   bet365: 'actionprops', Caesars: 'actionprops', Fanatics: 'actionprops'};
-function srcStale(bk){
-  const B = PS.board, ok = B && B.src_ok, now = B && B.t, s = PROP_SRC_OF[bk], last = s && ok && ok[s] ? ok[s].ok : null;
+function srcStale(bk, gid){
+  const {ok, now} = lockSrcCtx(gid), s = PROP_SRC_OF[bk], last = s && ok && ok[s] ? ok[s].ok : null;
   return PS.mode !== 'example' && !!now && last != null && now - last > STALE_SRC_S;
 }
 const holdLabel = h => h.why === 'preseason' ? 'On hold: preseason' : h.why === 'returning' ? 'On hold: returning from injury' : h.why === 'source' ? 'On hold: a price source is behind' : 'On hold: roster changed';
@@ -5252,14 +5256,14 @@ function priceRow(e, cache){
   const P = PS.board.players[e.p] || [String(e.p), '', null];
   const gm = (PS.board.games || []).find(x => String(x.id) === String(e.g));
   const mm = muFor(e.p, e.s, cache, gm, P[1]);
-  const r = {e, name: P[0], team: P[1], inj: P[2], lu: P[3], tm: mm && mm.team, extra: mm && mm.extra, src: mm && mm.src, mu: mm && mm.mu, min: mm && mm.min, min0: mm && mm.min0, build: mm && mm.build, v2: mm && mm.v2, cands: []};
+  const r = {e, name: P[0], team: P[1], inj: P[2], lu: P[3], tm: mm && mm.team, extra: mm && mm.extra, src: mm && mm.src, mu: mm && mm.mu, min: mm && mm.min, min0: mm && mm.min0, build: mm && mm.build, v2: mm && mm.v2, cands: [], rec: null};
   const kc = PR.kalshi[e.s] || PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined), bc = PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined);
   const model = line => mm && mm.min > 0 ? cal(e.s, pOverRaw(e.s, mm.mu, line, mm.extra)) : null;
   // books: fair over at each book's line. e.shop (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is priced like any book here: it votes on the
   // headline line, shows in the price tables and can be the best price. The consensus (quotesOf, e.books) still never reads it, and DraftKings and
   // Pinnacle come first, so they win a tie for the line's source. Before 2026-11-24 the page ignored e.shop: a prop only FanDuel posted showed a
   // Polymarket rung or a pick'em line.
-  r.books = [...e.books, ...(e.shop || []).filter(x => !srcStale(x[0]))].map(([bk, line, o, u, l0, o0, t, dp]) => {
+  r.books = [...e.books, ...(e.shop || []).filter(x => !srcStale(x[0], e.g))].map(([bk, line, o, u, l0, o0, t, dp]) => {
     const po = amP(o), pu = amP(u); if (po == null || pu == null || line == null) return null;
     const mkt = po / (po + pu), pm = model(line), fair = pm != null && bc ? blendP(bc, mkt, pm) : null;
     const b = {bk, line, o, u, l0, o0, mkt, pm, fair, dp};
@@ -5291,9 +5295,6 @@ function priceRow(e, cache){
   });
   // headline line, same rule as the recorders (prop_sim_record.main_line): the line most sportsbooks post (Pinnacle breaks a tie,
   // then a priced line, then the lower one; Polymarket's threshold ladder is never a line), else the line most pick'em apps post.
-  // A Kalshi rung is the headline only when nothing else quotes the prop. Before 2026-11-08 a prop with no sportsbook took the Kalshi
-  // rung whose mid sat nearest 50%, and a wide-spread alt rung won it: Derrick Jones Jr. PRA showed 14.5 (24c bid, 77c ask) while
-  // PrizePicks, Underdog and Sleeper all had 17.5. Pick'em lines now outrank Kalshi rungs; the rungs stay under Alt lines.
   const modal = rows => { const cnt = {}, first = new Set(), priced = new Set();
     for (const x of rows){ cnt[x.line] = (cnt[x.line] || 0) + 1; if (x.n === 'Pinnacle') first.add(x.line); if (x.p) priced.add(x.line); }
     return Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || first.has(b) - first.has(a) || priced.has(b) - priced.has(a) || a - b)[0]; };
@@ -5301,7 +5302,26 @@ function priceRow(e, cache){
   const bL = lineBooks.length ? modal(lineBooks.map(b => ({n: b.bk, line: b.line, p: true}))) : null;
   const main = bL != null ? lineBooks.find(b => b.line === bL && b.bk === 'Pinnacle') || lineBooks.find(b => b.line === bL) : null;
   const pL = !main && pkL.length ? modal(pkL.map(k => ({n: k.app, line: k.line, p: !k.flat}))) : null;
-  if (main){ r.line = main.line; r.lineFrom = main.bk; r.mkt = main.mkt; r.pm = main.pm; r.fair = main.fair; }
+  if (main){
+    const priBks = new Set((e.books || []).map(x => x[0]).filter(n => n !== 'Polymarket'));
+    const priAt = lineBooks.filter(b => b.line === bL && priBks.has(b.bk));
+    const mktAt = priAt.length ? priAt : lineBooks.filter(b => b.line === bL);
+    r.line = main.line; r.lineFrom = main.bk;
+    r.mkt = mktAt.reduce((t, b) => t + b.mkt, 0) / mktAt.length;
+    r.pm = main.pm;
+    r.fair = r.pm != null && bc ? blendP(bc, r.mkt, r.pm) : main.fair;
+    if (r.fair != null && mktAt.length){
+      r.rec = {o: null, u: null};
+      for (const [sd, kPx, fSide] of [['o', 'o', r.fair], ['u', 'u', 1 - r.fair]]){
+        let best = null;
+        for (const b of mktAt){
+          const px = b[kPx], p = amP(px);
+          if (p != null && (!best || p < best.p)) best = {p, price: px, bk: b.bk, edge: fSide - p};
+        }
+        r.rec[sd] = best;
+      }
+    }
+  }
   else if (pL != null){
     const at = pkL.filter(k => k.line === pL), k = at.find(k => !k.flat) || at[0];
     r.line = k.line; r.lineFrom = k.app; r.pm = k.pm; r.fair = k.fair;
@@ -5312,11 +5332,9 @@ function priceRow(e, cache){
     if (k){ r.line = k.line; r.lineFrom = 'Kalshi'; r.mkt = k.mid; r.pm = k.pm; r.fair = k.fair; }
   }
   else if (r.books.length){   // Polymarket alone: its rung whose over price sits nearest even, the same fallback as a Kalshi-only prop.
-    // A rung with no bid on the under carries the clamp (-10421), which made its no-vig chance a made-up number: the rung with the most likely over
-    // always looked "nearest even" (Bam Adebayo assists showed Over 1.5 at -646 with $6 behind it). Those rungs rank by the over price alone.
     const near = b => { const po = amP(b.o), pu = amP(b.u); return Math.abs((pu != null && pu >= .98 ? po : b.mkt) - .5); };
     const b = [...r.books].sort((a, z) => near(a) - near(z))[0], oneSided = (amP(b.u) ?? 0) >= .98;
-    r.line = b.line; r.lineFrom = b.bk; r.mkt = oneSided ? null : b.mkt; r.pm = b.pm; r.fair = oneSided ? b.pm : b.fair;   // no bid on the under: there is no market chance to show, so the fair is the model's alone
+    r.line = b.line; r.lineFrom = b.bk; r.mkt = oneSided ? null : b.mkt; r.pm = b.pm; r.fair = oneSided ? b.pm : b.fair;
   }
   // pick'em lines as candidates too (never a best bet), then the consensus for every candidate (same order as pricing.py)
   r.pkc = r.pk.filter(k => k.fair != null).flatMap(k => [
@@ -5328,8 +5346,9 @@ function priceRow(e, cache){
   r.best = gated[0] || [...r.cands].sort((a, b) => b.edge - a.edge)[0] || null;
   r.passing = gated.some(c => c.g === 'go');
   // A pick'em line far from the projection is usually a different minutes situation (a preseason rest night, a mismapped market), so it gets no edge: same 40% rule the Best Bets use.
-  r.pkBest = [...r.pkc].filter(c => r.mu > 0 && Math.abs(c.line - r.mu) / r.mu <= .40).sort((a, b) => b.edge - a.edge)[0] || null;   // the pick'em side with the most edge: shown (and sorted on) when a row has no priced bet, never a gated best bet
-  r.hold = (mm ? rosterHold(r.tm, gm, cache, r.src) : null) || sourceHold(e) || returningHold(e.p, r.tm || r.team, gm);
+  r.pkBest = [...r.pkc].filter(c => r.mu > 0 && Math.abs(c.line - r.mu) / r.mu <= .40).sort((a, b) => b.edge - a.edge)[0] || null;
+  r.leanHold = (mm ? rosterHold(r.tm, gm, cache, r.src) : null) || returningHold(e.p, r.tm || r.team, gm);
+  r.hold = r.leanHold || sourceHold(e);
   return r;
 }
 
@@ -5735,15 +5754,19 @@ function scEv(r){
 }
 function scFacts(r){
   const hr = w => r.line == null ? null : hitRate(windowGames(r, w).gl, r.e.s, r.line);
-  const mb = r.books.find(b => b.bk === 'Pinnacle' && b.l0 != null) || r.books.find(b => b.l0 != null);
-  const dm = mb ? +(mb.line - mb.l0).toFixed(2) : 0;
-  const move = !mb ? '<span class="muted">none</span>' : !dm ? `<span class="sc-two"><b class="muted">flat</b><small>${mb.line}</small></span>` : `<span class="sc-two"><b>${dm > 0 ? '+' : ''}${dm}</b><small>from ${mb.l0}</small></span>`;
+  const mb = r.books.find(b => b.bk === 'Pinnacle' && b.line === r.line && b.l0 != null)
+    || r.books.find(b => b.bk !== 'Polymarket' && b.line === r.line && b.l0 != null)
+    || r.books.find(b => b.bk !== 'Polymarket' && b.l0 != null);
+  const l0 = r.e && r.e.fl != null ? r.e.fl : mb ? mb.l0 : null;
+  const cur = r.line != null ? r.line : mb ? mb.line : null;
+  const dm = l0 != null && cur != null ? +(cur - l0).toFixed(2) : 0;
+  const move = l0 == null || cur == null ? '<span class="muted">none</span>' : !dm ? `<span class="sc-two"><b class="muted">flat</b><small>${cur}</small></span>` : `<span class="sc-two"><b>${dm > 0 ? '+' : ''}${dm}</b><small>from ${l0}</small></span>`;
   const ev = scEv(r), sh = ((((PS.board || {}).sharp || {}).props) || {})[`${r.e.p}|${r.e.s}`] || [];
   const t = new Set(sh.map(x => x.type).filter(k => SC_TELL[k]));
   if (t.has('p_behind_x')) t.add('p_behind');
   t.delete('p_behind_x');
   if (ev && ev.v != null && ev.v >= .03) t.add('p_behind');
-  return {l5: hr('L5'), l10: hr('L10'), h2h: hr('H2H'), ev, move, dm: mb ? dm : null, tells: [...t]};
+  return {l5: hr('L5'), l10: hr('L10'), h2h: hr('H2H'), ev, move, dm: l0 != null && cur != null ? dm : null, tells: [...t]};
 }
 const SC_COL = {Pinnacle: '#ff5fa2', DraftKings: '#5ec269', Polymarket: '#7ab4ff', FanDuel: '#4aa3ff', BetMGM: '#d9a93f'};
 // Opening line to the line now for each book, on the line it posts nearest the main line. All the board stores until the prop tape ships.

@@ -200,10 +200,105 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertTrue(G.side_metrics(row, dict(ev, rank=21))['o']['soft'])    # rank 21+ is soft for an Over
 
     def test_preset_forward_dates(self):
-        self.assertEqual(G.preset_fwd('ast_un_a_fav'), G.MPRESET_FWD)
+        self.assertEqual(G.preset_fwd('pra_3ag_even'), G.MPRESET_FWD)
         self.assertEqual(G.preset_fwd('3pm_un_a_soft'), '2026-12-14')
-        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-14')
-        self.assertTrue(all(d[1] for d in G.PRESET_DEFS))      # per-market presets only: the global ones were removed on 2026-12-14
+        self.assertEqual(G.preset_fwd('line_val_bp'), '2026-12-16')
+        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-16')
+        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['line_val_bp', '3pm_un_a_soft', 'pra_3ag_even'])
+
+    def test_side_metrics_excludes_polymarket_and_scores_line_move(self):
+        ev = {'total': 4, 'over_side': True, 'gr': 'B+', 'ms': 'O', 'kf': 2, 'lv': 3, 'tier': 'lean', 'rank': 15}
+        pm_row = {'p_mkt': 0.50, 'p': 0.62, 'stat': 'pts', 'line': 24.5, 'price': '+115', 'book': 'Polymarket'}
+        sm_pm = G.side_metrics(pm_row, ev, '2026-11-10', first_line=25.5)['o']
+        self.assertFalse(sm_pm['priced'])
+        self.assertIsNone(sm_pm['edge'])
+        self.assertIsNone(sm_pm['am'])
+        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_pm), 'no stored price, so no edge or odds')
+
+        dk_row = {'p_mkt': 0.50, 'p': 0.62, 'stat': 'pts', 'line': 24.5, 'price': '-105', 'book': 'DraftKings'}
+        # Line fell 25.5 -> 24.5: moved toward Over (+1) -> passes line_val_bp
+        sm_with = G.side_metrics(dk_row, ev, '2026-11-10', first_line=25.5)['o']
+        self.assertEqual(sm_with['moved'], 1)
+        self.assertIsNone(G.preset_fail(G.PDEF['line_val_bp'], sm_with))
+        # Flat line (24.5 -> 24.5) or adverse move (23.5 -> 24.5) fails line_val_bp
+        sm_flat = G.side_metrics(dk_row, ev, '2026-11-10', first_line=24.5)['o']
+        sm_against = G.side_metrics(dk_row, ev, '2026-11-10', first_line=23.5)['o']
+        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_flat), 'line did not move toward this side')
+        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_against), 'line did not move toward this side')
+
+    def test_hybrid_lock_waits_for_both_starting_fives_up_to_t10_floor(self):
+        import json
+        tip = 1_800_000_000
+        t15, t12, t10 = tip - 15 * 60, tip - 12 * 60, tip - 10 * 60
+        v = lambda line, st: [line, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, st, '-110', 'DraftKings', 'books', None]
+        # g1: both teams confirmed before T-15 -> locks at T-15 (line 10.5), ignores T-12 move to 11.5
+        # g2: home unconfirmed at T-15, confirms at T-12 -> locks at T-12 (line 21.5), ignores T-8 move to 22.5
+        # g3: home never confirms before T-10 -> locks at T-10 floor (line 31.5), ignores T-7 move to 32.5
+        log = [
+            {'t': t15 - 60, 'k': 'g1|1|pts', 'v': v(10.5, 1)}, {'t': t15 - 60, 'k': 'g1|2|pts', 'v': v(10.5, 1)},
+            {'t': t12,      'k': 'g1|1|pts', 'v': v(11.5, 1)},
+            {'t': t15 - 60, 'k': 'g2|3|pts', 'v': v(20.5, 1)}, {'t': t15 - 60, 'k': 'g2|4|pts', 'v': v(20.5, None)},
+            {'t': t12,      'k': 'g2|3|pts', 'v': v(21.5, 1)}, {'t': t12,      'k': 'g2|4|pts', 'v': v(21.5, 1)},
+            {'t': tip - 480,'k': 'g2|3|pts', 'v': v(22.5, 1)},
+            {'t': t15 - 60, 'k': 'g3|5|pts', 'v': v(30.5, 1)}, {'t': t15 - 60, 'k': 'g3|6|pts', 'v': v(30.5, None)},
+            {'t': t10 - 30, 'k': 'g3|5|pts', 'v': v(31.5, 1)},
+            {'t': tip - 420,'k': 'g3|5|pts', 'v': v(32.5, 1)}, {'t': tip - 420,'k': 'g3|6|pts', 'v': v(32.5, 1)},
+        ]
+        cols = ['game', 'pid', 'player', 'team', 'stat', 'clock', 'line', 'mu', 'sd', 'p', 'side', 'p_blend', 'p_mkt', 'min', 'starter', 'price',
+                'book', 'held', 'flip', 'y', 'res', 'units']
+        row = lambda g, pid, tm: [g, pid, 'X', tm, 'pts', 'c', 99.5, 9.0, 3.0, 0.4, 'U', 0.45, 0.5, 28.0, 1, '-110', 'DraftKings', None, 0, 8.0, 'W', 0.909]
+        days = {'2027-01-05': {
+            'cols': cols,
+            'games': {'g1': ['A @ B', tip], 'g2': ['C @ D', tip], 'g3': ['E @ F', tip]},
+            'rows': [row('g1', 1, 'A'), row('g1', 2, 'B'), row('g2', 3, 'C'), row('g2', 4, 'D'), row('g3', 5, 'E'), row('g3', 6, 'F')],
+        }}
+        base = P.snap_read
+        P.snap_read = lambda day, name: '\n'.join(json.dumps(e) for e in log) if (day == '2027-01-05' and name == 'leans.jsonl') else ''
+        try:
+            out = P.add_lock(days)['2027-01-05']
+        finally:
+            P.snap_read = base
+        locked_line = {r[1]: r[6] for r in out['rows'] if r[5] == P.CLOCK}
+        self.assertEqual(locked_line[1], 10.5)
+        self.assertEqual(locked_line[3], 21.5)
+        self.assertEqual(locked_line[5], 31.5)
+
+    def test_board_lock_freezes_game_spread_starters_and_src_ok_under_hybrid_rule(self):
+        import json, tempfile
+        import board_lock as BL
+        tip = 1_800_000_000
+        with tempfile.TemporaryDirectory() as tmp:
+            bp = os.path.join(tmp, 'board.json')
+            mk = lambda t, sp, st_b, line, ok_t: {
+                't': t,
+                'src_ok': {'actionprops': {'ok': ok_t}},
+                'games': [{'id': 'g1', 'tip': tip, 'away': 'A', 'home': 'B', 'spread': sp, 'total': 225.5}],
+                'starters': {'A': [1, 2, 3, 4, 5], **({'B': [6, 7, 8, 9, 10]} if st_b else {})},
+                'props': [{'g': 'g1', 'p': 1, 's': 'pts', 'books': [['DraftKings', line, '-110', '-110']]}],
+                'players': {'1': ['P1', 'A', None, 'S']},
+                'outs': [[99, 'A', 'Out']],
+            }
+            # 1) Pre-T15 poll with only team A confirmed
+            json.dump(mk(tip - 960, -4.5, False, 20.5, tip - 970), open(bp, 'w'))
+            self.assertEqual(BL.apply(tmp, bp, tip - 960), {})
+            # 2) At T-14m, team B still unconfirmed -> waits (not locked yet!)
+            json.dump(mk(tip - 840, -5.0, False, 21.5, tip - 850), open(bp, 'w'))
+            self.assertEqual(BL.apply(tmp, bp, tip - 840), {})
+            # 3) At T-12m, team B confirms -> locks immediately at T-12m!
+            json.dump(mk(tip - 720, -5.5, True, 22.5, tip - 730), open(bp, 'w'))
+            fz = BL.apply(tmp, bp, tip - 720)
+            self.assertIn('g1', fz)
+            # 4) At T-5m, spread moves to -8.0, starters change, props move to 25.5, src_ok moves -> all stay frozen at T-12m!
+            b_late = mk(tip - 300, -8.0, True, 25.5, tip - 310)
+            b_late['starters']['B'] = [6, 7, 8, 9, 99]
+            json.dump(b_late, open(bp, 'w'))
+            BL.apply(tmp, bp, tip - 300)
+            out = json.load(open(bp))
+            self.assertEqual(out['games'][0]['spread'], -5.5)
+            self.assertEqual(out['starters']['B'], [6, 7, 8, 9, 10])
+            self.assertEqual(out['props'][0]['books'][0][1], 22.5)
+            self.assertEqual(out['locks']['g1']['t'], tip - 720)
+            self.assertEqual(out['locks']['g1']['src_ok']['actionprops']['ok'], tip - 730)
 
 
 if __name__ == '__main__':

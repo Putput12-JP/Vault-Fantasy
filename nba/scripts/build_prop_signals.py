@@ -143,8 +143,9 @@ def git(*a):
     return subprocess.run(['git', '-C', ROOT, *a], capture_output=True, text=True).stdout
 
 
-LOCK_MIN = 15      # a prop locks for the record this many minutes before tip (the Sharp Money game-market lock, gst - 900); decided 2026-12-13
-CLOCK = 'k'        # the clock every Track Record prop record reads: 'k' = the lock. 'c' (last look before tip, restated) is the rebuilt view only
+LOCK_MIN = 15           # earliest prop lock: 15 minutes before tip when both starting fives are confirmed (matches Sharp Money gst - 900)
+LOCK_FALLBACK_MIN = 10  # hard lock floor when either team's starting five is still unconfirmed at T-15; decided 2026-12-16
+CLOCK = 'k'             # the clock every Track Record prop record reads: 'k' = the lock. 'c' (last look before tip, restated) is the rebuilt view only
 
 
 def snap_read(day, name):
@@ -158,12 +159,103 @@ def snap_read(day, name):
     return git('show', f'{BRANCH}:snapshots/{day}/{name}')
 
 
+def game_locks(day_s, d, series=None):
+    """{str(gid): (lock_t, poll_cap_t)} for one settled day under the Hybrid T-15 -> T-10 rule (mirrors board_lock.py):
+      - If both teams' starting fives are confirmed on the board at or before tip - LOCK_MIN (starter v[8] is not None in leans.jsonl,
+        or 5 active Confirmed starters in lineups.jsonl), lock at tip - LOCK_MIN.
+      - Otherwise wait for the first poll in (tip - LOCK_MIN, tip - LOCK_FALLBACK_MIN] where both teams' fives are confirmed, with a hard
+        fallback at tip - LOCK_FALLBACK_MIN.
+      - When neither leans.jsonl nor lineups.jsonl carries both teams (synthetic single-team unit tests), default to tip - LOCK_MIN."""
+    ix = {c: i for i, c in enumerate(d['cols'])}
+    games = d.get('games') or {}
+    if series is None:
+        prev_s = (dt.date.fromisoformat(day_s) - dt.timedelta(days=1)).isoformat()
+        series = {}
+        for folder in (prev_s, day_s):
+            for ln in snap_read(folder, 'leans.jsonl').splitlines():
+                try:
+                    e = json.loads(ln)
+                except ValueError:
+                    continue
+                if 'k' in e and 't' in e:
+                    series.setdefault(e['k'], []).append((e['t'], e.get('v')))
+        for k in series:
+            series[k].sort(key=lambda z: (z[0], z[1] is not None))
+    keys_by_gt = defaultdict(set)
+    for r in d['rows']:
+        if r[ix['clock']] == 'c':
+            keys_by_gt[(str(r[ix['game']]), r[ix['team']])].add(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}")
+    lu_by_team = None
+    out = {}
+    for gid_raw, g in games.items():
+        gid = str(gid_raw)
+        mt = g[0] if g else ''
+        tip = g[1] if g and len(g) > 1 else None
+        if tip is None:
+            continue
+        early, floor = tip - LOCK_MIN * 60, tip - LOCK_FALLBACK_MIN * 60
+        away, home = (mt.split(' @ ') + [None])[:2] if ' @ ' in mt else (None, None)
+        have_leans = bool(away and home and keys_by_gt.get((gid, away)) and keys_by_gt.get((gid, home)))
+        if have_leans:
+            def conf_at(tm, cut):
+                for k in keys_by_gt[(gid, tm)]:
+                    pre = [v for t, v in series.get(k, ()) if t <= cut]
+                    if pre and pre[-1] is not None and pre[-1][8] is not None:
+                        return True
+                return False
+
+            if conf_at(away, early) and conf_at(home, early):
+                out[gid] = (early, early)
+            else:
+                ts = sorted({t for tm in (away, home) for k in keys_by_gt[(gid, tm)] for t, _ in series.get(k, ()) if early < t <= floor})
+                hit = next((t for t in ts if conf_at(away, t) and conf_at(home, t)), None)
+                out[gid] = (hit, min(floor, hit + 75)) if hit is not None else (floor, floor)
+            continue
+        if away and home:
+            if lu_by_team is None:
+                prev_s = (dt.date.fromisoformat(day_s) - dt.timedelta(days=1)).isoformat()
+                lu_by_team = defaultdict(list)
+                for folder in (prev_s, day_s):
+                    for ln in snap_read(folder, 'lineups.jsonl').splitlines():
+                        try:
+                            e = json.loads(ln)
+                        except ValueError:
+                            continue
+                        parts = (e.get('k') or '').split('|', 2)
+                        if len(parts) == 3 and 't' in e:
+                            lu_by_team[parts[1]].append((e['t'], parts[2], e.get('v')))
+                for tm_k in lu_by_team:
+                    lu_by_team[tm_k].sort(key=lambda z: z[0])
+            if lu_by_team.get(away) or lu_by_team.get(home):
+                def lu_conf_at(tm, cut):
+                    cur = {}
+                    for t, pl, v in lu_by_team.get(tm, ()):
+                        if t > cut:
+                            break
+                        if v is None:
+                            cur.pop(pl, None)
+                        else:
+                            cur[pl] = v
+                    return sum(1 for v in cur.values() if v and v[0] and v[1] == 'Confirmed' and v[2] != 'Inactive') >= 5
+
+                if lu_conf_at(away, early) and lu_conf_at(home, early):
+                    out[gid] = (early, early)
+                else:
+                    ts = sorted({t for tm in (away, home) for t, _, _ in lu_by_team.get(tm, ()) if early < t <= floor})
+                    hit = next((t for t in ts if lu_conf_at(away, t) and lu_conf_at(home, t)), None)
+                    out[gid] = (hit, min(floor, hit + 75)) if hit is not None else (floor, floor)
+                continue
+        out[gid] = (early, early)
+    return out
+
+
 def add_lock(days):
-    """Add clock 'k' rows: each prop as the board showed it LOCK_MIN minutes before tip (the last change logged at or before then, from
-    snapshots/<day>/leans.jsonl and the day before, never restated). A prop first seen after the lock gets no 'k' row, so it is not in any
-    record; nor does one pulled from the board before the lock (its last change at or before the lock is a removal, v null): the board_lock.py
-    frozen board does not show it either, and keeping its last price counted a bet nobody could place (decided 2026-12-15). A locked price whose feed
-    had not answered a poll for pricing.STALE_SRC_S at the lock (snapshots/<day>/polls.jsonl) is dropped, so the prop is unpriced (decided 2026-12-15). Graded like lean_record.record(): res on the model's side at the locked line, units at the locked stored price."""
+    """Add clock 'k' rows: each prop as the board showed it at the game's lock (Hybrid T-15 -> T-10: LOCK_MIN minutes before tip when both starting
+    fives are confirmed, else the first poll once both confirm up to a hard LOCK_FALLBACK_MIN floor; from snapshots/<day>/leans.jsonl and the day
+    before, never restated). A prop first seen after the lock gets no 'k' row, so it is not in any record; nor does one pulled from the board
+    before the lock (its last change at or before the lock is a removal, v null): the board_lock.py frozen board does not show it either (decided
+    2026-12-15). Non-sportsbook quotes (EXCLUDED_PRICE_BOOKS) and quotes whose feed had not answered a poll for pricing.STALE_SRC_S at the lock
+    (snapshots/<day>/polls.jsonl) are dropped, so the prop is unpriced. Graded like lean_record.record()."""
     for day_s, d in days.items():
         ix = {c: i for i, c in enumerate(d['cols'])}
         if any(r[ix['clock']] == CLOCK for r in d['rows']):
@@ -178,6 +270,8 @@ def add_lock(days):
                     continue
                 if 'k' in e and 't' in e:
                     series.setdefault(e['k'], []).append((e['t'], e.get('v')))     # v None = the prop left the board (kept: see below)
+        for k in series:
+            series[k].sort(key=lambda z: (z[0], z[1] is not None))
         answered = defaultdict(list)          # feed -> times it answered a poll (polls.jsonl), for the quote-age check below
         for folder in (prev_s, day_s):
             for ln in snap_read(folder, 'polls.jsonl').splitlines():
@@ -187,28 +281,29 @@ def add_lock(days):
                     continue
                 if e.get('ok') and e.get('src') and e.get('t'):
                     answered[e['src']].append(e['t'])
-        games = d.get('games', {})
+        locks = game_locks(day_s, d, series)
+        d['game_locks'] = {gid: lk for gid, (lk, _) in locks.items()}
+        d['game_poll_caps'] = {gid: cp for gid, (_, cp) in locks.items()}
         firsts = {(r[ix['game']], r[ix['pid']], r[ix['stat']]): r for r in d['rows'] if r[ix['clock']] == 'f'}
         add, ok_at = [], {}
         for r in d['rows']:
             if r[ix['clock']] != 'c':
                 continue
-            g = games.get(r[ix['game']]) or games.get(str(r[ix['game']]))
-            tip = g[1] if g and len(g) > 1 else None
-            if tip is None:
+            gid = str(r[ix['game']])
+            if gid not in locks:
                 continue
-            pre = [v for t, v in sorted(series.get(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}", []), key=lambda z: (z[0], z[1] is not None)) if t <= tip - LOCK_MIN * 60]
+            lock, poll_cap = locks[gid]
+            pre = [v for t, v in series.get(f"{r[ix['game']]}|{r[ix['pid']]}|{r[ix['stat']]}", ()) if t <= lock]
             if not pre or pre[-1] is None:     # not on the board at the lock (never shown, or pulled before it): no bettor could take it then
                 if pre:
                     d.setdefault('pulled', []).append([r[ix['game']], r[ix['pid']], r[ix['stat']]])
                 continue
             line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
             held = pre[-1][12] if len(pre[-1]) > 12 else r[ix['held']]     # the hold at the lock (logged per poll from 2026-12-15), else first-seen meta
-            lock = tip - LOCK_MIN * 60
-            if lock not in ok_at:              # each feed's last answer at or before this lock, in board['src_ok'] form
-                ok_at[lock] = {s_: {'ok': max(t for t in ts if t <= lock)} for s_, ts in answered.items() if any(t <= lock for t in ts)}
-            if price is not None and PX.src_stale(book, ok_at[lock], lock):
-                price, book = None, None       # its feed had not answered for pricing.STALE_SRC_S at the lock: a carried-over quote, not a price (2026-12-15)
+            if poll_cap not in ok_at:          # each feed's last answer at or before this lock poll, in board['src_ok'] form
+                ok_at[poll_cap] = {s_: {'ok': max(t for t in ts if t <= poll_cap)} for s_, ts in answered.items() if any(t <= poll_cap for t in ts)}
+            if book in EXCLUDED_PRICE_BOOKS or (price is not None and PX.src_stale(book, ok_at[poll_cap], poll_cap)):
+                price, book = None, None       # exchange ladder quote (Polymarket) or feed silent > STALE_SRC_S at the lock: not a sportsbook price
             y = r[ix['y']]
             res = 'V' if y is None else 'P' if y == line else 'W' if (y > line) == (side == 'O') else 'L'
             u = None if res in ('V', 'P') else units(price, res == 'W', book)
@@ -319,7 +414,7 @@ def build():
                 first[(r[ix['game']], r[ix['pid']], r[ix['stat']])] = r[ix['line']]
         games = d.get('games', {})
         for r in d['rows']:
-            if r[ix['clock']] != CLOCK or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None:
+            if r[ix['clock']] != CLOCK or r[ix['y']] is None or r[ix['p']] is None or r[ix['p_mkt']] is None or r[ix['held']]:
                 continue
             row = {c: r[i] for c, i in ix.items()}; row['_day'] = day
             y, line = row['y'], row['line']
@@ -355,6 +450,7 @@ def build():
             st_tier[row['stat']][ms.lower()][lv_]['fw' if day_s >= SIG_FWD else 'rb'][tier_of(level(row['p']), k_for, k_against)].add(mwin, mexp, night, mu_)
             n_rows += 1
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows,
+            'lock_min': LOCK_MIN, 'lock_fallback_min': LOCK_FALLBACK_MIN,
             'half': half, 'counted': list(COUNTED), 'context': list(CONTEXT),
             'defs': {'level': LEVEL_CUTS, 'mkt': MKT_MIN, 'rank': [RANK_TOUGH, RANK_SOFT, RANK_MIN_GAMES], 'min': MIN_DELTA,
                      'opp': OPP_DELTA, 'form': [FORM_LO, FORM_HI]},

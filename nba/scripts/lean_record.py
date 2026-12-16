@@ -74,7 +74,7 @@ def log(board, now, mu_of=None):
         if s not in STATS or not g or not (now < g['tip'] <= now + TRACK_H * 3600):
             continue
         try:
-            ml = main_line(e)
+            ml = main_line(e, board)
             if not ml:
                 continue
             line, p_mkt, src = ml
