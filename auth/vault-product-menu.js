@@ -80,6 +80,7 @@
   'html.vr-on .app>.inset>header.bar,html.vr-on .sm-main>header.sm-bar{top:10px;margin:10px 10px 0 0;border:1px solid color-mix(in srgb,currentColor 11%,transparent);border-radius:20px;box-shadow:0 12px 28px -18px rgba(0,0,0,.45)}' +
   /* page-coloured strip under the floating header so scrolled content never shows in the gap above it */
   '.vrl-cap{display:block;position:fixed;top:0;right:0;height:30px;pointer-events:none}' +
+  'html.vr-on body{margin:0}' +   /* NBA kept the browser's 8px body margin: its sidebar and header sat 8px below the rail */
   '}' +
   /* NBA keeps its own icon-only sidebar from 821 to 1100px on squarer screens, so only narrow it outside that band */
   '@media(min-width:1101px),(min-width:901px) and (min-aspect-ratio:1751/1000){html.vr-on:not([data-side="1"]) .app{grid-template-columns:216px minmax(0,1fr)}}' +
@@ -116,7 +117,18 @@
     if (isNaN(z)) { hd.style.zIndex = '20'; z = 20; }
     cap.style.zIndex = String(z - 1);
     cap.style.left = (hd.getBoundingClientRect().left - 2) + 'px';
-    cap.style.background = getComputedStyle(document.body).backgroundColor;
+    paintCap(cap);
+  }
+  // The strip has to show exactly what the page shows there: the body's own colour AND its image (a team tint is a
+  // fade from the top), sized and placed as on the body, so it moves with the scroll like the page beside it.
+  function paintCap(cap){
+    cap = cap || document.querySelector('.vrl-cap'); if (!cap) return;
+    var b = document.body, c = getComputedStyle(b), r = b.getBoundingClientRect(), x = r.left - parseFloat(cap.style.left || 0);
+    cap.style.backgroundColor = c.backgroundColor;
+    cap.style.backgroundImage = c.backgroundImage;
+    cap.style.backgroundRepeat = 'no-repeat';
+    cap.style.backgroundSize = r.width + 'px ' + r.height + 'px';
+    cap.style.backgroundPosition = x + 'px ' + r.top + 'px';
   }
   // ── Product rail
   var LOGO = { dark: root + 'vault-favicon-shield-dark.png', light: root + 'assets/vault-shield-light.png' };
@@ -184,6 +196,7 @@
     .then(function(){ markLocked(); var g = GATE_ID[here]; if (window.VaultGate && g) return window.VaultGate.check(g).then(markLocked); })
     .then(null, function(){});
   window.addEventListener('resize', sync);
+  window.addEventListener('scroll', function(){ paintCap(); }, {passive:true});
   decorate();
   new MutationObserver(function(rs){ for (var i=0;i<rs.length;i++){ var t=rs[i].target; if (!(t.closest && t.closest('.vpt, .vrl, .vrl-cap'))) { decorate(); return; } } }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});
   new MutationObserver(sync).observe(document.documentElement, {attributes:true, attributeFilter:['class','data-theme','style']});
