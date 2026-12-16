@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-15T00:53:00.524621+00:00",
+ "generated": "2026-12-16T01:59:59.359731+00:00",
  "since": 2007,
  "min_events": 40,
  "note": "median teammate market multiplier when the team's primary QB is out; measured from nflverse weekly stats, sign- and stability-gated",
@@ -68,25 +68,25 @@
   },
   "RB|rush_att": {
    "mult": 1.0,
-   "n": 948,
+   "n": 949,
    "iqr": [
     0.615,
-    1.368
+    1.36
    ],
    "even": 1.0,
    "odd": 0.944,
    "rejected": "no material effect (|1.0-1|<0.05) \u2014 keep withholding"
   },
   "RB|rush_yd": {
-   "mult": 0.935,
-   "n": 889,
+   "mult": 0.933,
+   "n": 890,
    "iqr": [
     0.463,
     1.476
    ],
-   "even": 0.933,
+   "even": 0.931,
    "odd": 0.944,
-   "rejected": "median 0.935<1 (expected up)"
+   "rejected": "median 0.933<1 (expected up)"
   },
   "TE|rec": {
    "mult": 1.0,
