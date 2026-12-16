@@ -1,23 +1,23 @@
 # Player-prop retro — week 14
 
-_831 graded props (831 with a projection to score)._
+_840 graded props (840 with a projection to score)._
 
 ## Headline
 
-- **Record:** 428-403 (51.5%) vs 52.4% break-even → below break-even
-- **CLV beat-rate:** 58.0% — how often we land on the right side of the closing line
-- **Model vs market log-loss:** 0.7168 vs 0.6874 → **market prices probability better** by 0.0294
+- **Record:** 431-409 (51.3%) vs 52.4% break-even → below break-even
+- **CLV beat-rate:** 57.6% — how often we land on the right side of the closing line
+- **Model vs market log-loss:** 0.7161 vs 0.6867 → **market prices probability better** by 0.0295
 
 The closing line is the sharpest number the market posts, so it is our stand-in for "industry tools." Beating it on CLV = real side-selection edge; a worse log-loss = our confidence numbers are still less calibrated than consensus.
 
 ## By market
 
 ```
-rec_yd         n= 214   121-93 56.5% | CLV 59.3% | MAE  17.0 bias -2.73 | edge -0.008
-rec            n= 213   114-99 53.5% | CLV 61.5% | MAE   1.3 bias -0.37 | edge -0.017
-rush_yd        n=  88    40-48 45.5% | CLV 53.4% | MAE  21.3 bias -3.01 | edge -0.143
-rush_att       n=  87    46-41 52.9% | CLV 55.2% | MAE   3.3 bias -0.52 | edge +0.005
-rush_rec_yd    n=  61    25-36 41.0% | CLV 57.4% | MAE  29.4 bias -3.76 | edge   -  
+rec_yd         n= 217   122-95 56.2% | CLV 59.0% | MAE  16.8 bias -2.64 | edge -0.009
+rec            n= 216  116-100 53.7% | CLV 61.1% | MAE   1.3 bias -0.35 | edge -0.016
+rush_yd        n=  89    40-49 44.9% | CLV 52.8% | MAE  21.2 bias -2.79 | edge -0.143
+rush_att       n=  88    46-42 52.3% | CLV 54.5% | MAE   3.4 bias -0.46 | edge +0.003
+rush_rec_yd    n=  62    25-37 40.3% | CLV 56.5% | MAE  29.3 bias -3.31 | edge   -  
 pass_yd        n=  29    14-15 48.3% | CLV 55.2% | MAE  56.5 bias -16.28 | edge -0.095
 pass_att       n=  28     21-7 75.0% | CLV 53.6% | MAE   4.9 bias -1.12 | edge +0.029
 pass_cmp       n=  28    10-18 35.7% | CLV 46.4% | MAE   4.5 bias -1.24 | edge -0.015
@@ -29,28 +29,28 @@ pass_rush_yd   n=  27     7-20 25.9% | CLV 66.7% | MAE  48.9 bias -11.15 | edge 
 ## By position
 
 ```
-RB     n= 300  141-159 47.0% | CLV 54.7% | MAE  13.8 bias -1.73 | edge -0.042
+RB     n= 307  142-165 46.3% | CLV 53.4% | MAE  13.6 bias -1.51 | edge -0.046
 QB     n= 224  114-110 50.9% | CLV 57.1% | MAE  16.6 bias -4.03 | edge -0.052
-WR     n= 205   110-95 53.7% | CLV 62.9% | MAE  11.7 bias -2.22 | edge -0.011
+WR     n= 207   112-95 54.1% | CLV 63.3% | MAE  11.6 bias -2.19 | edge -0.006
 TE     n= 102    63-39 61.8% | CLV 59.8% | MAE   8.5 bias -1.69 | edge +0.003
 ```
 
 ## Over vs under
 
 ```
-over   n= 499  271-228 54.3% | CLV 55.1% | MAE  13.9 bias +0.36 | edge -0.021
-under  n= 332  157-175 47.3% | CLV 62.3% | MAE  12.7 bias -6.71 | edge -0.041
+over   n= 505  271-234 53.7% | CLV 54.5% | MAE  13.8 bias +0.46 | edge -0.024
+under  n= 335  160-175 47.8% | CLV 62.4% | MAE  12.6 bias -6.64 | edge -0.038
 ```
 
 ## Calibration (model P(over) → realized)
 
 ```
       bucket    n   pred  actual
-0.50-0.55    200  0.525   0.530
-0.55-0.60    185  0.576   0.546
-0.60-0.65    135  0.623   0.533  << overconfident
+0.50-0.55    201  0.525   0.527
+0.55-0.60    187  0.576   0.540
+0.60-0.65    138  0.623   0.536  << overconfident
 0.65-0.70     47  0.672   0.426  << overconfident
-0.70-0.80     32  0.743   0.469  << overconfident
+0.70-0.80     33  0.742   0.485  << overconfident
 0.80-1.01      1  0.813   0.000  << overconfident
 ```
 
@@ -58,7 +58,7 @@ under  n= 332  157-175 47.3% | CLV 62.3% | MAE  12.7 bias -6.71 | edge -0.041
 
 Ranked by demonstrated edge (sample-shrunk log-loss + CLV, collapsed when the two disagree), so a lucky small-sample market can't top it.
 
-- **Best market: rush_att** — 46-41 (52.9%), CLV 55.2%, log-loss edge +0.005, projection MAE 3.3.
+- **Best market: pass_att** — 21-7 (75.0%), CLV 53.6%, log-loss edge +0.029, projection MAE 4.9.
 - **Best position: TE** — 63-39 (61.8%), CLV 59.8%, log-loss edge +0.003, projection MAE 8.5.
 
 ## Flags
