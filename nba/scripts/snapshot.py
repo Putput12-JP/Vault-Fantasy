@@ -187,11 +187,10 @@ class Slate:
         return min(tips) if tips else None
 
     def next_lock(self, after):
-        """The first game lock (tip - LOCK_MIN) still ahead of `after`, or None. The loop wakes just past it so board_lock.py freezes that game
-        and the page shows it locked within a poll's time, not up to a full FAST_S later. Which poll the record counts does not change:
-        it is still the last poll at or before the lock."""
-        from build_prop_signals import LOCK_MIN          # the record's lock, the same constant board_lock.py freezes at
-        locks = [g['tip'] - LOCK_MIN * 60 for g in self.games if g['pre'] and g['tip'] - LOCK_MIN * 60 > after]
+        """The first game lock boundary (tip - LOCK_MIN or tip - LOCK_FALLBACK_MIN) still ahead of `after`, or None. The loop wakes just past each
+        boundary so board_lock.py freezes confirmed games right after T-15 and late-confirming games right after the T-10 fallback."""
+        from build_prop_signals import LOCK_MIN, LOCK_FALLBACK_MIN
+        locks = [g['tip'] - m * 60 for g in self.games if g['pre'] for m in (LOCK_MIN, LOCK_FALLBACK_MIN) if g['tip'] - m * 60 > after]
         return min(locks) if locks else None
 
     def window(self):
@@ -1148,13 +1147,31 @@ def shadow(root, day, board, now, polls):
             lrows, lmeta = lean_record.log(board, now)
             rec['leans'] = len(lrows)
             day.record('leans', now, lrows, lmeta)
-            try:                                                # Sharp Money V2 Plays rules (prop_rules.py): this poll's 5-of-5 and A+ groups onto the board before it is pushed
+            try:                                                # Sharp Money V2 Plays rules (prop_rules.py) + first lean line e['fl'] onto the board before it is pushed
                 import prop_rules
                 rr = prop_rules.attach(board, lrows, lmeta, now)
                 rec['rules'] = len(rr['rows'])
+                fl = {k: v[0] for k, v in (day.first.get('leans') or {}).items() if v}
+                prev_dirs = sorted(d_ for d_ in glob.glob(os.path.join(os.path.dirname(day.dir), '20*'))
+                                   if os.path.basename(d_) < os.path.basename(day.dir) and os.path.exists(os.path.join(d_, 'leans.jsonl')))
+                if prev_dirs:
+                    seen_prev = set()
+                    for ln in open(os.path.join(prev_dirs[-1], 'leans.jsonl')):
+                        try:
+                            er = json.loads(ln)
+                            ek, ev_ = er['k'], er['v']
+                        except (ValueError, KeyError, TypeError):
+                            continue
+                        if ek not in seen_prev and ev_ is not None:
+                            seen_prev.add(ek)
+                            fl[ek] = ev_[0]
                 with open(BOARD) as f:
                     bj = json.load(f)
                 bj['rules'] = rr
+                for ep in bj.get('props') or []:
+                    fk = f"{ep.get('g')}|{ep.get('p')}|{ep.get('s')}"
+                    if fk in fl and fl[fk] is not None:
+                        ep['fl'] = fl[fk]
                 with open(BOARD + '.tmp', 'w') as f:
                     json.dump(bj, f, separators=(',', ':'))
                 os.replace(BOARD + '.tmp', BOARD)

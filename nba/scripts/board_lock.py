@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
-"""Freeze each game on the published Props board at the lock (build_prop_signals.LOCK_MIN minutes before tip, decided 2026-12-13).
+"""Freeze each game on the published Props board at the lock (Hybrid T-15 -> T-10: build_prop_signals.LOCK_MIN minutes before tip when both
+starting fives are confirmed, else the first poll once both confirm up to a hard LOCK_FALLBACK_MIN floor; decided 2026-12-16).
 
-The Track Record counts every prop as the board showed it at the lock: the last poll at or before tip - LOCK_MIN (build_prop_signals.add_lock reads
-it from the lean change log). So the board must stop changing at that same poll, or a user can act on something the record never counts.
+The Track Record counts every prop as the board showed it at the lock (build_prop_signals.add_lock reads that same poll from the lean change log).
+So the board must stop changing — props, players, outs, confirmed starters, game spread/total and feed freshness — at that same poll, or a user
+can act on something the record never counts.
 
 Called by snapshot.py right before board.json is pushed. Each poll:
-  - every game still before its lock: its board state (the game's props, both teams' players, both teams' outs) is kept as that game's "pre" state,
-    overwritten by every later poll, so it is always the last poll at or before the lock;
-  - a game past its lock: its pre state is fixed as the lock (once), and from then on the published board carries that frozen state in place of the
-    live one, plus board['locks'][game] = {t: the poll it froze at, at: the lock time, late: true when no pre-lock poll was seen}.
+  - every game before tip - LOCK_MIN: its board state is kept as that game's "pre" state, overwritten by every later poll up to tip - LOCK_MIN;
+  - between tip - LOCK_MIN and tip - LOCK_FALLBACK_MIN: if both teams' starting fives were confirmed in pre, pre freezes right away; otherwise pre
+    keeps updating until a poll confirms both fives (which freezes immediately) or tip - LOCK_FALLBACK_MIN passes (which freezes the last poll at
+    or before tip - LOCK_FALLBACK_MIN);
+  - from then on the published board carries that frozen state in place of the live one, plus board['locks'][game] = {t, at, late, src_ok}.
 The leans and every other recorder keep reading the live board: only the published copy is frozen.
-
-Locked games live in <root>/board_lock.json (committed with the snapshots, so a recorder hand-off keeps its locks; small, only games inside their
-lock window). Pre states are big (every game's props) and change every poll, so they stay beside the board file on the runner and are never committed.
-A hand-off between the last pre-lock poll and the lock loses that pre state; the game then freezes at the first poll after the lock and is marked late.
 """
 import json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_prop_signals import LOCK_MIN
+from build_prop_signals import LOCK_MIN, LOCK_FALLBACK_MIN
 
 STATE = 'board_lock.json'
 KEEP_AFTER_TIP_S = 6 * 3600          # stop freezing a game on the board this long after tip (its props are off the board by then)
@@ -32,9 +31,16 @@ def _game_state(board, g):
     return {'t': board.get('t'),
             'game': g,                                              # the game as the board showed it (tip, spread, total): pricing and the grade read it
             'starters': {t: v for t, v in (board.get('starters') or {}).items() if t in teams},
+            'src_ok': dict(board.get('src_ok') or {}),              # feed timestamps at the lock, so srcStale / sourceHold never age out before tip
             'props': [p for p in board.get('props') or [] if str(p.get('g')) == gid],
             'players': {pid: v for pid, v in (board.get('players') or {}).items() if isinstance(v, list) and len(v) > 1 and v[1] in teams},
             'outs': [o for o in board.get('outs') or [] if len(o) > 1 and o[1] in teams]}
+
+
+def _both_fives(st, g):
+    fives = (st or {}).get('starters') or {}
+    away, home = g.get('away'), g.get('home')
+    return bool(away and home and len(fives.get(away) or ()) == 5 and len(fives.get(home) or ()) == 5)
 
 
 def _load(path):
@@ -59,32 +65,49 @@ def apply(root, board_path, now):
     now = board.get('t') or now        # the poll's own time: the same clock the lean log (and so the record's lock) uses
     pre_path = os.path.join(os.path.dirname(os.path.abspath(board_path)), 'nba_board_pre.json')
     pre, locked = _load(pre_path), _load(os.path.join(root, STATE))
-    lock_s = LOCK_MIN * 60
+    early_s, floor_s = LOCK_MIN * 60, LOCK_FALLBACK_MIN * 60
     frozen = {}
     for g in board.get('games') or []:
         gid, tip = str(g.get('id')), g.get('tip')
         if not tip:
             continue
-        if now <= tip - lock_s:
+        early, floor = tip - early_s, tip - floor_s
+        if now <= early:
             pre[gid] = _game_state(board, g)
             continue
         if gid not in locked:
             p = pre.get(gid)
-            late = p is None
-            locked[gid] = {'tip': tip, 'teams': [g.get('away'), g.get('home')], 'late': late, **(p if p else _game_state(board, g))}
+            if p and _both_fives(p, g):
+                locked[gid] = {'tip': tip, 'teams': [g.get('away'), g.get('home')], 'at': early, 'late': False, **p}
+            elif now <= floor:
+                cur = _game_state(board, g)
+                if _both_fives(cur, g):
+                    locked[gid] = {'tip': tip, 'teams': [g.get('away'), g.get('home')], 'at': cur['t'] or now, 'late': False, **cur}
+                else:
+                    pre[gid] = cur
+                    continue
+            else:
+                late = p is None
+                locked[gid] = {'tip': tip, 'teams': [g.get('away'), g.get('home')], 'at': floor, 'late': late, **(p if p else _game_state(board, g))}
         if now < tip + KEEP_AFTER_TIP_S:
             frozen[gid] = locked[gid]
     if frozen:
         gids = set(frozen)
         teams = {t for L in frozen.values() for t in L['teams']}
+        board['games'] = [frozen[str(g.get('id'))]['game'] if str(g.get('id')) in frozen and frozen[str(g.get('id'))].get('game') else g for g in board.get('games') or []]
+        st = {t: v for t, v in (board.get('starters') or {}).items() if t not in teams}
+        for L in frozen.values():
+            st.update(L.get('starters') or {})
+        board['starters'] = st
         board['props'] = [p for p in board.get('props') or [] if str(p.get('g')) not in gids] + [p for L in frozen.values() for p in L['props']]
         pl = {pid: v for pid, v in (board.get('players') or {}).items() if not (isinstance(v, list) and len(v) > 1 and v[1] in teams)}
         for L in frozen.values():
             pl.update(L['players'])
         board['players'] = pl
         board['outs'] = [o for o in board.get('outs') or [] if not (len(o) > 1 and o[1] in teams)] + [o for L in frozen.values() for o in L['outs']]
-        board['locks'] = {gid: {'t': L['t'], 'at': L['tip'] - lock_s, 'late': L['late']} for gid, L in frozen.items()}
+        board['locks'] = {gid: {'t': L['t'], 'at': L.get('at', L['tip'] - early_s), 'late': L['late'], 'src_ok': L.get('src_ok')} for gid, L in frozen.items()}
         board['lock_min'] = LOCK_MIN
+        board['lock_fallback_min'] = LOCK_FALLBACK_MIN
         with open(board_path + '.tmp', 'w') as f:
             json.dump(board, f, separators=(',', ':'))
         os.replace(board_path + '.tmp', board_path)

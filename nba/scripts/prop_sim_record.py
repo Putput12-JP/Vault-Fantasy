@@ -106,16 +106,16 @@ def _book_rows(rows, skip=()):
     return out
 
 
-def main_line(e):
+def main_line(e, board=None):
     """(line, p_over from the price or None, source) for one board prop: sportsbooks first, then the pick'em apps.
     Polymarket's threshold ladder is not a sportsbook line and is left out (NOT_A_LINE).
     Sportsbooks are e['books'] (DraftKings, Pinnacle) AND e['shop'] (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics): all of them vote on the
-    line. The price is the books' no-vig chance at that line as before; only when none of e['books'] posts the line does it come from e['shop'], so the
-    consensus the shop books were kept out of is unchanged. (Before 2026-11-24 e['shop'] was ignored: a prop only FanDuel and Fanatics posted took a
-    pick'em line, or Polymarket's rung nearest even, or no line at all.)"""
+    line, except shop rows whose feed is stale on `board` (pricing.src_stale, matching priceRow on the page). The price is the books' no-vig chance
+    at that line as before; only when none of e['books'] posts the line does it come from e['shop'], so the consensus is unchanged."""
     import pricing as PX
+    ok, now = (board or {}).get('src_ok'), (board or {}).get('t')
     bk = _book_rows(e.get('books'), NOT_A_LINE)
-    sh = _book_rows(e.get('shop'))
+    sh = _book_rows([r for r in (e.get('shop') or []) if not PX.src_stale(r[0], ok, now)])
     if bk or sh:
         line = modal_line(bk + sh)
         at = [x for x in bk if x['line'] == line] or [x for x in sh if x['line'] == line]

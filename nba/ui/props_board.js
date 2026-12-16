@@ -72,7 +72,7 @@ window.PBX = (() => {
       for (const side of ['o', 'u']){
         const fams = {};
         for (const c of r.all || []){ if (c.line !== r.line || c.edge == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
-        out.push({r, sc, side, fams, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
+        out.push({r, sc, side, fams, rec: r.rec ? r.rec[side] || null : null, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
           diff: r.mu == null ? null : side === 'o' ? r.mu - r.line : r.line - r.mu, h: null});
       }
     }
@@ -127,20 +127,26 @@ window.PBX = (() => {
   // the prop's signal verdict for the list (the line move is context and not counted, so no line history is needed here)
   const rowSig = x => x.r._sig !== undefined ? x.r._sig : (x.r._sig = sigOf(x, (x.r._logs || (x.r._logs = logsOf(x.r))).all.filter(z => !z[4]), null));
   function filtered(rows){
-    const q = S.q.trim().toLowerCase(), f = S.f, oMin = amNum(f.oMin), oMax = amNum(f.oMax);
+    const q = S.q.trim().toLowerCase(), f = S.f, oMin = amNum(f.oMin), oMax = amNum(f.oMax), preOn = !!S.mPreset;
     rows.forEach(pick);
     const out = rows.filter(x => {
       const r = x.r;
       if (!((S.stat === 'all' || r.e.s === S.stat) && (S.side === 'all' || x.side === S.side) && (S.game === 'all' || String(r.e.g) === S.game) && (!q || r.name.toLowerCase().includes(q)))) return false;
       if (!x.best && !x.pk) return false;
+      if (preOn){
+        if (r.leanHold) return false;
+        if ((r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]).length < 8) return false;
+        if (!r.rec && !(r.pk && r.pk.length)) return false;
+      }
       if (f.gate === 'go' && x.gate !== 'go') return false;
       if (f.gate === 'gw' && x.gate !== 'go' && x.gate !== 'watch') return false;
-      if (f.minEdge != null && !(x.edge != null && x.edge > 0 && x.edge * 100 >= f.minEdge - 1e-9)) return false;
-      if (f.maxEdge != null && !(x.edge != null && x.edge * 100 < f.maxEdge - 1e-9)) return false;      // a cap: in REB and P+R the biggest edges did not hit more often
+      const ed = preOn ? (x.rec && (x.side === 'o' ? r.pm > .5 : r.pm <= .5) ? x.rec.edge : null) : x.edge;
+      if (f.minEdge != null && !(ed != null && ed > 0 && ed * 100 >= f.minEdge - 1e-9)) return false;
+      if (f.maxEdge != null && !(ed != null && ed * 100 < f.maxEdge - 1e-9)) return false;
       if (f.minGap != null && !(x.diff != null && x.diff >= f.minGap)) return false;
       if (f.minL10 != null){ const h = hits(x).L10; if (!h || h.pct * 100 < f.minL10) return false; }
       if (f.oppFav && !(x.orank && oppGood(x.orank[0], x.side) > 0)) return false;
-      if (oMin != null || oMax != null){ const a = amOf(x.best); if (a == null) return false; if (oMin != null && amP(a) > amP(oMin) + 1e-9) return false; if (oMax != null && amP(a) < amP(oMax) - 1e-9) return false; }
+      if (oMin != null || oMax != null){ const a = preOn ? (x.rec && (x.side === 'o' ? r.pm > .5 : r.pm <= .5) ? amNum(x.rec.price) : null) : amOf(x.best); if (a == null) return false; if (oMin != null && amP(a) > amP(oMin) + 1e-9) return false; if (oMax != null && amP(a) < amP(oMax) - 1e-9) return false; }
       if (f.healthy && r.inj && !/^available$/i.test(r.inj)) return false;
       if (f.starters && r.lu !== 's') return false;
       if (f.watch && !watched(r, x.side)) return false;
@@ -537,7 +543,9 @@ window.PBX = (() => {
   let GRK = 0, GST = null, GOUT = {};                 // render counter, board status by player (reset each render)
   function gradeOf(x){
     const r = x.r; if (r.pm == null) return null;
-    const s = r.e.s, all0 = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]), rk = ranks(), z = rk && x.grp && SIG_RANKED.includes(s) ? rk[`${x.opp}|${x.grp}|${s}`] : null;
+    const s = r.e.s, all0 = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]);
+    if (all0.length < 8) return null;
+    const rk = ranks(), z = rk && x.grp && SIG_RANKED.includes(s) ? rk[`${x.opp}|${x.grp}|${s}`] : null;
     const m = !z || z[2] < 5 ? 0 : z[0] >= 26 ? 2 : z[0] >= 21 ? 1 : z[0] <= 5 ? -2 : z[0] <= 10 ? -1 : 0;
     const lv = sigLevel(r.pm), pr = [0, 1, 1, 2, 3][lv] * (r.pm > .5 ? 1 : -1), l5 = all0.slice(0, 5);
     let d = null, mi = 0; if (r.min != null && l5.length === 5){ d = r.min - l5.reduce((t, g) => t + g[MIN_I], 0) / 5; mi = d >= 5 ? 2 : d >= 2 ? 1 : d <= -5 ? -2 : d <= -2 ? -1 : 0; }
@@ -561,7 +569,7 @@ window.PBX = (() => {
     return {t, g: t ? grName(t) : 'D', over: t ? t > 0 : r.pm > .5, m, pr, mi, fm, cx, sf, fv, lv, z, d, f10, teamSp};
   }
   const rowGrade = x => x.r._gr && x.r._gr.k === GRK ? x.r._gr.v : (x.r._gr = {k: GRK, v: gradeOf(x)}).v;
-  const gradeC = x => { const g = rowGrade(x); if (!g) return '<span class="muted" title="No model price">-</span>';
+  const gradeC = x => { const g = rowGrade(x); if (!g) return '<span class="muted" title="Needs a model price and 8+ games of history">-</span>';
     const sw = g.over ? 'Over' : 'Under'; if (g.over !== (x.side === 'o')) return `<span class="muted" title="This prop's points favour the ${sw.toLowerCase()}">-</span>`;
     const sg = v => (v > 0 ? '+' : '') + v, gw = x.grp === 'G' ? 'guards' : x.grp === 'C' ? 'centers' : 'forwards', rc = PSIG && PSIG.grade && PSIG.grade.grade && PSIG.grade.grade[g.g];
     const ctxBits = [];
@@ -570,7 +578,8 @@ window.PBX = (() => {
     if (g.fv < 0) ctxBits.push(`fav ${g.teamSp}`);
     const why = [`Matchup ${sg(g.m)}${g.z && g.z[2] >= 5 ? ` (${x.opp} ${ordinal(g.z[0])} vs ${gw})` : ' (not ranked)'}`, `Projection ${sg(g.pr)} (level ${g.lv})`, `Minutes ${sg(g.mi)}${g.d == null ? '' : ` (${g.d >= 0 ? '+' : ''}${fmt(g.d)} vs last 5)`}`,
       `Form ${sg(g.fm)}${g.f10 != null ? ` (${g.f10}/10 over)` : ''}`, `Context ${sg(g.cx)}${ctxBits.length ? ` (${ctxBits.join(', ')})` : ''}`].join(' · ');
-    const rec = rc && rc[0] ? ` This season, locked ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} min before tip: ${rc[1]}-${rc[0] - rc[1]}, ${Math.round(rc[1] / rc[0] * 1000) / 10}% vs ${Math.round(rc[2] / rc[0] * 1000) / 10}% the market expected (${rc[0]} props, in-sample).` : '';
+    const lmG = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, fbG = (PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10;
+    const rec = rc && rc[0] ? ` This season, locked ${lmG}–${fbG} min before tip: ${rc[1]}-${rc[0] - rc[1]}, ${Math.round(rc[1] / rc[0] * 1000) / 10}% vs ${Math.round(rc[2] / rc[0] * 1000) / 10}% the market expected (${rc[0]} non-held props, in-sample).` : '';
     return `<span class="pbx-gr ${grCls(g.g)}" title="${esc(`Grade ${g.g} for the ${sw}: ${sg(g.t * (g.over ? 1 : -1))} points. ${why}.${rec} Forward test from ${GR_FWD.slice(5).replace('-', '/')}.`)}"><b>${g.g}</b></span>`; };
   // records by how many counted checks agree with the model (any number against), from the per-bucket table
   // PSIG.stat_agree / stat_tier are split by market, the model's side (o | u) and the Sim level (1-4); mk '' = every market, sd '' = both sides, lv '' = every level
@@ -627,7 +636,7 @@ window.PBX = (() => {
       </div>
       <div class="pbx-lad">${ladder}</div>
       <div class="pbx-sg">${['model', 'market', 'minutes', 'form', 'matchup', 'opp', 'move'].map(tile).join('')}</div>
-      <p class="note">This season, ${PSIG.n.toLocaleString()} props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. 4 counted checks (market, matchup, minutes, form); shot volume and line move are context only. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
+      <p class="note">This season, ${PSIG.n.toLocaleString()} non-held props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. 4 counted checks (market, matchup, minutes, form); shot volume and line move are context only. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
     </section>`;
   }
   // Latest settled night: "Yesterday" when it is yesterday in Central, else its date (never mislabel an older night)
@@ -648,17 +657,17 @@ window.PBX = (() => {
     const REC_TH_L = REC_TH.replace('</tr></thead>', `<th title="Settled props on ${lastD ? lastD.slice(5).replace('-', '/') : '-'} with this grade">${lastLbl}</th></tr></thead>`);
     const cell = (rc, gf) => { if (!rc || !rc[0]) return '<td class="num muted">-</td>'; const roi = recRoi(rc);
       return `<td${gfAttr(gf).replace('class="gf"', 'class="num gf"') || ' class="num"'}>${wl(rc)}<small> ${Math.round(rc[1] / rc[0] * 100)}%${roi == null ? '' : ` · <span class="${roi > 0 ? 'pos' : 'neg'}">${sgnPt(roi)}%</span>`}</small></td>`; };
-    const a = G.grade.A, ap = G.grade['A+'];
-    if (stat) stat.textContent = `A+: ${wl(ap)}${recRoi(ap) != null ? `, ROI ${sgnPt(recRoi(ap))}%` : ''} · A: ${wl(a)}${recRoi(a) != null ? `, ROI ${sgnPt(recRoi(a))}%` : ''} (locked ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} min before tip)`;
+    const a = G.grade.A, ap = G.grade['A+'], lmG = G.lock_min || 15, fbG = G.lock_fallback_min || 10;
+    if (stat) stat.textContent = `A+: ${wl(ap)}${recRoi(ap) != null ? `, ROI ${sgnPt(recRoi(ap))}%` : ''} · A: ${wl(a)}${recRoi(a) != null ? `, ROI ${sgnPt(recRoi(a))}%` : ''} (locked ${lmG}–${fbG} min before tip)`;
     const grid = (cols, rowsK, get, head, spec) => `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">${head}</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead><tbody>${rowsK.map(g => `<tr><td class="l">${g[1]}</td>${cols.map(c => cell(get(g[0], c[0]), spec && spec(g[0], c[0]))).join('')}</tr>`).join('')}</tbody></table></div>`;
     const gl = GS.map(g => [g, g]);
     const stats = [...new Set(Object.keys(G.stat || {}).map(k => k.split('|')[1]))].sort((x, y) => sumRec(GS.map(g => G.stat[`${g}|${y}`])).at(0) - sumRec(GS.map(g => G.stat[`${g}|${x}`])).at(0));
     const a3 = Object.entries(G.a3 || {}).sort((x, y) => y[1][0] - x[1][0]), a3t = sumRec(a3.map(z => z[1]));
     const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
-    el.innerHTML = `<p class="hint tplain">Every prop gets one grade (Symmetric Grade v2) from five signed parts for Over (+) or Under (−): matchup (opponent rank vs position, ±2), projection (M6 Props Sim level, ±1..3), minutes (M6 vs last 5, ±1..2), form (L10 hit rate ≥70% / ≤30%, ±1) and context (confirmed starter flip ±1; mid-favorite spread −4.5 to −8.5 → −1). The grade is the size of the total, on the side the points favour. Every prop locks ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} minutes before tip, and the records use it exactly as the board showed it then: the line, the stored price and the grade. The graded side is scored against the no-vig market's chance, and ROI is at that stored price when the graded side is also the model's side. Season ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props). The grade rules were chosen on this season, so these are in-sample. Forward test from ${GR_FWD.slice(5).replace('-', '/')}.</p>
+    el.innerHTML = `<p class="hint tplain">Every prop with 8+ games of history gets one grade (Symmetric Grade v2) from five signed parts for Over (+) or Under (−): matchup (opponent rank vs position, ±2), projection (M6 Props Sim level, ±1..3), minutes (M6 vs last 5, ±1..2), form (L10 hit rate ≥70% / ≤30%, ±1) and context (confirmed starter flip ±1; mid-favorite spread −4.5 to −8.5 → −1). The grade is the size of the total, on the side the points favour. Every prop locks ${lmG} minutes before tip once both starting fives confirm (${fbG} minutes at the latest), and the records count non-held props as the board showed them then: the line, the stored sportsbook price and the grade. The graded side is scored against the no-vig market's chance, and ROI is at that stored price when the graded side is also the model's side. Season ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props). The grade rules were chosen on this season, so these are in-sample. Forward test from ${GR_FWD.slice(5).replace('-', '/')}.</p>
       <h3 class="sim-h">Forward, from ${GR_FWD.slice(5).replace('-', '/')} (the real test)</h3>
       ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g), {g, fwd: 1}, lastG(g))).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
-      <h3 class="sim-h">By grade, locked ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} min before tip (in-sample)</h3>
+      <h3 class="sim-h">By grade, locked ${lmG}–${fbG} min before tip (in-sample)</h3>
       <div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g], {g}, lastG(g))).join('')}</tbody></table></div>
       <h3 class="sim-h">By side the grade points to</h3>
       ${grid([['o', 'Over'], ['u', 'Under']], gl, (g, s) => G.side[`${g}|${s}`], 'Grade', (g, s) => ({g, side: s}))}
@@ -722,9 +731,9 @@ window.PBX = (() => {
     if (stat){
       const tag = rc => rc === (PR._mkt65 || {}).fw ? `forward from ${fwdOf('_mkt65')}` : 'in-sample';
       stat.textContent = m65R && m65R[0] ? `All ${mktEntries.length} presets: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''}, ${tag(m65R)})`
-        : 'Per-market quick-filter presets, in-sample and forward';
+        : '65%+ quick-filter presets, in-sample and forward';
     }
-    const lm = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, lastLbl = lastNightLbl(G.through);
+    const lm = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, fb = (PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10, lastLbl = lastNightLbl(G.through);
     const mktName = k => MKT_NAME[k] || SLABEL[k] || k.toUpperCase();
     const ruleTxt = p => p.tip.replace(/\s*\([^)]*\)\s*$/, '');
     // the window every tile, bar and the ladder read: forward (the real test), the whole season (in-sample), either half, or the latest settled night
@@ -738,7 +747,7 @@ window.PBX = (() => {
       return `<b>${rc[1]}-${rc[0] - rc[1]}</b> <i>${pct1(rc[1], rc[0])}%</i> · <span class="${tn(d)}">${sgnPt(d)} vs mkt</span> · <span class="${tn(roi)}">${roi == null ? '-' : sgnPt(roi) + '% ROI'}</span> <small>n ${rc[0].toLocaleString()}</small>`; };
     const open = (id, st) => `data-open-preset="${esc(id)}" data-open-stat="${esc(st || 'all')}" tabindex="0" role="button" title="Open this preset on the Props board"`;
     const listBtn = id => `<button type="button" class="linkbtn pr-list" data-ppl="${esc(id)}" title="List these props night by night">List props</button>`;
-    // ladder: each per-market preset as a bar (its win rate) with a tick at the market's chance, then the deduplicated total
+    // ladder: each preset as a bar (its win rate) with a tick at the market's chance, then the deduplicated total
     const X = v => Math.max(0, Math.min(100, (v - 35) / 50 * 100));
     const bar = (lbl, rc, id, st, rule) => { const d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null;
       return `<div class="sg-lr${id ? ' pr-go' : ' pr-tot'}"${id ? ' ' + open(id, st) : ''}><span class="sg-lk"${rule ? ` title="${esc(rule)}"` : ''}>${lbl}</span><span class="sg-trk">${has ? `<i class="sg-fill ${tn(d)}" style="width:${X(hit).toFixed(1)}%"></i><i class="sg-mk" style="left:${X(mkt).toFixed(1)}%" title="Market chance ${mkt.toFixed(1)}%"></i>` : ''}</span>
@@ -754,12 +763,12 @@ window.PBX = (() => {
     const hTh = (a, b, c) => `<thead><tr><th class="l"></th><th colspan="3">${a}</th><th colspan="3">${b}</th><th colspan="3">${c}</th></tr><tr><th class="l"></th>${'<th>Props</th><th>Hit · vs mkt</th><th>ROI</th>'.repeat(3)}</tr></thead>`;
     const RB = G.rebuilt && G.rebuilt.presets;
     el.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Record</i>${seg('prwin', W, WINS)}</div></div>
-      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: only nights after each preset was frozen; each row shows its own start)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip and counts exactly as the board showed it then: line, stored price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
-      <h3 class="sim-h">Per-market presets <small class="sg-hs">${esc(wM)} · each at 65%+ for the season when kept on 12/14 · bar is the win rate, the tick is the market's chance</small></h3>
+      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: only nights after each preset was frozen; each row shows its own start)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
+      <h3 class="sim-h">65%+ presets <small class="sg-hs">${esc(wM)} · each clears 65%+ with positive ROI in both halves · bar is the win rate, the tick is the market's chance</small></h3>
       <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${lad}</div>
       <h3 class="sim-h">Does it hold up? <small class="sg-hs">both halves of the season, then forward</small></h3>
       <div class="tablewrap"><table class="ht tsim">${hTh(`To ${fmtD(G.half)}`, `From ${fmtD(G.half)}`, `Forward <small>from ${fmtD(fwdFirst)} unless noted</small>`)}<tbody>${hRows.map(([l, id]) => { const d = PR[id] || {}; return `<tr><td class="l">${l}</td>${heat(d.h1)}${heat(d.h2)}${heat(d.fw)}</tr>`; }).join('')}</tbody></table></div>
-      <p class="hint">vs market: the preset's win rate minus the no-vig market's average chance, in points. ROI: 1 unit at the best stored sportsbook price; Props counts every prop, and rows whose side flipped have no stored price. Edge and odds are read at the stored price, as the board shows them, so a prop with no stored price never meets an edge or odds filter. Soft matchup is the board's filter: the opponent ranks 21st or worse at stopping this stat for an Over, 10th or better for an Under. ${esc(lastLbl)} is the latest settled night (${fmtD(G.through)}). Held props and pushes are left out. Presets under a 65% season win rate were removed on 12/14: Top Plays, Lock, Sim L4 and High Edge, and the PTS, REB and P+R presets.</p>
+      <p class="hint">vs market: the preset's win rate minus the no-vig market's average chance, in points. ROI: 1 unit at the best stored sportsbook price; Props counts every prop, and rows whose side flipped have no stored price. Edge and odds are read at the stored sportsbook price, as the board shows them, so a prop with no stored price never meets an edge or odds filter. Soft matchup is the board's filter: the opponent ranks 21st or worse at stopping this stat for an Over, 10th or better for an Under. Line moved toward side requires the locked line to sit at a better number than its first look (lower for an Over, higher for an Under). ${esc(lastLbl)} is the latest settled night (${fmtD(G.through)}). Held props, players with fewer than 8 games, and pushes are left out. Retired on 12/16 after falling below 65% or vig break-even: AST Under A -250 to -115, R+A Under A- Lean Sim L4, and 3PM Under B+ Sim L4.</p>
       ${RB ? `<h3 class="sim-h">Reference: rebuilt with today's minutes model <small class="sg-hs">not the record</small></h3>
       <p class="hint">The last look before tip, re-priced on the current minutes model. This was the headline before 12/13. The board never showed these.</p>
       <div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l"></th><th>Props</th><th>Hit · vs mkt</th><th>ROI</th></tr></thead><tbody>${hRows.map(([l, id]) => `<tr><td class="l">${l}</td>${heat((RB[id] || {}).all)}</tr>`).join('')}</tbody></table></div>` : ''}
@@ -767,16 +776,14 @@ window.PBX = (() => {
       <div class="ppl"></div>`;
     pplDraw(el);
   }
-  // Presets card: every prop that met a preset at the first look or at the lock (LOCK_MIN before tip) on one night, and why any was left out of the record
+  // Presets card: every prop that met a preset at the first look or at the lock on one night, and why any was left out of the record
   // (data/preset_plays.json from build_prop_grades.py, fetched the first time the list draws).
   const PPL = {day: null, preset: 'all', view: 'all', data: null, tried: false};
   let PR_WIN = null;                                  // the presets card's Record window: fw | all | h1 | h2 | last
   // Tonight's locked props, before the nightly build settles them into data/preset_plays.json. snapshot.py publishes board_lock.py's locked games
-  // (each game's props, players, outs, starters and the game itself, as the board showed them at the lock) as locks.json beside board.json on
-  // nba-live, kept until the next morning's settle. They are re-priced here on a board made of just those games and run through each preset exactly as
-  // the Props board's quick-filter button does (default venues). Rows use preset_plays' columns plus `pend` = 1. The nightly build still applies
-  // its own checks (8 games of history, injury holds) when it counts them. A lock stored without its game (before the game was kept) is skipped:
-  // its minutes read the game's spread, so it cannot be priced the way the board showed it.
+  // (each game's props, players, outs, starters, src_ok and the game itself, as the board showed them at the lock) as locks.json beside board.json on
+  // nba-live, kept until the next morning's settle. They are re-priced here on a board made of just those games and run through each preset using the
+  // exact stored-price, 8-game and hold gates the nightly build settles.
   const ctDay = t => new Date(t * 1000).toLocaleDateString('en-CA', {timeZone: 'America/Chicago'});
   const PPLK = {data: null, at: 0};
   function pplLocksLoad(el){
@@ -793,13 +800,13 @@ window.PBX = (() => {
     if (!G.length) return (PPLK.B = false);
     const lm = live.lock_min || (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, B = {...live, t: Math.max(...G.map(([, v]) => v.t || 0)), games: [], props: [], players: {...(live.players || {})}, starters: {...(live.starters || {})}, outs: [], locks: {}};
     G.forEach(([gid, v]) => { B.games.push(v.game); B.props.push(...v.props); Object.assign(B.players, v.players || {}); Object.assign(B.starters, v.starters || {}); B.outs.push(...(v.outs || []));
-      B.locks[gid] = {t: v.t, at: v.game.tip - lm * 60, late: !!v.late}; });
+      B.locks[gid] = {t: v.t, at: v.at || (v.game.tip - lm * 60), late: !!v.late, src_ok: v.src_ok || live.src_ok}; });
     return (PPLK.B = B);
   }
   function pplTonight(cols){
     const B = pplLockBoard();
     if (!B || !ranks()) return null;
-    const keep = {board: PS.board, stat: S.stat, side: S.side, game: S.game, q: S.q, f: S.f}, hits_ = [];
+    const keep = {board: PS.board, stat: S.stat, side: S.side, game: S.game, q: S.q, f: S.f, mPreset: S.mPreset}, hits_ = [];
     try{
       PS.board = B; GRK++; GST = statusFromBoard(B); GOUT = {};
       const rows = build(B, true);
@@ -807,18 +814,18 @@ window.PBX = (() => {
       S.game = 'all'; S.q = '';
       const defs = Object.entries(MPRESETS).flatMap(([st, l]) => l.map(p => [p, st]));
       for (const [p, st] of defs){
-        S.f = {...JSON.parse(JSON.stringify(FDEF)), ...p.f}; S.stat = st; S.side = p.side || 'all';
+        S.f = {...JSON.parse(JSON.stringify(FDEF)), ...p.f}; S.stat = st; S.side = p.side || 'all'; S.mPreset = p.id;
         filtered(rows.slice()).forEach(x => hits_.push([p.id, x, rowGrade(x)]));
       }
     } catch(err){ return null; }
-    finally { PS.board = keep.board; S.stat = keep.stat; S.side = keep.side; S.game = keep.game; S.q = keep.q; S.f = keep.f; GRK++; }
+    finally { PS.board = keep.board; S.stat = keep.stat; S.side = keep.side; S.game = keep.game; S.q = keep.q; S.f = keep.f; S.mPreset = keep.mPreset; GRK++; }
     const out = {rows: [], games: {}};
     hits_.forEach(([pid_, x, gr]) => {
-      const g = x.g, day = ctDay(g.tip), on = gr && gr.over === (x.side === 'o'), a = amOf(x.best);
+      const g = x.g, day = ctDay(g.tip), on = gr && gr.over === (x.side === 'o'), rc = x.rec, a = rc ? amNum(rc.price) : null;
       (out.games[day] = out.games[day] || {})[String(g.id)] = `${g.away} @ ${g.home}`;
       const v = {day, preset: pid_, game: String(g.id), pid: x.r.e.p, player: x.r.name, team: x.r.team, stat: x.r.e.s, line: x.r.line, side: x.side,
-        counted: 1, why: null, grade_first: null, edge_first: null, grade_lock: on ? gr.g : null, edge_lock: x.edge == null ? null : Math.round(x.edge * 1000) / 10,
-        odds_lock: a == null ? null : Math.round(a), res: null, units: null, line_first: null, line_lock: x.r.line, pend: 1};
+        counted: 1, why: null, grade_first: null, edge_first: null, grade_lock: on ? gr.g : null, edge_lock: rc && rc.edge != null ? Math.round(rc.edge * 1000) / 10 : null,
+        odds_lock: a == null ? null : Math.round(a), res: null, units: null, line_first: x.r.e && x.r.e.fl != null ? x.r.e.fl : null, line_lock: x.r.line, pend: 1};
       out.rows.push(cols.map(c => v[c] === undefined ? null : v[c]));
     });
     return out;
@@ -830,7 +837,7 @@ window.PBX = (() => {
     pplLocksLoad(el);
     let D = PPL.data;
     if (D === null){ box.innerHTML = '<p class="hint">Loading props.</p>'; return; }
-    if (D === false) D = {lock_min: (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, cols: ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
+    if (D === false) D = {lock_min: (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, lock_fallback_min: (PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10, cols: ['day', 'preset', 'game', 'pid', 'player', 'team', 'stat', 'line', 'side', 'counted', 'why',
       'grade_first', 'edge_first', 'grade_lock', 'edge_lock', 'odds_lock', 'res', 'units', 'line_first', 'line_lock'], games: {}, rows: []};
     const settled = new Set(D.rows.map(r => r[D.cols.indexOf('day')]));
     const cols = D.cols.includes('pend') ? D.cols : [...D.cols, 'pend'];
@@ -877,14 +884,15 @@ window.PBX = (() => {
         <td class="num">${gE(r[ix.grade_first], r[ix.edge_first])}</td><td class="num">${gE(r[ix.grade_lock ?? ix.grade_tip], r[ix.edge_lock ?? ix.edge_tip])}${r[ix.odds_lock ?? ix.odds_tip] != null ? `<small>${r[ix.odds_lock ?? ix.odds_tip] > 0 ? '+' : ''}${r[ix.odds_lock ?? ix.odds_tip]}</small>` : ''}</td>
         <td class="l">${st}</td><td class="num">${r[ix.pend] ? '<span class="muted">Pending</span>' : res(r[ix.res])}${z.counted && r[ix.units] != null ? `<small>${sgnPt(r[ix.units])}u</small>` : ''}</td></tr>`; }).join('');
     const fD = d => d.slice(5).replace('-', '/');
+    const lmD = D.lock_min || 15, fbD = D.lock_fallback_min || 10;
     box.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Night</i>${seg('pplday', PPL.day, nights.slice(0, 10).map(d => [d, liveDays.has(d) ? `${fD(d)} · Locked` : fD(d)]))}</div>
         <div class="sg-f"><i>Show</i>${seg('pplview', PPL.view, [['all', 'All'], ['in', 'Counted'], ['out', 'Left out']])}</div></div>
       <div class="sg-bar"><div class="sg-f"><i>Preset</i>${seg('pplpre', PPL.preset, pres)}</div></div>
       <p class="gpl-f"><b>${esc(pName[PPL.preset] || PPL.preset)} on ${fD(PPL.day)}</b>: ${live ? `${nC.length} locked so far tonight. Results and any left out show once the night settles.` : `${nC.length} counted (${rec(nC)}), ${nL.length} left out${nL.length ? ` (would have gone ${rec(nL)})` : ''}.`}</p>
       ${list.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player</th><th>Play</th><th>First look</th><th>At lock</th><th class="l">In the record?</th><th>Result</th></tr></thead><tbody>${rowsH}</tbody></table></div>`
-        : live ? '<p class="hint">No locked prop meets this preset yet tonight. More games lock 15 minutes before each tip.</p>' : '<p class="hint">No props met this preset at either look on this night.</p>'}
-      ${live ? `<p class="hint">Tonight's props come from the Props board as each game froze at its lock, run through every preset the way its button does. The first look and any props that missed a preset fill in when the night settles, and the record then applies its own checks (8 games of history, injury holds).</p>` : ''}
-      <p class="hint">A prop locks ${D.lock_min || 15} minutes before tip, and the record counts it exactly as the board showed it then: the line, the stored sportsbook price and the grade. A prop that met the preset at the first look of the day but not at the lock is listed with the check it missed; if the line moved, the first-look line is shown under the play. Left-out results are shown for reference and are not in any record. Grade and edge are for this side; edge is measured at the stored price.</p>`;
+        : live ? `<p class="hint">No locked prop meets this preset yet tonight. More games lock ${lmD}–${fbD} minutes before each tip.</p>` : '<p class="hint">No props met this preset at either look on this night.</p>'}
+      ${live ? `<p class="hint">Tonight's props come from the Props board as each game froze at its lock, checked against the stored sportsbook price, 8-game history minimum and injury holds.</p>` : ''}
+      <p class="hint">A prop locks ${lmD} minutes before tip once both starting fives confirm (${fbD} minutes at the latest), and the record counts it as the board showed it then: the line, the stored sportsbook price and the grade. A prop that met the preset at the first look of the day but not at the lock is listed with the check it missed; if the line moved, the first-look line is shown under the play. Left-out results are shown for reference and are not in any record. Grade and edge are for this side; edge is measured at the stored sportsbook price.</p>`;
   }
   // Plays behind a record: open ones from the live board (graded the same way as the Props column), past ones from data/prop_grade_plays.json
   // (every settled play, fetched the first time the card draws). GPL.f is the cell tapped: {g | gs, side, k, stat, half, fwd}, anything unset is not filtered.
@@ -901,7 +909,7 @@ window.PBX = (() => {
     const B = PS && PS.live || (typeof PB !== 'undefined' && PB && PB.live); if (!B || !(B.props || []).length || !ranks()) return [];
     const keep = PS.board; PS.board = B;                // pricing a row reads the board the Props tab is showing; borrow this one while the Track Record draws
     let rows; try{ GRK++; GST = statusFromBoard(B); GOUT = {}; rows = build(B).map(x => ({x, g: rowGrade(x)})); } catch(err){ return []; } finally { PS.board = keep; }
-    rows = rows.filter(z => z.g && z.g.over === (z.x.side === 'o') && gplGrades(f).includes(z.g.g));
+    rows = rows.filter(z => !z.x.r.leanHold && z.g && z.g.over === (z.x.side === 'o') && gplGrades(f).includes(z.g.g));
     if (f.half) return [];                              // an open play belongs to neither half yet
     if (f.k != null) rows = rows.filter(z => { const all0 = (z.x.r._logs || (z.x.r._logs = logsOf(z.x.r))).all.filter(q => !q[4]), S = sigOf(z.x, all0, null);
       return S && S.ms === (z.g.over ? 'O' : 'U') && S.kf === f.k; });
@@ -935,7 +943,7 @@ window.PBX = (() => {
       ${D === null ? '<p class="hint">Loading plays.</p>' : D === false ? '<p class="hint">The play list is not in this build.</p>'
         : past.length ? `<div class="tablewrap"><table class="ht tsim"><thead><tr><th class="l">Player · date</th><th>Stat</th><th>Play</th><th>Result</th></tr></thead><tbody>${pastRows}</tbody></table></div>
         ${past.length > GPL.n ? `<p class="hint"><button type="button" class="linkbtn" data-gplmore="1">Show 50 more</button> (${GPL.n} of ${past.length})</p>` : ''}` : '<p class="hint">No settled plays for this cell.</p>'}
-      <p class="hint">Past plays are the season's, in-sample: the graded side at the lock, ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} minutes before tip, as the board showed it. Units are at the best stored price, for plays where the graded side is also the model's side. The list matches the cell you tapped, so its record can differ from the cell by pushes.</p>`;
+      <p class="hint">Past plays are the season's, in-sample: the graded side at the lock (${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15}–${(PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10} min before tip), non-held props with 8+ games of history. Units are at the best stored sportsbook price, for plays where the graded side is also the model's side.</p>`;
   }
   // Track Record card: each tier rebuilt (before the freeze) and forward, plus every check's record by side
   let SIG_MK = '', SIG_SD = '', SIG_GR = '', SIG_LV = '';                      // Track Record signals filters: market ('' = all) and the model's side ('' = both, 'o', 'u')
@@ -972,10 +980,11 @@ window.PBX = (() => {
     const seg = (attr, cur, items) => `<div class="sg-seg" role="group">${items.map(([k, l]) => `<button type="button" data-${attr}="${k}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
     const ov = ['o', 'u'].map(z => [z === 'o' ? 'Over' : 'Under', agreeMin(0, mk, z, gr, lv), agreeMin(3, mk, z, gr, lv)]);
     const rLbl = PSIG.restated && PSIG.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
+    const lmS = (PSIG && PSIG.lock_min) || 15, fbS = (PSIG && PSIG.lock_fallback_min) || 10;
     el.innerHTML = `<div class="sg-bar">${GRL.length ? `<div class="sg-f"><i>Grade</i>${seg('siggr', gr, [['', 'All']].concat(GRL.map(g => [g, g])))}</div>` : ''}${split ? `<div class="sg-f"><i>Market</i>${seg('sigmk', mk, [['', 'All']].concat(mks.map(k => [k, SLABEL[k] || k])))}</div>
         <div class="sg-f"><i>Model side</i>${seg('sigsd', sd, [['', 'Both'], ['o', 'Over'], ['u', 'Under']])}</div>
         <div class="sg-f"><i>Sim level</i>${seg('siglv', lv, [['', 'All'], ['1', 'L1'], ['2', 'L2'], ['3', 'L3'], ['4', 'L4']])}</div>` : ''}</div>
-      <p class="hint tplain sg-note">Showing <b>${esc(scope)}</b>. Every prop gets 4 fixed counted checks (market, matchup, minutes, form; shot volume and line move are context only). The verdict counts how many back the model's side. Records use the model's side at the lock, ${(PSIG && PSIG.grade && PSIG.grade.lock_min) || 15} minutes before tip, exactly as the board showed it, against the no-vig market's chance and at the stored price then. Season ${fmtD(PSIG.first)} to ${fmtD(PSIG.through)}. Forward test from ${fwd}.</p>
+      <p class="hint tplain sg-note">Showing <b>${esc(scope)}</b>. Every prop gets 4 fixed counted checks (market, matchup, minutes, form; shot volume and line move are context only). The verdict counts how many back the model's side. Records use non-held props on the model's side at the lock (${lmS} min before tip once both starting fives confirm, ${fbS} min at the latest), against the no-vig market's chance and at the stored sportsbook price then. Season ${fmtD(PSIG.first)} to ${fmtD(PSIG.through)}. Forward test from ${fwd}.</p>
       <h3 class="sim-h">Verdict tiers <small class="sg-hs">forward from ${fwd} (the real test), with the in-sample rebuild beneath</small></h3>
       <div class="sg-tiles">${tiers.map(tile).join('')}</div>
       ${any ? '' : `<p class="hint">No settled props since the freeze for this cut yet. The first night lands after tonight's games settle.</p>`}
@@ -1033,15 +1042,16 @@ window.PBX = (() => {
   }
   // lift the strip into the empty space beside the page's view tabs, on a wide screen only (measured, so a changed header cannot cover the tabs)
 
-  // Lock status on the prop page: every prop locks LOCK_MIN before tip (board_lock.py freezes the board then) and the Track Record counts it as shown at the lock
+  // Lock status on the prop page: Hybrid T-15 -> T-10 (locks 15m before tip when both starting fives are confirmed, else once both confirm up to a 10m floor)
   function lockBar(B, g){
     if (!g || !g.tip) return '';
-    const lm = B.lock_min || 15, at = g.tip - lm * 60, lk = B.locks && B.locks[String(g.id)], now = Date.now() / 1000;
+    const lm = B.lock_min || 15, fb = B.lock_fallback_min || 10, at = g.tip - lm * 60, floorAt = g.tip - fb * 60, lk = B.locks && B.locks[String(g.id)], now = Date.now() / 1000;
     const ic = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     if (lk) return `<div class="pbx-lockbar on" role="status">${ic}<span><b>Locked at ${clock(lk.at)} ${TZL}</b> · the line, price and grade are final. This is exactly what the Track Record counts.${lk.late ? ' Frozen at the first look after the lock (the recorder restarted near it).' : ''}</span></div>`;
-    if (now >= at) return `<div class="pbx-lockbar wait" role="status">${ic}<span><b>Locking</b> · it passed the ${clock(at)} ${TZL} lock and freezes with the next board update. The record counts it as it stood at ${clock(at)}.</span></div>`;
+    if (now >= floorAt) return `<div class="pbx-lockbar wait" role="status">${ic}<span><b>Locking</b> · it passed the ${clock(floorAt)} ${TZL} (${fb}-min) lock floor and freezes with the next board update. The record counts it as it stood at ${clock(floorAt)}.</span></div>`;
+    if (now >= at) return `<div class="pbx-lockbar wait" role="status">${ic}<span><b>Waiting on starting lineups</b> · past ${clock(at)} ${TZL} (${lm} min before tip); locks as soon as both teams' starting fives confirm, or at ${clock(floorAt)} ${TZL} (${fb} min before tip) at the latest.</span></div>`;
     const m = Math.round((at - now) / 60), rel = m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${m % 60} min`;
-    return `<div class="pbx-lockbar" role="status"><span class="pbx-lockdot"></span><span><b>Open · locks at ${clock(at)} ${TZL}</b> (in ${rel}, ${lm} min before tip). Until then the line, price and grade can change; the Track Record counts the prop as it stands at the lock.</span></div>`;
+    return `<div class="pbx-lockbar" role="status"><span class="pbx-lockdot"></span><span><b>Open · locks at ${clock(at)} ${TZL}</b> (in ${rel}, ${lm} min before tip once both starting fives confirm, ${fb} min at the latest). Until then the line, price and grade can change.</span></div>`;
   }
   function detail(B, rt){
     const root = $('pbx-root'), all = build(B);
@@ -1367,29 +1377,21 @@ window.PBX = (() => {
       DS.T.i = +t.value; DS.T.unit = c.venue === 'kalshi' ? 'pct' : 'am'; DS.T.price = priceStr(c, DS.T.unit); DS.T.stake = null; rerender(); $('pbx-trk').scrollIntoView({block: 'center'}); }
   }
 
-  // Quick-filter presets, per market only. On 2026-12-14 the user set a rule that a preset under a 65% season win rate is not shown. That removed
-  // the 4 global presets (Top Plays, Lock, Sim L4, High Edge: 49.9% to 55.8% at the 15-minute lock) and the PTS, REB and P+R ones (under 65% once
-  // edge was read at the stored price). One-time cleanup: a preset does not hide itself if it later drops under 65%.
-  // AST, 3PM B+ Sim L4, PRA and R+A come from the 12/13 search (PR 729): every filter combination the board offers, picked on nights before 11/24
-  // and kept only when 11/24 to 12/12 also hit 65%+; their forward test starts 12/13. 3PM soft matchup was found on 12/14 by a stricter search
-  // (65%+ in each third of the season, beating the market's chance); in weekly re-searches that only saw earlier nights it was the top 3PM pick
-  // 3 times out of 4 and went 38-14 in the weeks after; its forward test starts 12/14. All are in-sample until their forward tests read.
-  // Tips show the season to 12/13 at the stored price. Mirrors PRESET_DEFS in scripts/build_prop_grades.py.
-  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav'];
-  const MKT_NAME = {pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'};
+  // Quick-filter presets: every preset clears a 65%+ season win rate AND beats the no-vig market with positive ROI across both halves and all
+  // three thirds of the season under the Hybrid T-15 -> T-10 lock (2026-12-16 audit: retired AST Under A -250..-115 at 63.0%, R+A Under A- Lean
+  // Sim L4 at 62.3%, and vig-heavy 3PM Under B+ Sim L4 at +1.3% ROI; added Line Value · B+ · Edge 1%+ · line moved toward side · -160 to +115).
+  // Mirrors PRESET_DEFS in scripts/build_prop_grades.py.
+  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav', 'moved'];
+  const MKT_NAME = {all: 'All markets', pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'};
   const MPRESETS = {
-    ast: [
-      {id: 'ast_un_a_fav', mkt: 1, side: 'u', lbl: '★ Under · A · -250 to -115', tip: 'AST Under · Grade A or better · odds -250 to -115 (season to 12/13: 65.4%, 51-27, +6.8% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-250', oMax: '-115'}},
+    all: [
+      {id: 'line_val_bp', mkt: 1, lbl: '★ Line value · B+ · Edge 1%+', tip: 'All markets · Grade B+ or better · Edge 1%+ · line moved toward side · odds -160 to +115 (season to 12/15: 65.3%, 96-51, +20.5% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 1, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'with'}},
     ],
     '3pm': [
-      {id: '3pm_un_bp_l4', mkt: 1, side: 'u', lbl: '★ Under · B+ · Sim L4', tip: '3PM Under · Grade B+ or better · Props Sim L4 (season to 12/13: 67.6%, 365-175, +2.1% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
-      {id: '3pm_un_a_soft', mkt: 1, side: 'u', lbl: '★ Under · A · Soft matchup', tip: '3PM Under · Grade A or better · soft matchup (season to 12/13: 78.1%, 114-32, +13.9% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '', oMax: '', oppFav: true}},
+      {id: '3pm_un_a_soft', mkt: 1, side: 'u', lbl: '★ Under · A · Soft matchup', tip: '3PM Under · Grade A or better · soft matchup (season to 12/15: 76.8%, 116-35, +13.8% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '', oMax: '', oppFav: true, moved: 'any'}},
     ],
     pra: [
-      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (season to 12/13: 67.1%, 55-27, +22.8% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125'}},
-    ],
-    ra: [
-      {id: 'ra_un_am_lean_l4', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean · Sim L4', tip: 'R+A Under · Grade A- or better · Signals Lean or Strong · Props Sim L4 (season to 12/13: 67.6%, 50-24, +21.6% ROI)', f: {grade: 5, sig: 'lean', agree: null, lvl: 4, minEdge: null, maxEdge: null, oMin: '', oMax: ''}},
+      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (season to 12/15: 68.8%, 55-25, +25.9% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
     ],
   };
   // every preset sets every preset key (a key it leaves out is the default), and knows its market
@@ -1568,7 +1570,7 @@ window.PBX = (() => {
     const act = fActive();
     const row = (x, i) => { const r = x.r, h = hits(x), key = `${r.e.p}|${r.e.s}|${x.side}`, open = S.open === key, w = watched(r, x.side);
       const lk = x.g && B.locks && B.locks[String(x.g.id)];
-      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}${lk ? ` <span class="pbx-lock" title="${lk.late ? 'Frozen late: the recorder restarted near the lock, so this is the first look after it. ' : ''}Locked at ${clock(lk.at)} ${TZL}, ${B.lock_min || 15} min before tip. The line, price and grade shown are what the Track Record counts and will not change.">Locked</span>` : ''}` : esc(r.team);
+      const who = x.g ? `${x.g.away} @ ${x.g.home} · ${clock(x.g.tip)}${lk ? ` <span class="pbx-lock" title="${lk.late ? 'Frozen late: the recorder restarted near the lock, so this is the first look after it. ' : ''}Locked at ${clock(lk.at)} ${TZL} (${B.lock_min || 15} min before tip once both starting fives confirm, ${B.lock_fallback_min || 10} min at the latest). The line, price and grade shown are what the Track Record counts and will not change.">Locked</span>` : ''}` : esc(r.team);
       return `<article class="pbx-row${open ? ' open' : ''}" data-i="${i}" data-n="${sigN(x)}">
         <button type="button" class="pbx-tr press" aria-expanded="${open}">
           <span class="pbx-star${w ? ' on' : ''}" title="${w ? 'Watching' : ''}">${w ? '★' : ''}</span>
@@ -1584,8 +1586,8 @@ window.PBX = (() => {
           <span class="hh">${WIN.map(([k, l]) => `<span><small>${l}</small>${hcell(h[k])}</span>`).join('')}</span>
         </button>
         </article>`; };
-    const presets = S.stat === 'all' ? Object.values(MPRESETS).flat() : MPRESETS[S.stat] || [];   // All props: every preset, named by its market
-    const pLbl = p => S.stat === 'all' ? p.lbl.replace(/^(★\s*)?/, `$1${MKT_NAME[p.st] || p.st.toUpperCase()} · `) : p.lbl;
+    const presets = S.stat === 'all' ? Object.values(MPRESETS).flat() : [...(MPRESETS.all || []), ...(MPRESETS[S.stat] || [])];
+    const pLbl = p => p.st === 'all' ? p.lbl : (S.stat === 'all' ? p.lbl.replace(/^(★\s*)?/, `$1${MKT_NAME[p.st] || p.st.toUpperCase()} · `) : p.lbl);
     root.innerHTML = `
       <div class="pbx-games">
         <button type="button" class="pbx-g all${S.game === 'all' ? ' on' : ''}" data-game="all">All games</button>
