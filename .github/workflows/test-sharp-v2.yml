@@ -13,6 +13,9 @@ on:
       - 'scripts/build-props-board.mjs'
       - 'tests/props_board.test.mjs'
       - 'scripts/snapshot_sharp_ledgers.py'
+      - 'scripts/fetch-sharp-money.mjs'
+      - 'data/sharp_restore/**'
+      - 'tests/sharp_graded_kept.test.mjs'
       - 'scripts/regrade_prop_clv.py'
       - 'tests/v2_*'
       - 'nba/scripts/lock_v2_plays.py'
@@ -50,6 +53,8 @@ jobs:
           node-version: 20
       - name: Gates, page parity and ledger
         run: node --test tests/v2_lock_log_fetch.test.mjs tests/v2_gates.test.mjs tests/v2_ledger.test.mjs tests/v2_tiers.test.mjs tests/props_board.test.mjs tests/v2_nba_props.test.mjs tests/v2_plays_rules.test.mjs
+      - name: Graded picks are never pruned, restore merge
+        run: node --test tests/sharp_graded_kept.test.mjs
       - name: Sharp Money page, stale notice and Latest results
         run: node --test tests/v2_stale_banner.test.mjs
       - name: Prop close regrade, ledger snapshot guard, T-15 lock from the workflow's sparse checkout, and the sharp-data publish

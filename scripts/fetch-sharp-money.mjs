@@ -1109,7 +1109,8 @@ function flagConflicts(picks) {
   for (const p of Object.values(picks)) (by[`${p.game}|${p.m}`] ||= new Set()).add(p.side);
   for (const p of Object.values(picks)) {
     const sides = by[`${p.game}|${p.m}`];
-    if (sides && sides.size > 1) { p.conflict = true; p.conflictSides = [...sides]; }
+    // conflictSides is a set kept as a list: rewrite it only when the members change, so a stored row (a restored graded row especially) keeps its order
+    if (sides && sides.size > 1) { p.conflict = true; if (!(Array.isArray(p.conflictSides) && p.conflictSides.length === sides.size && p.conflictSides.every(x => sides.has(x)))) p.conflictSides = [...sides]; }
     else { delete p.conflict; delete p.conflictSides; }
   }
 }
@@ -1302,6 +1303,61 @@ function assembleLedger(picks, alerts, sharpContext) {
     sharp: { ...packRec(sharpRows.filter(r => r.graded)), priced: sharpRows.filter(r => r.graded && typeof r.price === 'number').length },
   };
 }
+// ── graded rows are permanent ───────────────────────────────────────────
+// graded = a result of 1, -1 or 0. Keys are the state keys (game|m|side) in S.picks and S.sharpContext.
+const isGraded = p => p && p.result != null;
+function gradedKeys(S) {
+  const pick = Object.keys(S.picks || {}).filter(k => isGraded(S.picks[k]));
+  const ctx = Object.keys(S.sharpContext || {}).filter(k => isGraded(S.sharpContext[k]));
+  return { pick, ctx };
+}
+// Run before anything is written: the graded rows in S.picks (and S.sharpContext) must not go down during a refresh, and every graded key
+// that was there at the start must still be somewhere in the ledger. Throws so the job fails and nothing is published.
+function assertNoGradedLoss(before, S) {
+  const now_ = gradedKeys(S), have = new Set([...Object.keys(S.picks || {}), ...Object.keys(S.sharpContext || {})]);
+  const gone = [...before.pick, ...before.ctx].filter(k => !have.has(k));
+  if (now_.pick.length < before.pick.length || now_.ctx.length < before.ctx.length || gone.length) {
+    throw new Error(`graded ledger shrank during the refresh, refusing to publish: S.picks ${before.pick.length} -> ${now_.pick.length}, S.sharpContext ${before.ctx.length} -> ${now_.ctx.length}, ${gone.length} graded keys gone, e.g. ${JSON.stringify(gone.slice(0, 3))}`);
+  }
+}
+// One-time restore of graded rows lost to the old 60-day prune (data/sharp_restore/picks_restore.json: the union of every graded row seen in the
+// sharp-history snapshots and the sharp-data history). Adds a row only when its key is absent from BOTH S.picks and S.sharpContext and its snapshot id
+// (game|m|side|hline|line) is not already there. It never overwrites or edits an existing row. The keys it added are kept in S.restored so
+// gradePicks and stampModel leave them alone (a closed game's row must not pick up a new close, CLV or model stamp later).
+const RESTORE_FILE = resolve(ROOT, 'data', 'sharp_restore', 'picks_restore.json');
+const snapId = p => [p.game, p.m, p.side, p.hline ?? null, p.line ?? null].map(x => String(x)).join('|');
+function loadRestore(file = RESTORE_FILE) {
+  if (!existsSync(file)) return null;
+  const R = JSON.parse(readFileSync(file, 'utf8'));
+  if (!R || typeof R.version !== 'string' || typeof R.picks !== 'object' || typeof R.sharpContext !== 'object') throw new Error('restore file is malformed: ' + file);
+  return R;
+}
+function mergeRestore(S, R) {
+  S.picks ||= {}; S.sharpContext ||= {};
+  if (!R) return { added: 0, picks: 0, sharpContext: 0, skipped: 0, done: false };
+  if (S.restored && S.restored.v === R.version) return { added: 0, picks: 0, sharpContext: 0, skipped: 0, done: true };
+  const ids = new Set([...Object.values(S.picks), ...Object.values(S.sharpContext)].map(snapId));
+  const keys = new Set(S.restored ? S.restored.keys : []);
+  const out = { added: 0, picks: 0, sharpContext: 0, skipped: 0, done: false };
+  for (const part of ['picks', 'sharpContext']) {
+    for (const [k, row] of Object.entries(R[part])) {
+      if (!isGraded(row) || S.picks[k] || S.sharpContext[k] || ids.has(snapId(row))) { out.skipped++; continue; }
+      S[part][k] = JSON.parse(JSON.stringify(row)); ids.add(snapId(row)); keys.add(k);
+      out.added++; out[part]++;
+    }
+  }
+  S.restored = { v: R.version, at: now(), keys: [...keys].sort() };
+  return out;
+}
+const RESTORED = new WeakMap();
+function restoredSet(S) {
+  const ks = S && S.restored && S.restored.keys;
+  let c = RESTORED.get(S);
+  if (!c || c.src !== ks) { c = { src: ks, set: new Set(ks || []) }; RESTORED.set(S, c); }
+  return c.set;
+}
+const lockedRow = (S, p) => isGraded(p) && restoredSet(S).has(sideKey(p));
+
 // Our model's side on each read, stored on the pick so the record can say how it did when the model agreed. Stamped when the pick
 // is first seen (the model file is what the repo held then, `asof` says when it was built). Rows from before this existed are
 // filled once from the current model files and carry backfill:true, so they are never mistaken for a point-in-time read.
@@ -1313,7 +1369,7 @@ function stampModel(S, games) {
   learnAbbrs(idx, games);
   const G = Object.fromEntries((games || []).map(g => [g.key, g])), t = now();
   for (const p of Object.values(S.picks || {})) {
-    if (p.model) continue;
+    if (p.model || lockedRow(S, p)) continue;
     const ms = modelSideFor(idx, p, G[p.game]);
     if (!ms) { if (p.model === undefined) p.model = null; continue; }
     p.model = p.start > t && !(p.ts && p.ts < t - 3600) ? { ...ms, at: t } : { ...ms, at: t, backfill: true };
@@ -1340,7 +1396,9 @@ function snapPicks(S, games) {
   }
   flagConflicts(S.picks);
   stampModel(S, games);
-  for (const [k, p] of Object.entries(S.picks)) if (p.start < t - 60 * DAY) delete S.picks[k];
+  // Only a stale UNGRADED row ages out. A graded row is the permanent record and stays forever (the 60-day cut used to delete graded picks,
+  // which shrank the site record every day from 2026-12-09 and made the sharp-history snapshot guard refuse). S.sharpContext is never pruned.
+  for (const [k, p] of Object.entries(S.picks)) if (p.start < t - 60 * DAY && p.result == null) delete S.picks[k];
 }
 
 // ── Pinnacle lead, every sport ───────────────────────────────────────────
@@ -1370,7 +1428,7 @@ function gradePicks(S) {
   const t = now();
   // sharpContext rows left the bet ledger but stay graded: a play dropped while still pending must keep getting its raw result
   for (const p of [...Object.values(S.picks || {}), ...Object.values(S.sharpContext || {})]) {
-    const G = S.games[p.game]; if (!G || p.start > t) continue;
+    const G = S.games[p.game]; if (!G || p.start > t || lockedRow(S, p)) continue;
     if (p.close == null && G.ladder && p.fair != null) {
       const P = { ml: G.ladder.ml, spL: G.ladder.sp, totL: G.ladder.tot };
       const f = fairNow(P, p);
@@ -1508,7 +1566,11 @@ function writeSplit(dir, P) {
 async function pollOnce() {
   mkdirSync(DIR, { recursive: true });
   const S = loadState(); S.born ||= now(); S._new = []; S.prevPoll = S.lastPoll || 0; S.lastPoll = now();
-  migrateLedger(S); saveState(S);
+  migrateLedger(S);
+  const rs = mergeRestore(S, loadRestore());
+  if (rs.added) { migrateLedger(S); log(`restore: added ${rs.added} graded rows (${rs.picks} picks, ${rs.sharpContext} sharpContext), ${rs.skipped} already present`); }
+  const gradedBefore = gradedKeys(S);
+  saveState(S);
   const status = {}, all = [], walletInfo = {};
   // Accounts are scored per sport, but skill travels: NFL-sharp accounts beat
   // the CFB close by +2.2%/trade (194 trades, t 7, 2026 season). So an account
@@ -1570,6 +1632,7 @@ async function pollOnce() {
   const P = payload(S, all, { ...walletInfo }, status);
   migrateLedger(S);
   snapPicks(S, P.games); gradePicks(S); migrateLedger(S);
+  assertNoGradedLoss(gradedBefore, S);
   P.picks = Object.values(S.picks);
   P.sharpContext = Object.values(S.sharpContext || {}).filter(r => r.dropped).map(({ sig, ...r }) => r);
   const led = assembleLedger(P.picks, P.alerts.filter(a => TOPREADS_SPORTS.has(a.sport)), P.sharpContext);
@@ -1668,7 +1731,83 @@ function selftestPicks() {
   S2.picks['nfl:1|sp|home'].ts = t0 - 7200; delete S2.picks['nfl:1|sp|home'].model;
   stampModel(S2, [e]);
   if (!S2.picks['nfl:1|sp|home'].model.backfill) throw new Error('old row must be flagged backfill');
+  selftestGradedKept(t0);
   console.log('fetch-sharp-money pick selftest ok');
+}
+function selftestGradedKept(t0) {
+  const eq = (a, b, msg) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(msg + ': ' + JSON.stringify(a) + ' != ' + JSON.stringify(b)); };
+  const old = t0 - 70 * DAY;
+  const row = (game, m, side, over = {}) => ({ game, gameLbl: 'A @ B', sport: 'cfb', start: old, m, side, hline: m === 'sp' ? 3.5 : null, line: m === 'tot' ? 56.5 : null,
+    kinds: ['line'], kindsLegacy: ['line'], sig: { line: 'moved' }, ts: old - 100, price: -110, fair: 0.5, frozen: true, result: 1, units: 0.909, close: 0.52, clv: 0.02, model: null, ...over });
+  // 1. prune: a graded row older than 60 days stays, an ungraded one ages out, a young row stays, sharpContext is never touched
+  const P = { picks: { 'g1|sp|home': row('g1', 'sp', 'home'), 'g2|ml|away': row('g2', 'ml', 'away', { result: 0, units: 0 }), 'g3|tot|over': row('g3', 'tot', 'over', { result: null, units: undefined }),
+    'g4|ml|home': row('g4', 'ml', 'home', { start: t0 - DAY, result: null }) },
+    sharpContext: { 'c1|ml|home': row('c1', 'ml', 'home', { kinds: ['sharp'], dropped: true, reason: 'sharp-only' }), 'c2|ml|home': row('c2', 'ml', 'home', { kinds: ['sharp'], dropped: true, result: null }) }, games: {} };
+  const ctxBefore = JSON.stringify(P.sharpContext);
+  snapPicks(P, []);
+  eq(Object.keys(P.picks).sort(), ['g1|sp|home', 'g2|ml|away', 'g4|ml|home'], 'prune keeps graded (incl. a push) and young rows, drops the stale ungraded one');
+  if (JSON.stringify(P.sharpContext) !== ctxBefore) throw new Error('sharpContext was touched by the prune');
+  // 2. graded-count guard: refuses a refresh that loses a graded row, or swaps one out, and passes a refresh that only adds or grades
+  const before = gradedKeys(P);
+  eq([before.pick.length, before.ctx.length], [2, 1], 'graded counts');
+  assertNoGradedLoss(before, P);
+  const grew = JSON.parse(JSON.stringify(P)); grew.picks['g4|ml|home'].result = 1; grew.picks['n|ml|home'] = row('n', 'ml', 'home', { start: t0 - 1 }); assertNoGradedLoss(before, grew);
+  const lost = JSON.parse(JSON.stringify(P)); delete lost.picks['g1|sp|home'];
+  let threw = false; try { assertNoGradedLoss(before, lost); } catch (e) { threw = /refusing to publish/.test(e.message); }
+  if (!threw) throw new Error('guard must throw when a graded pick disappears');
+  const swapped = JSON.parse(JSON.stringify(lost)); swapped.picks['x|ml|home'] = row('x', 'ml', 'home');   // same graded count, different rows
+  threw = false; try { assertNoGradedLoss(before, swapped); } catch (e) { threw = true; }
+  if (!threw) throw new Error('guard must throw when a graded pick is swapped for another');
+  const ctxLost = JSON.parse(JSON.stringify(P)); delete ctxLost.sharpContext['c1|ml|home'];
+  threw = false; try { assertNoGradedLoss(before, ctxLost); } catch (e) { threw = true; }
+  if (!threw) throw new Error('guard must throw when a graded sharpContext row disappears');
+  // 3. restore merge: adds absent rows (routed to picks / sharpContext as stored), never overwrites, never duplicates, idempotent
+  const R = { version: 'v-test', picks: {
+      'r1|ml|home': row('r1', 'ml', 'home', { sport: 'nba', result: -1, units: -1 }),
+      'r2|tot|under': row('r2', 'tot', 'under', { result: 1 }),
+      'cf|sp|home': row('cf', 'sp', 'home', { conflict: true, conflictSides: ['away', 'home'] }),                 // both sides of a game, stored in a different order than flagConflicts would build
+      'cf|sp|away': row('cf', 'sp', 'away', { conflict: true, conflictSides: ['away', 'home'] }),
+      'g1|sp|home': row('g1', 'sp', 'home', { result: -1, units: -1, price: -999 }),                         // same key as a live row: must not overwrite
+      'moved|ml|home': row('moved', 'ml', 'home'),                                                           // live copy sits in sharpContext under this key
+      'dupe|sp|home': row('dupe', 'sp', 'home', { start: old }),                                             // same snapshot id as a live row under another key
+      'ungraded|ml|home': row('ungraded', 'ml', 'home', { result: null }) },
+    sharpContext: { 'rc|ml|home': row('rc', 'ml', 'home', { kinds: ['sharp'], kindsLegacy: ['sharp'], dropped: true, reason: 'sharp-only', sig: undefined }) } };
+  const S = JSON.parse(JSON.stringify(P));
+  S.sharpContext['moved|ml|home'] = row('moved', 'ml', 'home', { kinds: ['sharp'], dropped: true, hline: 1 });   // different snapshot id: only the key check can catch it
+  S.picks['other-key|sp|home'] = row('dupe', 'sp', 'home');
+  const live = JSON.parse(JSON.stringify(S));
+  const r1 = mergeRestore(S, R);
+  eq([r1.added, r1.picks, r1.sharpContext], [5, 4, 1], 'restore adds only the absent graded rows');
+  eq(Object.keys(S.picks).sort(), [...Object.keys(live.picks), 'r1|ml|home', 'r2|tot|under', 'cf|sp|home', 'cf|sp|away'].sort(), 'picks after restore');
+  eq(Object.keys(S.sharpContext).sort(), [...Object.keys(live.sharpContext), 'rc|ml|home'].sort(), 'sharpContext after restore');
+  for (const part of ['picks', 'sharpContext']) for (const [k, v] of Object.entries(live[part])) eq(S[part][k], v, 'existing row ' + k + ' changed by the restore');
+  eq(S.picks['r1|ml|home'], R.picks['r1|ml|home'], 'restored row is stored as given');
+  if (S.picks['r1|ml|home'] === R.picks['r1|ml|home']) throw new Error('restored row must be a copy');
+  eq(S.restored.keys, ['cf|sp|away', 'cf|sp|home', 'r1|ml|home', 'r2|tot|under', 'rc|ml|home'], 'restored keys recorded');
+  const snap = JSON.stringify(S);
+  const r2 = mergeRestore(S, R);
+  if (r2.added || !r2.done || JSON.stringify(S) !== snap) throw new Error('second restore must change nothing');
+  const S3 = JSON.parse(snap); delete S3.restored;                    // marker lost: still no duplicates, no rewrite
+  const r3 = mergeRestore(S3, R);
+  if (r3.added || JSON.stringify(S3.picks) !== JSON.stringify(S.picks) || JSON.stringify(S3.sharpContext) !== JSON.stringify(S.sharpContext)) throw new Error('restore without marker duplicated or rewrote rows');
+  if (mergeRestore({ picks: {} }, null).added !== 0) throw new Error('no restore file is a no-op');
+  // 4. nothing downstream touches a restored graded row: migrate, conflict flags, grading, model stamp, prune, and the guard
+  S.games = { r1: { final: { home: 10, away: 3 }, ladder: { ml: { home: -150, away: 130 }, sp: {}, tot: {} } }, r2: { final: { home: 1, away: 2 } } };   // a close and a model side would both be available for r1
+  const r2row = JSON.stringify(S.picks['r2|tot|under']), rcrow = JSON.stringify(S.sharpContext['rc|ml|home']);
+  S.picks['r1|ml|home'].close = null; S.picks['r1|ml|home'].model = null;
+  const r1pre = JSON.stringify(S.picks['r1|ml|home']);
+  MODEL_IDX = { nfl: [], cfb: [], nba: { ratings: { A: { net: 1 }, B: { net: 5 } }, hfa: 2 }, logos: {}, tot: new Map(), abbr2id: {}, asof: { nba: 'x' } };
+  const gb = gradedKeys(S);
+  const live1 = JSON.stringify(S.picks['other-key|sp|home']), ctl = JSON.parse(JSON.stringify(S.picks['r1|ml|home']));
+  { const T = { picks: { k: { ...ctl, game: 'z', close: null, model: undefined } }, games: { z: S.games.r1 } }; gradePicks(T); stampModel(T, []); if (!(T.picks.k.close > 0)) throw new Error('control: an unprotected graded row should get a close'); const T2 = { picks: { k: { ...ctl, game: 'z', model: null } }, games: {} }; stampModel(T2, []); if (!T2.picks.k.model) throw new Error('control: an unprotected row should get a model side'); }
+  migrateLedger(S); snapPicks(S, []); gradePicks(S); migrateLedger(S); assertNoGradedLoss(gb, S);
+  eq(JSON.stringify(S.picks['r1|ml|home']), r1pre, 'restored row r1 mutated by migrate/snap/grade');
+  eq(JSON.stringify(S.picks['r2|tot|under']), r2row, 'restored row r2 mutated');
+  eq(S.picks['cf|sp|home'].conflictSides, ['away', 'home'], 'restored conflictSides reordered by flagConflicts');
+  stampModel(S, []);
+  eq(JSON.stringify(S.picks['r1|ml|home']), r1pre, 'restored row r1 stamped by stampModel');
+  if (JSON.stringify(S.picks['other-key|sp|home']) !== live1) throw new Error('live row changed');
+  eq(JSON.stringify(S.sharpContext['rc|ml|home']), rcrow, 'restored sharpContext row mutated');
 }
 if (ARG.selftest) {
   selftestPicks();
