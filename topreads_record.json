@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-17T00:13:57Z",
- "generated_ct": "Wed Dec 16, 6:13 PM CT",
+ "generated": "2026-12-17T00:24:11Z",
+ "generated_ct": "Wed Dec 16, 6:24 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9899,
- "pending": 289,
+ "ledger_rows": 9900,
+ "pending": 290,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 805,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6266,
-  "markets": 3133,
+  "rows": 6268,
+  "markets": 3134,
   "record": {
    "n": 2932,
    "w": 1508,
@@ -943,6 +943,25 @@
     },
     {
      "rule": "behind_spread_24h",
+     "key": "cfb:310324|sp|home",
+     "game": "IOWA @ TENN",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "TENN -3",
+     "line": -3,
+     "book": "BetRivers",
+     "price": -122,
+     "fired_ct": "Wed Dec 16, 6:23 PM CT",
+     "fired_utc": "2026-12-17T00:23:06Z",
+     "hours_before": 64.61,
+     "expires_ct": "Sat Dec 19, 11:00 AM CT",
+     "start_utc": "2026-12-19T17:00:00Z",
+     "price_to_beat": 102
+    },
+    {
+     "rule": "behind_spread_24h",
      "key": "cfb:310323|sp|away",
      "game": "TTU @ MIA",
      "sport": "cfb",
@@ -1062,6 +1081,25 @@
     },
     {
      "rule": "cfb_behind_spread_24h",
+     "key": "cfb:310324|sp|home",
+     "game": "IOWA @ TENN",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "TENN -3",
+     "line": -3,
+     "book": "BetRivers",
+     "price": -122,
+     "fired_ct": "Wed Dec 16, 6:23 PM CT",
+     "fired_utc": "2026-12-17T00:23:06Z",
+     "hours_before": 64.61,
+     "expires_ct": "Sat Dec 19, 11:00 AM CT",
+     "start_utc": "2026-12-19T17:00:00Z",
+     "price_to_beat": null
+    },
+    {
+     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310323|sp|away",
      "game": "TTU @ MIA",
      "sport": "cfb",
@@ -1086,7 +1124,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2412,
+  "rows": 2413,
   "record": {
    "n": 1221,
    "w": 611,
