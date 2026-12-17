@@ -1,5 +1,5 @@
 {
- "generated": 1797476978,
+ "generated": 1797478737,
  "logged_counted": 33,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -7,82 +7,82 @@
  "missed_price": 0,
  "note": "shadow / context only, not a bet signal",
  "over_control": {
-  "beat_close": 0.9,
+  "beat_close": 0.75,
   "clv_ci95": [
-   1.15,
-   2.9
+   0.5833,
+   2.5
   ],
-  "clv_mean_pts": 2.0,
-  "clv_n": 10,
-  "decided": 10,
-  "graded": 10,
-  "h1_roi": 0.5145,
-  "h2_roi": 0.9195,
-  "l": 1,
+  "clv_mean_pts": 1.542,
+  "clv_n": 12,
+  "decided": 12,
+  "graded": 12,
+  "h1_roi": 0.5776,
+  "h2_roi": 0.2841,
+  "l": 3,
   "logged": 15,
   "p": 0,
-  "roi": 0.717,
+  "roi": 0.4308,
   "roi_ci95": [
-   0.3311,
-   0.9185
+   -0.0494,
+   0.9033
   ],
-  "units": 7.17,
+  "units": 5.17,
   "w": 9,
-  "win_rate": 0.9,
-  "z_vs_price": 2.37
+  "win_rate": 0.75,
+  "z_vs_price": 1.56
  },
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.75,
+  "beat_close": 0.7222,
   "clv_ci95": [
-   0.8438,
-   2.875
+   0.8056,
+   2.6389
   ],
-  "clv_mean_pts": 1.844,
-  "clv_n": 16,
-  "decided": 16,
-  "graded": 16,
-  "h1_roi": -0.0359,
-  "h2_roi": -0.2817,
+  "clv_mean_pts": 1.694,
+  "clv_n": 18,
+  "decided": 18,
+  "graded": 18,
+  "h1_roi": -0.143,
+  "h2_roi": 0.0704,
   "l": 9,
   "logged": 18,
   "p": 0,
-  "roi": -0.1588,
+  "roi": -0.0363,
   "roi_ci95": [
-   -0.6383,
-   0.3233
+   -0.4659,
+   0.3951
   ],
-  "units": -2.54,
-  "w": 7,
-  "win_rate": 0.4375,
-  "z_vs_price": -0.69
+  "units": -0.653,
+  "w": 9,
+  "win_rate": 0.5,
+  "z_vs_price": -0.19
  },
  "under_by_move": {
   "1.5_to_2.0": {
-   "beat_close": 0.7692,
+   "beat_close": 0.7333,
    "clv_ci95": [
-    0.7692,
-    2.7308
+    0.7,
+    2.5
    ],
-   "clv_mean_pts": 1.769,
-   "clv_n": 13,
-   "decided": 13,
-   "graded": 13,
-   "h1_roi": -0.0384,
-   "h2_roi": 0.0986,
+   "clv_mean_pts": 1.6,
+   "clv_n": 15,
+   "decided": 15,
+   "graded": 15,
+   "h1_roi": -0.1758,
+   "h2_roi": 0.4471,
    "l": 6,
    "logged": 15,
    "p": 0,
-   "roi": 0.0354,
+   "roi": 0.1564,
    "roi_ci95": [
-    -0.4163,
-    0.4878
+    -0.3556,
+    0.6656
    ],
-   "units": 0.46,
-   "w": 7,
-   "win_rate": 0.5385,
-   "z_vs_price": 0.11
+   "units": 2.346,
+   "w": 9,
+   "win_rate": 0.6,
+   "z_vs_price": 0.6
   },
   "2.5_plus": {
    "beat_close": 0.6667,
