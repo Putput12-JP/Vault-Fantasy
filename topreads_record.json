@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-17T20:09:13Z",
- "generated_ct": "Thu Dec 17, 2:09 PM CT",
+ "generated": "2026-12-17T20:38:53Z",
+ "generated_ct": "Thu Dec 17, 2:38 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10011,
- "pending": 329,
+ "ledger_rows": 10016,
+ "pending": 334,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 809,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6308,
-  "markets": 3154,
+  "rows": 6312,
+  "markets": 3156,
   "record": {
    "n": 2963,
    "w": 1521,
@@ -824,6 +824,44 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8127|rec_yd|2026w15|under",
+     "game": "Charlie Kolar (LAC TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 8.5 Receiving yards",
+     "line": 8.5,
+     "book": "BetMGM",
+     "price": -110,
+     "fired_ct": "Thu Dec 17, 2:38 PM CT",
+     "fired_utc": "2026-12-17T20:38:02Z",
+     "hours_before": 4.62,
+     "expires_ct": "Thu Dec 17, 7:15 PM CT",
+     "start_utc": "2026-12-18T01:15:00Z",
+     "price_to_beat": 147
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:9754|rec_yd|2026w15|under",
+     "game": "Quentin Johnston (LAC WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 45.5 Receiving yards",
+     "line": 45.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Thu Dec 17, 2:38 PM CT",
+     "fired_utc": "2026-12-17T20:38:02Z",
+     "hours_before": 4.62,
+     "expires_ct": "Thu Dec 17, 7:15 PM CT",
+     "start_utc": "2026-12-18T01:15:00Z",
+     "price_to_beat": 147
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:9488|rec|2026w15|under",
      "game": "Jaxon Smith-Njigba (SEA WR)",
      "sport": "nfl",
@@ -1124,7 +1162,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2443,
+  "rows": 2444,
   "record": {
    "n": 1256,
    "w": 631,
@@ -1156,10 +1194,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 17, 2:08 PM CT",
-   "cfb": "Thu Dec 17, 2:08 PM CT",
-   "nba": "Thu Dec 17, 2:08 PM CT",
-   "nfl": "Thu Dec 17, 2:00 PM CT"
+   "cbb": "Thu Dec 17, 2:38 PM CT",
+   "cfb": "Thu Dec 17, 2:38 PM CT",
+   "nba": "Thu Dec 17, 2:38 PM CT",
+   "nfl": "Thu Dec 17, 2:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
