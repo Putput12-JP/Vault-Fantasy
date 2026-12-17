@@ -4840,6 +4840,7 @@ const PART_LABEL = {base: 'Minutes × rate', opp: 'Opponent defense', pace: 'Pac
 // Shot-diet matchup term (docs/matchup-live.md; scripts/pricing.py matchup_idx / matchup_term are the same arithmetic, check_matchup_js_parity.py proves it).
 const MT = /*MATCHUP*/null;
 const TA = /*TEAMALLOW*/null;                           // team allowance for points and rebounds (build_team_allowance.py)
+const TR0 = /*TEAMRANKS*/null;                          // opponent rankings (build_team_ranks.py), embedded so #propboard filters and presets have zero fetch lag
 // MATCHUP-IDX-START
 function matchupIdx(dd, mt, pid, opp, s){
   if (!dd || !mt || !mt.enabled || !mt.stats || !mt.stats[s] || !opp || (s !== '3pm' && s !== 'ast')) return null;

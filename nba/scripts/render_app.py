@@ -256,6 +256,7 @@ def render(full=False):
                .replace('/*DIETDEF*/null', json.dumps(load('diet_defense.json'), separators=(',', ':')))
                .replace('/*MATCHUP*/null', json.dumps(load('matchup_terms.json'), separators=(',', ':')))
                .replace('/*TEAMALLOW*/null', json.dumps(load('team_allowance.json'), separators=(',', ':')))
+               .replace('/*TEAMRANKS*/null', json.dumps(load('team_ranks.json'), separators=(',', ':')))
                .replace('/*COPULA*/null', json.dumps(copula(), separators=(',', ':')))
                .replace('/*PSIG*/null', json.dumps(psig(), separators=(',', ':')))
                .replace('/*PHOTOS*/null', json.dumps(load('photos.json') if full else slim_photos(), separators=(',', ':'))))

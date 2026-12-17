@@ -45,6 +45,7 @@ import pricing as PX
 OUT = os.path.join(S.DATA, 'prop_grades.json')
 PLAYS = os.path.join(S.DATA, 'prop_grade_plays.json')
 PRESET_PLAYS = os.path.join(S.DATA, 'preset_plays.json')   # every prop that met a preset at first look or at tip, counted or not (Track Record list)
+PIT_RANKS_PATH = os.path.join(S.DATA, 'team_ranks_pit.json')
 GRADES = ('A+', 'A', 'A-', 'B+', 'B', 'C', 'D')
 LEVEL_PTS = {1: 1, 2: 1, 3: 2, 4: 3}
 MATE_MPG, MATE_BIG = 20.0, 28.0             # kept for legacy points_v1 (prop_rules.py)
@@ -54,22 +55,33 @@ FLIP_ST_LO, FLIP_ST_HI = 0.35, 0.65
 START_I = 21                                # gamelogs.json column 21: 1 if started, 0 if bench
 SIG_FWD = '2026-12-10'                      # the Signals forward-test freeze: must match SIG_FWD in ui/props_board.js (the page ignores the grade filter if they differ)
 # #propboard quick-filter presets. Every preset clears a 65%+ season win rate AND beats the no-vig market with positive ROI across both halves
-# and all three thirds of the season under the Hybrid T-15 -> T-10 lock (2026-12-16 audit: retired AST Under A -250..-115 at 63.0%, R+A Under A-
-# Lean Sim L4 at 62.3%, and vig-heavy 3PM Under B+ Sim L4 at +1.3% ROI; added Line Value · B+ · Edge 1%+ · Line moved toward side · -160 to +115).
-# Forward tests: pra_3ag_even was frozen 12/13, 3pm_un_a_soft was frozen 12/14, and line_val_bp plus the combined '_mkt65' 3-preset set freeze
-# 12/16. Must match ui/props_board.js (it reads preset_fwd_by from the build).
+# and all three thirds of the season under the Hybrid T-15 -> T-10 lock.
+# Forward tests: pra_3ag_even froze 12/13, 3pm_un_a_soft froze 12/14, line_val_bp froze 12/16, and the four presets added 12/16 evening
+# (ctx_am_l1, pts_am_lean_even, reb_un_am_strong, ra_un_am_pace) plus the combined '_mkt65' 7-preset union freeze 12/17.
 MPRESET_FWD = '2026-12-13'
-PRESET_FWD_BY = {'3pm_un_a_soft': '2026-12-14', 'line_val_bp': '2026-12-16', '_mkt65': '2026-12-16'}
+PRESET_FWD_BY = {
+    '3pm_un_a_soft': '2026-12-14',
+    'line_val_bp': '2026-12-16',
+    'ctx_am_l1': '2026-12-17',
+    'pts_am_lean_even': '2026-12-17',
+    'reb_un_am_strong': '2026-12-17',
+    'ra_un_am_pace': '2026-12-17',
+    '_mkt65': '2026-12-17',
+}
 PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook blend (must match render_app.py pricing_base)
 # Mirror of MPRESETS in ui/props_board.js:
-# (id, stat, side, grade pts min, signal tier, agree min, Props Sim level min, edge min, edge cap (under), odds range (American, inclusive), soft matchup, line moved with side)
+# (id, stat, side, grade pts min, signal tier, agree min, Props Sim level gate (-1 = L1 only, >0 = min level), edge min, edge cap (under), odds range (American, inclusive), soft matchup, line moved with side, L10 pace top-N aligned)
 # Edge and odds are read at the stored sportsbook price, every night, as the board shows them. A side with no stored sportsbook price (or a
 # non-sportsbook Polymarket quote) has no edge and no odds, so it never meets an edge or odds gate.
 FAV, EVEN, WIDE, VAL_ODDS = (-250.0, -115.0), (-125.0, 125.0), (-150.0, 150.0), (-160.0, 115.0)
 PRESET_DEFS = (
-    ('line_val_bp',       None,  None, 4, None,   0, 0, 0.01, None, VAL_ODDS, 0, 1),
-    ('3pm_un_a_soft',     '3pm', 'u',  6, None,   0, 0, None, None, None,     1, 0),
-    ('pra_3ag_even',      'pra', None, 0, None,   3, 0, None, None, EVEN,     0, 0),
+    ('ctx_am_l1',         None,  None, 5, 'lean',   0, -1, None, None, VAL_ODDS, 0, 0, 0),
+    ('line_val_bp',       None,  None, 4, None,     0,  0, 0.01, None, VAL_ODDS, 0, 1, 0),
+    ('pts_am_lean_even',  'pts', None, 5, 'lean',   0,  0, None, None, EVEN,     0, 0, 0),
+    ('reb_un_am_strong',  'reb', 'u',  5, 'strong', 0,  0, None, None, VAL_ODDS, 0, 0, 0),
+    ('3pm_un_a_soft',     '3pm', 'u',  6, None,     0,  0, None, None, None,     1, 0, 0),
+    ('pra_3ag_even',      'pra', None, 0, None,     3,  0, None, None, EVEN,     0, 0, 0),
+    ('ra_un_am_pace',     'ra',  'u',  5, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
 )
 
 
@@ -181,6 +193,34 @@ def preset_fwd(k):
 GRADE_NAME = {2: 'C', 3: 'B', 4: 'B+', 5: 'A-', 6: 'A', 7: 'A+'}
 
 
+def load_pit_ranks():
+    """Date-keyed pre-game team rankings from data/team_ranks_pit.json (build_team_ranks.py), or None when absent."""
+    if not os.path.exists(PIT_RANKS_PATH):
+        return None
+    try:
+        return json.load(open(PIT_RANKS_PATH))
+    except Exception:
+        return None
+
+
+def pit_opp_ranks(pit_doc, day_s, opp):
+    """Pre-game team ranks for `opp` on `day_s` ({'all': {m: rk}, 'L10': {m: rk}, ...}), or {} when unranked (<5 games or <20 teams)."""
+    if not pit_doc or not opp or not day_s:
+        return {}
+    days_map = pit_doc.get('days') or {}
+    through = pit_doc.get('through') or ''
+    snap = days_map.get(day_s) or (pit_doc.get('latest') if (through and day_s > through) else None)
+    if not snap:
+        return {}
+    mks = pit_doc.get('metrics') or ['pace', 'defrtg', 'ast', 'paint', 'tpa', 'fta']
+    out = {}
+    for wk, teams in snap.items():
+        arr = (teams or {}).get(opp)
+        if arr and len(arr) == len(mks):
+            out[wk] = dict(zip(mks, arr))
+    return out
+
+
 def grade_eval(row, day, games, logs, spreads, min_prev=8):
     """The grade and Signals of one lean row (no outcome used). None when the player has fewer than min_prev prior games."""
     pid, s_, team = row['pid'], row['stat'], row['team']
@@ -210,10 +250,10 @@ def grade_eval(row, day, games, logs, spreads, min_prev=8):
     kf = sum(sg[c] == ms for c in S.COUNTED)
     ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
     lv_i = S.level(row['p'])
-    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka), 'rank': rank}
+    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka), 'rank': rank, 'opp': opp}
 
 
-def side_metrics(row, ev, day_s=None, first_line=None):
+def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):
     """Per side ('o', 'u'): what the presets test, from one lean row (no outcome used). Edge and odds come from a stored sportsbook price only
     (the model's side, excluding S.EXCLUDED_PRICE_BOOKS); a side with no stored sportsbook price gets None for both, so it cannot meet an edge
     or odds gate. first_line (from clock 'f', or row['first_line']) computes `moved`: +1 toward this side, -1 against it, 0 flat/unknown."""
@@ -221,6 +261,8 @@ def side_metrics(row, ev, day_s=None, first_line=None):
     fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
     gr_abs = abs(ev['total'])
     rk = ev.get('rank')                         # opponent rank for this stat: soft matchup is 21+ for an Over, 10 or better for an Under (the board's filter)
+    opp_rks = pit_opp_ranks(pit_doc, day_s, ev.get('opp')) if pit_doc else {}
+    pace_l10 = opp_rks.get('L10', {}).get('pace') if opp_rks else ev.get('pace_l10')
     if first_line is None:
         first_line = row.get('first_line')
     line = row.get('line')
@@ -242,13 +284,13 @@ def side_metrics(row, ev, day_s=None, first_line=None):
                      'gr': ev['gr'] if ev['over_side'] == is_o else None,
                      'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced,
                      'soft': rk is not None and (rk >= S.RANK_SOFT if is_o else rk <= S.RANK_TOUGH),
-                     'moved': mv}
+                     'moved': mv, 'pace_l10': pace_l10}
     return out
 
 
 def preset_fail(pdef, sm):
     """None when the side passes the preset, else the first gate it misses, in plain words (the Track Record shows it)."""
-    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds, p_soft, p_moved = (*pdef, 0)[:12]
+    pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds, p_soft, p_moved, p_pace = (*pdef, 0, 0)[:13]
     if p_stat and sm['stat'] != p_stat:
         return 'other stat'
     if p_side and sm['side'] != p_side:
@@ -261,10 +303,16 @@ def preset_fail(pdef, sm):
         return 'signals below Lean'
     if p_ag and (not sm['sig_on'] or sm['kf'] < p_ag):
         return f'fewer than {p_ag} signals agree'
-    if p_lv and (not sm['sig_on'] or sm['lv'] < p_lv):
+    if p_lv == -1 and (not sm['sig_on'] or sm['lv'] != 1):
+        return 'Props Sim above L1'
+    if p_lv > 0 and (not sm['sig_on'] or sm['lv'] < p_lv):
         return f'Props Sim fell below L{p_lv}'
     if p_soft and not sm['soft']:
         return 'matchup not soft'
+    if p_pace:
+        prk = sm.get('pace_l10')
+        if prk is None or not (prk >= (31 - p_pace) if sm['side'] == 'o' else prk <= p_pace):
+            return f'L10 pace outside top {p_pace}'
     if p_moved == 1 and sm.get('moved', 0) != 1:
         return 'line did not move toward this side'
     if (p_ed is not None or p_emax is not None or p_odds) and sm['edge'] is None:
@@ -278,21 +326,22 @@ def preset_fail(pdef, sm):
     return None
 
 
-def preset_matches(row, ev, day_s, first_line=None):
+def preset_matches(row, ev, day_s, first_line=None, pit_doc=None):
     """Which #propboard quick-filter presets one lean row meets, per side (no outcome used):
     [{'side': 'o'|'u', 'ids': [preset ids], 'edge', 'am', 'priced'}], one entry per side (ids may be empty)."""
     out = []
-    for sm in side_metrics(row, ev, day_s, first_line).values():
+    for sm in side_metrics(row, ev, day_s, first_line, pit_doc).values():
         out.append({**sm, 'ids': [d[0] for d in PRESET_DEFS if preset_fail(d, sm) is None]})
     return out
 
 
-def build(days=None, logs=None, spreads=None, clock=None):
+def build(days=None, logs=None, spreads=None, clock=None, pit_doc=None):
     """clock: which look is graded, S.CLOCK (the lock, as the board showed it) for the record, 'c' (last look before tip) for the rebuilt view."""
     clock = clock or S.CLOCK
     days = S.load_days() if days is None else days
     logs = S.Logs() if logs is None else logs
     spreads = (load_lock_spreads(days) if clock == S.CLOCK else load_spreads()) if spreads is None else spreads
+    pit_doc = load_pit_ranks() if pit_doc is None else pit_doc
     T = lambda: defaultdict(S.Rec)
     allr, side, h1, h2, by_day = T(), defaultdict(S.Rec), T(), T(), defaultdict(T)
     agree, bystat, a3 = defaultdict(S.Rec), defaultdict(S.Rec), defaultdict(S.Rec)
@@ -342,7 +391,7 @@ def build(days=None, logs=None, spreads=None, clock=None):
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
             fl = first_lines.get((row['game'], pid, s_))
-            for m in preset_matches(row, ev, day_s, fl):
+            for m in preset_matches(row, ev, day_s, fl, pit_doc):
                 sd_s, ids = m['side'], m['ids']
                 win_s = over if sd_s == 'o' else not over
                 mkt_s = pm_ if sd_s == 'o' else 1.0 - pm_
@@ -365,9 +414,10 @@ def build(days=None, logs=None, spreads=None, clock=None):
         {'t': int(time.time()), 'half': half, 'plays': sorted(plays, key=lambda z: (z[0], z[1]), reverse=True)}
 
 
-def preset_plays(days, logs, spreads):
+def preset_plays(days, logs, spreads, pit_doc=None):
     """Every prop that met a #propboard preset at the first look or at the lock, and whether the record counted it.
     One row per (night, prop, side, preset): counted = 1 when it is in that preset's record; otherwise `why` says what kept it out."""
+    pit_doc = load_pit_ranks() if pit_doc is None else pit_doc
     rows = []
     for day_s in sorted(days):
         d = days[day_s]
@@ -384,7 +434,7 @@ def preset_plays(days, logs, spreads):
             if row is None or row['p'] is None or row['p_mkt'] is None:
                 return None, {}
             ev = grade_eval(dict(row), day, games, logs, spreads, 0)
-            return ev, side_metrics(row, ev, day_s, fl)
+            return ev, side_metrics(row, ev, day_s, fl, pit_doc)
 
         for (gid, pid, s_), cl in sorted(by.items(), key=lambda z: (str(z[0][0]), z[0][1], z[0][2])):
             f, c = cl.get('f'), cl.get(S.CLOCK)
