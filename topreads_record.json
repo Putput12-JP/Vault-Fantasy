@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-17T00:24:11Z",
- "generated_ct": "Wed Dec 16, 6:24 PM CT",
+ "generated": "2026-12-17T00:39:31Z",
+ "generated_ct": "Wed Dec 16, 6:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 9900,
- "pending": 290,
+ "ledger_rows": 9901,
+ "pending": 291,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 805,
@@ -924,25 +924,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:310343|sp|home",
-     "game": "FRES @ USA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "USA +5.5",
-     "line": 5.5,
-     "book": "DraftKings",
-     "price": -110,
-     "fired_ct": "Thu Dec 10, 6:36 PM CT",
-     "fired_utc": "2026-12-11T00:36:20Z",
-     "hours_before": 143.89,
-     "expires_ct": "Wed Dec 16, 6:30 PM CT",
-     "start_utc": "2026-12-17T00:30:00Z",
-     "price_to_beat": 102
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:310324|sp|home",
      "game": "IOWA @ TENN",
      "sport": "cfb",
@@ -1062,25 +1043,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:310343|sp|home",
-     "game": "FRES @ USA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "USA +5.5",
-     "line": 5.5,
-     "book": "DraftKings",
-     "price": -110,
-     "fired_ct": "Thu Dec 10, 6:36 PM CT",
-     "fired_utc": "2026-12-11T00:36:20Z",
-     "hours_before": 143.89,
-     "expires_ct": "Wed Dec 16, 6:30 PM CT",
-     "start_utc": "2026-12-17T00:30:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310324|sp|home",
      "game": "IOWA @ TENN",
      "sport": "cfb",
@@ -1124,7 +1086,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2413,
+  "rows": 2417,
   "record": {
    "n": 1221,
    "w": 611,
@@ -1156,10 +1118,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 16, 6:08 PM CT",
-   "cfb": "Wed Dec 16, 6:08 PM CT",
-   "nba": "Wed Dec 16, 6:08 PM CT",
-   "nfl": "Wed Dec 16, 6:00 PM CT"
+   "cbb": "Wed Dec 16, 6:38 PM CT",
+   "cfb": "Wed Dec 16, 6:38 PM CT",
+   "nba": "Wed Dec 16, 6:38 PM CT",
+   "nfl": "Wed Dec 16, 6:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
