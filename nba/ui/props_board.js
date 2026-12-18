@@ -8,7 +8,7 @@
 window.PBX = (() => {
   const LS = 'nba-pbx-f';
   try{ localStorage.removeItem('nba-pbx-classic'); }catch(e){}   // the classic table is gone; forget a saved choice of it
-  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null, maxEdge: null};
+  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null, maxEdge: null, paceL10: null};
   const load = () => { try{ const f = JSON.parse(localStorage.getItem(LS)); return f ? {...FDEF, ...f, ven: {...FDEF.ven, ...(f.ven || {})}} : JSON.parse(JSON.stringify(FDEF)); }catch(e){ return JSON.parse(JSON.stringify(FDEF)); } };
   const S = {stat: 'all', side: 'all', game: 'all', q: '', sort: 'edge', dir: -1, limit: 60, fOpen: false, f: load(), open: null, mPreset: null};
   const save = () => { try{ localStorage.setItem(LS, JSON.stringify(S.f)); }catch(e){} };
@@ -51,6 +51,9 @@ window.PBX = (() => {
     }
     return RK;
   }
+  // the opponent's L10 pace rank (team_ranks.json, 30 = fastest) must sit in the top N for the side: the fast end for an over, the slow end for an under.
+  // Exact mirror of preset_fail in scripts/build_prop_grades.py (prk >= 31 - N for an over, prk <= N for an under); a missing rank fails.
+  const paceAligned = (opp, side, n) => { const T = opp && trGet(), z = T && T.teams[opp] && T.teams[opp].L10 && T.teams[opp].L10.pace, rk = z ? z[0] : null; return rk != null && (side === 'o' ? rk >= 31 - n : rk <= n); };
   const oppGood = (rk, side) => !rk ? 0 : side === 'o' ? (rk >= 21 ? 1 : rk <= 10 ? -1 : 0) : (rk <= 10 ? 1 : rk >= 21 ? -1 : 0);
 
   // rows: one per prop and side, rebuilt when the board changes
@@ -109,7 +112,8 @@ window.PBX = (() => {
     if (f.sig !== 'any') o.push(['sig', {strong: 'Signals: Strong', lean: 'Signals: Lean or Strong', notag: 'Signals: not Against'}[f.sig] || 'Signals']);
     if (f.grade != null) o.push(['grade', f.grade >= 7 ? 'Grade A+' : `Grade ${grName(f.grade)} or better`]);
     if (f.agree != null) o.push(['agree', f.agree === 4 ? 'All 4 checks agree' : `${f.agree}+ of 4 checks agree`]);
-    if (f.lvl != null) o.push(['lvl', f.lvl === 4 ? 'Props Sim L4' : `Props Sim L${f.lvl}+`]);
+    if (f.lvl != null) o.push(['lvl', f.lvl === -1 ? 'Props Sim L1 only' : f.lvl === 4 ? 'Props Sim L4' : `Props Sim L${f.lvl}+`]);
+    if (f.paceL10 != null) o.push(['paceL10', `Opponent L10 pace top ${f.paceL10}`]);
     if (f.moved !== 'any') o.push(['moved', f.moved === 'with' ? 'Line moved toward side' : 'Line moved against side']);
     return o;
   }
@@ -145,6 +149,7 @@ window.PBX = (() => {
       if (f.maxEdge != null && !(ed != null && ed * 100 < f.maxEdge - 1e-9)) return false;
       if (f.minGap != null && !(x.diff != null && x.diff >= f.minGap)) return false;
       if (f.minL10 != null){ const h = hits(x).L10; if (!h || h.pct * 100 < f.minL10) return false; }
+      if (f.paceL10 != null && !paceAligned(x.opp, x.side, f.paceL10)) return false;
       if (f.oppFav && !(x.orank && oppGood(x.orank[0], x.side) > 0)) return false;
       if (oMin != null || oMax != null){ const a = preOn ? (x.rec && (x.side === 'o' ? r.pm > .5 : r.pm <= .5) ? amNum(x.rec.price) : null) : amOf(x.best); if (a == null) return false; if (oMin != null && amP(a) > amP(oMin) + 1e-9) return false; if (oMax != null && amP(a) < amP(oMax) - 1e-9) return false; }
       if (f.healthy && r.inj && !/^available$/i.test(r.inj)) return false;
@@ -156,7 +161,7 @@ window.PBX = (() => {
         if (f.sig === 'lean' && S2.tier !== 'strong' && S2.tier !== 'lean') return false;
         if (f.sig === 'notag' && S2.tier === 'against') return false;
         if (f.agree != null && S2.kf < f.agree) return false;
-        if (f.lvl != null && S2.lv < f.lvl) return false;
+        if (f.lvl === -1 ? S2.lv !== 1 : f.lvl != null && S2.lv < f.lvl) return false;     // -1 is the Sim L1-only gate (build_prop_grades.py p_lv == -1)
       }
       if (f.grade != null){ const G2 = rowGrade(x); if (!G2 || G2.over !== (x.side === 'o') || Math.abs(G2.t) < f.grade) return false; }      // the grade sits on the side its points favour
       if (f.moved !== 'any'){ const d = x.sc.dm; if (!d) return false; if ((f.moved === 'with') !== (x.side === 'o' ? d < 0 : d > 0)) return false; }   // a falling line makes the over easier
@@ -216,7 +221,8 @@ window.PBX = (() => {
       <div><h6>Prop signals (model's side)</h6><div>${o('sig', 'any', 'Any', f.sig === 'any')}${o('sig', 'strong', 'Strong', f.sig === 'strong')}${o('sig', 'lean', 'Lean or Strong', f.sig === 'lean')}${o('sig', 'notag', 'Not Against', f.sig === 'notag')}</div></div>
       <div><h6>Prop grade (v2)</h6><div>${o('grade', 'null', 'Any', f.grade == null)}${[4, 5, 6].map(v => o('grade', v, grName(v) + ' or better', f.grade === v)).join('')}${o('grade', 7, 'A+', f.grade === 7)}</div></div>
       <div><h6>Checks agreeing (of 4)</h6><div>${o('agree', 'null', 'Any', f.agree == null)}${[1, 2, 3].map(v => o('agree', v, v + '+', f.agree === v)).join('')}${o('agree', 4, 'All 4', f.agree === 4)}</div></div>
-      <div><h6>Props Sim level (model's side)</h6><div>${o('lvl', 'null', 'Any', f.lvl == null)}${[2, 3].map(v => o('lvl', v, `L${v}+`, f.lvl === v)).join('')}${o('lvl', 4, 'L4', f.lvl === 4)}</div></div>
+      <div><h6>Props Sim level (model's side)</h6><div>${o('lvl', 'null', 'Any', f.lvl == null)}${o('lvl', -1, 'L1 only', f.lvl === -1)}${[2, 3].map(v => o('lvl', v, `L${v}+`, f.lvl === v)).join('')}${o('lvl', 4, 'L4', f.lvl === 4)}</div></div>
+      <div><h6>Opponent rankings: L10 pace (top N for the side)</h6><div>${o('paceL10', 'null', 'Any', f.paceL10 == null)}${[5, 8, 10, 12].map(v => o('paceL10', v, 'Top ' + v, f.paceL10 === v)).join('')}</div></div>
       <div><h6>Player and matchup</h6><div>${o('oppFav', 1, 'Soft matchup', f.oppFav)}${o('healthy', 1, 'No injury tag', f.healthy)}${o('starters', 1, 'Starters only', f.starters)}${o('watch', 1, '★ Watching only', f.watch)}</div></div>
       <div class="ft"><span class="muted">${n.toLocaleString()} props match. Venues change which price counts as best.</span><button type="button" class="btn" data-freset="1">Reset</button><button type="button" class="btn primary" data-fdone="1">Done</button></div></div>`;
   }
@@ -240,8 +246,13 @@ window.PBX = (() => {
   // ── opponent rankings (data/team_ranks.json, build_team_ranks.py) and the game-stat ranges of the data-dive Filters panel ──
   // Rank 30 is always the friendliest side for an over (fastest pace, the most allowed, the worst defense). Ranks are as of today, not as of each game.
   let TRK;                                            // undefined = not asked yet, 'loading', null = unavailable, else the file
+  function trEmbedded(){                              // embedded copy (render_app.py TRANKS0): no fetch lag. Read lazily, never at load, so declaration order cannot throw
+    try { return typeof TRANKS0 !== 'undefined' && TRANKS0 && TRANKS0.teams ? TRANKS0 : null; } catch (e) { return null; }
+  }
   function trGet(){
     if (TRK !== undefined) return TRK === 'loading' ? null : TRK;
+    const emb = trEmbedded();
+    if (emb) { TRK = emb; return TRK; }
     TRK = 'loading';
     const raw = `https://raw.githubusercontent.com/${typeof H0 !== 'undefined' && H0 && H0.repo ? H0.repo : 'Putput12-JP/Vault-Fantasy'}/main/nba/data/team_ranks.json`;
     fetch('data/team_ranks.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch(raw, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null))
@@ -1380,18 +1391,28 @@ window.PBX = (() => {
   // Quick-filter presets: every preset clears a 65%+ season win rate AND beats the no-vig market with positive ROI across both halves and all
   // three thirds of the season under the Hybrid T-15 -> T-10 lock (2026-12-16 audit: retired AST Under A -250..-115 at 63.0%, R+A Under A- Lean
   // Sim L4 at 62.3%, and vig-heavy 3PM Under B+ Sim L4 at +1.3% ROI; added Line Value · B+ · Edge 1%+ · line moved toward side · -160 to +115).
-  // Mirrors PRESET_DEFS in scripts/build_prop_grades.py.
-  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav', 'moved'];
+  // 7-preset suite, same order and parameters as PRESET_DEFS in scripts/build_prop_grades.py (a test compares the two).
+  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav', 'moved', 'paceL10'];
   const MKT_NAME = {all: 'All markets', pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'};
   const MPRESETS = {
     all: [
+      {id: 'ctx_am_l1', mkt: 1, lbl: '★ A- · Lean · Sim L1', tip: 'All markets · Grade A- or better · signals Lean or Strong · Props Sim level 1 only · odds -160 to +115', f: {grade: 5, sig: 'lean', agree: null, lvl: -1, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
       {id: 'line_val_bp', mkt: 1, lbl: '★ Line value · B+ · Edge 1%+', tip: 'All markets · Grade B+ or better · Edge 1%+ · line moved toward side · odds -160 to +115 (season to 12/15: 65.3%, 96-51, +20.5% ROI)', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 1, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'with'}},
+    ],
+    pts: [
+      {id: 'pts_am_lean_even', mkt: 1, lbl: '★ A- · Lean · -125 to +125', tip: 'PTS either side · Grade A- or better · signals Lean or Strong · odds -125 to +125', f: {grade: 5, sig: 'lean', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
+    ],
+    reb: [
+      {id: 'reb_un_am_strong', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'REB Under · Grade A- or better · signals Strong · odds -160 to +115', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
     ],
     '3pm': [
       {id: '3pm_un_a_soft', mkt: 1, side: 'u', lbl: '★ Under · A · Soft matchup', tip: '3PM Under · Grade A or better · soft matchup (season to 12/15: 76.8%, 116-35, +13.8% ROI)', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '', oMax: '', oppFav: true, moved: 'any'}},
     ],
     pra: [
       {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125 (season to 12/15: 68.8%, 55-25, +25.9% ROI)', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
+    ],
+    ra: [
+      {id: 'ra_un_am_pace', mkt: 1, side: 'u', lbl: '★ Under · A- · Slow pace', tip: 'R+A Under · Grade A- or better · opponent L10 pace in the slowest 10 · odds -160 to +115', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
     ],
   };
   // every preset sets every preset key (a key it leaves out is the default), and knows its market
@@ -2200,6 +2221,7 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
     trackCard,
     gradeCard,
     presetCard,
+    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, filtered},   // test hook (tests/props_board.test.mjs)
     gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); const pr = $('tppr'); if (pr && pr.querySelector('.ppl')) pplDraw(pr); },   // a board refresh can bring a new lock
   };
 })();
