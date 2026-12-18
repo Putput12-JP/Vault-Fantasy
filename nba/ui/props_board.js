@@ -245,9 +245,14 @@ window.PBX = (() => {
   }
   // ── opponent rankings (data/team_ranks.json, build_team_ranks.py) and the game-stat ranges of the data-dive Filters panel ──
   // Rank 30 is always the friendliest side for an over (fastest pace, the most allowed, the worst defense). Ranks are as of today, not as of each game.
-  let TRK = typeof TRANKS0 !== 'undefined' && TRANKS0 && TRANKS0.teams ? TRANKS0 : undefined;   // embedded copy (render_app.py): no fetch lag; the fetch below is the fallback. undefined = not asked yet, 'loading', null = unavailable, else the file
+  let TRK;                                            // undefined = not asked yet, 'loading', null = unavailable, else the file
+  function trEmbedded(){                              // embedded copy (render_app.py TRANKS0): no fetch lag. Read lazily, never at load, so declaration order cannot throw
+    try { return typeof TRANKS0 !== 'undefined' && TRANKS0 && TRANKS0.teams ? TRANKS0 : null; } catch (e) { return null; }
+  }
   function trGet(){
     if (TRK !== undefined) return TRK === 'loading' ? null : TRK;
+    const emb = trEmbedded();
+    if (emb) { TRK = emb; return TRK; }
     TRK = 'loading';
     const raw = `https://raw.githubusercontent.com/${typeof H0 !== 'undefined' && H0 && H0.repo ? H0.repo : 'Putput12-JP/Vault-Fantasy'}/main/nba/data/team_ranks.json`;
     fetch('data/team_ranks.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch(raw, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null))

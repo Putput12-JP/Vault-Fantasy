@@ -170,3 +170,33 @@ test('MPRESETS mirror PRESET_DEFS in scripts/build_prop_grades.py: same order, s
       oMin: odds ? am(odds[0]) : '', oMax: odds ? am(odds[1]) : '', oppFav: !!soft, moved: moved ? 'with' : 'any', paceL10: pace || null }, id + ' filters');
   });
 });
+
+test('boot order: TRANKS0 is declared before the props board IIFE in the template and the rendered page', () => {
+  const tpl = fs.readFileSync(new URL('../nba/ui/projections.template.html', import.meta.url), 'utf8');
+  const decl = [...tpl.matchAll(/^const TRANKS0 = \/\*TEAMRANKS\*\/null;/gm)];
+  assert.equal(decl.length, 1, 'exactly one TRANKS0 declaration in the template');
+  assert.equal([...tpl.matchAll(/^const TR0 = /gm)].length, 1, 'the track ledger TR0 is still declared once');
+  const pb = tpl.indexOf('\n/*PROPS_BOARD_JS*/');
+  assert.ok(pb > 0 && decl[0].index < pb, 'template: TRANKS0 declared before /*PROPS_BOARD_JS*/');
+
+  const html = fs.readFileSync(new URL('../nba/projections.html', import.meta.url), 'utf8');
+  const m = html.match(/<script id="vault-app-src"[^>]*>([\s\S]*?)<\/script>/);
+  assert.ok(m, 'rendered page has <script id="vault-app-src">');
+  const src = m[1];
+  const d2 = [...src.matchAll(/^const TRANKS0 = /gm)];
+  assert.equal(d2.length, 1, 'exactly one TRANKS0 declaration in vault-app-src');
+  const pbx = src.indexOf('window.PBX = (() => {');
+  assert.ok(pbx > 0 && d2[0].index < pbx, 'rendered: TRANKS0 declared before window.PBX');
+  new vm.Script(src, { filename: 'vault-app-src.js' });   // node --check equivalent: parses without SyntaxError
+});
+
+test('boot: props board IIFE does not throw when TRANKS0 is declared after it (temporal dead zone safe)', () => {
+  const ctx = { console, localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, location: { hash: '' }, addEventListener() {},
+    matchMedia: () => ({ matches: false, addEventListener() {} }), fetch: () => Promise.reject(new Error('no net')),
+    document: { head: { appendChild() {} }, createElement: () => ({}), getElementById: () => null, addEventListener() {} } };
+  ctx.amP = a => { a = +a; return a > 0 ? 100 / (a + 100) : -a / (-a + 100); };
+  ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext(PB_SRC + '\nconst TRANKS0 = ' + JSON.stringify(trDoc()) + ';', ctx);   // old top-level read threw ReferenceError here
+  assert.ok(ctx.PBX && ctx.PBX._t, 'window.PBX exists after boot');
+  assert.equal(ctx.PBX._t.trGet().teams.OPP_FAST.L10.pace[0], 30, 'lazy read still uses the embedded file');
+});

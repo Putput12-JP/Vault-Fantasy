@@ -3668,6 +3668,7 @@ const GP2_MODEL = /*GP2MODEL*/null;   // minutes GP2 trees (data/minutes_gp2_mod
 const ROT_MODEL = /*ROTMODEL*/null;   // rotation model (data/rotation_minutes_model.json): P(plays) inside GP / M6 soft-norm
 /*MINUTES_GBM_JS*/
 /*ROTATION_MINUTES_JS*/
+const TRANKS0 = /*TEAMRANKS*/null;                         // opponent rankings (build_team_ranks.py), embedded so #propboard filters and presets have zero fetch lag
 /*PROPS_BOARD_JS*/
 const MS = /*STATE*/null;       // prop model v2 state: team defense / pace / scoring, player shooting / minutes swing (build_model_state.py)
 const EAST = ['ATL','BOS','BKN','CHA','CHI','CLE','DET','IND','MIA','MIL','NY','ORL','PHI','TOR','WSH'];
@@ -4840,7 +4841,6 @@ const PART_LABEL = {base: 'Minutes × rate', opp: 'Opponent defense', pace: 'Pac
 // Shot-diet matchup term (docs/matchup-live.md; scripts/pricing.py matchup_idx / matchup_term are the same arithmetic, check_matchup_js_parity.py proves it).
 const MT = /*MATCHUP*/null;
 const TA = /*TEAMALLOW*/null;                           // team allowance for points and rebounds (build_team_allowance.py)
-const TRANKS0 = /*TEAMRANKS*/null;                         // opponent rankings (build_team_ranks.py), embedded so #propboard filters and presets have zero fetch lag
 // MATCHUP-IDX-START
 function matchupIdx(dd, mt, pid, opp, s){
   if (!dd || !mt || !mt.enabled || !mt.stats || !mt.stats[s] || !opp || (s !== '3pm' && s !== 'ast')) return null;
