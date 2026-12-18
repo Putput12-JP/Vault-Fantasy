@@ -203,8 +203,80 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(G.preset_fwd('pra_3ag_even'), G.MPRESET_FWD)
         self.assertEqual(G.preset_fwd('3pm_un_a_soft'), '2026-12-14')
         self.assertEqual(G.preset_fwd('line_val_bp'), '2026-12-16')
-        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-16')
-        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['line_val_bp', '3pm_un_a_soft', 'pra_3ag_even'])
+        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-17')
+        self.assertEqual(G.preset_fwd('ctx_am_l1'), '2026-12-17')
+        self.assertEqual(G.preset_fwd('ra_un_am_pace'), '2026-12-17')
+        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['ctx_am_l1', 'line_val_bp', 'pts_am_lean_even', 'reb_un_am_strong', '3pm_un_a_soft', 'pra_3ag_even', 'ra_un_am_pace'])
+
+    def _sm(self, **kw):
+        sm = {'stat': 'ra', 'side': 'u', 'gr_pts': 5, 'sig_on': True, 'tier': 'lean', 'kf': 2, 'lv': 1, 'edge': 0.03, 'am': -110.0, 'priced': True,
+              'soft': False, 'moved': 0, 'pace_l10': 5}
+        sm.update(kw)
+        return sm
+
+    def test_preset_fail_sim_l1_only(self):
+        d = G.PDEF['ctx_am_l1']
+        self.assertEqual(d[6], -1)
+        self.assertIsNone(G.preset_fail(d, self._sm(lv=1)))
+        self.assertEqual(G.preset_fail(d, self._sm(lv=2)), 'Props Sim above L1')
+        self.assertEqual(G.preset_fail(d, self._sm(lv=4)), 'Props Sim above L1')
+        self.assertEqual(G.preset_fail(d, self._sm(lv=1, sig_on=False)), 'signals below Lean')
+        self.assertEqual(G.preset_fail(('t', None, None, 0, None, 0, -1, None, None, None, 0, 0, 0), self._sm(lv=1, sig_on=False)), 'Props Sim above L1')
+        self.assertEqual(G.preset_fail(('t', None, None, 0, None, 0, 2, None, None, None, 0, 0, 0), self._sm(lv=1)), 'Props Sim fell below L2')   # lvl > 0 keeps >=
+
+    def test_preset_fail_l10_pace_top_n_aligned(self):
+        d = G.PDEF['ra_un_am_pace']
+        self.assertEqual(d[-1], 10)
+        self.assertIsNone(G.preset_fail(d, self._sm(side='u', pace_l10=10)))        # Under: slowest 10 (rank <= 10)
+        self.assertIsNone(G.preset_fail(d, self._sm(side='u', pace_l10=1)))
+        self.assertEqual(G.preset_fail(d, self._sm(side='u', pace_l10=11)), 'L10 pace outside top 10')
+        self.assertEqual(G.preset_fail(d, self._sm(side='u', pace_l10=None)), 'L10 pace outside top 10')
+        over = ('t', 'ra', None, 0, None, 0, 0, None, None, None, 0, 0, 10)
+        self.assertIsNone(G.preset_fail(over, self._sm(side='o', pace_l10=21)))     # Over: fastest 10 (rank >= 21)
+        self.assertIsNone(G.preset_fail(over, self._sm(side='o', pace_l10=30)))
+        self.assertEqual(G.preset_fail(over, self._sm(side='o', pace_l10=20)), 'L10 pace outside top 10')
+        self.assertEqual(G.preset_fail(over, self._sm(side='o', pace_l10=None)), 'L10 pace outside top 10')
+        self.assertEqual(G.preset_fail(over, self._sm(side='o')), 'L10 pace outside top 10')   # rank 5 is the wrong end for an Over
+
+    def test_pit_opp_ranks_lookup_and_latest_fallback(self):
+        mk = ['pace', 'defrtg', 'ast', 'paint', 'tpa', 'fta']
+        doc = {'through': '2026-12-10', 'metrics': mk,
+               'days': {'2026-12-05': {'all': {'IND': [1, 2, 3, 4, 5, 6]}, 'L10': {'IND': [7, 8, 9, 10, 11, 12]}}},
+               'latest': {'all': {'IND': [30, 29, 28, 27, 26, 25]}, 'L10': {'IND': [21, 22, 23, 24, 25, 26]}}}
+        r = G.pit_opp_ranks(doc, '2026-12-05', 'IND')
+        self.assertEqual(r['L10']['pace'], 7)
+        self.assertEqual(r['all']['fta'], 6)
+        self.assertEqual(G.pit_opp_ranks(doc, '2026-12-11', 'IND')['L10']['pace'], 21)      # after 'through': the latest snapshot
+        self.assertEqual(G.pit_opp_ranks(doc, '2026-12-08', 'IND'), {})                      # inside the season but unranked that day: no fallback
+        self.assertEqual(G.pit_opp_ranks(doc, '2026-12-05', 'BOS'), {})
+        self.assertEqual(G.pit_opp_ranks(doc, '2026-12-05', None), {})
+        self.assertEqual(G.pit_opp_ranks(None, '2026-12-05', 'IND'), {})
+        sm = G.side_metrics({'p_mkt': 0.5, 'p': 0.6, 'stat': 'ra', 'price': '-110'}, {'total': 5, 'over_side': True, 'gr': 'A-', 'ms': 'O', 'kf': 2, 'lv': 1, 'tier': 'lean', 'rank': 15, 'opp': 'IND'}, '2026-12-05', pit_doc=doc)
+        self.assertEqual(sm['o']['pace_l10'], 7)
+
+    def test_team_ranks_pit_zero_lookahead(self):
+        import build_team_ranks as TR
+        self.assertEqual((TR.MIN_PIT_GAMES, TR.MIN_PIT_TEAMS), (5, 20))
+        teams = [f'T{i:02d}' for i in range(24)]
+        gm = lambda v: {m: v for m, _, _ in TR.METRICS}
+        # 6 games each on 2026-12-01..06; team i has pace i in every game, except a 7th game on 12-07 with a wild value
+        games = {t: [(f'2026-12-0{d}', gm(float(i))) for d in range(1, 7)] + [('2026-12-07', gm(1000.0 - 40 * i))] for i, t in enumerate(teams)}
+        before = TR.pit_for_day(games, '2026-12-07')
+        self.assertEqual(set(before), {'all', 'L5', 'L10', 'L15'})
+        self.assertEqual(before['all']['T00'][0], 1)
+        self.assertEqual(before['all']['T23'][0], 30)                   # 24 teams: ranks spread onto 1..30
+        # the day's own game is never read: a game ON day_s does not move the ranks before it
+        same = TR.pit_for_day({t: gl[:-1] for t, gl in games.items()}, '2026-12-07')
+        self.assertEqual(before, same)
+        # after the 7th game the wild value flips the order, proving it is read only strictly after
+        after = TR.pit_for_day(games, '2026-12-08')
+        self.assertEqual((after['L5']['T23'][0], after['L5']['T00'][0]), (1, 30))
+        # min_games: day with only 5 prior games qualifies (>= 5); 4 prior does not
+        self.assertTrue(TR.pit_for_day(games, '2026-12-06'))
+        self.assertEqual(TR.pit_for_day(games, '2026-12-05'), {})
+        # min_teams: 19 eligible teams is not enough
+        self.assertEqual(TR.pit_for_day({t: games[t] for t in teams[:19]}, '2026-12-07'), {})
+        self.assertTrue(TR.pit_for_day({t: games[t] for t in teams[:20]}, '2026-12-07'))
 
     def test_side_metrics_excludes_polymarket_and_scores_line_move(self):
         ev = {'total': 4, 'over_side': True, 'gr': 'B+', 'ms': 'O', 'kf': 2, 'lv': 3, 'tier': 'lean', 'rank': 15}

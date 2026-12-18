@@ -24,6 +24,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, '..', 'data')
 RAW = os.path.join(HERE, '..', 'raw', 'hoopr')
 OUT = os.path.join(DATA, 'team_ranks.json')
+OUT_PIT = os.path.join(DATA, 'team_ranks_pit.json')
+MIN_PIT_GAMES = 5
+MIN_PIT_TEAMS = 20
 
 METRICS = [('pace', 'Pace', 'Possessions per game. 30th = fastest'), ('defrtg', 'DefRtg', 'Points allowed per 100 possessions. 30th = worst defense'),
            ('ast', 'Ast allowed', 'Assists allowed per game. 30th = most'), ('paint', 'Paint pts allowed', 'Points in the paint allowed per game. 30th = most'),
@@ -70,6 +73,29 @@ def load(season):
     return games
 
 
+def pit_for_day(games_asc, day_s, min_g=MIN_PIT_GAMES):
+    """Strictly pre-game 1..30 team ranks before day_s (only games with date < day_s, requiring min_g prior games and >=20 ranked teams).
+    Compact form: {window: {team: [pace_rk, defrtg_rk, ast_rk, paint_rk, tpa_rk, fta_rk]}}."""
+    prior = {t: [g for g in gl if g[0] < day_s] for t, gl in games_asc.items()}
+    elig = {t: gl for t, gl in prior.items() if len(gl) >= min_g}
+    if len(elig) < MIN_PIT_TEAMS:
+        return {}
+    nt = len(elig)
+    mks = [m for m, _, _ in METRICS]
+    out = {}
+    for wk, n in WINDOWS:
+        vals = {}
+        for t, gl in elig.items():
+            sel = gl if n is None else gl[-n:]
+            vals[t] = {m: sum(g[1][m] for g in sel if g[1][m] is not None) / len([g for g in sel if g[1][m] is not None]) for m in mks}
+        rks = defaultdict(dict)
+        for m in mks:
+            for i, (t, _) in enumerate(sorted(vals.items(), key=lambda kv: kv[1][m])):
+                rks[t][m] = round(1 + i * 29 / (nt - 1)) if nt != 30 else (i + 1)
+        out[wk] = {t: [rks[t][m] for m in mks] for t in sorted(elig)}
+    return out
+
+
 def main():
     if '--season' in sys.argv:
         cur = int(sys.argv[sys.argv.index('--season') + 1])
@@ -89,10 +115,18 @@ def main():
         for m, _, _ in METRICS:
             for i, (t, v) in enumerate(sorted(vals.items(), key=lambda kv: kv[1][m])):
                 out[t].setdefault(wk, {})[m] = [i + 1, round(v[m], 2)]
-    doc = {'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'), 'season': cur, 'through': through,
+    gen = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+    doc = {'generated': gen, 'season': cur, 'through': through,
            'windows': [w for w, _ in WINDOWS], 'metrics': [{'k': k, 'l': l, 'h': h} for k, l, h in METRICS], 'teams': out}
     json.dump(doc, open(OUT, 'w'), separators=(',', ':'))
-    print(f'wrote {os.path.relpath(OUT)}: {len(out)} teams through {through}')
+    games_asc = {t: sorted(gl, key=lambda g: g[0]) for t, gl in games.items()}
+    all_days = sorted({g[0] for gl in games_asc.values() for g in gl})
+    pit_days = {d: p for d in all_days if (p := pit_for_day(games_asc, d))}
+    pit_doc = {'generated': gen, 'season': cur, 'through': through, 'min_games': MIN_PIT_GAMES,
+               'windows': [w for w, _ in WINDOWS], 'metrics': [m for m, _, _ in METRICS],
+               'days': pit_days, 'latest': pit_for_day(games_asc, '9999-99-99')}
+    json.dump(pit_doc, open(OUT_PIT, 'w'), separators=(',', ':'))
+    print(f'wrote {os.path.relpath(OUT)} & {os.path.relpath(OUT_PIT)}: {len(out)} teams, {len(pit_days)} PIT slates through {through}')
 
 
 if __name__ == '__main__':
