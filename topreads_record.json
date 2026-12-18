@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-18T17:09:21Z",
- "generated_ct": "Fri Dec 18, 11:09 AM CT",
+ "generated": "2026-12-18T17:39:39Z",
+ "generated_ct": "Fri Dec 18, 11:39 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10135,
- "pending": 385,
+ "ledger_rows": 10136,
+ "pending": 386,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 813,
@@ -897,6 +897,25 @@
      "expires_ct": "Sat Dec 19, 7:20 PM CT",
      "start_utc": "2026-12-20T01:20:00Z",
      "price_to_beat": 146
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:5906|rec_yd|2026w15|under",
+     "game": "Dawson Knox (BUF TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 12.5 Receiving yards",
+     "line": 12.5,
+     "book": "BetMGM",
+     "price": -120,
+     "fired_ct": "Fri Dec 18, 11:38 AM CT",
+     "fired_utc": "2026-12-18T17:38:29Z",
+     "hours_before": 31.69,
+     "expires_ct": "Sat Dec 19, 7:20 PM CT",
+     "start_utc": "2026-12-20T01:20:00Z",
+     "price_to_beat": 146
     }
    ]
   },
@@ -1143,7 +1162,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2482,
+  "rows": 2483,
   "record": {
    "n": 1265,
    "w": 635,
@@ -1175,10 +1194,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Dec 18, 11:08 AM CT",
-   "cfb": "Fri Dec 18, 11:08 AM CT",
-   "nba": "Fri Dec 18, 11:08 AM CT",
-   "nfl": "Fri Dec 18, 11:00 AM CT"
+   "cbb": "Fri Dec 18, 11:38 AM CT",
+   "cfb": "Fri Dec 18, 11:38 AM CT",
+   "nba": "Fri Dec 18, 11:38 AM CT",
+   "nfl": "Fri Dec 18, 11:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
