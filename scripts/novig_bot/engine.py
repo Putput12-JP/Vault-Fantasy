@@ -115,7 +115,22 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
-def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3):
+def reconcile(led, reader, sleep=time.sleep):
+    """Look again at live orders that were sent but never confirmed, so caps, the loss stop and settlement use what really filled.
+    One status read each (no waiting); anything still unclear stays unconfirmed. Returns how many rows it confirmed."""
+    from . import exec_live
+    n = 0
+    for r in led['rows'].values():
+        if r.get('mode') != 'live' or not r.get('unconfirmed') or not r.get('order_id') or r.get('settled'):
+            continue
+        res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=1, sleep=sleep)
+        if res is not None:
+            exec_live.apply_confirm(r, res)
+            n += 1
+    return n
+
+
+def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3, http=None):
     cfg = C.load(args.config, env)
     mode = 'live' if args.live else 'dry'
     host = C.host(env)
@@ -131,6 +146,11 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     else:
         doc = fetch(PLAYS_URL)
     led = L.load(args.state)
+    reader = None
+    if mode == 'live':
+        from .account import Reader
+        reader = Reader(env, http)
+        reconcile(led, reader, sleep)                # before settling and before the caps: real fills, not the worst case
     L.settle(led, doc, mode)
     halted = 'kill switch' if cfg['kill_switch'] else None
     lost_today = -sum(r['pnl_usd'] for r in led['rows'].values()
@@ -167,7 +187,10 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         else:
             r = dict(row, attempts=prev_attempts + 1, order=body, response=ans, http=status)
             if status == 201:
-                r.update(unconfirmed=True, filled=row['qty'], order_id=(ans or {}).get('orderId') if isinstance(ans, dict) else None)
+                oid = (ans or {}).get('orderId') if isinstance(ans, dict) else None
+                r.update(unconfirmed=True, filled=row['qty'], order_id=oid)
+                if oid:                              # queued is not filled: read the order's final status and its fills
+                    exec_live.apply_confirm(r, exec_live.confirm(reader, oid, row['qty'], sleep=sleep))
             elif 400 <= status < 500:                # definitely refused: nothing is open, a retry is allowed up to max_attempts
                 r.update(filled=0, failed=True, cost_usd=0)
             else:
@@ -186,6 +209,12 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
 
 def report(args):
     led = L.load(args.state)
+    from . import account
+    if account.configured() and any(r.get('mode') == 'live' and r.get('unconfirmed') for r in led['rows'].values()):
+        try:
+            print('confirmed %d sent orders' % reconcile(led, account.Reader()))
+        except Exception as e:
+            print('could not confirm sent orders: %s' % safe_error(e), file=sys.stderr)
     try:
         doc = get_json(PLAYS_URL) if not args.plays else json.load(open(args.plays))
         for mode in ('dry', 'live'):
