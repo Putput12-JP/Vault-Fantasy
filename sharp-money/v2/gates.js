@@ -41,6 +41,11 @@
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
     PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
     PRESET7_MAX_PRICE_P: 0.70,      // price cap: implied probability of the stored sportsbook price must be <= 0.70 (-233 or shorter; 0.70 passes, 1e-9 tolerance). No price, no play.
+    /* Rule C (the untagged NBA prop gate play) and nba-reb-a retired forward-only, Jacob 2026-12-19. From this time (Dec 19, 2026 12:00 AM Central) no new Rule C
+       or Rebounds A play is logged: a gate play is no longer a Play on its own, and a side that clears M6 Edge (else 7 Presets) is tagged and capped by that rule
+       instead. Rows first seen before it keep their rule and their record exactly as stored (hidden from the main By-rule table, kept in the data); a row of
+       either kind first seen on or after it (an older-code log landing late) is held back like a retired rule. Python mirrors read this time from here only. */
+    NBA_RULEC_RETIRED_SINCE: 1797660000,
     NBA_FAIR_SINCE: 1793750400, // Nov 3, 2026 6:00 PM Central: NBA prop rows first seen before this are re-scored from stored fields, after it they were judged live
     /* Second prices for spreads and totals (2026-11-25, Jacob's free-references plan; fixed before looking, not tuned). A free exchange quote counts
        as a source only at the exact same line, read within REF_WINDOW of the poll that read the book price, with a bid-ask gap of REF_MAX_GAP or
@@ -145,6 +150,7 @@
       if (!kalshiAt(p)) out.push('kalshi');
       if (!ex || !pn || ex.edge < GATES.NBA_MIN_EDGE || ex.edge > GATES.BIG_EDGE || pn.edge < 0 || px.dfs || px.exch) out.push('edge');
       if (p.prop && underHeld(p.prop.mkt, p.prop.side)) out.push('under');
+      if (p.firstSeen >= GATES.NBA_RULEC_RETIRED_SINCE) out.push('retired');      // Rule C retired forward-only (2026-12-19); earlier rows keep their record
     } else if (px.p != null && px.p < GATES.MIN_PRICE) out.push('price');
     if (h != null && h >= GATES.EARLY_H) out.push('early');
     if (t15Early(p)) out.push('t15');
@@ -551,7 +557,8 @@
        nba-sig5     [Retired forward-only 2026-12-10] NBA prop: all five legacy Signals checks agreed with the model. Stopped at 9-7 (-1.76u, -5.19% CLV);
                     settled rows remain in the Play Record (not in ruleHeld).
        nba-aplus    [Retired 2026-12-08] NBA prop: legacy A+ grade on PRA/RA/PA. Re-scored out of the Play Record via ruleHeld.
-       nba-reb-a    NBA prop: Rebounds graded A+, A or A- (legacy Grade v1) with the grade on the Vault model's side, at the main line.
+       nba-reb-a    [Retired forward-only 2026-12-19] NBA prop: Rebounds graded A+, A or A- (legacy Grade v1) with the grade on the Vault model's side, at the main line.
+                    Rows before GATES.NBA_RULEC_RETIRED_SINCE keep their record (hidden from the main By-rule table, kept in the data). Rule C (untagged gate play) retired the same day.
                     Capped at REB_CAP (3) a night: ranked by grade (A+, then A, then A-), then by model edge (board.rules[6]), then better price.
        nba-ast-a    [Retired forward-only 2026-12-10] NBA prop: legacy Assists A- over with 3-4/5 signals. Stopped at 0-2 (-2.00u); settled rows remain
                     in the Play Record (not in ruleHeld).
@@ -570,7 +577,7 @@
   const RULES = {
     'nba-sig5': { label: '5 of 5 signals', why: 'All five checks (market, matchup, minutes, shot volume, form) agree with the Vault model.', rec: 'Retired forward-only 2026-12-10 (9-7, -1.76u live; legacy opp check retired).' },
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
-    'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
+    'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'Retired forward-only 2026-12-19. NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
     'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player and top 5 a night.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
     'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Forward-only from registration (2026-12-18). The presets\u2019 own records are largely in-sample, so the live record is the test.' },
@@ -606,7 +613,8 @@
         c.ruleRow = r;
         /* nba-sig5 and nba-ast-a retired forward-only (2026-12-10, docs/nba-m6-edge-prereg.md): no new plays fire; stored rows stay in the Play record.
            nba-aplus retired 2026-12-08 (re-scored out of the Play record via ruleHeld). */
-        if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
+        /* nba-reb-a retired forward-only (2026-12-19): no new plays fire; stored rows stay in the data and graded. */
+        if (!ruleCRetired(X) && c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
         const pz = r.length >= 11 && r[10] && X.now >= GATES.NBA_7PRESET_SINCE ? r[10][sd === 'O' ? 'o' : 'u'] : null;
         /* price cap (PRESET7_MAX_PRICE_P): the stored sportsbook price this play logs at (c.price.p); worse than -233, or no price, is no preset play */
         if (pz && pz.ids && pz.ids.length && c.price && c.price.p != null && c.price.p <= GATES.PRESET7_MAX_PRICE_P + 1e-9) { c.p7 = { ids: pz.ids.slice(), n: pz.ids.length, pts: pz.pts || 0, agree: pz.agree || 0, edge: pz.edge != null ? pz.edge : null }; c.presets = c.p7.ids; c.presetCount = c.p7.n }
@@ -620,6 +628,17 @@
     }
     /* cfb-novig retired forward-only (2026-12-11): no new plays fire; stored rows stay in the Play record. */
     return out;
+  }
+  /* Rule C retirement (GATES.NBA_RULEC_RETIRED_SINCE). A live NBA prop that the gates call a Play is no longer a Play by itself: it drops to a Pass, so it skips the
+     Rule C cap and the side check, and applyRules below can tag it with M6 Edge, else 7 Presets (as any other Pass that matches a rule). The gate result stays on c.gateTier. */
+  const RULEC_RETIRED_WHY = 'Rule C is retired (2026-12-19). A prop is a Play only when it matches M6 Edge or 7 Presets.';
+  const ruleCRetired = X => X && X.now >= GATES.NBA_RULEC_RETIRED_SINCE;
+  function retireRuleC(all, X) {
+    if (!ruleCRetired(X)) return;
+    all.forEach(c => {
+      if (c.sport !== 'nba' || c.kind !== 'prop' || c.tier !== 'play') return;
+      c.ruleCRetired = true; c.gateTierRuleC = 'play'; c.tier = 'pass'; c.reasons = [RULEC_RETIRED_WHY];
+    });
   }
   function applyRules(all, X) {
     const kept = sideOut(Object.values((X.L && X.L.plays) || {}).filter(r => !heldLive(r).length)).kept, pick = {};
@@ -784,6 +803,7 @@
     const px = (p.first && p.first.price) || {}, out = [];
     if (!RULES[p.rule] || px.p == null) out.push('rule');
     if (p.rule === 'nba-aplus') out.push('retired');
+    if (p.rule === 'nba-reb-a' && p.firstSeen >= GATES.NBA_RULEC_RETIRED_SINCE) out.push('retired');   // forward-only: rows before the cut keep their record
     if (p.rule === 'nba-7preset' && !(p.firstSeen >= GATES.NBA_7PRESET_SINCE)) out.push('rule');      // forward-only: no older row carries this tag
     if (p.sport === 'nba' && hoursOut(p) != null && hoursOut(p) >= GATES.EARLY_H) out.push('early');
     if (t15Early(p)) out.push('t15');
@@ -808,6 +828,7 @@
     const seen = {};
     all.forEach(c => { if (c.refs.some(r => r.p / c.price.p - 1 >= GATES.MIN_EDGE)) { const k = c.kind === 'prop' ? c.row.pid + '|' + c.row.mkt + '|' + c.row.line : c.gk + '|' + c.m; (seen[k] || (seen[k] = new Set())).add(c.side) } });
     all.forEach(c => { const k = c.kind === 'prop' ? c.row.pid + '|' + c.row.mkt + '|' + c.row.line : c.gk + '|' + c.m; c.contradicted = (seen[k] && seen[k].size > 1) || false; c.hoursOut = c.start ? (c.start - X.now) / 3600 : null; judge(c) });
+    retireRuleC(all, X);                                             // Rule C retired forward-only: a gate play waits for M6 Edge or 7 Presets (applyRules), else it is a Pass
     sideLive(all, X);
     capNba(all, X);
     applyRules(all, X);                                              // Plays rules block: after the cap, which stays rule C's

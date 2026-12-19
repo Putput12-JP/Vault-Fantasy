@@ -2,6 +2,7 @@
 (nba/scripts/preset7_config.py vs sharp-money/v2/gates.js), and the Polymarket bot taking only the official Plays set.
     python3 -m unittest tests.test_nba_7preset
 The gates side (forward-only, caps, history) is tests/v2_7preset.test.mjs."""
+import copy
 import json
 import os
 import re
@@ -215,22 +216,25 @@ class BotFilter(unittest.TestCase):
     def test_active_rules_trade_and_retired_ones_do_not(self):
         d = doc_of(play('c', None), play('m', 'nba-m6-edge'), play('r', 'nba-reb-a', 'reb'), play('p', 'nba-7preset'),
                    play('a', 'nba-aplus', 'pra'), play('s', 'nba-ast-a', 'ast'), play('g', 'nba-sig5'))
-        self.assertEqual(sorted(self.pick(d)), [('c', 'rule_c'), ('m', 'm6_edge'), ('p', 'preset7'), ('r', 'reb_a')])
+        self.assertEqual(sorted(self.pick(d)), [('m', 'm6_edge'), ('p', 'preset7')])      # Rule C and Rebounds A retired 2026-12-19
 
     def test_only_the_official_set_trades(self):
         d = doc_of(play('c', None), play('m', 'nba-m6-edge'))
         self.assertEqual(self.pick(d, official={'m'}), [('m', 'm6_edge')])
         self.assertEqual(feed.open_plays(d, self.CFG, self.NOW, None), [])        # unknown set: nothing
 
-    def test_rule_c_markets_stay_configurable(self):
-        d = doc_of(play('c1', None, 'pts'), play('c2', None, 'reb'))
-        self.assertEqual(self.pick(d), [('c1', 'rule_c')])
-        cfg = C.load(None); cfg['triggers']['rule_c']['markets'] = ['pts', 'reb']
-        self.assertEqual(sorted(self.pick(d, cfg=cfg)), [('c1', 'rule_c'), ('c2', 'rule_c')])
+    def test_retired_triggers_never_trade_even_if_a_config_enables_them(self):
+        d = doc_of(play('c1', None, 'pts'), play('c2', None, 'reb'), play('r', 'nba-reb-a', 'reb'))
+        cfg = copy.deepcopy(C.load(None))      # C.load(None) shares the nested trigger dicts with C.DEFAULTS: never mutate them in place
+        for k in ('rule_c', 'reb_a'):
+            cfg['triggers'][k]['enabled'] = True
+        cfg['triggers']['rule_c']['markets'] = ['pts', 'reb']
+        self.assertEqual(self.pick(d), [])
+        self.assertEqual(self.pick(d, cfg=cfg), [])
 
-    def test_one_order_per_prop_and_the_older_rule_wins(self):
+    def test_one_order_per_prop_and_m6_edge_wins_over_7preset(self):
         d = doc_of(play('x1', 'nba-7preset', pid='nba:9', mkt='pts'), play('x2', 'nba-m6-edge', pid='nba:9', mkt='pts'), play('x3', None, pid='nba:9', mkt='pts'))
-        self.assertEqual(self.pick(d), [('x3', 'rule_c')])
+        self.assertEqual(self.pick(d), [('x2', 'm6_edge')])
 
     def test_a_capped_out_row_never_trades(self):
         for f in ('capOut', 'rebCapOut', 'm6CapOut', 'p7CapOut'):

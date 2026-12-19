@@ -89,7 +89,7 @@ const slices = [
   ['All official NBA', isNba],
   ['NBA props', isProp],
   ['NBA game lines', p => isNba(p) && p.kind !== 'prop'],
-  ['gate (rule C)', p => isProp(p) && ruleOf(p) === 'gate'],
+  ['gate (rule C, retired forward-only 2026-12-19)', p => isProp(p) && ruleOf(p) === 'gate'],
   ['nba-aplus', p => p.rule === 'nba-aplus'],
   ['nba-reb-a', p => p.rule === 'nba-reb-a'],
   ['nba-m6-edge', p => p.rule === 'nba-m6-edge'],

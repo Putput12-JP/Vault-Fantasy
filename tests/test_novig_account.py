@@ -23,11 +23,11 @@ ENV = {'NOVIG_KEY_ID': KID, 'NOVIG_KEY_PATH': PEM}
 CFG = C.load(None, {})
 
 
-def fake(calls=None, fail=None, mgmt=False):
+def fake(calls=None, fail=None, mgmt=False, host='https://api.paper.novig.com/'):
     def http(method, url, headers, data):
         if calls is not None:
             calls.append((method, url))
-        assert url.startswith('https://api.paper.novig.com/'), url          # never production
+        assert url.startswith(host), url          # never production unless a test asks for it
         path = url.split('novig.com', 1)[1]
         if fail and fail[0] in path:
             return fail[1], {'code': 'SCOPE_INSUFFICIENT', 'message': 'secret-ish detail'}
@@ -145,10 +145,10 @@ class Serve(unittest.TestCase):
             self.assertEqual(json.load(r)['balances']['connected'], False)
             r = urllib.request.urlopen(urllib.request.Request(base + '/state', headers={'Origin': 'https://evil.example'}))
             self.assertIsNone(r.headers['Access-Control-Allow-Origin'])
-            for m in ('POST', 'PUT', 'DELETE'):
+            for m, code in (('POST', 404), ('PUT', 501), ('DELETE', 501)):          # the only POST routes are /connect and /disconnect (class Connect)
                 with self.assertRaises(urllib.error.HTTPError) as e:
                     urllib.request.urlopen(urllib.request.Request(base + '/state', data=b'{}', method=m))
-                self.assertEqual(e.exception.code, 501)
+                self.assertEqual(e.exception.code, code)
             with self.assertRaises(urllib.error.HTTPError) as e:
                 urllib.request.urlopen(base + '/orders')
             self.assertEqual(e.exception.code, 404)
@@ -158,6 +158,242 @@ class Serve(unittest.TestCase):
     def test_binds_loopback_in_source(self):
         import inspect
         self.assertIn("('127.0.0.1', port)", inspect.getsource(S.serve))
+
+
+ORIGIN = 'https://vaultfantasy.com'
+
+
+def exchange(registered, calls=None, production=False, down=False):
+    """A fake Novig that really checks the NOVIG-V3 signature on POST /v3/echo against the one key it has registered, as the exchange does."""
+    import scripts.novig_client as nc
+    host = 'https://api.novig.com/' if production else 'https://api.paper.novig.com/'
+
+    def http(method, url, headers, data):
+        if calls is not None:
+            calls.append((method, url))
+        if down:
+            raise OSError('connection refused to https://api.paper.novig.com key=secret')
+        assert url.startswith(host), url
+        path = url.split('novig.com', 1)[1]
+        if path == '/v3/echo':
+            _, want = nc.sign(registered, 'POST', '/v3/echo', '', data, ts=headers['Novig-Timestamp'])
+            return (200, json.loads(data)) if headers['Novig-Signature'] == want else (401, {'code': 'INVALID_SIGNATURE', 'message': 'bad sig for ' + headers['Novig-Key-Id']})
+        return fake(host=host)(method, url, headers, data)
+    return http
+
+
+def new_key():
+    k = ed25519.Ed25519PrivateKey.generate()
+    return k, k.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+
+
+class Connect(unittest.TestCase):
+    """POST /connect and /disconnect for the Connect Novig modal."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.key, self.pem = new_key()
+        self.calls = []
+        self.srv = None
+
+    def tearDown(self):
+        if self.srv:
+            self.srv.shutdown()
+            self.srv.server_close()
+
+    def start(self, http=None, env=None):
+        h = S.make_handler(None, os.path.join(self.dir, 'ledger.json'), env={} if env is None else env, http=http or exchange(self.key, self.calls))
+        self.srv = HTTPServer(('127.0.0.1', 0), h)
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.base = 'http://127.0.0.1:%d' % self.srv.server_address[1]
+
+    def send(self, path, body=None, method='POST', origin=ORIGIN, ctype='application/json', raw=None):
+        data = raw if raw is not None else (json.dumps(body).encode() if body is not None else b'{}')
+        hd = {'Content-Type': ctype} if ctype else {}
+        if origin:
+            hd['Origin'] = origin
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(self.base + path, data=None if method == 'OPTIONS' else data, headers=hd, method=method))
+        except urllib.error.HTTPError as e:
+            r = e
+        raw_body = r.read()
+        try:
+            parsed = json.loads(raw_body) if raw_body else None
+        except ValueError:                                  # the stdlib's own 501 page is HTML
+            parsed = None
+        return r.status if hasattr(r, 'status') else r.code, r.headers, parsed, raw_body
+
+    def good(self, **kw):
+        return dict({'key_id': KID, 'private_key_pem': self.pem, 'host': 'https://api.paper.novig.com'}, **kw)
+
+    def files(self):
+        return sorted(f for f in os.listdir(self.dir) if f.startswith('novig_'))
+
+    def test_valid_connect_verifies_echo_saves_0600_and_state_reflects_it(self):
+        self.start()
+        st, h, body, raw = self.send('/connect', self.good())
+        self.assertEqual((st, body), (200, {'ok': True, 'connected': True, 'host_kind': 'paper'}))
+        self.assertEqual(h['Access-Control-Allow-Origin'], ORIGIN)
+        self.assertEqual([m for m, _ in self.calls], ['POST'])                          # the read-only echo, nothing else, before saving
+        self.assertTrue(self.calls[0][1].endswith('/v3/echo'))
+        self.assertEqual(self.files(), ['novig_connection.json', 'novig_key.pem'])
+        for f in self.files():
+            self.assertEqual(os.stat(os.path.join(self.dir, f)).st_mode & 0o777, 0o600, f)
+        self.assertEqual(os.stat(self.dir).st_mode & 0o777, 0o700)
+        self.assertEqual(open(os.path.join(self.dir, 'novig_key.pem')).read(), self.pem)
+        self.assertEqual(json.load(open(os.path.join(self.dir, 'novig_connection.json'))), {'key_id': KID, 'host': 'https://api.paper.novig.com'})
+        st, h, state, rawstate = self.send('/state', method='GET')
+        self.assertEqual((state['key_configured'], state['host_kind'], state['mode'], state['connection_source']), (True, 'paper', 'dry-run', 'saved'))
+        self.assertEqual(state['host'], 'https://api.paper.novig.com')
+        b = state['balances']
+        self.assertEqual((b['connected'], b['cash_usd'], b['open_exposure_usd'], b['open_positions']), (True, 950.25, 4.0, 1))
+        self.assertIs(state['live_allowed'], False)                                      # connecting never turns live trading on
+        body_pem = ''.join(self.pem.strip().split('\n')[1:-1])
+        for blob in (raw, rawstate):
+            for bad in (KID.encode(), body_pem.encode(), b'PRIVATE KEY', os.path.join(self.dir, 'novig_key.pem').encode(), b'Signature'):
+                self.assertNotIn(bad, blob)
+
+    def test_default_host_is_paper_and_production_only_when_selected(self):
+        self.start()
+        st, _, body, _ = self.send('/connect', {k: v for k, v in self.good().items() if k != 'host'})
+        self.assertEqual((st, body['host_kind']), (200, 'paper'))
+        self.send('/disconnect', {})
+        for bad in ('https://api.novig.com.evil.example', 'http://api.paper.novig.com', 'https://evil.example', 'api.novig.com', 5):
+            st, _, body, _ = self.send('/connect', self.good(host=bad))
+            self.assertEqual((st, body['error']), (400, 'invalid_host'), bad)
+        self.assertEqual(self.files(), [])
+        self.srv.shutdown()
+        self.start(http=exchange(self.key, self.calls, production=True))
+        st, _, body, _ = self.send('/connect', self.good(host='https://api.novig.com'))
+        self.assertEqual((st, body['host_kind']), (200, 'production'))
+        _, _, state, _ = self.send('/state', method='GET')
+        self.assertEqual((state['host_kind'], state['balances']['connected'], state['live_allowed']), ('production', True, False))
+        self.assertTrue(all(m == 'GET' or u.endswith('/v3/echo') for m, u in self.calls))           # reads and the echo only, never an order
+
+    def test_invalid_pem_and_key_id_are_400_and_nothing_is_saved(self):
+        self.start()
+        for pem in ('', 'not a key', '-----BEGIN ' + 'PRIVATE KEY-----\nAAAA\n-----END ' + 'PRIVATE KEY-----', 'x' * 5000, None, 7):
+            st, _, body, raw = self.send('/connect', self.good(private_key_pem=pem))
+            self.assertEqual((st, body['error']), (400, 'invalid_pem'), repr(pem)[:30])
+            self.assertNotIn(b'AAAA', raw)
+        for kid in ('', 'short', 'has space in it here', 'x' * 100, None):
+            st, _, body, _ = self.send('/connect', self.good(key_id=kid))
+            self.assertEqual((st, body['error']), (400, 'invalid_key_id'))
+        st, _, body, _ = self.send('/connect', raw=b'{not json')
+        self.assertEqual((st, body['error']), (400, 'invalid_json'))
+        st, _, body, _ = self.send('/connect', raw=b'[1,2]')
+        self.assertEqual((st, body['error']), (400, 'invalid_json'))
+        self.assertEqual((self.files(), self.calls), ([], []))                           # nothing saved, nothing sent to Novig
+
+    def test_bad_signature_or_unreachable_exchange_saves_nothing(self):
+        other, _ = new_key()
+        self.start(http=exchange(other, self.calls))                                     # Novig knows a different key: the signature does not verify
+        st, _, body, raw = self.send('/connect', self.good())
+        self.assertEqual((st, body['error']), (400, 'key_rejected'))
+        self.assertNotIn(KID.encode(), raw)
+        self.assertEqual(self.files(), [])
+        self.srv.shutdown()
+        self.start(http=exchange(self.key, down=True))
+        st, _, body, raw = self.send('/connect', self.good())
+        self.assertEqual((st, body['error']), (502, 'network'))
+        for leak in (b'secret', b'refused', b'novig.com', KID.encode()):
+            self.assertNotIn(leak, raw)
+        self.assertEqual(self.files(), [])
+
+    def test_unsupported_key_type_is_refused(self):
+        from cryptography.hazmat.primitives.asymmetric import rsa
+        rsa_pem = rsa.generate_private_key(65537, 2048).private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+        enc = self.key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.BestAvailableEncryption(b'pw')).decode()
+        self.start()
+        self.assertEqual(self.send('/connect', self.good(private_key_pem=rsa_pem))[2]['error'], 'unsupported_key_type')
+        self.assertEqual(self.send('/connect', self.good(private_key_pem=enc))[2]['error'], 'invalid_pem')
+        self.assertEqual(self.files(), [])
+
+    def test_cors_preflight_for_the_two_write_routes_only(self):
+        self.start()
+        for path in ('/connect', '/disconnect'):
+            st, h, _, _ = self.send(path, method='OPTIONS')
+            self.assertEqual(st, 204)
+            self.assertEqual((h['Access-Control-Allow-Origin'], h['Access-Control-Allow-Methods'], h['Access-Control-Allow-Headers'], h['Access-Control-Allow-Private-Network']),
+                             (ORIGIN, 'POST', 'Content-Type', 'true'))
+        st, h, _, _ = self.send('/state', method='OPTIONS')
+        self.assertEqual((st, h['Access-Control-Allow-Methods'], h['Access-Control-Allow-Headers']), (204, 'GET', None))
+        self.assertEqual(self.send('/orders', method='OPTIONS')[0], 404)
+        for bad in ('https://evil.example', 'null', 'https://vaultfantasy.com.evil.example', None):
+            st, h, _, _ = self.send('/connect', method='OPTIONS', origin=bad)
+            self.assertEqual(st, 403)
+            self.assertIsNone(h['Access-Control-Allow-Origin'])
+        for o in ('http://localhost:4188', 'http://127.0.0.1:4173', 'https://www.vaultfantasy.com'):
+            self.assertEqual(self.send('/connect', method='OPTIONS', origin=o)[1]['Access-Control-Allow-Origin'], o)
+
+    def test_disallowed_origin_content_type_and_size_are_rejected_before_anything_runs(self):
+        self.start()
+        for o in ('https://evil.example', 'null', None):
+            st, h, body, _ = self.send('/connect', self.good(), origin=o)
+            self.assertEqual((st, body['error']), (403, 'origin_not_allowed'), o)
+            self.assertIsNone(h['Access-Control-Allow-Origin'])
+            self.assertEqual(self.send('/disconnect', {}, origin=o)[0], 403)
+        for ct in ('text/plain', 'application/x-www-form-urlencoded', 'multipart/form-data', None):
+            st, _, body, _ = self.send('/connect', raw=json.dumps(self.good()).encode(), ctype=ct)
+            self.assertEqual((st, body['error']), (415, 'content_type_must_be_json'), ct)
+        self.assertEqual(self.send('/connect', ctype='application/json; charset=utf-8')[2]['error'], 'invalid_key_id')       # parameters on the type are fine
+        st, _, body, _ = self.send('/connect', raw=b'{"private_key_pem":"' + b'a' * 20000 + b'"}')
+        self.assertEqual((st, body['error']), (413, 'body_too_large'))
+        self.assertEqual((self.files(), self.calls), ([], []))
+
+    def test_unknown_paths_and_methods_stay_404_501(self):
+        self.start()
+        self.assertEqual(self.send('/orders', {}, method='POST')[0], 404)
+        self.assertEqual(self.send('/state', {}, method='POST')[0], 404)
+        self.assertEqual(self.send('/connect', method='GET')[0], 404)
+        for m in ('PUT', 'DELETE', 'PATCH'):
+            self.assertEqual(self.send('/connect', {}, method=m)[0], 501, m)
+
+    def test_disconnect_removes_the_saved_key_and_state_follows(self):
+        self.start()
+        self.send('/connect', self.good())
+        self.assertEqual(len(self.files()), 2)
+        st, _, body, _ = self.send('/disconnect', {})
+        self.assertEqual((st, body), (200, {'ok': True, 'connected': False, 'removed': True}))
+        self.assertEqual(self.files(), [])
+        _, _, state, _ = self.send('/state', method='GET')
+        self.assertEqual((state['key_configured'], state['connection_source'], state['balances']['connected']), (False, None, False))
+        self.assertEqual(self.send('/disconnect', {})[2]['removed'], False)              # a second call is harmless
+
+    def test_saved_connection_beats_the_environment_and_disconnect_restores_it(self):
+        env = {'NOVIG_KEY_ID': 'env-key-id-0000', 'NOVIG_KEY_PATH': PEM}
+        self.start(env=env)
+        _, _, state, _ = self.send('/state', method='GET')
+        self.assertEqual((state['key_configured'], state['connection_source']), (True, 'env'))
+        self.send('/connect', self.good())
+        self.assertEqual(self.send('/state', method='GET')[2]['connection_source'], 'saved')
+        self.send('/disconnect', {})
+        self.assertEqual(self.send('/state', method='GET')[2]['connection_source'], 'env')
+
+    def test_a_half_written_pair_counts_as_not_connected(self):
+        from scripts.novig_bot import credentials as K
+        st = K.Store(self.dir)
+        st.save(KID, self.pem, 'https://api.paper.novig.com')
+        os.unlink(st.key_path)
+        self.assertIsNone(st.load())
+
+    def test_the_key_never_reaches_stdout_stderr_or_the_environment(self):
+        import contextlib
+        out, err = io.StringIO(), io.StringIO()
+        self.start()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.send('/connect', self.good())
+            self.send('/connect', self.good(private_key_pem='junk ' + self.pem))
+        for blob in (out.getvalue(), err.getvalue()):
+            self.assertNotIn(KID, blob)
+            self.assertNotIn('PRIVATE KEY', blob)
+        self.assertNotIn(KID, ''.join(os.environ.values()))
+
+    def test_saved_files_are_git_ignored(self):
+        import subprocess
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        r = subprocess.run(['git', 'check-ignore', 'novig-bot/state/novig_key.pem', 'novig-bot/state/novig_connection.json'], cwd=root, capture_output=True, text=True)
+        self.assertEqual(r.stdout.split(), ['novig-bot/state/novig_key.pem', 'novig-bot/state/novig_connection.json'])
 
 
 class SafeErrors(unittest.TestCase):

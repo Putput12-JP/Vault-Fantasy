@@ -1,8 +1,14 @@
-"""Read-only local status for the Plays page, the Novig twin of scripts/polymarket_bot/server.py. Binds to 127.0.0.1 only (port 8766, the Polymarket
+"""Local status for the Plays page, the Novig twin of scripts/polymarket_bot/server.py. Binds to 127.0.0.1 only (port 8766, the Polymarket
 bot has 8765), serves GET /state, never accepts an order, and returns no key id, key path, signature, order id or raw exchange response. Only these
 sites may read it from a browser:
 
     python3 -m scripts.novig_bot serve            # http://127.0.0.1:8766/state
+
+Two write routes exist for the Connect Novig modal, and only these two (credentials.py has the storage rules and the precedence):
+    POST /connect     {"key_id", "private_key_pem", "host"}  verifies with a read-only POST /v3/echo, then saves the key (0600, git-ignored)
+    POST /disconnect  deletes the saved key and connection
+Both need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
+the key id. Neither can place an order or turn on live trading (live_allowed stays whatever the config file says).
 
 Balances come from read-only account reads (account.py) when keys are set, cached for 30 s; otherwise `balances` is {"connected": false, ...}. Plays,
 skips and results come from the bot ledger (novig-bot/state, git-ignored); when keys are set, each placed order is also matched to its exchange fills."""
@@ -13,13 +19,15 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from scripts.polymarket_bot.server import ORIGINS
 
-from . import account as A, config as C, ledger as L
+from . import account as A, config as C, credentials as K, ledger as L
 from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
         'p_logged', 'fee_coef', 'settled', 'result', 'pnl_usd', 'unconfirmed', 'failed', 't')
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
+MAX_BODY = 8192
+WRITE_PATHS = ('/connect', '/disconnect')
 
 
 def mode_of(led, cfg, env):
@@ -57,7 +65,7 @@ def safe_skip(s):
     return d
 
 
-def state(led, cfg, bal, env=None, now=None):
+def state(led, cfg, bal, env=None, now=None, source=None):
     env = os.environ if env is None else env
     now = now or time.time()
     rows = []
@@ -81,6 +89,7 @@ def state(led, cfg, bal, env=None, now=None):
             out_bal['open_exposure_usd'] = round(bal['open_exposure_usd'], 2)
     return {
         'v': 1, 'now': int(now), 'mode': mode, 'host': C.host(env), 'host_kind': A.env_report(env)['host_kind'], 'key_configured': A.configured(env),
+        'connection_source': source or ('env' if A.configured(env) else None),
         'live_allowed': bool(cfg['live_allowed']), 'kill_switch': bool(cfg['kill_switch']), 'last_run': led.get('last_run'), 'last_mode': led.get('last_mode'),
         'bankroll_usd': cfg['bankroll_usd'], 'unit_usd': cfg['unit_usd'], 'caps': cfg['caps'], 'balances': out_bal,
         'ledger_open_usd': round(sum(r.get('cost_usd', 0) for r in led['rows'].values() if r.get('mode') == 'live' and r.get('filled') and not r.get('settled')), 2),
@@ -92,11 +101,31 @@ def state(led, cfg, bal, env=None, now=None):
 def make_handler(config_path, state_path, extra_origins=(), env=None, http=None):
     allowed = ORIGINS | set(extra_origins)
     cache = {'t': 0, 'v': None}
+    store = K.Store(os.path.dirname(os.path.abspath(state_path)))
+    base = lambda: os.environ if env is None else env
+
+    def effective():
+        return K.effective_env(base(), store)
 
     def bal():
         if time.time() - cache['t'] > TTL:
-            cache.update(t=time.time(), v=balances(A.Reader(env, http), os.environ if env is None else env))
+            e, _ = effective()
+            cache.update(t=time.time(), v=balances(A.Reader(e, http), e))
         return cache['v']
+
+    def verify(key, key_id, host):
+        """The read-only signature check (POST /v3/echo) with the pasted key, before anything is saved. Returns None when it passes, else (status, code)."""
+        probe = {'NOVIG_KEY_ID': key_id, 'NOVIG_KEY_PATH': 'in-memory', 'NOVIG_HOST': host, 'NOVIG_ALLOW_PRODUCTION': '1'}   # reads only: echo and GETs
+        r = A.Reader(probe, http)
+        r._key = key
+        try:
+            return None if r.echo() else (400, 'echo_mismatch')
+        except A.ReadError as e:
+            if e.reason == 'network':
+                return 502, 'network'
+            return (400, 'key_rejected') if e.http in (400, 401, 403) else (502, 'exchange_error')
+        except Exception:
+            return 502, 'exchange_error'
 
     class H(BaseHTTPRequestHandler):
         def _cors(self):
@@ -106,25 +135,104 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None)
                 self.send_header('Vary', 'Origin')
                 self.send_header('Access-Control-Allow-Private-Network', 'true')
 
-        def do_OPTIONS(self):
-            self.send_response(204)
-            self._cors()
-            self.send_header('Access-Control-Allow-Methods', 'GET')
-            self.end_headers()
-
-        def do_GET(self):
-            if self.path.split('?')[0] != '/state':
-                self.send_response(404)
-                self.end_headers()
-                return
-            body = json.dumps(state(L.load(state_path), C.load(config_path, env), bal(), env)).encode()
-            self.send_response(200)
+        def _json(self, code, obj):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
             self._cors()
             self.send_header('Content-Type', 'application/json')
             self.send_header('Cache-Control', 'no-store')
             self.send_header('Content-Length', str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def _path(self):
+            return self.path.split('?')[0]
+
+        def do_OPTIONS(self):
+            path = self._path()
+            if path not in ('/state',) + WRITE_PATHS:
+                self.send_response(404)
+                self.end_headers()
+                return
+            if self.headers.get('Origin') not in allowed:        # a preflight from anywhere else gets no CORS headers, so the browser stops there
+                self.send_response(403)
+                self.end_headers()
+                return
+            self.send_response(204)
+            self._cors()
+            self.send_header('Access-Control-Allow-Methods', 'POST' if path in WRITE_PATHS else 'GET')
+            if path in WRITE_PATHS:
+                self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+                self.send_header('Access-Control-Max-Age', '600')
+            self.end_headers()
+
+        def do_GET(self):
+            if self._path() != '/state':
+                self.send_response(404)
+                self.end_headers()
+                return
+            e, src = effective()
+            self._json(200, state(L.load(state_path), C.load(config_path, e), bal(), e, source=src))
+
+        def _body(self):
+            """The JSON object of a write request, or None after answering the error (origin, content type, size, shape)."""
+            if self.headers.get('Origin') not in allowed:
+                self._json(403, {'ok': False, 'error': 'origin_not_allowed'})
+                return None
+            if (self.headers.get('Content-Type') or '').split(';')[0].strip().lower() != 'application/json':
+                self._json(415, {'ok': False, 'error': 'content_type_must_be_json'})
+                return None
+            try:
+                n = int(self.headers.get('Content-Length') or '')
+            except ValueError:
+                n = -1
+            if n < 0:
+                self._json(411, {'ok': False, 'error': 'length_required'})
+                return None
+            if n > MAX_BODY:
+                self._json(413, {'ok': False, 'error': 'body_too_large'})
+                return None
+            try:
+                d = json.loads(self.rfile.read(n).decode('utf-8') or '{}')
+            except (ValueError, UnicodeDecodeError):
+                self._json(400, {'ok': False, 'error': 'invalid_json'})
+                return None
+            if not isinstance(d, dict):
+                self._json(400, {'ok': False, 'error': 'invalid_json'})
+                return None
+            return d
+
+        def do_POST(self):
+            path = self._path()
+            if path not in WRITE_PATHS:
+                self.send_response(404)
+                self.end_headers()
+                return
+            d = self._body()
+            if d is None:
+                return
+            if path == '/disconnect':
+                gone = store.clear()
+                cache['t'] = 0
+                self._json(200, {'ok': True, 'connected': False, 'removed': gone})
+                return
+            try:
+                key_id, host = K.parse_key_id(d.get('key_id')), K.parse_host(d.get('host'))
+                key, pem = K.parse_pem(d.get('private_key_pem'))
+            except K.Invalid as e:
+                self._json(400, {'ok': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
+                return
+            bad = verify(key, key_id, host)
+            if bad:
+                self._json(bad[0], {'ok': False, 'error': bad[1], 'message': safe_text(bad[1].replace('_', ' '))})
+                return
+            try:
+                store.save(key_id, pem, host)
+            except OSError as e:
+                self._json(500, {'ok': False, 'error': 'could_not_save', 'message': safe_text(type(e).__name__)})
+                return
+            cache['t'] = 0                                       # the next /state reads the new account at once
+            self._json(200, {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'})
 
         def log_message(self, *a):
             pass

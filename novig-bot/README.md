@@ -32,9 +32,21 @@ Keys live on your machine, never in the repo. The repo does not use a `NOVIG_API
 
 Environment the bot reads: `NOVIG_HOST` (default `https://api.paper.novig.com`), `NOVIG_KEY_ID`, `NOVIG_KEY_PATH`, `NOVIG_BOT_KILL`, `NOVIG_ALLOW_PRODUCTION`. A key works only in the environment where it was created.
 
+## Connect from the Plays tab (Connect Novig)
+
+With `python3 -m scripts.novig_bot serve` running, the Novig bot panel on the NBA Plays tab has a **Connect Novig** button. Paste a key id and its private key PEM (or pick the `.pem` file), choose Paper (default, `api.paper.novig.com`) or Live read-only (`api.novig.com`), and press Connect. The page sends them only to `http://127.0.0.1:8766/connect` on your own computer; they are never kept in browser storage, a cookie or a URL and never go to Vault.
+
+- The server checks the key first with the read-only `POST /v3/echo` signature check. A bad key, a malformed PEM or an unreachable exchange saves nothing and answers with a short code (`invalid_pem`, `invalid_key_id`, `invalid_host`, `key_rejected`, `network`).
+- It then saves `novig-bot/state/novig_key.pem` and `novig-bot/state/novig_connection.json` (key id and host) at mode 0600 in a 0700 folder. `novig-bot/state/` is git-ignored. Nothing ever returns or logs the key or the key id; `GET /state` shows only `key_configured`, `host_kind`, `connection_source` ("saved" or "env") and the balances.
+- `GET /state` reads the new account at once: balance, open exposure, positions, open orders and fills.
+- **Disconnect** (`POST /disconnect`) deletes both files.
+- Only an allowed Origin (vaultfantasy.com and the local dev sites) may call these routes, the body must be `Content-Type: application/json` and under 8 KB, and the server still binds 127.0.0.1 only. Any other path or method is 404 or 501.
+
+**Precedence.** A saved connection wins over `NOVIG_KEY_ID`, `NOVIG_KEY_PATH` and `NOVIG_HOST` in the environment, because it is the newer, explicit choice. After Disconnect the environment values apply again. A saved connection is used only for read-only account reads in the status server. It does **not** enable trading: `python3 -m scripts.novig_bot --live` still needs the key pair in the real environment, `live_allowed: true` in the config and, for api.novig.com, `NOVIG_ALLOW_PRODUCTION=1`. `live_allowed` stays false.
+
 ## What it trades
 
-Same plays as the Polymarket bot, from the same code (`scripts/polymarket_bot`: `play_set`, `feed`, `preset7`; nothing is copied). Only plays in the **official NBA Plays set** trade (the page's own `heldBack` and `capOut`, through node and `sharp-money/v2/gates.js`; if node cannot compute the set, nothing trades). Triggers: `rule_c` (pts and pra by default), `m6_edge`, `reb_a`, `preset7` with the `nba/scripts/preset7_config.py` caps and ranking. Retired rules never trade.
+Same plays as the Polymarket bot, from the same code (`scripts/polymarket_bot`: `play_set`, `feed`, `preset7`; nothing is copied). Only plays in the **official NBA Plays set** trade (the page's own `heldBack` and `capOut`, through node and `sharp-money/v2/gates.js`; if node cannot compute the set, nothing trades). Triggers: `m6_edge` and `preset7` only, with the `nba/scripts/preset7_config.py` caps and ranking. `rule_c` and `reb_a` were retired 2026-12-19: their config keys stay but are disabled and never trade, even if a file enables them. Retired rules never trade.
 
 Novig lists every NBA prop stat Vault has a play for: pts, reb, ast, 3pm, pra, pr, pa, ra, stl, blk (`POINTS`, `REBOUNDS`, `ASSISTS`, `THREE_POINTERS_MADE`, `POINTS_REBOUNDS_ASSISTS`, `POINTS_REBOUNDS`, `POINTS_ASSISTS`, `REBOUNDS_ASSISTS`, `STEALS`, `BLOCKS`). Over at line L buys the OVER outcome of the strike-L market, Under buys UNDER. The market is found by game start time, normalised player name, stat and strike equal to the play's line. Zero or more than one match: skip. An empty or one-sided book: skip.
 

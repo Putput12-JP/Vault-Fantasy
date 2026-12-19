@@ -14,8 +14,10 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.match(nv, /python3 -m scripts\.novig_bot serve/);
     assert.match(nv, /scripts\/novig_setup\.py/);
     assert.match(nv, /Not connected/);
-    // no browser input for a key, nothing stored, nothing sent
+    // the panel itself has no input for a key, stores nothing and sends nothing: the key form is the separate #nvconnect dialog (tested below)
     assert.doesNotMatch(nv, /<input|<textarea|localStorage|sessionStorage|method:\s*['"]POST|Novig-Signature|api\.novig\.com/i);
+    assert.match(nv, /data-nv="connect"/);
+    assert.match(nv, /Connect Novig/);
     assert.match(h, /\$\{nvPanel\(\)\}/);
     assert.match(h, /nvCell\(NV\[p\.id\]\)/);
   });
@@ -39,4 +41,46 @@ test('Novig block parses and renders not-connected and connected states', () => 
   assert.match(p, /1 plays skipped/);
   assert.match(nvCell(NVB.st.rows[0]), /NV Bought 3/);
   assert.equal(nvCell(undefined), '');
+});
+
+const connectSlice = h => { const a = h.indexOf('// \u2500\u2500 Connect Novig'), b = h.indexOf("const NPL_UP = '<svg"); return h.slice(a, b); };
+const dialogOf = h => { const a = h.indexOf('<dialog id="nvconnect"'); return h.slice(a, h.indexOf('</dialog>', a)); };
+
+for (const f of ['ui/projections.template.html', 'projections.html']) {
+  test('Connect Novig modal: ' + f, () => {
+    const h = src(f), js0 = connectSlice(h), js = js0.replace(/(^|\s)\/\/.*$/gm, '$1'), dlg = dialogOf(h);   // code only: the comments name what is not used
+    assert.ok(js.length > 1500 && dlg.length > 800, 'connect block and dialog present');
+    // the key goes to the local bot only, and is never kept
+    assert.match(js, /NVC_BASE = 'http:\/\/127\.0\.0\.1:8766'/);
+    assert.deepEqual([...js.matchAll(/fetch\(([^,]+),/g)].map(m => m[1].trim()), ['NVC_BASE + \'/connect\'', 'NVC_BASE + \'/disconnect\'']);
+    assert.doesNotMatch(js, /localStorage|sessionStorage|document\.cookie|indexedDB|history\.(push|replace)State|location\.(hash|search|href)|navigator\.sendBeacon|XMLHttpRequest|console\./);
+    assert.match(js, /credentials: 'omit'/);
+    assert.match(js, /invalid_pem[^]*key_rejected[^]*network/);
+    assert.match(js, /nvcClear\(\);\s+nvcStatus\(\);\s+const d = \$\('nvconnect'\)/, 'closing clears the inputs');
+    assert.match(js, /python3 -m scripts\.novig_bot serve/);
+    assert.match(js, /id="nvc-retry"|nvc-retry/);
+    assert.match(js, /await nvLoadBot\(\);\s+if \(view === 'plays'\) renderPlays\(\)/, 'success refreshes /state');
+    // form fields
+    assert.match(dlg, /<form[^>]*autocomplete="off"/);
+    assert.match(dlg, /<input id="nvc-kid"[^>]*autocomplete="off"/);
+    assert.match(dlg, /<input id="nvc-kid" type="password"/);
+    assert.match(dlg, /<textarea id="nvc-pem"[^>]*autocomplete="off"/);
+    assert.match(dlg, /type="file" accept="\.pem/);
+    assert.match(dlg, /<option value="https:\/\/api\.paper\.novig\.com" selected>Paper \(api\.paper\.novig\.com\)/);
+    assert.match(dlg, /<option value="https:\/\/api\.novig\.com">Live read-only \(api\.novig\.com\)/);
+    assert.ok(dlg.includes('Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault.'));
+    assert.doesNotMatch(dlg + js, /\u2014|\u2013/, 'no em or en dash in the modal copy');
+    assert.doesNotMatch(dlg, /\bname="|<form[^>]*(action|method)=/i, 'no named field or native submit target a browser could save or send');
+  });
+}
+
+test('Connect Novig buttons: Connect when no key, Reconnect and Disconnect when one is saved', () => {
+  const h = src('ui/projections.template.html'), a = h.indexOf('const nvAct = '), nv = h.slice(a, h.indexOf('function nvPanel'));
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(nv + ';this.nvAct=nvAct', ctx);
+  assert.match(ctx.nvAct(null), /Connect Novig/); assert.doesNotMatch(ctx.nvAct(null), /Disconnect|Reconnect/);
+  assert.match(ctx.nvAct({key_configured: false}), /Connect Novig/);
+  const saved = ctx.nvAct({key_configured: true, connection_source: 'saved'});
+  assert.match(saved, /Reconnect/); assert.match(saved, /Disconnect/); assert.doesNotMatch(saved, /Connect Novig/);
+  const env = ctx.nvAct({key_configured: true, connection_source: 'env'});
+  assert.match(env, /Reconnect/); assert.doesNotMatch(env, /Disconnect/, 'a key from the environment cannot be removed from the page');
 });
