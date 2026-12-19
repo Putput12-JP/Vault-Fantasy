@@ -4,6 +4,8 @@ stops new orders in either mode."""
 import json
 import os
 
+from .preset7 import P7
+
 DEFAULTS = {
     'live_allowed': False,
     'kill_switch': False,
@@ -20,10 +22,17 @@ DEFAULTS = {
         'daily_loss_stop': 3.0,
     },
     'triggers': {
+        # Rule C's markets are configurable. The other rules trade every market the exchange lists for them (markets: [] = all); set a list to narrow one.
         'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
-        'aplus': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
-        'ast_a': {'enabled': True, 'weight': 1.0},
+        'm6_edge': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'reb_a': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
     },
+    # nba-7preset volume caps. Default: the same values the page uses (nba/scripts/preset7_config.py, mirrored in gates.js). Overriding them
+    # here is allowed but makes the bot trade a different set from the page: tests/test_nba_7preset.py fails if polymarket-bot/config.json does.
+    'preset7_caps': {'nightly_cap': P7.PRESET7_NIGHTLY_CAP, 'max_per_player': P7.PRESET7_MAX_PER_PLAYER},
+    # Extra Polymarket market types by Vault stat (merged over match.SPORT_TYPE). Empty: only the types verified against the public gateway are used.
+    'sports_market_types': {},
     'min_minutes_before_start': 10,
     'max_hours_before_start': 24,
     'min_price': 0.05,

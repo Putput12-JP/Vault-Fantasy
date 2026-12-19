@@ -97,7 +97,7 @@ def official_new_rows(after, before_ids):
             continue
         if row.get('sport') != 'nba':
             continue
-        if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut'):
+        if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut') or row.get('p7CapOut'):
             continue
         rows.append(row)
     return rows
@@ -116,7 +116,7 @@ def append_lock_log(path, now, rows, tier='play'):
             i = row.get('id')
             if not i or i in have:
                 continue
-            if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut'):
+            if row.get('capOut') or row.get('rebCapOut') or row.get('m6CapOut') or row.get('p7CapOut'):
                 continue
             f.write(json.dumps({'t': int(now), 'id': i, 'tier': tier, 'row': row}, separators=(',', ':')) + '\n')
             have[i] = True
