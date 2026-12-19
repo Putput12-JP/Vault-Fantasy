@@ -1,16 +1,16 @@
 {
  "v": 1,
- "generated": "2026-12-19T12:09:04Z",
- "generated_ct": "Sat Dec 19, 6:09 AM CT",
+ "generated": "2026-12-19T15:09:16Z",
+ "generated_ct": "Sat Dec 19, 9:09 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10203,
- "pending": 381,
+ "ledger_rows": 10210,
+ "pending": 387,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
-  "n": 820,
+  "n": 821,
   "w": 427,
   "l": 364,
-  "p": 29,
+  "p": 30,
   "units": 31.61,
   "roi": 0.0385,
   "breakeven": 0.5265,
@@ -45,12 +45,12 @@
    "meter": "Context only"
   },
   "after": {
-   "n": 383,
+   "n": 384,
    "w": 198,
    "l": 167,
-   "p": 18,
+   "p": 19,
    "units": 27.05,
-   "roi": 0.0706,
+   "roi": 0.0704,
    "breakeven": 0.5233,
    "win": 0.5425,
    "wilson_lo": 0.4912,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6418,
-  "markets": 3209,
+  "rows": 6422,
+  "markets": 3211,
   "record": {
    "n": 3010,
    "w": 1542,
@@ -279,10 +279,10 @@
    },
    {
     "key": "prop_call|nfl",
-    "n": 379,
+    "n": 380,
     "w": 177,
     "l": 175,
-    "p": 27,
+    "p": 28,
     "units": -4.01,
     "roi": -0.0106,
     "breakeven": 0.5146,
@@ -567,12 +567,12 @@
    },
    {
     "key": "pick'em",
-    "n": 362,
+    "n": 363,
     "w": 191,
     "l": 165,
-    "p": 6,
+    "p": 7,
     "units": 18.79,
-    "roi": 0.0519,
+    "roi": 0.0518,
     "breakeven": 0.5096,
     "win": 0.5365,
     "wilson_lo": 0.4846,
@@ -626,12 +626,12 @@
    },
    {
     "key": "under 3h",
-    "n": 83,
+    "n": 84,
     "w": 42,
     "l": 40,
-    "p": 1,
+    "p": 2,
     "units": -4.92,
-    "roi": -0.0593,
+    "roi": -0.0586,
     "breakeven": 0.534,
     "win": 0.5122,
     "wilson_lo": 0.4059,
@@ -666,10 +666,10 @@
    },
    {
     "key": "prop",
-    "n": 379,
+    "n": 380,
     "w": 177,
     "l": 175,
-    "p": 27,
+    "p": 28,
     "units": -4.01,
     "roi": -0.0106,
     "breakeven": 0.5146,
@@ -740,12 +740,12 @@
     "best_day_share": false
    },
    "forward": {
-    "n": 152,
+    "n": 153,
     "w": 67,
     "l": 70,
-    "p": 15,
+    "p": 16,
     "units": -4.86,
-    "roi": -0.032,
+    "roi": -0.0318,
     "breakeven": 0.5202,
     "win": 0.4891,
     "wilson_lo": 0.4068,
@@ -778,7 +778,7 @@
     "counts": false
    },
    "progress": {
-    "n": 152,
+    "n": 153,
     "need": 150,
     "game_days": 18,
     "need_days": 8
@@ -1181,7 +1181,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2537,
+  "rows": 2541,
   "record": {
    "n": 1307,
    "w": 656,
@@ -1213,10 +1213,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 19, 6:08 AM CT",
-   "cfb": "Sat Dec 19, 6:08 AM CT",
-   "nba": "Sat Dec 19, 6:08 AM CT",
-   "nfl": "Sat Dec 19, 6:00 AM CT"
+   "cbb": "Sat Dec 19, 9:08 AM CT",
+   "cfb": "Sat Dec 19, 9:08 AM CT",
+   "nba": "Sat Dec 19, 9:08 AM CT",
+   "nfl": "Sat Dec 19, 9:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
