@@ -134,18 +134,35 @@ class LivePitDoc(unittest.TestCase):
 class Caps(unittest.TestCase):
     def js_gates(self):
         src = open(os.path.join(ROOT, 'sharp-money', 'v2', 'gates.js')).read()
-        g = lambda name: re.search(name + r':\s*(null|\d+)', src).group(1)
-        return [None if x == 'null' else int(x) for x in (g('PRESET7_NIGHTLY_CAP'), g('PRESET7_MAX_PER_PLAYER'))]
+        g = lambda name: re.search(name + r':\s*(null|\d+(?:\.\d+)?)', src).group(1)
+        return [None if x == 'null' else float(x) if '.' in x else int(x) for x in (g('PRESET7_NIGHTLY_CAP'), g('PRESET7_MAX_PER_PLAYER'), g('PRESET7_MAX_PRICE_P'))]
 
     def test_python_and_js_copies_match(self):
-        self.assertEqual(self.js_gates(), [P7.PRESET7_NIGHTLY_CAP, P7.PRESET7_MAX_PER_PLAYER])
+        self.assertEqual(self.js_gates(), [P7.PRESET7_NIGHTLY_CAP, P7.PRESET7_MAX_PER_PLAYER, P7.PRESET7_MAX_PRICE_P])
 
-    def test_default_is_uncapped(self):
-        self.assertEqual([P7.PRESET7_NIGHTLY_CAP, P7.PRESET7_MAX_PER_PLAYER], [None, None])
+    def test_chosen_defaults(self):
+        self.assertEqual([P7.PRESET7_NIGHTLY_CAP, P7.PRESET7_MAX_PER_PLAYER, P7.PRESET7_MAX_PRICE_P], [8, 1, 0.70])
+        self.assertEqual(P7.PRESET7_RANK, ('preset_count', 'agree', 'grade_points', 'blended_edge', 'price', 'id'))
+
+    def test_price_cap_boundary(self):
+        am_p = lambda a: -a / (-a + 100)
+        self.assertTrue(P7.price_ok(0.70))                       # exactly 0.70 passes (<=)
+        self.assertTrue(P7.price_ok(round(am_p(-233), 4)))       # -233 = 0.6997
+        self.assertFalse(P7.price_ok(round(am_p(-234), 4)))      # -234 = 0.7006
+        self.assertFalse(P7.price_ok(0.7001))
+        self.assertFalse(P7.price_ok(None))                      # no stored price, no play
+        self.assertTrue(P7.price_ok(0.5))
+
+    def test_rank_key_puts_agree_between_presets_and_grade(self):
+        k = P7.rank_key
+        self.assertLess(k(1, 4, 4, .01, .5, 'a'), k(1, 2, 7, .09, .5, 'b'))      # more agree beats better grade
+        self.assertLess(k(2, 0, 4, 0, .5, 'a'), k(1, 4, 7, .09, .5, 'b'))        # more presets beats agree
+        self.assertEqual(k(1, None, 5, .02, .5, 'a'), k(1, 0, 5, .02, .5, 'a'))  # missing agree = 0
+        self.assertLess(k(1, 1, 5, .02, .5, 'a'), k(1, None, 5, .02, .5, 'a'))
 
     def test_the_bot_default_and_the_committed_config_match_the_page(self):
         cfg = C.load(os.path.join(ROOT, 'polymarket-bot', 'config.json'))
-        self.assertEqual([cfg['preset7_caps']['nightly_cap'], cfg['preset7_caps']['max_per_player']], self.js_gates())
+        self.assertEqual([cfg['preset7_caps']['nightly_cap'], cfg['preset7_caps']['max_per_player']], self.js_gates()[:2])
         self.assertNotIn('preset7_caps', json.load(open(os.path.join(ROOT, 'polymarket-bot', 'config.json'))))
 
     def test_prop_rules_reexports_the_module(self):
@@ -153,19 +170,26 @@ class Caps(unittest.TestCase):
 
     def test_apply_caps_ranking_and_per_player(self):
         k = P7.rank_key
-        items = [{'id': 'single', 'night': 'n', 'pid': 1, 'start': 1, 'rank': k(1, 7, .09, .52, 'single')},
-                 {'id': 'multi2', 'night': 'n', 'pid': 2, 'start': 1, 'rank': k(2, 5, .02, .52, 'multi2')},
-                 {'id': 'multi2b', 'night': 'n', 'pid': 3, 'start': 1, 'rank': k(2, 6, .01, .52, 'multi2b')},
-                 {'id': 'multi3', 'night': 'n', 'pid': 4, 'start': 1, 'rank': k(3, 5, 0, .52, 'multi3')},
-                 {'id': 'dup', 'night': 'n', 'pid': 4, 'start': 1, 'rank': k(2, 7, .1, .52, 'dup')}]
+        items = [{'id': 'single', 'night': 'n', 'pid': 1, 'start': 1, 'rank': k(1, 0, 7, .09, .52, 'single')},
+                 {'id': 'multi2', 'night': 'n', 'pid': 2, 'start': 1, 'rank': k(2, 0, 5, .02, .52, 'multi2')},
+                 {'id': 'multi2b', 'night': 'n', 'pid': 3, 'start': 1, 'rank': k(2, 0, 6, .01, .52, 'multi2b')},
+                 {'id': 'multi3', 'night': 'n', 'pid': 4, 'start': 1, 'rank': k(3, 0, 5, 0, .52, 'multi3')},
+                 {'id': 'dup', 'night': 'n', 'pid': 4, 'start': 1, 'rank': k(2, 0, 7, .1, .52, 'dup')}]
         self.assertEqual(set(P7.apply_caps(items, None, None)), {i['id'] for i in items})
         self.assertEqual(set(P7.apply_caps(items, 2, None)), {'multi3', 'dup'})
         self.assertEqual(set(P7.apply_caps(items, 3, 1)), {'multi3', 'multi2b', 'multi2'})
         self.assertEqual(P7.apply_caps(items, 0, None), [])
+        # Agree outranks grade inside the same preset count
+        ag = [{'id': 'g7', 'night': 'n', 'pid': 1, 'start': 1, 'rank': k(1, 1, 7, .09, .5, 'g7')}, {'id': 'a4', 'night': 'n', 'pid': 2, 'start': 1, 'rank': k(1, 4, 4, .0, .5, 'a4')}]
+        self.assertEqual(P7.apply_caps(ag, 1, None), ['a4'])
+        # chosen rule: 8 a night, 1 a player
+        many = [{'id': f'p{i}', 'night': 'n', 'pid': i // 2, 'start': 1, 'rank': k(1, 0, 5, .01 * i, .5, f'p{i}')} for i in range(24)]
+        kept = P7.apply_caps(many, P7.PRESET7_NIGHTLY_CAP, P7.PRESET7_MAX_PER_PLAYER)
+        self.assertEqual(len(kept), 8); self.assertEqual(len({int(i[1:]) // 2 for i in kept}), 8)
 
     def test_a_later_tip_never_takes_an_earlier_tips_slot(self):
         k = P7.rank_key
-        items = [{'id': 'late', 'night': 'n', 'pid': 1, 'start': 2, 'rank': k(3, 7, .1, .5, 'late')}, {'id': 'early', 'night': 'n', 'pid': 2, 'start': 1, 'rank': k(1, 5, 0, .5, 'early')}]
+        items = [{'id': 'late', 'night': 'n', 'pid': 1, 'start': 2, 'rank': k(3, 0, 7, .1, .5, 'late')}, {'id': 'early', 'night': 'n', 'pid': 2, 'start': 1, 'rank': k(1, 0, 5, 0, .5, 'early')}]
         self.assertEqual(P7.apply_caps(items, 1, None), ['early'])
 
 
@@ -219,7 +243,9 @@ class BotFilter(unittest.TestCase):
                    play('a2', 'nba-7preset', 'ast', pid='nba:a', presetCount=1))
         # earlier tip first: the settled play 'done' and the rest share a start, so rank decides: a (3), b (2) beat done (1); a2 is a's second prop
         self.assertEqual(sorted(self.pick(d, cfg=cfg)), [('a', 'preset7'), ('b', 'preset7')])
-        self.assertEqual(sorted(i for i, _ in self.pick(d)), ['a', 'a2', 'b'])      # default: uncapped
+        self.assertEqual(sorted(i for i, _ in self.pick(d)), ['a', 'b'])            # default: 8 a night, 1 per player (a2 is a's second prop)
+        over = doc_of(play('far', 'nba-7preset', presetCount=3, first={'price': {'p': 0.7006}}), play('edge', 'nba-7preset', presetCount=1, first={'price': {'p': 0.70}}))
+        self.assertEqual(self.pick(over), [('edge', 'preset7')])                    # the -233 price cap, in the bot too
 
     def test_unsupported_market_is_skipped_with_a_reason_not_guessed(self):
         gw = mock.Mock()

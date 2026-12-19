@@ -3,23 +3,32 @@ sharp-money/v2/gates.js (GATES.PRESET7_NIGHTLY_CAP / GATES.PRESET7_MAX_PER_PLAYE
 
 PRESET7_NIGHTLY_CAP         most nba-7preset plays logged in one night (ET date of the tip). None = no limit.
 PRESET7_MAX_PER_PLAYER      most nba-7preset plays on one player in one night, across stats and sides. None = no limit.
-Both are PENDING (Jacob picks them from a parallel backtest, 2026-12-18), so both ship uncapped. Change them here and in gates.js, nowhere else.
+PRESET7_MAX_PRICE_P         price cap: a play whose stored sportsbook price has implied probability ABOVE this (worse than -233) does not play. 0.70 itself passes (<= 0.70).
+                            Compared on the stored implied probability (4 dp, as logged) with a 1e-9 tolerance, so -233 (0.6997) and 0.7000 pass, -234 (0.7006) does not. No price = no play.
+Chosen by Jacob 2026-12-18 from the nightly-cap backtest (largely in-sample): Top 8 a night, 1 per player, -233 cap. Change them here and in gates.js, nowhere else.
 
 The ranking that fills the cap (the same in gates.js capP7 / capOut and in the bot's mirror, PRESET7_RANK):
   1. presets matched, most first (Multi before single)
-  2. Grade v2 points on the play's side, most first (A+ 7, A 6, A- 5, B+ 4 ...)
-  3. blended edge at the stored sportsbook price, most first (no stored edge ranks last)
-  4. better (lower) implied price, then the play id, so the order is total
+  2. Agree: signals agreeing with the play's side (the Props board's kf, 0-4), most first. Missing agree counts as 0 (ranks after any row that has one).
+  3. Grade v2 points on the play's side, most first (A+ 7, A 6, A- 5, B+ 4 ...)
+  4. blended edge at the stored sportsbook price, most first (no stored edge ranks last)
+  5. better (lower) implied price, then the play id, so the order is total
 Within a night, slots fill as each game locks (T-15 before that game's tip, earlier tips first); inside one lock group the ranking above decides.
 """
-PRESET7_NIGHTLY_CAP = None
-PRESET7_MAX_PER_PLAYER = None
-PRESET7_RANK = ('preset_count', 'grade_points', 'blended_edge', 'price', 'id')
+PRESET7_NIGHTLY_CAP = 8
+PRESET7_MAX_PER_PLAYER = 1
+PRESET7_MAX_PRICE_P = 0.70
+PRESET7_RANK = ('preset_count', 'agree', 'grade_points', 'blended_edge', 'price', 'id')
 
 
-def rank_key(preset_count, grade_points, edge, price_p, play_id):
+def price_ok(price_p):
+    """True when a stored implied probability is inside the price cap (<= 0.70, i.e. -233 or shorter). None (no stored price) is not ok."""
+    return price_p is not None and price_p <= PRESET7_MAX_PRICE_P + 1e-9
+
+
+def rank_key(preset_count, agree, grade_points, edge, price_p, play_id):
     """Sort key (ascending = best first) for the ranking above."""
-    return (-(preset_count or 0), -(grade_points or 0), -(edge if edge is not None else -9.0), price_p if price_p is not None else 9.0, str(play_id))
+    return (-(preset_count or 0), -(agree or 0), -(grade_points or 0), -(edge if edge is not None else -9.0), price_p if price_p is not None else 9.0, str(play_id))
 
 
 def apply_caps(items, nightly_cap=PRESET7_NIGHTLY_CAP, per_player=PRESET7_MAX_PER_PLAYER):

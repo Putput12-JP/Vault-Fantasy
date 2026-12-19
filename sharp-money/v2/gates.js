@@ -34,12 +34,13 @@
     NBA_CAP_SINCE: 1793795408, // the cap shipped Nov 4, 2026 6:30 AM Central. NBA props logged before it for a night that locks after it compete at the lock like any other
                          // candidate: the ledger stamps each capPick or capOut then (capStamp), instead of letting them hold the night's slots
     /* nba-7preset (forward-only, docs/nba-7preset-prereg.md). Rows first seen before NBA_7PRESET_SINCE never carry the tag: bump it to the merge time before shipping.
-       The two volume controls are PENDING (Jacob picks them from a parallel backtest): null means no limit. The Python copy is nba/scripts/preset7_config.py
+       Volume + price controls chosen by Jacob 2026-12-18 (nightly-cap backtest, largely in-sample): top 8 a night, 1 per player, -233 price cap. null would mean no limit. The Python copy is nba/scripts/preset7_config.py
        (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
-       Ranking that fills the cap: presets matched (most first), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
+       Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
     NBA_7PRESET_SINCE: 1797616800, // Dec 18, 2026 12:00 PM Central (placeholder until the merge)
-    PRESET7_NIGHTLY_CAP: null,      // most nba-7preset plays a night (null = no limit)
-    PRESET7_MAX_PER_PLAYER: null,   // most nba-7preset plays on one player a night, any stat or side (null = no limit)
+    PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
+    PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
+    PRESET7_MAX_PRICE_P: 0.70,      // price cap: implied probability of the stored sportsbook price must be <= 0.70 (-233 or shorter; 0.70 passes, 1e-9 tolerance). No price, no play.
     NBA_FAIR_SINCE: 1793750400, // Nov 3, 2026 6:00 PM Central: NBA prop rows first seen before this are re-scored from stored fields, after it they were judged live
     /* Second prices for spreads and totals (2026-11-25, Jacob's free-references plan; fixed before looking, not tuned). A free exchange quote counts
        as a source only at the exact same line, read within REF_WINDOW of the poll that read the book price, with a bid-ask gap of REF_MAX_GAP or
@@ -536,8 +537,9 @@
     return out;
   }
 
-  /* nba-7preset ranking on a stored row (first.p7Pts / first.p7Edge are written at the lock, row.presetCount is the presets matched). Same order as p7Rank on a live candidate. */
-  const p7RowRank = (a, b) => (b.presetCount || 0) - (a.presetCount || 0) || ((b.first && b.first.p7Pts) || 0) - ((a.first && a.first.p7Pts) || 0)
+  /* nba-7preset ranking on a stored row (first.p7Agree / first.p7Pts / first.p7Edge are written at the lock, row.presetCount is the presets matched; a missing p7Agree counts as 0). Same order as p7Rank on a live candidate. */
+  const p7RowRank = (a, b) => (b.presetCount || 0) - (a.presetCount || 0) || ((b.first && b.first.p7Agree) || 0) - ((a.first && a.first.p7Agree) || 0)
+    || ((b.first && b.first.p7Pts) || 0) - ((a.first && a.first.p7Pts) || 0)
     || ((b.first && b.first.p7Edge != null ? b.first.p7Edge : -9) - (a.first && a.first.p7Edge != null ? a.first.p7Edge : -9))
     || (((a.first && a.first.price && a.first.price.p) != null ? a.first.price.p : 9) - ((b.first && b.first.price && b.first.price.p) != null ? b.first.price.p : 9))
     || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
@@ -558,7 +560,7 @@
                     ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
        nba-7preset  NBA prop: the side meets at least one of the 7 Props-board presets (nba/scripts/build_prop_grades.py PRESET_DEFS, judged in prop_rules.py by the board's own
                     preset_fail at the stored sportsbook price). Forward-only from GATES.NBA_7PRESET_SINCE (no backfill); locks 15 min before each game's tip. Volume: GATES.PRESET7_MAX_PER_PLAYER
-                    and GATES.PRESET7_NIGHTLY_CAP (both pending, null = no limit), filled by presets matched, Grade v2 points, blended edge, price. A play also in an earlier rule keeps that rule
+                    and GATES.PRESET7_NIGHTLY_CAP (8 a night, 1 per player), PRESET7_MAX_PRICE_P (-233), filled by presets matched, agree, Grade v2 points, blended edge, price. A play also in an earlier rule keeps that rule
                     as its rule and lists this one in rules (docs/nba-7preset-prereg.md).
        cfb-novig    [Retired forward-only 2026-12-11] CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+.
                     Stopped at 47-45 (+6.56u driven by one +809 Temple ML fluke; -1.53u ex-Temple, -6.04u w/o top 5, -1.81% CLV on n=69, -15.9% H2);
@@ -606,7 +608,8 @@
            nba-aplus retired 2026-12-08 (re-scored out of the Play record via ruleHeld). */
         if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
         const pz = r.length >= 11 && r[10] && X.now >= GATES.NBA_7PRESET_SINCE ? r[10][sd === 'O' ? 'o' : 'u'] : null;
-        if (pz && pz.ids && pz.ids.length) { c.p7 = { ids: pz.ids.slice(), n: pz.ids.length, pts: pz.pts || 0, edge: pz.edge != null ? pz.edge : null }; c.presets = c.p7.ids; c.presetCount = c.p7.n }
+        /* price cap (PRESET7_MAX_PRICE_P): the stored sportsbook price this play logs at (c.price.p); worse than -233, or no price, is no preset play */
+        if (pz && pz.ids && pz.ids.length && c.price && c.price.p != null && c.price.p <= GATES.PRESET7_MAX_PRICE_P + 1e-9) { c.p7 = { ids: pz.ids.slice(), n: pz.ids.length, pts: pz.pts || 0, agree: pz.agree || 0, edge: pz.edge != null ? pz.edge : null }; c.presets = c.p7.ids; c.presetCount = c.p7.n }
         if (r.length >= 10 && M6_GRADES.has(r[7]) && r[8] === sd && r[1] === sd && r[9] != null
             && c.price && c.price.p != null && c.price.p >= M6_MIN_PRICE && r[9] - c.price.p >= M6_MIN_EDGE - 1e-9) {
           c.m6Grade = r[7]; c.m6Fair = r[9]; c.m6Edge = +(r[9] - c.price.p).toFixed(4);
@@ -732,8 +735,8 @@
   const p7Cap = () => GATES.PRESET7_NIGHTLY_CAP == null ? Infinity : GATES.PRESET7_NIGHTLY_CAP;
   const p7Per = () => GATES.PRESET7_MAX_PER_PLAYER == null ? Infinity : GATES.PRESET7_MAX_PER_PLAYER;
   const P7_PLAYER_WHY = 'Another prop for this player ranks higher among tonight\u2019s 7 Presets plays (the rule limits plays per player per night).';
-  const P7_CAP_WHY = 'Outside the 7 Presets plays the nightly cap keeps (ranked by presets matched, then grade, then edge).';
-  const p7Rank = (a, b) => b.p7.n - a.p7.n || b.p7.pts - a.p7.pts || (b.p7.edge != null ? b.p7.edge : -9) - (a.p7.edge != null ? a.p7.edge : -9) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  const P7_CAP_WHY = 'Outside the 7 Presets plays the nightly cap keeps (ranked by presets matched, then agree, then grade, then edge).';
+  const p7Rank = (a, b) => b.p7.n - a.p7.n || (b.p7.agree || 0) - (a.p7.agree || 0) || b.p7.pts - a.p7.pts || (b.p7.edge != null ? b.p7.edge : -9) - (a.p7.edge != null ? a.p7.edge : -9) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function capP7(cs, X) {
     if (!cs.length) return;
     const done = {}, takenPid = {}, by = {}, seenP7 = new Set();

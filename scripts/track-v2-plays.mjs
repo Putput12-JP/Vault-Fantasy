@@ -131,7 +131,7 @@ export function logPlays(L, cands, nowS, { edgeGenerated = null, season = null, 
       title: c.title, sub: c.sub, market: c.market, price: { am: c.price.am, p: r4(c.price.p), book: c.price.book, ...(c.price.shop ? { shop: c.price.shop } : {}), ...(c.sport === 'nba' && c.kind === 'prop' ? { kal: !!c.price.kal } : {}) },
       refs, worst: r4(c.worst), best: r4(c.best), fairMean: r4(mean(c.refs.map(r => r.p))), cautions: c.cautions,
       ...(c.m6Edge != null ? { m6Edge: r4(c.m6Edge), m6Grade: c.m6Grade, m6Fair: r4(c.m6Fair) } : {}),
-      ...(c.p7 ? { p7Pts: c.p7.pts, p7Edge: c.p7.edge != null ? r4(c.p7.edge) : null } : {}),      // nba-7preset ranking inputs, frozen at the lock
+      ...(c.p7 ? { p7Agree: c.p7.agree || 0, p7Pts: c.p7.pts, p7Edge: c.p7.edge != null ? r4(c.p7.edge) : null } : {}),      // nba-7preset ranking inputs, frozen at the lock
       gates: { minEdge: GATES.MIN_EDGE, agree: GATES.AGREE, bigEdge: GATES.BIG_EDGE },
     };
     const row = { id, kind: c.kind, sport: c.sport, start: c.start, firstSeen: nowS, first, status: 'open' };

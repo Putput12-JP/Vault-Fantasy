@@ -22,13 +22,14 @@ def night_ct(start):
 
 
 def rank_of(play):
-    """P7.rank_key for a ledger row: presets matched, Grade v2 points, blended edge, price, id (nba/scripts/preset7_config.py)."""
+    """P7.rank_key for a ledger row: presets matched, agree (missing = 0), Grade v2 points, blended edge, price, id (nba/scripts/preset7_config.py)."""
     f = play.get('first') or {}
-    return P7.rank_key(play.get('presetCount'), f.get('p7Pts'), f.get('p7Edge'), (f.get('price') or {}).get('p'), play.get('id'))
+    return P7.rank_key(play.get('presetCount'), f.get('p7Agree'), f.get('p7Pts'), f.get('p7Edge'), (f.get('price') or {}).get('p'), play.get('id'))
 
 
 def keep_ids(plays, nightly_cap, per_player):
-    """Ids of the nba-7preset plays that fit the caps. Same ranking and slot order as gates.js (earlier tip first, then rank)."""
+    """Ids of the nba-7preset plays that fit the price cap and the caps. Same ranking and slot order as gates.js (earlier tip first, then rank)."""
+    plays = [p for p in plays if P7.price_ok(((p.get('first') or {}).get('price') or {}).get('p'))]      # the -233 price cap, as the page's rule (a tagged forward row is already inside it)
     items = [{'id': p['id'], 'night': night_ct(p['start']), 'pid': (p.get('prop') or {}).get('pid') or p['id'], 'start': p['start'], 'rank': rank_of(p)}
              for p in plays]
     return set(P7.apply_caps(items, nightly_cap, per_player))

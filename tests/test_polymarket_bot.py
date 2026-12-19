@@ -14,6 +14,24 @@ def play(rule=None, mkt='pts', first=1796000000, status='open', start=2000000000
             'first': {'price': {'p': p}}, 'prop': {'name': 'Jamal Murray', 'mkt': mkt, 'line': line, 'side': side}}
 
 
+class Preset7Rule(unittest.TestCase):
+    def p7(self, pid, agree, pts, n=1, p=0.6, start=2000000000, name='A'):
+        d = play('nba-7preset', pid=pid, p=p, start=start); d['presetCount'] = n; d['prop']['name'] = name; d['prop']['pid'] = 'pl-' + name
+        d['first'].update(p7Agree=agree, p7Pts=pts, p7Edge=0.02); return d
+
+    def test_top8_one_per_player_price_cap_and_agree_ranking(self):
+        from scripts.polymarket_bot import preset7
+        plays = [self.p7(f'x{i}', 0, 5, name=f'N{i // 2}') for i in range(24)]          # 12 players x 2 props
+        got = preset7.keep_ids(plays, CFG['preset7_caps']['nightly_cap'], CFG['preset7_caps']['max_per_player'])
+        self.assertEqual(len(got), 8)
+        self.assertEqual(len({p['prop']['name'] for p in plays if p['id'] in got}) , 8)
+        pair = [self.p7('lowagree', 1, 7), self.p7('hiagree', 4, 4)]
+        self.assertEqual(preset7.keep_ids(pair, 1, None), {'hiagree'})                     # Agree before grade
+        self.assertLess(preset7.rank_of(self.p7('a', 2, 5)), preset7.rank_of(self.p7('b', None, 5)))   # missing agree = 0
+        edge = [self.p7('in', 0, 5, p=0.70), self.p7('out', 4, 7, n=3, p=0.7006), self.p7('none', 4, 7, n=3, p=None)]
+        self.assertEqual(preset7.keep_ids(edge, 8, None), {'in'})                          # 0.70 passes, 0.7006 and no price do not
+
+
 class Match(unittest.TestCase):
     def test_ladder(self):
         self.assertEqual(match.ladder_n(16.5, 'over'), (17, 'YES'))
@@ -45,6 +63,7 @@ class Triggers(unittest.TestCase):
         self.assertEqual(feed.trigger_of(play('nba-m6-edge', 'ast'), CFG), 'm6_edge')
         self.assertEqual(feed.trigger_of(play('nba-reb-a', 'reb'), CFG), 'reb_a')
         self.assertEqual(feed.trigger_of(play('nba-7preset', '3pm'), CFG), 'preset7')
+        self.assertEqual(C.DEFAULTS['preset7_caps'], {'nightly_cap': 8, 'max_per_player': 1})      # the page's Top 8, 1 per player (preset7_config.py)
         self.assertIsNone(feed.trigger_of(play(None, 'ast'), CFG))                  # an untagged assists Play stays off: Rule C is Pts and PRA here
         out = play(); out['capOut'] = True
         self.assertIsNone(feed.trigger_of(out, CFG))                                # passed over by the nightly cap

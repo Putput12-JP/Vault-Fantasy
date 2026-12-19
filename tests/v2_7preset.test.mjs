@@ -15,7 +15,7 @@ const NOW = 1_800_000_000, TIP = NOW + 600;
 const DK = (line, o, u) => ['DraftKings', line, o, u, line, '+100', NOW - 900], PIN = (line, o, u) => ['Pinnacle', line, o, u, line, '-110', NOW - 900];
 const withCaps = (cap, per, fn) => { const a = [G.PRESET7_NIGHTLY_CAP, G.PRESET7_MAX_PER_PLAYER]; G.PRESET7_NIGHTLY_CAP = cap; G.PRESET7_MAX_PER_PLAYER = per; try { fn() } finally { [G.PRESET7_NIGHTLY_CAP, G.PRESET7_MAX_PER_PLAYER] = a } };
 
-/* specs: [{ pid, stat, ids, pts, edge, side?, g?, pcal?, grade? }]. Every prop is at -110 with no reference edge, so only a rule can make it a Play. */
+/* specs: [{ pid, stat, ids, pts, edge, agree?, am?, side?, g?, pcal?, grade? }]. Every prop is at -110 with no reference edge, so only a rule can make it a Play. */
 function board(specs, tip = TIP) {
   const N = {
     t: NOW, src_ok: { kalshi: { ok: NOW - 60 }, pinnacle: { ok: NOW - 60 }, espn: { ok: NOW - 60 } },
@@ -24,9 +24,9 @@ function board(specs, tip = TIP) {
   for (const sp of specs) {
     const g = sp.g || 'g1', sd = sp.side || 'o';
     N.players[sp.pid] = ['P7 ' + sp.pid, 'BOS', null, 's'];
-    N.props.push({ p: sp.pid, s: sp.stat, g, kal: [[10.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(10.5, '-110', '-110'), PIN(10.5, '-105', '-105')] });
+    N.props.push({ p: sp.pid, s: sp.stat, g, kal: [[10.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [DK(10.5, sp.am || '-110', sp.am || '-110'), PIN(10.5, '-105', '-105')] });
     const row = [10.5, sd.toUpperCase(), 2, 0, 'B', sd.toUpperCase(), 0.05, sp.grade || 'B', sd.toUpperCase(), sp.pcal != null ? sp.pcal : 0.5];
-    row[10] = { [sd]: { ids: sp.ids, pts: sp.pts == null ? 5 : sp.pts, edge: sp.edge == null ? 0.02 : sp.edge } };
+    row[10] = { [sd]: { ids: sp.ids, pts: sp.pts == null ? 5 : sp.pts, ...(sp.agree != null ? { agree: sp.agree } : {}), edge: sp.edge == null ? 0.02 : sp.edge } };
     N.rules.rows[g + '|' + sp.pid + '|' + sp.stat] = row;
   }
   return N;
@@ -65,10 +65,44 @@ test('forward-only: before NBA_7PRESET_SINCE nothing carries the tag, and an old
   assert.ok(!gates.heldBack({ ...old, firstSeen: since + 5, start: since + 900 }).includes('rule'));
 });
 
-test('default caps are uncapped (null), so every preset play fires', () => {
-  assert.equal(G.PRESET7_NIGHTLY_CAP, null); assert.equal(G.PRESET7_MAX_PER_PLAYER, null);
+test('chosen defaults: top 8 a night, 1 per player, -233 price cap (0.70)', () => {
+  assert.equal(G.PRESET7_NIGHTLY_CAP, 8); assert.equal(G.PRESET7_MAX_PER_PLAYER, 1); assert.equal(G.PRESET7_MAX_PRICE_P, 0.70);
   const specs = Array.from({ length: 12 }, (_, i) => ({ pid: 40 + i, stat: 'pts', ids: ['ctx_am_l1'] }));
-  assert.equal(p7(build(board(specs))).length, 12);
+  assert.equal(p7(build(board(specs))).length, 8, 'twelve candidates, eight slots');
+  withCaps(null, null, () => assert.equal(p7(build(board(specs))).length, 12, 'null still means no limit'));
+  const two = [{ pid: 90, stat: 'pts', ids: ['a'] }, { pid: 90, stat: 'reb', ids: ['a', 'b'] }];
+  assert.deepEqual(p7(build(board(two))).map(c => c.row.mkt), ['reb'], 'one per player, the Multi wins');
+});
+
+test('price cap: -233 (0.6997) and shorter plays, -234 (0.7006) does not, no stored price does not', () => {
+  const pr = am => p7(build(board([{ pid: 91, stat: 'pts', ids: ['a'], am }])));
+  assert.equal(pr('-233').length, 1, '-233 passes (0.6997)');
+  assert.equal(pr('-200').length, 1);
+  assert.equal(pr('-234').length, 0, '-234 is 0.7006: over the cap');
+  assert.equal(pr('-300').length, 0);
+  withCaps(8, 1, () => {
+    const g = G.PRESET7_MAX_PRICE_P; G.PRESET7_MAX_PRICE_P = 110 / 210;
+    try { assert.equal(pr('-110').length, 1, 'exactly the cap passes (<=, 1e-9 tolerance)') } finally { G.PRESET7_MAX_PRICE_P = g }
+  });
+  const r = build(board([{ pid: 92, stat: 'pts', ids: ['a'], am: '-250' }]));
+  assert.ok(!all7(r).some(c => (c.rules || []).includes('nba-7preset') || c.rule === 'nba-7preset'), 'a capped-out price is not tagged nba-7preset at all');
+});
+
+test('Agree sits between presets matched and grade points; missing agree counts as 0', () => {
+  withCaps(2, 1, () => {
+    const r = build(board([
+      { pid: 81, stat: 'pts', ids: ['a'], agree: 4, pts: 4, edge: 0.01 },           // single preset, agree 4: beats grade 7 with agree 2
+      { pid: 82, stat: 'pts', ids: ['a'], agree: 2, pts: 7, edge: 0.09 },
+      { pid: 83, stat: 'pts', ids: ['a'], pts: 7, edge: 0.09 },                    // no agree stored: 0, last
+      { pid: 84, stat: 'pts', ids: ['a', 'b'], agree: 0, pts: 4, edge: 0 },         // Multi still outranks any agree
+    ]));
+    assert.deepEqual(p7(r).map(c => c.row.pid).sort(), ['nba:81', 'nba:84']);
+  });
+  const mk = (id, agree) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start: TIP, firstSeen: Math.max(TIP - 600, G.NBA_7PRESET_SINCE + 1), rule: 'nba-7preset', presetCount: 1,
+    first: { price: { p: 0.52 }, p7Agree: agree, p7Pts: 5, p7Edge: 0.02 }, prop: { pid: 'nba:' + id, mkt: 'pts', side: 'over', line: 10.5 } });
+  const rows = Array.from({ length: 9 }, (_, i) => mk('r' + i, i === 0 ? undefined : i));
+  const out = gates.capOut(rows);
+  assert.deepEqual([...out], ['r0'], 'the stored cap of 8 drops the row with no p7Agree (ranks as 0)');
 });
 
 test('nightly cap and per-player cap: ranked by presets matched, then grade points, then edge', () => {
@@ -125,7 +159,7 @@ test('capOut and stampLedgerCaps enforce the caps on stored rows and leave every
   const hist = { id: 'h', sport: 'nba', kind: 'prop', status: 'won', start: 1_790_000_000, firstSeen: 1_789_999_000, rule: 'nba-m6-edge', first: { price: { p: 0.52 } }, prop: { pid: 'nba:1', mkt: 'pts', side: 'over', line: 10.5 } };
   const L = { plays: { a: mk('a', 'nba:1', 3, 5), b: mk('b', 'nba:2', 2, 6), c: mk('c', 'nba:3', 2, 5), d: mk('d', 'nba:3', 1, 7), h: hist } };
   const before = JSON.stringify(L.plays.h);
-  assert.equal(stampLedgerCaps(L), 0, 'uncapped: nothing is stamped');
+  withCaps(null, null, () => assert.equal(stampLedgerCaps(L), 0, 'uncapped: nothing is stamped'));
   withCaps(2, 1, () => {
     assert.ok(stampLedgerCaps(L) >= 2);
     assert.ok(!L.plays.a.p7CapOut && !L.plays.b.p7CapOut);

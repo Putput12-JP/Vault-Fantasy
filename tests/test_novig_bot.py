@@ -107,13 +107,17 @@ class PlaySet(unittest.TestCase):
         self.assertIsNone(play_set.official_ids({}, run=lambda *a, **k: (_ for _ in ()).throw(OSError())))
 
     def test_preset7_caps_and_ranking(self):
-        def p7(pid, name, n, pts):
-            return play('nba-7preset', 'pts', pid=pid, name=name, presetCount=n, **{'first': 1796000000}) | {'first': {'price': {'p': .6}, 'p7Pts': pts, 'p7Edge': .05}}
+        def p7(pid, name, n, pts, agree=0, p=.6):
+            return play('nba-7preset', 'pts', pid=pid, name=name, presetCount=n, **{'first': 1796000000}) | {'first': {'price': {'p': p}, 'p7Agree': agree, 'p7Pts': pts, 'p7Edge': .05}}
         plays = {p['id']: p for p in [p7('lo', 'A A', 1, 5), p7('hi', 'B B', 3, 4), p7('mid', 'C C', 1, 7), p7('dup', 'B B', 1, 9)]}
         cfg = dict(CFG, preset7_caps={'nightly_cap': 2, 'max_per_player': 1})
         got = feed.open_plays({'plays': plays}, cfg, START - 3600, official=set(plays))
         self.assertEqual(sorted(p['id'] for p, _ in got), ['hi', 'mid'])                           # most presets first, then grade; one per player
-        self.assertEqual(len(feed.open_plays({'plays': plays}, CFG, START - 3600, official=set(plays))), 3)   # default: uncapped, as the page (hi and dup are one prop key: one play)
+        self.assertEqual(len(feed.open_plays({'plays': plays}, CFG, START - 3600, official=set(plays))), 3)   # default caps (8, 1): hi and dup are one prop key: one play
+        ag = {p['id']: p for p in [p7('g7', 'D D', 1, 7, agree=1), p7('a4', 'E E', 1, 4, agree=4), p7('far', 'F F', 3, 7, agree=4, p=.7006), p7('line', 'G G', 1, 4, agree=0, p=.70)]}
+        got = feed.open_plays({'plays': ag}, dict(CFG, preset7_caps={'nightly_cap': 2, 'max_per_player': 1}), START - 3600, official=set(ag))
+        self.assertEqual(sorted(p['id'] for p, _ in got), ['a4', 'g7'])                            # agree beats grade; -233 cap drops 'far' (0.7006), 0.70 'line' would rank last
+        self.assertEqual(C.DEFAULTS['preset7_caps'], {'nightly_cap': 8, 'max_per_player': 1})
         self.assertEqual(C.DEFAULTS['preset7_caps'], feed.preset7.P7 and {'nightly_cap': feed.preset7.P7.PRESET7_NIGHTLY_CAP,
                                                                          'max_per_player': feed.preset7.P7.PRESET7_MAX_PER_PLAYER})
         with open('novig-bot/config.json') as f:

@@ -26,7 +26,7 @@ Only `pts`, `pra` and `ast` market types are verified against the gateway (`matc
 
 **One prop, one order.** A prop that matches several rules is one ledger row, tagged with its first rule. The bot also keeps one order per (player, stat, line, side), and if two rows ever share it, `rule_c`, then `m6_edge`, then `reb_a`, then `preset7` wins. It is never staked twice.
 
-**`nba-7preset` caps.** The nightly cap and the per-player cap come from `nba/scripts/preset7_config.py` (the page's copy is `GATES.PRESET7_NIGHTLY_CAP` and `GATES.PRESET7_MAX_PER_PLAYER` in `gates.js`; a test checks they match). Both are `null` (no limit) until Jacob picks them. The bot ranks by presets matched, grade points, edge, then price, and settled plays hold their slots. `preset7_caps` in the config can override, but the committed config must not.
+**`nba-7preset` caps.** The nightly cap and the per-player cap come from `nba/scripts/preset7_config.py` (the page's copy is `GATES.PRESET7_NIGHTLY_CAP` and `GATES.PRESET7_MAX_PER_PLAYER` in `gates.js`; a test checks they match). Chosen 2026-12-18: top 8 a night, 1 per player, and a -233 price cap (`PRESET7_MAX_PRICE_P` 0.70, `<=` passes; the bot re-checks the stored price). The bot ranks by presets matched, agree, grade points, edge, then price (missing agree = 0), and settled plays hold their slots. `preset7_caps` in the config can override, but the committed config must not.
 
 ## How a play becomes an order
 

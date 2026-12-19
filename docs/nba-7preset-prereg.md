@@ -12,8 +12,8 @@ An NBA player prop side is an `nba-7preset` Play when it meets **at least one** 
   - `ra_un_am_pace` reads the opponent's **live L10 pace rank** from `nba/data/team_ranks.json` (the file the board reads).
   - `line_val_bp` uses the **first lean line** of the day (`leans.jsonl`, the same `fl` the board shows) to decide whether the line moved toward the side.
   - Held leans (injury or role check) are skipped, as the preset record skips them.
-- **Stored on the row:** `presets` (ids matched), `presetCount`, and in `first`: `p7Pts` (Grade v2 points on the side) and `p7Edge` (blended edge at the stored price). Multi (2+ presets) and single plays can be split later from `presetCount`.
-- **Board contract:** `board.rules.rows[key][10]` = `{ "o" | "u": { ids, pts, edge } }`. Indices 0 to 9 are unchanged. Rows are written when a preset matches even if no older rule does.
+- **Stored on the row:** `presets` (ids matched), `presetCount`, and in `first`: `p7Agree` (signals agreeing), `p7Pts` (Grade v2 points on the side) and `p7Edge` (blended edge at the stored price). Multi (2+ presets) and single plays can be split later from `presetCount`.
+- **Board contract:** `board.rules.rows[key][10]` = `{ "o" | "u": { ids, pts, agree, edge } }`. Indices 0 to 9 are unchanged. Rows are written when a preset matches even if no older rule does.
 
 ## Forward-only
 
@@ -32,16 +32,21 @@ An NBA player prop side is an `nba-7preset` Play when it meets **at least one** 
 T-15 before each game's tip (`GATES.NBA_LOCK_MIN`), like every other NBA rule: the play shows as pending until then and is written once, at the lock.
 The preset record (`build_prop_grades.py`) uses the **Hybrid T-15 to T-10** lock (T-15 when both starting fives are confirmed, else the first poll once both confirm, floor T-10). The Plays ledger does not have that wait, so a preset that only turns on at T-10 (after a late lineup) is in the preset record and not in the Plays ledger. Chosen to stay consistent with the other rules and the T-15 record; the difference is listed as an open question.
 
-## Volume controls: configurable, pending
+## Volume controls and price cap (chosen by Jacob, 2026-12-18)
 
-Jacob picks the caps from a parallel backtest (28 plays in a night is too many). **Both ship uncapped (`null`).** One place per language:
+Picked from the nightly-cap backtest: **top 8 a night, 1 per player, -233 price cap.** The backtest numbers behind that choice are **largely in-sample** (the presets were themselves picked on the same season, and the cap was picked on top of that), so the live record from `NBA_7PRESET_SINCE` is the only test. One place per language:
 
-| Constant | Meaning | JS | Python |
+| Constant | Value | JS | Python |
 |---|---|---|---|
-| `PRESET7_NIGHTLY_CAP` | most plays in one night (CT date of the tip), `null` = no limit | `GATES.PRESET7_NIGHTLY_CAP` in `sharp-money/v2/gates.js` | `nba/scripts/preset7_config.py` |
-| `PRESET7_MAX_PER_PLAYER` | most plays on one player in one night, any stat or side, `null` = no limit | `GATES.PRESET7_MAX_PER_PLAYER` | same file |
+| `PRESET7_NIGHTLY_CAP` | 8 (most plays in one night, CT date of the tip) | `GATES.PRESET7_NIGHTLY_CAP` in `sharp-money/v2/gates.js` | `nba/scripts/preset7_config.py` |
+| `PRESET7_MAX_PER_PLAYER` | 1 (one play per player per night, any stat or side) | `GATES.PRESET7_MAX_PER_PLAYER` | same file |
+| `PRESET7_MAX_PRICE_P` | 0.70 (implied probability of the stored sportsbook price) | `GATES.PRESET7_MAX_PRICE_P` | same file |
 
-Ranking that fills the cap: **presets matched (most first), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id.** Per-player limit is applied first (best-ranked kept), then slots fill as each game locks (earlier tips first, ranking inside a lock group), as `nba-m6-edge` does. `tests/test_nba_7preset.py` fails if the JS and Python values differ. The bot reads the Python copy (`polymarket-bot/config.json` may override under `preset7_caps`, which a test forbids in the committed file).
+- **Price cap.** A play whose stored sportsbook price has implied probability above 0.70 (worse than -233) does not play. **0.70 itself passes (`<= 0.70`).** The test is on the implied probability as logged (4 decimals) with a 1e-9 tolerance: -233 (0.6997) and 0.7000 pass, -234 (0.7006) does not. A play with no stored price does not play. It is applied in the rule (`gates.js` `rulesOf`, on the price the row logs at, and `prop_rules.preset_sides` on the board's stored American price), so the Plays page, the ledger and both bots agree. `pod-prop-3` is not in this repository, so its comparison (American odds `<= -233` vs probability `<= 0.70`) could not be checked; this follows the spec's `<= 0.70`.
+- **Ranking that fills the cap** (sort key `(-preset_count, -agree, -grade_pts, -blended_edge, better_price, id)`): presets matched (Multi first), then **Agree** (signals agreeing with the side, the board's `kf`, 0 to 4; 0 when the side is not the model's side; a row with no stored `p7Agree` counts as 0), then Grade v2 points, then blended edge at the stored price (no edge last), then the better (lower) price, then id.
+- **Fill order.** Per-player limit first (best-ranked play per player kept), then slots fill as each game locks (T-15, earlier tips first, ranking inside a lock group). The backtest measured the cap at the T-15 lock filled in rolling tip order, which is how this fills.
+- **Stored:** new rows carry `first.p7Agree` next to `p7Pts` and `p7Edge`; board contract index 10 gains `agree`. Rows already in the ledger are not touched (no `p7Agree`, ranked as 0).
+- `tests/test_nba_7preset.py` fails if the JS and Python values differ. Both bots read the Python copy (`polymarket-bot/config.json` may override under `preset7_caps`, which a test forbids in the committed file), so Polymarket and Novig get the same Top 8, 1 per player, -233 cap and ranking.
 
 ## What the presets' records mean
 

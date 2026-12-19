@@ -40,7 +40,7 @@ out when he had no game that night, which knows late scratches, so the live grad
 
 Writes board['rules'] = {'v': 1, 't': poll time, 'rows': {'<game>|<pid>|<stat>': [line, model side, agree, against, grade_v1, grade_v1_side, model_edge, grade_v2, grade_v2_side, p_cal]}}
   Indices 0..6 keep the frozen v1 contract (nba-reb-a). Indices 7..9 carry Symmetric Grade v2 and the 75/25 calibrated probability on the model's side (nba-m6-edge).
-  Index 10 (nba-7preset, only on rows that match a preset, else absent): {'o'|'u': {'ids': [preset ids], 'pts': grade points on that side, 'edge': blended edge at the stored price or None}}.
+  Index 10 (nba-7preset, only on rows that match a preset, else absent): {'o'|'u': {'ids': [preset ids], 'pts': grade points on that side, 'agree': signals agreeing with the side (0 when it is not the model side), 'edge': blended edge at the stored price or None}}; a side priced worse than -233 is dropped (PRESET7_MAX_PRICE_P).
   Only rows in at least one active/legacy rule pre-filter are written, to keep the board small.
 """
 import datetime as dt, json, math, os, re, sys
@@ -119,7 +119,9 @@ def preset_sides(k, v, m, L, spreads, first_line, pit_doc):
     out = {}
     for sm in GR.preset_matches(row, ev, day_s, first_line, pit_doc):
         if sm['ids']:
-            out[sm['side']] = {'ids': sm['ids'], 'pts': sm['gr_pts'], 'edge': None if sm['edge'] is None else round(sm['edge'], 4)}
+            if sm['priced'] and not P7.price_ok(GR.PX.am_p(sm['am'])):      # price cap: worse than -233 does not play (gates.js re-checks the logged price)
+                continue
+            out[sm['side']] = {'ids': sm['ids'], 'pts': sm['gr_pts'], 'agree': sm['kf'] if sm['sig_on'] else 0, 'edge': None if sm['edge'] is None else round(sm['edge'], 4)}
     return out
 
 
