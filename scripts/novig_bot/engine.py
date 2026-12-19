@@ -4,6 +4,8 @@ then log a dry-run row or (only with every live gate open) place an IOC limit or
     python3 -m scripts.novig_bot            # dry run, public data only, no keys
     python3 -m scripts.novig_bot report     # record so far, settled from the Play ledger
     python3 -m scripts.novig_bot --live     # orders: see novig-bot/README.md first
+    python3 -m scripts.novig_bot check      # (or --check-auth) are the keys set, does the signature verify, read balance/positions/orders/fills
+    python3 -m scripts.novig_bot serve      # read-only local status for the Plays page, 127.0.0.1:8766
 
 The play set, the triggers and the nba-7preset caps are the Polymarket bot's own (scripts/polymarket_bot: play_set, feed, preset7), not copies.
 Public reads go to NOVIG_HOST, the host the orders go to: Paper and Production carry different event and outcome ids."""
@@ -171,6 +173,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 r.update(unconfirmed=True, filled=row['qty'])
         led['rows'][key] = r
     led['last_run'], led['last_mode'], led['host'] = int(now), mode, host
+    led['last_skips'] = [r for r in out if r['action'] != 'order'][:100]       # for the local status page; the ledger holds orders only
     L.save(args.state, led)
     for r in out:
         print(('ORDER ' if r['action'] == 'order' else 'skip  ') + '%-8s %-22s %s %s %s %s' % (
@@ -197,10 +200,20 @@ def report(args):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='novig_bot')
-    ap.add_argument('cmd', nargs='?', default='run', choices=['run', 'report'])
+    ap.add_argument('cmd', nargs='?', default='run', choices=['run', 'report', 'check', 'serve'])
     ap.add_argument('--live', action='store_true')
     ap.add_argument('--config', default='novig-bot/config.json')
     ap.add_argument('--state', default=L.DEF)
     ap.add_argument('--plays', default=None, help='local v2_plays.json instead of the published one')
+    ap.add_argument('--check-auth', action='store_true', help='same as the check command')
+    ap.add_argument('--port', type=int, default=8766)
+    ap.add_argument('--origin', action='append', default=[], help='extra site allowed to read the local status')
     args = ap.parse_args(argv)
+    if args.cmd == 'check' or args.check_auth:
+        from . import account
+        return account.check()
+    if args.cmd == 'serve':
+        from .server import serve
+        serve(args.config, args.state, args.port, args.origin)
+        return 0
     return report(args) if args.cmd == 'report' else run(args)

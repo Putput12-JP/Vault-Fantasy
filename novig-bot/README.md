@@ -6,6 +6,8 @@ Trades Vault's NBA prop plays on the Novig exchange. **Dry run by default, and i
 python3 -m scripts.novig_bot            # dry run: public data only, no keys, logs what it would buy
 python3 -m scripts.novig_bot report     # record so far, settled from the Play ledger
 python3 -m scripts.novig_bot --live     # orders: needs the gates above
+python3 -m scripts.novig_bot check      # or --check-auth: settings, signature (POST /v3/echo), then read-only balance, positions, open orders, fills
+python3 -m scripts.novig_bot serve      # read-only status on 127.0.0.1:8766 for the NBA Plays tab
 ```
 
 ## Set up the practice account and keys
@@ -63,3 +65,7 @@ Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in un
 - Fills are not reconciled (above). A later step could read `GET /v3/orders` or the private stream.
 - Prices are not the sportsbook prices the record was graded at; the price rule protects against that and will skip plays. A dry run shows how many.
 - Sharp money stays context only. This bot trades the rules above, never a wallet or a line move.
+
+## Show it on the Plays tab
+
+`serve` is the Novig twin of the Polymarket bot's: read only, binds 127.0.0.1:8766, readable from vaultfantasy.com and local dev sites only (`--origin` adds one). `/state` returns the mode (dry-run, paper, live), whether keys are set (a yes or no, never the id or path), the kill switch, last run, balances, the bot's plays and skips. Balances are dollars read with read-only calls (`GET /v3/account/subaccounts/{keyId}/balance`, falling back to `/v3/account/balance` for a management key, `/v3/account/positions`, `/v3/orders?status=OPEN`, `/v3/portfolio/fills`), cached 30 s. Without keys, or if a read fails, balances say "not connected". Equity is cash plus positions marked at the last trade price. Daily P&L is the bot's own settled plays in the last 24 h. The production host is not read unless `NOVIG_ALLOW_PRODUCTION=1`. Nothing is published to the repo, and the page never takes a key.
