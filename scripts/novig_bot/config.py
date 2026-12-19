@@ -1,0 +1,87 @@
+"""Settings. Live trading needs ALL of: --live on the command line, live_allowed true in the config file, and the key pair in the environment
+(NOVIG_KEY_ID, NOVIG_KEY_PATH). The production host (https://api.novig.com, real money) also needs NOVIG_ALLOW_PRODUCTION=1. The kill switch (config
+or NOVIG_BOT_KILL) stops new orders in either mode."""
+import json
+import os
+
+from scripts.polymarket_bot.preset7 import P7
+
+PAPER = 'https://api.paper.novig.com'
+PRODUCTION = 'https://api.novig.com'
+
+DEFAULTS = {
+    'live_allowed': False,
+    'kill_switch': False,
+    # Flat staking in units, as the Polymarket bot: 1u = bankroll_usd x unit_pct, held fixed in dollars. Configuration, not fitted.
+    'bankroll_usd': 1000.0,
+    'unit_pct': 0.01,
+    'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': 5.0, 'open': 10.0, 'daily_loss_stop': 3.0},
+    'triggers': {
+        'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        'm6_edge': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'reb_a': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
+    },
+    # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.
+    'preset7_caps': {'nightly_cap': P7.PRESET7_NIGHTLY_CAP, 'max_per_player': P7.PRESET7_MAX_PER_PLAYER},
+    'min_minutes_before_start': 10,
+    'max_hours_before_start': 24,
+    'min_price': 0.05,
+    'max_price': 0.95,
+    'max_attempts_per_play': 3,
+    # Taker fee = coefficient x p x (1 - p), read per market from market.fee.preGame (null = not charged). fallback_coefficient is used only when a
+    # market has no fee object at all: 0.03 is the documented pre-game coefficient for game lines (docs.novig.com/api/concepts/fees), the harsher reading.
+    # No rebate is assumed: the Taker Rebate Program is tiered by 30-day volume, so it is not modelled.
+    'fee': {'fallback_coefficient': 0.03, 'taker_rebate': 0.0},
+}
+
+
+def _merge(base, over):
+    out = dict(base)
+    for k, v in (over or {}).items():
+        out[k] = _merge(out[k], v) if isinstance(out.get(k), dict) and isinstance(v, dict) else v
+    return out
+
+
+def host(env=None):
+    env = os.environ if env is None else env
+    return (env.get('NOVIG_HOST') or PAPER).rstrip('/')
+
+
+def is_production(h):
+    return h.rstrip('/').lower() == PRODUCTION
+
+
+def killed(cfg, env=None):
+    env = os.environ if env is None else env
+    return bool(cfg.get('kill_switch')) or env.get('NOVIG_BOT_KILL', '').lower() in ('1', 'true', 'yes')
+
+
+def load(path, env=None):
+    over = {}
+    if path and os.path.exists(path):
+        with open(path) as f:
+            over = json.load(f)
+    cfg = _merge(DEFAULTS, over)
+    cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
+    cu = cfg['caps_units']
+    cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],
+                   'max_per_night_usd': cu['per_night'] * cfg['unit_usd'], 'max_open_usd': cu['open'] * cfg['unit_usd'],
+                   'daily_loss_stop_usd': cu['daily_loss_stop'] * cfg['unit_usd']}
+    if killed(cfg, env):
+        cfg['kill_switch'] = True
+    return cfg
+
+
+def live_refusal(live, cfg, env=None):
+    """Why a run may not go live, or None when every gate is open. Dry runs never call this."""
+    env = os.environ if env is None else env
+    if not live:
+        return 'not --live'
+    if not cfg.get('live_allowed'):
+        return 'live_allowed is false in the config'
+    if not (env.get('NOVIG_KEY_ID') and env.get('NOVIG_KEY_PATH')):
+        return 'NOVIG_KEY_ID and NOVIG_KEY_PATH must be set'
+    if is_production(host(env)) and env.get('NOVIG_ALLOW_PRODUCTION') != '1':
+        return 'NOVIG_HOST is the production exchange (real money); set NOVIG_ALLOW_PRODUCTION=1 to allow it'
+    return None

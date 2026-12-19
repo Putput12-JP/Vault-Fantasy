@@ -1,0 +1,361 @@
+import base64
+import json
+import os
+import tempfile
+import unittest
+from decimal import Decimal
+
+from scripts.novig_bot import config as C, engine, exec_live, ledger as L, markets as M
+from scripts.polymarket_bot import feed, play_set
+
+CFG = C.load(None, {})
+START = 2000000000
+EVENT = {'eventId': 'ev1', 'description': 'A @ B', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+
+
+def play(rule=None, mkt='pts', first=1796000000, status='open', start=START, line=24.5, side='over', p=0.6, pid='p1', name='Jamal Murray', **kw):
+    d = {'id': pid, 'kind': 'prop', 'sport': 'nba', 'rule': rule, 'firstSeen': first, 'status': status, 'start': start,
+         'first': {'price': {'p': p}}, 'prop': {'name': name, 'mkt': mkt, 'line': line, 'side': side, 'pid': name}}
+    d.update(kw)
+    return d
+
+
+def market(name='Jamal Murray', stat='POINTS', strike='24.5', mid='m1', fee=None, status='OPEN'):
+    mk = {'marketId': mid, 'description': '%s %s %s' % (name, strike, stat), 'marketType': stat, 'strike': strike, 'status': status,
+          'outcomes': [{'outcomeId': mid + '-over', 'name': 'Over ' + strike, 'side': 'OVER', 'status': 'TBD'},
+                       {'outcomeId': mid + '-under', 'name': 'Under ' + strike, 'side': 'UNDER', 'status': 'TBD'}]}
+    if fee is not False:
+        mk['fee'] = fee if fee is not None else {'preGame': None, 'live': {'coefficient': '0.06', 'makerCredit': '0.1'}}
+    return mk
+
+
+def book(mid='m1', over_bids=(), under_bids=()):
+    return {'marketId': mid, 'seq': 1, 'orders': {mid + '-over': [{'price': p, 'qty': q} for p, q in over_bids],
+                                                  mid + '-under': [{'price': p, 'qty': q} for p, q in under_bids]}}
+
+
+def fetcher(mks, books, events=(EVENT,), calls=None):
+    def fetch(url):
+        if calls is not None:
+            calls.append(url)
+        assert url.startswith('https://api.paper.novig.com/v3/public/catalog/'), url      # public reads only, on the trading host
+        if '/events?' in url:
+            return {'items': list(events)}
+        if '/markets?' in url:
+            return {'items': mks}
+        return books[url.split('/markets/')[1].split('/')[0]]
+    return fetch
+
+
+class Args:
+    def __init__(self, tmp, live=False, plays=None):
+        self.live, self.config, self.state, self.plays = live, None, os.path.join(tmp, 'ledger.json'), plays
+
+
+class Mapping(unittest.TestCase):
+    def test_all_ten_stats(self):
+        want = {'pts': 'POINTS', 'reb': 'REBOUNDS', 'ast': 'ASSISTS', '3pm': 'THREE_POINTERS_MADE', 'pra': 'POINTS_REBOUNDS_ASSISTS',
+                'pr': 'POINTS_REBOUNDS', 'pa': 'POINTS_ASSISTS', 'ra': 'REBOUNDS_ASSISTS', 'stl': 'STEALS', 'blk': 'BLOCKS'}
+        self.assertEqual(M.STAT_TYPE, want)
+        for stat, typ in want.items():
+            ms = [market(stat=typ, mid='x'), market(stat='POINTS' if typ != 'POINTS' else 'ASSISTS', mid='y')]
+            hit = M.find_markets(ms, 'Jamal Murray', stat, 24.5)
+            self.assertEqual([m['marketId'] for m in hit], ['x'], stat)
+
+    def test_match_needs_name_strike_open_and_two_sides(self):
+        ms = [market(), market(strike='25.5', mid='m2'), market(name='Other Guy', mid='m3'), market(status='SUSPENDED', mid='m4')]
+        self.assertEqual([m['marketId'] for m in M.find_markets(ms, 'Jamal Murray', 'pts', 24.5)], ['m1'])
+        self.assertEqual(len(M.find_markets([market(name='Jaren Jackson Jr.')], 'Jaren Jackson', 'pts', 24.5)), 1)
+        self.assertEqual(len(M.find_markets([market(name='Nikola Jokić')], 'Nikola Jokic', 'pts', 24.5)), 1)
+        bad = market(); bad['outcomes'] = bad['outcomes'][:1]
+        self.assertEqual(M.find_markets([bad], 'Jamal Murray', 'pts', 24.5), [])
+
+    def test_side_to_outcome(self):
+        mk = market()
+        self.assertEqual(M.outcome_ids(mk, 'over'), ('m1-over', 'm1-under'))
+        self.assertEqual(M.outcome_ids(mk, 'under'), ('m1-under', 'm1-over'))
+
+    def test_event_window(self):
+        far = dict(EVENT, eventId='far', startsTs=(START + 5 * 3600) * 1000)
+        live = dict(EVENT, eventId='live', status='OPEN_INGAME')
+        self.assertEqual([e['eventId'] for e in M.pick_events([far, live, EVENT], START)], ['ev1'])
+
+    def test_book_is_other_sides_bids(self):
+        lv = M.ask_levels(book(under_bids=[('0.40', 50), ('0.30', 10)]), 'm1-under')
+        self.assertEqual(lv, [(Decimal('0.60'), Decimal('50')), (Decimal('0.70'), Decimal('10'))])   # ask on Over = 1 - bid on Under
+        self.assertEqual(M.ask_levels(book(), 'm1-under'), [])
+
+    def test_fee_and_grid(self):
+        self.assertEqual(M.fee_coef(market(), CFG['fee']), 0.0)                                       # preGame null: not charged
+        self.assertEqual(M.fee_coef(market(fee={'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}), CFG['fee']), 0.03)
+        self.assertEqual(M.fee_coef(market(fee=False), CFG['fee']), 0.03)                             # no fee object: documented fallback
+        self.assertEqual(M.fee_coef(market(fee={'charged': 'WHEN_LIVE', 'coefficient': '0.06'}), CFG['fee']), 0.0)
+        self.assertEqual(M.snap_down(0.667), '0.665')
+        self.assertEqual(M.snap_down(0.665), '0.665')
+        self.assertEqual(M.snap_down(0.0537), '0.050')
+        self.assertEqual(M.snap_down(0.9529), '0.952')
+
+
+class PlaySet(unittest.TestCase):
+    def test_official_set_filters_and_triggers(self):
+        plays = {p['id']: p for p in [play(pid='keep'), play(pid='held'), play('nba-aplus', pid='retired'), play('nba-m6-edge', pid='m6', name='A B'),
+                                      play('nba-reb-a', 'reb', pid='reb', name='C D'), play('nba-7preset', '3pm', pid='p7', name='E F'),
+                                      play(pid='cap', name='G H', capOut=True), play(pid='old', first=1793000000, name='I J')]}
+        got = feed.open_plays({'plays': plays}, CFG, START - 3600, official={'keep', 'retired', 'm6', 'reb', 'p7', 'cap', 'old'})
+        self.assertEqual(sorted(p['id'] for p, _ in got), ['keep', 'm6', 'p7', 'reb'])                # held (not official), retired, capOut, pre-rule-C: none trade
+        self.assertEqual(feed.open_plays({'plays': plays}, CFG, START, official=None), [])         # cannot compute the set: nothing trades
+        self.assertIsNone(play_set.official_ids({}, run=lambda *a, **k: (_ for _ in ()).throw(OSError())))
+
+    def test_preset7_caps_and_ranking(self):
+        def p7(pid, name, n, pts):
+            return play('nba-7preset', 'pts', pid=pid, name=name, presetCount=n, **{'first': 1796000000}) | {'first': {'price': {'p': .6}, 'p7Pts': pts, 'p7Edge': .05}}
+        plays = {p['id']: p for p in [p7('lo', 'A A', 1, 5), p7('hi', 'B B', 3, 4), p7('mid', 'C C', 1, 7), p7('dup', 'B B', 1, 9)]}
+        cfg = dict(CFG, preset7_caps={'nightly_cap': 2, 'max_per_player': 1})
+        got = feed.open_plays({'plays': plays}, cfg, START - 3600, official=set(plays))
+        self.assertEqual(sorted(p['id'] for p, _ in got), ['hi', 'mid'])                           # most presets first, then grade; one per player
+        self.assertEqual(len(feed.open_plays({'plays': plays}, CFG, START - 3600, official=set(plays))), 3)   # default: uncapped, as the page (hi and dup are one prop key: one play)
+        self.assertEqual(C.DEFAULTS['preset7_caps'], feed.preset7.P7 and {'nightly_cap': feed.preset7.P7.PRESET7_NIGHTLY_CAP,
+                                                                         'max_per_player': feed.preset7.P7.PRESET7_MAX_PER_PLAYER})
+        with open('novig-bot/config.json') as f:
+            self.assertNotIn('preset7_caps', json.load(f))                                           # the committed config does not override the page's caps
+
+
+class Rails(unittest.TestCase):
+    ENV = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': '/x.pem'}
+
+    def test_defaults(self):
+        self.assertFalse(CFG['live_allowed'])
+        self.assertEqual(C.host({}), 'https://api.paper.novig.com')
+        self.assertFalse(json.load(open('novig-bot/config.json'))['live_allowed'])
+        self.assertEqual(CFG['unit_usd'], 10.0)
+
+    def test_live_gates(self):
+        on = dict(CFG, live_allowed=True)
+        self.assertIsNotNone(C.live_refusal(False, on, self.ENV))                                   # no --live
+        self.assertIsNotNone(C.live_refusal(True, CFG, self.ENV))                                   # live_allowed false
+        self.assertIsNotNone(C.live_refusal(True, on, {'NOVIG_KEY_ID': 'k'}))                       # no key path
+        self.assertIsNotNone(C.live_refusal(True, on, {'NOVIG_KEY_PATH': '/x'}))                    # no key id
+        self.assertIsNone(C.live_refusal(True, on, self.ENV))
+
+    def test_production_guard(self):
+        on = dict(CFG, live_allowed=True)
+        for h in ('https://api.novig.com', 'https://api.novig.com/', 'HTTPS://API.NOVIG.COM'):
+            env = dict(self.ENV, NOVIG_HOST=h)
+            self.assertIn('production', C.live_refusal(True, on, env))
+            self.assertIn('production', C.live_refusal(True, on, dict(env, NOVIG_ALLOW_PRODUCTION='true')))   # exactly "1"
+            self.assertIsNone(C.live_refusal(True, on, dict(env, NOVIG_ALLOW_PRODUCTION='1')))
+        self.assertIsNone(C.live_refusal(True, on, dict(self.ENV, NOVIG_HOST='https://api.paper.novig.com')))
+
+    def test_kill_switch(self):
+        self.assertTrue(C.killed({'kill_switch': True}, {}))
+        self.assertTrue(C.killed({}, {'NOVIG_BOT_KILL': '1'}))
+        self.assertFalse(C.killed({}, {}))
+        self.assertTrue(C.load(None, {'NOVIG_BOT_KILL': 'yes'})['kill_switch'])
+
+    def test_run_live_refused_and_never_posts(self):
+        with tempfile.TemporaryDirectory() as t:
+            a = Args(t, live=True, plays=None)
+            a.config = None
+            posts = []
+            self.assertEqual(engine.run(a, env={}, post=lambda *x, **k: posts.append(x)), 2)         # live_allowed false
+            self.assertEqual(posts, [])
+            self.assertFalse(os.path.exists(a.state))
+
+
+def _doc(*plays):
+    return {'plays': {p['id']: p for p in plays}}
+
+
+def _run(t, plays, fetch, live=False, env=None, post=None, cfg=None, now=START - 3600):
+    a = Args(t, live=live)
+    pf = os.path.join(t, 'plays.json')
+    json.dump(_doc(*plays), open(pf, 'w'))
+    a.plays = pf
+    if cfg is not None:
+        a.config = os.path.join(t, 'c.json')
+        json.dump(cfg, open(a.config, 'w'))
+    rc = engine.run(a, fetch=fetch, now=now, post=post, official_fn=lambda d: set(d['plays']), env=env or {}, pace=0)
+    return rc, L.load(a.state)
+
+
+class Decide(unittest.TestCase):
+    def _decide(self, p, mks, books, now=START - 3600, led=None, trg='rule_c', halted=None, calls=None):
+        cat = engine.Catalog('https://api.paper.novig.com', fetcher(mks, books, calls=calls), pace=0)
+        return engine.decide(p, trg, CFG, led or {'rows': {}}, cat, now, 'dry', halted)
+
+    def test_price_rule(self):
+        # logged 0.60, no fee: Over asks are 1 - Under bids. 0.40 bid -> 0.60 ask (ok, equal), 0.35 bid -> 0.65 (too dear)
+        r = self._decide(play(p=0.6), [market()], {'m1': book(under_bids=[('0.400', 5000), ('0.350', 5000)])})
+        self.assertEqual(r['action'], 'order')
+        self.assertEqual(r['price'], '0.600')
+        self.assertEqual(r['outcome_id'], 'm1-over')
+        r2 = self._decide(play(p=0.6), [market()], {'m1': book(under_bids=[('0.350', 5000)])})
+        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask at or under the logged price'))
+        # with a fee the same 0.60 ask no longer clears a 0.60 logged price
+        fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+        r3 = self._decide(play(p=0.6), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
+        self.assertEqual(r3['action'], 'skip')
+        r4 = self._decide(play(p=0.62), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
+        self.assertEqual(r4['action'], 'order')
+        self.assertLessEqual(r4['avg_px'] + r4['avg_fee'], 0.62)
+
+    def test_under_buys_under_outcome_and_sizing_is_cents(self):
+        r = self._decide(play(side='under', p=0.55), [market()], {'m1': book(over_bids=[('0.500', 100000)])})
+        self.assertEqual((r['action'], r['outcome_id'], r['price']), ('order', 'm1-under', '0.500'))
+        self.assertEqual(r['qty'], 2000)                                    # $10 unit at 0.50 a contract of 1 cent = 2000 contracts
+        self.assertAlmostEqual(r['cost_usd'], 10.0)
+
+    def test_skips(self):
+        books = {'m1': book(under_bids=[('0.400', 5000)])}
+        self.assertEqual(self._decide(play(), [market(), market(mid='dup')], {'m1': books['m1'], 'dup': books['m1']})['why'], '2 matching markets')
+        self.assertEqual(self._decide(play(), [], {})['why'], '0 matching markets')
+        self.assertEqual(self._decide(play(), [market()], {'m1': book()})['why'], 'no ask (book empty or one-sided)')
+        self.assertEqual(self._decide(play(), [market()], {'m1': book(over_bids=[('0.600', 100)])})['why'], 'no ask (book empty or one-sided)')   # only our own side bids
+        self.assertEqual(self._decide(play(p=None), [market()], books)['why'], 'no logged price')
+        self.assertIn('time window', self._decide(play(), [market()], books, now=START - 60)['why'])
+        self.assertIn('time window', self._decide(play(), [market()], books, now=START - 30 * 3600)['why'])
+        self.assertEqual(self._decide(play(), [market()], books, halted='kill switch')['why'], 'kill switch')
+        self.assertIn('no Novig market type', self._decide(play(mkt='fantasy'), [market()], books)['why'])
+        self.assertEqual(self._decide(play(), [market()], books, led={'rows': {'dry|jamal murray|pts|24.5|over': {'mode': 'dry'}}})['why'], 'already handled')
+
+    def test_caps(self):
+        big = {'m1': book(under_bids=[('0.400', 100000)])}
+        led = {'rows': {'dry|x': {'mode': 'dry', 'start': START, 'cost_usd': 5.0, 'market_id': 'other'}}}
+        self.assertEqual(self._decide(play(), [market()], big, led=led)['action'], 'order')           # $5 of a $50 night
+        led['rows']['dry|x']['cost_usd'] = 50.0
+        self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # night full
+        led['rows']['dry|x'].update(cost_usd=10.0, market_id='m1')
+        self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # market full
+        led['rows']['dry|x'].update(market_id='o', start=START + 86400 * 3, cost_usd=10.0, mode='dry', filled=1)
+        for i in range(10):
+            led['rows']['dry|y%d' % i] = {'mode': 'dry', 'start': START + 86400 * (4 + i), 'cost_usd': 10.0, 'filled': 1, 'market_id': 'z%d' % i}
+        self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # open exposure full
+
+
+class Runs(unittest.TestCase):
+    MKS = [market()]
+    BOOKS = {'m1': book(under_bids=[('0.400', 100000)])}
+
+    def test_dry_run_default_needs_no_keys_and_places_nothing(self):
+        calls, posts = [], []
+        with tempfile.TemporaryDirectory() as t:
+            rc, led = _run(t, [play()], fetcher(self.MKS, self.BOOKS, calls=calls), post=lambda *a, **k: posts.append(a))
+        self.assertEqual(rc, 0)
+        self.assertEqual(posts, [])
+        (row,) = led['rows'].values()
+        self.assertEqual((row['mode'], row['filled'], row['dry_qty']), ('dry', 0, 1666))
+        self.assertTrue(all('/v3/public/catalog/' in c for c in calls))
+
+    def test_idempotent_across_runs(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = fetcher(self.MKS, self.BOOKS)
+            _run(t, [play()], f)
+            _, led = _run(t, [play(pid='again')], f)        # same (player, stat, line, side), even under a new play id
+            self.assertEqual(len(led['rows']), 1)
+            rc, led = _run(t, [play(pid='again', side='under')], f)         # the other side is a different key (here the market cap, 1u, stops it)
+            self.assertEqual(len(led['rows']), 1)
+            self.assertEqual(L.prop_key(play()['prop']), 'jamal murray|pts|24.5|over')
+            self.assertNotEqual(L.prop_key(play()['prop']), L.prop_key(play(side='under')['prop']))
+            self.assertNotEqual(L.prop_key(play()['prop']), L.prop_key(play(line=25.5)['prop']))
+            self.assertNotEqual(L.prop_key(play()['prop']), L.prop_key(play(mkt='pra')['prop']))
+
+    def test_same_key_two_plays_one_order_in_a_run(self):
+        a, b = play(pid='a'), play('nba-reb-a', 'pts', pid='b')       # one prop under rule C and nba-reb-a
+        with tempfile.TemporaryDirectory() as t:
+            _, led = _run(t, [a, b], fetcher(self.MKS, self.BOOKS))
+        self.assertEqual(len(led['rows']), 1)
+
+    def test_live_posts_one_signed_order_and_never_again(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        key = ed25519.Ed25519PrivateKey.generate()
+        posts = []
+
+        class Resp:
+            status_code = 201
+            def json(self):
+                return {'orderId': 'o-1', 'clientId': 'c'}
+
+        def post(url, headers=None, data=None, timeout=None):
+            posts.append((url, headers, data))
+            return Resp()
+
+        with tempfile.TemporaryDirectory() as t:
+            pem = os.path.join(t, 'k.pem')
+            open(pem, 'wb').write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+            env = {'NOVIG_KEY_ID': 'key-1', 'NOVIG_KEY_PATH': pem}
+            f = fetcher(self.MKS, self.BOOKS)
+            rc, _ = _run(t, [play()], f, live=True, env=env, post=post)                       # live_allowed false: refused
+            self.assertEqual((rc, posts), (2, []))
+            cfg = {'live_allowed': True}
+            rc, led = _run(t, [play()], f, live=True, env=env, post=post, cfg=cfg)
+            self.assertEqual((rc, len(posts)), (0, 1))
+            url, h, data = posts[0]
+            self.assertEqual(url, 'https://api.paper.novig.com/v3/orders')
+            body = json.loads(data)
+            self.assertEqual(sorted(body), ['clientId', 'outcomeId', 'price', 'qty', 'tif'])
+            self.assertEqual((body['outcomeId'], body['price'], body['tif']), ('m1-over', '0.600', 'IOC'))
+            self.assertIsInstance(body['qty'], int)
+            self.assertLessEqual(body['qty'] * 0.6 / 100, CFG['caps']['max_per_play_usd'] + 1e-9)
+            self.assertEqual(h['Novig-Key-Id'], 'key-1')
+            self.assertTrue(h['Novig-Timestamp'].isdigit())
+            import hashlib
+            s = '\n'.join(['NOVIG-V3', h['Novig-Timestamp'], 'POST', '/v3/orders', '', hashlib.sha256(data).hexdigest()])
+            key.public_key().verify(base64.b64decode(h['Novig-Signature']), s.encode())      # signature is over the exact bytes sent
+            (row,) = led['rows'].values()
+            self.assertEqual((row['mode'], row['order_id'], row['unconfirmed']), ('live', 'o-1', True))
+            rc, led = _run(t, [play()], f, live=True, env=env, post=post, cfg=cfg)           # next run: same prop, no second order
+            self.assertEqual(len(posts), 1)
+
+    def test_live_kill_switch_and_production_guard(self):
+        posts = []
+        post = lambda *a, **k: posts.append(a)
+        with tempfile.TemporaryDirectory() as t:
+            env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': os.path.join(t, 'nokey.pem')}
+            f = fetcher(self.MKS, self.BOOKS)
+            rc, _ = _run(t, [play()], f, live=True, env=dict(env, NOVIG_HOST='https://api.novig.com'), post=post, cfg={'live_allowed': True})
+            self.assertEqual((rc, posts), (2, []))
+            for cfg, e in (({'live_allowed': True, 'kill_switch': True}, env), ({'live_allowed': True}, dict(env, NOVIG_BOT_KILL='1'))):
+                from cryptography.hazmat.primitives import serialization
+                from cryptography.hazmat.primitives.asymmetric import ed25519
+                pem = os.path.join(t, 'k.pem')
+                open(pem, 'wb').write(ed25519.Ed25519PrivateKey.generate().private_bytes(
+                    serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+                rc, led = _run(t, [play()], f, live=True, env=dict(e, NOVIG_KEY_PATH=pem), post=post, cfg=cfg)
+                self.assertEqual((rc, posts), (0, []))
+                self.assertEqual(led['rows'], {})
+
+    def test_4xx_is_retryable_but_capped_and_5xx_blocks(self):
+        for code, retry in ((400, True), (500, False)):
+            n = []
+
+            class R:
+                status_code = code
+                text = 'x'
+                def json(self):
+                    return {'error': 'x'}
+            with tempfile.TemporaryDirectory() as t:
+                from cryptography.hazmat.primitives import serialization
+                from cryptography.hazmat.primitives.asymmetric import ed25519
+                pem = os.path.join(t, 'k.pem')
+                open(pem, 'wb').write(ed25519.Ed25519PrivateKey.generate().private_bytes(
+                    serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+                env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': pem}
+                f = fetcher(self.MKS, self.BOOKS)
+                for _ in range(5):
+                    _run(t, [play()], f, live=True, env=env, post=lambda *a, **k: n.append(1) or R(), cfg={'live_allowed': True})
+            self.assertEqual(len(n), 3 if retry else 1, code)
+
+
+class Settle(unittest.TestCase):
+    def test_pnl_in_cents(self):
+        led = {'rows': {'a': {'mode': 'live', 'play_id': 'p1', 'filled': 1000, 'avg_px': 0.4, 'avg_fee': 0.0, 'cost_usd': 4.0, 'trigger': 'rule_c'},
+                        'b': {'mode': 'live', 'play_id': 'p2', 'filled': 1000, 'avg_px': 0.4, 'avg_fee': 0.0, 'limit': 0.5, 'unconfirmed': True,
+                              'cost_usd': 5.0, 'trigger': 'rule_c'}}}
+        L.settle(led, {'plays': {'p1': {'status': 'won'}, 'p2': {'status': 'lost'}}}, 'live')
+        self.assertAlmostEqual(led['rows']['a']['pnl_usd'], 6.0)         # 1000 contracts x 0.6 x 1 cent
+        self.assertAlmostEqual(led['rows']['b']['pnl_usd'], -5.0)        # unconfirmed: the limit price, the worst case
+
+
+if __name__ == '__main__':
+    unittest.main()

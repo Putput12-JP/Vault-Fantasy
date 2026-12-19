@@ -15329,7 +15329,7 @@ let smF = null;                              // tile filter: null, 'A', 'plays',
 // A rule play (A+, Rebounds A, 5 of 5) keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it.
 const NPL = {f: 'all', unit: 10, dAll: false, hN: 12, closed: {}, opened: {}};
 try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
-const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['nba-7preset', '7 Presets'], ['early', 'Before rule C']];
+const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
@@ -15456,7 +15456,7 @@ function renderPlays(){
   // by rule
   const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nplStats(all.filter(p => nplRule(p) === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
-  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}${k === 'rule_c' || k === 'nba-reb-a' || k === 'nba-7preset' ? ' <span class="npl-tag ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
+  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}${k === 'rule_c' || k === 'nba-reb-a' || k === 'nba-m6-edge' || k === 'nba-7preset' ? ' <span class="npl-tag ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplS(A.u, 1)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${A.n} plays</td></tr>`;
   // by day
   const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
@@ -15489,7 +15489,7 @@ function renderPlays(){
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
   $('nplfoot').hidden = false;
-  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the Polymarket bot is set up to trade (rule C and A+, points and PRA).</div>`;
+  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the bots are set up to trade (rule C on points and PRA, Rebounds A, M6 Edge and 7 Presets).</div>`;
 }
 // The rule tabs' underline travels from the old tab to the new one. A re-render makes a fresh bar, so it is seeded at the old spot first (no rAF: a forced reflow).
 function nplRail(animate){

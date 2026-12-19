@@ -1,0 +1,206 @@
+"""One pass: read open plays from the official NBA Plays set, match each to a Novig player-prop market, price against the book, apply the caps,
+then log a dry-run row or (only with every live gate open) place an IOC limit order on the Novig exchange.
+
+    python3 -m scripts.novig_bot            # dry run, public data only, no keys
+    python3 -m scripts.novig_bot report     # record so far, settled from the Play ledger
+    python3 -m scripts.novig_bot --live     # orders: see novig-bot/README.md first
+
+The play set, the triggers and the nba-7preset caps are the Polymarket bot's own (scripts/polymarket_bot: play_set, feed, preset7), not copies.
+Public reads go to NOVIG_HOST, the host the orders go to: Paper and Production carry different event and outcome ids."""
+import argparse
+import json
+import sys
+import time
+import urllib.parse
+
+from scripts.polymarket_bot import feed, play_set
+from scripts.polymarket_bot.engine import night_of
+from scripts.polymarket_bot.http import PLAYS_URL, get_json
+from scripts.polymarket_bot.pricing import plan_fill
+
+from . import config as C
+from . import ledger as L
+from . import markets as M
+
+PUBLIC = '/v3/public/catalog'
+
+
+class Catalog:
+    """Public catalog reads (keyless), paced, cached for the run."""
+    def __init__(self, host, fetch=get_json, pace=0.3, sleep=time.sleep):
+        self.host, self.fetch, self.pace, self.sleep = host, fetch, pace, sleep
+        self._events = None
+        self._markets = {}
+        self.calls = 0
+
+    def _get(self, path):
+        self.calls += 1
+        if self.pace and self.calls > 1:
+            self.sleep(self.pace)
+        return self.fetch(self.host + PUBLIC + path)
+
+    def _pages(self, path, cap=6):
+        out, after = [], None
+        for _ in range(cap):
+            d = self._get(path + ('&after=' + urllib.parse.quote(after) if after else ''))
+            out += d.get('items') or []
+            after = d.get('next')
+            if not after or not d.get('items'):
+                break
+        return out
+
+    def events(self):
+        if self._events is None:
+            self._events = self._pages('/events?league=NBA&limit=200')
+        return self._events
+
+    def markets(self, event_id):
+        if event_id not in self._markets:
+            self._markets[event_id] = self._pages('/markets?event=%s&limit=1000' % event_id)
+        return self._markets[event_id]
+
+    def book(self, market_id):
+        return self._get('/markets/%s/book' % market_id)
+
+
+def decide(play, trg, cfg, led, cat, now, mode, halted):
+    """Returns a row dict (with 'action': 'order' | 'skip') for one play."""
+    pid, pr = play['id'], play['prop']
+    row = {'play_id': pid, 'trigger': trg, 'mode': mode, 'name': pr['name'], 'mkt': pr['mkt'], 'line': pr['line'], 'side': pr['side'], 'start': play['start']}
+    prev = led['rows'].get(L.key(mode, pr))
+    if prev and (mode == 'dry' or prev.get('unconfirmed') or prev.get('settled') or prev.get('filled')
+                 or prev.get('attempts', 0) >= cfg['max_attempts_per_play']):
+        return dict(row, action='skip', why='already handled')       # one order per (player, stat, line, side), across runs
+    mins = (play['start'] - now) / 60
+    if mins < cfg['min_minutes_before_start'] or mins > cfg['max_hours_before_start'] * 60:
+        return dict(row, action='skip', why='outside the time window (%.0f min to start)' % mins)
+    if pr['mkt'] not in M.STAT_TYPE:
+        return dict(row, action='skip', why='no Novig market type for %s' % pr['mkt'])
+    cands = []
+    for e in M.pick_events(cat.events(), play['start']):
+        cands += [(e, m) for m in M.find_markets(cat.markets(e['eventId']), pr['name'], pr['mkt'], pr['line'])]
+    if len(cands) != 1:
+        return dict(row, action='skip', why='%d matching markets' % len(cands))
+    ev, mk = cands[0]
+    p_logged = ((play.get('first') or {}).get('price') or {}).get('p')
+    if not p_logged:
+        return dict(row, action='skip', why='no logged price')
+    buy, other = M.outcome_ids(mk, pr['side'])
+    coef = M.fee_coef(mk, cfg['fee'])
+    rebate = float(cfg['fee']['taker_rebate'])
+    fee_fn = lambda px: coef * px * (1 - px) * (1 - rebate)
+    levels = M.ask_levels(cat.book(mk['marketId']), other)
+    caps = cfg['caps']
+    room = min(caps['max_per_play_usd'],
+               caps['max_per_market_usd'] - L.spent(led, mode, lambda r: r.get('market_id') == mk['marketId']),
+               caps['max_per_night_usd'] - L.spent(led, mode, lambda r: night_of(r['start']) == night_of(play['start'])),
+               caps['max_open_usd'] - L.spent(led, mode, lambda r: r.get('filled') and not r.get('settled')))
+    row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, fee_coef=coef, t=int(now))
+    if halted:
+        return dict(row, action='skip', why=halted)
+    if room < 1:
+        return dict(row, action='skip', why='cap reached')
+    if not levels:
+        return dict(row, action='skip', why='no ask (book empty or one-sided)')
+    stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
+    # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
+    qty, limit, avg, fee, why = plan_fill(levels, p_logged, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
+    if why:
+        return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
+    px = M.snap_down(limit)
+    return dict(row, action='order', qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+                cost_usd=round(qty * (avg + fee) / 100, 2))
+
+
+def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3):
+    cfg = C.load(args.config, env)
+    mode = 'live' if args.live else 'dry'
+    host = C.host(env)
+    if args.live:
+        why = C.live_refusal(True, cfg, env)
+        if why:
+            print('%s. Refusing.' % why, file=sys.stderr)
+            return 2
+    now = now or time.time()
+    if args.plays:
+        with open(args.plays) as f:
+            doc = json.load(f)
+    else:
+        doc = fetch(PLAYS_URL)
+    led = L.load(args.state)
+    L.settle(led, doc, mode)
+    halted = 'kill switch' if cfg['kill_switch'] else None
+    lost_today = -sum(r['pnl_usd'] for r in led['rows'].values()
+                      if r.get('mode') == mode and r.get('settled') and now - r.get('settled_at', 0) < 86400 and r['pnl_usd'] < 0)
+    if not halted and lost_today >= cfg['caps']['daily_loss_stop_usd']:
+        halted = 'daily loss stop ($%.2f lost in 24h)' % lost_today
+    cat = Catalog(host, fetch, pace, sleep)
+    cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
+    out = []
+    official = official_fn(doc)
+    if official is None:
+        print('could not compute the official Plays set (node + sharp-money/v2/gates.js). Trading nothing.', file=sys.stderr)
+    for play, trg in feed.open_plays(doc, cfg, now, official):
+        try:
+            row = decide(play, trg, cfg, led, cat, now, mode, halted)
+        except Exception as e:      # one bad play must not stop the others
+            row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % e}
+        out.append(row)
+        if row['action'] != 'order':
+            continue
+        key = L.key(mode, play['prop'])
+        if mode == 'dry':
+            led['rows'][key] = dict(row, filled=0, dry_qty=row['qty'], attempts=0)
+            continue
+        if C.killed(cfg, env):                       # re-read before every order: the switch can be thrown mid-run
+            out[-1] = dict(row, action='skip', why='kill switch')
+            continue
+        from . import exec_live
+        prev_attempts = (led['rows'].get(key) or {}).get('attempts', 0)
+        try:
+            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post)
+        except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks
+            r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], error=str(e))
+        else:
+            r = dict(row, attempts=prev_attempts + 1, order=body, response=ans, http=status)
+            if status == 201:
+                r.update(unconfirmed=True, filled=row['qty'], order_id=(ans or {}).get('orderId') if isinstance(ans, dict) else None)
+            elif 400 <= status < 500:                # definitely refused: nothing is open, a retry is allowed up to max_attempts
+                r.update(filled=0, failed=True, cost_usd=0)
+            else:
+                r.update(unconfirmed=True, filled=row['qty'])
+        led['rows'][key] = r
+    led['last_run'], led['last_mode'], led['host'] = int(now), mode, host
+    L.save(args.state, led)
+    for r in out:
+        print(('ORDER ' if r['action'] == 'order' else 'skip  ') + '%-8s %-22s %s %s %s %s' % (
+            r.get('trigger'), r.get('name', ''), r.get('mkt', ''), r.get('side', ''), r.get('line', ''),
+            ('%d @ <=%s (cost $%.2f)' % (r['qty'], r['price'], r['cost_usd'])) if r['action'] == 'order' else r['why']))
+    print('mode=%s host=%s plays=%d orders=%d %s' % (mode, host, len(out), sum(r['action'] == 'order' for r in out), halted or ''))
+    return 0
+
+
+def report(args):
+    led = L.load(args.state)
+    try:
+        doc = get_json(PLAYS_URL) if not args.plays else json.load(open(args.plays))
+        for mode in ('dry', 'live'):
+            L.settle(led, doc, mode)
+        L.save(args.state, led)
+    except Exception as e:
+        print('could not refresh settlements: %s' % e, file=sys.stderr)
+    for mode in ('live', 'dry'):
+        n = sum(1 for r in led['rows'].values() if r.get('mode') == mode)
+        print('%s: %d rows, filled: %s' % (mode, n, json.dumps(L.summary(led, mode))))
+    return 0
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog='novig_bot')
+    ap.add_argument('cmd', nargs='?', default='run', choices=['run', 'report'])
+    ap.add_argument('--live', action='store_true')
+    ap.add_argument('--config', default='novig-bot/config.json')
+    ap.add_argument('--state', default=L.DEF)
+    ap.add_argument('--plays', default=None, help='local v2_plays.json instead of the published one')
+    args = ap.parse_args(argv)
+    return report(args) if args.cmd == 'report' else run(args)
