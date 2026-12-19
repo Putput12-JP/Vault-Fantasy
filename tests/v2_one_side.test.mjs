@@ -10,6 +10,7 @@ import { logPlays } from '../scripts/track-v2-plays.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
+gates.GATES.NBA_RULEC_RETIRED_SINCE = Infinity;   // this file covers Rule C and nba-reb-a as they ran before the 2026-12-19 retirement (stored rows still carry them); the retirement itself is tests/v2_rulec_retired.test.mjs
 const NOW = 1_800_000_000, TIP = NOW + 1800;
 
 /* a stored NBA prop row that clears rule C at first sight */

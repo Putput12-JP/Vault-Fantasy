@@ -56,12 +56,17 @@ class Match(unittest.TestCase):
 
 class Triggers(unittest.TestCase):
     def test_which_plays_trade(self):
-        self.assertEqual(feed.trigger_of(play(), CFG), 'rule_c')
-        self.assertIsNone(feed.trigger_of(play(first=1793000000), CFG))             # before rule C went live
+        self.assertIsNone(feed.trigger_of(play(), CFG))                             # Rule C (an untagged gate play) is retired 2026-12-19: never trades
+        self.assertIsNone(feed.trigger_of(play(first=1793000000), CFG))
+        legacy = json.loads(json.dumps(CFG)); legacy['triggers']['rule_c']['enabled'] = True; legacy['triggers']['reb_a']['enabled'] = True
+        self.assertIsNone(feed.trigger_of(play(), legacy))                          # an old config that still enables the retired keys does not trade them either
+        self.assertIsNone(feed.trigger_of(play('nba-reb-a', 'reb'), legacy))
+        for k in ('rule_c', 'reb_a'):
+            self.assertIs(CFG['triggers'][k]['enabled'], False)                     # the keys stay (old configs load) but are off by default
         for retired, mkt in (('nba-aplus', 'pra'), ('nba-aplus', 'pts'), ('nba-ast-a', 'ast'), ('nba-sig5', 'pts')):
             self.assertIsNone(feed.trigger_of(play(retired, mkt), CFG), retired)       # retired 2026-12-08 / 2026-12-10
         self.assertEqual(feed.trigger_of(play('nba-m6-edge', 'ast'), CFG), 'm6_edge')
-        self.assertEqual(feed.trigger_of(play('nba-reb-a', 'reb'), CFG), 'reb_a')
+        self.assertIsNone(feed.trigger_of(play('nba-reb-a', 'reb'), CFG))           # Rebounds A retired 2026-12-19
         self.assertEqual(feed.trigger_of(play('nba-7preset', '3pm'), CFG), 'preset7')
         self.assertEqual(C.DEFAULTS['preset7_caps'], {'nightly_cap': 8, 'max_per_player': 1})      # the page's Top 8, 1 per player (preset7_config.py)
         self.assertIsNone(feed.trigger_of(play(None, 'ast'), CFG))                  # an untagged assists Play stays off: Rule C is Pts and PRA here

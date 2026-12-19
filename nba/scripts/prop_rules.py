@@ -10,7 +10,8 @@ board, which of those groups it is in, so sharp-money/v2/gates.js (applyRules) c
   nba-aplus  an A+ grade (build_prop_grades.py, |points| 7+) on Pts + Reb + Ast, Reb + Ast or Pts + Ast, on the side the grade favours.
              Record when the rule was set (prop_grades.json 'stat', through Nov 24 2026): PRA 21-11 on 32 (+20.3%), RA 16-5 on 21 (+42.3%),
              PA 21-9 on 30 (+21.4%). The stat split was chosen on those same rows: in-sample.
-  nba-reb-a  Rebounds graded A+, A or A- on the Vault model's side (grade side = model side). Record when the rule was set (lean files, the same
+  nba-reb-a  [Retired forward-only 2026-12-19 in gates.js (GATES.NBA_RULEC_RETIRED_SINCE); this file still writes its v1 fields 0..6 because the board contract is frozen and the stored rows keep their record.]
+             Rebounds graded A+, A or A- on the Vault model's side (grade side = model side). Record when the rule was set (lean files, the same
              rebuild, Oct 22 - Nov 24 2026): 199-133 on 332, +38.78u, +12.4% ROI on 313 priced (A+ +9.1%, A +14.0%, A- +12.6%). In-sample:
              rebounds were picked because they were positive at every A grade.
 

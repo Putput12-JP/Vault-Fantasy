@@ -15,16 +15,16 @@ Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Pl
 
 | Trigger | Plays | Polymarket market |
 |---|---|---|
-| `rule_c` | untagged NBA prop Plays (stats in config `markets`, pts and pra by default) first seen from Nov 3 6 PM CT | points, PRA |
 | `m6_edge` | `nba-m6-edge` (`docs/nba-m6-edge-prereg.md`), max 1 per player and 5 a night, from the page's caps | any stat with a verified market type |
-| `reb_a` | `nba-reb-a`, 3 a night | rebounds, once its market type is added under `sports_market_types` |
 | `preset7` | `nba-7preset` (`docs/nba-7preset-prereg.md`), forward-only | any stat with a verified market type |
+
+Retired 2026-12-19 and never trade, whatever the config says: `rule_c` (untagged gate plays) and `reb_a` (`nba-reb-a`). Their config keys stay (disabled) so an old config still loads; their old rows stay in the Plays record. A prop that would have been one of them now trades only if it is an `m6_edge` or `preset7` play.
 
 Retired and removed: `aplus` (retired 2026-12-08), `ast_a` and `nba-sig5` (retired 2026-12-10). Their old rows stay in the Plays record and the bot never buys them.
 
 Only `pts`, `pra` and `ast` market types are verified against the gateway (`match.SPORT_TYPE`). A play on another stat is skipped with "no Polymarket market type"; to trade it, add the stat to `sports_market_types` in the config once the type is checked.
 
-**One prop, one order.** A prop that matches several rules is one ledger row, tagged with its first rule. The bot also keeps one order per (player, stat, line, side), and if two rows ever share it, `rule_c`, then `m6_edge`, then `reb_a`, then `preset7` wins. It is never staked twice.
+**One prop, one order.** A prop that matches several rules is one ledger row, tagged with its first rule. The bot also keeps one order per (player, stat, line, side), and if two rows ever share it, `m6_edge`, then `preset7` wins. It is never staked twice.
 
 **`nba-7preset` caps.** The nightly cap and the per-player cap come from `nba/scripts/preset7_config.py` (the page's copy is `GATES.PRESET7_NIGHTLY_CAP` and `GATES.PRESET7_MAX_PER_PLAYER` in `gates.js`; a test checks they match). Chosen 2026-12-18: top 8 a night, 1 per player, and a -233 price cap (`PRESET7_MAX_PRICE_P` 0.70, `<=` passes; the bot re-checks the stored price). The bot ranks by presets matched, agree, grade points, edge, then price (missing agree = 0), and settled plays hold their slots. `preset7_caps` in the config can override, but the committed config must not.
 

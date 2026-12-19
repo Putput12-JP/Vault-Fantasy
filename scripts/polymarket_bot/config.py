@@ -22,10 +22,10 @@ DEFAULTS = {
         'daily_loss_stop': 3.0,
     },
     'triggers': {
-        # Rule C's markets are configurable. The other rules trade every market the exchange lists for them (markets: [] = all); set a list to narrow one.
-        'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but feed.RETIRED_TRIGGERS keeps them off even if a file says enabled. m6_edge and preset7 trade every market the exchange lists (markets: [] = all); set a list to narrow one.
+        'rule_c': {'enabled': False, 'markets': ['pts', 'pra'], 'weight': 1.0},
         'm6_edge': {'enabled': True, 'markets': [], 'weight': 1.0},
-        'reb_a': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'reb_a': {'enabled': False, 'markets': [], 'weight': 1.0},
         'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
     },
     # nba-7preset volume caps. Default: the same values the page uses (nba/scripts/preset7_config.py, mirrored in gates.js). Overriding them

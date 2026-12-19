@@ -13,7 +13,7 @@ START = 2000000000
 EVENT = {'eventId': 'ev1', 'description': 'A @ B', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
 
 
-def play(rule=None, mkt='pts', first=1796000000, status='open', start=START, line=24.5, side='over', p=0.6, pid='p1', name='Jamal Murray', **kw):
+def play(rule='nba-m6-edge', mkt='pts', first=1796000000, status='open', start=START, line=24.5, side='over', p=0.6, pid='p1', name='Jamal Murray', **kw):
     d = {'id': pid, 'kind': 'prop', 'sport': 'nba', 'rule': rule, 'firstSeen': first, 'status': status, 'start': start,
          'first': {'price': {'p': p}}, 'prop': {'name': name, 'mkt': mkt, 'line': line, 'side': side, 'pid': name}}
     d.update(kw)
@@ -100,9 +100,9 @@ class PlaySet(unittest.TestCase):
     def test_official_set_filters_and_triggers(self):
         plays = {p['id']: p for p in [play(pid='keep'), play(pid='held'), play('nba-aplus', pid='retired'), play('nba-m6-edge', pid='m6', name='A B'),
                                       play('nba-reb-a', 'reb', pid='reb', name='C D'), play('nba-7preset', '3pm', pid='p7', name='E F'),
-                                      play(pid='cap', name='G H', capOut=True), play(pid='old', first=1793000000, name='I J')]}
-        got = feed.open_plays({'plays': plays}, CFG, START - 3600, official={'keep', 'retired', 'm6', 'reb', 'p7', 'cap', 'old'})
-        self.assertEqual(sorted(p['id'] for p, _ in got), ['keep', 'm6', 'p7', 'reb'])                # held (not official), retired, capOut, pre-rule-C: none trade
+                                      play(pid='cap', name='G H', capOut=True), play(None, pid='rulec', name='I J'), play(pid='old', first=1793000000, name='K L')]}
+        got = feed.open_plays({'plays': plays}, CFG, START - 3600, official={'keep', 'retired', 'm6', 'reb', 'p7', 'cap', 'rulec', 'old'})
+        self.assertEqual(sorted(p['id'] for p, _ in got), ['keep', 'm6', 'old', 'p7'])                # held (not official), retired, capOut, Rule C and Rebounds A (retired 2026-12-19): none trade
         self.assertEqual(feed.open_plays({'plays': plays}, CFG, START, official=None), [])         # cannot compute the set: nothing trades
         self.assertIsNone(play_set.official_ids({}, run=lambda *a, **k: (_ for _ in ()).throw(OSError())))
 

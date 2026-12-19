@@ -2786,7 +2786,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .ab-sec > i[aria-hidden]{display:none}.ab-sec .ps-lbl{font-weight:600;color:var(--fg)}.ab-sec .gp2-ctx{display:block;padding:0;border:0}.ab-sec .gp2-ctx i{display:none}
 .ab-sec dl{margin:0;display:grid;gap:6px}.ab-sec dt{color:var(--fg);font-weight:600}.ab-sec dd{margin:0 0 4px}
 @keyframes ab-in{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){ .aboutsheet[open]{animation:ab-fade .15s ease} @keyframes ab-fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){ .aboutsheet[open],.nvc[open]{animation:ab-fade .15s ease} @keyframes ab-fade{from{opacity:0}to{opacity:1}}
   .sm-i,.sm-t .tm .n.sm-mvd,.sm-dot.sm-pop,.sm-t.sm-hit::after{animation:none} rd-c,rd-s,rd-x>*,.sm-gauge .mk.bk,.sm-gauge .seg,.sm-t.sm-go,.sm-low.sm-go,.sm-enter.sm-go,.sm-t.sm-ghost.sm-go{transition:none} }
 /* Spacing: one step tighter everywhere; Compact is one step tighter again */
 :root{--pad:18px;--gap:12px}
@@ -2935,6 +2935,37 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npl-bar i:last-child{background:var(--up);border-radius:0 2px 2px 0}
 .npl-more{display:block;width:100%;height:40px;border:0;border-top:1px solid var(--border);background:none;text-align:center;font:500 12px var(--font-sans);color:var(--fg2);cursor:pointer;transition:color 120ms,background 120ms}
 .npl-more:hover{color:var(--fg);background:var(--surface2)}
+.npl-arch .npl-t{border-top:1px solid var(--border)}
+.npl-arch .npl-note{min-height:0;padding-top:8px}
+.nv-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.nv-acts .btn{height:28px;padding:0 12px;font-size:12px}
+.nvc{margin:auto;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);color:var(--fg);box-shadow:0 24px 60px -20px rgb(0 0 0 / .55);overflow:hidden}
+.nvc[open]{display:flex;animation:ab-in .28s var(--ease-out,cubic-bezier(.23,1,.32,1))}
+.nvc::backdrop{background:rgb(0 0 0 / .4)}
+.nvc-in{position:relative;display:grid;gap:12px;width:100%;min-width:0;max-height:inherit;overflow-y:auto;padding:18px 20px 20px;font-size:13px;line-height:1.5;color:var(--fg2)}
+.nvc-in h2{margin:0 40px 0 0;font:600 15px/1.3 var(--font-sans);color:var(--fg)}
+.nvc-in p{margin:0}
+.nvc-x{position:absolute;top:10px;right:10px}
+.nvc-f{display:grid;gap:5px;min-width:0}
+.nvc-f>span,.nvc-fh{font:500 11px/1.3 var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--fg2)}
+.nvc-fh{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.nvc-in select,.nvc-in input[type=password],.nvc-in input[type=text],.nvc-in textarea{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border2);border-radius:var(--r-ctl);background:var(--ctl,var(--surface2));color:var(--fg);font:500 13px var(--font-mono)}
+.nvc-in select{height:36px;padding:0 30px 0 10px;font-family:var(--font-sans)}
+.nvc-in input[type=password],.nvc-in input[type=text]{height:36px;padding:0 10px}
+.nvc-in textarea{min-height:112px;max-height:200px;padding:8px 10px;resize:vertical;font-size:12px;line-height:1.4;-webkit-text-security:disc;text-security:disc}
+.nvc-in textarea.show{-webkit-text-security:none;text-security:none}
+.nvc-in select:focus-visible,.nvc-in input:focus-visible,.nvc-in textarea:focus-visible,.nvc-link:focus-visible{outline:2px solid var(--npl-ac,var(--primary));outline-offset:1px}
+.nvc-link{border:0;background:none;padding:0;color:var(--fg2);font:500 11px var(--font-sans);text-decoration:underline;cursor:pointer}
+.nvc-file{font-size:12px;color:var(--fg2);max-width:100%}
+.nvc-note{padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface2);font-size:12px}
+.nvc-st{min-height:0;font-size:12.5px;overflow-wrap:anywhere}
+.nvc-st:empty{display:none}
+.nvc-st[data-k=err]{color:var(--down)}.nvc-st[data-k=ok]{color:var(--up)}
+.nvc-st code{display:block;margin:6px 0;padding:6px 8px;border-radius:6px;background:var(--surface2);color:var(--fg);font:500 12px var(--font-mono);overflow-wrap:anywhere;white-space:normal}
+.nvc-go{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.nvc-go .btn{min-width:84px}
+.nvc-go .btn[disabled]{opacity:.55;cursor:default}
+@media(max-width:480px){.nvc-in{padding:16px 14px 16px}.nvc-go .btn{flex:1}}
 .npl-h{display:grid;grid-template-columns:54px minmax(150px,1.2fr) minmax(130px,1fr) 78px 82px 74px 84px 70px 26px;gap:12px;align-items:center;min-height:38px;padding:0 16px;border-top:1px solid var(--border);font-size:13px}
 .npl-h.hh{min-height:26px;background:var(--surface2);font:500 9.5px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg3)}
 .npl-h .r{text-align:right}
@@ -3093,6 +3124,19 @@ rd-x.go>rd-n{opacity:1;transform:none}
 
     <div id="famtabs" class="famtabs" hidden></div>
     <dialog id="aboutsheet" class="aboutsheet" aria-label="About this page"><div class="ab-in"><button type="button" class="iconbtn ab-x" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div id="aboutbody"></div></div></dialog>
+    <dialog id="nvconnect" class="nvc" aria-labelledby="nvc-t"><form class="nvc-in" id="nvc-form" autocomplete="off" novalidate>
+      <button type="button" class="iconbtn nvc-x" data-nvc-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <h2 id="nvc-t">Connect Novig</h2>
+      <p>Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault.</p>
+      <label class="nvc-f"><span>Exchange</span><select id="nvc-host" autocomplete="off"><option value="https://api.paper.novig.com" selected>Paper (api.paper.novig.com)</option><option value="https://api.novig.com">Live read-only (api.novig.com)</option></select></label>
+      <p class="nvc-note" id="nvc-live" hidden>Live read-only reads your real balance and positions. Connecting never turns on trading.</p>
+      <label class="nvc-f"><span>Key ID</span><input id="nvc-kid" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" aria-describedby="nvc-st" placeholder="Key ID from Novig"></label>
+      <div class="nvc-f"><div class="nvc-fh"><label for="nvc-pem" style="font:inherit;letter-spacing:inherit;text-transform:inherit">Private key (PEM)</label><button type="button" class="nvc-link" id="nvc-show" aria-pressed="false">Show</button></div>
+        <textarea id="nvc-pem" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="-----BEGIN PRIVATE KEY-----" aria-describedby="nvc-st"></textarea>
+        <input class="nvc-file" id="nvc-file" type="file" accept=".pem,.key,.txt,text/plain" autocomplete="off" aria-label="Choose a .pem file"></div>
+      <div class="nvc-st" id="nvc-st" role="status" aria-live="polite"></div>
+      <div class="nvc-go"><button type="button" class="btn" id="nvc-retry" hidden>Retry</button><button type="button" class="btn" data-nvc-close>Cancel</button><button type="submit" class="btn primary" id="nvc-go">Connect</button></div>
+    </form></dialog>
     <main id="v-lab"><div id="lab-pre" class="labpre" hidden></div><div id="lab-root"></div></main>
     <footer id="foot"></footer>
 
@@ -6119,7 +6163,7 @@ function baseNote(all){
 }
 function playRows(){                          // Sharp Plays for NBA props, split at the day rule C went live
   const G = window.V2Gates, since = G && G.GATES ? G.GATES.NBA_FAIR_SINCE : null;
-  const S = (SMP.play || []).filter(p => p.kind === 'prop' && (p.status === 'won' || p.status === 'lost'));
+  const S = (SMP.all || SMP.play || []).filter(p => p.kind === 'prop' && (p.status === 'won' || p.status === 'lost'));   // the whole ledger, archived rules included: this card is the Nov 3 split, not the Plays record
   const sum = a => { const w = a.filter(p => p.status === 'won').length, u = a.reduce((x, p) => x + (p.units || 0), 0); return {n: a.length, w, l: a.length - w, u, roi: a.length ? u / a.length : null}; };
   return since == null ? null : {fwd: sum(S.filter(p => p.firstSeen >= since)), old: sum(S.filter(p => p.firstSeen < since))};
 }
@@ -6128,7 +6172,7 @@ function renderTrackFwd(){
   const all = cubeRows(), R = SMP.play ? playRows() : null;
   const rec = (a, note) => a.n ? `<b>${a.w}-${a.l}</b> ${tUnits(a.u)}u<small>${tRoi(a.roi)} · ${a.n} settled${note ? ' · ' + note : ''}</small>` : '<span class="muted">none settled</span>';
   const plays = R
-    ? `<tr><td class="l"><b>Forward</b><small>first seen after rule C went live, Nov 3</small></td><td>${rec(R.fwd, R.fwd.n < 100 ? 'too few to call' : '')}</td><td class="l tfw-n">${R.fwd.n < 100 ? `Too few to call (${R.fwd.n} of 100).` : 'Enough to read.'}</td></tr>
+    ? `<tr><td class="l"><b>Forward</b><small>first seen after rule C went live, Nov 3 · every rule, archived ones included</small></td><td>${rec(R.fwd, R.fwd.n < 100 ? 'too few to call' : '')}</td><td class="l tfw-n">${R.fwd.n < 100 ? `Too few to call (${R.fwd.n} of 100).` : 'Enough to read.'}</td></tr>
        <tr class="dim"><td class="l"><b>Before Nov 3</b><small>the rule was found on these, so not evidence</small></td><td>${rec(R.old, 'in-sample')}</td><td class="l tfw-n">In-sample.</td></tr>`
     : `<tr><td class="l" colspan="3"><span class="muted">${SMP.tried && !SMP.play ? 'The Play ledger loads on vaultfantasy.com.' : 'Loading the Play ledger'}</span></td></tr>`;
   const rows = EDGE_RULES.rules.map(r => {
@@ -12570,7 +12614,7 @@ async function smLoadPlays(){
     for (let i = 0; !window.V2Gates && i < 50; i++) await new Promise(r => setTimeout(r, 100));     // the deferred rules file
     if (window.V2Gates && window.V2Gates.setKalshiReads) window.V2Gates.setKalshiReads(k);
     const nba = L => Object.values((L && L.plays) || {}).filter(p => p.sport === 'nba');
-    SMP.rows = nba(j); SMP.play = smPlaySet(SMP.rows, nba(q)); SMP.at = Date.now() / 1000;
+    SMP.rows = nba(j); SMP.all = smPlaySet(SMP.rows, nba(q)); SMP.play = SMP.all.filter(smActive); SMP.at = Date.now() / 1000;   // SMP.all keeps every official row (archived rules too); SMP.play is the active set the page counts
     if (view === 'summary') renderSummary(); else if (view === 'plays') renderPlays(); else if (view === 'track') renderTrackFwd();
   } catch (e) { /* the page works without them */ }
   clearTimeout(SMP.timer); SMP.timer = setTimeout(() => { if (view === 'summary' || view === 'plays') smLoadPlays(); else SMP.tried = false; }, 5 * 60 * 1000);
@@ -12598,23 +12642,26 @@ let smF = null;                              // tile filter: null, 'A', 'plays',
 
 // ── Plays page: open NBA prop plays by day and the settled record, from the same Play set as the Summary (SMP.play, sharp-data/v2_plays.json) ──
 // Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size typed on the page (saved in this browser).
-// A rule play (A+, Rebounds A, 5 of 5) keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it.
+// A rule play keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it. Only M6 Edge and 7 Presets are active now (NPL_ACTIVE).
 const NPL = {f: 'all', unit: 10, dAll: false, hN: 12, closed: {}, opened: {}};
 try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
-const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets'], ['early', 'Before rule C']];
-const NPL_RN = Object.fromEntries(NPL_RULES);
+// Active rules going forward (Jacob, 2026-12-19): M6 Edge and 7 Presets. The main By rule table, the rule tabs, the All row, the open list, By day and the settled list all follow
+// this set. Rule C and Rebounds A were retired forward-only on Dec 19, and A+, 5/5 signal and Assists A- over earlier; their rows stay in the data, graded, and are listed
+// in the collapsed Archived rules drawer under By rule. Archived rows never count in All.
+const NPL_ACTIVE = ['nba-m6-edge', 'nba-7preset'];
+const NPL_RULES = [['all', 'All plays'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']];
+const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus', 'A+'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
+const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
-  all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out.',
-  rule_c: 'Rule C was picked on in-sample data through Nov 2. Plays shown start Nov 3, so this is the forward record.',
-  'nba-aplus': 'A+ sits on the minutes model refit on Nov 30. Its registered forward read is Dec 22.',
-  'nba-ast-a': 'Registered Dec 3. In-sample it went 42-11 on 53 before it was a rule, so expect it to shrink. Only plays logged since then count here.',
-  'nba-sig5': 'Very few plays so far. Treat this as a count, not a record.',
-  early: 'Plays logged before rule C replaced the old price floor on Nov 3, rebuilt from stored fields (in-sample).'
+  all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out. Only the two active rules count here.',
+  'nba-m6-edge': 'Registered Dec 10. Max 1 prop per player and 5 a night, locked 15 minutes before each tip. A play that Rule C or Rebounds A would have taken goes here first.',
+  'nba-7preset': 'Starts Dec 19, so it begins at 0-0. Top 8 a night (rolling, locked 15 minutes before each tip), 1 per player, -233 max price. A side that is not an M6 Edge play can land here.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');
-const nplBot = p => (nplRule(p) === 'rule_c' && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra')) || ['nba-m6-edge', 'nba-reb-a', 'nba-7preset'].includes(nplRule(p));   // the bot's active triggers (polymarket-bot/config.json)
+const nplBot = p => NPL_ACTIVE.includes(nplRule(p));   // the bots' active triggers: M6 Edge and 7 Presets (polymarket-bot/config.json; rule_c and reb_a are retired and never trade)
+const smActive = p => p.kind !== 'prop' || NPL_ACTIVE.includes(nplRule(p));   // the Plays set the page counts: NBA game lines as before, props only from the two active rules
 const nplDay = t => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t * 1000));
 const nplLbl = t => etFmt(t, {month: 'short', day: 'numeric'});
 const nplWd = t => etFmt(t, {weekday: 'short'});
@@ -12664,9 +12711,10 @@ const nvConn = () => !!(NVB.st && NVB.st.balances && NVB.st.balances.connected);
 function nvChip(){
   const s = NVB.st;
   if (!s) return '<span class="npl-chip" data-s="off" title="Run: python3 -m scripts.novig_bot serve"><i></i><span>Novig not connected</span></span>';
-  const lbl = s.kill_switch ? 'kill switch on' : s.mode === 'paper' ? 'Paper' : s.mode === 'live' ? 'Live' : 'Dry run';
+  const linked = !!(s.balances && s.balances.connected && s.mode === 'dry-run');   // a key is connected for reads, no orders sent yet
+  const lbl = s.kill_switch ? 'kill switch on' : s.mode === 'paper' ? 'Paper' : s.mode === 'live' ? 'Live' : linked ? 'connected (' + (s.host_kind === 'production' ? 'Live read-only' : 'Paper') + ')' : 'Dry run';
   const when = s.last_run ? ' · last run ' + etFmt(s.last_run, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
-  return `<span class="npl-chip" data-s="${s.kill_switch ? 'kill' : s.mode === 'dry-run' ? 'dry' : s.mode === 'paper' ? 'paper' : 'live'}" title="${s.key_configured ? 'Keys are set on your machine.' : 'No keys set: dry run reads public data only.'} Live orders need --live and live_allowed in the config."><i></i><span>Novig ${lbl}${when}</span></span>`;
+  return `<span class="npl-chip" data-s="${s.kill_switch ? 'kill' : linked ? 'paper' : s.mode === 'dry-run' ? 'dry' : s.mode === 'paper' ? 'paper' : 'live'}" title="${s.key_configured ? 'Keys are set on your machine.' : 'No keys set: dry run reads public data only.'} Live orders need --live and live_allowed in the config."><i></i><span>Novig ${lbl}${when}</span></span>`;
 }
 function nvCell(br){
   if (!br) return '';
@@ -12674,20 +12722,22 @@ function nvCell(br){
   const t = br.status === 'would_buy' ? ['warn', 'Would buy ' + q] : br.status === 'order_sent' ? ['warn', x ? 'Filled ' + x.qty : 'Check order'] : br.status === 'filled' || br.settled ? ['ok', 'Bought ' + q] : br.status === 'refused' ? ['', 'Refused'] : ['', 'No fill'];
   return ` <span class="npl-tag nv-tag ${t[0]}" title="Novig bot">NV ${t[1]}</span>`;
 }
+// Connect / Reconnect / Disconnect buttons for the panel header. The key form itself is the #nvconnect dialog (nvcOpen, below); nothing about a key lives in this block.
+const nvAct = s => `<div class="nv-acts">${!s || !s.key_configured ? '<button type="button" class="btn primary" data-nv="connect">Connect Novig</button>'
+  : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
 function nvPanel(){
   const s = NVB.st;
-  if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span></div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
+  if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
     <li>In Novig: Profile, Settings, Novig API. Make a key for the practice exchange (paper.novig.com).</li>
-    <li>Run <code>python3 scripts/novig_setup.py</code>, then set <code>NOVIG_KEY_ID</code>, <code>NOVIG_KEY_PATH</code> and <code>NOVIG_HOST</code> in your terminal.</li>
-    <li>Check it: <code>python3 -m scripts.novig_bot check</code></li>
-    <li>Show it here: <code>python3 -m scripts.novig_bot serve</code></li></ol></div></section>`;
+    <li>Run <code>python3 -m scripts.novig_bot serve</code>, then press Connect Novig and paste the key. It goes only to your own computer.</li>
+    <li>Or set it up in a terminal: <code>python3 scripts/novig_setup.py</code>, then set <code>NOVIG_KEY_ID</code>, <code>NOVIG_KEY_PATH</code> and <code>NOVIG_HOST</code>, and check it with <code>python3 -m scripts.novig_bot check</code>.</li></ol></div></section>`;
   const b = s.balances || {}, ok = b.connected, d = '<span class="dim">' + DASH + '</span>', usd = x => x == null ? DASH : '$' + x.toFixed(2);
   const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
   const rows = s.rows.slice().sort((a, c) => c.start - a.start).slice(0, 15);
   const line = r => { const q = r.filled || r.dry_qty || r.qty || 0, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${esc(r.status.replace('_', ' '))}</td><td class="hm">${q} @ ${(r.avg_px != null ? r.avg_px : r.limit || 0).toFixed(2)}</td><td>$${(r.cost_usd || 0).toFixed(2)}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">open</span>'}</td><td class="${nplC(r.pnl_usd)}">${r.settled ? nplUsd(r.pnl_usd) : DASH}</td></tr>`; };
   const pnl = b.daily_pnl_usd;
-  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = $${s.unit_usd}.</span></div>
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = $${s.unit_usd}.</span>${nvAct(s)}</div>
     <div class="npl-k" style="--n:4">${k('Balance', ok ? usd(b.cash_usd) : DASH, ok ? 'cash' : 'not connected')}${k('Open exposure', ok ? usd(b.open_exposure_usd) : usd(s.ledger_open_usd), ok ? b.open_positions + ' positions' : 'from bot record')}${k('Daily P&amp;L', pnl == null ? DASH : nplUsd(pnl), 'settled, last 24 h', nplC(pnl))}${k('Equity', ok ? usd(b.total_equity_usd) : DASH, ok ? 'cash + positions' : 'not connected')}</div>
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table>` : '<div class="npl-empty">No Novig plays yet. A dry run logs what it would buy.</div>'}
     ${(s.skipped || []).length ? `<div class="npl-note">${s.skipped.length} plays skipped on the last run. Most common: ${esc(Object.entries(s.skipped.reduce((m, r) => (m[r.why] = (m[r.why] || 0) + 1, m), {})).sort((a, c) => c[1] - a[1])[0][0])}.</div>` : ''}</section>`;
@@ -12723,6 +12773,83 @@ function nplFills(){
     <div class="npl-k" style="--n:4">${k('Live trades', live.length, done.length + ' settled')}${k('Staked', '$' + live.reduce((a, r) => a + r.cost_usd, 0).toFixed(0), '$' + (s.open_usd || 0).toFixed(0) + ' still open')}${k('P&amp;L', done.length ? nplUsd(pnl) : DASH, done.length ? 'after fees' : 'none settled', nplC(pnl))}${k('ROI', cost ? nplS(pnl / cost * 100, 1) + '%' : DASH, done.length < 100 ? 'small sample, ' + done.length + ' trades' : done.length + ' trades', nplC(pnl))}</div>
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Mode</th><th class="hm">Fill</th><th>Cost</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.slice(0, 25).map(line).join('')}</tbody></table>` : '<div class="npl-empty">No trades yet. A dry run logs what it would buy.</div>'}</section>`;
 }
+// ── Connect Novig: the key form (dialog #nvconnect) talks only to your own bot on 127.0.0.1:8766 (python3 -m scripts.novig_bot serve). The key id and the key live in the two
+// inputs while the form is open and nowhere else: never localStorage, sessionStorage, a cookie, a URL or Vault. Both are cleared the moment the bot accepts them, when the dialog
+// closes, and when a file is read into the box. Server text is never trusted: an answer is shown from the fixed list below, and anything else is escaped.
+const NVC = {busy: false};
+const NVC_BASE = 'http://127.0.0.1:8766', NVC_CMD = 'python3 -m scripts.novig_bot serve';
+const NVC_ERR = {
+  invalid_pem: 'That is not a private key PEM. Paste the whole file, from the BEGIN line to the END line (no passphrase).',
+  unsupported_key_type: 'Novig keys are Ed25519 or P-256. This key is a different type.',
+  invalid_key_id: 'That Key ID does not look right. Copy it again from Novig.',
+  invalid_host: 'Pick Paper or Live read-only.',
+  key_rejected: 'Novig did not accept this key and ID for that exchange. Check both, and that you picked the right one (Paper or Live).',
+  echo_mismatch: 'Novig answered, but the check did not match. Try again.',
+  network: 'Your bot could not reach Novig. Check your connection and try again.',
+  exchange_error: 'Novig had a problem. Try again in a minute.',
+  origin_not_allowed: 'Your bot does not accept this page. Open Vault at vaultfantasy.com.',
+  could_not_save: 'The bot could not save the key on this computer. Check that novig-bot/state is writable.'
+};
+const nvcMsg = c => NVC_ERR[c] || 'Something went wrong (' + esc(String(c || 'unknown').slice(0, 40)) + ').';
+function nvcStatus(kind, html, retry){ const el = $('nvc-st'); el.dataset.k = kind || ''; el.innerHTML = html || ''; $('nvc-retry').hidden = !retry; }
+function nvcClear(){ $('nvc-kid').value = ''; $('nvc-pem').value = ''; $('nvc-file').value = ''; $('nvc-pem').classList.remove('show'); $('nvc-show').textContent = 'Show'; $('nvc-show').setAttribute('aria-pressed', 'false'); }
+function nvcOpen(){
+  const d = $('nvconnect'), re = !!(NVB.st && NVB.st.key_configured);
+  nvcClear(); nvcStatus(); NVC.busy = false; $('nvc-go').disabled = false; $('nvc-go').textContent = re ? 'Reconnect' : 'Connect'; $('nvc-t').textContent = re ? 'Reconnect Novig' : 'Connect Novig';
+  $('nvc-host').value = 'https://api.paper.novig.com'; $('nvc-live').hidden = true;
+  if (!d.open) d.showModal();
+  $('nvc-kid').focus();
+}
+function nvcClose(){ nvcClear(); nvcStatus(); const d = $('nvconnect'); if (d.open) d.close(); }
+async function nvcSubmit(){
+  if (NVC.busy) return;
+  const kid = $('nvc-kid').value.trim(), pem = $('nvc-pem').value, host = $('nvc-host').value;
+  if (!kid || !pem.trim()){ nvcStatus('err', 'Enter the Key ID and the private key.'); return; }
+  NVC.busy = true; $('nvc-go').disabled = true; $('nvc-go').textContent = 'Connecting'; nvcStatus('', 'Checking the key with Novig (read only).');
+  let ok = false;
+  try {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
+    const r = await fetch(NVC_BASE + '/connect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key_id: kid, private_key_pem: pem, host}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal});
+    clearTimeout(t);
+    let j = null; try { j = await r.json(); } catch (e) {}
+    if (r.ok && j && j.ok) ok = true;
+    else nvcStatus('err', nvcMsg(j && j.error));
+  } catch (e) {
+    nvcStatus('err', `Your local bot is not running, or this browser blocks reaching it. Start it in a terminal, then press Retry:<code>${esc(NVC_CMD)}</code>Your key stays in this form until then.`, true);
+  }
+  NVC.busy = false; $('nvc-go').disabled = false; $('nvc-go').textContent = 'Connect';
+  if (!ok) return;
+  nvcClose();                                  // inputs are emptied first, then the bot's own /state shows the account
+  await nvLoadBot();
+  if (view === 'plays') renderPlays();
+}
+async function nvcDisconnect(){
+  if (!window.confirm('Remove the saved Novig key from this computer?')) return;
+  try {
+    const r = await fetch(NVC_BASE + '/disconnect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+    if (!r.ok) throw 0;
+  } catch (e) { window.alert('Could not reach your local bot. Start it with: ' + NVC_CMD); return; }
+  await nvLoadBot();
+  if (view === 'plays') renderPlays();
+}
+$('v-plays').addEventListener('click', e => {
+  const b = e.target.closest('[data-nv]'); if (!b) return;
+  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect();
+});
+$('nvc-form').addEventListener('submit', e => { e.preventDefault(); nvcSubmit(); });
+$('nvc-retry').addEventListener('click', nvcSubmit);
+$('nvc-host').addEventListener('change', e => { $('nvc-live').hidden = e.target.value !== 'https://api.novig.com'; });
+$('nvc-show').addEventListener('click', e => { const t = $('nvc-pem'), on = t.classList.toggle('show'); e.target.textContent = on ? 'Hide' : 'Show'; e.target.setAttribute('aria-pressed', on); });
+$('nvc-file').addEventListener('change', e => {            // read in this tab only; the file never goes anywhere but the box above
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  if (f.size > 8192){ nvcStatus('err', nvcMsg('invalid_pem')); e.target.value = ''; return; }
+  const fr = new FileReader();
+  fr.onload = () => { $('nvc-pem').value = String(fr.result || ''); e.target.value = ''; nvcStatus(); };
+  fr.onerror = () => { nvcStatus('err', 'Could not read that file.'); e.target.value = ''; };
+  fr.readAsText(f);
+});
+$('nvconnect').addEventListener('click', e => { if (e.target === $('nvconnect') || e.target.closest('[data-nvc-close]')) nvcClose(); });
+$('nvconnect').addEventListener('close', () => { nvcClear(); nvcStatus(); });
 const NPL_UP = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10V2.5M2.8 5.5L6 2.3l3.2 3.2"/></svg>';
 const NPL_DN = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v7.5M2.8 6.5L6 9.7l3.2-3.2"/></svg>';
 const nplMob = () => window.matchMedia('(max-width:820px)').matches;
@@ -12733,7 +12860,9 @@ function renderPlays(){
     el.innerHTML = `<section class="npl-p npl-load"><p class="npl-empty" style="border:0">${SMP.tried && SMP.at ? 'No plays yet.' : 'Loading plays.'}</p></section>`;
     return;
   }
-  const all = SMP.play.filter(p => p.sport === 'nba' && p.kind === 'prop');
+  const all = SMP.play.filter(p => p.sport === 'nba' && p.kind === 'prop' && NPL_ACTIVE.includes(nplRule(p)));   // the active set: the main table, All row, open list, By day and settled list
+  const arch = (SMP.all || SMP.play).filter(p => p.sport === 'nba' && p.kind === 'prop' && !NPL_ACTIVE.includes(nplRule(p)));   // archived rules: only the drawer reads these
+  if (!NPL_RN[NPL.f] || NPL.f !== 'all' && !NPL_ACTIVE.includes(NPL.f)) NPL.f = 'all';
   const chev = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
   // open plays, grouped by day. Only today (or the soonest day with plays) starts open; a click is remembered while you stay on the page.
   const BR = nplBotRows(), NV = nvRows();
@@ -12755,7 +12884,7 @@ function renderPlays(){
         <div class="npl-px r">${pm != null ? Math.round(pm * 100) + '&cent;' : nplAm(px.am)}<small>${pm != null ? 'Polymarket ask' : imp ? 'logged · ' + imp + ' implied' : ''}</small></div>
         <div class="npl-imp"><span>${imp}</span>${ip ? `<i style="--w:${(ip * 100).toFixed(0)}%"></i>` : ''}</div>
         <div class="tg">${nplTag(p)}<span class="r">${nplBotCell(p, BR[p.id])}${nvCell(NV[p.id])}</span></div></div>`;
-    }).join('')).join('') : '<div class="npl-empty">No plays yet. Rule C plays lock about an hour before each tip.</div>';
+    }).join('')).join('') : '<div class="npl-empty">No plays yet. M6 Edge and 7 Presets plays lock 15 minutes before each tip.</div>';
     return `<div class="npl-day${on ? ' open' : ''}" data-d="${d.k}"><button type="button" class="npl-dh" aria-expanded="${on}"><b>${d.k === today ? 'TODAY' : nplWd(d.t).toUpperCase()}</b><span class="c">${nplLbl(d.t)} · ${d.ps.length ? d.ps.length + (d.ps.length > 1 ? ' plays' : ' play') : 'none yet'}</span>${chev}</button><div class="npl-db"><div>${body}</div></div></div>`;
   }).join('');
   // record
@@ -12773,8 +12902,15 @@ function renderPlays(){
   // by rule
   const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nplStats(all.filter(p => nplRule(p) === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
-  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}${k === 'rule_c' || k === 'nba-reb-a' || k === 'nba-m6-edge' || k === 'nba-7preset' ? ' <span class="npl-tag ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
+  const byRule = rules.map(({k, n, s}) => `<tr><td>${n} <span class="npl-tag ok" style="margin-left:6px">Bot</span></td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplS(A.u, 1)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${A.n} plays</td></tr>`;
+  // archived rules: collapsed drawer under the table. Read-only history; nothing in it feeds the All row, the open list or By day.
+  const archRows = NPL_ARCH.map(([k, n]) => ({k, n, s: nplStats(arch.filter(p => nplRule(p) === k))}));
+  const archOpen = arch.filter(p => p.status === 'open' && p.start > now - 3 * 3600).length, aon = !!NPL.opened.arch;
+  const archBody = archRows.map(({n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${s.n ? nplS(s.u, 1) : '0.0'}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="dim hm">${s.n} settled</td></tr>`).join('');
+  const archHtml = `<div class="npl-day npl-arch${aon ? ' open' : ''}" data-d="arch"><button type="button" class="npl-dh" id="nplarch" aria-expanded="${aon}" aria-controls="nplarchb"><b>ARCHIVED RULES</b><span class="c">${archRows.length} rules · not in the table above</span>${chev}</button><div class="npl-db" id="nplarchb"><div>
+    <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">Sample</th></tr></thead><tbody>${archBody}</tbody></table>
+    <div class="npl-note">Archived history stays preserved in the data. These rules no longer add plays: Rule C and Rebounds A were retired on Dec 19, A+ on Dec 8, 5/5 signal and Assists A- over on Dec 10, and Before rule C is the record from before Nov 3. None of it counts in the All row above, the open plays list or By day.${archOpen ? ` ${archOpen} play${archOpen > 1 ? 's' : ''} from these rules ${archOpen > 1 ? 'are' : 'is'} still open and will settle into the numbers here.` : ''}</div></div></div></div>`;
   // by day
   const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
   sett.forEach(r => (m[nplDay(r.start)] = m[nplDay(r.start)] || []).push(r));
@@ -12797,7 +12933,7 @@ function renderPlays(){
     <section class="npl-p"><div class="npl-ph" style="padding-bottom:0"><h2>Track record</h2></div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
       <div class="npl-k">${kpis}</div><div class="npl-cvb" id="nplchart"></div><div class="npl-note">${NPL_NOTE[NPL.f] || NPL_NOTE.all}</div></section>
     <div class="npl-two"><section class="npl-p"><div class="npl-ph"><h2>By rule</h2><span>Flat 1u at the logged price</span></div>
-      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${byRule}</tbody></table></section>
+      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${byRule}</tbody></table>${archHtml}</section>
     <section class="npl-p"><div class="npl-ph"><h2>By day</h2></div>
       <table class="npl-t"><thead><tr><th>Day</th><th>Plays</th><th>W${MINUS}L</th><th>Units</th><th>Dollars</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
       ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section></div>
@@ -12807,7 +12943,7 @@ function renderPlays(){
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
   $('nplfoot').hidden = false;
-  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the bots are set up to trade (rule C on points and PRA, Rebounds A, M6 Edge and 7 Presets).</div>`;
+  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the bots are set up to trade (M6 Edge and 7 Presets; Rule C and Rebounds A are archived and never trade). The record shows only the two active rules, and the retired ones sit in Archived rules under By rule.</div>`;
 }
 // The rule tabs' underline travels from the old tab to the new one. A re-render makes a fresh bar, so it is seeded at the old spot first (no rAF: a forced reflow).
 function nplRail(animate){

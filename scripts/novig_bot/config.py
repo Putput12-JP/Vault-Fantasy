@@ -16,10 +16,11 @@ DEFAULTS = {
     'bankroll_usd': 1000.0,
     'unit_pct': 0.01,
     'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': 5.0, 'open': 10.0, 'daily_loss_stop': 3.0},
+    # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but polymarket_bot.feed.RETIRED_TRIGGERS keeps them off even if a file says enabled.
     'triggers': {
-        'rule_c': {'enabled': True, 'markets': ['pts', 'pra'], 'weight': 1.0},
+        'rule_c': {'enabled': False, 'markets': ['pts', 'pra'], 'weight': 1.0},
         'm6_edge': {'enabled': True, 'markets': [], 'weight': 1.0},
-        'reb_a': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'reb_a': {'enabled': False, 'markets': [], 'weight': 1.0},
         'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
     },
     # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.
