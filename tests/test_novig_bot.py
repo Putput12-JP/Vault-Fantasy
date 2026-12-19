@@ -170,7 +170,12 @@ def _doc(*plays):
     return {'plays': {p['id']: p for p in plays}}
 
 
-def _run(t, plays, fetch, live=False, env=None, post=None, cfg=None, now=START - 3600):
+def no_reads(method, url, headers, data):
+    """Default signed-read fake: nothing is known about the order, and nothing goes to the network."""
+    return 404, {'code': 'ORDER_NOT_FOUND'}
+
+
+def _run(t, plays, fetch, live=False, env=None, post=None, cfg=None, now=START - 3600, http=no_reads):
     a = Args(t, live=live)
     pf = os.path.join(t, 'plays.json')
     json.dump(_doc(*plays), open(pf, 'w'))
@@ -178,7 +183,8 @@ def _run(t, plays, fetch, live=False, env=None, post=None, cfg=None, now=START -
     if cfg is not None:
         a.config = os.path.join(t, 'c.json')
         json.dump(cfg, open(a.config, 'w'))
-    rc = engine.run(a, fetch=fetch, now=now, post=post, official_fn=lambda d: set(d['plays']), env=env or {}, pace=0)
+    rc = engine.run(a, fetch=fetch, now=now, post=post, official_fn=lambda d: set(d['plays']), env=env or {}, pace=0, http=http,
+                    sleep=lambda s: None)
     return rc, L.load(a.state)
 
 
@@ -349,6 +355,137 @@ class Runs(unittest.TestCase):
                 for _ in range(5):
                     _run(t, [play()], f, live=True, env=env, post=lambda *a, **k: n.append(1) or R(), cfg={'live_allowed': True})
             self.assertEqual(len(n), 3 if retry else 1, code)
+
+
+def _pem(t):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ed25519
+    pem = os.path.join(t, 'k.pem')
+    open(pem, 'wb').write(ed25519.Ed25519PrivateKey.generate().private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+    return pem
+
+
+class Exchange:
+    """Fake signed reads: GET /v3/orders/{id} and GET /v3/portfolio/fills?order={id}. `orders` maps id -> status (or a list of
+    statuses, one per read), `fills` maps id -> fill rows (or a list of answers, one per read)."""
+    def __init__(self, orders=None, fills=None, wrap=None):
+        self.orders, self.fills, self.wrap, self.calls = dict(orders or {}), dict(fills or {}), wrap, []
+
+    @staticmethod
+    def _next(v):
+        return v.pop(0) if isinstance(v, list) and v and isinstance(v[0], (str, list)) else v
+
+    def __call__(self, method, url, headers, data):
+        self.calls.append((method, url))
+        assert method == 'GET', method                                # confirmation only reads
+        assert headers['Novig-Signature'] and headers['Novig-Key-Id']
+        path, _, q = url.partition('?')
+        if '/v3/orders/' in path:
+            oid = path.rsplit('/', 1)[1]
+            if oid not in self.orders:
+                return 404, {'code': 'ORDER_NOT_FOUND'}
+            o = {'orderId': oid, 'status': self._next(self.orders[oid]), 'qty': 1, 'remaining': 0}
+            return 200, ({self.wrap: o} if self.wrap else o)
+        if path.endswith('/v3/portfolio/fills'):
+            oid = dict(x.split('=') for x in q.split('&'))['order']
+            items = self._next(self.fills.get(oid, []))
+            return 200, ({self.wrap: {'items': items}} if self.wrap else {'items': items})
+        return 404, {'code': 'NOT_FOUND'}
+
+
+def fill(oid, qty, cost, fee=None):
+    f = {'fillId': 'f-%s-%s' % (oid, qty), 'orderId': oid, 'qty': qty, 'cost': cost, 'taker': True, 'ts': 1}
+    if fee is not None:
+        f['fee'] = fee
+    return f
+
+
+class Confirm(unittest.TestCase):
+    def reader(self, t, ex):
+        from scripts.novig_bot.account import Reader
+        return Reader({'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': _pem(t)}, ex)
+
+    def confirm(self, ex, qty=1000, **kw):
+        with tempfile.TemporaryDirectory() as t:
+            return exec_live.confirm(self.reader(t, ex), 'o-1', qty, sleep=lambda s: None, **kw)
+
+    def test_filled_reads_real_price_and_fee(self):
+        ex = Exchange({'o-1': 'FILLED'}, {'o-1': [fill('o-1', 600, '3.48000', '0.07308'), fill('o-1', 400, '2.36000', '0.04838')]})
+        r = self.confirm(ex)
+        self.assertEqual((r['status'], r['filled']), ('FILLED', 1000))
+        self.assertAlmostEqual(r['avg_px'], 0.584)                      # 100 x $5.84 / 1000 contracts
+        self.assertAlmostEqual(r['avg_fee'], 0.012146)                  # 100 x $0.12146 / 1000, price units per contract
+        self.assertEqual(r['cost_usd'], 5.96)
+
+    def test_partial_cancel_rejected_and_management_key_shape(self):
+        r = self.confirm(Exchange({'o-1': 'CANCELED'}, {'o-1': [fill('o-1', 250, '1.50000')]}, wrap='k'))
+        self.assertEqual((r['status'], r['filled'], r['avg_fee'], r['cost_usd']), ('CANCELED', 250, 0.0, 1.5))   # no fee field: uncharged
+        self.assertEqual(self.confirm(Exchange({'o-1': 'REJECTED'})), {'status': 'REJECTED', 'filled': 0, 'cost_usd': 0.0})
+        self.assertEqual(self.confirm(Exchange({'o-1': 'CANCELED'}, {'o-1': []}))['filled'], 0)
+
+    def test_unclear_stays_unconfirmed(self):
+        self.assertIsNone(self.confirm(Exchange({'o-1': 'PENDING'}), polls=3))                        # never final
+        self.assertIsNone(self.confirm(Exchange()))                                                    # cannot read the order
+        self.assertIsNone(self.confirm(Exchange({'o-1': 'FILLED'}, {'o-1': [fill('o-1', 400, '2.4')]})))   # fills trail the status
+        lag = Exchange({'o-1': 'CANCELED'}, {'o-1': [[fill('o-1', 100, '0.6')], [fill('o-1', 100, '0.6'), fill('o-1', 50, '0.3')]]})
+        self.assertIsNone(self.confirm(lag))                                                           # two reads disagree
+        self.assertIsNone(self.confirm(Exchange({'o-1': 'CANCELED'}, {'o-1': [fill('o-1', 1500, '9')]})))  # more than ordered
+
+    def test_waits_for_a_final_status(self):
+        ex = Exchange({'o-1': ['PENDING', 'PENDING', 'FILLED']}, {'o-1': [fill('o-1', 1000, '6')]})
+        self.assertEqual(self.confirm(ex)['filled'], 1000)
+
+
+class LiveConfirm(unittest.TestCase):
+    MKS = [market(fee={'preGame': {'coefficient': '0.03'}})]
+    BOOKS = {'m1': book(under_bids=[('0.42', 100000)])}                # Over ask 0.58 + fee 0.0073 is under the logged 0.60
+
+    class Resp:
+        status_code = 201
+        def json(self):
+            return {'orderId': 'o-1'}
+
+    def live(self, t, ex, posts):
+        env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': _pem(t)}
+        return _run(t, [play()], fetcher(self.MKS, self.BOOKS), live=True, env=env, cfg={'live_allowed': True}, http=ex,
+                    post=lambda *a, **k: posts.append(1) or self.Resp())
+
+    def test_order_is_confirmed_with_real_fills(self):
+        posts = []
+        with tempfile.TemporaryDirectory() as t:
+            rc, led = self.live(t, Exchange({'o-1': 'CANCELED'}, {'o-1': [fill('o-1', 500, '2.90000', '0.07308')]}), posts)
+            (row,) = led['rows'].values()
+            self.assertEqual((rc, len(posts)), (0, 1))
+            self.assertNotIn('unconfirmed', row)
+            self.assertEqual((row['confirmed'], row['order_status'], row['filled'], row['cost_usd']), (True, 'CANCELED', 500, 2.97))
+            self.assertAlmostEqual(row['avg_px'], 0.58)
+            self.assertLess(row['filled'], row['qty'])                    # a partial fill: the caps now count $2.97, not the full order
+            self.live(t, Exchange(), posts)
+            self.assertEqual(len(posts), 1)                               # filled: never ordered again
+
+    def test_unconfirmed_order_is_reconciled_next_run_and_settles_at_its_fill(self):
+        posts = []
+        with tempfile.TemporaryDirectory() as t:
+            _, led = self.live(t, Exchange({'o-1': 'PENDING'}), posts)
+            (row,) = led['rows'].values()
+            self.assertTrue(row['unconfirmed'])
+            ex = Exchange({'o-1': 'FILLED'}, {'o-1': [fill('o-1', row['qty'], '%.5f' % (row['qty'] * 0.57 / 100))]})
+            _, led = self.live(t, ex, posts)
+            (row,) = led['rows'].values()
+            self.assertEqual((len(posts), row.get('unconfirmed'), row['confirmed']), (1, None, True))
+            self.assertAlmostEqual(row['avg_px'], 0.57)
+            L.settle(led, {'plays': {'p1': {'status': 'lost'}}}, 'live')
+            self.assertAlmostEqual(row['pnl_usd'], -row['qty'] * 0.57 / 100, places=3)   # the real fill, not the 0.58 limit
+
+    def test_rejected_ioc_frees_the_prop_for_a_retry(self):
+        posts = []
+        with tempfile.TemporaryDirectory() as t:
+            _, led = self.live(t, Exchange({'o-1': 'REJECTED'}), posts)
+            (row,) = led['rows'].values()
+            self.assertEqual((row['filled'], row['cost_usd'], row['order_status']), (0, 0.0, 'REJECTED'))
+            self.live(t, Exchange({'o-1': 'REJECTED'}), posts)
+            self.assertEqual(len(posts), 2)                               # nothing filled: the next run may try again, up to the cap
 
 
 class Settle(unittest.TestCase):

@@ -57,7 +57,7 @@ Same as the Polymarket bot, so the economics stay at or better than the record: 
 - **Fee.** Read per market from `market.fee.preGame.coefficient`; `null` means pre-game fills are not charged. The fee is `coefficient x p x (1 - p)`. Only if a market has no fee object at all does the bot use 0.03, the documented pre-game game-line coefficient. No taker rebate is assumed (the program is tiered by 30-day volume). Orders are placed before the game, so the live coefficient does not apply; the bot refuses to start within 10 minutes of the tip.
 - **Units.** A contract pays **1 cent**, so a $10 unit at 0.50 is 2,000 contracts, and dollars = price x contracts / 100. The Polymarket bot's contracts pay $1; the sizing here is rescaled, not copied.
 - **Order.** `POST /v3/orders` with `{outcomeId, price, qty, tif: "IOC", clientId}`. The price is snapped down to Novig's grid (0.001 steps to 0.050, 0.005 to 0.945, 0.001 above), so it never pays more than the rule allows. IOC: it takes what is there at or under the limit and cancels the rest, so nothing rests on the book.
-- **Why not rest an order (GTC) below the ask.** Different from the Polymarket bot only in venue mechanics, not in rule. A resting order can fill after the book moves and after the play's window; the bot reads no fills (see below), so it would not know. IOC keeps one pass, one answer.
+- **Why not rest an order (GTC) below the ask.** Different from the Polymarket bot only in venue mechanics, not in rule. A resting order can fill after the book moves and after the play's window; the bot confirms an order once, right after it is sent (see below), so a later fill could be missed. IOC keeps one pass, one answer.
 - **Public reads go to the same host as the orders.** Paper and Production have different event and outcome ids.
 
 ## Sizing and caps
@@ -66,15 +66,18 @@ Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in un
 
 ## Safety rails
 
-- **One order per (player, stat, line, side), across runs.** Novig's `clientId` is **not** an idempotency key (the exchange never checks it for uniqueness, so a replay places a second order). The ledger (`novig-bot/state/ledger.json`, local and git-ignored) is the only guard: a row for that prop blocks another order in that mode, even under a new play id. A definite refusal (4xx) is retried up to `max_attempts_per_play` times; anything unclear (a timeout, a 5xx, a 201) blocks the prop until a person looks.
+- **One order per (player, stat, line, side), across runs.** Novig's `clientId` is **not** an idempotency key (the exchange never checks it for uniqueness, so a replay places a second order). The ledger (`novig-bot/state/ledger.json`, local and git-ignored) is the only guard: a row for that prop blocks another order in that mode, even under a new play id. A definite refusal (4xx) is retried up to `max_attempts_per_play` times; anything unclear (a timeout, a 5xx, or a 201 that could not be confirmed) blocks the prop until it is confirmed or a person looks. A confirmed order that filled nothing (Novig rejects an IOC that matches nothing) frees the prop, so a later run may try again, up to the same `max_attempts_per_play`.
 - Dry rows never block or count against live rows.
 - The kill switch is read again before every order.
-- A 201 from `/v3/orders` means **queued, not filled**. This bot does not read the private stream, so a placed order is stored as `unconfirmed` and counted as fully filled for the caps and the loss stop, and settled at its limit price. That overstates cost and loss, never understates it. Check your real fills on Novig.
+- A 201 from `/v3/orders` means **queued, not filled**, so the bot then **confirms** the order with two signed reads (GETs only, nothing can be placed or cancelled by them):
+  1. `GET /v3/orders/{id}` until the status is final: `FILLED`, `CANCELED` (an IOC that filled part and cancelled the rest) or `REJECTED` (filled nothing). It looks up to 8 times, half a second apart.
+  2. `GET /v3/portfolio/fills?order={id}`, read twice, which must agree, since the fills list can trail the status. Contracts filled, price paid (`100 x cost / qty`) and the fee charged come from these rows, so the ledger holds the real fill, not the planned one.
+  A `FILLED` order must show its whole size in fills, and no order may show more than it asked for. If anything is unclear (a read fails, the status is not final yet, the two reads disagree), the row stays `unconfirmed`: counted as fully filled at its limit price for the caps, the loss stop and settlement. That overstates cost and loss, never understates it. **Every later run (and `report`, when keys are set) looks at unconfirmed orders again** with one status read each, before it settles anything or checks a cap. The Plays tab shows a confirmed row as filled or no fill, and an unconfirmed one as order sent.
 
 ## Known limits
 
 - The live path has not been run against the exchange (no keys here). The body and signing follow docs.novig.com and are covered by tests with the network mocked.
-- Fills are not reconciled (above). A later step could read `GET /v3/orders` or the private stream.
+- Confirmation polls the REST routes, not the private stream. An order that never reaches a final status within a few seconds is looked at again on the next run, not sooner. The order and fills response shapes follow docs.novig.com and are covered by tests with the network mocked; they have not been checked against a real fill.
 - Prices are not the sportsbook prices the record was graded at; the price rule protects against that and will skip plays. A dry run shows how many.
 - Sharp money stays context only. This bot trades the rules above, never a wallet or a line move.
 
