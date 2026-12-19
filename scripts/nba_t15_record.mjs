@@ -93,6 +93,7 @@ const slices = [
   ['nba-aplus', p => p.rule === 'nba-aplus'],
   ['nba-reb-a', p => p.rule === 'nba-reb-a'],
   ['nba-m6-edge', p => p.rule === 'nba-m6-edge'],
+  ['nba-7preset', p => p.rule === 'nba-7preset'],
   ['nba-ast-a', p => p.rule === 'nba-ast-a'],
   ['nba-sig5', p => p.rule === 'nba-sig5'],
   ['Since cap (firstSeen >= NBA_CAP_SINCE)', p => isNba(p) && p.firstSeen >= CAP_SINCE],

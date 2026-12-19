@@ -37,11 +37,12 @@ def pick_event(events, start, window=2 * 3600):
     return sorted(best, key=lambda e: abs(iso_epoch(e['startTime']) - start))
 
 
-def find_market(event_markets, name, mkt, n):
+def find_market(event_markets, name, mkt, n, types=None):
     want = norm_name(name)
+    stype = (types or SPORT_TYPE).get(mkt)
     hits = []
     for m in event_markets:
-        if m.get('sportsMarketType') != SPORT_TYPE.get(mkt) or m.get('status') not in (None, 'MARKET_STATUS_OPEN'):
+        if m.get('sportsMarketType') != stype or m.get('status') not in (None, 'MARKET_STATUS_OPEN'):
             continue
         t = TITLE.match(m.get('title') or '')
         if not t or int(t.group('n')) != n or norm_name(t.group('name')) != want:

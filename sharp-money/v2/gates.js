@@ -33,6 +33,13 @@
     NBA_T15_SINCE: 1796131200, // Dec 1, 2026 7:20 AM Central. Rows first seen before this keep the old official record. Bump to the merge time before shipping if older-code logs land after this cut.
     NBA_CAP_SINCE: 1793795408, // the cap shipped Nov 4, 2026 6:30 AM Central. NBA props logged before it for a night that locks after it compete at the lock like any other
                          // candidate: the ledger stamps each capPick or capOut then (capStamp), instead of letting them hold the night's slots
+    /* nba-7preset (forward-only, docs/nba-7preset-prereg.md). Rows first seen before NBA_7PRESET_SINCE never carry the tag: bump it to the merge time before shipping.
+       The two volume controls are PENDING (Jacob picks them from a parallel backtest): null means no limit. The Python copy is nba/scripts/preset7_config.py
+       (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
+       Ranking that fills the cap: presets matched (most first), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
+    NBA_7PRESET_SINCE: 1797616800, // Dec 18, 2026 12:00 PM Central (placeholder until the merge)
+    PRESET7_NIGHTLY_CAP: null,      // most nba-7preset plays a night (null = no limit)
+    PRESET7_MAX_PER_PLAYER: null,   // most nba-7preset plays on one player a night, any stat or side (null = no limit)
     NBA_FAIR_SINCE: 1793750400, // Nov 3, 2026 6:00 PM Central: NBA prop rows first seen before this are re-scored from stored fields, after it they were judged live
     /* Second prices for spreads and totals (2026-11-25, Jacob's free-references plan; fixed before looking, not tuned). A free exchange quote counts
        as a source only at the exact same line, read within REF_WINDOW of the poll that read the book price, with a bid-ask gap of REF_MAX_GAP or
@@ -504,8 +511,36 @@
       });
     }
     rows.forEach(p => { if (p && p.m6CapOut) out.add(p.id) });
+    /* nba-7preset: the PRESET7_MAX_PER_PLAYER best per player per night, then PRESET7_NIGHTLY_CAP a night, earlier tip first, then p7Rank. No limit while either is null. */
+    const p7 = {};
+    rows.filter(p => p && p.rule === 'nba-7preset' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && p.firstSeen >= GATES.NBA_7PRESET_SINCE && !p.p7CapOut).forEach(p => (p7[nightOf(p.start)] || (p7[nightOf(p.start)] = [])).push(p));
+    for (const list of Object.values(p7)) {
+      const seenN = {}, dedup = [];
+      list.slice().sort((a, b) => p7RowRank(a, b) || a.start - b.start).forEach(p => {
+        const pid = p.prop && p.prop.pid;
+        if (GATES.PRESET7_MAX_PER_PLAYER != null && pid && (seenN[pid] || 0) >= GATES.PRESET7_MAX_PER_PLAYER) { out.add(p.id); return }
+        if (pid) seenN[pid] = (seenN[pid] || 0) + 1;
+        dedup.push(p);
+      });
+      const g = {}; dedup.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = GATES.PRESET7_NIGHTLY_CAP == null ? Infinity : GATES.PRESET7_NIGHTLY_CAP;
+      Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
+        const rs = g[start], lock = start - GATES.NBA_LOCK_MIN * 60;
+        const early = rs.filter(p => p.firstSeen <= lock).sort(p7RowRank), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
+        let used = 0;
+        [...early, ...late].forEach(p => { if (used < slots) used++; else out.add(p.id) });
+        slots -= used;
+      });
+    }
+    rows.forEach(p => { if (p && p.p7CapOut) out.add(p.id) });
     return out;
   }
+
+  /* nba-7preset ranking on a stored row (first.p7Pts / first.p7Edge are written at the lock, row.presetCount is the presets matched). Same order as p7Rank on a live candidate. */
+  const p7RowRank = (a, b) => (b.presetCount || 0) - (a.presetCount || 0) || ((b.first && b.first.p7Pts) || 0) - ((a.first && a.first.p7Pts) || 0)
+    || ((b.first && b.first.p7Edge != null ? b.first.p7Edge : -9) - (a.first && a.first.p7Edge != null ? a.first.p7Edge : -9))
+    || (((a.first && a.first.price && a.first.price.p) != null ? a.first.price.p : 9) - ((b.first && b.first.price && b.first.price.p) != null ? b.first.price.p : 9))
+    || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
   /* ════════ Plays rules (2026-11-25, Jacob's request). One block, kept apart from the reference gates above so the two can change on their own. ════════
      Tagged rules make a Play out of a price the gates pass over. A rule play is logged with row.rule (the rule that made it a Play) and
@@ -521,6 +556,10 @@
        nba-m6-edge  NBA prop: M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter
                     (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night,
                     ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
+       nba-7preset  NBA prop: the side meets at least one of the 7 Props-board presets (nba/scripts/build_prop_grades.py PRESET_DEFS, judged in prop_rules.py by the board's own
+                    preset_fail at the stored sportsbook price). Forward-only from GATES.NBA_7PRESET_SINCE (no backfill); locks 15 min before each game's tip. Volume: GATES.PRESET7_MAX_PER_PLAYER
+                    and GATES.PRESET7_NIGHTLY_CAP (both pending, null = no limit), filled by presets matched, Grade v2 points, blended edge, price. A play also in an earlier rule keeps that rule
+                    as its rule and lists this one in rules (docs/nba-7preset-prereg.md).
        cfb-novig    [Retired forward-only 2026-12-11] CFB game priced at Novig (exchange_edge_live.json) that beats a reference by 2%+.
                     Stopped at 47-45 (+6.56u driven by one +809 Temple ML fluke; -1.53u ex-Temple, -6.04u w/o top 5, -1.81% CLV on n=69, -15.9% H2);
                     settled rows remain in the Play Record (not in ruleHeld) and its prio=1 sort override is removed.
@@ -532,6 +571,7 @@
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
     'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player and top 5 a night.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
+    'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Forward-only from registration (2026-12-18). The presets\u2019 own records are largely in-sample, so the live record is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more (retired forward-only 2026-12-11).', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
@@ -565,11 +605,14 @@
         /* nba-sig5 and nba-ast-a retired forward-only (2026-12-10, docs/nba-m6-edge-prereg.md): no new plays fire; stored rows stay in the Play record.
            nba-aplus retired 2026-12-08 (re-scored out of the Play record via ruleHeld). */
         if (c.row.mkt === 'reb' && REB_GRADES.has(r[4]) && r[5] === sd && r[1] === sd) out.push('nba-reb-a');
+        const pz = r.length >= 11 && r[10] && X.now >= GATES.NBA_7PRESET_SINCE ? r[10][sd === 'O' ? 'o' : 'u'] : null;
+        if (pz && pz.ids && pz.ids.length) { c.p7 = { ids: pz.ids.slice(), n: pz.ids.length, pts: pz.pts || 0, edge: pz.edge != null ? pz.edge : null }; c.presets = c.p7.ids; c.presetCount = c.p7.n }
         if (r.length >= 10 && M6_GRADES.has(r[7]) && r[8] === sd && r[1] === sd && r[9] != null
             && c.price && c.price.p != null && c.price.p >= M6_MIN_PRICE && r[9] - c.price.p >= M6_MIN_EDGE - 1e-9) {
           c.m6Grade = r[7]; c.m6Fair = r[9]; c.m6Edge = +(r[9] - c.price.p).toFixed(4);
           out.push('nba-m6-edge');
         }
+        if (c.p7) out.push('nba-7preset');      // last: a play in an earlier rule keeps that rule, and lists this one in rules
       }
     }
     /* cfb-novig retired forward-only (2026-12-11): no new plays fire; stored rows stay in the Play record. */
@@ -585,18 +628,21 @@
       const s = sideOfCand(c), mk = mktOfCand(c);
       if ((kept[mk] || []).some(x => x.side !== s && Math.abs(x.start - c.start) <= SIDE_GAME)) return;     // the other side is already logged
       if (all.some(o => o !== c && o.tier === 'play' && mktOfCand(o) === mk && sideOfCand(o) !== s && Math.abs(o.start - c.start) <= SIDE_GAME)) return;
-      const v = c.m6Edge != null ? c.m6Edge : (c.best == null ? -9 : c.best);
+      let v = c.m6Edge != null ? c.m6Edge : (c.best == null ? -9 : c.best);
+      if (ids.length === 1 && ids[0] === 'nba-7preset') v = (c.best != null ? c.best : c.p7.edge != null ? c.p7.edge : -9) - 1000;   // a preset-only side yields its market to any earlier rule's side
       if (!pick[mk] || v > pick[mk].v) pick[mk] = { v, c };      // one side per market among the rule plays: the better price against a reference
     });
     Object.values(pick).forEach(({ c }) => {
       c.rule = c.rules[0]; c.gateTier = c.tier; c.gateReasons = c.reasons; c.tier = 'play';
-      const extra = c.rule === 'nba-m6-edge' && c.m6Edge != null ? ' Grade v2 ' + c.m6Grade + ' \u00b7 M6 fair ' + pct(c.m6Fair) + ' (' + spct(c.m6Edge) + ' cal edge).' : '';
+      const extra = c.rule === 'nba-m6-edge' && c.m6Edge != null ? ' Grade v2 ' + c.m6Grade + ' \u00b7 M6 fair ' + pct(c.m6Fair) + ' (' + spct(c.m6Edge) + ' cal edge).'
+        : c.rule === 'nba-7preset' && c.p7 ? ' Presets: ' + c.p7.ids.join(', ') + '.' : '';
       c.reasons = ['Rule play: ' + RULES[c.rule].why + extra + (c.gateTier === 'none' ? ' No reference edge.' : ' The gates said: ' + (c.reasons || []).join(' '))];
       c.gateCautions = c.cautions; c.cautions = [ruleUntested(c.rule, X), ...(c.cautions || [])];
     });
     const picked = Object.values(pick).map(x => x.c);
     capReb(picked.filter(c => c.rule === 'nba-reb-a'), X);
     capM6(picked.filter(c => c.rule === 'nba-m6-edge'), X);
+    capP7(picked.filter(c => c.rule === 'nba-7preset'), X);
   }
   /* nba-reb-a nightly cap: see the rule list above. */
   const REB_CAP_WHY = 'Outside tonight\u2019s top ' + REB_CAP + ' rebounds plays (ranked by grade, then the model\u2019s edge over the market). The rebounds rule is capped at ' + REB_CAP + ' a night.';
@@ -682,11 +728,60 @@
       });
     }
   }
+  /* nba-7preset nightly volume controls: GATES.PRESET7_MAX_PER_PLAYER per player per night, then GATES.PRESET7_NIGHTLY_CAP a night (null = no limit), locked T-15 before each tip. */
+  const p7Cap = () => GATES.PRESET7_NIGHTLY_CAP == null ? Infinity : GATES.PRESET7_NIGHTLY_CAP;
+  const p7Per = () => GATES.PRESET7_MAX_PER_PLAYER == null ? Infinity : GATES.PRESET7_MAX_PER_PLAYER;
+  const P7_PLAYER_WHY = 'Another prop for this player ranks higher among tonight\u2019s 7 Presets plays (the rule limits plays per player per night).';
+  const P7_CAP_WHY = 'Outside the 7 Presets plays the nightly cap keeps (ranked by presets matched, then grade, then edge).';
+  const p7Rank = (a, b) => b.p7.n - a.p7.n || b.p7.pts - a.p7.pts || (b.p7.edge != null ? b.p7.edge : -9) - (a.p7.edge != null ? a.p7.edge : -9) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  function capP7(cs, X) {
+    if (!cs.length) return;
+    const done = {}, takenPid = {}, by = {}, seenP7 = new Set();
+    const takeP7 = r => {
+      if (!r || r.rule !== 'nba-7preset' || r.status === 'void' || r.p7CapOut || seenP7.has(r.id)) return;
+      seenP7.add(r.id);
+      const nk = nightOf(r.start);
+      (done[nk] || (done[nk] = new Set())).add(r.prop ? [r.prop.pid, r.prop.mkt, r.prop.line, r.prop.side].join('|') : r.id);
+      if (r.prop && r.prop.pid) takenPid[nk] = Object.assign(takenPid[nk] || {}, { [r.prop.pid]: ((takenPid[nk] || {})[r.prop.pid] || 0) + 1 });
+    };
+    Object.values((X.L && X.L.plays) || {}).forEach(takeP7);
+    lockLogRows(X).forEach(takeP7);
+    cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
+    const demote = (c, why) => { c.tier = 'pass'; c.p7Capped = true; delete c.rule; c.reasons = [why]; c.cautions = c.gateCautions || [] };
+    const candKey = c => [c.row.pid, c.row.mkt, c.row.line, c.side].join('|');
+    for (const [k, list] of Object.entries(by)) {
+      const logged = done[k] || new Set(), pn = Object.assign({}, takenPid[k] || {});
+      const open = list.filter(c => !logged.has(candKey(c))).sort(p7Rank);
+      open.forEach(c => { c.capLock = gameLockOf(c) });
+      const dedup = [];
+      open.forEach(c => {
+        if ((pn[c.row.pid] || 0) >= p7Per()) { demote(c, P7_PLAYER_WHY); return }
+        pn[c.row.pid] = (pn[c.row.pid] || 0) + 1; dedup.push(c);
+      });
+      const slots = Math.max(0, p7Cap() - logged.size);
+      if (slots === 0) { dedup.forEach(c => demote(c, P7_CAP_WHY)); continue }
+      const ready = dedup.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || p7Rank(a, b));
+      const wait = dedup.filter(c => X.now < c.capLock);
+      ready.forEach((c, i) => { if (i >= slots) demote(c, P7_CAP_WHY) });
+      let left = Math.max(0, slots - Math.min(slots, ready.length));
+      const groups = {};
+      wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        const gs = groups[start]; /* already in p7Rank order */
+        gs.forEach((c, i) => {
+          if (i >= left) { demote(c, P7_CAP_WHY); return }
+          c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
+        });
+        left = Math.max(0, left - gs.length);
+      });
+    }
+  }
   /* A stored rule row re-scored from its own fields (heldBack): a price, and an NBA prop inside the early-call window. */
   function ruleHeld(p) {
     const px = (p.first && p.first.price) || {}, out = [];
     if (!RULES[p.rule] || px.p == null) out.push('rule');
     if (p.rule === 'nba-aplus') out.push('retired');
+    if (p.rule === 'nba-7preset' && !(p.firstSeen >= GATES.NBA_7PRESET_SINCE)) out.push('rule');      // forward-only: no older row carries this tag
     if (p.sport === 'nba' && hoursOut(p) != null && hoursOut(p) >= GATES.EARLY_H) out.push('early');
     if (t15Early(p)) out.push('t15');
     return out;
@@ -723,7 +818,7 @@
      shows up as both Over and Under. Candidates on the favoured side stay (the same side can be priced at a book and at an exchange). */
   function stance(list) {
     // A rule Play (Plays rules block), and a capped rule Pass (c.rebCapped / c.m6Capped, no rule tag or chip), always win their market: applyRules already kept one side per market, and its reference edge is often none or negative.
-    const score = c => (c.rule && c.tier === 'play') || c.rebCapped || c.m6Capped ? Infinity : c.worst != null && c.refs.length > 1 ? c.worst : c.best != null ? c.best : -9;
+    const score = c => (c.rule && c.tier === 'play') || c.rebCapped || c.m6Capped || c.p7Capped ? Infinity : c.worst != null && c.refs.length > 1 ? c.worst : c.best != null ? c.best : -9;
     const key = c => c.kind === 'prop' ? 'p|' + c.row.pid + '|' + c.row.mkt + '|' + c.row.line : 'g|' + c.gk + '|' + c.m;
     const top = {};
     list.forEach(c => { const k = key(c), v = score(c); if (!top[k] || v > top[k].v) top[k] = { v, side: c.side } });

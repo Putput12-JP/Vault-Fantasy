@@ -33,8 +33,14 @@ out when he had no game that night, which knows late scratches, so the live grad
   nba-m6-edge M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter (price >= 50%),
               max 1 prop per player and capped at 5/night in gates.js. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
 
+  nba-7preset Forward-only (registered 2026-12-18, docs/nba-7preset-prereg.md): the prop side meets at least one of the 7 #propboard presets (build_prop_grades.PRESET_DEFS, mirrored by
+              MPRESETS in ui/props_board.js), judged by build_prop_grades.preset_fail on build_prop_grades.side_metrics, so it matches the board exactly: stored sportsbook price
+              for the edge and odds gates, the opponent's L10 pace rank from team_ranks.json, the first lean line of the day (or the last night) for line_val_bp. Held leans are skipped, as
+              in the preset record. Which presets matched is written per side (index 10); the nightly cap and the per-player cap live in preset7_config.py / gates.js.
+
 Writes board['rules'] = {'v': 1, 't': poll time, 'rows': {'<game>|<pid>|<stat>': [line, model side, agree, against, grade_v1, grade_v1_side, model_edge, grade_v2, grade_v2_side, p_cal]}}
   Indices 0..6 keep the frozen v1 contract (nba-reb-a). Indices 7..9 carry Symmetric Grade v2 and the 75/25 calibrated probability on the model's side (nba-m6-edge).
+  Index 10 (nba-7preset, only on rows that match a preset, else absent): {'o'|'u': {'ids': [preset ids], 'pts': grade points on that side, 'edge': blended edge at the stored price or None}}.
   Only rows in at least one active/legacy rule pre-filter are written, to keep the board small.
 """
 import datetime as dt, json, math, os, re, sys
@@ -43,6 +49,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_prop_signals as S      # noqa: E402
 import build_prop_grades as GR      # noqa: E402
+import preset7_config as P7         # noqa: E402,F401  (PRESET7_NIGHTLY_CAP / PRESET7_MAX_PER_PLAYER: the one Python copy)
 
 RULES_V = 1
 APLUS_STATS = ('pra', 'ra', 'pa')
@@ -82,11 +89,46 @@ def roster_mins(proj):
     return out
 
 
-def evaluate(lrows, lmeta, status, roster, L, spreads=None):
+def live_pit_doc():
+    """data/team_ranks.json (the file the board reads its ranks from) in the shape build_prop_grades.pit_opp_ranks expects, so tonight's L10 pace rank is the live one."""
+    try:
+        d = json.load(open(os.path.join(S.DATA, 'team_ranks.json')))
+    except Exception:
+        return None
+    mk = d.get('metrics') or ['pace', 'defrtg', 'ast', 'paint', 'tpa', 'fta']
+    latest = {}
+    for t, v in (d.get('teams') or {}).items():
+        for w in ('all', 'L5', 'L10', 'L15'):
+            m = v.get(w)
+            if m and all(k in m and m[k] for k in mk):
+                latest.setdefault(w, {})[t] = [m[k][0] for k in mk]
+    return {'metrics': mk, 'through': '0000-00-00', 'days': {}, 'latest': latest} if latest else None
+
+
+def preset_sides(k, v, m, L, spreads, first_line, pit_doc):
+    """{'o'|'u': {'ids', 'pts', 'edge'}} for the sides of one lean that meet a preset, using the board's own preset code (build_prop_grades). {} when none or the lean is held."""
+    if m.get('held') or v[3] is None or v[6] is None:
+        return {}
+    day = night(m['tip'])
+    row = {'game': m['game'], 'pid': int(m['pid']), 'stat': m['stat'], 'team': m.get('team'), 'line': v[0], 'p': v[3], 'p_mkt': v[6], 'min': v[7],
+           'starter': v[8] if len(v) > 8 else None, 'price': v[9] if len(v) > 9 else None, 'book': v[10] if len(v) > 10 else None}
+    ev = GR.grade_eval(row, day, {m['game']: [m.get('matchup') or '']}, L, spreads)
+    if ev is None:
+        return {}
+    day_s = (S.EPOCH + dt.timedelta(days=day)).isoformat()
+    out = {}
+    for sm in GR.preset_matches(row, ev, day_s, first_line, pit_doc):
+        if sm['ids']:
+            out[sm['side']] = {'ids': sm['ids'], 'pts': sm['gr_pts'], 'edge': None if sm['edge'] is None else round(sm['edge'], 4)}
+    return out
+
+
+def evaluate(lrows, lmeta, status, roster, L, spreads=None, first_lines=None, pit_doc=None):
     """{lean key: [line, model side, agree, against, grade_v1, grade_v1_side, model edge, grade_v2, grade_v2_side, p_cal]} for leans in a rule group.
     lrows / lmeta: lean_record.log output. status: pid -> injury / lineup tag. roster: roster_mins(). L: Logs. spreads: {game_id: home_spread}."""
     out = {}
     spreads = spreads or {}
+    first_lines = first_lines or {}
     for k, v in lrows.items():
         m = lmeta.get(k) or {}
         if not m or m.get('stat') is None:
@@ -129,16 +171,18 @@ def evaluate(lrows, lmeta, status, roster, L, spreads=None):
         in_v1 = (kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms)
                  or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE))
         in_m6 = (gr2 in M6_GRADES and gs2 == ms and p_cal >= M6_PCAL_FLOOR)
-        if in_v1 or in_m6:
+        p7 = preset_sides(k, v, m, L, spreads, first_lines.get(k), pit_doc)
+        if in_v1 or in_m6 or p7:
             edge = round((p - p_mkt) if ms == 'O' else (p_mkt - p), 4)   # model edge: the model's chance of its side minus the no-vig market's
-            out[k] = [line, ms, kf, ka, gr, gs, edge, gr2, gs2, p_cal]
+            out[k] = [line, ms, kf, ka, gr, gs, edge, gr2, gs2, p_cal] + ([p7] if p7 else [])
     return out
 
 
-def attach(board, lrows, lmeta, now):
+def attach(board, lrows, lmeta, now, first_lines=None):
     """Add board['rules'] for this poll. Never raises into the recorder: a failure leaves the board without rules (no rule plays this poll)."""
     import pricing as PX
     proj = json.load(open(os.path.join(S.DATA, 'player_projections.json')))
     spreads = {str(g['id']): float(g['spread']) for g in (board.get('games') or []) if g.get('spread') is not None}
-    board['rules'] = {'v': RULES_V, 't': now, 'rows': evaluate(lrows, lmeta, PX.status_from_board(board), roster_mins(proj), logs(), spreads=spreads)}
+    board['rules'] = {'v': RULES_V, 't': now, 'rows': evaluate(lrows, lmeta, PX.status_from_board(board), roster_mins(proj), logs(), spreads=spreads,
+                                                                            first_lines=first_lines, pit_doc=live_pit_doc())}
     return board['rules']

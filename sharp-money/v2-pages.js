@@ -800,7 +800,7 @@
       /* Plays rules (gates.js Plays rules block): each rule's own record, from the plays that matched it. CFB Novig also shows its rebuild from the
          Watch and Passed logs before the rule existed (in-sample: the rule was chosen on those rows). Not added to the record above. */
       var rl = [];
-      [['nba-m6-edge', 'M6 Edge (B+ & 2%+)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-sig5', '5 of 5 signals (retired)', 'nba'], ['nba-ast-a', 'Assists A- over (retired)', 'nba'], ['nba-aplus', 'A+ grade (retired)', 'nba'], ['cfb-novig', 'CFB Novig (retired)', 'cfb']].forEach(function (x) {
+      [['nba-7preset', '7 Presets', 'nba'], ['nba-m6-edge', 'M6 Edge (B+ & 2%+)', 'nba'], ['nba-reb-a', 'Rebounds A grades', 'nba'], ['nba-sig5', '5 of 5 signals (retired)', 'nba'], ['nba-ast-a', 'Assists A- over (retired)', 'nba'], ['nba-aplus', 'A+ grade (retired)', 'nba'], ['cfb-novig', 'CFB Novig (retired)', 'cfb']].forEach(function (x) {
         if (sport && sport !== 'all' && sport !== x[2]) return;
         var mine = rows.filter(function (r) { return r.p.rules && r.p.rules.indexOf(x[0]) >= 0; }), t = stat(mine);
         var clvFlag = t.clv != null && t.clv < 0 && t.clvN >= 10 ? ' (CLV ' + spct(t.clv, 1) + ' on ' + t.clvN + ', monitor)' : '';

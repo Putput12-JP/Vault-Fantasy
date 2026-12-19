@@ -77,7 +77,10 @@ class PropRules(unittest.TestCase):
         # Model 0.55 vs market 0.40 -> p_cal_over ~ 0.437 < 0.515 floor (cannot clear price >= 0.50 & cal_edge >= 0.02)
         rows, meta = lean(stat='pts', line=18.5, p=0.55, p_mkt=0.40, mins=33.0)
         out = R.evaluate(rows, meta, {}, {}, FakeLogs(rank=28))
-        self.assertEqual(out, {})
+        # the row is only written because a preset (nba-7preset, index 10) matches it; the M6 columns still hold p_cal under the floor, so gates.js plays no M6 on it
+        self.assertEqual(list(out), ['g1|1|pts'])
+        self.assertLess(out['g1|1|pts'][9], R.M6_PCAL_FLOOR)
+        self.assertEqual(len(out['g1|1|pts']), 11)
 
     def test_assists_a_minus_over_needs_3_or_4_signals(self):
         # same A- setup as the rebounds test (rank 28, level 3, minutes +3), on assists

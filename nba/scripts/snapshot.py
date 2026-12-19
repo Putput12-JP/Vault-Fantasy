@@ -1149,8 +1149,6 @@ def shadow(root, day, board, now, polls):
             day.record('leans', now, lrows, lmeta)
             try:                                                # Sharp Money V2 Plays rules (prop_rules.py) + first lean line e['fl'] onto the board before it is pushed
                 import prop_rules
-                rr = prop_rules.attach(board, lrows, lmeta, now)
-                rec['rules'] = len(rr['rows'])
                 fl = {k: v[0] for k, v in (day.first.get('leans') or {}).items() if v}
                 prev_dirs = sorted(d_ for d_ in glob.glob(os.path.join(os.path.dirname(day.dir), '20*'))
                                    if os.path.basename(d_) < os.path.basename(day.dir) and os.path.exists(os.path.join(d_, 'leans.jsonl')))
@@ -1165,6 +1163,8 @@ def shadow(root, day, board, now, polls):
                         if ek not in seen_prev and ev_ is not None:
                             seen_prev.add(ek)
                             fl[ek] = ev_[0]
+                rr = prop_rules.attach(board, lrows, lmeta, now, first_lines=fl)    # fl: the first lean line, which nba-7preset's line_val_bp reads
+                rec['rules'] = len(rr['rows'])
                 with open(BOARD) as f:
                     bj = json.load(f)
                 bj['rules'] = rr

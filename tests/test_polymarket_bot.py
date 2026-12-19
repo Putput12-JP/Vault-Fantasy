@@ -40,12 +40,11 @@ class Triggers(unittest.TestCase):
     def test_which_plays_trade(self):
         self.assertEqual(feed.trigger_of(play(), CFG), 'rule_c')
         self.assertIsNone(feed.trigger_of(play(first=1793000000), CFG))             # before rule C went live
-        self.assertEqual(feed.trigger_of(play('nba-aplus', 'pra'), CFG), 'aplus')
-        self.assertIsNone(feed.trigger_of(play('nba-aplus', 'pa'), CFG))            # no Polymarket market
-        self.assertIsNone(feed.trigger_of(play('nba-aplus', 'ra'), CFG))
-        self.assertIsNone(feed.trigger_of(play('nba-sig5', 'pts'), CFG))            # 3-4 on 7: not wired
-        self.assertEqual(feed.trigger_of(play('nba-ast-a', 'ast'), CFG), 'ast_a')
-        self.assertIsNone(feed.trigger_of(play('nba-ast-a', 'pts'), CFG))           # the rule is assists only
+        for retired, mkt in (('nba-aplus', 'pra'), ('nba-aplus', 'pts'), ('nba-ast-a', 'ast'), ('nba-sig5', 'pts')):
+            self.assertIsNone(feed.trigger_of(play(retired, mkt), CFG), retired)       # retired 2026-12-08 / 2026-12-10
+        self.assertEqual(feed.trigger_of(play('nba-m6-edge', 'ast'), CFG), 'm6_edge')
+        self.assertEqual(feed.trigger_of(play('nba-reb-a', 'reb'), CFG), 'reb_a')
+        self.assertEqual(feed.trigger_of(play('nba-7preset', '3pm'), CFG), 'preset7')
         self.assertIsNone(feed.trigger_of(play(None, 'ast'), CFG))                  # an untagged assists Play stays off: Rule C is Pts and PRA here
         out = play(); out['capOut'] = True
         self.assertIsNone(feed.trigger_of(out, CFG))                                # passed over by the nightly cap

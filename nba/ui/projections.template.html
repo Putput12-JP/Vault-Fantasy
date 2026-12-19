@@ -12592,7 +12592,7 @@ let smF = null;                              // tile filter: null, 'A', 'plays',
 // A rule play (A+, Rebounds A, 5 of 5) keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it.
 const NPL = {f: 'all', unit: 10, dAll: false, hN: 12, closed: {}, opened: {}};
 try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
-const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
+const NPL_RULES = [['all', 'All plays'], ['rule_c', 'Rule C'], ['nba-aplus', 'A+'], ['nba-reb-a', 'Rebounds A'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['nba-7preset', '7 Presets'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
@@ -12605,7 +12605,7 @@ const NPL_NOTE = {
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');
-const nplBot = p => ((nplRule(p) === 'rule_c' || nplRule(p) === 'nba-aplus') && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra')) || (nplRule(p) === 'nba-ast-a' && p.prop.mkt === 'ast');
+const nplBot = p => (nplRule(p) === 'rule_c' && (p.prop.mkt === 'pts' || p.prop.mkt === 'pra')) || ['nba-m6-edge', 'nba-reb-a', 'nba-7preset'].includes(nplRule(p));   // the bot's active triggers (polymarket-bot/config.json)
 const nplDay = t => new Intl.DateTimeFormat('en-CA', {timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date(t * 1000));
 const nplLbl = t => etFmt(t, {month: 'short', day: 'numeric'});
 const nplWd = t => etFmt(t, {weekday: 'short'});
@@ -12719,7 +12719,7 @@ function renderPlays(){
   // by rule
   const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nplStats(all.filter(p => nplRule(p) === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
-  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}${k === 'rule_c' || k === 'nba-aplus' ? ' <span class="npl-tag ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
+  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}${k === 'rule_c' || k === 'nba-reb-a' || k === 'nba-7preset' ? ' <span class="npl-tag ok" style="margin-left:6px">Bot</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplS(A.u, 1)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${A.n} plays</td></tr>`;
   // by day
   const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};

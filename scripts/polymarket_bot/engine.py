@@ -14,7 +14,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from . import config as C
-from . import feed, ledger as L, match, pricing
+from . import feed, ledger as L, match, play_set, pricing
 from .http import GATEWAY, PLAYS_URL, get_json
 
 ET = timezone(timedelta(hours=-5))    # night bucket only; a one-hour DST slip cannot move a game between nights
@@ -62,9 +62,12 @@ def decide(play, trg, cfg, led, gw, now, mode, halted):
     n, outcome = match.ladder_n(pr['line'], pr['side'])
     if n is None:
         return dict(row, action='skip', why=outcome)
+    types = dict(match.SPORT_TYPE, **(cfg.get('sports_market_types') or {}))
+    if pr['mkt'] not in types:
+        return dict(row, action='skip', why='no Polymarket market type for %s' % pr['mkt'])
     cands = []
     for e in match.pick_event(gw.events(), play['start']):
-        cands += [(e, m) for m in match.find_market(gw.detail(e['slug']), pr['name'], pr['mkt'], n)]
+        cands += [(e, m) for m in match.find_market(gw.detail(e['slug']), pr['name'], pr['mkt'], n, types)]
     if len(cands) != 1:
         return dict(row, action='skip', why='%d matching markets' % len(cands))
     ev, mk = cands[0]
@@ -94,7 +97,7 @@ def decide(play, trg, cfg, led, gw, now, mode, halted):
                 cost_usd=round(qty * (avg + fee), 2))
 
 
-def run(args, fetch=get_json, now=None, placer=None):
+def run(args, fetch=get_json, now=None, placer=None, official_fn=play_set.official_ids):
     cfg = C.load(args.config)
     mode = 'live' if args.live else 'dry'
     if args.live:
@@ -121,7 +124,10 @@ def run(args, fetch=get_json, now=None, placer=None):
     gw = Gateway(fetch)
     cl = placer or (None if mode == 'dry' else __import__('scripts.polymarket_bot.exec_live', fromlist=['x']).client())
     out = []
-    for play, trg in feed.open_plays(doc, cfg, now):
+    official = official_fn(doc)
+    if official is None:
+        print('could not compute the official Plays set (node + sharp-money/v2/gates.js). Trading nothing.', file=sys.stderr)
+    for play, trg in feed.open_plays(doc, cfg, now, official):
         try:
             row = decide(play, trg, cfg, led, gw, now, mode, halted)
         except Exception as e:      # one bad play must not stop the others

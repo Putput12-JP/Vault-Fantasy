@@ -131,6 +131,7 @@ export function logPlays(L, cands, nowS, { edgeGenerated = null, season = null, 
       title: c.title, sub: c.sub, market: c.market, price: { am: c.price.am, p: r4(c.price.p), book: c.price.book, ...(c.price.shop ? { shop: c.price.shop } : {}), ...(c.sport === 'nba' && c.kind === 'prop' ? { kal: !!c.price.kal } : {}) },
       refs, worst: r4(c.worst), best: r4(c.best), fairMean: r4(mean(c.refs.map(r => r.p))), cautions: c.cautions,
       ...(c.m6Edge != null ? { m6Edge: r4(c.m6Edge), m6Grade: c.m6Grade, m6Fair: r4(c.m6Fair) } : {}),
+      ...(c.p7 ? { p7Pts: c.p7.pts, p7Edge: c.p7.edge != null ? r4(c.p7.edge) : null } : {}),      // nba-7preset ranking inputs, frozen at the lock
       gates: { minEdge: GATES.MIN_EDGE, agree: GATES.AGREE, bigEdge: GATES.BIG_EDGE },
     };
     const row = { id, kind: c.kind, sport: c.sport, start: c.start, firstSeen: nowS, first, status: 'open' };
@@ -143,6 +144,7 @@ export function logPlays(L, cands, nowS, { edgeGenerated = null, season = null, 
       row.game = { gk: c.gk, away: g.away ? g.away.abbr : c.edgeRow.away, home: g.home ? g.home.abbr : c.edgeRow.home, ...gamePick(c) };
       if (c.kind === 'exch') first.edgeGenerated = edgeGenerated;
     }
+    if (c.p7) { row.presets = c.p7.ids; row.presetCount = c.p7.n; }                  // nba-7preset: which presets matched (Multi vs single), forward rows only
     if (c.rules && c.rules.length) { row.rules = c.rules; if (c.rule) row.rule = c.rule; }   // gates.js Plays rules block: the rule that made it a Play, and every rule it matches
     L.plays[id] = row; added.push(id);
     if (!ix.has(pk)) ix.set(pk, []); ix.get(pk).push(row);
@@ -534,7 +536,7 @@ export function reassertFromLockLog(L, log) {
   }
   return n;
 }
-/* After a merge, stamp capOut / rebCapOut / m6CapOut so a night cannot officially exceed 5 gate, 3 reb-a, or 5 m6-edge (1/player). Pre-cut rows are left to capOut's old rule. */
+/* After a merge, stamp capOut / rebCapOut / m6CapOut / p7CapOut so a night cannot officially exceed 5 gate, 3 reb-a, or 5 m6-edge (1/player). Pre-cut rows are left to capOut's old rule. */
 export function stampLedgerCaps(L) {
   if (!L || !L.plays || !gates.capOut) return 0;
   const rows = Object.values(L.plays);
@@ -545,6 +547,7 @@ export function stampLedgerCaps(L) {
     if (r.firstSeen != null && r.firstSeen < GATES.NBA_T15_SINCE) continue;
     if (r.rule === 'nba-reb-a') { if (!r.rebCapOut) { r.rebCapOut = true; n++; } }
     else if (r.rule === 'nba-m6-edge') { if (!r.m6CapOut) { r.m6CapOut = true; n++; } }
+    else if (r.rule === 'nba-7preset') { if (!r.p7CapOut) { r.p7CapOut = true; n++; } }
     else if (r.sport === 'nba' && r.kind === 'prop' && !r.rule) { if (!r.capOut) { r.capOut = true; n++; } }
   }
   return n;

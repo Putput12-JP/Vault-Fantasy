@@ -11,22 +11,29 @@ python3 -m scripts.polymarket_bot --live
 
 ## What it trades
 
-Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Plays page.
+Plays come from `sharp-data/v2_plays.json`, the ledger behind the Sharp Money Plays page. **Only plays in the official NBA Plays set trade**: the bot runs the page's own `heldBack` and `capOut` (`sharp-money/v2/gates.js`, through `scripts/polymarket_bot/official_set.mjs` under node), so a retired rule, a held Rule C under, or a row past a nightly cap is never bought. If node cannot compute the set, the bot trades nothing.
 
-| Trigger | Plays | Polymarket market | Record when wired (Nov 30 2026) |
-|---|---|---|---|
-| `rule_c` | untagged NBA prop Plays (stats in config `markets`, pts and pra by default) first seen from Nov 3 6 PM CT, minus rows the nightly top-5 lock passed over (`capOut`) | points, PRA (the two prop types the exchange lists that Vault grades; others are skipped) | Play set (what the Summary and Plays page count): 51-48, +1.4u, +1.5% on 99 settled, CLV +4.9%. In-sample rebuild was 29-12, +34.9% on 41. The raw ledger rows including capOut read 56-49, +5.2% on 105, which overstates it |
-| `aplus` | `nba-aplus` rule, stats `pts` and `pra` only | points, PRA | all stats 30-20, +11.7% on 50, CLV -5.6%; PRA 10-4 on 14; Pts none yet. PA and RA have no Polymarket market |
-| `ast_a` | `nba-ast-a` rule (Assists A- over, 3 or 4 signals agreeing), registered 2026-12-03 in `docs/nba-ast-a-prereg.md` | assists (`basketball_player_assists`, e.g. "Josh Giddey 4+ assists") | in-sample 42-11 on 53, +33.2%; 32-8 on 40 since Nov 8. Picked on those rows, so expect shrinkage. No forward plays yet |
+| Trigger | Plays | Polymarket market |
+|---|---|---|
+| `rule_c` | untagged NBA prop Plays (stats in config `markets`, pts and pra by default) first seen from Nov 3 6 PM CT | points, PRA |
+| `m6_edge` | `nba-m6-edge` (`docs/nba-m6-edge-prereg.md`), max 1 per player and 5 a night, from the page's caps | any stat with a verified market type |
+| `reb_a` | `nba-reb-a`, 3 a night | rebounds, once its market type is added under `sports_market_types` |
+| `preset7` | `nba-7preset` (`docs/nba-7preset-prereg.md`), forward-only | any stat with a verified market type |
 
-Not wired: the 5/5 signal rule (`nba-sig5`), 3-4 on 7 settled. The A+ and signal rules sit on the minutes model refit on Nov 30; their registered forward read is Dec 22 (`nba/docs/signals-grades-forward-read.md`).
+Retired and removed: `aplus` (retired 2026-12-08), `ast_a` and `nba-sig5` (retired 2026-12-10). Their old rows stay in the Plays record and the bot never buys them.
+
+Only `pts`, `pra` and `ast` market types are verified against the gateway (`match.SPORT_TYPE`). A play on another stat is skipped with "no Polymarket market type"; to trade it, add the stat to `sports_market_types` in the config once the type is checked.
+
+**One prop, one order.** A prop that matches several rules is one ledger row, tagged with its first rule. The bot also keeps one order per (player, stat, line, side), and if two rows ever share it, `rule_c`, then `m6_edge`, then `reb_a`, then `preset7` wins. It is never staked twice.
+
+**`nba-7preset` caps.** The nightly cap and the per-player cap come from `nba/scripts/preset7_config.py` (the page's copy is `GATES.PRESET7_NIGHTLY_CAP` and `GATES.PRESET7_MAX_PER_PLAYER` in `gates.js`; a test checks they match). Both are `null` (no limit) until Jacob picks them. The bot ranks by presets matched, grade points, edge, then price, and settled plays hold their slots. `preset7_caps` in the config can override, but the committed config must not.
 
 ## How a play becomes an order
 
 1. Polymarket lists "N or more" ladders. Over 16.5 is **Yes on 17+**; under 16.5 is **No on 17+**. Whole-number lines are skipped (a push cannot be expressed).
 2. The market is found by game start time and normalised player name, not by parsing slugs. Zero or more than one match: skip.
 3. **The price rule.** The play was logged at a price (for example bet365 -112 = 52.8%). The bot buys only while `ask + modelled fee` is at or under that logged probability, so the economics stay at or better than the record. No new threshold.
-4. Flat staking: **1u = bankroll x 1%**. With the $1,000 bankroll in the config that is **$10**, held fixed as dollars and re-based by hand (monthly), so a losing streak does not shrink the unit mid-night. Rule C and A+ are both 1u (`weight` in the config). No ladder and no Kelly: the records are flat 1u, and the old 1u to 5u ladder did not predict results forward. Whole contracts, walking the book as deep as the price rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
+4. Flat staking: **1u = bankroll x 1%**. With the $1,000 bankroll in the config that is **$10**, held fixed as dollars and re-based by hand (monthly), so a losing streak does not shrink the unit mid-night. Every trigger is 1u (`weight` in the config). No ladder and no Kelly: the records are flat 1u, and the old 1u to 5u ladder did not predict results forward. Whole contracts, walking the book as deep as the price rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
 5. Caps, in units (converted to dollars from the unit): 1u per play, 1u per market, 5u per night (the nightly top 5), 10u open, and a 3u loss stop over 24 hours. Configuration, not fitted.
 
 ## Keys and the Plays page
