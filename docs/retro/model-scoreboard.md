@@ -51,7 +51,7 @@ rush_yd               59%   +0.0pp        50%    -53.6u         48%    -87.9u
 ```
 games   n= 578  LL 0.6936 vs 0.6686  skill -0.037 z -3.6    market better than Vault                 beat close   31%  units  -44.9u
 ml      n= 172  LL 0.6253 vs 0.6108  skill -0.024 z -1.2    level with the market (within noise)     beat close   47%  units   -9.3u
-spread  n= 200  LL 0.7225 vs 0.6937  skill -0.041 z -2.6    market better than Vault                 beat close   28%  units  -22.4u
+spread  n= 200  LL 0.7225 vs 0.6937  skill -0.042 z -2.6    market better than Vault                 beat close   28%  units  -22.4u
 total   n= 206  LL 0.7226 vs 0.6925  skill -0.043 z -2.3    market better than Vault                 beat close   21%  units  -13.2u
 ```
 
@@ -153,7 +153,7 @@ Wk  6  props n= 585  LL 0.7006 vs 0.6834  skill -0.025 z -2.0     games n=  37  
 Wk  7  props n= 587  LL 0.6877 vs 0.6835  skill -0.006 z -0.5     games n=  41  LL 0.7080 vs 0.6723  skill -0.053 z -1.3
 Wk  8  props n= 608  LL 0.7138 vs 0.6850  skill -0.042 z -3.4     games n=  38  LL 0.6600 vs 0.6433  skill -0.026 z -0.9
 Wk  9  props n= 624  LL 0.6999 vs 0.6856  skill -0.021 z -1.9     games n=  42  LL 0.6494 vs 0.6208  skill -0.046 z -1.5
-Wk 10  props n= 622  LL 0.7036 vs 0.6937  skill -0.014 z -1.3     games n=  41  LL 0.6278 vs 0.6524  skill +0.038 z +1.0
+Wk 10  props n= 622  LL 0.7036 vs 0.6937  skill -0.014 z -1.3     games n=  41  LL 0.6277 vs 0.6524  skill +0.038 z +1.0
 Wk 11  props n= 582  LL 0.7047 vs 0.6860  skill -0.027 z -2.5     games n=  35  LL 0.7129 vs 0.6423  skill -0.110 z -2.4
 Wk 12  props n= 670  LL 0.6882 vs 0.6823  skill -0.009 z -0.8     games n=  45  LL 0.7175 vs 0.6559  skill -0.094 z -2.0
 Wk 13  props n= 596  LL 0.7144 vs 0.6942  skill -0.029 z -2.5     games n=  39  LL 0.7510 vs 0.7035  skill -0.068 z -1.6
