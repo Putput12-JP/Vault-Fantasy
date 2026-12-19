@@ -1,0 +1,149 @@
+"""The Novig bot's dry run inside the NBA recorder's T-15 lock (scripts/novig_bot/at_lock.py, nba/scripts/lock_v2_plays.py). No network."""
+import json
+import os
+import sys
+import tempfile
+import time
+import unittest
+from unittest import mock
+
+from scripts.novig_bot import at_lock, ledger as L
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'nba', 'scripts'))
+import lock_v2_plays  # noqa: E402
+
+START = 2000000000
+EVENT = {'eventId': 'ev1', 'description': 'A @ B', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+MARKET = {'marketId': 'm1', 'description': 'Jamal Murray 24.5 POINTS', 'marketType': 'POINTS', 'strike': '24.5', 'status': 'OPEN',
+          'fee': {'preGame': {'coefficient': '0.03'}},
+          'outcomes': [{'outcomeId': 'm1-over', 'side': 'OVER'}, {'outcomeId': 'm1-under', 'side': 'UNDER'}]}
+BOOK = {'marketId': 'm1', 'orders': {'m1-over': [], 'm1-under': [{'price': '0.42', 'qty': 100000}]}}     # Over ask 0.58
+
+
+def play(pid='p1', p=0.6, start=START):
+    return {'id': pid, 'kind': 'prop', 'sport': 'nba', 'rule': 'nba-m6-edge', 'firstSeen': 1796000000, 'status': 'open', 'start': start,
+            'first': {'price': {'p': p}}, 'prop': {'name': 'Jamal Murray', 'mkt': 'pts', 'line': 24.5, 'side': 'over', 'pid': 'jm'}}
+
+
+def fetcher(calls):
+    def fetch(url):
+        calls.append(url)
+        assert url.startswith('https://api.novig.com/v3/public/catalog/'), url      # keyless public reads on the real books, nothing else
+        if '/events?' in url:
+            return {'items': [EVENT]}
+        if '/markets?' in url:
+            return {'items': [MARKET]}
+        return BOOK
+    return fetch
+
+
+def write_plays(d, *plays):
+    p = os.path.join(d, 'v2_plays.json')
+    with open(p, 'w') as f:
+        json.dump({'plays': {x['id']: x for x in plays}}, f)
+    return p
+
+
+class Run(unittest.TestCase):
+    def test_prices_a_play_dry_and_times_it(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d, 'novig', 'bot_dry_ledger.json')
+            poll_t = time.time() - 3
+            out = at_lock.run(write_plays(d, play()), poll_t, state, fetch=fetcher(calls), official_fn=lambda doc: set(doc['plays']),
+                              now=START - 20 * 60, pace=0)
+            (row,) = L.load(state)['rows'].values()
+        self.assertEqual(out, 'novig dry: 1 would-buy, 0 skips')
+        self.assertEqual((row['mode'], row['at'], row['filled'], row['limit'], row['poll_t']), ('dry', 'lock', 0, 0.58, int(poll_t)))
+        self.assertGreater(row['dry_qty'], 0)
+        self.assertGreaterEqual(row['quote_s'], 3)                 # seconds from the lock poll to the price check
+        self.assertLess(row['quote_s'], 60)
+        self.assertTrue(calls)
+
+    def test_never_live_even_with_keys_in_the_environment(self):
+        calls = []
+        env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': '/nope.pem', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env):
+            with mock.patch('scripts.novig_bot.exec_live.place', side_effect=AssertionError('placed an order')) as place:
+                state = os.path.join(d, 'l.json')
+                at_lock.run(write_plays(d, play()), time.time(), state, fetch=fetcher(calls), official_fn=lambda doc: set(doc['plays']),
+                            now=START - 20 * 60, pace=0)
+                place.assert_not_called()
+            self.assertFalse(at_lock._Args('a', 'b', 'c').live)
+            self.assertEqual({r['mode'] for r in L.load(state)['rows'].values()}, {'dry'})
+
+    def test_a_play_is_logged_once_and_a_price_above_the_logged_one_is_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d, 'l.json')
+            kw = dict(fetch=fetcher([]), official_fn=lambda doc: set(doc['plays']), now=START - 20 * 60, pace=0)
+            at_lock.run(write_plays(d, play()), time.time(), state, **kw)
+            out = at_lock.run(write_plays(d, play()), time.time(), state, **kw)        # next poll: already handled
+            self.assertEqual(out, 'novig dry: 0 would-buy, 1 skips')
+            out = at_lock.run(write_plays(d, play('p2', p=0.55, start=START + 7200)), time.time(), os.path.join(d, 'l2.json'), **kw)
+            self.assertEqual(out, 'novig dry: 0 would-buy, 1 skips')                    # 0.58 + fee is over the logged 0.55
+
+    def test_thread_writes_under_nba_data_and_leaves_no_copy(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = os.path.join(d, 'nba-data')
+            os.makedirs(root)
+            src = write_plays(d, play())
+            seen = {}
+
+            def fake_run(plays, poll_t, state, config):
+                seen.update(plays=plays, exists=os.path.isfile(plays), state=state, config=config)
+                return 'novig dry: 0 would-buy, 0 skips'
+            with mock.patch.object(at_lock, 'run', fake_run):
+                th = at_lock.start(src, 123, root, d)
+                os.remove(src)                                      # the lock deletes its temp dir right away; the copy must survive
+                self.assertEqual(at_lock.finish(th), 'novig dry: 0 would-buy, 0 skips')
+            self.assertTrue(seen['exists'])
+            self.assertFalse(seen['plays'].startswith(root))       # the copy never sits inside nba-data, so it is never committed
+            self.assertFalse(os.path.exists(seen['plays']))
+            self.assertEqual(seen['state'], os.path.join(root, 'novig', 'bot_dry_ledger.json'))
+            self.assertEqual(seen['config'], os.path.join(d, 'novig-bot', 'config.json'))
+            self.assertIsNone(at_lock.start(src, 123, root, d))      # no ledger: nothing to do
+            self.assertIsNone(at_lock.start(src, 123, None, d))
+
+    def test_a_crash_or_a_hang_never_reaches_the_lock(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = write_plays(d, play())
+            with mock.patch.object(at_lock, 'run', side_effect=SystemExit(3)):
+                self.assertIn('novig dry skipped SystemExit', at_lock.finish(at_lock.start(src, 1, d, d)))
+            gate = __import__('threading').Event()
+            with mock.patch.object(at_lock, 'run', lambda *a: gate.wait(5) or 'late'):
+                th = at_lock.start(src, 1, d, d)
+                self.assertEqual(at_lock.finish(th, timeout=0.05), 'novig dry still running after 0s')
+                gate.set()
+                th.join(5)
+
+
+class Hook(unittest.TestCase):
+    def test_off_switch_no_log_path_and_import_failure_return_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = write_plays(d, play())
+            self.assertIsNone(lock_v2_plays._novig_dry_start(src, 1, None, d))
+            with mock.patch.dict(os.environ, {'NOVIG_DRY_AT_LOCK': '0'}):
+                self.assertIsNone(lock_v2_plays._novig_dry_start(src, 1, os.path.join(d, 'v2_nba_locks.jsonl'), d))
+            with mock.patch.object(at_lock, 'start', side_effect=ImportError('no module')):
+                self.assertIsNone(lock_v2_plays._novig_dry_start(src, 1, os.path.join(d, 'v2_nba_locks.jsonl'), d))
+            lock_v2_plays._novig_dry_finish(None)
+
+    def test_hook_starts_on_the_nba_data_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = write_plays(d, play())
+            with mock.patch.object(at_lock, 'start', return_value=None) as st:
+                lock_v2_plays._novig_dry_start(src, 77, os.path.join(d, 'nba-data', 'v2_nba_locks.jsonl'), d)
+            st.assert_called_once_with(src, 77, os.path.join(d, 'nba-data'), d)
+
+    def test_runner_checks_out_what_the_bot_imports(self):
+        ws = os.path.join(os.path.dirname(__file__), '..')
+        for f in lock_v2_plays.NOVIG_NEEDED:
+            self.assertTrue(os.path.isfile(os.path.join(ws, f)), f)
+        with open(os.path.join(ws, '.github', 'workflows', 'nba-snapshots.yml')) as f:
+            wf = f.read()
+        for d in ('/scripts/novig_bot/', '/scripts/polymarket_bot/', '/novig-bot/config.json'):
+            self.assertIn(d, wf)
+
+
+if __name__ == '__main__':
+    unittest.main()

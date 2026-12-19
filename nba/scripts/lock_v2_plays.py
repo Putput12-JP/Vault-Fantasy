@@ -30,6 +30,10 @@ NEEDED = (
     'scripts/publish_sharp_data.py',     # imported by _absorb_tip; missing on the runner, the absorb was skipped and v2_plays.json never copied
     'sharp-money/v2/gates.js',
 )
+# The Novig bot's dry run at the lock (scripts/novig_bot/at_lock.py). Missing files only turn that dry run off, never the lock.
+NOVIG_NEEDED = tuple('scripts/novig_bot/%s.py' % m for m in ('__init__', 'at_lock', 'config', 'engine', 'ledger', 'markets', 'safe_error')) + \
+    tuple('scripts/polymarket_bot/%s' % m for m in ('__init__.py', 'engine.py', 'feed.py', 'http.py', 'ledger.py', 'match.py', 'play_set.py',
+                                                     'preset7.py', 'pricing.py', 'config.py', 'official_set.mjs')) + ('novig-bot/config.json',)
 
 
 def tips_soon(board, now, window_s=WINDOW_MIN * 60):
@@ -195,7 +199,7 @@ def _run(cmd, cwd=None, check=False, quiet=True):
 
 
 def _ensure_files(ws):
-    missing = [f for f in NEEDED if not os.path.isfile(os.path.join(ws, f))]
+    missing = [f for f in NEEDED + NOVIG_NEEDED if not os.path.isfile(os.path.join(ws, f))]
     if not missing:
         return
     _run(['git', '-C', ws, 'sparse-checkout', 'add', *missing], quiet=True)
@@ -293,12 +297,41 @@ def _lock_now(board_path, now, workspace, repo, log_path):
             n = append_lock_log(log_path, now, new_rows, 'play')
             if n:
                 print('v2 lock log', n, flush=True)
-        changed = [f for f in LEDGERS if (open(os.path.join(tmp, f)).read() if os.path.isfile(os.path.join(tmp, f)) else '') != before[f]]
-        if not changed:
-            return 'unchanged'
-        return _publish(workspace, repo, tmp, changed, log_path=log_path)
+        nv = _novig_dry_start(os.path.join(tmp, 'v2_plays.json'), now, log_path, workspace)   # prices the Plays now, beside the publish
+        try:
+            changed = [f for f in LEDGERS if (open(os.path.join(tmp, f)).read() if os.path.isfile(os.path.join(tmp, f)) else '') != before[f]]
+            if not changed:
+                return 'unchanged'
+            return _publish(workspace, repo, tmp, changed, log_path=log_path)
+        finally:
+            _novig_dry_finish(nv)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _novig_dry_start(plays_path, now, log_path, workspace):
+    """Start the Novig bot's DRY RUN on this poll's Plays ledger (scripts/novig_bot/at_lock.py): it prices every open Play, the new locks
+    included, against Novig's public books seconds after the lock, and logs what it would have bought to novig/bot_dry_ledger.json on
+    nba-data. No key, no order. Off with NOVIG_DRY_AT_LOCK=0. Anything wrong here prints a line and returns None: the lock goes on."""
+    if not log_path or os.environ.get('NOVIG_DRY_AT_LOCK', '1') == '0':
+        return None
+    try:
+        if workspace not in sys.path:
+            sys.path.insert(0, workspace)
+        from scripts.novig_bot import at_lock
+        return at_lock.start(plays_path, now, os.path.dirname(log_path), workspace)
+    except BaseException as e:
+        print('novig dry skipped', type(e).__name__, str(e)[:200], flush=True)
+        return None
+
+
+def _novig_dry_finish(th):
+    try:
+        if th is not None:
+            from scripts.novig_bot import at_lock
+            at_lock.finish(th)
+    except BaseException as e:
+        print('novig dry skipped', type(e).__name__, str(e)[:200], flush=True)
 
 
 def _reassert_published(workspace, repo, log_path, now):
