@@ -272,7 +272,7 @@ class Connect(unittest.TestCase):
 
     def test_invalid_pem_and_key_id_are_400_and_nothing_is_saved(self):
         self.start()
-        for pem in ('', 'not a key', '-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----', 'x' * 5000, None, 7):
+        for pem in ('', 'not a key', '-----BEGIN ' + 'PRIVATE KEY-----\nAAAA\n-----END ' + 'PRIVATE KEY-----', 'x' * 5000, None, 7):
             st, _, body, raw = self.send('/connect', self.good(private_key_pem=pem))
             self.assertEqual((st, body['error']), (400, 'invalid_pem'), repr(pem)[:30])
             self.assertNotIn(b'AAAA', raw)

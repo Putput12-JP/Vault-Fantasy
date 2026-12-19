@@ -2,6 +2,7 @@
 (nba/scripts/preset7_config.py vs sharp-money/v2/gates.js), and the Polymarket bot taking only the official Plays set.
     python3 -m unittest tests.test_nba_7preset
 The gates side (forward-only, caps, history) is tests/v2_7preset.test.mjs."""
+import copy
 import json
 import os
 import re
@@ -224,7 +225,7 @@ class BotFilter(unittest.TestCase):
 
     def test_retired_triggers_never_trade_even_if_a_config_enables_them(self):
         d = doc_of(play('c1', None, 'pts'), play('c2', None, 'reb'), play('r', 'nba-reb-a', 'reb'))
-        cfg = C.load(None)
+        cfg = copy.deepcopy(C.load(None))      # C.load(None) shares the nested trigger dicts with C.DEFAULTS: never mutate them in place
         for k in ('rule_c', 'reb_a'):
             cfg['triggers'][k]['enabled'] = True
         cfg['triggers']['rule_c']['markets'] = ['pts', 'reb']
