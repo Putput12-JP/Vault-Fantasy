@@ -5358,8 +5358,12 @@ async function refreshNow(btn){
   try {
     const r = await fetch(`${NBA_WORKER}/`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({what: 'prices'})});
     const j = await r.json();
-    b.textContent = j.ok ? 'Running, about 2 min' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
+    // 'running': the recorder is already looping through today's games and posts a new board on its own (every 3 min inside 3 hours of a tip,
+    // every 15 min before that), so the Worker started nothing. Say so and fetch the newest board, instead of falling through to 'Could not start'.
+    // This lives in the template: a fix made only in nba/projections.html is wiped by the next daily build (PR 733's was, on Dec 14).
+    b.textContent = j.ok ? 'Running, about 2 min' : j.error === 'running' ? 'Already updating' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
     if (j.ok) { setTimeout(loadBoard, 90 * 1000); setTimeout(loadBoard, 150 * 1000); }
+    else if (j.error === 'running' || j.error === 'cooldown') loadBoard();
   } catch (e) { b.textContent = 'Could not start'; }
   setTimeout(() => { b.disabled = false; b.textContent = 'Refresh'; }, 60 * 1000);   // pages that re-render drop the button; the global one comes back here
 }
@@ -7993,7 +7997,7 @@ function renderControl(){
 $('crjobs').addEventListener('click', async e => { const b = e.target.closest('[data-run]'); if (!b || b.disabled) return;
   b.disabled = true; const t0 = b.textContent; b.textContent = 'Starting...';
   try { const r = await fetch(`${NBA_WORKER}/`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({what: b.dataset.run})}); const j = await r.json();
-    b.textContent = j.ok ? 'Started' : j.error === 'cooldown' ? 'Just started' : 'Could not start'; if (j.ok) { setTimeout(loadRuns, 20000); setTimeout(loadRuns, 80000); } } catch (x) { b.textContent = 'Could not start'; }
+    b.textContent = j.ok ? 'Started' : j.error === 'running' ? 'Already running' : j.error === 'cooldown' ? 'Just started' : 'Could not start'; if (j.ok) { setTimeout(loadRuns, 20000); setTimeout(loadRuns, 80000); } } catch (x) { b.textContent = 'Could not start'; }
   setTimeout(() => { b.disabled = false; b.textContent = t0; }, 30000); });
 
 // ── Profile page ──────────────────────────────────────────────────────────────────────────────────
