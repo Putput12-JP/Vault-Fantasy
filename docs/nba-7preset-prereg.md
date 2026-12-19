@@ -17,7 +17,7 @@ An NBA player prop side is an `nba-7preset` Play when it meets **at least one** 
 
 ## Forward-only
 
-- `GATES.NBA_7PRESET_SINCE` (`sharp-money/v2/gates.js`) is the start. It is a placeholder (2026-12-18 12:00 CT): **bump it to the merge time before shipping.**
+- `GATES.NBA_7PRESET_SINCE` (`sharp-money/v2/gates.js`) is the start. It is set to 2026-12-19 12:00 AM CT, so the rule starts with the Dec 19 slate and no play through Dec 18 is altered.
 - Only candidates judged live after it can carry the tag. No backfill into history, and no existing ledger row is edited, deleted, regraded or re-scored. `ruleHeld` holds out any `nba-7preset` row older than the start, so nothing older can be tagged by accident.
 - Older rules keep separate records: Rule C, `nba-m6-edge` and `nba-reb-a` are unchanged. Retired rules stay retired.
 

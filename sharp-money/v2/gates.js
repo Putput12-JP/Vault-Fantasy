@@ -37,7 +37,7 @@
        Volume + price controls chosen by Jacob 2026-12-18 (nightly-cap backtest, largely in-sample): top 8 a night, 1 per player, -233 price cap. null would mean no limit. The Python copy is nba/scripts/preset7_config.py
        (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
        Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
-    NBA_7PRESET_SINCE: 1797616800, // Dec 18, 2026 12:00 PM Central (placeholder until the merge)
+    NBA_7PRESET_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: forward-only from the Dec 19 slate, so no play through Dec 18 is altered
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
     PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
     PRESET7_MAX_PRICE_P: 0.70,      // price cap: implied probability of the stored sportsbook price must be <= 0.70 (-233 or shorter; 0.70 passes, 1e-9 tolerance). No price, no play.
