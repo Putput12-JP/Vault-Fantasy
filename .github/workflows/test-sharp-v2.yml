@@ -27,6 +27,10 @@ on:
       - 'sharp-money/v2-pages.js'
       - 'tests/test_lock_v2_plays.py'
       - 'tests/test_lock_v2_sparse.py'
+      - 'tests/test_novig_at_lock.py'
+      - 'scripts/novig_bot/**'
+      - 'scripts/polymarket_bot/**'
+      - 'novig-bot/config.json'
       - 'tests/test_publish_sharp_data.py'
       - '.github/workflows/nba-snapshots.yml'
       - '.github/workflows/update-sharp-money.yml'
@@ -58,4 +62,4 @@ jobs:
       - name: Sharp Money page, stale notice and Latest results
         run: node --test tests/v2_stale_banner.test.mjs
       - name: Prop close regrade, ledger snapshot guard, T-15 lock from the workflow's sparse checkout, and the sharp-data publish
-        run: python3 -m unittest tests.test_sharp_v2_data tests.test_sharp_v2_forward tests.test_lock_v2_plays tests.test_lock_v2_sparse tests.test_publish_sharp_data tests.test_check_sharp_freshness tests.test_nba_7preset tests.test_polymarket_bot tests.test_nba_prop_rules
+        run: python3 -m unittest tests.test_sharp_v2_data tests.test_sharp_v2_forward tests.test_lock_v2_plays tests.test_lock_v2_sparse tests.test_novig_at_lock tests.test_publish_sharp_data tests.test_check_sharp_freshness tests.test_nba_7preset tests.test_polymarket_bot tests.test_nba_prop_rules
