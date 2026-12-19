@@ -168,6 +168,8 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             row = decide(play, trg, cfg, led, cat, now, mode, halted)
         except Exception as e:      # one bad play must not stop the others
             row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % safe_error(e)}
+        if row['action'] == 'order':
+            row['quote_t'] = round(time.time(), 3)    # when this play was priced against the book (the recorder's lock hook times it)
         out.append(row)
         if row['action'] != 'order':
             continue

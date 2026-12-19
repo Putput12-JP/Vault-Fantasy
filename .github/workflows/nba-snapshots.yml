@@ -53,6 +53,9 @@ jobs:
             /scripts/build-props-board.mjs
             /scripts/publish_sharp_data.py
             /sharp-money/v2/gates.js
+            /scripts/novig_bot/
+            /scripts/polymarket_bot/
+            /novig-bot/config.json
       - uses: actions/checkout@v5
         with:
           ref: nba-data
