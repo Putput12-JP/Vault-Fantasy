@@ -168,3 +168,22 @@ test('capOut and stampLedgerCaps enforce the caps on stored rows and leave every
   assert.equal(JSON.stringify(L.plays.h), before, 'the historical row is byte-for-byte unchanged');
   assert.ok(!('p7CapOut' in L.plays.h));
 });
+
+test('stored per-player cap keeps the earlier tip, even when the later play ranks higher (as nba-m6-edge)', () => {
+  const mk = (id, pid, start, n, pts, mkt) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start, firstSeen: Math.max(start - 600, G.NBA_7PRESET_SINCE + 1), rule: 'nba-7preset', presetCount: n,
+    first: { price: { p: 0.52 }, p7Pts: pts, p7Edge: 0.02 }, prop: { pid, mkt, side: 'over', line: 10.5 } });
+  withCaps(8, 1, () => {
+    // same player: early tips at 6 PM with one preset, later tip at 8:30 PM matches three presets (ranks higher)
+    const L = { plays: { early: mk('early', 'nba:91', TIP, 1, 4, 'pts'), late: mk('late', 'nba:91', TIP + 9000, 3, 7, 'reb'), other: mk('other', 'nba:92', TIP + 9000, 1, 4, 'pts') } };
+    const out = gates.capOut(Object.values(L.plays));
+    assert.ok(!out.has('early'), 'the earlier locked play stays');
+    assert.ok(out.has('late'), 'the later play on the same player is the one held out');
+    assert.ok(!out.has('other'));
+    stampLedgerCaps(L);
+    assert.ok(!L.plays.early.p7CapOut); assert.equal(L.plays.late.p7CapOut, true);
+    // equal tips: the preset7 rank decides
+    const E = { plays: { lo: mk('lo', 'nba:93', TIP, 1, 4, 'pts'), hi: mk('hi', 'nba:93', TIP, 3, 7, 'reb') } };
+    const oe = gates.capOut(Object.values(E.plays));
+    assert.ok(oe.has('lo') && !oe.has('hi'), 'same tip: the better-ranked play is kept');
+  });
+});

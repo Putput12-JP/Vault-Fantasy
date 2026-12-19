@@ -512,12 +512,12 @@
       });
     }
     rows.forEach(p => { if (p && p.m6CapOut) out.add(p.id) });
-    /* nba-7preset: the PRESET7_MAX_PER_PLAYER best per player per night, then PRESET7_NIGHTLY_CAP a night, earlier tip first, then p7Rank. No limit while either is null. */
+    /* nba-7preset: PRESET7_MAX_PER_PLAYER per player per night, the earlier tip first (then p7Rank when tips are equal), as nba-m6-edge, so a play that already locked is never dropped for a later one; then PRESET7_NIGHTLY_CAP a night, earlier tip first, then p7Rank. No limit while either is null. */
     const p7 = {};
     rows.filter(p => p && p.rule === 'nba-7preset' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && p.firstSeen >= GATES.NBA_7PRESET_SINCE && !p.p7CapOut).forEach(p => (p7[nightOf(p.start)] || (p7[nightOf(p.start)] = [])).push(p));
     for (const list of Object.values(p7)) {
       const seenN = {}, dedup = [];
-      list.slice().sort((a, b) => p7RowRank(a, b) || a.start - b.start).forEach(p => {
+      list.slice().sort((a, b) => a.start - b.start || p7RowRank(a, b) || a.firstSeen - b.firstSeen).forEach(p => {
         const pid = p.prop && p.prop.pid;
         if (GATES.PRESET7_MAX_PER_PLAYER != null && pid && (seenN[pid] || 0) >= GATES.PRESET7_MAX_PER_PLAYER) { out.add(p.id); return }
         if (pid) seenN[pid] = (seenN[pid] || 0) + 1;

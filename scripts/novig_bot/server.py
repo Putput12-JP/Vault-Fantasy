@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from scripts.polymarket_bot.server import ORIGINS
 
 from . import account as A, config as C, ledger as L
+from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
         'p_logged', 'fee_coef', 'settled', 'result', 'pnl_usd', 'unconfirmed', 'failed', 't')
@@ -48,6 +49,14 @@ def balances(reader, env):
     return dict({k: v for k, v in s.items() if k != 'fills_by_order'}, connected=True, units='dollars', fills_by_order=s['fills_by_order'])
 
 
+def safe_skip(s):
+    """A skipped play for /state; an 'error: ...' reason is shortened and stripped of URLs, headers and tokens (also for ledgers written before this)."""
+    d = {k: s[k] for k in SKIP_KEEP if k in s}
+    if isinstance(d.get('why'), str) and d['why'].startswith('error: '):
+        d['why'] = 'error: ' + safe_text(d['why'][7:])
+    return d
+
+
 def state(led, cfg, bal, env=None, now=None):
     env = os.environ if env is None else env
     now = now or time.time()
@@ -75,7 +84,7 @@ def state(led, cfg, bal, env=None, now=None):
         'live_allowed': bool(cfg['live_allowed']), 'kill_switch': bool(cfg['kill_switch']), 'last_run': led.get('last_run'), 'last_mode': led.get('last_mode'),
         'bankroll_usd': cfg['bankroll_usd'], 'unit_usd': cfg['unit_usd'], 'caps': cfg['caps'], 'balances': out_bal,
         'ledger_open_usd': round(sum(r.get('cost_usd', 0) for r in led['rows'].values() if r.get('mode') == 'live' and r.get('filled') and not r.get('settled')), 2),
-        'rows': rows, 'skipped': [{k: s[k] for k in SKIP_KEEP if k in s} for s in (led.get('last_skips') or [])],
+        'rows': rows, 'skipped': [safe_skip(s) for s in (led.get('last_skips') or [])],
         'source': 'bot ledger' + (' + exchange fills' if bal and bal.get('connected') else ' (not connected: no exchange reads)'),
     }
 

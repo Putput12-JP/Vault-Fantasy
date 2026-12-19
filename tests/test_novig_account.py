@@ -160,5 +160,53 @@ class Serve(unittest.TestCase):
         self.assertIn("('127.0.0.1', port)", inspect.getsource(S.serve))
 
 
+class SafeErrors(unittest.TestCase):
+    RAW = ('POST https://api.paper.novig.com/v3/orders?key=%s failed\n'
+           'Authorization: NOVIG-V3 signature=c2lnbmF0dXJlLXZhbHVlLWFiY2RlZmdoaWprbG1ub3A9\n'
+           'Novig-Key-Id: %s token=abcdef ' % (KID, KID)) + 'x' * 300
+
+    def assertSafe(self, text):
+        self.assertLessEqual(len(text), 120)
+        for bad in (KID, 'api.paper.novig.com', 'https://', 'c2lnbmF0dXJl', 'abcdef', '\n'):
+            self.assertNotIn(bad, text)
+
+    def test_safe_error_strips_urls_headers_tokens_and_caps_length(self):
+        from scripts.novig_bot.safe_error import safe_error
+        out = safe_error(RuntimeError(self.RAW))
+        self.assertTrue(out.startswith('RuntimeError: '), out)
+        self.assertSafe(out)
+        self.assertEqual(safe_error(TimeoutError('timed out')), 'TimeoutError: timed out')
+        self.assertEqual(safe_error(ValueError()), 'ValueError')
+
+    def test_order_exception_is_sanitized_in_ledger_and_state(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        from tests.test_novig_bot import Runs, _run, fetcher, play
+        raw = self.RAW
+
+        def post(url, headers=None, data=None, timeout=None):
+            raise ConnectionError(raw)
+
+        with tempfile.TemporaryDirectory() as t:
+            pem = os.path.join(t, 'k.pem')
+            with open(pem, 'wb') as f:
+                f.write(ed25519.Ed25519PrivateKey.generate().private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
+            env = {'NOVIG_KEY_ID': 'key-1', 'NOVIG_KEY_PATH': pem}
+            rc, led = _run(t, [play()], fetcher(Runs.MKS, Runs.BOOKS), live=True, env=env, post=post, cfg={'live_allowed': True})
+        (row,) = led['rows'].values()
+        self.assertTrue(row['unconfirmed'])
+        self.assertTrue(row['error'].startswith('ConnectionError: '), row['error'])
+        self.assertSafe(row['error'])
+        led['last_skips'] = [{'play_id': 's', 'name': 'A B', 'why': 'error: ' + raw, 'action': 'skip'},      # as an older ledger could hold it
+                             {'play_id': 't', 'name': 'C D', 'why': 'cap reached', 'action': 'skip'}]
+        st = S.state(led, CFG, None, {})
+        self.assertSafe(st['skipped'][0]['why'])
+        self.assertEqual(st['skipped'][1]['why'], 'cap reached')
+        self.assertNotIn('error', st['rows'][0])
+        blob = json.dumps([st['rows'], st['skipped']])
+        for bad in (KID, 'api.paper.novig.com', 'c2lnbmF0dXJl'):
+            self.assertNotIn(bad, blob)
+
+
 if __name__ == '__main__':
     unittest.main()

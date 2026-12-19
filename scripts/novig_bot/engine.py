@@ -22,6 +22,7 @@ from scripts.polymarket_bot.pricing import plan_fill
 
 from . import config as C
 from . import ledger as L
+from .safe_error import safe_error
 from . import markets as M
 
 PUBLIC = '/v3/public/catalog'
@@ -146,7 +147,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         try:
             row = decide(play, trg, cfg, led, cat, now, mode, halted)
         except Exception as e:      # one bad play must not stop the others
-            row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % e}
+            row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % safe_error(e)}
         out.append(row)
         if row['action'] != 'order':
             continue
@@ -162,7 +163,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         try:
             body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post)
         except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks
-            r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], error=str(e))
+            r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], error=safe_error(e))
         else:
             r = dict(row, attempts=prev_attempts + 1, order=body, response=ans, http=status)
             if status == 201:

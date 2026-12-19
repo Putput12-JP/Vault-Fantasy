@@ -37,9 +37,9 @@ def apply_caps(items, nightly_cap=PRESET7_NIGHTLY_CAP, per_player=PRESET7_MAX_PE
     for it in items:
         by.setdefault(it['night'], []).append(it)
     for rows in by.values():
-        if per_player is not None:                    # best-ranked plays per player first (as nba-m6-edge does), then the slots
+        if per_player is not None:                    # earlier tip first per player (then rank), as the stored nba-m6-edge cap, then the slots
             n, ok = {}, []
-            for it in sorted(rows, key=lambda x: (x['rank'], x['start'])):
+            for it in sorted(rows, key=lambda x: (x['start'], x['rank'])):
                 if n.get(it['pid'], 0) < per_player:
                     n[it['pid']] = n.get(it['pid'], 0) + 1
                     ok.append(it)

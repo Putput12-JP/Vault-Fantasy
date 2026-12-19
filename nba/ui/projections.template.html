@@ -2885,6 +2885,9 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npl-tag.ac{color:var(--npl-ac);border-color:color-mix(in srgb,var(--npl-ac) 45%,transparent);background:var(--npl-acs)}
 .npl-tag.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
 .npl-row .tg>.npl-tag{justify-self:start}
+/* Novig bot tag on an open play: the Bot cell holds the Polymarket tag and the NV tag, so give that column room for the widest NV tag ("NV Would buy 100") and stack the two tags, right aligned. Only while a NV tag is shown, so rows without one keep the columns above. */
+@media(min-width:821px){.npl-p:has(.npl-row .tg .nv-tag) .npl-cols,.npl-p:has(.npl-row .tg .nv-tag) .npl-row{grid-template-columns:minmax(180px,1.4fr) minmax(120px,1fr) 72px 128px 104px 150px}}
+.npl-row .tg>.r:has(.nv-tag){display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:100%}
 .npl-face{position:relative;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;overflow:hidden;flex:none;background:var(--surface2);color:var(--fg2);font:600 9px/1 var(--font-sans);box-shadow:inset 0 0 0 1px var(--border)}
 .npl-face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.22);transform-origin:50% 12%}
 .npl-empty{padding:18px 16px;color:var(--fg2);font:500 12px var(--font-mono);border-top:1px solid var(--border)}
@@ -2952,6 +2955,10 @@ rd-x.go>rd-n{opacity:1;transform:none}
   .npl-row{grid-template-columns:1fr auto;grid-template-areas:"who px" "play tg";gap:4px 12px;padding:9px 12px;min-height:0}
   .npl-row .npl-who{grid-area:who}.npl-row .npl-px{grid-area:px;text-align:right}.npl-row .npl-play{grid-area:play}.npl-row .tg{grid-area:tg;display:flex;gap:6px;justify-self:end;align-items:center;align-self:start}
   .npl-row .npl-imp{display:none}
+  /* a row with a NV tag: the tags wrap and, when they no longer fit beside the play, drop onto their own line under it instead of running over the play text */
+  .npl-row:has(.tg .nv-tag){grid-template-areas:"who px" "play play" "tg tg"}
+  .npl-row:has(.tg .nv-tag) .tg{flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:100%;row-gap:4px}
+  .npl-row:has(.tg .nv-tag) .tg>.r{display:inline-flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px 6px;min-width:0;max-width:100%}
   .npl-px small{display:block;font:500 10.5px var(--font-mono);color:var(--fg2)}
   .npl-play{white-space:normal;min-width:0}
   .npl-dh,.npl-tip{padding:0 12px}.npl-ph{padding:10px 12px 8px}
@@ -12665,7 +12672,7 @@ function nvCell(br){
   if (!br) return '';
   const q = br.filled || br.dry_qty || br.qty || 0, x = br.exchange_fill;
   const t = br.status === 'would_buy' ? ['warn', 'Would buy ' + q] : br.status === 'order_sent' ? ['warn', x ? 'Filled ' + x.qty : 'Check order'] : br.status === 'filled' || br.settled ? ['ok', 'Bought ' + q] : br.status === 'refused' ? ['', 'Refused'] : ['', 'No fill'];
-  return ` <span class="npl-tag ${t[0]}" title="Novig bot">NV ${t[1]}</span>`;
+  return ` <span class="npl-tag nv-tag ${t[0]}" title="Novig bot">NV ${t[1]}</span>`;
 }
 function nvPanel(){
   const s = NVB.st;
