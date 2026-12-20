@@ -181,3 +181,25 @@ class LiveSwitches(unittest.TestCase):
         self.assertIn('expires in 5.0 h', at_lock.geo_note({'code': None, 'expiresAt': iso(now + 5 * 3600)}, now))
         self.assertIn('GEOLOCATION_EXPIRED', at_lock.geo_note({'code': 'GEOLOCATION_EXPIRED', 'expiresAt': None}, now))
         self.assertIn('no location pass', at_lock.geo_note({'code': None, 'expiresAt': None}, now))
+
+
+class SkipLog(unittest.TestCase):
+    def test_reasons_survive_later_passes(self):
+        led = {'rows': {}, 'last_skips': [{'play_id': 'a', 'why': 'price rule: ask above logged', 'best_ask': 0.61, 'name': 'X'},
+                                          {'play_id': 'b', 'why': 'already handled'}]}
+        at_lock.keep_skips(led, 100)
+        led['last_skips'] = [{'play_id': 'a', 'why': 'outside the time window (1 min to start)'}]
+        at_lock.keep_skips(led, 400)
+        e = led['skip_log']['a']
+        self.assertEqual((e['first_t'], e['last_t'], e['best_ask']), (100, 400, 0.61))
+        self.assertEqual(e['whys'], ['price rule: ask above logged', 'outside the time window (1 min to start)'])
+        self.assertNotIn('b', led['skip_log'])
+
+    def test_bounded(self):
+        led = {'rows': {}, 'last_skips': [{'play_id': str(i), 'why': 'x'} for i in range(at_lock.SKIP_LOG_MAX + 5)]}
+        at_lock.keep_skips(led, 1)
+        self.assertEqual(len(led['skip_log']), at_lock.SKIP_LOG_MAX)
+
+    def test_window_reaches_late_locks(self):
+        from scripts.novig_bot import config as C
+        self.assertLessEqual(C.load(None, {})['min_minutes_before_start'], 4)

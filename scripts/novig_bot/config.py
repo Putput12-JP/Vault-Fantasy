@@ -26,7 +26,7 @@ DEFAULTS = {
     },
     # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.
     'preset7_caps': {'nightly_cap': P7.PRESET7_NIGHTLY_CAP, 'max_per_player': P7.PRESET7_MAX_PER_PLAYER},
-    'min_minutes_before_start': 10,
+    'min_minutes_before_start': 2,       # plays lock from T-15 to about T-5 (5 min polls); 10 dropped late locks (Dec 20: 2 of 12)
     'max_hours_before_start': 24,
     'min_price': 0.05,
     'max_price': 0.95,
