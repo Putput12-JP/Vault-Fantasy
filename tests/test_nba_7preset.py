@@ -131,6 +131,23 @@ class LivePitDoc(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(S, 'DATA', d):
             self.assertIsNone(R.live_pit_doc())
 
+    def test_metrics_as_labelled_dicts(self):
+        # the shape nba/data/team_ranks.json actually has; bare keys above are the old shape
+        with tempfile.TemporaryDirectory() as d:
+            json.dump({'metrics': [{'k': 'pace', 'l': 'Pace', 'h': 'x'}, {'k': 'defrtg', 'l': 'DefRtg', 'h': 'y'}],
+                       'teams': {'DET': {'L10': {'pace': [3, 99.0], 'defrtg': [8, 110.0]}}}}, open(os.path.join(d, 'team_ranks.json'), 'w'))
+            with mock.patch.object(S, 'DATA', d):
+                doc = R.live_pit_doc()
+            self.assertEqual(doc['metrics'], ['pace', 'defrtg'])
+            self.assertEqual(GR.pit_opp_ranks(doc, '2099-01-01', 'DET')['L10']['pace'], 3)
+
+    def test_the_committed_team_ranks_file(self):
+        # the real file the recorder reads: must build a doc, never raise
+        doc = R.live_pit_doc()
+        self.assertIsNotNone(doc)
+        self.assertTrue(all(isinstance(k, str) for k in doc['metrics']))
+        self.assertTrue(doc['latest'].get('L10'))
+
 
 class Caps(unittest.TestCase):
     def js_gates(self):

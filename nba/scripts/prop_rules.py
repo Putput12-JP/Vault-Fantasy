@@ -96,7 +96,12 @@ def live_pit_doc():
         d = json.load(open(os.path.join(S.DATA, 'team_ranks.json')))
     except Exception:
         return None
-    mk = d.get('metrics') or ['pace', 'defrtg', 'ast', 'paint', 'tpa', 'fta']
+    # the file lists its metrics as {'k': 'pace', 'l': 'Pace', 'h': ...} (the board's labels); older copies and tests list bare keys. Read either.
+    # Reading the dicts as keys raised TypeError on every poll from Dec 19 2026 1:52 PM Central, so no poll carried rules and no M6 Edge or 7 Presets play locked.
+    mk = [m.get('k') if isinstance(m, dict) else m for m in (d.get('metrics') or ['pace', 'defrtg', 'ast', 'paint', 'tpa', 'fta'])]
+    mk = [k for k in mk if isinstance(k, str) and k]
+    if not mk:
+        return None
     latest = {}
     for t, v in (d.get('teams') or {}).items():
         for w in ('all', 'L5', 'L10', 'L15'):
