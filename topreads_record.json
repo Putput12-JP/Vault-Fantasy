@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-20T02:59:13Z",
- "generated_ct": "Sat Dec 19, 8:59 PM CT",
+ "generated": "2026-12-20T03:09:56Z",
+ "generated_ct": "Sat Dec 19, 9:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 10281,
- "pending": 403,
+ "pending": 398,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 825,
@@ -19,9 +19,9 @@
   "wilson_hi": 0.574,
   "game_days": 70,
   "games": 459,
-  "unpriced_n": 2767,
+  "unpriced_n": 2768,
   "unpriced_w": 1350,
-  "unpriced_l": 1306,
+  "unpriced_l": 1307,
   "meter": "Context only"
  },
  "headline_split": {
@@ -57,9 +57,9 @@
    "wilson_hi": 0.5921,
    "game_days": 36,
    "games": 236,
-   "unpriced_n": 1292,
+   "unpriced_n": 1293,
    "unpriced_w": 657,
-   "unpriced_l": 570,
+   "unpriced_l": 571,
    "meter": "Leaning"
   }
  },
@@ -68,21 +68,21 @@
   "rows": 6456,
   "markets": 3228,
   "record": {
-   "n": 3024,
-   "w": 1547,
-   "l": 1458,
+   "n": 3027,
+   "w": 1549,
+   "l": 1459,
    "p": 19,
-   "units": -27.15,
-   "roi": -0.009,
+   "units": -26.62,
+   "roi": -0.0088,
    "breakeven": 0.5183,
-   "win": 0.5148,
-   "wilson_lo": 0.4969,
-   "wilson_hi": 0.5326,
+   "win": 0.515,
+   "wilson_lo": 0.4971,
+   "wilson_hi": 0.5328,
    "game_days": 77,
-   "games": 1004,
-   "unpriced_n": 3262,
+   "games": 1005,
+   "unpriced_n": 3263,
    "unpriced_w": 1556,
-   "unpriced_l": 1624,
+   "unpriced_l": 1625,
    "meter": "Context only"
   }
  },
@@ -186,9 +186,9 @@
     "wilson_hi": 0.7027,
     "game_days": 37,
     "games": 87,
-    "unpriced_n": 179,
+    "unpriced_n": 180,
     "unpriced_w": 100,
-    "unpriced_l": 75,
+    "unpriced_l": 76,
     "meter": "Leaning",
     "kind": "line",
     "sport": "nba"
@@ -579,9 +579,9 @@
     "wilson_hi": 0.5889,
     "game_days": 62,
     "games": 299,
-    "unpriced_n": 1903,
+    "unpriced_n": 1904,
     "unpriced_w": 909,
-    "unpriced_l": 925,
+    "unpriced_l": 926,
     "meter": "Leaning"
    }
   ],
@@ -638,9 +638,9 @@
     "wilson_hi": 0.6174,
     "game_days": 36,
     "games": 74,
-    "unpriced_n": 374,
+    "unpriced_n": 375,
     "unpriced_w": 177,
-    "unpriced_l": 185,
+    "unpriced_l": 186,
     "meter": "Coin flip"
    }
   ],
@@ -697,9 +697,9 @@
     "wilson_hi": 0.6052,
     "game_days": 47,
     "games": 136,
-    "unpriced_n": 179,
+    "unpriced_n": 180,
     "unpriced_w": 99,
-    "unpriced_l": 76,
+    "unpriced_l": 77,
     "meter": "Leaning"
    },
    {
@@ -972,21 +972,21 @@
   "context_only": true,
   "rows": 2579,
   "record": {
-   "n": 1316,
-   "w": 661,
-   "l": 646,
+   "n": 1319,
+   "w": 663,
+   "l": 647,
    "p": 9,
-   "units": -43.19,
-   "roi": -0.0328,
-   "breakeven": 0.5234,
-   "win": 0.5057,
-   "wilson_lo": 0.4787,
-   "wilson_hi": 0.5328,
+   "units": -42.7,
+   "roi": -0.0324,
+   "breakeven": 0.5235,
+   "win": 0.5061,
+   "wilson_lo": 0.4791,
+   "wilson_hi": 0.5331,
    "game_days": 62,
-   "games": 546,
-   "unpriced_n": 1122,
-   "unpriced_w": 542,
-   "unpriced_l": 559,
+   "games": 547,
+   "unpriced_n": 1124,
+   "unpriced_w": 543,
+   "unpriced_l": 560,
    "meter": "Context only"
   }
  },
@@ -1002,10 +1002,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 19, 8:58 PM CT",
+   "cbb": "Sat Dec 19, 9:09 PM CT",
    "cfb": "Sat Dec 19, 8:58 PM CT",
-   "nba": "Sat Dec 19, 8:58 PM CT",
-   "nfl": "Sat Dec 19, 8:41 PM CT"
+   "nba": "Sat Dec 19, 9:09 PM CT",
+   "nfl": "Sat Dec 19, 9:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
