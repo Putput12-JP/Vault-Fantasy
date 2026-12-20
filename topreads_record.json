@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-20T17:59:50Z",
- "generated_ct": "Sun Dec 20, 11:59 AM CT",
+ "generated": "2026-12-20T18:09:40Z",
+ "generated_ct": "Sun Dec 20, 12:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 10392,
  "pending": 452,
@@ -783,46 +783,7 @@
     "game_days": 19,
     "need_days": 8
    },
-   "today": [
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:10226|rec_yd|2026w15|under",
-     "game": "Andrei Iosivas (CIN WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 11.5 Receiving yards",
-     "line": 11.5,
-     "book": "BetMGM",
-     "price": -120,
-     "fired_ct": "Sun Dec 20, 8:48 AM CT",
-     "fired_utc": "2026-12-20T14:48:00Z",
-     "hours_before": 3.2,
-     "expires_ct": "Sun Dec 20, 12:00 PM CT",
-     "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": 145
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:11618|rec_yd|2026w15|under",
-     "game": "Jalen McMillan (TB WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 15.5 Receiving yards",
-     "line": 15.5,
-     "book": "BetMGM",
-     "price": -115,
-     "fired_ct": "Sun Dec 20, 9:18 AM CT",
-     "fired_utc": "2026-12-20T15:18:00Z",
-     "hours_before": 2.7,
-     "expires_ct": "Sun Dec 20, 12:00 PM CT",
-     "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": 145
-    }
-   ]
+   "today": []
   },
   {
    "id": "behind_spread_24h",
@@ -884,44 +845,6 @@
     "need_days": 8
    },
    "today": [
-    {
-     "rule": "behind_spread_24h",
-     "key": "nfl:291041|sp|home",
-     "game": "CLE @ NYG",
-     "sport": "nfl",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "NYG -2.5",
-     "line": -2.5,
-     "book": "BetRivers",
-     "price": -112,
-     "fired_ct": "Wed Dec 16, 10:35 AM CT",
-     "fired_utc": "2026-12-16T16:35:35Z",
-     "hours_before": 97.41,
-     "expires_ct": "Sun Dec 20, 12:00 PM CT",
-     "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": -101
-    },
-    {
-     "rule": "behind_spread_24h",
-     "key": "nfl:291046|sp|home",
-     "game": "JAC @ HOU",
-     "sport": "nfl",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "HOU -2.5",
-     "line": -2.5,
-     "book": "BetRivers",
-     "price": -129,
-     "fired_ct": "Fri Dec 18, 9:05 AM CT",
-     "fired_utc": "2026-12-18T15:05:23Z",
-     "hours_before": 50.91,
-     "expires_ct": "Sun Dec 20, 12:00 PM CT",
-     "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": -101
-    },
     {
      "rule": "behind_spread_24h",
      "key": "nfl:291049|sp|away",
@@ -1041,10 +964,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 20, 11:59 AM CT",
-   "cfb": "Sun Dec 20, 11:38 AM CT",
-   "nba": "Sun Dec 20, 11:59 AM CT",
-   "nfl": "Sun Dec 20, 11:40 AM CT"
+   "cbb": "Sun Dec 20, 12:09 PM CT",
+   "cfb": "Sun Dec 20, 12:09 PM CT",
+   "nba": "Sun Dec 20, 12:09 PM CT",
+   "nfl": "Sun Dec 20, 12:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
