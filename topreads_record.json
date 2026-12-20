@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-20T05:09:36Z",
- "generated_ct": "Sat Dec 19, 11:09 PM CT",
+ "generated": "2026-12-20T05:19:23Z",
+ "generated_ct": "Sat Dec 19, 11:19 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 10288,
- "pending": 385,
+ "pending": 379,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 825,
@@ -68,21 +68,21 @@
   "rows": 6456,
   "markets": 3228,
   "record": {
-   "n": 3036,
-   "w": 1555,
+   "n": 3037,
+   "w": 1556,
    "l": 1462,
    "p": 19,
-   "units": -23.94,
-   "roi": -0.0079,
+   "units": -23.03,
+   "roi": -0.0076,
    "breakeven": 0.5183,
-   "win": 0.5154,
-   "wilson_lo": 0.4976,
-   "wilson_hi": 0.5332,
+   "win": 0.5156,
+   "wilson_lo": 0.4977,
+   "wilson_hi": 0.5334,
    "game_days": 77,
-   "games": 1008,
-   "unpriced_n": 3270,
-   "unpriced_w": 1558,
-   "unpriced_l": 1630,
+   "games": 1009,
+   "unpriced_n": 3275,
+   "unpriced_w": 1560,
+   "unpriced_l": 1633,
    "meter": "Context only"
   }
  },
@@ -801,18 +801,18 @@
     "best_day_share": false
    },
    "forward": {
-    "n": 63,
-    "w": 39,
+    "n": 64,
+    "w": 40,
     "l": 24,
     "p": 0,
-    "units": 12.25,
-    "roi": 0.1944,
+    "units": 13.15,
+    "roi": 0.2055,
     "breakeven": 0.521,
-    "win": 0.619,
-    "wilson_lo": 0.4956,
-    "wilson_hi": 0.7288,
+    "win": 0.625,
+    "wilson_lo": 0.5025,
+    "wilson_hi": 0.7333,
     "game_days": 22,
-    "games": 61,
+    "games": 62,
     "unpriced_n": 0,
     "unpriced_w": 0,
     "unpriced_l": 0,
@@ -839,7 +839,7 @@
     "counts": false
    },
    "progress": {
-    "n": 63,
+    "n": 64,
     "need": 150,
     "game_days": 22,
     "need_days": 8
@@ -862,7 +862,7 @@
      "hours_before": 97.41,
      "expires_ct": "Sun Dec 20, 12:00 PM CT",
      "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": 102
+     "price_to_beat": -101
     },
     {
      "rule": "behind_spread_24h",
@@ -881,7 +881,7 @@
      "hours_before": 50.91,
      "expires_ct": "Sun Dec 20, 12:00 PM CT",
      "start_utc": "2026-12-20T18:00:00Z",
-     "price_to_beat": 102
+     "price_to_beat": -101
     },
     {
      "rule": "behind_spread_24h",
@@ -900,7 +900,7 @@
      "hours_before": 51.32,
      "expires_ct": "Sun Dec 20, 3:25 PM CT",
      "start_utc": "2026-12-20T21:25:00Z",
-     "price_to_beat": 102
+     "price_to_beat": -101
     }
    ]
   },
@@ -920,18 +920,18 @@
     "best_day_share": false
    },
    "forward": {
-    "n": 45,
-    "w": 26,
+    "n": 46,
+    "w": 27,
     "l": 19,
     "p": 0,
-    "units": 4.96,
-    "roi": 0.1102,
+    "units": 5.86,
+    "roi": 0.1274,
     "breakeven": 0.5236,
-    "win": 0.5778,
-    "wilson_lo": 0.433,
-    "wilson_hi": 0.7103,
+    "win": 0.587,
+    "wilson_lo": 0.4434,
+    "wilson_hi": 0.7171,
     "game_days": 12,
-    "games": 43,
+    "games": 44,
     "unpriced_n": 0,
     "unpriced_w": 0,
     "unpriced_l": 0,
@@ -958,7 +958,7 @@
     "counts": false
    },
    "progress": {
-    "n": 45,
+    "n": 46,
     "need": 150,
     "game_days": 12,
     "need_days": 8
@@ -970,20 +970,20 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2580,
+  "rows": 2581,
   "record": {
-   "n": 1329,
-   "w": 667,
-   "l": 653,
+   "n": 1334,
+   "w": 670,
+   "l": 655,
    "p": 9,
-   "units": -44.84,
-   "roi": -0.0337,
-   "breakeven": 0.5233,
-   "win": 0.5053,
-   "wilson_lo": 0.4784,
-   "wilson_hi": 0.5322,
+   "units": -44.71,
+   "roi": -0.0335,
+   "breakeven": 0.5234,
+   "win": 0.5057,
+   "wilson_lo": 0.4788,
+   "wilson_hi": 0.5325,
    "game_days": 62,
-   "games": 550,
+   "games": 551,
    "unpriced_n": 1131,
    "unpriced_w": 547,
    "unpriced_l": 563,
@@ -1002,9 +1002,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Dec 19, 11:08 PM CT",
+   "cbb": "Sat Dec 19, 11:18 PM CT",
    "cfb": "Sat Dec 19, 10:29 PM CT",
-   "nba": "Sat Dec 19, 11:08 PM CT",
+   "nba": "Sat Dec 19, 11:18 PM CT",
    "nfl": "Sat Dec 19, 11:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
