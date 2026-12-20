@@ -385,6 +385,19 @@ def _absorb_tip(dest, src, log_path, workspace):
         return type(e).__name__ + ': ' + str(e)[:200]
 
 
+def _auth_config(workspace):
+    """The push credentials actions/checkout stored for the workspace (http.<url>.extraheader), as (key, value) pairs. A fresh clone does not
+    inherit them, so every lock push from the temp clone failed with 'could not read Username' (seen nightly from Dec 10 2026 or earlier).
+    `git config` follows includes, so this also finds credentials kept in an included file. Values are never printed."""
+    r = _run(['git', '-C', workspace, 'config', '--includes', '--get-regexp', r'^http\..*\.extraheader$'])
+    out = []
+    for line in (r.stdout or '').splitlines():
+        k, _, v = line.partition(' ')
+        if k and v:
+            out.append((k, v))
+    return out
+
+
 def _publish(workspace, repo, tmp, changed, log_path=None):
     """Copy updated ledgers onto a fresh sharp-data checkout and push. If the long Sharp Money
     job published in the meantime, retry from the latest tip (re-absorb locks), then force-with-lease."""
@@ -397,6 +410,11 @@ def _publish(workspace, repo, tmp, changed, log_path=None):
             if r2.returncode != 0:
                 print('v2 lock checkout failed', (r.stderr or r2.stderr or '')[-300:], flush=True)
                 return 'push-fail'
+        auth = _auth_config(workspace)
+        for k, v in auth:
+            _run(['git', '-C', dest, 'config', '--add', k, v])
+        if not auth:
+            print('v2 lock: no push credentials found in the workspace git config', flush=True)
 
         def commit_ledgers():
             # dest is the current tip. Absorb tip + lock log into dest from src, then copy any non-ledger extras.

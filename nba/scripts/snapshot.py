@@ -1177,7 +1177,8 @@ def shadow(root, day, board, now, polls):
                 os.replace(BOARD + '.tmp', BOARD)
             except Exception as e:
                 rec['rules_err'] = str(e)[:120]
-                traceback.print_exc(limit=2)
+                traceback.print_exc(limit=8)
+                flag_rules_failure(type(e).__name__ + ': ' + str(e))
         except Exception as e:
             rec['leans_err'] = str(e)[:120]
             traceback.print_exc(limit=2)
@@ -1339,6 +1340,17 @@ def flag_lock_failure(why):
     if os.environ.get('GITHUB_OUTPUT'):
         try:
             open(os.environ['GITHUB_OUTPUT'], 'a').write('lock_failed=true\n')
+        except OSError:
+            pass
+
+
+def flag_rules_failure(why):
+    """prop_rules.attach failing leaves the board with no rules, so no M6 Edge or 7 Presets play can lock that poll. It crashed on every poll from
+    Dec 19 2026 1:52 PM Central under green runs (PR 755). Same treatment as a lock failure: an error annotation now, rules_failed for a red run at the end."""
+    print('::error title=NBA rules step failed (no M6 Edge or 7 Presets plays this poll)::' + str(why)[:300], flush=True)
+    if os.environ.get('GITHUB_OUTPUT'):
+        try:
+            open(os.environ['GITHUB_OUTPUT'], 'a').write('rules_failed=true\n')
         except OSError:
             pass
 

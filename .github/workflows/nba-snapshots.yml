@@ -86,6 +86,14 @@ jobs:
       # The Sharp Money NBA T-15 lock (nba/scripts/lock_v2_plays.py, called by snapshot.py after each poll) never stops the recorder or the snapshot
       # commit: a lock failure is printed as an error annotation and sets lock_failed. This step runs last, after the commit, the push and the hand-off,
       # and turns the run red so a dead lock is seen the same day instead of after the slate (on Dec 1 2026 all 37 lock polls failed under a green run).
+      # The Sharp Money V2 Plays rules (nba/scripts/prop_rules.py) tag M6 Edge and 7 Presets on the board. If they fail, no rule play can lock, and on
+      # Dec 19 2026 they failed on every poll under green runs. snapshot.py sets rules_failed; this turns the run red after the commit and the hand-off.
+      - name: Fail the run if the NBA rules step failed
+        if: always() && steps.rec.outputs.rules_failed == 'true'
+        run: |
+          echo "::error::The NBA Plays rules step (prop_rules.attach) failed on at least one poll: no M6 Edge or 7 Presets play could lock then. See the Record step."
+          exit 1
+
       - name: Fail the run if the NBA T-15 lock failed
         if: always() && steps.rec.outputs.lock_failed == 'true'
         run: |
