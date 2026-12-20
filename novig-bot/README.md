@@ -68,11 +68,24 @@ Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in un
 
 - **One order per (player, stat, line, side), across runs.** Novig's `clientId` is **not** an idempotency key (the exchange never checks it for uniqueness, so a replay places a second order). The ledger (`novig-bot/state/ledger.json`, local and git-ignored) is the only guard: a row for that prop blocks another order in that mode, even under a new play id. A definite refusal (4xx) is retried up to `max_attempts_per_play` times; anything unclear (a timeout, a 5xx, or a 201 that could not be confirmed) blocks the prop until it is confirmed or a person looks. A confirmed order that filled nothing (Novig rejects an IOC that matches nothing) frees the prop, so a later run may try again, up to the same `max_attempts_per_play`.
 - Dry rows never block or count against live rows.
+- **Before every live order the bot asks Novig** whether this outcome already has fills on the account (`GET /v3/portfolio/fills?outcome=`). Fills the ledger does not know about (a lost commit on the recorder) are recorded as an unconfirmed row and nothing is placed. If that read fails, nothing is placed.
+- **Novig's location check is read every live pass** (`GET /v3/account/geolocation`). If a placement would answer 451 (`GEOLOCATION_EXPIRED` and the like), no order goes out that pass. A key has no location of its own: it uses the account's newest device check, so open the Novig app in a permitted state (not Arizona, Michigan or Nevada, no VPN) at least every 3 days. The run log warns when the pass has under 24 hours left.
 - The kill switch is read again before every order.
 - A 201 from `/v3/orders` means **queued, not filled**, so the bot then **confirms** the order with two signed reads (GETs only, nothing can be placed or cancelled by them):
   1. `GET /v3/orders/{id}` until the status is final: `FILLED`, `CANCELED` (an IOC that filled part and cancelled the rest) or `REJECTED` (filled nothing). It looks up to 8 times, half a second apart.
   2. `GET /v3/portfolio/fills?order={id}`, read twice, which must agree, since the fills list can trail the status. Contracts filled, price paid (`100 x cost / qty`) and the fee charged come from these rows, so the ledger holds the real fill, not the planned one.
   A `FILLED` order must show its whole size in fills, and no order may show more than it asked for. If anything is unclear (a read fails, the status is not final yet, the two reads disagree), the row stays `unconfirmed`: counted as fully filled at its limit price for the caps, the loss stop and settlement. That overstates cost and loss, never understates it. **Every later run (and `report`, when keys are set) looks at unconfirmed orders again** with one status read each, before it settles anything or checks a cap. The Plays tab shows a confirmed row as filled or no fill, and an unconfirmed one as order sent.
+
+## Live from the NBA recorder (no computer needed)
+
+The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after each T-15 lock poll (`scripts/novig_bot/at_lock.py`). It stays dry unless **all** of these are set:
+
+1. Repository secrets `NOVIG_KEY_ID` (the trading key's id) and `NOVIG_KEY_PEM` (its private key, the whole PEM text). Use a trading-only subaccount key with a small funded balance: the repo is public, so anyone who can change a workflow on `main` could read a secret.
+2. `"live_allowed": true` in `novig-bot/config.json` (a reviewed pull request).
+3. Repository variable `NOVIG_ALLOW_PRODUCTION` = `1` (real money).
+4. Repository variable `NOVIG_LIVE` = `1` (the on switch; set it back to anything else to go dry again).
+
+Repository variable `NOVIG_BOT_KILL` = `1` stops new orders at the next order. Live rows go to `novig/bot_live_ledger.json` on `nba-data`, dry rows to `novig/bot_dry_ledger.json`. The run log prints `novig LIVE: N orders, M skips` or `novig dry: ...` after each lock poll.
 
 ## Known limits
 

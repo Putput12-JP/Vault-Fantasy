@@ -63,12 +63,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -q pdfplumber numpy
+      - run: pip install -q pdfplumber numpy cryptography requests   # cryptography + requests: the Novig bot's signed reads and live orders
 
       - name: Record
         id: rec
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          # Novig bot at the T-15 lock (scripts/novig_bot/at_lock.py). Dry unless ALL are set: vars.NOVIG_LIVE = 1, both secrets,
+          # live_allowed true in novig-bot/config.json, and vars.NOVIG_ALLOW_PRODUCTION = 1. vars.NOVIG_BOT_KILL = 1 stops new orders.
+          NOVIG_LIVE: ${{ vars.NOVIG_LIVE }}
+          NOVIG_ALLOW_PRODUCTION: ${{ vars.NOVIG_ALLOW_PRODUCTION }}
+          NOVIG_BOT_KILL: ${{ vars.NOVIG_BOT_KILL }}
+          NOVIG_KEY_ID: ${{ secrets.NOVIG_KEY_ID }}
+          NOVIG_KEY_PEM: ${{ secrets.NOVIG_KEY_PEM }}
         run: |
           git -C nba-data config user.name  "vault-bot"
           git -C nba-data config user.email "vault-bot@users.noreply.github.com"
