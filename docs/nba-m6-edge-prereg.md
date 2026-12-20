@@ -36,6 +36,12 @@ No backfill into the live Play Record: only plays locked from 2026-12-10 onward 
 - **`nba-ast-a`** (stopped at `0-2`, `-2.00u`, `-100.0%` ROI, `-1.91%` CLV): relied on legacy `points_v1` + `sig5`; restated on M6 it went `16-12` (`-5.4%` ROI; H1 `-14.3%`, H2 `-1.8%`).
 - Both remain in `RULES` in `sharp-money/v2/gates.js` and are **not** added to `ruleHeld`, so their 18 already-settled rows stay permanently in the official Play Record.
 
+## Addendum 2026-12-20: 10 a night, max 2 per game (forward-only)
+
+The owner changed the volume controls from the Dec 20 2026 slate (`GATES.NBA_M6_CAP2_SINCE`, Dec 20 12:00 AM Central): **at most 10 plays a night, at most 2 per game**, still 1 per player, ranked by calibrated edge and filled game by game at each T-15 lock. Nights through Dec 19 keep 5 a night with no per-game limit, and their rows are not re-stamped.
+
+What the change was chosen on, in-sample (Dec 10 to 19, 10 nights, replayed from first-sight prices and tags, not the T-15 ones): 5 a night 28-16, +8.97u, ROI +20.4% on 44; 10 a night with 2 per game 49-29, +14.47u, ROI +18.5% on 78. The official M6 record over the same nights was 22-15, +3.69u, so the replay runs high. One standard error of ROI is about 11 to 14 points at these sizes: the setups are not distinguishable, and the cap was picked after seeing the results. The forward record from Dec 20 is the test.
+
 ## Forward test
 
 - **Window:** Plays locked from `2026-12-10` onward.

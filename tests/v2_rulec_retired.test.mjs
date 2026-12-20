@@ -62,9 +62,9 @@ test('a side Rule C would have played that qualifies for M6 Edge becomes an M6 E
   assert.equal(c.tier, 'play'); assert.equal(c.rule, 'nba-m6-edge'); assert.deepEqual(c.rules, ['nba-m6-edge']);
   const L = { plays: {} }; const ids = logPlays(L, r.cand, NOW, {});
   assert.equal(L.plays[ids[0]].rule, 'nba-m6-edge');
-  // six such props one night: M6's 5 a night applies (the logged row of one night holds a slot)
+  // six such props in one game: M6's caps apply (from Dec 20 2026, max 2 per game, 10 a night)
   const six = [1, 2, 3, 4, 5, 6].map(i => ({ pid: i, stat: 'pts', rule: M6 }));
-  assert.equal(plays(build(board(six))).filter(c => c.rule === 'nba-m6-edge').length, 5, 'six candidates, five slots');
+  assert.equal(plays(build(board(six))).filter(c => c.rule === 'nba-m6-edge').length, 2, 'six candidates in one game, two per game');
 });
 
 test('M6 Edge wins over 7 Presets when a side matches both; a preset-only side is a 7 Presets play', () => {
