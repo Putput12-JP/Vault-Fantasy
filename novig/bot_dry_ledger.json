@@ -1,7 +1,7 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1797797752,
+ "last_run": 1797798052,
  "last_skips": [
   {
    "action": "skip",
@@ -13,64 +13,67 @@
    "side": "over",
    "start": 1797796800,
    "trigger": "m6_edge",
-   "why": "outside the time window (-16 min to start)"
+   "why": "outside the time window (-21 min to start)"
   },
   {
    "action": "skip",
-   "best_ask": 0.62,
-   "event_id": "01a285bb-4534-7872-96dd-9a581264a951",
-   "fee_coef": 0.03,
    "line": 4.5,
-   "market_id": "01a29162-18f5-7c41-8b44-5ed32cf3164e",
    "mkt": "reb",
    "mode": "dry",
    "name": "Immanuel Quickley",
-   "outcome_id": "01a29162-18f5-7c41-8b44-5ef378202433",
-   "p_logged": 0.5652,
    "play_id": "p|1797798600|nba:4395724|reb|4.5|under",
    "side": "under",
    "start": 1797798600,
-   "t": 1797797752,
    "trigger": "m6_edge",
-   "why": "no ask at or under the logged price"
+   "why": "outside the time window (9 min to start)"
   },
   {
    "action": "skip",
-   "best_ask": 0.63,
-   "event_id": "01a285bb-4534-7872-96dd-9a581264a951",
-   "fee_coef": 0.03,
+   "line": 1.5,
+   "mkt": "3pm",
+   "mode": "dry",
+   "name": "Marcus Smart",
+   "play_id": "p|1797798600|nba:2990992|3pm|1.5|under",
+   "side": "under",
+   "start": 1797798600,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 1.5,
+   "mkt": "3pm",
+   "mode": "dry",
+   "name": "Kevin Durant",
+   "play_id": "p|1797798600|nba:3202|3pm|1.5|under",
+   "side": "under",
+   "start": 1797798600,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
    "line": 6.5,
-   "market_id": "01a29180-0957-7d23-979f-e5ce3758e41f",
    "mkt": "ra",
    "mode": "dry",
    "name": "Tari Eason",
-   "outcome_id": "01a29180-0957-7d23-979f-e5ebd3fe4eff",
-   "p_logged": 0.5,
    "play_id": "p|1797798600|nba:4433192|ra|6.5|under",
    "side": "under",
    "start": 1797798600,
-   "t": 1797797752,
    "trigger": "preset7",
-   "why": "no ask at or under the logged price"
+   "why": "outside the time window (9 min to start)"
   },
   {
    "action": "skip",
-   "best_ask": 0.525,
-   "event_id": "01a285bb-4534-7872-96dd-9a581264a951",
-   "fee_coef": 0.03,
    "line": 14.5,
-   "market_id": "01a294dd-f5b5-76f1-b8c3-27ea26c76d44",
    "mkt": "pr",
    "mode": "dry",
    "name": "Ja'Kobe Walter",
-   "outcome_id": "01a294dd-f5b5-76f1-b8c3-2802bdfc4c8f",
-   "p_logged": 0.5,
    "play_id": "p|1797798600|nba:4684272|pr|14.5|under",
    "side": "under",
    "start": 1797798600,
-   "t": 1797797752,
    "trigger": "preset7",
-   "why": "no ask at or under the logged price"
+   "why": "outside the time window (9 min to start)"
   }
  ],
  "rows": {
