@@ -6,6 +6,12 @@ import os
 
 from .preset7 import P7
 
+# The most plays the official set can hold in one night: nba-m6-edge's cap (sharp-money/v2/gates.js M6_CAP2, 10 a night from Dec 19 2026)
+# plus nba-7preset's (nba/scripts/preset7_config.py). The nightly and open caps match it at 1u a play, so the bot can take every official play.
+# tests/test_polymarket_bot.py fails if gates.js changes M6_CAP2 without this.
+M6_NIGHTLY_CAP = 10
+NIGHT_PLAYS = M6_NIGHTLY_CAP + (P7.PRESET7_NIGHTLY_CAP or 0)
+
 DEFAULTS = {
     'live_allowed': False,
     'kill_switch': False,
@@ -17,8 +23,8 @@ DEFAULTS = {
     'caps_units': {
         'per_play': 1.0,
         'per_market': 1.0,
-        'per_night': 5.0,      # the nightly top-5 lock
-        'open': 10.0,
+        'per_night': float(NIGHT_PLAYS),   # every official play of a night (was 5, the old nightly top 5)
+        'open': float(NIGHT_PLAYS),        # was 10
         'daily_loss_stop': 3.0,
     },
     'triggers': {

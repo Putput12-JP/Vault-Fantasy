@@ -4,6 +4,7 @@ or NOVIG_BOT_KILL) stops new orders in either mode."""
 import json
 import os
 
+from scripts.polymarket_bot.config import NIGHT_PLAYS
 from scripts.polymarket_bot.preset7 import P7
 
 PAPER = 'https://api.paper.novig.com'
@@ -15,7 +16,7 @@ DEFAULTS = {
     # Flat staking in units, as the Polymarket bot: 1u = bankroll_usd x unit_pct, held fixed in dollars. Configuration, not fitted.
     'bankroll_usd': 1000.0,
     'unit_pct': 0.01,
-    'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': 5.0, 'open': 10.0, 'daily_loss_stop': 3.0},
+    'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': float(NIGHT_PLAYS), 'open': float(NIGHT_PLAYS), 'daily_loss_stop': 3.0},
     # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but polymarket_bot.feed.RETIRED_TRIGGERS keeps them off even if a file says enabled.
     'triggers': {
         'rule_c': {'enabled': False, 'markets': ['pts', 'pra'], 'weight': 1.0},
