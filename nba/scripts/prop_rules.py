@@ -32,7 +32,7 @@ player_projections.json (min0, else last season's), the same as the Props page's
 out when he had no game that night, which knows late scratches, so the live grade can be a notch lower than the rebuild's on a late scratch.
 
   nba-m6-edge M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter (price >= 50%),
-              max 1 prop per player and capped at 5/night in gates.js (10/night, max 2 per game from Dec 20 2026). Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
+              max 1 prop per player and capped at 5/night in gates.js (10/night, max 2 per game from Dec 19 2026). Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
 
   nba-7preset Forward-only (registered 2026-12-18, docs/nba-7preset-prereg.md): the prop side meets at least one of the 7 #propboard presets (build_prop_grades.PRESET_DEFS, mirrored by
               MPRESETS in ui/props_board.js), judged by build_prop_grades.preset_fail on build_prop_grades.side_metrics, so it matches the board exactly: stored sportsbook price

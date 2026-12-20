@@ -13,7 +13,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 gates.GATES.NBA_RULEC_RETIRED_SINCE = Infinity;
 const M6_CAP2_SINCE = gates.GATES.NBA_M6_CAP2_SINCE;
-gates.GATES.NBA_M6_CAP2_SINCE = Infinity;     // the M6 Edge tests below cover 5 a night, no per-game limit (nights before Dec 20 2026); the 10 a night, 2 per game tests at the end set it back   // this file covers Rule C and nba-reb-a as they ran before the 2026-12-19 retirement (stored rows still carry them); the retirement itself is tests/v2_rulec_retired.test.mjs
+gates.GATES.NBA_M6_CAP2_SINCE = Infinity;     // the M6 Edge tests below cover 5 a night, no per-game limit (nights before Dec 19 2026); the 10 a night, 2 per game tests at the end set it back   // this file covers Rule C and nba-reb-a as they ran before the 2026-12-19 retirement (stored rows still carry them); the retirement itself is tests/v2_rulec_retired.test.mjs
 const NOW = 1_800_000_000, TIP = NOW + 600;   // 10 min to tip: past the T-15 lock, so rule plays log
 const DK = (line, o, u) => ['DraftKings', line, o, u, line, '+100', NOW - 900], PIN = (line, o, u) => ['Pinnacle', line, o, u, line, '-110', NOW - 900];
 function board(rules, extra = []) {
@@ -332,7 +332,7 @@ test('heldBack: a stored rule row first seen too early after the T-15 cut is hel
 });
 
 
-/* nba-m6-edge from GATES.NBA_M6_CAP2_SINCE (Dec 20 2026): 10 a night, max 2 per game, still 1 per player and earlier tip first. */
+/* nba-m6-edge from GATES.NBA_M6_CAP2_SINCE (Dec 19 2026): 10 a night, max 2 per game, still 1 per player and earlier tip first. */
 function withCap2(fn) {
   gates.GATES.NBA_M6_CAP2_SINCE = M6_CAP2_SINCE;
   try { fn(); } finally { gates.GATES.NBA_M6_CAP2_SINCE = Infinity; }
@@ -343,7 +343,7 @@ function m6BoardGames(specs, nGames) {
   return N;
 }
 
-test('nba-m6-edge from Dec 20: max 2 props per game, the 2 highest calibrated edges', () => withCap2(() => {
+test('nba-m6-edge from Dec 19: max 2 props per game, the 2 highest calibrated edges', () => withCap2(() => {
   const N = m6BoardGames([
     { pid: 31, stat: 'pts', grade: 'A', pcal: 0.58, g: 'g1' },
     { pid: 32, stat: 'pts', grade: 'A', pcal: 0.57, g: 'g1' },
@@ -357,7 +357,7 @@ test('nba-m6-edge from Dec 20: max 2 props per game, the 2 highest calibrated ed
   assert.ok(plays.some(c => c.row.pid === 'nba:34'), 'the other game keeps its play');
 }));
 
-test('nba-m6-edge from Dec 20: 10 a night across games', () => withCap2(() => {
+test('nba-m6-edge from Dec 19: 10 a night across games', () => withCap2(() => {
   const specs = [];
   for (let g = 1; g <= 6; g++) for (let k = 0; k < 2; k++) specs.push({ pid: 100 + g * 10 + k, stat: 'pts', grade: 'A', pcal: 0.6 - g * 0.005 - k * 0.001, g: 'g' + g });
   const ms = m6Plays(build(m6BoardGames(specs, 6))), plays = ms.filter(c => c.tier === 'play');
@@ -366,7 +366,7 @@ test('nba-m6-edge from Dec 20: 10 a night across games', () => withCap2(() => {
   assert.equal(out.length, 2); assert.ok(out.every(c => /top 10 M6 Edge/.test(c.reasons[0])));
 }));
 
-test('nba-m6-edge from Dec 20: capOut and stampLedgerCaps enforce 2 per game and 10 a night; earlier nights keep 5', () => withCap2(() => {
+test('nba-m6-edge from Dec 19: capOut and stampLedgerCaps enforce 2 per game and 10 a night; earlier nights keep 5', () => withCap2(() => {
   const mk = (id, pid, gid, edge, start = TIP) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start, firstSeen: start - 600, rule: 'nba-m6-edge',
     first: { price: { p: 0.52 }, m6Edge: edge, worst: -0.01 }, prop: { pid, gid, mkt: 'pts', side: 'over', line: 10.5 } });
   const plays = {};

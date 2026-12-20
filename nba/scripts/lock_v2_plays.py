@@ -109,7 +109,7 @@ def official_new_rows(after, before_ids):
 
 def append_lock_log(path, now, rows, tier='play'):
     """Append newly locked rows. An id already in the log is not written again.
-    Caps must already have been stamped so a night never logs past the m6-edge cap (5 a night; 10 and 2 per game from Dec 20 2026) or the 7 Presets cap (Rule C and nba-reb-a were retired forward-only 2026-12-19: gates.js GATES.NBA_RULEC_RETIRED_SINCE, so no new row of either is logged)."""
+    Caps must already have been stamped so a night never logs past the m6-edge cap (5 a night; 10 and 2 per game from Dec 19 2026) or the 7 Presets cap (Rule C and nba-reb-a were retired forward-only 2026-12-19: gates.js GATES.NBA_RULEC_RETIRED_SINCE, so no new row of either is logged)."""
     if not path or not rows:
         return 0
     have = load_lock_logs(path, lock_log_fallback_path())

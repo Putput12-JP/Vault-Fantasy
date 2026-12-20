@@ -38,7 +38,7 @@
        (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
        Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
     NBA_7PRESET_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: forward-only from the Dec 19 slate, so no play through Dec 18 is altered
-    NBA_M6_CAP2_SINCE: 1797746400, // Dec 20, 2026 12:00 AM Central: nba-m6-edge goes from 5 a night to 10 a night with at most 2 per game (owner's decision, docs/nba-m6-edge-prereg.md addendum). Forward-only: nights before keep 5, no per-game limit
+    NBA_M6_CAP2_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: nba-m6-edge goes from 5 a night to 10 a night with at most 2 per game (owner's decision, docs/nba-m6-edge-prereg.md addendum). Set to Dec 19 so the Dec 19 back-add (no M6 play locked that night: prop_rules crash) is judged under it; nights before keep 5, no per-game limit
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
     PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
     PRESET7_MAX_PRICE_P: 0.70,      // price cap: implied probability of the stored sportsbook price must be <= 0.70 (-233 or shorter; 0.70 passes, 1e-9 tolerance). No price, no play.
@@ -569,7 +569,7 @@
                     in the Play Record (not in ruleHeld).
        nba-m6-edge  NBA prop: M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter
                     (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night (from
-                    NBA_M6_CAP2_SINCE, Dec 20 2026: 10 a night and max 2 per game),
+                    NBA_M6_CAP2_SINCE, Dec 19 2026: 10 a night and max 2 per game),
                     ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
        nba-7preset  NBA prop: the side meets at least one of the 7 Props-board presets (nba/scripts/build_prop_grades.py PRESET_DEFS, judged in prop_rules.py by the board's own
                     preset_fail at the stored sportsbook price). Forward-only from GATES.NBA_7PRESET_SINCE (no backfill); locks 15 min before each game's tip. Volume: GATES.PRESET7_MAX_PER_PLAYER
@@ -585,7 +585,7 @@
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'Retired forward-only 2026-12-19. NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
-    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player, max 2 per game and top 10 a night (5 a night through Dec 19).', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
+    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player, max 2 per game and top 10 a night (5 a night through Dec 18).', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
     'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Forward-only from registration (2026-12-18). The presets\u2019 own records are largely in-sample, so the live record is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more (retired forward-only 2026-12-11).', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
