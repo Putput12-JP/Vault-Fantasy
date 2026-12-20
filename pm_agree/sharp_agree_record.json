@@ -1,11 +1,11 @@
 {
- "generated": 1797714752,
+ "generated": 1797724859,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 737,
+   "derived": 740,
    "pending": 0,
-   "read_share": 0.902,
+   "read_share": 0.903,
    "no_verdict_data": false,
    "no_read_why": {
     "no_market_at_line": 37,
@@ -31,7 +31,7 @@
      "roi": 0.10377
     },
     "mixed": {
-     "rows": 50,
+     "rows": 51,
      "plays": 2,
      "rows_clv": 37,
      "games_clv": 31,
@@ -40,11 +40,11 @@
      "roi": -0.13504
     },
     "none": {
-     "rows": 418,
+     "rows": 420,
      "plays": 0,
-     "rows_clv": 125,
-     "games_clv": 91,
-     "clv": 0.00508,
+     "rows_clv": 126,
+     "games_clv": 92,
+     "clv": 0.00524,
      "rows_roi": 409,
      "roi": -0.07843
     }
@@ -53,38 +53,38 @@
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.00482,
-      "lo": -0.02181,
-      "hi": 0.03285,
-      "lo95": -0.01562,
-      "hi95": 0.02634
+      "diff": 0.00466,
+      "lo": -0.02127,
+      "hi": 0.03245,
+      "lo95": -0.01583,
+      "hi95": 0.02625
      },
      "n": [
       77,
-      125
+      126
      ],
      "games": [
       70,
-      91
+      92
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.01514,
-      "lo": -0.04371,
-      "hi": 0.01082,
-      "lo95": -0.03749,
-      "hi95": 0.00552
+      "diff": -0.0153,
+      "lo": -0.04254,
+      "hi": 0.01031,
+      "lo95": -0.03713,
+      "hi95": 0.00547
      },
      "n": [
       61,
-      125
+      126
      ],
      "games": [
       57,
-      91
+      92
      ],
      "verdict": "underpowered"
     }
@@ -92,12 +92,12 @@
    "note": "plays-only counts are in cells[*].plays and carry no verdict"
   },
   "nfl": {
-   "derived": 302,
+   "derived": 303,
    "pending": 0,
-   "read_share": 0.288,
+   "read_share": 0.287,
    "no_verdict_data": false,
    "no_read_why": {
-    "no_market_at_line": 76,
+    "no_market_at_line": 77,
     "read_too_old": 139
    },
    "cells": {
@@ -143,10 +143,10 @@
      "contrast": "agree minus none",
      "ci": {
       "diff": 0.00298,
-      "lo": -0.04071,
-      "hi": 0.04937,
-      "lo95": -0.03228,
-      "hi95": 0.04003
+      "lo": -0.04163,
+      "hi": 0.05117,
+      "lo95": -0.03205,
+      "hi95": 0.04155
      },
      "n": [
       5,
@@ -162,10 +162,10 @@
      "contrast": "against minus none",
      "ci": {
       "diff": 0.00777,
-      "lo": -0.04213,
-      "hi": 0.0552,
-      "lo95": -0.03147,
-      "hi95": 0.04532
+      "lo": -0.04251,
+      "hi": 0.05704,
+      "lo95": -0.03161,
+      "hi95": 0.04584
      },
      "n": [
       7,
