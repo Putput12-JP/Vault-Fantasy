@@ -38,9 +38,11 @@ No backfill into the live Play Record: only plays locked from 2026-12-10 onward 
 
 ## Addendum 2026-12-20: 10 a night, max 2 per game (forward-only)
 
-The owner changed the volume controls from the Dec 20 2026 slate (`GATES.NBA_M6_CAP2_SINCE`, Dec 20 12:00 AM Central): **at most 10 plays a night, at most 2 per game**, still 1 per player, ranked by calibrated edge and filled game by game at each T-15 lock. Nights through Dec 19 keep 5 a night with no per-game limit, and their rows are not re-stamped.
+The owner changed the volume controls from the Dec 19 2026 slate (`GATES.NBA_M6_CAP2_SINCE`, Dec 19 12:00 AM Central; first set to Dec 20 in PR 756, moved to Dec 19 the same day): **at most 10 plays a night, at most 2 per game**, still 1 per player, ranked by calibrated edge and filled game by game at each T-15 lock. Nights through Dec 18 keep 5 a night with no per-game limit, and their rows are not re-stamped.
 
 What the change was chosen on, in-sample (Dec 10 to 19, 10 nights, replayed from first-sight prices and tags, not the T-15 ones): 5 a night 28-16, +8.97u, ROI +20.4% on 44; 10 a night with 2 per game 49-29, +14.47u, ROI +18.5% on 78. The official M6 record over the same nights was 22-15, +3.69u, so the replay runs high. One standard error of ROI is about 11 to 14 points at these sizes: the setups are not distinguishable, and the cap was picked after seeing the results. The forward record from Dec 20 is the test.
+
+**Dec 19 back-add.** No M6 Edge play locked on Dec 19: `prop_rules.live_pit_doc` crashed on every recorder poll from 1:52 PM Central (fixed in PR 755), so no board carried rules at the T-15 locks. At the owner's request the night was rebuilt under this rule from the 41 rows the morning polls had tagged M6 Edge, at their first-sight prices and tags (not T-15 ones): 8 plays, 6-2, +3.33u. Each carries `backfill` (when, why, the row's original first sight) and a `firstSeen` set to its game's T-15 lock so the record counts it. They were added after the results were known: report the record with and without them.
 
 ## Forward test
 
