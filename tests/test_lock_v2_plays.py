@@ -89,3 +89,62 @@ class LockLog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PushAuth(unittest.TestCase):
+    """The lock pushes from a fresh clone, which does not inherit actions/checkout's credentials: _auth_config reads them from the workspace."""
+    def _repo(self, d):
+        import subprocess
+        subprocess.run(['git', 'init', '-q', d], check=True)
+        return lambda *a: subprocess.run(['git', '-C', d, *a], check=True, capture_output=True, text=True)
+
+    def test_reads_the_extraheader_from_the_workspace_config(self):
+        import tempfile
+        from lock_v2_plays import _auth_config
+        with tempfile.TemporaryDirectory() as d:
+            g = self._repo(d)
+            g('config', 'http.https://github.com/.extraheader', 'AUTHORIZATION: basic dGVzdA==')
+            self.assertEqual(_auth_config(d), [('http.https://github.com/.extraheader', 'AUTHORIZATION: basic dGVzdA==')])
+
+    def test_follows_an_included_credentials_file(self):
+        import tempfile
+        from lock_v2_plays import _auth_config
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as e:
+            inc = os.path.join(e, 'creds.config')
+            with open(inc, 'w') as f:
+                f.write('[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic aW5j\n')
+            g = self._repo(d)
+            g('config', 'include.path', inc)
+            self.assertEqual(_auth_config(d), [('http.https://github.com/.extraheader', 'AUTHORIZATION: basic aW5j')])
+
+    def test_none_when_the_workspace_has_no_credentials(self):
+        import tempfile
+        from lock_v2_plays import _auth_config
+        with tempfile.TemporaryDirectory() as d:
+            self._repo(d)
+            self.assertEqual(_auth_config(d), [])
+
+
+class RulesFailureFlag(unittest.TestCase):
+    """snapshot.flag_rules_failure: an error annotation and rules_failed=true for nba-snapshots.yml's red-run step."""
+    def test_writes_the_step_output_and_an_error_line(self):
+        import ast, io, tempfile, contextlib
+        src = open(os.path.join(os.path.dirname(__file__), '..', 'nba', 'scripts', 'snapshot.py')).read()
+        fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == 'flag_rules_failure')
+        ns = {'os': os}
+        exec(compile(ast.Module(body=[fn], type_ignores=[]), 'snapshot.py', 'exec'), ns)   # just the function: snapshot.py's imports need the runner's packages
+        with tempfile.NamedTemporaryFile('r', suffix='.out') as out:
+            old = os.environ.get('GITHUB_OUTPUT'); os.environ['GITHUB_OUTPUT'] = out.name
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    ns['flag_rules_failure']('TypeError: unhashable type')
+            finally:
+                if old is None: os.environ.pop('GITHUB_OUTPUT', None)
+                else: os.environ['GITHUB_OUTPUT'] = old
+            self.assertIn('rules_failed=true', open(out.name).read())
+        self.assertTrue(buf.getvalue().startswith('::error title=NBA rules step failed'))
+
+    def test_the_workflow_turns_it_into_a_red_run(self):
+        wf = open(os.path.join(os.path.dirname(__file__), '..', '.github', 'workflows', 'nba-snapshots.yml')).read()
+        self.assertIn("steps.rec.outputs.rules_failed == 'true'", wf)
