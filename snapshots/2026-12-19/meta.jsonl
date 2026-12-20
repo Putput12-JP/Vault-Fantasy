@@ -39066,3 +39066,551 @@
 {"k":"401910148|4278580|pts","src":"leans","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4278580,"player":"Sandro Mamukelashvili","team":"LAL","stat":"pts","kind":"lean"}
 {"k":"401910148|4278580|ra","src":"leans","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4278580,"player":"Sandro Mamukelashvili","team":"LAL","stat":"ra","kind":"lean"}
 {"k":"401910148|4278580|reb","src":"leans","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4278580,"player":"Sandro Mamukelashvili","team":"LAL","stat":"reb","kind":"lean"}
+{"k":"7934273","src":"polymarket","event":"nba-lal-den-2026-12-19","q":"Lakers Team Total: O/U 113.5","type":"team_totals","line":113.5,"outcomes":"[\"Over\", \"Under\"]","start":1797732000,"cid":"0x01ed2345a01cd1626de2d34eee3905a327000000000000000000000000000000","fee":0.05}
+{"k":"7934274","src":"polymarket","event":"nba-uta-cle-2026-12-20","q":"Donovan Mitchell: Points O/U 25.5","type":"points","line":25.5,"outcomes":"[\"Yes\", \"No\"]","start":1797807600,"cid":"0x0134421643359e18da653297a1b1b72d7a000000000000000000000000000000","fee":0.05}
+{"k":"295605|79|moneyline|home:MIA","src":"action","game":295605,"book":79,"type":"moneyline","side":"home:MIA","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295605|79|moneyline|away:SAC","src":"action","game":295605,"book":79,"type":"moneyline","side":"away:SAC","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295605|79|spread|home:MIA","src":"action","game":295605,"book":79,"type":"spread","side":"home:MIA","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295605|79|spread|away:SAC","src":"action","game":295605,"book":79,"type":"spread","side":"away:SAC","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295605|79|total|under","src":"action","game":295605,"book":79,"type":"total","side":"under","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295605|79|total|over","src":"action","game":295605,"book":79,"type":"total","side":"over","start":1797807600,"away":"SAC","home":"MIA","v":"line,odds,bets_pct,money_pct"}
+{"k":"295602|123|pts|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|198221|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|108|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|244815|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|244815|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|198221|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"under","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pts|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pts","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|244815|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|198221|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|244815|under","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"under","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|198221|under","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"under","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|reb|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"reb","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|244815|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|244815|under","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"under","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ast|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ast","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|198221|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|108|under","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"under","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|3pm|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"3pm","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|244815|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|244815|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|108|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pra|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pra","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|244815|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|198221|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|108|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|198221|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Tari Eason","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|244815|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Amen Thompson","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pr|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pr","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|108|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|108|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Marcus Smart","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|33960|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|171024|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|269|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|198189|under","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"under","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|171024|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Alperen Sengun","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|198189|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Jabari Smith","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|269|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Kevin Durant","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|pa|33960|over","src":"actionprops","game":295602,"book":"Caesars","stat":"pa","side":"over","player":"Fred VanVleet","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ra|281385|under","src":"actionprops","game":295602,"book":"Caesars","stat":"ra","side":"under","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"295602|123|ra|281385|over","src":"actionprops","game":295602,"book":"Caesars","stat":"ra","side":"over","player":"Reed Sheppard","team":"HOU","start":1797798600,"v":"line,odds"}
+{"k":"18327749","src":"prizepicks","player":"Austin Reaves","team":"LAL","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335145","src":"prizepicks","player":"Jake LaRavia","team":"LAL","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335288","src":"prizepicks","player":"Jake LaRavia","team":"LAL","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335144","src":"prizepicks","player":"Jake LaRavia","team":"LAL","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335287","src":"prizepicks","player":"Jake LaRavia","team":"LAL","stat":"Rebs+Asts","odds":"goblin","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335286","src":"prizepicks","player":"Sandro Mamukelashvili","team":"LAL","stat":"Rebs+Asts","odds":"goblin","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335285","src":"prizepicks","player":"Sandro Mamukelashvili","team":"LAL","stat":"Assists","odds":"demon","dur":"11","start":1797732000,"opp":"DEN"}
+{"k":"18335280","src":"prizepicks","player":"Ryan Dunn","team":"PHX","stat":"Blocked Shots","odds":"standard","dur":"11","start":1797800400,"opp":"MEM"}
+{"k":"18335688","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335295","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335302","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335294","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Points","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335748","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335756","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335305","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335691","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335765","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335790","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Points","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335291","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335758","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335768","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335791","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Points","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335292","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335767","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335293","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335786","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335792","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Points","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335720","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Assists","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335298","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Assists","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335725","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Assists","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335296","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Rebounds","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335303","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Assists","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335744","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"3-PT Made","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335268","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Rebounds","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335735","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"3-PT Made","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335046","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"3-PT Made","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335271","src":"prizepicks","player":"Svi Mykhailiuk","team":"UTAH","stat":"Rebounds","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335275","src":"prizepicks","player":"Lauri Markkanen","team":"UTAH","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335710","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Steals","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335266","src":"prizepicks","player":"Brice Sensabaugh","team":"UTAH","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335297","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335716","src":"prizepicks","player":"Keyonte George","team":"UTAH","stat":"Steals","odds":"demon","dur":"11","start":1797807600,"opp":"CLE"}
+{"k":"18335274","src":"prizepicks","player":"Meleek Thomas","team":"CLE","stat":"Steals","odds":"goblin","dur":"11","start":1797807600,"opp":"UTAH"}
+{"k":"18335734","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335743","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335647","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335732","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335738","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335517","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335520","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335612","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335634","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335730","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335775","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335325","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335339","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335354","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335381","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335525","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335616","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335619","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335657","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335663","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335728","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335329","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335370","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335372","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335496","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335519","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335564","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335569","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335605","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335610","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335652","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335659","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335662","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335666","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335692","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335714","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335731","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335773","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335787","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18330497","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18330562","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335361","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335404","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335421","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335446","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335449","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335452","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335453","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335465","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335516","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335556","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335597","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335599","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335611","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335638","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335641","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335643","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335651","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335655","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335671","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335685","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335727","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335764","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335774","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335789","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18331731","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335412","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335439","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335472","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335476","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335487","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335491","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335521","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335535","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335546","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335547","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335568","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335578","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335591","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335602","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335603","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335618","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335622","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335635","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335636","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335645","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335646","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335648","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335665","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335681","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335690","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335700","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335762","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335769","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335772","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18331733","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18331854","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335139","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335323","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335362","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335373","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335384","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335399","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335448","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335468","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335494","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335515","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335550","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335561","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335575","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335582","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335586","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335615","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335623","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335627","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335637","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335654","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335672","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335674","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335675","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335689","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335693","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335694","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335696","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335724","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335760","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335761","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335771","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335788","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335495","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335350","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335351","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335360","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335396","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335401","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335405","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335409","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335416","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335420","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335436","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335463","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335469","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335492","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335499","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335507","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335539","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335541","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335583","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335594","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335596","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335604","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335620","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335629","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335630","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335632","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335640","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335649","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335656","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335664","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335677","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335678","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335686","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335711","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335722","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335729","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335742","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335759","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335766","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335795","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335464","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335490","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335509","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335310","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335450","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335493","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335531","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335617","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335644","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335574","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Pts+Rebs","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335327","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335336","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335341","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335343","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335349","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335389","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335391","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335400","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335424","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335434","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335440","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335459","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335471","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335478","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335483","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335511","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335553","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335565","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335570","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335576","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335579","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335592","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335607","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Pts+Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335613","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335628","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335667","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335682","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335713","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Points","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335740","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Rebs","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335757","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Pts+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335763","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335794","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335330","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335383","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335432","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335445","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335456","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335480","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335501","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335522","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335542","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335552","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335614","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335741","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Pts+Rebs","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335754","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335778","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18331871","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335408","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335621","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335332","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335371","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335380","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335390","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335397","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335423","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335427","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335451","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335467","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335486","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335497","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335510","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335526","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335544","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335609","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335661","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335749","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335781","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335342","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335377","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335402","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335435","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335470","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335481","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Points","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335484","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335555","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335562","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Rebs+Asts","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335600","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335653","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335703","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335707","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Points","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335770","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Rebs+Asts","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335313","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335314","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335317","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335322","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335331","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Assists","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335340","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335348","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Rebounds","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335364","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335366","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335403","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335406","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335431","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335442","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335454","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335462","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335473","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335477","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335503","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335513","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335518","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335527","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335530","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335532","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335554","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335559","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335580","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335650","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335658","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335669","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335719","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335721","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335736","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335782","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Rebounds","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335213","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Turnovers","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335217","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Turnovers","odds":"standard","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335223","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Turnovers","odds":"standard","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335256","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Turnovers","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335308","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Blocked Shots","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335309","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335347","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335353","src":"prizepicks","player":"Stephon Castle","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335355","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335358","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335365","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335382","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335392","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335415","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335443","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335479","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335504","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335529","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Assists","odds":"standard","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335545","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335598","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335642","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335718","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335218","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335221","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335225","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Turnovers","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335230","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Blks+Stls","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335232","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Blks+Stls","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335242","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Blks+Stls","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335243","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Blks+Stls","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335252","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Blks+Stls","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335254","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335262","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Blks+Stls","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335316","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335320","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335321","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335335","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335359","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335374","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335407","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335426","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Steals","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335428","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335458","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335498","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Assists","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335538","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335548","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335595","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335606","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335624","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"3-PT Made","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335715","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Assists","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335733","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335219","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335220","src":"prizepicks","player":"Luke Kornet","team":"SA","stat":"Turnovers","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335222","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335228","src":"prizepicks","player":"Saddiq Bey","team":"NO","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335233","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335236","src":"prizepicks","player":"Saddiq Bey","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335244","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Double-Double","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335245","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335246","src":"prizepicks","player":"Zion Williamson","team":"NO","stat":"Blocked Shots","odds":"standard","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335247","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335250","src":"prizepicks","player":"Michael Porter Jr.","team":"NO","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335251","src":"prizepicks","player":"Carter Bryant","team":"SA","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335253","src":"prizepicks","player":"Saddiq Bey","team":"NO","stat":"Blks+Stls","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335255","src":"prizepicks","player":"Derik Queen","team":"NO","stat":"Blocked Shots","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335257","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335258","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Turnovers","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335259","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335260","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335263","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Blocked Shots","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335311","src":"prizepicks","player":"Julian Champagnie","team":"SA","stat":"Double-Double","odds":"demon","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335326","src":"prizepicks","player":"Devin Vassell","team":"SA","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335333","src":"prizepicks","player":"Herbert Jones","team":"NO","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335337","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Double-Double","odds":"demon","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335395","src":"prizepicks","player":"Victor Wembanyama","team":"SA","stat":"Steals","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335457","src":"prizepicks","player":"Yves Missi","team":"NO","stat":"Blocked Shots","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335500","src":"prizepicks","player":"Jeremiah Fears","team":"NO","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"18335563","src":"prizepicks","player":"Dylan Harper","team":"SA","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"NO"}
+{"k":"18335726","src":"prizepicks","player":"Jalen Green","team":"NO","stat":"3-PT Made","odds":"goblin","dur":"11","start":1797811200,"opp":"SA"}
+{"k":"e798bd1f-5688-467e-8eac-967066fa5ec0","src":"underdog","player":"Keyonte George","team":"UTAH","stat":"points","kind":"balanced","start":1797807600}
+{"k":"e82b6d63-7272-43a8-9259-fb3e74415d70","src":"underdog","player":"Keyonte George","team":"UTAH","stat":"period_1_points","kind":"balanced","start":1797807600}
+{"k":"2444|assists|normal","src":"sleeper","player":"Jake LaRavia","team":"LAL","espn":null,"stat":"assists","kind":"normal","game":"1393724016417570816"}
+{"k":"2444|fantasy_points|normal","src":"sleeper","player":"Jake LaRavia","team":"LAL","espn":null,"stat":"fantasy_points","kind":"normal","game":"1393724016417570816"}
+{"k":"1845|first_qtr_points|normal","src":"sleeper","player":"Donovan Mitchell","team":"CLE","espn":null,"stat":"first_qtr_points","kind":"normal","game":"1393724019508772864"}
+{"k":"1845|rebounds_and_assists|normal","src":"sleeper","player":"Donovan Mitchell","team":"CLE","espn":null,"stat":"rebounds_and_assists","kind":"normal","game":"1393724019508772864"}
+{"k":"2259|rebounds_and_assists|normal","src":"sleeper","player":"Evan Mobley","team":"CLE","espn":null,"stat":"rebounds_and_assists","kind":"normal","game":"1393724019508772864"}
+{"k":"2454|assists|normal","src":"sleeper","player":"Peyton Watson","team":"CLE","espn":null,"stat":"assists","kind":"normal","game":"1393724019508772864"}
+{"k":"401910151|tot|221.5","src":"novig","g":"401910151","m":"tot","line":221.5,"mid":"01a290f6-1681-7620-9979-ce262ae148c5"}
+{"k":"401910148|4592691|pts|8.5","src":"novigprops","g":"401910148","p":4592691,"s":"pts","line":8.5,"mid":"01a28fec-4ba9-7793-b2e7-39d558498a40"}
+{"k":"401910148|4592691|pts|7.5","src":"novigprops","g":"401910148","p":4592691,"s":"pts","line":7.5,"mid":"01a28d1b-209d-7860-b0ce-8d6994659e4d"}
+{"k":"401910148|4066648|3pm|2.5","src":"novigprops","g":"401910148","p":4066648,"s":"3pm","line":2.5,"mid":"01a28cb4-8d9c-7982-95e2-21b45efe8b0d"}
+{"k":"401910148|4592691|pts|8.5","src":"novigdepth","g":"401910148","p":4592691,"s":"pts","line":8.5,"mid":"01a28fec-4ba9-7793-b2e7-39d558498a40"}
+{"k":"401910148|4592691|pts|7.5","src":"novigdepth","g":"401910148","p":4592691,"s":"pts","line":7.5,"mid":"01a28d1b-209d-7860-b0ce-8d6994659e4d"}
+{"k":"401910148|4066648|3pm|2.5","src":"novigdepth","g":"401910148","p":4066648,"s":"3pm","line":2.5,"mid":"01a28cb4-8d9c-7982-95e2-21b45efe8b0d"}
+{"k":"401910152|5105839|pa|pickem|PrizePicks|Over|13.5","src":"ledger","game":"401910152","tip":1797807600,"matchup":"UTAH @ CLE","pid":5105839,"player":"Brice Sensabaugh","team":"UTAH","stat":"pa","venue":"pickem","book":"PrizePicks","side":"Over","line":13.5}
+{"k":"401910152|5105839|pra|pickem|PrizePicks|Over|17.5","src":"ledger","game":"401910152","tip":1797807600,"matchup":"UTAH @ CLE","pid":5105839,"player":"Brice Sensabaugh","team":"UTAH","stat":"pra","venue":"pickem","book":"PrizePicks","side":"Over","line":17.5}
+{"k":"401910152|5105839|pts|pickem|PrizePicks|Over|11.5","src":"ledger","game":"401910152","tip":1797807600,"matchup":"UTAH @ CLE","pid":5105839,"player":"Brice Sensabaugh","team":"UTAH","stat":"pts","venue":"pickem","book":"PrizePicks","side":"Over","line":11.5}
+{"k":"401910155|4395630|pts|pickem|PrizePicks|Over|11.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":4395630,"player":"Devin Vassell","team":"SA","stat":"pts","venue":"pickem","book":"PrizePicks","side":"Over","line":11.5}
+{"k":"401910155|4437244|ast|pickem|PrizePicks|Under|3.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":4437244,"player":"Jalen Green","team":"NO","stat":"ast","venue":"pickem","book":"PrizePicks","side":"Under","line":3.5}
+{"k":"401910155|4845367|pr|pickem|PrizePicks|Over|22.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":4845367,"player":"Stephon Castle","team":"SA","stat":"pr","venue":"pickem","book":"PrizePicks","side":"Over","line":22.5}
+{"k":"401910155|4845367|pra|pickem|PrizePicks|Over|30.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":4845367,"player":"Stephon Castle","team":"SA","stat":"pra","venue":"pickem","book":"PrizePicks","side":"Over","line":30.5}
+{"k":"401910155|4845367|pts|pickem|PrizePicks|Over|17.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":4845367,"player":"Stephon Castle","team":"SA","stat":"pts","venue":"pickem","book":"PrizePicks","side":"Over","line":17.5}
+{"k":"401910155|5104157|ast|pickem|PrizePicks|Over|2.5","src":"ledger","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":5104157,"player":"Victor Wembanyama","team":"SA","stat":"ast","venue":"pickem","book":"PrizePicks","side":"Over","line":2.5}
+{"k":"401910155|5061589|pr","src":"leans","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":5061589,"player":"Yves Missi","team":"NO","stat":"pr","kind":"lean"}
+{"k":"401910155|5061589|pts","src":"leans","game":"401910155","tip":1797811200,"matchup":"SA @ NO","pid":5061589,"player":"Yves Missi","team":"NO","stat":"pts","kind":"lean"}
+{"k":"401910148|4592691|pts|7.5|Over","src":"novig_paper","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4592691,"stat":"pts","line":7.5,"side":"Over","mid":"01a28d1b-209d-7860-b0ce-8d6994659e4d","team":"LAL","player":"Jake LaRavia","pre":false}
+{"k":"401910148|4592691|pts|7.5|Under","src":"novig_paper","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4592691,"stat":"pts","line":7.5,"side":"Under","mid":"01a28d1b-209d-7860-b0ce-8d6994659e4d","team":"LAL","player":"Jake LaRavia","pre":false}
+{"k":"401910148|4592691|pts|8.5|Over","src":"novig_paper","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4592691,"stat":"pts","line":8.5,"side":"Over","mid":"01a28fec-4ba9-7793-b2e7-39d558498a40","team":"LAL","player":"Jake LaRavia","pre":false}
+{"k":"401910148|4592691|pts|8.5|Under","src":"novig_paper","game":"401910148","tip":1797732000,"matchup":"LAL @ DEN","pid":4592691,"stat":"pts","line":8.5,"side":"Under","mid":"01a28fec-4ba9-7793-b2e7-39d558498a40","team":"LAL","player":"Jake LaRavia","pre":false}
