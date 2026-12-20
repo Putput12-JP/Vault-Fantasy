@@ -1,5 +1,5 @@
 {
- "generated": 1797736750,
+ "generated": 1797737366,
  "logged_counted": 47,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -23,7 +23,7 @@
   "p": 0,
   "roi": 0.5598,
   "roi_ci95": [
-   0.2147,
+   0.2152,
    0.8232
   ],
   "units": 12.315,
@@ -34,29 +34,29 @@
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.6957,
+  "beat_close": 0.6667,
   "clv_ci95": [
-   0.7174,
-   2.3261
+   0.6458,
+   2.25
   ],
-  "clv_mean_pts": 1.5,
-  "clv_n": 23,
-  "decided": 23,
-  "graded": 23,
-  "h1_roi": -0.1275,
+  "clv_mean_pts": 1.417,
+  "clv_n": 24,
+  "decided": 24,
+  "graded": 24,
+  "h1_roi": -0.2002,
   "h2_roi": 0.1189,
-  "l": 11,
+  "l": 12,
   "logged": 24,
   "p": 0,
-  "roi": 0.0011,
+  "roi": -0.0406,
   "roi_ci95": [
-   -0.4145,
-   0.4148
+   -0.4392,
+   0.3569
   ],
-  "units": 0.025,
+  "units": -0.975,
   "w": 12,
-  "win_rate": 0.5217,
-  "z_vs_price": -0.02
+  "win_rate": 0.5,
+  "z_vs_price": -0.24
  },
  "under_by_move": {
   "1.5_to_2.0": {
@@ -76,8 +76,8 @@
    "p": 0,
    "roi": 0.174,
    "roi_ci95": [
-    -0.2551,
-    0.6012
+    -0.256,
+    0.6011
    ],
    "units": 3.132,
    "w": 11,
@@ -85,29 +85,29 @@
    "z_vs_price": 0.75
   },
   "2.5_plus": {
-   "beat_close": 0.6,
+   "beat_close": 0.5,
    "clv_ci95": [
-    -0.4,
-    4.2
+    -0.4167,
+    3.5833
    ],
-   "clv_mean_pts": 1.8,
-   "clv_n": 5,
-   "decided": 5,
-   "graded": 5,
+   "clv_mean_pts": 1.417,
+   "clv_n": 6,
+   "decided": 6,
+   "graded": 6,
    "h1_roi": -1.0,
    "h2_roi": -0.369,
-   "l": 4,
+   "l": 5,
    "logged": 6,
    "p": 0,
-   "roi": -0.6214,
+   "roi": -0.6845,
    "roi_ci95": [
     -1.0,
-    0.1357
+    -0.0535
    ],
-   "units": -3.107,
+   "units": -4.107,
    "w": 1,
-   "win_rate": 0.2,
-   "z_vs_price": -1.46
+   "win_rate": 0.1667,
+   "z_vs_price": -1.76
   }
  }
 }
