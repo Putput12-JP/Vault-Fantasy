@@ -112,7 +112,7 @@ class Run(unittest.TestCase):
             gate = __import__('threading').Event()
             with mock.patch.object(at_lock, 'run', lambda *a: gate.wait(5) or 'late'):
                 th = at_lock.start(src, 1, d, d)
-                self.assertEqual(at_lock.finish(th, timeout=0.05), 'novig dry still running after 0s')
+                self.assertEqual(at_lock.finish(th, timeout=0.05), 'novig still running after 0s')
                 gate.set()
                 th.join(5)
 
@@ -147,3 +147,37 @@ class Hook(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class LiveSwitches(unittest.TestCase):
+    """Live at the lock needs the owner's variable and both secrets here, then live_allowed and NOVIG_ALLOW_PRODUCTION in the engine."""
+    def test_live_wanted_needs_the_variable_and_both_secrets(self):
+        full = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'not-a-real-key'}   # any non-blank text; a PEM header here trips check_secrets
+        self.assertTrue(at_lock.live_wanted(full))
+        for k in full:
+            self.assertFalse(at_lock.live_wanted({x: v for x, v in full.items() if x != k}), k)
+        self.assertFalse(at_lock.live_wanted(dict(full, NOVIG_LIVE='true')), 'only the exact value 1 turns it on')
+        self.assertFalse(at_lock.live_wanted(dict(full, NOVIG_KEY_PEM='  ')))
+
+    def test_the_key_file_is_private(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = at_lock._key_file('PEM', d)
+            self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
+            self.assertEqual(open(path).read(), 'PEM\n')
+
+    def test_switches_on_but_live_allowed_false_places_nothing_and_says_so(self):
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env):
+            src = write_plays(d, play())
+            out = at_lock.finish(at_lock.start(src, 1, d, d))           # no novig-bot/config.json here: defaults, live_allowed false
+            self.assertIn('novig live refused', out)
+            self.assertFalse(os.path.exists(os.path.join(d, at_lock.LIVE_LEDGER)))
+            self.assertFalse(os.path.exists(os.path.join(d, at_lock.LEDGER)))
+
+    def test_geo_note(self):
+        now = 1_800_000_000
+        iso = lambda t: __import__('datetime').datetime.fromtimestamp(t, __import__('datetime').timezone.utc).isoformat().replace('+00:00', 'Z')
+        self.assertIsNone(at_lock.geo_note({'code': None, 'expiresAt': iso(now + 48 * 3600)}, now))
+        self.assertIn('expires in 5.0 h', at_lock.geo_note({'code': None, 'expiresAt': iso(now + 5 * 3600)}, now))
+        self.assertIn('GEOLOCATION_EXPIRED', at_lock.geo_note({'code': 'GEOLOCATION_EXPIRED', 'expiresAt': None}, now))
+        self.assertIn('no location pass', at_lock.geo_note({'code': None, 'expiresAt': None}, now))

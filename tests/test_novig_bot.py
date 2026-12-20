@@ -170,8 +170,16 @@ def _doc(*plays):
     return {'plays': {p['id']: p for p in plays}}
 
 
+GEO_OK = {'code': None, 'expiresAt': '2099-01-01T00:00:00Z'}
+
+
 def no_reads(method, url, headers, data):
-    """Default signed-read fake: nothing is known about the order, and nothing goes to the network."""
+    """Default signed-read fake: the location check passes, no outcome has fills, nothing is known about an order, and nothing goes to the network."""
+    path, _, q = url.partition('?')
+    if path.endswith('/v3/account/geolocation'):
+        return 200, GEO_OK
+    if path.endswith('/v3/portfolio/fills') and 'outcome=' in q:
+        return 200, {'items': []}
     return 404, {'code': 'ORDER_NOT_FOUND'}
 
 
@@ -366,6 +374,68 @@ def _pem(t):
     return pem
 
 
+class LiveGuards(unittest.TestCase):
+    """Before a live order: Novig's location check must pass, and the outcome must have no fills on Novig the ledger does not know about."""
+    MKS = [market()]
+    BOOKS = {'m1': book(under_bids=[('0.400', 100000)])}
+
+    def _live(self, t, http):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        posts = []
+
+        class Resp:
+            status_code = 201
+            def json(self):
+                return {'orderId': 'o-1', 'clientId': 'c'}
+
+        def post(url, headers=None, data=None, timeout=None):
+            posts.append(url)
+            return Resp()
+        pem = os.path.join(t, 'k.pem')
+        open(pem, 'wb').write(ed25519.Ed25519PrivateKey.generate().private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                                                                                serialization.NoEncryption()))
+        rc, led = _run(t, [play()], fetcher(self.MKS, self.BOOKS), live=True, env={'NOVIG_KEY_ID': 'key-1', 'NOVIG_KEY_PATH': pem},
+                       post=post, cfg={'live_allowed': True}, http=http)
+        return rc, led, posts
+
+    def test_a_failing_location_check_places_nothing(self):
+        def http(method, url, headers, data):
+            if url.split('?')[0].endswith('/v3/account/geolocation'):
+                return 200, {'code': 'GEOLOCATION_EXPIRED', 'expiresAt': '2026-12-01T00:00:00Z'}
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            rc, led, posts = self._live(t, http)
+            self.assertEqual((rc, posts), (0, []))
+            self.assertEqual(led['geo']['code'], 'GEOLOCATION_EXPIRED')
+            self.assertIn('location check', led['last_skips'][0]['why'])
+
+    def test_fills_on_novig_without_a_ledger_row_block_a_second_order(self):
+        def http(method, url, headers, data):
+            path, _, q = url.partition('?')
+            if path.endswith('/v3/portfolio/fills') and 'outcome=m1-over' in q:
+                return 200, {'items': [{'outcomeId': 'm1-over', 'orderId': 'old', 'qty': 100, 'cost': '0.60'}]}
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            rc, led, posts = self._live(t, http)
+            self.assertEqual((rc, posts), (0, []))
+            row = next(iter(led['rows'].values()))
+            self.assertTrue(row['recovered'] and row['unconfirmed'])
+            self.assertIn('already filled on Novig', led['last_skips'][0]['why'])
+
+    def test_an_unreadable_fills_list_places_nothing(self):
+        def http(method, url, headers, data):
+            path, _, q = url.partition('?')
+            if path.endswith('/v3/portfolio/fills') and 'outcome=' in q:
+                return 503, {'code': 'UNAVAILABLE'}
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            rc, led, posts = self._live(t, http)
+            self.assertEqual((rc, posts), (0, []))
+            self.assertEqual(led['rows'], {})
+            self.assertIn('could not check Novig fills', led['last_skips'][0]['why'])
+
+
 class Exchange:
     """Fake signed reads: GET /v3/orders/{id} and GET /v3/portfolio/fills?order={id}. `orders` maps id -> status (or a list of
     statuses, one per read), `fills` maps id -> fill rows (or a list of answers, one per read)."""
@@ -381,6 +451,10 @@ class Exchange:
         assert method == 'GET', method                                # confirmation only reads
         assert headers['Novig-Signature'] and headers['Novig-Key-Id']
         path, _, q = url.partition('?')
+        if path.endswith('/v3/account/geolocation'):
+            return 200, GEO_OK
+        if path.endswith('/v3/portfolio/fills') and 'outcome=' in q:
+            return 200, {'items': []}
         if '/v3/orders/' in path:
             oid = path.rsplit('/', 1)[1]
             if oid not in self.orders:

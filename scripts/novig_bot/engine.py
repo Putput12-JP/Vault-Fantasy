@@ -157,6 +157,15 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                       if r.get('mode') == mode and r.get('settled') and now - r.get('settled_at', 0) < 86400 and r['pnl_usd'] < 0)
     if not halted and lost_today >= cfg['caps']['daily_loss_stop_usd']:
         halted = 'daily loss stop ($%.2f lost in 24h)' % lost_today
+    if mode == 'live':
+        from .account import ReadError
+        try:
+            geo = reader.geolocation()
+        except ReadError as e:
+            geo = {'code': 'READ_FAILED ' + str(e.reason), 'expiresAt': None}
+        led['geo'] = dict(geo, read_at=int(now))
+        if geo.get('code') and not halted:            # orders would answer 451: place none, and say why
+            halted = 'location check: %s' % geo['code']
     cat = Catalog(host, fetch, pace, sleep)
     cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     out = []
@@ -182,6 +191,16 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             continue
         from . import exec_live
         prev_attempts = (led['rows'].get(key) or {}).get('attempts', 0)
+        try:
+            prior = reader.outcome_fills(row['outcome_id'])
+        except Exception as e:                       # cannot tell whether this outcome already filled: do not risk a second order
+            out[-1] = dict(row, action='skip', why='could not check Novig fills: %s' % safe_error(e))
+            continue
+        if prior:                                    # filled on Novig but not in this ledger (a lost commit): record it, place nothing
+            led['rows'][key] = dict(row, attempts=prev_attempts, unconfirmed=True, filled=row['qty'], recovered=True,
+                                    error='fills on Novig for this outcome with no ledger row; counted at the limit until confirmed')
+            out[-1] = dict(row, action='skip', why='already filled on Novig (%d fills)' % len(prior))
+            continue
         try:
             body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post)
         except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks

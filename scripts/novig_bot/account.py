@@ -135,6 +135,18 @@ class Reader:
     def fills(self, limit=100):
         return self._page(self.get('/v3/portfolio/fills', 'limit=%d' % limit), 'items')
 
+    def outcome_fills(self, outcome_id, limit=100):
+        """This account's fills on one outcome. The bot's ledger is its only guard against a second order (Novig never checks clientId), and on
+        the recorder that ledger is only as safe as the last nba-data commit, so a live order first asks Novig whether this outcome already filled."""
+        rows = self._page(self.get('/v3/portfolio/fills', 'outcome=%s&limit=%d' % (outcome_id, limit)), 'items')
+        return [f for f in rows if f.get('outcomeId') in (None, outcome_id)]
+
+    def geolocation(self):
+        """{'code', 'expiresAt'}: the 451 code a placement would answer now (None while placements pass) and when the newest device pass expires.
+        A key has no location of its own: it uses the account's newest device check (open the Novig app in a permitted state at least every 3 days)."""
+        d = self.get('/v3/account/geolocation')
+        return {'code': d.get('code'), 'expiresAt': d.get('expiresAt')}
+
 
 def snapshot(reader):
     """One read of the account, as plain numbers in dollars. Raises ReadError. Never carries ids or raw responses."""
