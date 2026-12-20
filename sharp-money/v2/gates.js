@@ -38,6 +38,7 @@
        (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
        Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
     NBA_7PRESET_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: forward-only from the Dec 19 slate, so no play through Dec 18 is altered
+    NBA_M6_CAP2_SINCE: 1797746400, // Dec 20, 2026 12:00 AM Central: nba-m6-edge goes from 5 a night to 10 a night with at most 2 per game (owner's decision, docs/nba-m6-edge-prereg.md addendum). Forward-only: nights before keep 5, no per-game limit
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
     PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
     PRESET7_MAX_PRICE_P: 0.70,      // price cap: implied probability of the stored sportsbook price must be <= 0.70 (-233 or shorter; 0.70 passes, 1e-9 tolerance). No price, no play.
@@ -495,7 +496,8 @@
       });
     }
     rows.forEach(p => { if (p && p.rebCapOut) out.add(p.id) });
-    /* nba-m6-edge: at most 1 prop per player per night and at most M6_CAP (5) a night, earlier tip first, then first-sight calibrated edge. */
+    /* nba-m6-edge: at most 1 prop per player per night, at most m6PerGame per game, and at most m6Cap a night (5, no game limit; 10 and 2 per game from
+       NBA_M6_CAP2_SINCE), earlier tip first, then first-sight calibrated edge. */
     const m6 = {};
     rows.filter(p => p && p.rule === 'nba-m6-edge' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.m6CapOut).forEach(p => (m6[nightOf(p.start)] || (m6[nightOf(p.start)] = [])).push(p));
     for (const list of Object.values(m6)) {
@@ -507,8 +509,11 @@
         if (pid) seenPid.add(pid);
         dedup.push(p);
       });
-      const g = {}; dedup.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
-      let slots = M6_CAP;
+      const perG = m6PerGame(list[0].start), inGame = {}, gameOf = p => (p.prop && p.prop.gid) || (p.game && p.game.gk) || p.start;
+      const capped = [];
+      dedup.forEach(p => { const k = gameOf(p); if ((inGame[k] || 0) >= perG) { out.add(p.id); return } inGame[k] = (inGame[k] || 0) + 1; capped.push(p) });
+      const g = {}; capped.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = m6Cap(list[0].start);
       Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
         const rs = g[start], lock = start - GATES.NBA_LOCK_MIN * 60;
         const early = rs.filter(p => p.firstSeen <= lock).sort((a, b) => me(b) - me(a)), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
@@ -563,7 +568,8 @@
        nba-ast-a    [Retired forward-only 2026-12-10] NBA prop: legacy Assists A- over with 3-4/5 signals. Stopped at 0-2 (-2.00u); settled rows remain
                     in the Play Record (not in ruleHeld).
        nba-m6-edge  NBA prop: M6 Symmetric Grade v2 (B+, A-, A, A+) on the M6 model's side with 75/25 closing calibrated edge >= 2% at -100 or shorter
-                    (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night,
+                    (price >= 50%), at the main line (nba/scripts/prop_rules.py). Max 1 prop per player per night and capped at M6_CAP (5) a night (from
+                    NBA_M6_CAP2_SINCE, Dec 20 2026: 10 a night and max 2 per game),
                     ranked by calibrated edge, then Grade v2, then better price; locks 15 min before each game's tip. Registered 2026-12-10 (docs/nba-m6-edge-prereg.md).
        nba-7preset  NBA prop: the side meets at least one of the 7 Props-board presets (nba/scripts/build_prop_grades.py PRESET_DEFS, judged in prop_rules.py by the board's own
                     preset_fail at the stored sportsbook price). Forward-only from GATES.NBA_7PRESET_SINCE (no backfill); locks 15 min before each game's tip. Volume: GATES.PRESET7_MAX_PER_PLAYER
@@ -579,12 +585,16 @@
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'Retired forward-only 2026-12-19. NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
-    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player and top 5 a night.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
+    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player, max 2 per game and top 10 a night (5 a night through Dec 19).', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
     'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Forward-only from registration (2026-12-18). The presets\u2019 own records are largely in-sample, so the live record is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more (retired forward-only 2026-12-11).', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
-  const M6_GRADES = new Set(['A+', 'A', 'A-', 'B+']), M6_MIN_EDGE = 0.02, M6_MIN_PRICE = 0.50, M6_CAP = 5, M6_GRADE_RANK = { 'A+': 4, 'A': 3, 'A-': 2, 'B+': 1 };
+  /* nba-m6-edge volume by night (a game's tip, so every game of one night is on the same side of the cut): before NBA_M6_CAP2_SINCE 5 a night and no
+     per-game limit; from it 10 a night and at most 2 per game. */
+  const m6Cap = start => start >= GATES.NBA_M6_CAP2_SINCE ? M6_CAP2 : M6_CAP;
+  const m6PerGame = start => start >= GATES.NBA_M6_CAP2_SINCE ? M6_PER_GAME2 : Infinity;
+  const M6_GRADES = new Set(['A+', 'A', 'A-', 'B+']), M6_MIN_EDGE = 0.02, M6_MIN_PRICE = 0.50, M6_CAP = 5, M6_CAP2 = 10, M6_PER_GAME2 = 2, M6_GRADE_RANK = { 'A+': 4, 'A': 3, 'A-': 2, 'B+': 1 };
   /* CFB Novig's in-sample record, rebuilt from the stored Play, Watch and Passed rows logged before the rule (no row.rules): one row per id (its first
      sighting), CFB at the exchange, first-sight edge at least MIN_EDGE (the rule's own test), settled. Used by the Record card and by the chip below. */
   function cfbNovigRebuild(lists) {
@@ -703,20 +713,23 @@
       });
     }
   }
-  /* nba-m6-edge nightly volume controls: max 1 prop per player per night, then top M6_CAP (5) a night ranked by calibrated edge, locked T-15 before tip. */
+  /* nba-m6-edge nightly volume controls: max 1 prop per player per night, then m6PerGame per game, then top m6Cap a night ranked by calibrated edge, locked T-15 before tip. */
   const M6_PLAYER_WHY = 'Another prop for this player has a higher calibrated edge tonight (M6 Edge allows max 1 prop per player per night).';
-  const M6_CAP_WHY = 'Outside tonight\u2019s top ' + M6_CAP + ' M6 Edge plays (ranked by calibrated edge, then Grade v2). The M6 Edge rule is capped at ' + M6_CAP + ' a night.';
+  const M6_CAP_WHY = n => 'Outside tonight\u2019s top ' + n + ' M6 Edge plays (ranked by calibrated edge, then Grade v2). The M6 Edge rule is capped at ' + n + ' a night.';
+  const M6_GAME_WHY = n => 'Two other M6 Edge props in this game have a higher calibrated edge (M6 Edge allows max ' + n + ' props per game).';
   const m6EdgeOf = c => c.m6Edge != null ? c.m6Edge : -9;
   const m6Rank = (a, b) => m6EdgeOf(b) - m6EdgeOf(a) || (M6_GRADE_RANK[b.m6Grade] || 0) - (M6_GRADE_RANK[a.m6Grade] || 0) || a.price.p - b.price.p || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
   function capM6(cs, X) {
     if (!cs.length) return;
-    const done = {}, takenPid = {}, by = {}, seenM6 = new Set();
+    const done = {}, takenPid = {}, takenGame = {}, by = {}, seenM6 = new Set();
     const takeM6 = r => {
       if (!r || r.rule !== 'nba-m6-edge' || r.status === 'void' || r.m6CapOut || seenM6.has(r.id)) return;
       seenM6.add(r.id);
       const nk = nightOf(r.start);
       (done[nk] || (done[nk] = new Set())).add(r.prop ? [r.prop.pid, r.prop.mkt, r.prop.line, r.prop.side].join('|') : r.id);
       if (r.prop && r.prop.pid) (takenPid[nk] || (takenPid[nk] = new Set())).add(r.prop.pid);
+      const gk = (r.prop && r.prop.gid) || (r.game && r.game.gk);
+      if (gk) { const t = takenGame[nk] || (takenGame[nk] = {}); t[gk] = (t[gk] || 0) + 1 }
     };
     Object.values((X.L && X.L.plays) || {}).forEach(takeM6);
     lockLogRows(X).forEach(takeM6);
@@ -724,26 +737,29 @@
     const demote = (c, why) => { c.tier = 'pass'; c.m6Capped = true; delete c.rule; c.reasons = [why]; c.cautions = c.gateCautions || [] };
     const m6CandKey = c => [c.row.pid, c.row.mkt, c.row.line, c.side].join('|');
     for (const [k, list] of Object.entries(by)) {
-      const logged = done[k] || new Set(), pids = new Set(takenPid[k] || []);
+      const logged = done[k] || new Set(), pids = new Set(takenPid[k] || []), games = { ...(takenGame[k] || {}) };
+      const cap = m6Cap(list[0].start), perG = m6PerGame(list[0].start);
       const open = list.filter(c => !logged.has(m6CandKey(c))).sort(m6Rank);
       open.forEach(c => { c.capLock = gameLockOf(c) });
       const dedup = [];
       open.forEach(c => {
         if (pids.has(c.row.pid)) { demote(c, M6_PLAYER_WHY); return }
-        pids.add(c.row.pid); dedup.push(c);
+        const gk = c.row.game;
+        if ((games[gk] || 0) >= perG) { demote(c, M6_GAME_WHY(perG)); return }
+        pids.add(c.row.pid); games[gk] = (games[gk] || 0) + 1; dedup.push(c);
       });
-      const slots = Math.max(0, M6_CAP - logged.size);
-      if (slots === 0) { dedup.forEach(c => demote(c, M6_CAP_WHY)); continue }
+      const slots = Math.max(0, cap - logged.size);
+      if (slots === 0) { dedup.forEach(c => demote(c, M6_CAP_WHY(cap))); continue }
       const ready = dedup.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || m6Rank(a, b));
       const wait = dedup.filter(c => X.now < c.capLock);
-      ready.forEach((c, i) => { if (i >= slots) demote(c, M6_CAP_WHY) });
+      ready.forEach((c, i) => { if (i >= slots) demote(c, M6_CAP_WHY(cap)) });
       let left = Math.max(0, slots - Math.min(slots, ready.length));
       const groups = {};
       wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
       Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
         const gs = groups[start]; /* already in m6Rank order */
         gs.forEach((c, i) => {
-          if (i >= left) { demote(c, M6_CAP_WHY); return }
+          if (i >= left) { demote(c, M6_CAP_WHY(cap)); return }
           c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
         });
         left = Math.max(0, left - gs.length);

@@ -536,7 +536,7 @@ export function reassertFromLockLog(L, log) {
   }
   return n;
 }
-/* After a merge, stamp capOut / rebCapOut / m6CapOut / p7CapOut so a night cannot officially exceed 5 m6-edge (1/player) or the 7 Presets caps. Pre-cut rows are left to capOut's old rule. Rule C (capOut) and nba-reb-a (rebCapOut) are retired forward-only (gates.js NBA_RULEC_RETIRED_SINCE, 2026-12-19): no new row of either is logged, so their stamps only ever apply to rows already in the ledger, which stay as they are. */
+/* After a merge, stamp capOut / rebCapOut / m6CapOut / p7CapOut so a night cannot officially exceed the m6-edge cap (1/player; 5 a night, 10 a night and 2 per game from GATES.NBA_M6_CAP2_SINCE) or the 7 Presets caps. Pre-cut rows are left to capOut's old rule. Rule C (capOut) and nba-reb-a (rebCapOut) are retired forward-only (gates.js NBA_RULEC_RETIRED_SINCE, 2026-12-19): no new row of either is logged, so their stamps only ever apply to rows already in the ledger, which stay as they are. */
 export function stampLedgerCaps(L) {
   if (!L || !L.plays || !gates.capOut) return 0;
   const rows = Object.values(L.plays);
