@@ -152,7 +152,7 @@ if __name__ == '__main__':
 class LiveSwitches(unittest.TestCase):
     """Live at the lock needs the owner's variable and both secrets here, then live_allowed and NOVIG_ALLOW_PRODUCTION in the engine."""
     def test_live_wanted_needs_the_variable_and_both_secrets(self):
-        full = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': '-----BEGIN PRIVATE KEY-----\nx\n-----END PRIVATE KEY-----'}
+        full = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'not-a-real-key'}   # any non-blank text; a PEM header here trips check_secrets
         self.assertTrue(at_lock.live_wanted(full))
         for k in full:
             self.assertFalse(at_lock.live_wanted({x: v for x, v in full.items() if x != k}), k)
