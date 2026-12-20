@@ -1,71 +1,73 @@
 # Player-prop retro — week 15
 
-_58 graded props (58 with a projection to score)._
+_105 graded props (105 with a projection to score)._
 
 ## Headline
 
-- **Record:** 31-27 (53.4%) vs 52.4% break-even → profitable
-- **CLV beat-rate:** 48.3% — how often we land on the right side of the closing line
-- **Model vs market log-loss:** 0.7022 vs 0.7055 → **model prices probability better** by 0.0033
+- **Record:** 58-47 (55.2%) vs 52.4% break-even → profitable
+- **CLV beat-rate:** 45.7% — how often we land on the right side of the closing line
+- **Model vs market log-loss:** 0.7104 vs 0.7022 → **market prices probability better** by 0.0082
 
 The closing line is the sharpest number the market posts, so it is our stand-in for "industry tools." Beating it on CLV = real side-selection edge; a worse log-loss = our confidence numbers are still less calibrated than consensus.
 
 ## By market
 
 ```
-rec_yd         n=  15      7-8 46.7% | CLV 60.0% | MAE  24.2 bias -8.68 | edge -0.090
-rec            n=  15      6-9 40.0% | CLV 46.7% | MAE   1.6 bias -0.81 | edge -0.021
-rush_yd        n=   6      4-2 66.7% | CLV 33.3% | MAE  11.3 bias +10.23 | edge +0.190
-rush_att       n=   6      4-2 66.7% | CLV 50.0% | MAE   2.1 bias +1.35 | edge -0.022
-rush_rec_yd    n=   4      3-1 75.0% | CLV 50.0% | MAE  16.3 bias -8.26 | edge   -  
-pass_yd        n=   2      1-1 50.0% | CLV  0.0% | MAE  50.6 bias -50.62 | edge +0.135
-pass_td        n=   2      0-2  0.0% | CLV 50.0% | MAE   0.8 bias -0.84 | edge -0.005
-pass_int       n=   2      1-1 50.0% | CLV 100.0% | MAE   0.7 bias +0.41 | edge   -  
-pass_att       n=   2      2-0 100.0% | CLV 50.0% | MAE   6.8 bias -6.77 | edge +0.040
-pass_cmp       n=   2      2-0 100.0% | CLV 50.0% | MAE   3.8 bias -3.78 | edge +0.183
-pass_rush_yd   n=   2      1-1 50.0% | CLV  0.0% | MAE  40.8 bias -40.81 | edge   -  
+rec_yd         n=  28    14-14 50.0% | CLV 53.6% | MAE  22.7 bias -9.61 | edge -0.067
+rec            n=  28    13-15 46.4% | CLV 46.4% | MAE   1.5 bias -0.74 | edge -0.028
+rush_yd        n=  12      7-5 58.3% | CLV 25.0% | MAE  12.1 bias +5.55 | edge +0.009
+rush_att       n=  11      7-4 63.6% | CLV 45.5% | MAE   2.2 bias +0.92 | edge +0.042
+rush_rec_yd    n=   8      6-2 75.0% | CLV 62.5% | MAE  18.1 bias -9.55 | edge   -  
+pass_yd        n=   3      2-1 66.7% | CLV  0.0% | MAE  37.9 bias -29.59 | edge +0.124
+pass_td        n=   3      1-2 33.3% | CLV 66.7% | MAE   0.7 bias -0.68 | edge +0.041
+pass_rush_yd   n=   3      1-2 33.3% | CLV 33.3% | MAE  37.6 bias -16.81 | edge   -  
+pass_cmp       n=   3      3-0 100.0% | CLV 33.3% | MAE   3.3 bias -3.30 | edge +0.126
+pass_att       n=   3      3-0 100.0% | CLV 33.3% | MAE   5.6 bias -3.37 | edge +0.104
+pass_int       n=   3      1-2 33.3% | CLV 66.7% | MAE   0.9 bias +0.66 | edge   -  
 ```
 
 ## By position
 
 ```
-RB     n=  20     12-8 60.0% | CLV 40.0% | MAE  11.4 bias -3.31 | edge +0.012
-QB     n=  16     10-6 62.5% | CLV 50.0% | MAE  14.2 bias -11.51 | edge +0.124
-WR     n=  14      6-8 42.9% | CLV 64.3% | MAE  12.6 bias -2.11 | edge -0.073
-TE     n=   8      3-5 37.5% | CLV 37.5% | MAE  13.4 bias -3.83 | edge -0.064
+RB     n=  41    26-15 63.4% | CLV 46.3% | MAE  10.7 bias -3.75 | edge +0.009
+WR     n=  26    12-14 46.2% | CLV 53.8% | MAE  13.4 bias -3.47 | edge -0.053
+QB     n=  24    14-10 58.3% | CLV 41.7% | MAE  12.5 bias -4.90 | edge +0.071
+TE     n=  14      6-8 42.9% | CLV 35.7% | MAE  11.7 bias -6.22 | edge -0.064
 ```
 
 ## Over vs under
 
 ```
-over   n=  38    22-16 57.9% | CLV 44.7% | MAE  13.3 bias -3.89 | edge +0.002
-under  n=  20     9-11 45.0% | CLV 55.0% | MAE  11.6 bias -8.14 | edge +0.005
+over   n=  72    44-28 61.1% | CLV 43.1% | MAE  11.3 bias -1.82 | edge +0.004
+under  n=  33    14-19 42.4% | CLV 51.5% | MAE  13.1 bias -9.63 | edge -0.036
 ```
 
 ## Calibration (model P(over) → realized)
 
 ```
       bucket    n   pred  actual
-0.50-0.55     18  0.522   0.444
-0.55-0.60     10  0.576   0.600
-0.60-0.65      8  0.626   0.500  << overconfident
-0.65-0.70      5  0.670   0.800
-0.70-0.80      1  0.765   0.000  << overconfident
+0.50-0.55     32  0.524   0.531
+0.55-0.60     18  0.575   0.556
+0.60-0.65     16  0.626   0.625
+0.65-0.70      6  0.667   0.833
+0.70-0.80      4  0.725   0.000  << overconfident
 ```
 
 ## Best category
 
 Ranked by demonstrated edge (sample-shrunk log-loss + CLV, collapsed when the two disagree), so a lucky small-sample market can't top it.
 
-- **Best market: rec_yd** — 7-8 (46.7%), CLV 60.0%, log-loss edge -0.090, projection MAE 24.2.
-- **Best position: QB** — 10-6 (62.5%), CLV 50.0%, log-loss edge +0.124, projection MAE 14.2.
+- **Best market: rush_rec_yd** — 6-2 (75.0%), CLV 62.5%, log-loss edge   -  , projection MAE 18.1.
+- **Best position: QB** — 14-10 (58.3%), CLV 41.7%, log-loss edge +0.071, projection MAE 12.5.
 
 ## Flags
 
-- **[bias]** rec_yd: UNDER-projects by 8.7 (15 props, MAE 24.2) — systematic, not noise
-- **[vs-market]** rec_yd: market prices it better (log-loss +0.090 worse) — defer / blend toward the line
-- **[bias]** rec: UNDER-projects by 0.8 (15 props, MAE 1.6) — systematic, not noise
-- **[luck]** rush_yd: 4-2 looks hot but CLV beat-rate 33.3% — the close moved against us, this is variance not edge
+- **[bias]** rec_yd: UNDER-projects by 9.6 (28 props, MAE 22.7) — systematic, not noise
+- **[vs-market]** rec_yd: market prices it better (log-loss +0.067 worse) — defer / blend toward the line
+- **[bias]** rec: UNDER-projects by 0.7 (28 props, MAE 1.5) — systematic, not noise
+- **[bias]** rush_yd: OVER-projects by 5.6 (12 props, MAE 12.1) — systematic, not noise
+- **[bias]** rush_att: OVER-projects by 0.9 (11 props, MAE 2.2) — systematic, not noise
+- **[bias]** rush_rec_yd: UNDER-projects by 9.6 (8 props, MAE 18.1) — systematic, not noise
 - **[grades]** grade ladder is non-monotonic vs win% — the letter grade is not separating winners from losers this slice
 
 ---
