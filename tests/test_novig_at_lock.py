@@ -167,7 +167,8 @@ class LiveSwitches(unittest.TestCase):
 
     def test_switches_on_without_allow_production_places_nothing_and_says_so(self):
         env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': ''}
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env), \
+                mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 1}):
             src = write_plays(d, play())
             out = at_lock.finish(at_lock.start(src, 1, d, d))           # the engine refuses the production host before any network read
             self.assertIn('novig live refused', out)
@@ -181,6 +182,26 @@ class LiveSwitches(unittest.TestCase):
         self.assertIn('expires in 5.0 h', at_lock.geo_note({'code': None, 'expiresAt': iso(now + 5 * 3600)}, now))
         self.assertIn('GEOLOCATION_EXPIRED', at_lock.geo_note({'code': 'GEOLOCATION_EXPIRED', 'expiresAt': None}, now))
         self.assertIn('no location pass', at_lock.geo_note({'code': None, 'expiresAt': None}, now))
+
+
+    def test_settings_off_or_unreadable_places_no_live_order(self):
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        for st, why in ((None, 'settings unreadable'), ({'live': False, 'unit_usd': 5.0, 't': 1}, 'turned off')):
+            with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env), \
+                    mock.patch.object(at_lock.S, 'read_remote', return_value=st), \
+                    mock.patch.object(at_lock, 'run', return_value='novig dry: 0 would-buy, 0 skips') as r:
+                src = write_plays(d, play())
+                out = at_lock.finish(at_lock.start(src, 1, d, d))
+                self.assertIn('live off: ' + why, out)
+                self.assertNotIn('live_env', r.call_args.kwargs)
+                self.assertFalse(os.path.exists(os.path.join(d, at_lock.LIVE_LEDGER)))
+
+    def test_live_config_sets_the_unit_through_the_bankroll(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = os.path.join(d, 'c.json')
+            with open(cfg, 'w') as f:
+                json.dump({'unit_pct': 0.01, 'bankroll_usd': 1000}, f)
+            self.assertEqual(json.load(open(at_lock.live_config(cfg, d, 5.0)))['bankroll_usd'], 500.0)
 
 
 class SkipLog(unittest.TestCase):

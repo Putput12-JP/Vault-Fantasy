@@ -64,3 +64,23 @@ def disarm(run=subprocess.run):
         except ArmError:
             pass                                                     # already gone, or not allowed: NOVIG_LIVE=0 has stopped trading either way
     return True
+
+
+def gh_api(args, stdin=None, run=subprocess.run):
+    """`gh api` against this repo ({repo} is filled in). Returns stdout; raises ArmError with a short code on failure."""
+    args = [a.replace('{repo}', REPO) for a in args]
+    try:
+        r = run(['gh', 'api'] + args, input=stdin, capture_output=True, text=True, timeout=TIMEOUT)
+    except FileNotFoundError:
+        raise ArmError('gh_missing')
+    except subprocess.TimeoutExpired:
+        raise ArmError('gh_timeout')
+    if r.returncode != 0:
+        err = (r.stderr or '').lower()
+        if 'auth login' in err or 'not logged' in err:
+            raise ArmError('gh_not_signed_in')
+        if '403' in err or 'resource not accessible' in err:
+            raise ArmError('gh_no_permission')
+        raise ArmError('gh_failed')
+    return r.stdout
+

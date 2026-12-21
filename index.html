@@ -13505,6 +13505,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-21T14:30', tag:'Improved', title:'Novig bot follows your unit',
+    items:['On the NBA Plays tab, the 1u box now also sets how much your Novig bot bets on each play, from the next lock.','Turn off live now stops the bot at the next lock instead of hours later.'] },
   { ts:'2026-12-20T21:00', tag:'New', title:'Connect Novig for live trading',
     items:['Connect Novig has a new Live trading choice: after Novig accepts your key, the bot buys each NBA play on Novig right after it locks, even with your computer off.',
            'Real money: 1 unit a play, at most 10 a night, and it stops for the day after 3 units lost.',

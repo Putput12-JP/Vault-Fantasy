@@ -86,6 +86,8 @@ The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after 
 2. Repository variable `NOVIG_ALLOW_PRODUCTION` = `1` (real money).
 3. Repository variable `NOVIG_LIVE` = `1` (the on switch; set it back to anything else to go dry again).
 
+**On/off and 1u, read every lock poll:** the switches above are read once, when a recorder run starts (up to about 5.5 hours earlier). So the recorder also reads `novig/settings.json` on `nba-data` (`{"live": true, "unit_usd": 5}`) before every pass, and places no live order unless it says `live: true`; a missing or unreadable file also means no live orders. The local bot writes it through `gh`: Connect (live on, with the page's 1u), the page's **1u = $** box (`POST /unit`, 1 to 100 dollars; every cap scales with it), and Turn off live / Disconnect (live off, written before the variables and secrets are removed).
+
 Repository variable `NOVIG_BOT_KILL` = `1` stops new orders at the next order. Live rows go to `novig/bot_live_ledger.json` on `nba-data`, dry rows to `novig/bot_dry_ledger.json`. The run log prints `novig LIVE: N orders, M skips` or `novig dry: ...` after each lock poll.
 
 ## Known limits

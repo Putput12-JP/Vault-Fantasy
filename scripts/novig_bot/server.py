@@ -9,6 +9,7 @@ Two write routes exist for the Connect Novig modal, and only these two (credenti
     POST /disconnect  deletes the saved key and connection
     POST /connect     with "live": true (production host only): after the check and the local save, arm.py saves the key to the repo's encrypted
                       GitHub secrets through the signed-in `gh` and turns on live trading at the recorder's T-15 lock
+    POST /unit        sets the bot's 1u in dollars (novig/settings.json on nba-data; the recorder uses it from the next lock poll)
     POST /live_off    turns live trading off (NOVIG_LIVE=0) and deletes the key from GitHub; the local read-only key stays
 All need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
 the key id. None places an order: orders are placed only by the recorder (at_lock.py), under its caps, loss stop and kill switch.
@@ -22,7 +23,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from scripts.polymarket_bot.server import ORIGINS
 
-from . import account as A, arm as ARM, config as C, credentials as K, ledger as L
+from . import account as A, arm as ARM, config as C, credentials as K, ledger as L, settings as S
 from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
@@ -30,7 +31,8 @@ KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'q
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
 MAX_BODY = 8192
-WRITE_PATHS = ('/connect', '/disconnect', '/live_off')
+WRITE_PATHS = ('/connect', '/disconnect', '/live_off', '/unit')
+SETTINGS_FILE = 'novig_settings.json'   # local copy of what was last written to novig/settings.json on nba-data
 LIVE_FILE = 'novig_live.json'          # local note that this computer armed live trading on the recorder (no secret in it)
 
 
@@ -102,9 +104,42 @@ def state(led, cfg, bal, env=None, now=None, source=None):
     }
 
 
-def make_handler(config_path, state_path, extra_origins=(), env=None, http=None, arm=ARM):
+def _real_put(s):
+    return S.write_remote(s, lambda a, stdin=None: ARM.gh_api(a, stdin=stdin))
+
+
+def make_handler(config_path, state_path, extra_origins=(), env=None, http=None, arm=ARM, put_settings=None):
     allowed = ORIGINS | set(extra_origins)
     live_file = os.path.join(os.path.dirname(os.path.abspath(state_path)), LIVE_FILE)
+    settings_file = os.path.join(os.path.dirname(os.path.abspath(state_path)), SETTINGS_FILE)
+    put_settings = put_settings or _real_put
+
+    def local_settings():
+        try:
+            with open(settings_file) as f:
+                return S.valid(json.load(f))
+        except (OSError, ValueError):
+            return None
+
+    def save_local(s):
+        os.makedirs(os.path.dirname(settings_file), exist_ok=True)
+        with open(settings_file, 'w') as f:
+            json.dump(s, f)
+
+    def push(live, unit):
+        """Write novig/settings.json on nba-data and keep a local copy. Returns True, or False if GitHub could not be written."""
+        s = {'live': bool(live), 'unit_usd': unit}
+        try:
+            s = put_settings(s) or s
+            ok = True
+        except Exception:
+            ok = False
+        save_local(dict(s, t=int(time.time())))
+        return ok
+
+    def unit_now(cfg_unit):
+        ls = local_settings()
+        return ls['unit_usd'] if ls else cfg_unit
 
     def armed():
         try:
@@ -192,7 +227,10 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                 self.end_headers()
                 return
             e, src = effective()
-            st = state(L.load(state_path), C.load(config_path, e), bal(), e, source=src)
+            cfg = C.load(config_path, e)
+            ls = local_settings()
+            st = state(L.load(state_path), S.scale(cfg, ls['unit_usd']) if ls else cfg, bal(), e, source=src)
+            st['live_settings'] = ls
             st['live_armed'] = armed()
             self._json(200, st)
 
@@ -233,7 +271,23 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             d = self._body()
             if d is None:
                 return
+            if path == '/unit':
+                try:
+                    unit = S.parse_unit(d.get('unit_usd'))
+                except ValueError:
+                    self._json(400, {'ok': False, 'error': 'invalid_unit', 'message': 'invalid unit'})
+                    return
+                on = armed()
+                ok = push(on, unit)
+                cache['t'] = 0
+                if not ok:
+                    self._json(502, {'ok': False, 'error': 'settings_failed', 'message': 'settings failed', 'unit_usd': unit})
+                    return
+                self._json(200, {'ok': True, 'unit_usd': unit, 'live': on})
+                return
+            immediate = None
             if path in ('/live_off', '/disconnect') and armed():
+                immediate = push(False, unit_now(C.load(config_path, base())['unit_usd']))   # the recorder stops at the next lock poll
                 try:
                     arm.disarm()
                 except arm.ArmError as e:                     # live could not be turned off: keep everything as it is and say so
@@ -241,10 +295,12 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     return
                 set_armed(False)
             if path == '/live_off':
-                self._json(200, {'ok': True, 'live': False})
+                self._json(200, {'ok': True, 'live': False, 'immediate': immediate})
                 return
             if path == '/disconnect':
                 gone = store.clear()
+                if os.path.exists(settings_file):
+                    os.remove(settings_file)
                 cache['t'] = 0
                 self._json(200, {'ok': True, 'connected': False, 'removed': gone})
                 return
@@ -275,6 +331,13 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
                     return
                 set_armed(True)
+                try:
+                    unit = S.parse_unit(d['unit_usd']) if d.get('unit_usd') is not None else unit_now(C.load(config_path, base())['unit_usd'])
+                except ValueError:
+                    unit = unit_now(C.load(config_path, base())['unit_usd'])
+                if not push(True, unit):                       # secrets are set, but the recorder trades only once this file says live
+                    self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': 'settings_failed', 'message': 'settings failed'})
+                    return
             out = {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'}
             if live:
                 out['live'] = True

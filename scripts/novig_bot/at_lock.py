@@ -28,7 +28,7 @@ import time
 
 from scripts.polymarket_bot.http import get_json
 
-from . import engine, ledger as L
+from . import settings as S, engine, ledger as L
 
 HOST = 'https://api.novig.com'
 LEDGER = os.path.join('novig', 'bot_dry_ledger.json')     # under the recorder's nba-data root; the recorder already commits novig/
@@ -49,7 +49,7 @@ def live_wanted(environ=None):
     return e.get('NOVIG_LIVE') == '1' and bool(e.get('NOVIG_KEY_ID')) and bool((e.get('NOVIG_KEY_PEM') or '').strip())
 
 
-def live_config(config, tmp):
+def live_config(config, tmp, unit_usd=None):
     """The repo config with live_allowed true: on the recorder NOVIG_LIVE=1 is the owner's switch (set from the Connect Novig modal). Every other
     setting (caps, loss stop, kill switch, triggers) comes from novig-bot/config.json unchanged."""
     import json
@@ -58,6 +58,8 @@ def live_config(config, tmp):
         with open(config) as f:
             cfg = json.load(f)
     cfg['live_allowed'] = True
+    if unit_usd:                                         # 1u from novig/settings.json: unit_usd = bankroll_usd x unit_pct, so set the bankroll
+        cfg['bankroll_usd'] = round(unit_usd / float(cfg.get('unit_pct') or 0.01), 2)
     path = os.path.join(tmp, 'config_live.json')
     with open(path, 'w') as f:
         json.dump(cfg, f)
@@ -154,15 +156,22 @@ def start(plays_path, poll_t, data_root, workspace):
     live = live_wanted()
 
     def work():
+        nonlocal live
         try:
+            note = ''
+            if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
+                st = S.read_remote(data_root)
+                if st is None or not st['live']:
+                    live = False
+                    note = ' (live off: %s)' % ('settings unreadable' if st is None else 'turned off')
             if live:
                 e = os.environ
-                config_live = live_config(config, tmp)
+                config_live = live_config(config, tmp, st['unit_usd'])
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
                         'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', '')}
                 box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv)
             else:
-                box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config)
+                box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config) + note
         except BaseException as e:                       # the bot must never take the lock down
             box['out'] = 'novig %s skipped %s %s' % ('live' if live else 'dry', type(e).__name__, str(e)[:200])
         finally:
