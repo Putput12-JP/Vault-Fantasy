@@ -83,3 +83,27 @@ body.sb-rail .sb-head{padding:0}
 .sb-a.sb-sub{padding-left:22px;font-size:12.5px}
 .sb-a.sb-sub .sb-ic svg{width:14px;height:14px}
 body.sb-rail .sb-a.sb-sub{padding-left:0}
+
+/* ── Page groups open and shut like dropdowns (football-sidebar.js). The header keeps .sb-secl, so the icon rail
+   still draws it as a 1px divider; in the rail every page shows. */
+.sb-grp{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px 6px 8px;border-radius:8px;cursor:pointer;color:var(--sb-fg);font:500 13.5px/1.4 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;transition:background-color .12s ease}
+.sb-grp:hover{background:var(--sb-hov)}
+.sb-grp:focus-visible{outline:2px solid var(--sb-fg3);outline-offset:1px}
+.sb-gt{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 13%,transparent)}
+.sb-gl{flex:1;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-gc{flex:none;display:inline-flex;color:var(--sb-fg3);transition:transform .25s var(--ease-rail,cubic-bezier(.4,0,.2,1))}
+.sb-grpsec.shut .sb-gc{transform:rotate(-90deg)}
+.sb-grpsec{margin-bottom:2px}
+.sb-kids{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s var(--ease-out,cubic-bezier(.22,1,.36,1)),visibility 0s}
+.sb-kin{min-height:0;overflow:hidden;padding:2px 3px 3px 16px}
+.sb-grpsec.shut .sb-kids{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s var(--ease-out,cubic-bezier(.22,1,.36,1)),visibility 0s linear .22s}
+.sb-kin .sb-a.sb-sub{padding-left:10px;font-size:13px}
+.sb-kin .sb-a.sb-sub .sb-ic svg{width:16px;height:16px}
+body.sb-rail .sb-grpsec.shut .sb-kids{grid-template-rows:1fr;visibility:visible}
+body.sb-rail .sb-kin{padding:0}
+body.sb-rail .sb-kin .sb-a.sb-sub{padding-left:0}
+@media(prefers-reduced-motion:reduce){.sb-kids,.sb-grpsec.shut .sb-kids,.sb-gc{transition:none}}
+/* the header is still a .sb-secl, whose "span" rule sets the old uppercase mono label: put the group look back */
+.sb-grp .sb-gl{font:500 13.5px/1.4 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:0;text-transform:none;color:var(--sb-fg)}
+.sb-grp .sb-gt{color:var(--sb-fg2)}
+.sb-grp .sb-gc{color:var(--sb-fg3)}
