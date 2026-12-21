@@ -34,7 +34,7 @@ Only `pts`, `pra` and `ast` market types are verified against the gateway (`matc
 2. The market is found by game start time and normalised player name, not by parsing slugs. Zero or more than one match: skip.
 3. **The price rule.** The play was logged at a price (for example bet365 -112 = 52.8%). The bot buys only while `ask + modelled fee` is at or under that logged probability, so the economics stay at or better than the record. No new threshold.
 4. Flat staking: **1u = bankroll x 1%**. With the $1,000 bankroll in the config that is **$10**, held fixed as dollars and re-based by hand (monthly), so a losing streak does not shrink the unit mid-night. Every trigger is 1u (`weight` in the config). No ladder and no Kelly: the records are flat 1u, and the old 1u to 5u ladder did not predict results forward. Whole contracts, walking the book as deep as the price rule allows. The order is a limit at the deepest acceptable level, **immediate-or-cancel**, so nothing rests.
-5. Caps, in units (converted to dollars from the unit): 1u per play, 1u per market, 18u per night and 18u open (every official play: 10 M6 Edge + 8 7 Presets a night), and a 3u loss stop over 24 hours. Configuration, not fitted.
+5. Caps, in units (converted to dollars from the unit): 1u per play, 1u per market, 10u per night and 10u open (every official play: 10 a night across M6 Edge and 7 Presets), and a 3u loss stop over 24 hours. Configuration, not fitted.
 
 ## Keys and the Plays page
 

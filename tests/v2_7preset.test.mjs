@@ -11,6 +11,7 @@ import { logPlays, stampLedgerCaps } from '../scripts/track-v2-plays.mjs';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 const G = gates.GATES;
+G.NBA_SHARED_CAP_SINCE = Infinity;   // these tests cover the 7 Presets rule's own caps; the shared cap is tests/v2_shared_cap.test.mjs
 const NOW = 1_800_000_000, TIP = NOW + 600;
 const DK = (line, o, u) => ['DraftKings', line, o, u, line, '+100', NOW - 900], PIN = (line, o, u) => ['Pinnacle', line, o, u, line, '-110', NOW - 900];
 const withCaps = (cap, per, fn) => { const a = [G.PRESET7_NIGHTLY_CAP, G.PRESET7_MAX_PER_PLAYER]; G.PRESET7_NIGHTLY_CAP = cap; G.PRESET7_MAX_PER_PLAYER = per; try { fn() } finally { [G.PRESET7_NIGHTLY_CAP, G.PRESET7_MAX_PER_PLAYER] = a } };
@@ -186,4 +187,21 @@ test('stored per-player cap keeps the earlier tip, even when the later play rank
     const oe = gates.capOut(Object.values(E.plays));
     assert.ok(oe.has('lo') && !oe.has('hi'), 'same tip: the better-ranked play is kept');
   });
+});
+
+test('shared cap (live): M6 Edge takes a game\'s 2 slots first, a 7 Presets play there passes with the shared reason', () => {
+  const was = G.NBA_SHARED_CAP_SINCE; G.NBA_SHARED_CAP_SINCE = 0;
+  try {
+    const N = board([
+      { pid: 61, stat: 'pts', grade: 'A', pcal: 0.60 },
+      { pid: 62, stat: 'pts', grade: 'A', pcal: 0.59 },
+      { pid: 63, stat: 'reb', ids: ['a', 'b', 'c'], pts: 7, edge: 0.05 },
+    ]);
+    N.rules.rows['g1|61|pts'].length = 10; N.rules.rows['g1|62|pts'].length = 10;   // M6 only, no preset block
+    const r = build(N);
+    const plays = r.all.filter(c => /^P7 /.test(c.title) && c.tier === 'play').map(c => c.rule + ':' + c.row.pid).sort();
+    assert.deepEqual(plays, ['nba-m6-edge:nba:61', 'nba-m6-edge:nba:62']);
+    const x = r.all.find(c => c.row && c.row.pid === 'nba:63' && c.p7Capped);
+    assert.ok(x, 'the 7 Presets play is capped'); assert.match(x.reasons[0], /per game across both rules, M6 Edge first/);
+  } finally { G.NBA_SHARED_CAP_SINCE = was; }
 });

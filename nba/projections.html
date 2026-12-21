@@ -15392,8 +15392,8 @@ const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
   all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out. Only the two active rules count here.',
-  'nba-m6-edge': 'Registered Dec 10. Max 1 prop per player, 2 per game and 10 a night from Dec 19 (5 a night before), locked 15 minutes before each tip. A play that Rule C or Rebounds A would have taken goes here first.',
-  'nba-7preset': 'Starts Dec 19, so it begins at 0-0. Top 8 a night (rolling, locked 15 minutes before each tip), 1 per player, -233 max price. A side that is not an M6 Edge play can land here.'
+  'nba-m6-edge': 'Registered Dec 10. 10 a night across M6 Edge and 7 Presets (one shared cap, M6 Edge first in each game), max 2 per game and 1 per player across both, from Dec 10, locked 15 minutes before each tip. A play that Rule C or Rebounds A would have taken goes here first.',
+  'nba-7preset': 'Shares the 10-a-night cap with M6 Edge from Dec 10 and fills a game\u2019s spots after M6 Edge. 1 per player across both rules, -233 max price, locked 15 minutes before each tip. Dec 10-19 plays were added later at stored lock prices.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');

@@ -239,13 +239,13 @@ class Decide(unittest.TestCase):
     def test_caps(self):
         big = {'m1': book(under_bids=[('0.400', 100000)])}
         led = {'rows': {'dry|x': {'mode': 'dry', 'start': START, 'cost_usd': 5.0, 'market_id': 'other'}}}
-        self.assertEqual(self._decide(play(), [market()], big, led=led)['action'], 'order')           # $5 of a $180 night (18u: 10 M6 Edge + 8 7 Presets)
-        led['rows']['dry|x']['cost_usd'] = 180.0
+        self.assertEqual(self._decide(play(), [market()], big, led=led)['action'], 'order')           # $5 of a $100 night (10u: 10 a night across M6 Edge and 7 Presets)
+        led['rows']['dry|x']['cost_usd'] = 100.0
         self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # night full
         led['rows']['dry|x'].update(cost_usd=10.0, market_id='m1')
         self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # market full
         led['rows']['dry|x'].update(market_id='o', start=START + 86400 * 3, cost_usd=10.0, mode='dry', filled=1)
-        for i in range(17):                                                                          # with x: 18 x $10 = the $180 open cap
+        for i in range(9):                                                                           # with x: 10 x $10 = the $100 open cap
             led['rows']['dry|y%d' % i] = {'mode': 'dry', 'start': START + 86400 * (4 + i), 'cost_usd': 10.0, 'filled': 1, 'market_id': 'z%d' % i}
         self.assertEqual(self._decide(play(), [market()], big, led=led)['why'], 'cap reached')         # open exposure full
 

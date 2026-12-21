@@ -37,7 +37,10 @@
        Volume + price controls chosen by Jacob 2026-12-18 (nightly-cap backtest, largely in-sample): top 8 a night, 1 per player, -233 price cap. null would mean no limit. The Python copy is nba/scripts/preset7_config.py
        (the Polymarket bot reads that one); tests/test_nba_7preset.py fails if the two differ. Change both together, nowhere else.
        Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
-    NBA_7PRESET_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: forward-only from the Dec 19 slate, so no play through Dec 18 is altered
+    NBA_7PRESET_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central (was Dec 19): moved back with NBA_SHARED_CAP_SINCE so the Dec 10-18 7 Presets back-adds count (owner's decision, Dec 20)
+    NBA_SHARED_CAP_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central: nba-m6-edge and nba-7preset share one cap, SHARED_CAP a night, SHARED_PER_GAME per game, 1 per player across both, M6 Edge first in each game (owner's decision Dec 20, re-marked back to Dec 10: docs/nba-m6-edge-prereg.md)
+    SHARED_CAP: 10,
+    SHARED_PER_GAME: 2,
     NBA_M6_CAP2_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: nba-m6-edge goes from 5 a night to 10 a night with at most 2 per game (owner's decision, docs/nba-m6-edge-prereg.md addendum). Set to Dec 19 so the Dec 19 back-add (no M6 play locked that night: prop_rules crash) is judged under it; nights before keep 5, no per-game limit
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
     PRESET7_MAX_PER_PLAYER: 1,      // most nba-7preset plays on one player a night, any stat or side (null = no limit)
@@ -499,7 +502,7 @@
     /* nba-m6-edge: at most 1 prop per player per night, at most m6PerGame per game, and at most m6Cap a night (5, no game limit; 10 and 2 per game from
        NBA_M6_CAP2_SINCE), earlier tip first, then first-sight calibrated edge. */
     const m6 = {};
-    rows.filter(p => p && p.rule === 'nba-m6-edge' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.m6CapOut).forEach(p => (m6[nightOf(p.start)] || (m6[nightOf(p.start)] = [])).push(p));
+    rows.filter(p => p && p.rule === 'nba-m6-edge' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.m6CapOut && !sharedNight(p.start)).forEach(p => (m6[nightOf(p.start)] || (m6[nightOf(p.start)] = [])).push(p));
     for (const list of Object.values(m6)) {
       const me = p => p.first && p.first.m6Edge != null ? p.first.m6Edge : (p.first && p.first.worst != null ? p.first.worst : -9);
       const seenPid = new Set(), dedup = [];
@@ -525,7 +528,7 @@
     rows.forEach(p => { if (p && p.m6CapOut) out.add(p.id) });
     /* nba-7preset: PRESET7_MAX_PER_PLAYER per player per night, the earlier tip first (then p7Rank when tips are equal), as nba-m6-edge, so a play that already locked is never dropped for a later one; then PRESET7_NIGHTLY_CAP a night, earlier tip first, then p7Rank. No limit while either is null. */
     const p7 = {};
-    rows.filter(p => p && p.rule === 'nba-7preset' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && p.firstSeen >= GATES.NBA_7PRESET_SINCE && !p.p7CapOut).forEach(p => (p7[nightOf(p.start)] || (p7[nightOf(p.start)] = [])).push(p));
+    rows.filter(p => p && p.rule === 'nba-7preset' && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && p.firstSeen >= GATES.NBA_7PRESET_SINCE && !p.p7CapOut && !sharedNight(p.start)).forEach(p => (p7[nightOf(p.start)] || (p7[nightOf(p.start)] = [])).push(p));
     for (const list of Object.values(p7)) {
       const seenN = {}, dedup = [];
       list.slice().sort((a, b) => a.start - b.start || p7RowRank(a, b) || a.firstSeen - b.firstSeen).forEach(p => {
@@ -545,8 +548,36 @@
       });
     }
     rows.forEach(p => { if (p && p.p7CapOut) out.add(p.id) });
+    /* From NBA_SHARED_CAP_SINCE, nba-m6-edge and nba-7preset share one cap: 1 per player across both, SHARED_PER_GAME per game, SHARED_CAP a night,
+       game by game in tip order, M6 Edge first in each game, then each rule's own ranking. */
+    const sh = {};
+    rows.filter(p => p && (p.rule === 'nba-m6-edge' || p.rule === 'nba-7preset') && p.status !== 'void' && p.firstSeen >= GATES.NBA_T15_SINCE && !p.m6CapOut && !p.p7CapOut && sharedNight(p.start))
+      .forEach(p => (sh[nightOf(p.start)] || (sh[nightOf(p.start)] = [])).push(p));
+    for (const list of Object.values(sh)) {
+      const ord = (a, b) => sharedPri(a.rule) - sharedPri(b.rule) || (a.rule === 'nba-m6-edge' ? m6RowEdge(b) - m6RowEdge(a) : p7RowRank(a, b)) || a.firstSeen - b.firstSeen;
+      const seenPid = new Set(), inGame = {}, gameOf = p => (p.prop && p.prop.gid) || (p.game && p.game.gk) || p.start, kept = [];
+      list.slice().sort((a, b) => a.start - b.start || ord(a, b)).forEach(p => {
+        const pid = p.prop && p.prop.pid, k = gameOf(p);
+        if (pid && seenPid.has(pid)) { out.add(p.id); return }
+        if ((inGame[k] || 0) >= GATES.SHARED_PER_GAME) { out.add(p.id); return }
+        if (pid) seenPid.add(pid);
+        inGame[k] = (inGame[k] || 0) + 1; kept.push(p);
+      });
+      const g = {}; kept.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
+      let slots = GATES.SHARED_CAP;
+      Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
+        const rs = g[start], lock = start - GATES.NBA_LOCK_MIN * 60;
+        const early = rs.filter(p => p.firstSeen <= lock).sort(ord), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
+        let used = 0;
+        [...early, ...late].forEach(p => { if (used < slots) used++; else out.add(p.id) });
+        slots -= used;
+      });
+    }
     return out;
   }
+  const sharedNight = start => start >= GATES.NBA_SHARED_CAP_SINCE;
+  const sharedPri = rule => rule === 'nba-m6-edge' ? 0 : 1;
+  const m6RowEdge = p => p.first && p.first.m6Edge != null ? p.first.m6Edge : (p.first && p.first.worst != null ? p.first.worst : -9);
 
   /* nba-7preset ranking on a stored row (first.p7Agree / first.p7Pts / first.p7Edge are written at the lock, row.presetCount is the presets matched; a missing p7Agree counts as 0). Same order as p7Rank on a live candidate. */
   const p7RowRank = (a, b) => (b.presetCount || 0) - (a.presetCount || 0) || ((b.first && b.first.p7Agree) || 0) - ((a.first && a.first.p7Agree) || 0)
@@ -585,8 +616,8 @@
     'nba-aplus': { label: 'A+ grade', why: 'A+ prop grade on a combo stat (Pts + Reb + Ast, Reb + Ast, Pts + Ast).', rec: 'NBA prop board record when the rule was set: PRA 21-11 (+20.3%) on 32, RA 16-5 (+42.3%) on 21, PA 21-9 (+21.4%) on 30. The stats were picked on these rows.' },
     'nba-reb-a': { label: 'Rebounds A grade', why: 'Rebounds graded A+, A or A-, on the Vault model\u2019s side, in tonight\u2019s top ' + 3 + ' by grade then model edge.', rec: 'Retired forward-only 2026-12-19. NBA prop board record when the rule was set: 199-133, +38.8u, ROI +12.4% on 332 (Oct 22 - Nov 24): A+ +9.1%, A +14.0%, A- +12.6%. Rebounds were picked on these rows.' },
     'nba-ast-a': { label: 'Assists A- over', why: 'Assists graded A- on the over, with the grade and the Vault model both on the over and 3 or 4 of the 5 signals agreeing.', rec: 'Retired forward-only 2026-12-10 (0-2, -2.00u live; negative on M6 restatement).' },
-    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player, max 2 per game and top 10 a night (5 a night through Dec 18).', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
-    'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Forward-only from registration (2026-12-18). The presets\u2019 own records are largely in-sample, so the live record is the test.' },
+    'nba-m6-edge': { label: 'M6 Edge (B+ & 2%+)', why: 'M6 Symmetric Grade v2 B+ or better on the model\u2019s side with 2%+ calibrated edge (75% market / 25% M6) at -100 or shorter, max 1 prop per player, then the shared cap: 10 a night across M6 Edge and 7 Presets (one shared cap, M6 Edge first in each game), max 2 per game and 1 per player across both, from Dec 10.', rec: 'M6 46-night restatement (Oct 22 - Dec 8): 92-50 (64.8% win), +30.0u, ROI +21.1% (H1 +21.6%, H2 +20.5%, z +2.98) at 1/player, cap 5/night. In-sample restatement, so the live record from 2026-12-10 is the test.' },
+    'nba-7preset': { label: '7 Presets', why: 'The side meets at least one of the seven Props board presets (grade, signals, price and matchup filters).', rec: 'Registered 2026-12-18; shares M6 Edge\u2019s cap from Dec 10 (10 a night across both, M6 Edge first in each game, 1 per player, 2 per game). Dec 10-19 plays were added later at stored lock prices. The presets\u2019 own records are largely in-sample, so the live record is the test.' },
     'cfb-novig': { label: 'CFB Novig', why: 'College football at Novig, beating a reference by ' + Math.round(GATES.MIN_EDGE * 100) + '% or more (retired forward-only 2026-12-11).', rec: null }   // rec: computed, cfbNovigRebuild (one number for this chip and the Record card)
   };
   const RULE_STATS = new Set(['pra', 'ra', 'pa']), REB_GRADES = new Set(['A+', 'A', 'A-']), REB_CAP = 3, GRADE_RANK = { 'A+': 3, 'A': 2, 'A-': 1 };
@@ -673,8 +704,9 @@
     });
     const picked = Object.values(pick).map(x => x.c);
     capReb(picked.filter(c => c.rule === 'nba-reb-a'), X);
-    capM6(picked.filter(c => c.rule === 'nba-m6-edge'), X);
-    capP7(picked.filter(c => c.rule === 'nba-7preset'), X);
+    capM6(picked.filter(c => c.rule === 'nba-m6-edge' && !sharedNight(c.start)), X);
+    capP7(picked.filter(c => c.rule === 'nba-7preset' && !sharedNight(c.start)), X);
+    capShared(picked.filter(c => (c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && sharedNight(c.start)), X);
   }
   /* nba-reb-a nightly cap: see the rule list above. */
   const REB_CAP_WHY = 'Outside tonight\u2019s top ' + REB_CAP + ' rebounds plays (ranked by grade, then the model\u2019s edge over the market). The rebounds rule is capped at ' + REB_CAP + ' a night.';
@@ -808,6 +840,58 @@
         const gs = groups[start]; /* already in p7Rank order */
         gs.forEach((c, i) => {
           if (i >= left) { demote(c, P7_CAP_WHY); return }
+          c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
+        });
+        left = Math.max(0, left - gs.length);
+      });
+    }
+  }
+  /* From NBA_SHARED_CAP_SINCE: one cap over nba-m6-edge and nba-7preset (see the ledger stamp in capOut). Same lock mechanics as capM6. */
+  const SH_PLAYER_WHY = 'Another M6 Edge or 7 Presets prop for this player ranks higher tonight (max 1 per player a night across both rules).';
+  const SH_GAME_WHY = n => 'Two other M6 Edge or 7 Presets props in this game rank higher (max ' + n + ' per game across both rules, M6 Edge first).';
+  const SH_CAP_WHY = n => 'Outside tonight\u2019s ' + n + ' plays across M6 Edge and 7 Presets (one shared cap, filled game by game, M6 Edge first).';
+  const shRank = (a, b) => sharedPri(a.rule) - sharedPri(b.rule) || (a.rule === 'nba-m6-edge' ? m6Rank(a, b) : p7Rank(a, b));
+  function capShared(cs, X) {
+    if (!cs.length) return;
+    const done = {}, takenPid = {}, takenGame = {}, by = {}, seen = new Set();
+    const take = r => {
+      if (!r || (r.rule !== 'nba-m6-edge' && r.rule !== 'nba-7preset') || r.status === 'void' || r.m6CapOut || r.p7CapOut || seen.has(r.id) || !sharedNight(r.start)) return;
+      seen.add(r.id);
+      const nk = nightOf(r.start);
+      (done[nk] || (done[nk] = new Set())).add(r.prop ? [r.prop.pid, r.prop.mkt, r.prop.line, r.prop.side].join('|') : r.id);
+      if (r.prop && r.prop.pid) (takenPid[nk] || (takenPid[nk] = new Set())).add(r.prop.pid);
+      const gk = (r.prop && r.prop.gid) || (r.game && r.game.gk);
+      if (gk) { const t = takenGame[nk] || (takenGame[nk] = {}); t[gk] = (t[gk] || 0) + 1 }
+    };
+    Object.values((X.L && X.L.plays) || {}).forEach(take);
+    lockLogRows(X).forEach(take);
+    cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
+    const demote = (c, why) => { c.tier = 'pass'; if (c.rule === 'nba-m6-edge') c.m6Capped = true; else c.p7Capped = true; delete c.rule; c.reasons = [why]; c.cautions = c.gateCautions || [] };
+    const candKey = c => [c.row.pid, c.row.mkt, c.row.line, c.side].join('|');
+    const cap = GATES.SHARED_CAP, perG = GATES.SHARED_PER_GAME;
+    for (const [k, list] of Object.entries(by)) {
+      const logged = done[k] || new Set(), pids = new Set(takenPid[k] || []), games = { ...(takenGame[k] || {}) };
+      const open = list.filter(c => !logged.has(candKey(c))).sort((a, b) => a.start - b.start || shRank(a, b));
+      open.forEach(c => { c.capLock = gameLockOf(c) });
+      const dedup = [];
+      open.forEach(c => {
+        if (pids.has(c.row.pid)) { demote(c, SH_PLAYER_WHY); return }
+        const gk = c.row.game;
+        if ((games[gk] || 0) >= perG) { demote(c, SH_GAME_WHY(perG)); return }
+        pids.add(c.row.pid); games[gk] = (games[gk] || 0) + 1; dedup.push(c);
+      });
+      const slots = Math.max(0, cap - logged.size);
+      if (slots === 0) { dedup.forEach(c => demote(c, SH_CAP_WHY(cap))); continue }
+      const ready = dedup.filter(c => X.now >= c.capLock).sort((a, b) => a.start - b.start || shRank(a, b));
+      const wait = dedup.filter(c => X.now < c.capLock);
+      ready.forEach((c, i) => { if (i >= slots) demote(c, SH_CAP_WHY(cap)) });
+      let left = Math.max(0, slots - Math.min(slots, ready.length));
+      const groups = {};
+      wait.forEach(c => (groups[c.start] || (groups[c.start] = [])).push(c));
+      Object.keys(groups).map(Number).sort((a, b) => a - b).forEach(start => {
+        const gs = groups[start].sort(shRank);
+        gs.forEach((c, i) => {
+          if (i >= left) { demote(c, SH_CAP_WHY(cap)); return }
           c.capPending = true; c.cautions = [LOCK_WHY(c.capLock), ...c.cautions];
         });
         left = Math.max(0, left - gs.length);

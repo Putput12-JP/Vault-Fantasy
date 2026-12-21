@@ -12,6 +12,7 @@ import { logPlays } from '../scripts/track-v2-plays.mjs';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 const G = gates.GATES;
+G.NBA_SHARED_CAP_SINCE = Infinity;   // the per-rule caps on retired-Rule-C sides; the shared cap is tests/v2_shared_cap.test.mjs
 const CUT = G.NBA_RULEC_RETIRED_SINCE;
 const NOW = 1_800_000_000, TIP = NOW + 600;     // after the cut; 10 min to tip, past the T-15 lock so plays log
 const DK = (line, o, u, t) => ['DraftKings', line, o, u, line, '+100', t - 900], PIN = (line, o, u, t) => ['Pinnacle', line, o, u, line, '-110', t - 900];
@@ -36,8 +37,8 @@ const REB = [24.5, 'O', 3, 0, 'A', 'O', 0.08, 'D', 'U', 0.5];                   
 const rc = r => r.all.filter(c => /^RC /.test(c.title));
 const plays = r => rc(r).filter(c => c.tier === 'play');
 
-test('the cut is Dec 19, 2026 12:00 AM Central and matches the 7 Presets start', () => {
-  assert.equal(CUT, 1797660000); assert.equal(new Date(CUT * 1000).toISOString(), '2026-12-19T06:00:00.000Z'); assert.equal(CUT, G.NBA_7PRESET_SINCE);
+test('the cut is Dec 19, 2026 12:00 AM Central; 7 Presets now starts Dec 10 with the shared cap', () => {
+  assert.equal(CUT, 1797660000); assert.equal(new Date(CUT * 1000).toISOString(), '2026-12-19T06:00:00.000Z'); assert.equal(G.NBA_7PRESET_SINCE, 1796882400);   // Dec 10 2026: 7 Presets moved back to Dec 10 with the shared cap (Dec 20 decision)
 });
 
 test('after the cut a gate play is no longer a Play on its own: a Pass, nothing to log', () => {

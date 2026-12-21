@@ -60,7 +60,7 @@ jobs:
         with:
           node-version: 20
       - name: Gates, page parity and ledger
-        run: node --test tests/v2_lock_log_fetch.test.mjs tests/v2_gates.test.mjs tests/v2_ledger.test.mjs tests/v2_tiers.test.mjs tests/props_board.test.mjs tests/v2_nba_props.test.mjs tests/v2_plays_rules.test.mjs tests/v2_7preset.test.mjs
+        run: node --test tests/v2_lock_log_fetch.test.mjs tests/v2_gates.test.mjs tests/v2_ledger.test.mjs tests/v2_tiers.test.mjs tests/props_board.test.mjs tests/v2_nba_props.test.mjs tests/v2_plays_rules.test.mjs tests/v2_7preset.test.mjs tests/v2_shared_cap.test.mjs tests/v2_rulec_retired.test.mjs
       - name: Graded picks are never pruned, restore merge
         run: node --test tests/sharp_graded_kept.test.mjs
       - name: Sharp Money page, stale notice and Latest results

@@ -132,8 +132,8 @@ class Engine(unittest.TestCase):
 class Sizing(unittest.TestCase):
     def test_unit_is_one_percent_of_bankroll(self):
         self.assertEqual(CFG['unit_usd'], 10.0)
-        self.assertEqual(CFG['caps']['max_per_night_usd'], 180.0)    # 18 plays a night: 10 M6 Edge + 8 7 Presets
-        self.assertEqual(CFG['caps']['max_open_usd'], 180.0)
+        self.assertEqual(CFG['caps']['max_per_night_usd'], 100.0)    # 10 plays a night across M6 Edge and 7 Presets (one shared cap)
+        self.assertEqual(CFG['caps']['max_open_usd'], 100.0)
         self.assertEqual(CFG['caps']['daily_loss_stop_usd'], 30.0)
         big = C.load(None); big['bankroll_usd'] = 500
         self.assertEqual(round(500 * big['unit_pct'], 2), 5.0)
@@ -156,7 +156,7 @@ class NightCapParity(unittest.TestCase):
     def test_m6_cap_matches_gates_js(self):
         import re
         js = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'sharp-money', 'v2', 'gates.js')).read()
-        m = re.search(r'M6_CAP2 = (\d+)', js)
+        m = re.search(r'SHARED_CAP: (\d+)', js)
         self.assertIsNotNone(m)
-        self.assertEqual(int(m.group(1)), C.M6_NIGHTLY_CAP, 'gates.js M6_CAP2 changed: update scripts/polymarket_bot/config.py M6_NIGHTLY_CAP')
-        self.assertEqual(C.NIGHT_PLAYS, C.M6_NIGHTLY_CAP + C.P7.PRESET7_NIGHTLY_CAP)
+        self.assertEqual(int(m.group(1)), C.SHARED_CAP, 'gates.js SHARED_CAP changed: update scripts/polymarket_bot/config.py SHARED_CAP')
+        self.assertEqual(C.NIGHT_PLAYS, C.SHARED_CAP)
