@@ -2958,6 +2958,8 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .nvc-link{border:0;background:none;padding:0;color:var(--fg2);font:500 11px var(--font-sans);text-decoration:underline;cursor:pointer}
 .nvc-file{font-size:12px;color:var(--fg2);max-width:100%}
 .nvc-note{padding:8px 10px;border:1px solid var(--border);border-radius:var(--r-ctl);background:var(--surface2);font-size:12px}
+.nvc-trade{border-color:var(--warn,#b7791f)}
+.nvc-ck{display:flex;gap:8px;align-items:flex-start;font-size:12px;cursor:pointer}.nvc-ck input{margin-top:2px}
 .nvc-st{min-height:0;font-size:12.5px;overflow-wrap:anywhere}
 .nvc-st:empty{display:none}
 .nvc-st[data-k=err]{color:var(--down)}.nvc-st[data-k=ok]{color:var(--up)}
@@ -3127,9 +3129,10 @@ rd-x.go>rd-n{opacity:1;transform:none}
     <dialog id="nvconnect" class="nvc" aria-labelledby="nvc-t"><form class="nvc-in" id="nvc-form" autocomplete="off" novalidate>
       <button type="button" class="iconbtn nvc-x" data-nvc-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h2 id="nvc-t">Connect Novig</h2>
-      <p>Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault.</p>
-      <label class="nvc-f"><span>Exchange</span><select id="nvc-host" autocomplete="off"><option value="https://api.paper.novig.com" selected>Paper (api.paper.novig.com)</option><option value="https://api.novig.com">Live read-only (api.novig.com)</option></select></label>
+      <p>Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault. Live trading also saves it to the site's encrypted GitHub secrets.</p>
+      <label class="nvc-f"><span>Exchange</span><select id="nvc-host" autocomplete="off"><option value="https://api.paper.novig.com" selected>Paper (api.paper.novig.com)</option><option value="https://api.novig.com">Live read-only (api.novig.com)</option><option value="live">Live trading (api.novig.com)</option></select></label>
       <p class="nvc-note" id="nvc-live" hidden>Live read-only reads your real balance and positions. Connecting never turns on trading.</p>
+      <div class="nvc-note nvc-trade" id="nvc-trade" hidden><p style="margin:0 0 6px"><b>Real money.</b> The bot buys each M6 Edge and 7 Presets play on Novig seconds after it locks, 15 minutes before tip, from GitHub's servers, so your computer can be off. 1u a play, at most 10u a night, and it stops for the day after 3u lost.</p><p style="margin:0 0 6px">Your bot checks the key with Novig, then saves it to the site's encrypted GitHub secrets using the GitHub CLI signed in on this computer. Turn off live or Disconnect any time.</p><label class="nvc-ck"><input type="checkbox" id="nvc-ok"> I understand this places real-money orders on my Novig account.</label></div>
       <label class="nvc-f"><span>Key ID</span><input id="nvc-kid" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" aria-describedby="nvc-st" placeholder="Key ID from Novig"></label>
       <div class="nvc-f"><div class="nvc-fh"><label for="nvc-pem" style="font:inherit;letter-spacing:inherit;text-transform:inherit">Private key (PEM)</label><button type="button" class="nvc-link" id="nvc-show" aria-pressed="false">Show</button></div>
         <textarea id="nvc-pem" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Paste your PEM private key here" aria-describedby="nvc-st"></textarea>
@@ -12712,9 +12715,9 @@ function nvChip(){
   const s = NVB.st;
   if (!s) return '<span class="npl-chip" data-s="off" title="Run: python3 -m scripts.novig_bot serve"><i></i><span>Novig not connected</span></span>';
   const linked = !!(s.balances && s.balances.connected && s.mode === 'dry-run');   // a key is connected for reads, no orders sent yet
-  const lbl = s.kill_switch ? 'kill switch on' : s.mode === 'paper' ? 'Paper' : s.mode === 'live' ? 'Live' : linked ? 'connected (' + (s.host_kind === 'production' ? 'Live read-only' : 'Paper') + ')' : 'Dry run';
+  const lbl = s.kill_switch ? 'kill switch on' : s.live_armed ? 'live trading on' : s.mode === 'paper' ? 'Paper' : s.mode === 'live' ? 'Live' : linked ? 'connected (' + (s.host_kind === 'production' ? 'Live read-only' : 'Paper') + ')' : 'Dry run';
   const when = s.last_run ? ' · last run ' + etFmt(s.last_run, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
-  return `<span class="npl-chip" data-s="${s.kill_switch ? 'kill' : linked ? 'paper' : s.mode === 'dry-run' ? 'dry' : s.mode === 'paper' ? 'paper' : 'live'}" title="${s.key_configured ? 'Keys are set on your machine.' : 'No keys set: dry run reads public data only.'} Live orders need --live and live_allowed in the config."><i></i><span>Novig ${lbl}${when}</span></span>`;
+  return `<span class="npl-chip" data-s="${s.kill_switch ? 'kill' : linked ? 'paper' : s.mode === 'dry-run' ? 'dry' : s.mode === 'paper' ? 'paper' : 'live'}" title="${s.key_configured ? 'Keys are set on your machine.' : 'No keys set: dry run reads public data only.'} ${s.live_armed ? 'Live trading is on: the recorder buys each play at its lock.' : 'Live trading is off.'}"><i></i><span>Novig ${lbl}${when}</span></span>`;
 }
 function nvCell(br){
   if (!br) return '';
@@ -12724,7 +12727,7 @@ function nvCell(br){
 }
 // Connect / Reconnect / Disconnect buttons for the panel header. The key form itself is the #nvconnect dialog (nvcOpen, below); nothing about a key lives in this block.
 const nvAct = s => `<div class="nv-acts">${!s || !s.key_configured ? '<button type="button" class="btn primary" data-nv="connect">Connect Novig</button>'
-  : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
+  : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.live_armed ? '<button type="button" class="btn" data-nv="live-off">Turn off live</button>' : '') + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
 function nvPanel(){
   const s = NVB.st;
   if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
@@ -12782,7 +12785,13 @@ const NVC_ERR = {
   invalid_pem: 'That is not a private key PEM. Paste the whole file, from the BEGIN line to the END line (no passphrase).',
   unsupported_key_type: 'Novig keys are Ed25519 or P-256. This key is a different type.',
   invalid_key_id: 'That Key ID does not look right. Copy it again from Novig.',
-  invalid_host: 'Pick Paper or Live read-only.',
+  invalid_host: 'Pick Paper, Live read-only or Live trading.',
+  live_needs_production: 'Live trading only works on the live exchange.',
+  gh_missing: 'The key is saved on this computer, but live trading is not on: the GitHub CLI (gh) is not installed here. Install it, run gh auth login, then connect again.',
+  gh_not_signed_in: 'The key is saved on this computer, but live trading is not on: the GitHub CLI is not signed in. Run gh auth login in a terminal, then connect again.',
+  gh_no_permission: 'The key is saved on this computer, but live trading is not on: your GitHub sign-in cannot change this site\u2019s secrets.',
+  gh_timeout: 'The key is saved on this computer, but GitHub did not answer in time, so live trading is not on. Try again.',
+  gh_failed: 'GitHub refused the change, so live trading did not change. Try again.',
   key_rejected: 'Novig did not accept this key and ID for that exchange. Check both, and that you picked the right one (Paper or Live).',
   echo_mismatch: 'Novig answered, but the check did not match. Try again.',
   network: 'Your bot could not reach Novig. Check your connection and try again.',
@@ -12796,20 +12805,21 @@ function nvcClear(){ $('nvc-kid').value = ''; $('nvc-pem').value = ''; $('nvc-fi
 function nvcOpen(){
   const d = $('nvconnect'), re = !!(NVB.st && NVB.st.key_configured);
   nvcClear(); nvcStatus(); NVC.busy = false; $('nvc-go').disabled = false; $('nvc-go').textContent = re ? 'Reconnect' : 'Connect'; $('nvc-t').textContent = re ? 'Reconnect Novig' : 'Connect Novig';
-  $('nvc-host').value = 'https://api.paper.novig.com'; $('nvc-live').hidden = true;
+  $('nvc-host').value = 'https://api.paper.novig.com'; $('nvc-live').hidden = true; $('nvc-trade').hidden = true; $('nvc-ok').checked = false;
   if (!d.open) d.showModal();
   $('nvc-kid').focus();
 }
 function nvcClose(){ nvcClear(); nvcStatus(); const d = $('nvconnect'); if (d.open) d.close(); }
 async function nvcSubmit(){
   if (NVC.busy) return;
-  const kid = $('nvc-kid').value.trim(), pem = $('nvc-pem').value, host = $('nvc-host').value;
+  const kid = $('nvc-kid').value.trim(), pem = $('nvc-pem').value, sel = $('nvc-host').value, live = sel === 'live', host = live ? 'https://api.novig.com' : sel;
   if (!kid || !pem.trim()){ nvcStatus('err', 'Enter the Key ID and the private key.'); return; }
-  NVC.busy = true; $('nvc-go').disabled = true; $('nvc-go').textContent = 'Connecting'; nvcStatus('', 'Checking the key with Novig (read only).');
+  if (live && !$('nvc-ok').checked){ nvcStatus('err', 'Tick the box to confirm real-money orders.'); return; }
+  NVC.busy = true; $('nvc-go').disabled = true; $('nvc-go').textContent = 'Connecting'; nvcStatus('', live ? 'Checking the key with Novig, then turning on live trading.' : 'Checking the key with Novig (read only).');
   let ok = false;
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
-    const r = await fetch(NVC_BASE + '/connect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({key_id: kid, private_key_pem: pem, host}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal});
+    const r = await fetch(NVC_BASE + '/connect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(live ? {key_id: kid, private_key_pem: pem, host, live: true} : {key_id: kid, private_key_pem: pem, host}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal});
     clearTimeout(t);
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.ok && j && j.ok) ok = true;
@@ -12823,8 +12833,16 @@ async function nvcSubmit(){
   await nvLoadBot();
   if (view === 'plays') renderPlays();
 }
+async function nvcLiveOff(){
+  if (!window.confirm('Turn off live trading? The bot stops placing orders at the next lock. Your read-only connection stays.')) return;
+  let j = null;
+  try { const r = await fetch(NVC_BASE + '/live_off', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'}); j = await r.json().catch(() => null); if (!r.ok) throw j; }
+  catch (e) { window.alert(j && j.error ? nvcMsg(j.error) : 'Could not reach your local bot. Start it with: ' + NVC_CMD); return; }
+  await nvLoadBot();
+  if (view === 'plays') renderPlays();
+}
 async function nvcDisconnect(){
-  if (!window.confirm('Remove the saved Novig key from this computer?')) return;
+  if (!window.confirm(NVB.st && NVB.st.live_armed ? 'Turn off live trading and remove the saved Novig key from this computer and from GitHub?' : 'Remove the saved Novig key from this computer?')) return;
   try {
     const r = await fetch(NVC_BASE + '/disconnect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
     if (!r.ok) throw 0;
@@ -12834,11 +12852,11 @@ async function nvcDisconnect(){
 }
 $('v-plays').addEventListener('click', e => {
   const b = e.target.closest('[data-nv]'); if (!b) return;
-  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect();
+  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect(); else if (b.dataset.nv === 'live-off') nvcLiveOff();
 });
 $('nvc-form').addEventListener('submit', e => { e.preventDefault(); nvcSubmit(); });
 $('nvc-retry').addEventListener('click', nvcSubmit);
-$('nvc-host').addEventListener('change', e => { $('nvc-live').hidden = e.target.value !== 'https://api.novig.com'; });
+$('nvc-host').addEventListener('change', e => { const v = e.target.value; $('nvc-live').hidden = v !== 'https://api.novig.com'; $('nvc-trade').hidden = v !== 'live'; $('nvc-ok').checked = false; $('nvc-go').textContent = v === 'live' ? 'Connect and go live' : (NVB.st && NVB.st.key_configured ? 'Reconnect' : 'Connect'); });
 $('nvc-show').addEventListener('click', e => { const t = $('nvc-pem'), on = t.classList.toggle('show'); e.target.textContent = on ? 'Hide' : 'Show'; e.target.setAttribute('aria-pressed', on); });
 $('nvc-file').addEventListener('change', e => {            // read in this tab only; the file never goes anywhere but the box above
   const f = e.target.files && e.target.files[0]; if (!f) return;

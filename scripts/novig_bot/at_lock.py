@@ -6,10 +6,10 @@ publish and finish() waits for it, with a cap, so it can never hold the lock up 
 
 Dry by default: it reads Novig's public production books (keyless) so the would-buy prices are real; the paper exchange has empty books.
 
-Live (real orders on https://api.novig.com) needs ALL of these, and any one missing means a dry pass:
-    NOVIG_LIVE=1                  repository variable vars.NOVIG_LIVE (the owner's switch, no code change)
+Live (real orders on https://api.novig.com) needs ALL of these, and any one missing means a dry pass. The Connect Novig modal sets all of them in one
+step (Live trading: scripts/novig_bot/arm.py, through the owner's signed-in gh), and its Turn off live / Disconnect sets NOVIG_LIVE=0 again:
+    NOVIG_LIVE=1                  repository variable vars.NOVIG_LIVE (the owner's switch; it stands in for live_allowed in novig-bot/config.json here)
     NOVIG_KEY_ID, NOVIG_KEY_PEM   repository secrets: the trading key's id and its private key (PEM text, written to a 0600 temp file per pass)
-    live_allowed: true            novig-bot/config.json (a reviewed code change)
     NOVIG_ALLOW_PRODUCTION=1      repository variable vars.NOVIG_ALLOW_PRODUCTION (real money)
 and then the engine's own gates: Novig's location check must pass, the outcome must have no fills on Novig the ledger does not know about,
 the caps and the 3u daily loss stop. NOVIG_BOT_KILL=1 (vars.NOVIG_BOT_KILL) stops new orders at once. Live orders go to their own ledger,
@@ -47,6 +47,21 @@ def live_wanted(environ=None):
     """The recorder-side switches: the owner's variable and both secrets. The engine still checks live_allowed and NOVIG_ALLOW_PRODUCTION."""
     e = os.environ if environ is None else environ
     return e.get('NOVIG_LIVE') == '1' and bool(e.get('NOVIG_KEY_ID')) and bool((e.get('NOVIG_KEY_PEM') or '').strip())
+
+
+def live_config(config, tmp):
+    """The repo config with live_allowed true: on the recorder NOVIG_LIVE=1 is the owner's switch (set from the Connect Novig modal). Every other
+    setting (caps, loss stop, kill switch, triggers) comes from novig-bot/config.json unchanged."""
+    import json
+    cfg = {}
+    if config and os.path.isfile(config):
+        with open(config) as f:
+            cfg = json.load(f)
+    cfg['live_allowed'] = True
+    path = os.path.join(tmp, 'config_live.json')
+    with open(path, 'w') as f:
+        json.dump(cfg, f)
+    return path
 
 
 def _key_file(pem, tmp):
@@ -142,9 +157,10 @@ def start(plays_path, poll_t, data_root, workspace):
         try:
             if live:
                 e = os.environ
+                config_live = live_config(config, tmp)
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
                         'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', '')}
-                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config, live_env=lenv)
+                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv)
             else:
                 box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config)
         except BaseException as e:                       # the bot must never take the lock down

@@ -165,11 +165,11 @@ class LiveSwitches(unittest.TestCase):
             self.assertEqual(os.stat(path).st_mode & 0o777, 0o600)
             self.assertEqual(open(path).read(), 'PEM\n')
 
-    def test_switches_on_but_live_allowed_false_places_nothing_and_says_so(self):
-        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': '1'}
+    def test_switches_on_without_allow_production_places_nothing_and_says_so(self):
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': ''}
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env):
             src = write_plays(d, play())
-            out = at_lock.finish(at_lock.start(src, 1, d, d))           # no novig-bot/config.json here: defaults, live_allowed false
+            out = at_lock.finish(at_lock.start(src, 1, d, d))           # the engine refuses the production host before any network read
             self.assertIn('novig live refused', out)
             self.assertFalse(os.path.exists(os.path.join(d, at_lock.LIVE_LEDGER)))
             self.assertFalse(os.path.exists(os.path.join(d, at_lock.LEDGER)))
@@ -203,3 +203,13 @@ class SkipLog(unittest.TestCase):
     def test_window_reaches_late_locks(self):
         from scripts.novig_bot import config as C
         self.assertLessEqual(C.load(None, {})['min_minutes_before_start'], 4)
+
+
+class LiveConfig(unittest.TestCase):
+    def test_keeps_the_repo_settings_and_only_turns_live_allowed_on(self):
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'c.json')
+            json.dump({'live_allowed': False, 'kill_switch': True, 'bankroll_usd': 500}, open(src, 'w'))
+            out = json.load(open(at_lock.live_config(src, d)))
+            self.assertEqual(out, {'live_allowed': True, 'kill_switch': True, 'bankroll_usd': 500})
+            self.assertEqual(json.load(open(at_lock.live_config(None, d))), {'live_allowed': True})

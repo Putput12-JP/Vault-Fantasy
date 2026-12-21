@@ -78,12 +78,13 @@ Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in un
 
 ## Live from the NBA recorder (no computer needed)
 
-The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after each T-15 lock poll (`scripts/novig_bot/at_lock.py`). It stays dry unless **all** of these are set:
+**One step, from the Plays tab:** start the local bot (`python3 -m scripts.novig_bot serve`), open Connect Novig, pick **Live trading (api.novig.com)**, paste the key, tick the box and press Connect and go live. The local bot checks the key with Novig, then sets everything below through the GitHub CLI signed in on this computer (`scripts/novig_bot/arm.py`: secrets on stdin, `NOVIG_LIVE=1` last). **Turn off live** sets `NOVIG_LIVE=0` and deletes both secrets; **Disconnect** does that and also removes the key from this computer. Your computer only needs to be on for that click.
+
+The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after each T-15 lock poll (`scripts/novig_bot/at_lock.py`). It stays dry unless **all** of these are set (the modal sets them; `NOVIG_LIVE=1` stands in for `live_allowed` on the recorder):
 
 1. Repository secrets `NOVIG_KEY_ID` (the trading key's id) and `NOVIG_KEY_PEM` (its private key, the whole PEM text). Use a trading-only subaccount key with a small funded balance: the repo is public, so anyone who can change a workflow on `main` could read a secret.
-2. `"live_allowed": true` in `novig-bot/config.json` (a reviewed pull request).
-3. Repository variable `NOVIG_ALLOW_PRODUCTION` = `1` (real money).
-4. Repository variable `NOVIG_LIVE` = `1` (the on switch; set it back to anything else to go dry again).
+2. Repository variable `NOVIG_ALLOW_PRODUCTION` = `1` (real money).
+3. Repository variable `NOVIG_LIVE` = `1` (the on switch; set it back to anything else to go dry again).
 
 Repository variable `NOVIG_BOT_KILL` = `1` stops new orders at the next order. Live rows go to `novig/bot_live_ledger.json` on `nba-data`, dry rows to `novig/bot_dry_ledger.json`. The run log prints `novig LIVE: N orders, M skips` or `novig dry: ...` after each lock poll.
 

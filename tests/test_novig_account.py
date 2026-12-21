@@ -145,7 +145,7 @@ class Serve(unittest.TestCase):
             self.assertEqual(json.load(r)['balances']['connected'], False)
             r = urllib.request.urlopen(urllib.request.Request(base + '/state', headers={'Origin': 'https://evil.example'}))
             self.assertIsNone(r.headers['Access-Control-Allow-Origin'])
-            for m, code in (('POST', 404), ('PUT', 501), ('DELETE', 501)):          # the only POST routes are /connect and /disconnect (class Connect)
+            for m, code in (('POST', 404), ('PUT', 501), ('DELETE', 501)):          # the only POST routes are /connect, /disconnect and /live_off (class Connect)
                 with self.assertRaises(urllib.error.HTTPError) as e:
                     urllib.request.urlopen(urllib.request.Request(base + '/state', data=b'{}', method=m))
                 self.assertEqual(e.exception.code, code)
@@ -201,8 +201,9 @@ class Connect(unittest.TestCase):
             self.srv.shutdown()
             self.srv.server_close()
 
-    def start(self, http=None, env=None):
-        h = S.make_handler(None, os.path.join(self.dir, 'ledger.json'), env={} if env is None else env, http=http or exchange(self.key, self.calls))
+    def start(self, http=None, env=None, arm=None):
+        kw = {} if arm is None else {'arm': arm}
+        h = S.make_handler(None, os.path.join(self.dir, 'ledger.json'), env={} if env is None else env, http=http or exchange(self.key, self.calls), **kw)
         self.srv = HTTPServer(('127.0.0.1', 0), h)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.base = 'http://127.0.0.1:%d' % self.srv.server_address[1]
@@ -446,3 +447,127 @@ class SafeErrors(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class FakeArm:
+    """Stands in for scripts/novig_bot/arm.py: records calls, never runs gh."""
+    from scripts.novig_bot.arm import ArmError
+
+    def __init__(self, fail=None):
+        self.calls, self.fail = [], fail
+
+    def arm(self, key_id, pem):
+        self.calls.append(('arm', key_id, 'BEGIN' in pem))
+        if self.fail:
+            raise self.ArmError(self.fail)
+
+    def disarm(self):
+        self.calls.append(('disarm',))
+        if self.fail == 'disarm':
+            raise self.ArmError('gh_failed')
+
+
+class LiveConnect(Connect):
+    """POST /connect with live: true arms the recorder through arm.py; /live_off and /disconnect turn it off first."""
+    def live(self):
+        return self.good(host='https://api.novig.com', live=True)
+
+    def test_live_connect_checks_the_key_then_arms_and_state_says_so(self):
+        a = FakeArm()
+        self.start(http=exchange(self.key, self.calls, production=True), arm=a)
+        st, _, body, raw = self.send('/connect', self.live())
+        self.assertEqual((st, body), (200, {'ok': True, 'connected': True, 'host_kind': 'production', 'live': True}))
+        self.assertEqual(a.calls, [('arm', KID, True)])
+        self.assertNotIn(self.pem.encode(), raw); self.assertNotIn(KID.encode(), raw)
+        self.assertIn('novig_live.json', self.files())
+        st, _, s, _ = self.send('/state', method='GET')
+        self.assertTrue(s['live_armed'])
+
+    def test_live_needs_the_production_host_and_arms_nothing(self):
+        a = FakeArm()
+        self.start(arm=a)
+        st, _, body, _ = self.send('/connect', self.good(live=True))
+        self.assertEqual((st, body['error']), (400, 'live_needs_production'))
+        self.assertEqual(a.calls, []); self.assertEqual(self.files(), [])
+
+    def test_a_rejected_key_never_reaches_github(self):
+        a = FakeArm()
+        other, _ = new_key()
+        self.start(http=exchange(other, self.calls, production=True), arm=a)
+        st, _, body, _ = self.send('/connect', self.live())
+        self.assertEqual((st, body['error']), (400, 'key_rejected'))
+        self.assertEqual(a.calls, [])
+
+    def test_gh_failure_keeps_the_local_key_and_says_live_is_off(self):
+        a = FakeArm(fail='gh_not_signed_in')
+        self.start(http=exchange(self.key, self.calls, production=True), arm=a)
+        st, _, body, _ = self.send('/connect', self.live())
+        self.assertEqual((st, body['error'], body['live'], body['connected']), (502, 'gh_not_signed_in', False, True))
+        self.assertNotIn('novig_live.json', self.files())
+
+    def test_live_off_and_disconnect_disarm_first(self):
+        a = FakeArm()
+        self.start(http=exchange(self.key, self.calls, production=True), arm=a)
+        self.send('/connect', self.live())
+        st, _, body, _ = self.send('/live_off')
+        self.assertEqual((st, body), (200, {'ok': True, 'live': False}))
+        self.assertEqual(a.calls[-1], ('disarm',))
+        self.assertIn('novig_key.pem', self.files()); self.assertNotIn('novig_live.json', self.files())
+        self.send('/connect', self.live())
+        st, _, body, _ = self.send('/disconnect')
+        self.assertEqual((st, body['connected']), (200, False))
+        self.assertEqual(a.calls[-1], ('disarm',)); self.assertEqual(self.files(), [])
+
+    def test_disconnect_keeps_everything_if_live_cannot_be_turned_off(self):
+        a = FakeArm()
+        self.start(http=exchange(self.key, self.calls, production=True), arm=a)
+        self.send('/connect', self.live())
+        a.fail = 'disarm'
+        st, _, body, _ = self.send('/disconnect')
+        self.assertEqual((st, body['error']), (502, 'gh_failed'))
+        self.assertIn('novig_live.json', self.files()); self.assertIn('novig_key.pem', self.files())
+
+
+class Arm(unittest.TestCase):
+    """arm.py drives gh with the values on stdin, sets NOVIG_LIVE last, and turns it off first."""
+    def run_log(self, fail_on=None, stderr=''):
+        calls = []
+
+        def run(cmd, input=None, capture_output=None, text=None, timeout=None):
+            calls.append((cmd, input))
+            class R: pass
+            r = R(); r.returncode = 1 if fail_on and fail_on in cmd else 0; r.stderr = stderr; r.stdout = ''
+            return r
+        return calls, run
+
+    def test_arm_order_and_stdin(self):
+        from scripts.novig_bot import arm as AR
+        calls, run = self.run_log()
+        AR.arm('kid-123456789', '-----PEM-----', run=run)
+        names = [c[0][1:4] for c in calls]
+        self.assertEqual([n[:3] for n in names][:2], [['secret', 'set', 'NOVIG_KEY_ID'], ['secret', 'set', 'NOVIG_KEY_PEM']])
+        self.assertEqual(calls[-1][0][1:5], ['variable', 'set', 'NOVIG_LIVE', '--body'])
+        self.assertEqual(calls[-1][0][5], '1')
+        self.assertEqual((calls[0][1], calls[1][1]), ('kid-123456789', '-----PEM-----\n'))
+        for cmd, _ in calls:
+            self.assertNotIn('-----PEM-----', ' '.join(cmd)); self.assertNotIn('kid-123456789', ' '.join(cmd))
+            self.assertEqual(cmd[-2:], ['--repo', AR.REPO])
+
+    def test_disarm_turns_live_off_first(self):
+        from scripts.novig_bot import arm as AR
+        calls, run = self.run_log()
+        AR.disarm(run=run)
+        self.assertEqual(calls[0][0][1:6], ['variable', 'set', 'NOVIG_LIVE', '--body', '0'])
+        self.assertEqual([c[0][1:4] for c in calls[1:]], [['secret', 'delete', 'NOVIG_KEY_PEM'], ['secret', 'delete', 'NOVIG_KEY_ID']])
+
+    def test_errors_are_codes(self):
+        from scripts.novig_bot import arm as AR
+        _, run = self.run_log(fail_on='secret', stderr='To get started with GitHub CLI, please run:  gh auth login')
+        with self.assertRaises(AR.ArmError) as e:
+            AR.arm('kid-123456789', 'x', run=run)
+        self.assertEqual(e.exception.code, 'gh_not_signed_in')
+        def missing(*a, **k):
+            raise FileNotFoundError('gh')
+        with self.assertRaises(AR.ArmError) as e:
+            AR.disarm(run=missing)
+        self.assertEqual(e.exception.code, 'gh_missing')
