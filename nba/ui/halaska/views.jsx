@@ -32,8 +32,25 @@ const useWidth = () => { const [w, setW] = useState(window.innerWidth); useEffec
 const Ico = ({ html, size = 16 }) => <span aria-hidden="true" style={{ display: 'inline-flex', width: size, height: size }} dangerouslySetInnerHTML={{ __html: html.replace('<svg ', `<svg width="${size}" height="${size}" `) }} />;
 
 // ───────────────────────── sidebar ─────────────────────────
+// Page groups open and shut like dropdowns. The group holding the current page opens when you arrive on it; otherwise
+// each group remembers the reader's last choice (localStorage). In the collapsed icon rail every page shows, so the CSS ignores .shut there.
+const GROUP_IC = {
+  Research: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3-3"/></svg>',
+  Markets: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+  Betting: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m16 15 2 2 4-4"/></svg>',
+  Model: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4 20h16L14 9V3"/></svg>',
+  You: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
+};
+const CHEV_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
+const SB_KEY = 'vault-nba-sb-groups';
+const readSecs = () => { try { return JSON.parse(localStorage.getItem(SB_KEY)) || {}; } catch (e) { return {}; } };
 export function Sidebar({ pages, view, season, pvCount, onGo, collapsed, onToggle, brand, onBrand }) {
   const pal = usePal(THEME);
+  const [openSecs, setOpenSecs] = useState(readSecs);
+  // Arriving on a page opens its group, even one the reader shut earlier
+  const actSec = (pages.find(([, it]) => it.some(x => x[3] === view)) || [])[0];
+  useEffect(() => { if (actSec && openSecs[actSec] === false) setOpenSecs(o => ({ ...o, [actSec]: true })); }, [actSec, view]);
+  const flip = (sec, isOpen) => setOpenSecs(o => { const n = { ...o, [sec]: !isOpen }; try { localStorage.setItem(SB_KEY, JSON.stringify(n)); } catch (e) {} return n; });
   // Classes (sb-*) carry the collapsed-rail and active-card styling in the page's stylesheet; the rail shows icons only, with a tooltip.
   const chev = <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: collapsed ? 'rotate(180deg)' : 'none' }}><path d="m11 17-5-5 5-5M18 17l-5-5 5-5" /></svg>;
   return (
@@ -47,9 +64,16 @@ export function Sidebar({ pages, view, season, pvCount, onGo, collapsed, onToggl
         <button type="button" className="sb-tog" onClick={onToggle} aria-label={collapsed ? 'Expand the sidebar' : 'Collapse the sidebar'} aria-expanded={!collapsed} data-tip={collapsed ? 'Expand' : 'Collapse'} title="Collapse or expand ( [ )">{chev}</button>
       </div>
       <nav aria-label="Pages">
-        {pages.map(([sec, items]) => (
-          <div key={sec} className="sb-sec" style={{ marginBottom: 4 }}>
-            <div className="sb-secl" style={{ padding: '6px 10px 4px' }}><Mono>{sec}</Mono></div>
+        {pages.map(([sec, items]) => {
+          const here = items.some(x => x[3] === view), isOpen = openSecs[sec] ?? here, kid = 'sbk-' + sec.toLowerCase().replace(/\W+/g, '');
+          return (
+          <div key={sec} className={'sb-sec sb-grpsec' + (isOpen ? '' : ' shut')} style={{ marginBottom: 2 }}>
+            <button type="button" className="sb-secl sb-grp" aria-expanded={isOpen} aria-controls={kid} onClick={() => flip(sec, isOpen)} title={here && isOpen ? 'The page you are on is in this group' : undefined}>
+              <span className="sb-gt"><Ico html={GROUP_IC[sec] || GROUP_IC.Research} size={14} /></span>
+              <span className="sb-gl">{sec}</span>
+              <span className="sb-gc"><Ico html={CHEV_DOWN} size={14} /></span>
+            </button>
+            <div className="sb-kids" id={kid}><div className="sb-kin">
             {items.map(([name, icon, what, live]) => {
               if (!live) return <div key={name} title={what} aria-disabled="true" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 10px', opacity: .5, ...tokens.type.base, color: pal.textTertiary }}><Ico html={icon} />{name}<Badge style={{ marginLeft: 'auto' }}>Soon</Badge></div>;
               const on = view === live;
@@ -61,8 +85,10 @@ export function Sidebar({ pages, view, season, pvCount, onGo, collapsed, onToggl
                 </a>
               );
             })}
+            </div></div>
           </div>
-        ))}
+          );
+        })}
       </nav>
       <div className="sb-foot" style={{ marginTop: 'auto', border: `1px solid ${pal.borderSubtle}`, borderRadius: tokens.radius.md, padding: 12 }}>
         <Text size="sm" weight="semibold">Shadow mode</Text>

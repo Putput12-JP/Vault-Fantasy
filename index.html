@@ -3595,7 +3595,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 }
 
 </style>
-<link rel="stylesheet" href="/football-sidebar.css?v=3">
+<link rel="stylesheet" href="/football-sidebar.css?v=5">
 </head>
 <body>
 <!-- ONYX ethereal shadow background, soft gold/charcoal smoke drifting at the bottom, only visible in onyx theme -->
@@ -13505,6 +13505,8 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-21T14:45', tag:'Improved', title:'New sidebar: product switcher and page groups',
+    items:['The top of the sidebar now shows which Vault product you are in. Tap it to switch between Football, NBA and Sharp Money, or open All products and Settings.','Pages are grouped into sections that open and close, like My team and Draft. The section you are in opens by itself, and the rest remember how you left them.','The strip of product icons on the far left is gone, so pages get that room back.'] },
   { ts:'2026-12-21T14:30', tag:'Improved', title:'Novig bot follows your unit',
     items:['On the NBA Plays tab, the 1u box now also sets how much your Novig bot bets on each play, from the next lock.','Turn off live now stops the bot at the next lock instead of hours later.'] },
   { ts:'2026-12-20T21:00', tag:'New', title:'Connect Novig for live trading',
@@ -56674,8 +56676,8 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=6"></script>
-<script src="/auth/vault-product-menu.js?v=11" defer></script>
+<script src="/football-sidebar.js?v=7"></script>
+<script src="/auth/vault-product-menu.js?v=12" defer></script>
 <style id="vault-ios-nozoom">
 /* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
    so touch-sized screens get 16px fields. Scoped to coarse pointers so a narrow desktop window is unchanged. */
