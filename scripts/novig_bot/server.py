@@ -108,7 +108,7 @@ def _real_put(s):
     return S.write_remote(s, lambda a, stdin=None: ARM.gh_api(a, stdin=stdin))
 
 
-def make_handler(config_path, state_path, extra_origins=(), env=None, http=None, arm=ARM, put_settings=None):
+def make_handler(config_path, state_path, extra_origins=(), env=None, http=None, arm=ARM, put_settings=None, read_cloud=True):
     allowed = ORIGINS | set(extra_origins)
     live_file = os.path.join(os.path.dirname(os.path.abspath(state_path)), LIVE_FILE)
     settings_file = os.path.join(os.path.dirname(os.path.abspath(state_path)), SETTINGS_FILE)
@@ -138,8 +138,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
         return ok
 
     def unit_now(cfg_unit):
-        ls = local_settings()
-        return ls['unit_usd'] if ls else cfg_unit
+        return S.unit_of(local_settings(), cloud['v']) or cfg_unit       # a live-off write keeps the newest 1u, wherever it was set
 
     def armed():
         try:
@@ -156,6 +155,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
         elif os.path.exists(live_file):
             os.remove(live_file)
     cache = {'t': 0, 'v': None}
+    cloud = {'t': 0 if read_cloud else float('inf'), 'v': None}
     store = K.Store(os.path.dirname(os.path.abspath(state_path)))
     base = lambda: os.environ if env is None else env
 
@@ -229,7 +229,11 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             e, src = effective()
             cfg = C.load(config_path, e)
             ls = local_settings()
-            st = state(L.load(state_path), S.scale(cfg, ls['unit_usd']) if ls else cfg, bal(), e, source=src)
+            if time.time() - cloud['t'] > 60:                 # the page's 1u from any device (Firestore), at most once a minute
+                cloud.update(t=time.time(), v=S.read_firestore())
+            u = S.unit_of(ls, cloud['v'])
+            st = state(L.load(state_path), S.scale(cfg, u) if u else cfg, bal(), e, source=src)
+            st['unit_cloud'] = cloud['v']
             st['live_settings'] = ls
             st['live_armed'] = armed()
             self._json(200, st)

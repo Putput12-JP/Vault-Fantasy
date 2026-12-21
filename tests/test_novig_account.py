@@ -208,7 +208,7 @@ class Connect(unittest.TestCase):
             if put_fail:
                 raise RuntimeError('gh down')
             return st
-        kw = {'put_settings': put} if arm is None else {'arm': arm, 'put_settings': put}
+        kw = {'put_settings': put, 'read_cloud': False} if arm is None else {'arm': arm, 'put_settings': put, 'read_cloud': False}
         h = S.make_handler(None, os.path.join(self.dir, 'ledger.json'), env={} if env is None else env, http=http or exchange(self.key, self.calls), **kw)
         self.srv = HTTPServer(('127.0.0.1', 0), h)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
@@ -637,6 +637,25 @@ class LiveSettings(unittest.TestCase):
         self.assertEqual(put['sha'], 'abc123')
         body = json.loads(base64.b64decode(put['content']))
         self.assertEqual((body['live'], body['unit_usd']), (True, 5.0))
+
+    def test_firestore_unit_and_newest_wins(self):
+        from scripts.novig_bot import settings as S
+        class R:
+            status_code = 200
+            def json(self):
+                return {'fields': {'unit_usd': {'integerValue': '7'}, 't': {'integerValue': '200'}}}
+        fs = S.read_firestore(get=lambda u: R())
+        self.assertEqual(fs, {'unit_usd': 7.0, 't': 200})
+        self.assertEqual(S.unit_of({'live': True, 'unit_usd': 5.0, 't': 100}, fs), 7.0)
+        self.assertEqual(S.unit_of({'live': True, 'unit_usd': 5.0, 't': 300}, fs), 5.0)
+        self.assertEqual(S.unit_of(None, None), None)
+        class Bad(R):
+            def json(self):
+                return {'fields': {'unit_usd': {'integerValue': '500'}, 't': {'integerValue': '1'}}}
+        self.assertIsNone(S.read_firestore(get=lambda u: Bad()))
+        class Missing:
+            status_code = 404
+        self.assertIsNone(S.read_firestore(get=lambda u: Missing()))
 
 
 class SettingsRoutes(LiveConnect):
