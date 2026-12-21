@@ -15,9 +15,9 @@ The closing line is the sharpest number the market posts, so it is our stand-in 
 ```
 rec_yd         n= 175    92-83 52.6% | CLV 48.6% | MAE  20.7 bias -1.39 | edge -0.029
 rec            n= 175    90-85 51.4% | CLV 60.0% | MAE   1.4 bias -0.27 | edge -0.012
-rush_yd        n=  73    37-36 50.7% | CLV 53.4% | MAE  18.8 bias -1.30 | edge -0.046
+rush_yd        n=  73    37-36 50.7% | CLV 53.4% | MAE  18.8 bias -1.29 | edge -0.046
 rush_att       n=  72    41-31 56.9% | CLV 50.0% | MAE   3.0 bias -0.50 | edge +0.005
-rush_rec_yd    n=  48    32-16 66.7% | CLV 54.2% | MAE  21.9 bias -2.54 | edge   -  
+rush_rec_yd    n=  48    32-16 66.7% | CLV 54.2% | MAE  21.9 bias -2.52 | edge   -  
 pass_td        n=  23     14-9 60.9% | CLV 52.2% | MAE   0.9 bias -0.06 | edge +0.015
 pass_att       n=  23    13-10 56.5% | CLV 65.2% | MAE   6.2 bias +0.37 | edge +0.008
 pass_cmp       n=  23     14-9 60.9% | CLV 60.9% | MAE   3.8 bias -0.16 | edge +0.039
@@ -29,7 +29,7 @@ pass_rush_yd   n=  22    12-10 54.5% | CLV 40.9% | MAE  50.6 bias +6.08 | edge  
 ## By position
 
 ```
-RB     n= 229   135-94 59.0% | CLV 51.1% | MAE  12.3 bias -1.90 | edge -0.013
+RB     n= 229   135-94 59.0% | CLV 51.1% | MAE  12.3 bias -1.89 | edge -0.013
 QB     n= 183    97-86 53.0% | CLV 49.7% | MAE  15.7 bias +1.39 | edge +0.012
 WR     n= 181    87-94 48.1% | CLV 56.4% | MAE  14.0 bias -0.30 | edge -0.039
 TE     n=  87    48-39 55.2% | CLV 57.5% | MAE   9.5 bias -0.97 | edge +0.001
