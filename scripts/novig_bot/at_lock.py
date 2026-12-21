@@ -34,6 +34,7 @@ HOST = 'https://api.novig.com'
 LEDGER = os.path.join('novig', 'bot_dry_ledger.json')     # under the recorder's nba-data root; the recorder already commits novig/
 LIVE_LEDGER = os.path.join('novig', 'bot_live_ledger.json')
 JOIN_S = 90
+SKIP_LOG_MAX = 400                                        # plays kept in skip_log, newest by last_t
 GEO_WARN_H = 24                                           # warn when Novig's location pass expires within this many hours
 
 
@@ -75,6 +76,27 @@ def geo_note(geo, now):
     return None
 
 
+def keep_skips(led, poll_t):
+    """last_skips holds only the latest pass. Keep every play's skip reasons across passes in skip_log, so a night's misses can be explained
+    afterwards (on Dec 20 2026, 10 of 12 locked plays were skipped and only the last pass's reasons survived)."""
+    log = led.setdefault('skip_log', {})
+    for s in led.get('last_skips') or []:
+        pid = s.get('play_id')
+        why = s.get('why') or ''
+        if not pid or why == 'already handled':
+            continue
+        e = log.setdefault(pid, {'first_t': int(poll_t), 'name': s.get('name'), 'mkt': s.get('mkt'), 'line': s.get('line'),
+                                 'side': s.get('side'), 'start': s.get('start'), 'whys': []})
+        e['last_t'] = int(poll_t)
+        if s.get('best_ask') is not None:
+            e['best_ask'] = s['best_ask']
+        if why not in e['whys']:
+            e['whys'] = (e['whys'] + [why])[-6:]
+    if len(log) > SKIP_LOG_MAX:
+        for pid in sorted(log, key=lambda k: log[k].get('last_t', 0))[:len(log) - SKIP_LOG_MAX]:
+            del log[pid]
+
+
 def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None):
     """One pass over the Plays ledger at plays_path, dry unless live_env (the key and switches) is given. Returns a short status line.
     Raises only on a bug in the caller's paths."""
@@ -90,13 +112,13 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
     if live and rc != 0:
         return 'novig live refused (see the line above): no orders this pass'
     led = L.load(state_path)
+    keep_skips(led, poll_t)
     new = [k for k in led['rows'] if k not in before]
     for k in new:
         r = led['rows'][k]
         qt = r.get('quote_t') or t0
         r.update(poll_t=int(poll_t), quote_s=round(qt - poll_t, 1), at='lock')
-    if new:
-        L.save(state_path, led)
+    L.save(state_path, led)
     if live:
         note = geo_note(led.get('geo'), t0)
         if note:
