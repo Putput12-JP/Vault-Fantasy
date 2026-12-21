@@ -201,8 +201,14 @@ class Connect(unittest.TestCase):
             self.srv.shutdown()
             self.srv.server_close()
 
-    def start(self, http=None, env=None, arm=None):
-        kw = {} if arm is None else {'arm': arm}
+    def start(self, http=None, env=None, arm=None, put_fail=False):
+        self.puts = []
+        def put(st):
+            self.puts.append(dict(st))
+            if put_fail:
+                raise RuntimeError('gh down')
+            return st
+        kw = {'put_settings': put} if arm is None else {'arm': arm, 'put_settings': put}
         h = S.make_handler(None, os.path.join(self.dir, 'ledger.json'), env={} if env is None else env, http=http or exchange(self.key, self.calls), **kw)
         self.srv = HTTPServer(('127.0.0.1', 0), h)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
@@ -465,10 +471,6 @@ class CryptoMissing(unittest.TestCase):
 
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class FakeArm:
     """Stands in for scripts/novig_bot/arm.py: records calls, never runs gh."""
     from scripts.novig_bot.arm import ArmError
@@ -489,8 +491,8 @@ class FakeArm:
 
 class LiveConnect(Connect):
     """POST /connect with live: true arms the recorder through arm.py; /live_off and /disconnect turn it off first."""
-    def live(self):
-        return self.good(host='https://api.novig.com', live=True)
+    def live(self, **kw):
+        return self.good(host='https://api.novig.com', live=True, **kw)
 
     def test_live_connect_checks_the_key_then_arms_and_state_says_so(self):
         a = FakeArm()
@@ -530,7 +532,7 @@ class LiveConnect(Connect):
         self.start(http=exchange(self.key, self.calls, production=True), arm=a)
         self.send('/connect', self.live())
         st, _, body, _ = self.send('/live_off')
-        self.assertEqual((st, body), (200, {'ok': True, 'live': False}))
+        self.assertEqual((st, body), (200, {'ok': True, 'live': False, 'immediate': True}))
         self.assertEqual(a.calls[-1], ('disarm',))
         self.assertIn('novig_key.pem', self.files()); self.assertNotIn('novig_live.json', self.files())
         self.send('/connect', self.live())
@@ -591,3 +593,84 @@ class Arm(unittest.TestCase):
         with self.assertRaises(AR.ArmError) as e:
             AR.disarm(run=missing)
         self.assertEqual(e.exception.code, 'gh_missing')
+
+
+class LiveSettings(unittest.TestCase):
+    def test_parse_unit_bounds(self):
+        from scripts.novig_bot import settings as S
+        self.assertEqual(S.parse_unit('5'), 5.0)
+        for bad in (0, 0.5, 101, 'x', None, True):
+            with self.assertRaises(ValueError):
+                S.parse_unit(bad)
+
+    def test_scale_moves_unit_bankroll_and_every_cap(self):
+        from scripts.novig_bot import settings as S
+        cfg = {'unit_usd': 10.0, 'bankroll_usd': 1000.0, 'caps': {'max_per_night_usd': 100.0, 'daily_loss_stop_usd': 30.0}}
+        out = S.scale(cfg, 5.0)
+        self.assertEqual((out['unit_usd'], out['bankroll_usd']), (5.0, 500.0))
+        self.assertEqual(out['caps'], {'max_per_night_usd': 50.0, 'daily_loss_stop_usd': 15.0})
+        self.assertEqual(cfg['unit_usd'], 10.0)
+
+    def test_read_remote_fails_closed(self):
+        from scripts.novig_bot import settings as S
+        class R:
+            def __init__(self, rc, out=''):
+                self.returncode, self.stdout = rc, out
+        self.assertIsNone(S.read_remote('/x', run=lambda *a, **k: R(1)))
+        calls = iter([R(0), R(0, 'not json')])
+        self.assertIsNone(S.read_remote('/x', run=lambda *a, **k: next(calls)))
+        calls = iter([R(0), R(0, '{"live": "yes", "unit_usd": 5}')])
+        self.assertIsNone(S.read_remote('/x', run=lambda *a, **k: next(calls)))
+        calls = iter([R(0), R(0, '{"live": true, "unit_usd": 5}')])
+        self.assertEqual(S.read_remote('/x', run=lambda *a, **k: next(calls))['unit_usd'], 5.0)
+
+    def test_write_remote_puts_json_on_nba_data(self):
+        import base64
+        from scripts.novig_bot import settings as S
+        seen = []
+        def gh(args, stdin=None):
+            seen.append((args, stdin))
+            return 'abc123\n' if '-q' in args else ''
+        S.write_remote({'live': True, 'unit_usd': 5}, gh)
+        put = json.loads(seen[1][1])
+        self.assertEqual(put['branch'], 'nba-data')
+        self.assertEqual(put['sha'], 'abc123')
+        body = json.loads(base64.b64decode(put['content']))
+        self.assertEqual((body['live'], body['unit_usd']), (True, 5.0))
+
+
+class SettingsRoutes(LiveConnect):
+    def go(self, arm=None, put_fail=False):
+        self.start(http=exchange(self.key, self.calls, production=True), arm=arm or FakeArm(), put_fail=put_fail)
+
+    def test_live_connect_writes_live_on_with_the_pages_unit(self):
+        self.go()
+        st, _, body, _ = self.send('/connect', self.live(unit_usd=5))
+        self.assertEqual(st, 200, body)
+        self.assertEqual(self.puts[-1], {'live': True, 'unit_usd': 5.0})
+        _, _, s, _ = self.send('/state', method='GET')
+        self.assertEqual(s['unit_usd'], 5.0)
+        self.assertEqual(s['caps']['max_per_night_usd'], 50.0)
+
+    def test_unit_route_and_live_off_writes_live_false_first(self):
+        a = FakeArm()
+        self.go(arm=a)
+        self.send('/connect', self.live(unit_usd=10))
+        st, _, j, _ = self.send('/unit', {'unit_usd': 5})
+        self.assertEqual((st, j['unit_usd'], j['live']), (200, 5.0, True))
+        self.assertEqual(self.puts[-1], {'live': True, 'unit_usd': 5.0})
+        self.assertEqual(self.send('/unit', {'unit_usd': 500})[0], 400)
+        n = len(a.calls)
+        st, _, j, _ = self.send('/live_off', {})
+        self.assertEqual((st, j['immediate']), (200, True))
+        self.assertEqual(self.puts[-1], {'live': False, 'unit_usd': 5.0})
+        self.assertEqual(a.calls[n][0], 'disarm')
+
+    def test_settings_write_failure_means_live_is_not_on(self):
+        self.go(put_fail=True)
+        st, _, j, _ = self.send('/connect', self.live())
+        self.assertEqual((st, j['error'], j['live']), (502, 'settings_failed', False))
+
+
+if __name__ == '__main__':
+    unittest.main()

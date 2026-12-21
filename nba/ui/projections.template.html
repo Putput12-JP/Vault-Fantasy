@@ -12792,6 +12792,7 @@ const NVC_ERR = {
   gh_not_signed_in: 'The key is saved on this computer, but live trading is not on: the GitHub CLI is not signed in. Run gh auth login in a terminal, then connect again.',
   gh_no_permission: 'The key is saved on this computer, but live trading is not on: your GitHub sign-in cannot change this site\u2019s secrets.',
   gh_timeout: 'The key is saved on this computer, but GitHub did not answer in time, so live trading is not on. Try again.',
+  settings_failed: 'Your key is saved, but the bot could not save its live settings to GitHub, so live trading is not on. Try again.',
   gh_failed: 'GitHub refused the change, so live trading did not change. Try again.',
   key_rejected: 'Novig did not accept this key and ID for that exchange. Check both, and that you picked the right one (Paper or Live).',
   echo_mismatch: 'Novig answered, but the check did not match. Try again.',
@@ -12820,7 +12821,7 @@ async function nvcSubmit(){
   let ok = false;
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 20000);
-    const r = await fetch(NVC_BASE + '/connect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(live ? {key_id: kid, private_key_pem: pem, host, live: true} : {key_id: kid, private_key_pem: pem, host}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal});
+    const r = await fetch(NVC_BASE + '/connect', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(live ? {key_id: kid, private_key_pem: pem, host, live: true, unit_usd: NPL.unit} : {key_id: kid, private_key_pem: pem, host}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal});
     clearTimeout(t);
     let j = null; try { j = await r.json(); } catch (e) {}
     if (r.ok && j && j.ok) ok = true;
@@ -12833,6 +12834,20 @@ async function nvcSubmit(){
   nvcClose();                                  // inputs are emptied first, then the bot's own /state shows the account
   await nvLoadBot();
   if (view === 'plays') renderPlays();
+}
+// The 1u box also sets the Novig bot's bet size (POST /unit to your local bot, which writes it where the recorder reads it each lock poll).
+let nvUnitT = 0;
+function nvSendUnit(v){
+  clearTimeout(nvUnitT);
+  if (!NVB.st) return;                                   // local bot not running: the box only changes this page
+  if (!(v >= 1 && v <= 100)) return;
+  nvUnitT = setTimeout(async () => {
+    try {
+      const r = await fetch(NVC_BASE + '/unit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({unit_usd: v}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+      if (!r.ok) throw 0;
+    } catch (e) { window.alert('Your Novig bot did not take the new 1u. Check that it is running (' + NVC_CMD + ') and try again.'); return; }
+    await nvLoadBot(); if (view === 'plays') renderPlays();
+  }, 900);
 }
 async function nvcLiveOff(){
   if (!window.confirm('Turn off live trading? The bot stops placing orders at the next lock. Your read-only connection stays.')) return;
@@ -12944,7 +12959,7 @@ function renderPlays(){
     return `<div class="npl-h"><span class="d">${nplLbl(p.start)}</span><span class="npl-who" style="gap:9px">${nplFace(p)}<span style="min-width:0"><b style="font-weight:500">${esc(p.prop.name)}</b><span class="pm">${nplTxt(p)}</span></span></span><span class="hp">${nplTxt(p)}</span><span class="hb r dim">${p.actual != null ? 'actual ' + p.actual : ''}</span><span class="hc r ${nplC(p.clv)}">${p.clv != null ? 'CLV ' + nplS(p.clv * 100, 1) + '%' : ''}</span><span class="hd r dim">${b0}</span><span class="hd r ${cu}">${won}</span><span class="hu r ${cu}">${v ? 'void' : nplS(p.units, 2) + 'u'}</span><span class="npl-res ${R}" style="justify-self:end">${R}</span><span class="hm"><b class="${cu}">${v ? 'void' : won}</b><small>${v ? '' : b1 + ' bought · ' + nplS(p.units, 2) + 'u'}</small></span></div>`;
   }).join('');
   el.innerHTML = `
-    <div class="npl-top"><div class="npl-tick">${tick}</div><div class="npl-ctl"><label class="npl-unit" title="What 1 unit is worth to you. Saved in this browser."><span>1u =</span><b style="font-weight:500">$</b><input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label>${nplChip()}${nvChip()}</div></div>
+    <div class="npl-top"><div class="npl-tick">${tick}</div><div class="npl-ctl"><label class="npl-unit" title="What 1 unit is worth to you. With your Novig bot running, it also sets the bot's bet size (1 to 100 dollars) from the next lock."><span>1u =</span><b style="font-weight:500">$</b><input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label>${nplChip()}${nvChip()}</div></div>
     <section class="npl-p"><div class="npl-ph"><h2>Open plays</h2><span>${open.length} open · prices as logged when the play locked · times ${TZL}</span></div>
       <div class="npl-cols"><span>Player</span><span>Play</span><span class="r">Price</span><span class="r">Implied</span><span>Rule</span><span class="r">Bot</span></div>${dayHtml}</section>
     ${nplFills()}
@@ -13010,6 +13025,7 @@ $('v-plays').addEventListener('input', e => {
   if (e.target.id !== 'nplunit') return;
   const v = parseFloat(e.target.value); if (!(v > 0)) return;
   NPL.unit = v; try { localStorage.setItem('nba-plays-unit', String(v)); } catch (er) {}
+  nvSendUnit(v);
   const pos = e.target.selectionStart; renderPlays(); const i = $('nplunit'); if (i){ i.focus(); try { i.setSelectionRange(pos, pos); } catch (er) {} }
 });
 // Keep the chart's shape and the tab underline right when the window crosses the phone width or a web font lands.
