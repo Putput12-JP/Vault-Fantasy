@@ -1,7 +1,7 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1797820774,
+ "last_run": 1797821009,
  "last_skips": [
   {
    "action": "skip",
@@ -13,7 +13,7 @@
    "side": "under",
    "start": 1797811200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-160 min to start)"
+   "why": "outside the time window (-163 min to start)"
   },
   {
    "action": "skip",
@@ -25,7 +25,7 @@
    "side": "under",
    "start": 1797811200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-160 min to start)"
+   "why": "outside the time window (-163 min to start)"
   }
  ],
  "rows": {
@@ -93,7 +93,7 @@
  "skip_log": {
   "p|1797811200|nba:4869342|ra|15.5|under": {
    "first_t": 1797820538,
-   "last_t": 1797820769,
+   "last_t": 1797821005,
    "line": 15.5,
    "mkt": "ra",
    "name": "Dyson Daniels",
@@ -101,12 +101,13 @@
    "start": 1797811200,
    "whys": [
     "outside the time window (-156 min to start)",
-    "outside the time window (-160 min to start)"
+    "outside the time window (-160 min to start)",
+    "outside the time window (-163 min to start)"
    ]
   },
   "p|1797811200|nba:5149077|ast|6.5|under": {
    "first_t": 1797820538,
-   "last_t": 1797820769,
+   "last_t": 1797821005,
    "line": 6.5,
    "mkt": "ast",
    "name": "Kingston Flemings",
@@ -114,7 +115,8 @@
    "start": 1797811200,
    "whys": [
     "outside the time window (-156 min to start)",
-    "outside the time window (-160 min to start)"
+    "outside the time window (-160 min to start)",
+    "outside the time window (-163 min to start)"
    ]
   }
  },
