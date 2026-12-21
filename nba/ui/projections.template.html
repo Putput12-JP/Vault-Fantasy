@@ -12713,7 +12713,7 @@ const nvRows = () => { const m = {}; ((NVB.st && NVB.st.rows) || []).forEach(r =
 const nvConn = () => !!(NVB.st && NVB.st.balances && NVB.st.balances.connected);
 function nvChip(){
   const s = NVB.st;
-  if (!s) return '<span class="npl-chip" data-s="off" title="Run: python3 -m scripts.novig_bot serve"><i></i><span>Novig not connected</span></span>';
+  if (!s) return '<span class="npl-chip" data-s="off" title="Run: bash novig-bot/serve.sh"><i></i><span>Novig not connected</span></span>';
   const linked = !!(s.balances && s.balances.connected && s.mode === 'dry-run');   // a key is connected for reads, no orders sent yet
   const lbl = s.kill_switch ? 'kill switch on' : s.live_armed ? 'live trading on' : s.mode === 'paper' ? 'Paper' : s.mode === 'live' ? 'Live' : linked ? 'connected (' + (s.host_kind === 'production' ? 'Live read-only' : 'Paper') + ')' : 'Dry run';
   const when = s.last_run ? ' · last run ' + etFmt(s.last_run, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
@@ -12732,7 +12732,7 @@ function nvPanel(){
   const s = NVB.st;
   if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
     <li>In Novig: Profile, Settings, Novig API. Make a key for the practice exchange (paper.novig.com).</li>
-    <li>Run <code>python3 -m scripts.novig_bot serve</code>, then press Connect Novig and paste the key. It goes only to your own computer.</li>
+    <li>Run <code>bash novig-bot/serve.sh</code>, then press Connect Novig and paste the key. It goes only to your own computer.</li>
     <li>Or set it up in a terminal: <code>python3 scripts/novig_setup.py</code>, then set <code>NOVIG_KEY_ID</code>, <code>NOVIG_KEY_PATH</code> and <code>NOVIG_HOST</code>, and check it with <code>python3 -m scripts.novig_bot check</code>.</li></ol></div></section>`;
   const b = s.balances || {}, ok = b.connected, d = '<span class="dim">' + DASH + '</span>', usd = x => x == null ? DASH : '$' + x.toFixed(2);
   const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
@@ -12780,9 +12780,10 @@ function nplFills(){
 // inputs while the form is open and nowhere else: never localStorage, sessionStorage, a cookie, a URL or Vault. Both are cleared the moment the bot accepts them, when the dialog
 // closes, and when a file is read into the box. Server text is never trusted: an answer is shown from the fixed list below, and anything else is escaped.
 const NVC = {busy: false};
-const NVC_BASE = 'http://127.0.0.1:8766', NVC_CMD = 'python3 -m scripts.novig_bot serve';
+const NVC_BASE = 'http://127.0.0.1:8766', NVC_CMD = 'bash novig-bot/serve.sh';
 const NVC_ERR = {
   invalid_pem: 'That is not a private key PEM. Paste the whole file, from the BEGIN line to the END line (no passphrase).',
+  crypto_missing: 'Your local bot is missing a package it needs to read keys. Stop it (Ctrl+C) and start it with: bash novig-bot/serve.sh',
   unsupported_key_type: 'Novig keys are Ed25519 or P-256. This key is a different type.',
   invalid_key_id: 'That Key ID does not look right. Copy it again from Novig.',
   invalid_host: 'Pick Paper, Live read-only or Live trading.',

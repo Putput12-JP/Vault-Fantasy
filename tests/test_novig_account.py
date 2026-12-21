@@ -445,6 +445,26 @@ class SafeErrors(unittest.TestCase):
             self.assertNotIn(bad, blob)
 
 
+class CryptoMissing(unittest.TestCase):
+    def test_missing_package_is_not_called_a_bad_key(self):
+        import builtins
+        from scripts.novig_bot import credentials
+        real = builtins.__import__
+        def fake(name, *a, **k):
+            if name.startswith('cryptography'):
+                raise ImportError(name)
+            return real(name, *a, **k)
+        pem = '-----BEGIN ' + 'PRIVATE KEY-----\nabc\n-----END ' + 'PRIVATE KEY-----\n'
+        builtins.__import__ = fake
+        try:
+            with self.assertRaises(credentials.Invalid) as cm:
+                credentials.parse_pem(pem)
+        finally:
+            builtins.__import__ = real
+        self.assertEqual(str(cm.exception.args[0]), 'crypto_missing')
+
+
+
 if __name__ == '__main__':
     unittest.main()
 

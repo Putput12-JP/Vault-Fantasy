@@ -7,7 +7,7 @@ python3 -m scripts.novig_bot            # dry run: public data only, no keys, lo
 python3 -m scripts.novig_bot report     # record so far, settled from the Play ledger
 python3 -m scripts.novig_bot --live     # orders: needs the gates above
 python3 -m scripts.novig_bot check      # or --check-auth: settings, signature (POST /v3/echo), then read-only balance, positions, open orders, fills
-python3 -m scripts.novig_bot serve      # read-only status on 127.0.0.1:8766 for the NBA Plays tab
+bash novig-bot/serve.sh                 # local bot (builds its Python with cryptography once) on 127.0.0.1:8766 for the NBA Plays tab
 ```
 
 ## Set up the practice account and keys
@@ -34,7 +34,7 @@ Environment the bot reads: `NOVIG_HOST` (default `https://api.paper.novig.com`),
 
 ## Connect from the Plays tab (Connect Novig)
 
-With `python3 -m scripts.novig_bot serve` running, the Novig bot panel on the NBA Plays tab has a **Connect Novig** button. Paste a key id and its private key PEM (or pick the `.pem` file), choose Paper (default, `api.paper.novig.com`) or Live read-only (`api.novig.com`), and press Connect. The page sends them only to `http://127.0.0.1:8766/connect` on your own computer; they are never kept in browser storage, a cookie or a URL and never go to Vault.
+With `bash novig-bot/serve.sh` running, the Novig bot panel on the NBA Plays tab has a **Connect Novig** button. Paste a key id and its private key PEM (or pick the `.pem` file), choose Paper (default, `api.paper.novig.com`) or Live read-only (`api.novig.com`), and press Connect. The page sends them only to `http://127.0.0.1:8766/connect` on your own computer; they are never kept in browser storage, a cookie or a URL and never go to Vault.
 
 - The server checks the key first with the read-only `POST /v3/echo` signature check. A bad key, a malformed PEM or an unreachable exchange saves nothing and answers with a short code (`invalid_pem`, `invalid_key_id`, `invalid_host`, `key_rejected`, `network`).
 - It then saves `novig-bot/state/novig_key.pem` and `novig-bot/state/novig_connection.json` (key id and host) at mode 0600 in a 0700 folder. `novig-bot/state/` is git-ignored. Nothing ever returns or logs the key or the key id; `GET /state` shows only `key_configured`, `host_kind`, `connection_source` ("saved" or "env") and the balances.
@@ -78,7 +78,7 @@ Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in un
 
 ## Live from the NBA recorder (no computer needed)
 
-**One step, from the Plays tab:** start the local bot (`python3 -m scripts.novig_bot serve`), open Connect Novig, pick **Live trading (api.novig.com)**, paste the key, tick the box and press Connect and go live. The local bot checks the key with Novig, then sets everything below through the GitHub CLI signed in on this computer (`scripts/novig_bot/arm.py`: secrets on stdin, `NOVIG_LIVE=1` last). **Turn off live** sets `NOVIG_LIVE=0` and deletes both secrets; **Disconnect** does that and also removes the key from this computer. Your computer only needs to be on for that click.
+**One step, from the Plays tab:** start the local bot (`bash novig-bot/serve.sh`), open Connect Novig, pick **Live trading (api.novig.com)**, paste the key, tick the box and press Connect and go live. The local bot checks the key with Novig, then sets everything below through the GitHub CLI signed in on this computer (`scripts/novig_bot/arm.py`: secrets on stdin, `NOVIG_LIVE=1` last). **Turn off live** sets `NOVIG_LIVE=0` and deletes both secrets; **Disconnect** does that and also removes the key from this computer. Your computer only needs to be on for that click.
 
 The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after each T-15 lock poll (`scripts/novig_bot/at_lock.py`). It stays dry unless **all** of these are set (the modal sets them; `NOVIG_LIVE=1` stands in for `live_allowed` on the recorder):
 
