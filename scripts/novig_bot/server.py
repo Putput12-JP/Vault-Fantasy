@@ -7,8 +7,11 @@ sites may read it from a browser:
 Two write routes exist for the Connect Novig modal, and only these two (credentials.py has the storage rules and the precedence):
     POST /connect     {"key_id", "private_key_pem", "host"}  verifies with a read-only POST /v3/echo, then saves the key (0600, git-ignored)
     POST /disconnect  deletes the saved key and connection
-Both need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
-the key id. Neither can place an order or turn on live trading (live_allowed stays whatever the config file says).
+    POST /connect     with "live": true (production host only): after the check and the local save, arm.py saves the key to the repo's encrypted
+                      GitHub secrets through the signed-in `gh` and turns on live trading at the recorder's T-15 lock
+    POST /live_off    turns live trading off (NOVIG_LIVE=0) and deletes the key from GitHub; the local read-only key stays
+All need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
+the key id. None places an order: orders are placed only by the recorder (at_lock.py), under its caps, loss stop and kill switch.
 
 Balances come from read-only account reads (account.py) when keys are set, cached for 30 s; otherwise `balances` is {"connected": false, ...}. Plays,
 skips and results come from the bot ledger (novig-bot/state, git-ignored); when keys are set, each placed order is also matched to its exchange fills."""
@@ -19,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from scripts.polymarket_bot.server import ORIGINS
 
-from . import account as A, config as C, credentials as K, ledger as L
+from . import account as A, arm as ARM, config as C, credentials as K, ledger as L
 from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
@@ -27,7 +30,8 @@ KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'q
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
 MAX_BODY = 8192
-WRITE_PATHS = ('/connect', '/disconnect')
+WRITE_PATHS = ('/connect', '/disconnect', '/live_off')
+LIVE_FILE = 'novig_live.json'          # local note that this computer armed live trading on the recorder (no secret in it)
 
 
 def mode_of(led, cfg, env):
@@ -98,8 +102,24 @@ def state(led, cfg, bal, env=None, now=None, source=None):
     }
 
 
-def make_handler(config_path, state_path, extra_origins=(), env=None, http=None):
+def make_handler(config_path, state_path, extra_origins=(), env=None, http=None, arm=ARM):
     allowed = ORIGINS | set(extra_origins)
+    live_file = os.path.join(os.path.dirname(os.path.abspath(state_path)), LIVE_FILE)
+
+    def armed():
+        try:
+            with open(live_file) as f:
+                return bool(json.load(f).get('armed'))
+        except (OSError, ValueError):
+            return False
+
+    def set_armed(on):
+        if on:
+            os.makedirs(os.path.dirname(live_file), exist_ok=True)
+            with open(live_file, 'w') as f:
+                json.dump({'armed': True, 'at': int(time.time())}, f)
+        elif os.path.exists(live_file):
+            os.remove(live_file)
     cache = {'t': 0, 'v': None}
     store = K.Store(os.path.dirname(os.path.abspath(state_path)))
     base = lambda: os.environ if env is None else env
@@ -172,7 +192,9 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None)
                 self.end_headers()
                 return
             e, src = effective()
-            self._json(200, state(L.load(state_path), C.load(config_path, e), bal(), e, source=src))
+            st = state(L.load(state_path), C.load(config_path, e), bal(), e, source=src)
+            st['live_armed'] = armed()
+            self._json(200, st)
 
         def _body(self):
             """The JSON object of a write request, or None after answering the error (origin, content type, size, shape)."""
@@ -211,6 +233,16 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None)
             d = self._body()
             if d is None:
                 return
+            if path in ('/live_off', '/disconnect') and armed():
+                try:
+                    arm.disarm()
+                except arm.ArmError as e:                     # live could not be turned off: keep everything as it is and say so
+                    self._json(502, {'ok': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
+                    return
+                set_armed(False)
+            if path == '/live_off':
+                self._json(200, {'ok': True, 'live': False})
+                return
             if path == '/disconnect':
                 gone = store.clear()
                 cache['t'] = 0
@@ -222,6 +254,10 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None)
             except K.Invalid as e:
                 self._json(400, {'ok': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
                 return
+            live = d.get('live') is True
+            if live and not C.is_production(host):
+                self._json(400, {'ok': False, 'error': 'live_needs_production', 'message': 'live needs production'})
+                return
             bad = verify(key, key_id, host)
             if bad:
                 self._json(bad[0], {'ok': False, 'error': bad[1], 'message': safe_text(bad[1].replace('_', ' '))})
@@ -232,7 +268,17 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None)
                 self._json(500, {'ok': False, 'error': 'could_not_save', 'message': safe_text(type(e).__name__)})
                 return
             cache['t'] = 0                                       # the next /state reads the new account at once
-            self._json(200, {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'})
+            if live:
+                try:
+                    arm.arm(key_id, pem)
+                except arm.ArmError as e:                     # the key is saved here (read-only works); live is not on
+                    self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
+                    return
+                set_armed(True)
+            out = {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'}
+            if live:
+                out['live'] = True
+            self._json(200, out)
 
         def log_message(self, *a):
             pass
