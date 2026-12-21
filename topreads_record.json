@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-21T01:17:27Z",
- "generated_ct": "Sun Dec 20, 7:17 PM CT",
+ "generated": "2026-12-21T01:26:48Z",
+ "generated_ct": "Sun Dec 20, 7:26 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 10440,
  "pending": 221,
@@ -783,27 +783,7 @@
     "game_days": 20,
     "need_days": 8
    },
-   "today": [
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:12535|rec_yd|2026w15|under",
-     "game": "Isaac TeSlaa (DET WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 12.5 Receiving yards",
-     "line": 12.5,
-     "book": "BetMGM",
-     "price": -118,
-     "fired_ct": "Sun Dec 20, 4:43 PM CT",
-     "fired_utc": "2026-12-20T22:43:38Z",
-     "hours_before": 2.61,
-     "expires_ct": "Sun Dec 20, 7:20 PM CT",
-     "start_utc": "2026-12-21T01:20:00Z",
-     "price_to_beat": 148
-    }
-   ]
+   "today": []
   },
   {
    "id": "behind_spread_24h",
@@ -964,10 +944,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 20, 7:16 PM CT",
-   "cfb": "Sun Dec 20, 7:16 PM CT",
-   "nba": "Sun Dec 20, 7:16 PM CT",
-   "nfl": "Sun Dec 20, 7:00 PM CT"
+   "cbb": "Sun Dec 20, 7:26 PM CT",
+   "cfb": "Sun Dec 20, 7:26 PM CT",
+   "nba": "Sun Dec 20, 7:26 PM CT",
+   "nfl": "Sun Dec 20, 7:21 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
