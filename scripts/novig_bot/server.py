@@ -285,7 +285,19 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
     return H
 
 
+def crypto_ok():
+    try:
+        import cryptography, requests  # noqa: F401
+        return True
+    except ImportError:
+        return False
+
+
 def serve(config_path, state_path, port=8766, extra_origins=()):
+    if not crypto_ok():
+        # Without it every Connect fails; stop here with the fix instead of a confusing modal error.
+        raise SystemExit('This Python is missing the "cryptography" or "requests" package, so the bot cannot check your Novig key.\n'
+                         'Start the bot with:  bash novig-bot/serve.sh')
     srv = HTTPServer(('127.0.0.1', port), make_handler(config_path, state_path, extra_origins))
     print('serving http://127.0.0.1:%d/state (read only, local). Ctrl+C to stop.' % port)
     try:

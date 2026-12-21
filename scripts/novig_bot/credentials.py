@@ -54,6 +54,10 @@ def parse_pem(pem):
     try:
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric import ec, ed25519
+    except ImportError:
+        # A missing package is not a bad key: say so, or the user re-pastes a good key forever.
+        raise Invalid('crypto_missing')
+    try:
         key = serialization.load_pem_private_key(text.encode(), password=None)
     except Exception:
         raise Invalid('invalid_pem')
