@@ -13505,6 +13505,10 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-20T20:00', tag:'Improved', title:'NBA Plays: 10 a night across both rules',
+    items:['M6 Edge and 7 Presets now share one limit: 10 plays a night, at most 2 per game and 1 per player across both rules.',
+           'M6 Edge picks first in each game; 7 Presets fills any spot left.',
+           'The track record now follows this setup from Dec 10. Plays it would have taken were added (marked as added later, at their stored prices), and plays it would not have taken were removed.'] },
   { ts:'2026-12-20T11:30', tag:'Improved', title:'M6 Edge plays up to 10 a night',
     items:['M6 Edge can now play up to 10 NBA props a night instead of 5, with at most 2 from any one game and still 1 per player.',
            'No M6 Edge plays locked on Dec 19 because of a bug. That night was rebuilt under the new limits and its 8 plays were added afterward, marked as added later.',

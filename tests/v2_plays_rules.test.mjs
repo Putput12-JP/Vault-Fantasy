@@ -13,6 +13,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 gates.GATES.NBA_RULEC_RETIRED_SINCE = Infinity;
 const M6_CAP2_SINCE = gates.GATES.NBA_M6_CAP2_SINCE;
+gates.GATES.NBA_SHARED_CAP_SINCE = Infinity;  // per-rule caps (the shared cap is tests/v2_shared_cap.test.mjs)
 gates.GATES.NBA_M6_CAP2_SINCE = Infinity;     // the M6 Edge tests below cover 5 a night, no per-game limit (nights before Dec 19 2026); the 10 a night, 2 per game tests at the end set it back   // this file covers Rule C and nba-reb-a as they ran before the 2026-12-19 retirement (stored rows still carry them); the retirement itself is tests/v2_rulec_retired.test.mjs
 const NOW = 1_800_000_000, TIP = NOW + 600;   // 10 min to tip: past the T-15 lock, so rule plays log
 const DK = (line, o, u) => ['DraftKings', line, o, u, line, '+100', NOW - 900], PIN = (line, o, u) => ['Pinnacle', line, o, u, line, '-110', NOW - 900];

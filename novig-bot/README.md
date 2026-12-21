@@ -62,7 +62,7 @@ Same as the Polymarket bot, so the economics stay at or better than the record: 
 
 ## Sizing and caps
 
-Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in units, as the Polymarket bot: 1u per play, 1u per market, 18u per night and 18u open (every official play: 10 M6 Edge + 8 7 Presets), 3u daily loss stop (24 hours). Configuration, not fitted.
+Flat 1u = bankroll x 1% (`$1,000 x 1% = $10`, held fixed in dollars). Caps in units, as the Polymarket bot: 1u per play, 1u per market, 10u per night and 10u open (every official play: 10 a night across M6 Edge and 7 Presets), 3u daily loss stop (24 hours). Configuration, not fitted.
 
 ## Safety rails
 

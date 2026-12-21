@@ -10,7 +10,8 @@ from .preset7 import P7
 # plus nba-7preset's (nba/scripts/preset7_config.py). The nightly and open caps match it at 1u a play, so the bot can take every official play.
 # tests/test_polymarket_bot.py fails if gates.js changes M6_CAP2 without this.
 M6_NIGHTLY_CAP = 10
-NIGHT_PLAYS = M6_NIGHTLY_CAP + (P7.PRESET7_NIGHTLY_CAP or 0)
+SHARED_CAP = 10              # gates.js GATES.SHARED_CAP: M6 Edge and 7 Presets share 10 a night (Dec 20 2026 decision)
+NIGHT_PLAYS = SHARED_CAP
 
 DEFAULTS = {
     'live_allowed': False,
