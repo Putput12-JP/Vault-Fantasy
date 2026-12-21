@@ -15590,18 +15590,35 @@ async function nvcSubmit(){
   await nvLoadBot();
   if (view === 'plays') renderPlays();
 }
-// The 1u box also sets the Novig bot's bet size (POST /unit to your local bot, which writes it where the recorder reads it each lock poll).
+// The 1u box also sets the Novig bot's bet size, from any device: it saves {unit_usd, t} to Firestore botSettings/novig (only the owner's
+// Google account may write it, firestore.rules), which the NBA recorder reads before each lock poll. With the local bot running it is told too.
 let nvUnitT = 0;
+const NV_OWNER = 'jacob12putman@gmail.com';
+async function nvSaveUnitCloud(v){
+  const auth = await ssLoadAuth();
+  if (!auth) return 'none';
+  const user = auth.currentUser || await new Promise(res => { const off = auth.onAuthStateChanged(u => { off(); res(u); }); });
+  if (!user || user.email !== NV_OWNER) return 'none';
+  await firebase.firestore().collection('botSettings').doc('novig').set({unit_usd: v, t: Math.floor(Date.now() / 1000)});
+  return 'ok';
+}
 function nvSendUnit(v){
   clearTimeout(nvUnitT);
-  if (!NVB.st) return;                                   // local bot not running: the box only changes this page
   if (!(v >= 1 && v <= 100)) return;
   nvUnitT = setTimeout(async () => {
-    try {
-      const r = await fetch(NVC_BASE + '/unit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({unit_usd: v}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
-      if (!r.ok) throw 0;
-    } catch (e) { window.alert('Your Novig bot did not take the new 1u. Check that it is running (' + NVC_CMD + ') and try again.'); return; }
-    await nvLoadBot(); if (view === 'plays') renderPlays();
+    let cloud = 'none', local = !NVB.st ? 'none' : 'ok';
+    try { cloud = await nvSaveUnitCloud(v); } catch (e) { cloud = 'fail'; }
+    if (NVB.st){
+      try {
+        const r = await fetch(NVC_BASE + '/unit', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({unit_usd: v}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+        if (!r.ok) throw 0;
+      } catch (e) { local = 'fail'; }
+    }
+    if (cloud === 'fail' || (cloud === 'none' && local !== 'ok')){
+      if (cloud === 'fail' || NVB.st) window.alert('Your Novig bot did not take the new 1u. Sign in to Vault with your Google account and try again.');
+      return;
+    }
+    if (NVB.st){ await nvLoadBot(); if (view === 'plays') renderPlays(); }
   }, 900);
 }
 async function nvcLiveOff(){
@@ -15714,7 +15731,7 @@ function renderPlays(){
     return `<div class="npl-h"><span class="d">${nplLbl(p.start)}</span><span class="npl-who" style="gap:9px">${nplFace(p)}<span style="min-width:0"><b style="font-weight:500">${esc(p.prop.name)}</b><span class="pm">${nplTxt(p)}</span></span></span><span class="hp">${nplTxt(p)}</span><span class="hb r dim">${p.actual != null ? 'actual ' + p.actual : ''}</span><span class="hc r ${nplC(p.clv)}">${p.clv != null ? 'CLV ' + nplS(p.clv * 100, 1) + '%' : ''}</span><span class="hd r dim">${b0}</span><span class="hd r ${cu}">${won}</span><span class="hu r ${cu}">${v ? 'void' : nplS(p.units, 2) + 'u'}</span><span class="npl-res ${R}" style="justify-self:end">${R}</span><span class="hm"><b class="${cu}">${v ? 'void' : won}</b><small>${v ? '' : b1 + ' bought · ' + nplS(p.units, 2) + 'u'}</small></span></div>`;
   }).join('');
   el.innerHTML = `
-    <div class="npl-top"><div class="npl-tick">${tick}</div><div class="npl-ctl"><label class="npl-unit" title="What 1 unit is worth to you. With your Novig bot running, it also sets the bot's bet size (1 to 100 dollars) from the next lock."><span>1u =</span><b style="font-weight:500">$</b><input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label>${nplChip()}${nvChip()}</div></div>
+    <div class="npl-top"><div class="npl-tick">${tick}</div><div class="npl-ctl"><label class="npl-unit" title="What 1 unit is worth to you. Signed in to Vault, it also sets your Novig bot's bet size (1 to 100 dollars) from the next lock, from any device."><span>1u =</span><b style="font-weight:500">$</b><input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label>${nplChip()}${nvChip()}</div></div>
     <section class="npl-p"><div class="npl-ph"><h2>Open plays</h2><span>${open.length} open · prices as logged when the play locked · times ${TZL}</span></div>
       <div class="npl-cols"><span>Player</span><span>Play</span><span class="r">Price</span><span class="r">Implied</span><span>Rule</span><span class="r">Bot</span></div>${dayHtml}</section>
     ${nplFills()}
