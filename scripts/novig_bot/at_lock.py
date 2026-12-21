@@ -166,7 +166,7 @@ def start(plays_path, poll_t, data_root, workspace):
                     note = ' (live off: %s)' % ('settings unreadable' if st is None else 'turned off')
             if live:
                 e = os.environ
-                config_live = live_config(config, tmp, st['unit_usd'])
+                config_live = live_config(config, tmp, S.unit_of(st, S.read_firestore()))   # 1u: newest of the file and the page's save
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
                         'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', '')}
                 box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv)

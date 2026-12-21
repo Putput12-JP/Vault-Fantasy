@@ -168,7 +168,8 @@ class LiveSwitches(unittest.TestCase):
     def test_switches_on_without_allow_production_places_nothing_and_says_so(self):
         env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM', 'NOVIG_ALLOW_PRODUCTION': ''}
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, env), \
-                mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 1}):
+                mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 1}), \
+                mock.patch.object(at_lock.S, 'read_firestore', return_value=None):
             src = write_plays(d, play())
             out = at_lock.finish(at_lock.start(src, 1, d, d))           # the engine refuses the production host before any network read
             self.assertIn('novig live refused', out)

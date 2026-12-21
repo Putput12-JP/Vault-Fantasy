@@ -45,6 +45,25 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── Novig bot settings (botSettings/novig) ───────────────────
+    // The owner's 1u for the Novig bot, set from the NBA Plays tab on any
+    // device. Read by the NBA recorder on GitHub before each lock poll
+    // (scripts/novig_bot/settings.py, Firestore REST, no credentials), so
+    // reads are public: it holds a dollar unit and a timestamp, nothing else.
+    // Only the owner's verified Google account writes, within 1 to 100 dollars.
+    match /botSettings/{docId} {
+      allow read: if docId == 'novig';
+      allow write: if docId == 'novig'
+                   && request.auth != null
+                   && request.auth.token.email_verified == true
+                   && request.auth.token.email == 'jacob12putman@gmail.com'
+                   && request.resource.data.keys().hasOnly(['unit_usd', 't'])
+                   && request.resource.data.unit_usd is number
+                   && request.resource.data.unit_usd >= 1
+                   && request.resource.data.unit_usd <= 100
+                   && request.resource.data.t is int;
+    }
+
     // ── Entitlements (tier + granted products) ──────────────────
     // Owner can read their own doc so the UI can show locked/unlocked
     // products. Nobody writes from the client: the doc is set by Cloud

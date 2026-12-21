@@ -7,13 +7,17 @@ so Turn off live and a new 1u would wait for the next hand-off. This file is fet
 checkout), so a change takes effect at the next lock poll.
 
 The local status server writes it through the owner's signed-in gh (POST /connect live, /unit, /live_off, /disconnect). Fail closed: if the file is
-missing, unreadable or says live false, the recorder places no live orders that pass. No key or secret is ever in it."""
+missing, unreadable or says live false, the recorder places no live orders that pass. No key or secret is ever in it.
+
+1u from any device: the Plays tab's 1u box also saves {unit_usd, t} to Firestore botSettings/novig (only the owner's Google account may write it,
+firestore.rules). The recorder reads that doc too, and whichever of the two was saved last sets the unit. On/off stays in the file above."""
 import base64
 import json
 import subprocess
 import time
 
 PATH = 'novig/settings.json'
+FIRESTORE_DOC = 'https://firestore.googleapis.com/v1/projects/vault-fantasy/databases/(default)/documents/botSettings/novig'
 BRANCH = 'nba-data'
 UNIT_MIN, UNIT_MAX = 1.0, 100.0
 
@@ -82,3 +86,29 @@ def write_remote(s, gh_api):
         body['sha'] = sha
     gh_api(['-X', 'PUT', url, '--input', '-'], stdin=json.dumps(body))
     return s
+
+
+def read_firestore(get=None):
+    """The 1u saved from the page, {'unit_usd', 't'}, or None (missing, unreadable, out of range)."""
+    try:
+        if get is None:
+            import requests
+            get = lambda url: requests.get(url, timeout=8)
+        r = get(FIRESTORE_DOC)
+        if getattr(r, 'status_code', 0) != 200:
+            return None
+        f = r.json().get('fields') or {}
+        num = lambda v: float(v.get('doubleValue', v.get('integerValue'))) if isinstance(v, dict) else None
+        return {'unit_usd': parse_unit(num(f.get('unit_usd'))), 't': int(num(f.get('t')) or 0)}
+    except Exception:
+        return None
+
+
+def unit_of(file_settings, cloud):
+    """The unit saved last between the settings file and the page's Firestore doc (None if neither has one)."""
+    best = None
+    for s in (file_settings, cloud):
+        if s and s.get('unit_usd') and (best is None or int(s.get('t') or 0) > int(best.get('t') or 0)):
+            best = s
+    return best['unit_usd'] if best else None
+
