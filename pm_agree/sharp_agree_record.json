@@ -1,34 +1,34 @@
 {
- "generated": 1797809315,
+ "generated": 1797820720,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 785,
+   "derived": 789,
    "pending": 0,
-   "read_share": 0.908,
+   "read_share": 0.907,
    "no_verdict_data": false,
    "no_read_why": {
-    "no_market_at_line": 37,
+    "no_market_at_line": 38,
     "read_too_old": 35
    },
    "cells": {
     "agree": {
      "rows": 118,
      "plays": 1,
-     "rows_clv": 78,
-     "games_clv": 71,
-     "clv": 0.01065,
-     "rows_roi": 112,
-     "roi": 0.06439
+     "rows_clv": 81,
+     "games_clv": 74,
+     "clv": 0.01363,
+     "rows_roi": 116,
+     "roi": 0.04584
     },
     "against": {
-     "rows": 97,
+     "rows": 98,
      "plays": 1,
-     "rows_clv": 64,
-     "games_clv": 60,
-     "clv": -0.01084,
-     "rows_roi": 85,
-     "roi": 0.11529
+     "rows_clv": 68,
+     "games_clv": 63,
+     "clv": -0.01492,
+     "rows_roi": 92,
+     "roi": 0.0707
     },
     "mixed": {
      "rows": 52,
@@ -36,55 +36,55 @@
      "rows_clv": 38,
      "games_clv": 32,
      "clv": -0.00802,
-     "rows_roi": 51,
-     "roi": -0.11373
+     "rows_roi": 52,
+     "roi": -0.09581
     },
     "none": {
-     "rows": 446,
+     "rows": 448,
      "plays": 0,
-     "rows_clv": 130,
-     "games_clv": 95,
-     "clv": 0.00488,
-     "rows_roi": 420,
-     "roi": -0.06987
+     "rows_clv": 135,
+     "games_clv": 100,
+     "clv": 0.00588,
+     "rows_roi": 435,
+     "roi": -0.06446
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.00577,
-      "lo": -0.01989,
-      "hi": 0.03263,
-      "lo95": -0.01455,
-      "hi95": 0.02687
+      "diff": 0.00775,
+      "lo": -0.01772,
+      "hi": 0.03571,
+      "lo95": -0.01237,
+      "hi95": 0.02945
      },
      "n": [
-      78,
-      130
+      81,
+      135
      ],
      "games": [
-      71,
-      95
+      74,
+      100
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.01572,
-      "lo": -0.04369,
-      "hi": 0.00935,
-      "lo95": -0.03695,
-      "hi95": 0.00423
+      "diff": -0.0208,
+      "lo": -0.04993,
+      "hi": 0.00527,
+      "lo95": -0.04302,
+      "hi95": -0.00021
      },
      "n": [
-      64,
-      130
+      68,
+      135
      ],
      "games": [
-      60,
-      95
+      63,
+      100
      ],
      "verdict": "underpowered"
     }
@@ -116,8 +116,8 @@
      "rows_clv": 9,
      "games_clv": 8,
      "clv": 0.00189,
-     "rows_roi": 19,
-     "roi": -0.07568
+     "rows_roi": 20,
+     "roi": -0.1219
     },
     "mixed": {
      "rows": 20,
@@ -125,55 +125,55 @@
      "rows_clv": 11,
      "games_clv": 9,
      "clv": -0.01828,
-     "rows_roi": 19,
-     "roi": 0.17347
+     "rows_roi": 20,
+     "roi": 0.19255
     },
     "none": {
      "rows": 45,
      "plays": 1,
-     "rows_clv": 22,
-     "games_clv": 19,
-     "clv": 0.0042,
-     "rows_roi": 42,
-     "roi": 0.08986
+     "rows_clv": 23,
+     "games_clv": 20,
+     "clv": 0.00357,
+     "rows_roi": 44,
+     "roi": 0.08511
     }
    },
    "tests": {
     "boost": {
      "contrast": "agree minus none",
      "ci": {
-      "diff": 0.00342,
-      "lo": -0.03074,
-      "hi": 0.04322,
-      "lo95": -0.02439,
-      "hi95": 0.03403
+      "diff": 0.00405,
+      "lo": -0.02976,
+      "hi": 0.04316,
+      "lo95": -0.02296,
+      "hi95": 0.03459
      },
      "n": [
       5,
-      22
+      23
      ],
      "games": [
       5,
-      19
+      20
      ],
      "verdict": "underpowered"
     },
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.00232,
-      "lo": -0.04248,
-      "hi": 0.03528,
-      "lo95": -0.03373,
-      "hi95": 0.02765
+      "diff": -0.00168,
+      "lo": -0.04103,
+      "hi": 0.03482,
+      "lo95": -0.0322,
+      "hi95": 0.02709
      },
      "n": [
       9,
-      22
+      23
      ],
      "games": [
       8,
-      19
+      20
      ],
      "verdict": "underpowered"
     }
