@@ -213,6 +213,29 @@ class Decide(unittest.TestCase):
         fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
         r3 = self._decide(play(p=0.6), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
         self.assertEqual(r3['action'], 'skip')
+
+    def test_fair_price_rule(self):
+        # Dec 21 2026, 7:00 PM games: Novig asks were above the logged sportsbook price on all four plays. With the stored m6Fair as the ceiling,
+        # a play buys when ask + fee is at or under fair (Castle: logged 0.5122, fair 0.5565, ask 0.54 + fee = 0.5475) and still skips above it
+        # (Harris: logged 0.50, fair 0.5426, ask 0.56 + fee = 0.5674).
+        fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+        castle = play(p=0.5122)
+        castle['first']['m6Fair'] = 0.5565
+        r = self._decide(castle, [market(fee=fee)], {'m1': book(under_bids=[('0.460', 5000)])})
+        self.assertEqual((r['action'], r['ceiling_src'], r['p_ceiling'], r['p_logged']), ('order', 'fair', 0.5565, 0.5122))
+        self.assertEqual(r['price'], '0.540')
+        harris = play(p=0.5)
+        harris['first']['m6Fair'] = 0.5426
+        r2 = self._decide(harris, [market(fee=fee)], {'m1': book(under_bids=[('0.440', 5000)])})
+        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask at or under the fair price'))
+        # the same Castle book with no stored fair falls back to the logged price, and skips
+        r3 = self._decide(play(p=0.5122), [market(fee=fee)], {'m1': book(under_bids=[('0.460', 5000)])})
+        self.assertEqual((r3['action'], r3['why'], r3['ceiling_src']), ('skip', 'no ask at or under the logged price', 'logged'))
+        # a fair below the logged price is the ceiling too (never pay above fair)
+        low = play(p=0.6)
+        low['first']['m6Fair'] = 0.55
+        r4 = self._decide(low, [market()], {'m1': book(under_bids=[('0.420', 5000)])})
+        self.assertEqual((r4['action'], r4['why']), ('skip', 'no ask at or under the fair price'))
         r4 = self._decide(play(p=0.62), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
         self.assertEqual(r4['action'], 'order')
         self.assertLessEqual(r4['avg_px'] + r4['avg_fee'], 0.62)

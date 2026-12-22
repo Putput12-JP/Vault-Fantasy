@@ -98,7 +98,12 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                caps['max_per_market_usd'] - L.spent(led, mode, lambda r: r.get('market_id') == mk['marketId']),
                caps['max_per_night_usd'] - L.spent(led, mode, lambda r: night_of(r['start']) == night_of(play['start'])),
                caps['max_open_usd'] - L.spent(led, mode, lambda r: r.get('filled') and not r.get('settled')))
-    row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, fee_coef=coef, t=int(now))
+    # The most the bot pays (price + fee): the play's stored model fair when it has one (owner's rule, Dec 21 2026: buy whenever Novig is
+    # under fair, even above the sportsbook price the play was logged at), else the logged price as before. Never an invented number.
+    fair = (play.get('first') or {}).get('m6Fair')
+    ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
+    row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
+               ceiling_src=ceiling_src, fee_coef=coef, t=int(now))
     if halted:
         return dict(row, action='skip', why=halted)
     if room < 1:
@@ -107,7 +112,9 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
         return dict(row, action='skip', why='no ask (book empty or one-sided)')
     stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
-    qty, limit, avg, fee, why = plan_fill(levels, p_logged, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
+    qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
+    if why and ceiling_src == 'fair':
+        why = 'no ask at or under the fair price'
     if why:
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
