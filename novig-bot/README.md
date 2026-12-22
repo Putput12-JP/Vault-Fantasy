@@ -52,7 +52,7 @@ Novig lists every NBA prop stat Vault has a play for: pts, reb, ast, 3pm, pra, p
 
 ## The price rule
 
-Same as the Polymarket bot, so the economics stay at or better than the record: buy only while **best ask + modelled fee is at or under the probability the play was logged at**. The ask on an outcome is 1 minus the best bid on the other outcome. No new threshold.
+Buy only while **best ask + modelled fee is at or under the play's stored model fair** (`first.m6Fair`), by the owner's decision on 2026-12-21: on the first live night Novig was above the logged sportsbook price on every play, so the old rule bought nothing. A play with no stored fair keeps the old ceiling, the probability it was logged at. Each row records `p_ceiling` and `ceiling_src` (`fair` or `logged`). This rule is untested: a fill above the logged price does worse than the record. The ask on an outcome is 1 minus the best bid on the other outcome. No new threshold.
 
 - **Fee.** Read per market from `market.fee.preGame.coefficient`; `null` means pre-game fills are not charged. The fee is `coefficient x p x (1 - p)`. Only if a market has no fee object at all does the bot use 0.03, the documented pre-game game-line coefficient. No taker rebate is assumed (the program is tiered by 30-day volume). Orders are placed before the game, so the live coefficient does not apply; the bot places nothing within 2 minutes of the tip (plays lock from about T-15 to T-5).
 - **Units.** A contract pays **1 cent**, so a $10 unit at 0.50 is 2,000 contracts, and dollars = price x contracts / 100. The Polymarket bot's contracts pay $1; the sizing here is rescaled, not copied.
