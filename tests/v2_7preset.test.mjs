@@ -189,8 +189,8 @@ test('stored per-player cap keeps the earlier tip, even when the later play rank
   });
 });
 
-test('shared cap (live): M6 Edge takes a game\'s 2 slots first, a 7 Presets play there passes with the shared reason', () => {
-  const was = G.NBA_SHARED_CAP_SINCE; G.NBA_SHARED_CAP_SINCE = 0;
+test('shared cap (live), nights before Dec 22 2026: M6 Edge takes a game\'s 2 slots first, a 7 Presets play there passes with the shared reason', () => {
+  const was = G.NBA_SHARED_CAP_SINCE, bp = G.NBA_BEST_PRICE_SINCE; G.NBA_SHARED_CAP_SINCE = 0; G.NBA_BEST_PRICE_SINCE = Infinity;
   try {
     const N = board([
       { pid: 61, stat: 'pts', grade: 'A', pcal: 0.60 },
@@ -203,5 +203,5 @@ test('shared cap (live): M6 Edge takes a game\'s 2 slots first, a 7 Presets play
     assert.deepEqual(plays, ['nba-m6-edge:nba:61', 'nba-m6-edge:nba:62']);
     const x = r.all.find(c => c.row && c.row.pid === 'nba:63' && c.p7Capped);
     assert.ok(x, 'the 7 Presets play is capped'); assert.match(x.reasons[0], /per game across both rules, M6 Edge first/);
-  } finally { G.NBA_SHARED_CAP_SINCE = was; }
+  } finally { G.NBA_SHARED_CAP_SINCE = was; G.NBA_BEST_PRICE_SINCE = bp; }
 });

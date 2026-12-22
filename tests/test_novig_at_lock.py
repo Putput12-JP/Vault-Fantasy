@@ -387,17 +387,32 @@ class BestPrice(unittest.TestCase):
             (r,) = L.load(state)['rows'].values()
         self.assertEqual((r['result'], r['pnl_usd']), ('won', 4.925))
 
-    def test_start_hands_the_frozen_list_to_the_pass(self):
+    def test_the_lock_picks_and_the_bot_gets_only_the_picks(self):
+        pool = [q('a', 'A A', .6), q('b', 'B B', .58, 'nba-7preset'), q('c', 'C C', .55), q('d', 'D D', .505)]
+        asks = {'a': .50, 'b': .50, 'c': .50, 'd': .50}
+        now = START - 800
         with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as root:
-            src = write_plays(d, play())
-            json.dump({'t': START - 800, 'games': {'g1': {'start': START, 'plays': [q('a', 'A A', .6)]}}}, open(os.path.join(d, 'novig_pool.json'), 'w'))
+            src, out = write_plays(d, play()), os.path.join(d, 'picks.json')
+            os.makedirs(os.path.join(d, 'novig-bot'))
+            json.dump({'kill_switch': True, 'bankroll_usd': 1000}, open(os.path.join(d, 'novig-bot', 'config.json'), 'w'))
+            json.dump({'t': now, 'games': {'g1': {'start': START, 'plays': pool}}}, open(os.path.join(d, 'novig_pool.json'), 'w'))
+            fn = lambda pl, t, st, cfg, pool: at_lock.run(pl, t, st, cfg, fetch=books(pool, asks), now=now, pace=0, pool=pool)
+            self.assertEqual(at_lock.pick(src, now, root, d, out, run_fn=fn), out)
+            P = json.load(open(out))
+            self.assertEqual([p['id'] for p in P], ['a', 'b'], 'the kill switch stops bets, not the record')
+            self.assertEqual(P[0]['first']['price'], {'am': -103, 'p': 0.5075, 'book': 'Novig', 'ask': 0.5, 'fee': 0.0075, 'kal': False})
+            self.assertEqual(P[0]['first']['us'], {'p': 0.5})
+            os.remove(os.path.join(d, 'novig_pool.json'))
+            at_lock.pick(src, now + 60, root, d, out, run_fn=fn)
+            self.assertEqual([p['id'] for p in json.load(open(out))], ['a', 'b'], 'the picks stand on later polls')
             with mock.patch.object(at_lock, 'run', return_value='ok') as r:
-                at_lock.finish(at_lock.start(src, START - 800, root, d))
-                self.assertEqual([p['id'] for p in r.call_args.kwargs['pool']], ['a'])
-                os.remove(os.path.join(d, 'novig_pool.json'))
-                at_lock.finish(at_lock.start(src, START - 700, root, d))
-                self.assertEqual([p['id'] for p in r.call_args.kwargs['pool']], ['a'])
-            self.assertTrue(os.path.isfile(os.path.join(root, 'novig', 'qualifiers.jsonl')))
+                at_lock.finish(at_lock.start(src, now, root, d))
+                self.assertEqual([p['id'] for p in r.call_args.kwargs['pool']], ['a', 'b'])
+            at_lock.pick(src, now, root, d, out, run_fn=mock.Mock(side_effect=SystemExit(1)))
+            self.assertTrue(at_lock._running.acquire(blocking=False)); at_lock._running.release()
+
+    def test_american(self):
+        self.assertEqual([at_lock._american(x) for x in (.5, .6, .4)], [-100, -150, 150])
 
     def test_markets_limit_in_the_config_is_honoured(self):
         from scripts.novig_bot import pool as P

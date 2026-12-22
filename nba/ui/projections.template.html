@@ -3150,7 +3150,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
       <p>Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault. Live trading also saves it to the site's encrypted GitHub secrets.</p>
       <label class="nvc-f"><span>Exchange</span><select id="nvc-host" autocomplete="off"><option value="https://api.paper.novig.com" selected>Paper (api.paper.novig.com)</option><option value="https://api.novig.com">Live read-only (api.novig.com)</option><option value="live">Live trading (api.novig.com)</option></select></label>
       <p class="nvc-note" id="nvc-live" hidden>Live read-only reads your real balance and positions. Connecting never turns on trading.</p>
-      <div class="nvc-note nvc-trade" id="nvc-trade" hidden><p style="margin:0 0 6px"><b>Real money.</b> 15 minutes before each tip the bot prices every play that qualifies under M6 Edge or 7 Presets on Novig and buys the best priced ones, never above the fair price. It runs from GitHub's servers, so your computer can be off. 1u a play, at most 2 plays a game and 10 a night, and it stops for the day after 3u lost.</p><p style="margin:0 0 6px">Your bot checks the key with Novig, then saves it to the site's encrypted GitHub secrets using the GitHub CLI signed in on this computer. Turn off live or Disconnect any time.</p><label class="nvc-ck"><input type="checkbox" id="nvc-ok"> I understand this places real-money orders on my Novig account.</label></div>
+      <div class="nvc-note nvc-trade" id="nvc-trade" hidden><p style="margin:0 0 6px"><b>Real money.</b> 15 minutes before each tip, the props furthest under our fair price on Novig become the night's plays, and the bot buys those, never above the fair price. It runs from GitHub's servers, so your computer can be off. 1u a play, at most 2 plays a game and 10 a night, and it stops for the day after 3u lost.</p><p style="margin:0 0 6px">Your bot checks the key with Novig, then saves it to the site's encrypted GitHub secrets using the GitHub CLI signed in on this computer. Turn off live or Disconnect any time.</p><label class="nvc-ck"><input type="checkbox" id="nvc-ok"> I understand this places real-money orders on my Novig account.</label></div>
       <label class="nvc-f"><span>Key ID</span><input id="nvc-kid" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" aria-describedby="nvc-st" placeholder="Key ID from Novig"></label>
       <div class="nvc-f"><div class="nvc-fh"><label for="nvc-pem" style="font:inherit;letter-spacing:inherit;text-transform:inherit">Private key (PEM)</label><button type="button" class="nvc-link" id="nvc-show" aria-pressed="false">Show</button></div>
         <textarea id="nvc-pem" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Paste your PEM private key here" aria-describedby="nvc-st"></textarea>
@@ -12648,7 +12648,7 @@ function smPlaysFor(g){                     // the Sharp Plays still open on one
     : p.game && smAb(p.game.away) === g.away && smAb(p.game.home) === g.home && Math.abs(p.start - g.tip) < 6 * 3600));
 }
 function smRecord(){
-  const S = (SMP.play || []).filter(p => p.status === 'won' || p.status === 'lost');
+  const S = (SMP.play || []).filter(p => (p.status === 'won' || p.status === 'lost') && !nplOld(p));      // props: the current rule's record only, as the Plays tab headline
   const w = S.filter(p => p.status === 'won').length, u = S.reduce((a, p) => a + (p.units || 0), 0);
   return {n: S.length, w, l: S.length - w, units: u, roi: S.length ? u / S.length : null};
 }
@@ -12675,11 +12675,14 @@ const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
-  all: 'Units are flat 1u at the price each play was logged at, not a price you could still get. Pushes and voids are left out. Only the two active rules count here.',
-  'nba-m6-edge': 'Registered Dec 10. 10 a night across M6 Edge and 7 Presets (one shared cap, M6 Edge first in each game), max 2 per game and 1 per player across both, from Dec 10, locked 15 minutes before each tip. A play that Rule C or Rebounds A would have taken goes here first.',
-  'nba-7preset': 'Shares the 10-a-night cap with M6 Edge from Dec 10 and fills a game\u2019s spots after M6 Edge. 1 per player across both rules, -233 max price, locked 15 minutes before each tip. Dec 10-19 plays were added later at stored lock prices.'
+  all: 'From Dec 22: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge or 7 Presets is priced on Novig. The ones furthest under our fair price after the fee become plays: 10 a night, 2 a game, 1 per player. Units are flat 1u at Novig\u2019s price plus its fee. Pushes and voids are left out. This is an untested rule.',
+  'nba-m6-edge': 'M6 Edge plays picked since Dec 22, when both rules began sharing the night by best Novig price. A play that matches both rules is listed here.',
+  'nba-7preset': '7 Presets plays picked since Dec 22, when both rules began sharing the night by best Novig price. The sportsbook price must be -233 or better to qualify.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
+// Dec 22 2026 (owner's decision): either rule, best Novig price first. The headline record starts there; nights before it are the old rule's (M6 Edge first).
+const nplBest = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_BEST_PRICE_SINCE) || 1797919200;
+const nplOld = p => p.kind === 'prop' && p.start < nplBest();
 const nplRule = p => p.rule || (p.firstSeen >= nplSince() ? 'rule_c' : 'early');
 const nplBot = p => NPL_ACTIVE.includes(nplRule(p));   // the bots' active triggers: M6 Edge and 7 Presets (polymarket-bot/config.json; rule_c and reb_a are retired and never trade)
 const smActive = p => p.kind !== 'prop' || NPL_ACTIVE.includes(nplRule(p));   // the Plays set the page counts: NBA game lines as before, props only from the two active rules
@@ -12749,7 +12752,7 @@ function nvMonitor(){
     : r.status === 'order_sent' ? 'Sent, not confirmed' : r.status === 'filled' ? 'Filled' : r.status === 'won' ? 'Won' : r.status === 'lost' ? 'Lost' : r.status === 'no_fill' ? 'No fill' : esc(r.status);
   const line = r => { const q = r.filled && !r.failed ? r.filled : 0, px = r.avg_px != null ? r.avg_px : r.limit, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : r.settled ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
-  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot, live</h2><span>From the recorder's live record${L.last_run ? ', last pass ' + hm(L.last_run) : ''}. Dollars, after Novig's fee. It picks from both rules by best Novig price, so its bets can differ from the Plays list.</span></div>
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot, live</h2><span>From the recorder's live record${L.last_run ? ', last pass ' + hm(L.last_run) : ''}. Dollars, after Novig's fee. It buys the plays listed above when Novig is still at or under our fair price.</span></div>
     <div class="npl-k" style="--n:4">${k('Bot wallet', usd(cash), cashH)}${k('Open bets', usd(openUsd), open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle'))}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused')}</div>
     ${geo || skips.length ? `<div class="npl-note">${geo ? geo[0].toUpperCase() + geo.slice(1) + '.' : ''}${skips.length ? ' Last pass skipped ' + skips.length + (skips.length === 1 ? ' play' : ' plays') + ', most often: ' + esc(top) + '.' : ''}</div>` : ''}
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th class="hm" title="Seconds from the lock poll to the bot pricing the play">Speed</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.slice(0, 25).map(line).join('')}</tbody></table>` : '<div class="npl-empty">No live orders yet. The bot orders at each play\u2019s lock, 15 minutes before tip.</div>'}</section>`;
@@ -13021,6 +13024,7 @@ function renderPlays(){
     return;
   }
   const all = SMP.play.filter(p => p.sport === 'nba' && p.kind === 'prop' && NPL_ACTIVE.includes(nplRule(p)));   // the active set: the main table, All row, open list, By day and settled list
+  const cur = all.filter(p => !nplOld(p)), old = all.filter(nplOld);     // the current rule's plays, and the old rule's (before Dec 22)
   const arch = (SMP.all || SMP.play).filter(p => p.sport === 'nba' && p.kind === 'prop' && !NPL_ACTIVE.includes(nplRule(p)));   // archived rules: only the drawer reads these
   if (!NPL_RN[NPL.f] || NPL.f !== 'all' && !NPL_ACTIVE.includes(NPL.f)) NPL.f = 'all';
   const chev = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
@@ -13041,14 +13045,14 @@ function renderPlays(){
       const imp = pm != null ? (pm * 100).toFixed(1) + '%' : px.p ? (px.p * 100).toFixed(1) + '%' : '', ip = pm != null ? pm : px.p;
       return `<div class="npl-row"><div class="npl-who">${nplFace(p)}<div style="min-width:0"><b>${esc(p.prop.name)}</b> <span class="tm">${esc(smAb(p.prop.team))}</span></div></div>
         <div class="npl-play"><span class="npl-side">${p.prop.side === 'over' ? NPL_UP : NPL_DN}</span>${esc(nplTxt(p).toUpperCase())}</div>
-        <div class="npl-px r">${pm != null ? Math.round(pm * 100) + '&cent;' : nplAm(px.am)}<small>${pm != null ? 'Polymarket ask' : imp ? 'logged · ' + imp + ' implied' : ''}</small></div>
+        <div class="npl-px r">${pm != null ? Math.round(pm * 100) + '&cent;' : nplAm(px.am)}<small>${pm != null ? 'Polymarket ask' : imp ? (px.book === 'Novig' ? 'Novig · ' + imp + ' with fee' : 'logged · ' + imp + ' implied') : ''}</small></div>
         <div class="npl-imp"><span>${imp}</span>${ip ? `<i style="--w:${(ip * 100).toFixed(0)}%"></i>` : ''}</div>
         <div class="tg">${nplTag(p)}<span class="r">${nplBotCell(p, BR[p.id])}${nvCell(NV[p.id])}</span></div></div>`;
-    }).join('')).join('') : '<div class="npl-empty">No plays yet. M6 Edge and 7 Presets plays lock 15 minutes before each tip.</div>';
+    }).join('')).join('') : '<div class="npl-empty">No plays yet. The best priced M6 Edge and 7 Presets props lock 15 minutes before each tip.</div>';
     return `<div class="npl-day${on ? ' open' : ''}" data-d="${d.k}"><button type="button" class="npl-dh" aria-expanded="${on}"><b>${d.k === today ? 'TODAY' : nplWd(d.t).toUpperCase()}</b><span class="c">${nplLbl(d.t)} · ${d.ps.length ? d.ps.length + (d.ps.length > 1 ? ' plays' : ' play') : 'none yet'}</span>${chev}</button><div class="npl-db"><div>${body}</div></div></div>`;
   }).join('');
   // record
-  const rs = all.filter(p => NPL.f === 'all' || nplRule(p) === NPL.f), st = nplStats(rs), U = NPL.unit, A = nplStats(all);
+  const inF = p => NPL.f === 'all' || nplRule(p) === NPL.f, rs = cur.filter(inF), st = nplStats(rs), U = NPL.unit, A = nplStats(cur);
   NPL.rs = rs;
   const tk = (l, v, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b></div>`;
   const tick = tk('W' + MINUS + 'L', A.w + MINUS + A.l) + tk('Units', nplS(A.u, 1) + 'u', nplC(A.u)) + tk('ROI', A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%', nplC(A.roi)) + tk('Avg CLV', A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%', nplC(A.clv));
@@ -13058,12 +13062,18 @@ function renderPlays(){
     kpi('ROI', st.roi == null ? DASH : nplS(st.roi * 100, 1) + '%', st.n < 100 ? `small sample, ${st.n} plays` : `${st.n} plays`, nplC(st.roi)) +
     kpi('Avg CLV', st.clv == null ? DASH : nplS(st.clv * 100, 1) + '%', `${st.nclv} with a close`, nplC(st.clv)) +
     kpi('Open', open.length, 'not yet settled', '', 'ok5');
-  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}<sup>${nplStats(all.filter(p => k === 'all' || nplRule(p) === k)).n}</sup></button>`).join('');
+  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}<sup>${nplStats(cur.filter(p => k === 'all' || nplRule(p) === k)).n}</sup></button>`).join('');
   // by rule
-  const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nplStats(all.filter(p => nplRule(p) === k))}));
+  const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nplStats(cur.filter(p => nplRule(p) === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
   const byRule = rules.map(({k, n, s}) => `<tr><td>${n} <span class="npl-tag ok" style="margin-left:6px">Bot</span></td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplS(A.u, 1)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${A.n} plays</td></tr>`;
+  // the old rule's record, Dec 10 to 21: shown under the new one, never added to it
+  const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
+  const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} plays</td></tr>`;
+  const oldHtml = oS.n ? `<section class="npl-p" id="nplold"><div class="npl-ph"><h2>Old rule, before Dec 22</h2><span>M6 Edge first, at sportsbook prices. Not in the record above</span></div>
+      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(old.filter(p => nplRule(p) === k)))).join('')}${oRow('All', oS, 1)}</tbody></table>
+      ${oLate ? `<div class="npl-note">${oLate} of these ${oS.n} plays were added after their games were over, using stored prices. The other ${oS.n - oLate} locked live.</div>` : ''}</section>` : '';
   // archived rules: collapsed drawer under the table. Read-only history; nothing in it feeds the All row, the open list or By day.
   const archRows = NPL_ARCH.map(([k, n]) => ({k, n, s: nplStats(arch.filter(p => nplRule(p) === k))}));
   const archOpen = arch.filter(p => p.status === 'open' && p.start > now - 3 * 3600).length, aon = !!NPL.opened.arch;
@@ -13072,13 +13082,14 @@ function renderPlays(){
     <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">Sample</th></tr></thead><tbody>${archBody}</tbody></table>
     <div class="npl-note">Archived history stays preserved in the data. These rules no longer add plays: Rule C and Rebounds A were retired on Dec 19, A+ on Dec 8, 5/5 signal and Assists A- over on Dec 10, and Before rule C is the record from before Nov 3. None of it counts in the All row above, the open plays list or By day.${archOpen ? ` ${archOpen} play${archOpen > 1 ? 's' : ''} from these rules ${archOpen > 1 ? 'are' : 'is'} still open and will settle into the numbers here.` : ''}</div></div></div></div>`;
   // by day
-  const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
+  const hs = all.filter(inF), oTag = t => t < nplBest() ? ' <span class="dim">old rule</span>' : '';      // days and settled plays keep both, the old rule's marked
+  const sett = hs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
   sett.forEach(r => (m[nplDay(r.start)] = m[nplDay(r.start)] || []).push(r));
   const dk = Object.keys(m).sort().reverse(), dRows = (NPL.dAll ? dk : dk.slice(0, 7)).map(k => ({t: m[k][0].start, s: nplStats(m[k])}));
   const mxd = Math.max(1, ...dRows.map(d => Math.abs(d.s.u)));
-  const byDay = dRows.map(({t, s}) => `<tr><td>${nplLbl(t)}</td><td>${s.n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxd)}${nplS(s.u, 2)}</td><td class="${nplC(s.u)}">${nplUsd(s.u * U)}</td><td class="${nplC(s.roi)}">${nplS(s.roi * 100, 0)}%</td></tr>`).join('') || `<tr><td colspan="6" class="npl-empty">No settled plays</td></tr>`;
+  const byDay = dRows.map(({t, s}) => `<tr><td>${nplLbl(t)}${oTag(t)}</td><td>${s.n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxd)}${nplS(s.u, 2)}</td><td class="${nplC(s.u)}">${nplUsd(s.u * U)}</td><td class="${nplC(s.roi)}">${nplS(s.roi * 100, 0)}%</td></tr>`).join('') || `<tr><td colspan="6" class="npl-empty">No settled plays</td></tr>`;
   // settled list
-  const done = rs.filter(r => r.status === 'won' || r.status === 'lost' || r.status === 'void').sort((a, b) => b.start - a.start);
+  const done = hs.filter(r => r.status === 'won' || r.status === 'lost' || r.status === 'void').sort((a, b) => b.start - a.start);
   const hist = done.slice(0, NPL.hN).map(p => {
     const v = p.status === 'void', R = p.status === 'won' ? 'W' : p.status === 'lost' ? 'L' : 'P', cu = nplC(p.units);
     const b0 = v ? '$0.00' : '$' + U.toFixed(2), b1 = v ? '$0.00' : '$' + (Number.isInteger(U) ? U : U.toFixed(2)), won = v ? '$0.00' : nplUsd((p.units || 0) * U);
@@ -13091,20 +13102,21 @@ function renderPlays(){
     ${nplFills()}
     ${nvMonitor()}
     ${nvPanel()}
-    <section class="npl-p"><div class="npl-ph" style="padding-bottom:0"><h2>Track record</h2></div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
+    <section class="npl-p"><div class="npl-ph" style="padding-bottom:0"><h2>Track record</h2><span>Best Novig price first, since Dec 22</span></div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
       <div class="npl-k">${kpis}</div><div class="npl-cvb" id="nplchart"></div><div class="npl-note">${NPL_NOTE[NPL.f] || NPL_NOTE.all}</div></section>
-    <div class="npl-two"><section class="npl-p"><div class="npl-ph"><h2>By rule</h2><span>Flat 1u at the logged price</span></div>
+    ${oldHtml}
+    <div class="npl-two"><section class="npl-p"><div class="npl-ph"><h2>By rule</h2><span>Since Dec 22, flat 1u at Novig’s price plus fee</span></div>
       <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${byRule}</tbody></table>${archHtml}</section>
     <section class="npl-p"><div class="npl-ph"><h2>By day</h2></div>
       <table class="npl-t"><thead><tr><th>Day</th><th>Plays</th><th>W${MINUS}L</th><th>Units</th><th>Dollars</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
       ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section></div>
-    <section class="npl-p"><div class="npl-ph"><h2>Settled plays</h2><span>${done.length} plays · bought and won at 1u = $${U}</span></div>
+    <section class="npl-p"><div class="npl-ph"><h2>Settled plays</h2><span>${done.length} plays${done.some(nplOld) ? ', old rule included' : ''} · bought and won at 1u = $${U}</span></div>
       <div class="npl-h hh"><span>Day</span><span>Player</span><span>Play</span><span></span><span></span><span class="r">Bought</span><span class="r">Won</span><span class="r">Units</span><span></span></div>${hist}
       ${done.length > NPL.hN ? `<button type="button" class="npl-more" id="nplmore">Show more (${done.length - NPL.hN} left)</button>` : ''}</section>`;
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
   $('nplfoot').hidden = false;
-  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the bots are set up to trade (M6 Edge and 7 Presets; Rule C and Rebounds A are archived and never trade). The record shows only the two active rules, and the retired ones sit in Archived rules under By rule.</div>`;
+  $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts, so the two cannot disagree. Game and exchange plays stay on those pages. Units are the ledger's own: flat 1u at the price each play was logged at, which since Dec 22 is Novig's price plus its fee. Dollars are units times the unit size above, a figure for you to read the record in, not an order. <b>Bot</b> marks plays the bots are set up to trade (M6 Edge and 7 Presets; Rule C and Rebounds A are archived and never trade). The record shows only the two active rules, and the retired ones sit in Archived rules under By rule.</div>`;
 }
 // The rule tabs' underline travels from the old tab to the new one. A re-render makes a fresh bar, so it is seeded at the old spot first (no rAF: a forced reflow).
 function nplRail(animate){

@@ -4,8 +4,8 @@ The lock's tracker writes every prop that qualifies under M6 Edge or 7 Presets, 
 each with one fair price: 0.75 market / 0.25 model, the same blend for both rules. This module freezes that list per game at the game's first poll inside
 T-15, and the engine prices the frozen plays on Novig, then buys in tip order, the biggest (fair - price - fee) first:
     NIGHT_MAX a night, GAME_MAX a game, one play per player, never above fair.
-That is the setup tested on stored Novig prices from Oct 30 to Dec 21 2026 (75-43, +18.0% ROI after fees, 95% range -5% to +39%: not proven). The page's own
-Plays list still fills M6 Edge first, so the two lists can differ. novig/qualifiers.jsonl keeps every frozen list, bought or not."""
+That is the setup tested on stored Novig prices from Oct 30 to Dec 21 2026 (75-43, +18.0% ROI after fees, 95% range -5% to +39%: not proven). The picks
+are the page's Plays (at_lock.pick), and the live bot buys from them. novig/qualifiers.jsonl keeps every frozen list, picked or not."""
 import json
 import os
 
