@@ -311,6 +311,41 @@ class BestPrice(unittest.TestCase):
         self.assertEqual(got, ['b'])
         self.assertEqual(skips['a'], 'no ask within 1 pt of the fair price')
 
+    def test_first_order_night(self):
+        # Dec 22 2026 only: nothing inside the limit, so the one closest to fair goes in, once, and the live pass may pay for that play and no other
+        from unittest import mock
+        self.assertEqual(at_lock.engine.FIRST_ORDER_NIGHTS, {'2026-12-22'})
+        night = at_lock.engine.night_of(START)
+        pool = [q('a', 'A A', 0.47), q('b', 'B B', 0.48), q('c', 'C C', 0.40)]         # cost 0.5075: 3.75, 2.75 and 10.75 pt over
+        asks, now = {'a': .50, 'b': .50, 'c': .50}, START - 800
+        fn = lambda pp, t, state, cfg, pool=None: at_lock.run(pp, t, state, cfg, fetch=books(pool, asks), now=t, pace=0, pool=pool)
+
+        def pick(d, t, pool=pool):
+            src = write_plays(d)
+            json.dump({'t': int(t), 'games': {'g1': {'start': START, 'plays': pool}}}, open(os.path.join(os.path.dirname(src), 'novig_pool.json'), 'w'))
+            out = os.path.join(d, 'picks.json')
+            at_lock.pick(src, t, d, d, out, run_fn=fn)
+            return [p['id'] for p in json.load(open(out))]
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(pick(d, now), [])                                         # any other night: the 1 pt limit stands
+        with mock.patch.object(at_lock.engine, 'FIRST_ORDER_NIGHTS', {night}):
+            with tempfile.TemporaryDirectory() as d:
+                self.assertEqual(pick(d, now), ['b'])
+                self.assertEqual(pick(d, now + 300), ['b'])                            # one at a time
+                r = list(L.load(os.path.join(d, at_lock.LEDGER))['rows'].values())[0]
+                self.assertEqual((r['ceiling_src'], r['p_ceiling']), (at_lock.engine.FIRST_ORDER, 0.58))
+                self.assertAlmostEqual(r['net'], 0.48 - 0.5075, places=4)
+                got, _, led = self.go(os.path.join(d), [dict(pool[1], first_order=True), pool[0]], asks)
+                self.assertEqual(got, ['b'])
+            with tempfile.TemporaryDirectory() as d:                                   # something is inside the limit: no extra
+                asks['u'] = .50
+                self.assertEqual(pick(d, now, pool + [q('u', 'U U', 0.55)]), ['u'])
+            for row, want in (({'filled': 900}, []), ({'filled': 0, 'unconfirmed': True}, []), ({'filled': 0, 'failed': True}, ['b'])):
+                with tempfile.TemporaryDirectory() as d:                               # a live bet already in tonight closes it; a refused one does not
+                    os.makedirs(os.path.join(d, 'novig'))
+                    L.save(os.path.join(d, at_lock.LIVE_LEDGER), {'v': 1, 'rows': {'x': dict(row, mode='live', start=START - 3600)}})
+                    self.assertEqual(pick(d, now), want, row)
+
     def test_a_play_under_fair_goes_before_one_inside_the_buffer(self):
         pool = [q('o', 'A A', 0.50), q('u1', 'B B', 0.55), q('u2', 'C C', 0.52)]
         with tempfile.TemporaryDirectory() as d:
