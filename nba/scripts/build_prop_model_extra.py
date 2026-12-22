@@ -17,6 +17,9 @@ What it can and cannot say (written down before anyone bets on it):
     over chance matches what happened (Brier against always guessing the base rate, and a reliability table).
   * Kalshi lists none of these.
 
+The rates in prop_model_extra.json are as of the day this ran. refresh_extra_rates.py carries them forward every day with the
+same recurrence (final_rates) into data/extra_rates.json; the variance fits and the NO-GO verdicts only ever come from here.
+
   python3 nba/scripts/build_prop_model_extra.py
 Writes nba/data/prop_model_extra.json and nba/docs/prop-model-extra.md
 """
@@ -42,12 +45,15 @@ def p_over(mkt, mu, line, V):
     return P.p_over(mkt, mu, line, V)
 
 
-def final_rates(box, seasons):
+def final_rates(box, seasons, before=None):
     """Each player's per-minute rate state after the last game played, the walk's own recurrence (position prior, then EWMA),
-    so tonight's mean is minutes x rate exactly as in the backtest. The page reads it as the model state's `r`."""
+    so tonight's mean is minutes x rate exactly as in the backtest. The page reads it as the model state's `r`.
+    before(g, rt, prior), when given, is called ahead of each game with the state as it stood then (score_extra_rates.py)."""
     rt = {}
     prior = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
     for g in C.games(seasons):
+        if before:
+            before(g, rt, prior)
         for r in box.get(g['game_id'], []):
             if not r['played'] or r['minutes'] <= 0:
                 continue

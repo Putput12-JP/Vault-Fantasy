@@ -53,6 +53,12 @@ def extra():
     return load('prop_model_extra.json')
 
 
+def extra_rates():
+    """The extra markets' per-minute rates through the last finished game (extra_rates.json, refresh_extra_rates.py, daily) over the ones
+    stored when the model was built. Rates only: variance and verdicts always come from prop_model_extra.json. A player in neither has none."""
+    return {**((extra() or {}).get('rates') or {}), **((load('extra_rates.json') or {}).get('rates') or {})}
+
+
 def psig():
     """data/prop_signals.json (build_prop_signals.py) without the per-night agree buckets the page does not use; None when missing."""
     try:
@@ -88,11 +94,11 @@ def projections():
     """player_projections.json for the page, with the extra markets' per-minute rates filled in where a player's rate dict lacks them
     (never overwriting: the existing stats' rates, fga included, are what the other models were fit on)."""
     d = load('player_projections.json')
-    st = extra()
-    if d and st:
+    rates = extra_rates()
+    if d and rates:
         for t in d['teams'].values():
             for p in t['players']:
-                for k, v in (st['rates'].get(str(p['id'])) or {}).items():
+                for k, v in (rates.get(str(p['id'])) or {}).items():
                     p['rate'].setdefault(k, v)
     return d
 
@@ -101,9 +107,10 @@ def model_state():
     m = load('model_state.json')
     st = extra()
     if m and st:                        # per-minute steal / block / turnover rates ride in each player's rate state
-        for side in ('live', 'example'):
+        # tonight's board gets the daily rates; the example is a game from last season, so it keeps the stored ones (no later games in them)
+        for side, src in (('live', extra_rates()), ('example', st['rates'])):
             for pid, p in ((m.get(side) or {}).get('players') or {}).items():
-                rates = st['rates'].get(str(pid))
+                rates = src.get(str(pid))
                 if rates and p.get('r'):
                     p['r'].update(rates)
                 if rates and p.get('rate'):
