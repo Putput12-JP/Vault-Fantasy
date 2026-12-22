@@ -2,11 +2,11 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-25T03:19:23.478Z",
-  "read_at": 1797909477
+  "read_at": 1797909656
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1797909477,
+ "last_run": 1797909656,
  "last_skips": [
   {
    "action": "skip",
@@ -18,7 +18,7 @@
    "side": "under",
    "start": 1797899400,
    "trigger": "m6_edge",
-   "why": "outside the time window (-168 min to start)"
+   "why": "outside the time window (-171 min to start)"
   },
   {
    "action": "skip",
@@ -30,7 +30,7 @@
    "side": "under",
    "start": 1797899400,
    "trigger": "m6_edge",
-   "why": "outside the time window (-168 min to start)"
+   "why": "outside the time window (-171 min to start)"
   },
   {
    "action": "skip",
@@ -42,7 +42,7 @@
    "side": "under",
    "start": 1797899400,
    "trigger": "m6_edge",
-   "why": "outside the time window (-168 min to start)"
+   "why": "outside the time window (-171 min to start)"
   },
   {
    "action": "skip",
@@ -54,7 +54,7 @@
    "side": "under",
    "start": 1797899400,
    "trigger": "m6_edge",
-   "why": "outside the time window (-168 min to start)"
+   "why": "outside the time window (-171 min to start)"
   },
   {
    "action": "skip",
@@ -66,7 +66,7 @@
    "side": "under",
    "start": 1797901200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-138 min to start)"
+   "why": "outside the time window (-141 min to start)"
   },
   {
    "action": "skip",
@@ -78,7 +78,7 @@
    "side": "over",
    "start": 1797901200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-138 min to start)"
+   "why": "outside the time window (-141 min to start)"
   },
   {
    "action": "skip",
@@ -90,7 +90,7 @@
    "side": "over",
    "start": 1797901200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-138 min to start)"
+   "why": "outside the time window (-141 min to start)"
   },
   {
    "action": "skip",
@@ -102,7 +102,7 @@
    "side": "over",
    "start": 1797901200,
    "trigger": "m6_edge",
-   "why": "outside the time window (-138 min to start)"
+   "why": "outside the time window (-141 min to start)"
   },
   {
    "action": "skip",
@@ -120,8 +120,7 @@
  "rows": {
   "live|max strus|pts|10.5|under": {
    "action": "order",
-   "at": "lock",
-   "attempts": 1,
+   "attempts": 2,
    "avg_fee": 0.0073,
    "avg_px": 0.5738,
    "ceiling_src": "any price (test night)",
@@ -138,7 +137,7 @@
    "mode": "live",
    "name": "Max Strus",
    "order": {
-    "clientId": "e110187b-b47f-433d-8c0c-c555a62d8620",
+    "clientId": "b15754ac-6d85-4267-99b4-15f7bed72b65",
     "outcomeId": "01a299e6-bbcb-79f1-8dcf-7642d85ec9ab",
     "price": "0.575",
     "qty": 860,
@@ -148,26 +147,23 @@
    "p_ceiling": 1.0,
    "p_logged": 0.5122,
    "play_id": "p|1797910200|nba:4065778|pts|10.5|under",
-   "poll_t": 1797909472,
    "price": "0.575",
    "qty": 860,
-   "quote_s": 7.0,
-   "quote_t": 1797909479.047,
+   "quote_t": 1797909658.119,
    "response": {
     "code": "SCOPE_INSUFFICIENT",
     "message": "api key scope is insufficient for this route"
    },
    "side": "under",
    "start": 1797910200,
-   "t": 1797909477,
+   "t": 1797909656,
    "trigger": "m6_edge"
   },
   "live|nikola jokic|ra|20.5|under": {
    "action": "order",
-   "at": "lock",
-   "attempts": 1,
-   "avg_fee": 0.0053,
-   "avg_px": 0.7727,
+   "attempts": 2,
+   "avg_fee": 0.0054,
+   "avg_px": 0.7654,
    "ceiling_src": "any price (test night)",
    "cost_usd": 0,
    "event_id": "01a28c62-576c-7442-9f1c-16a6eb0d5e03",
@@ -175,35 +171,33 @@
    "fee_coef": 0.03,
    "filled": 0,
    "http": 403,
-   "limit": 0.775,
+   "limit": 0.77,
    "line": 20.5,
    "market_id": "01a2972d-5141-7310-8e83-8375f7dd0511",
    "mkt": "ra",
    "mode": "live",
    "name": "Nikola Jokic",
    "order": {
-    "clientId": "72b37634-5f61-45e6-8403-3371a24cdde0",
+    "clientId": "d9e40855-ae39-48bd-ac59-d53e7beb2e56",
     "outcomeId": "01a2972d-5141-7310-8e83-8397937e1b80",
-    "price": "0.775",
-    "qty": 642,
+    "price": "0.770",
+    "qty": 648,
     "tif": "IOC"
    },
    "outcome_id": "01a2972d-5141-7310-8e83-8397937e1b80",
    "p_ceiling": 1.0,
    "p_logged": 0.5349,
    "play_id": "p|1797910200|nba:3112335|ra|20.5|under",
-   "poll_t": 1797909472,
-   "price": "0.775",
-   "qty": 642,
-   "quote_s": 7.7,
-   "quote_t": 1797909479.723,
+   "price": "0.770",
+   "qty": 648,
+   "quote_t": 1797909658.648,
    "response": {
     "code": "SCOPE_INSUFFICIENT",
     "message": "api key scope is insufficient for this route"
    },
    "side": "under",
    "start": 1797910200,
-   "t": 1797909477,
+   "t": 1797909656,
    "trigger": "m6_edge"
   },
   "live|pascal siakam|reb|5.5|under": {
@@ -285,142 +279,142 @@
   },
   "p|1797899400|nba:3064482|3pm|1.5|under": {
    "first_t": 1797900147,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Bobby Portis",
    "side": "under",
    "start": 1797899400,
    "whys": [
-    "outside the time window (-148 min to start)",
     "outside the time window (-156 min to start)",
     "outside the time window (-159 min to start)",
     "outside the time window (-162 min to start)",
     "outside the time window (-165 min to start)",
-    "outside the time window (-168 min to start)"
+    "outside the time window (-168 min to start)",
+    "outside the time window (-171 min to start)"
    ]
   },
   "p|1797899400|nba:3064514|ast|4.5|under": {
    "first_t": 1797900147,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 4.5,
    "mkt": "ast",
    "name": "Julius Randle",
    "side": "under",
    "start": 1797899400,
    "whys": [
-    "outside the time window (-148 min to start)",
     "outside the time window (-156 min to start)",
     "outside the time window (-159 min to start)",
     "outside the time window (-162 min to start)",
     "outside the time window (-165 min to start)",
-    "outside the time window (-168 min to start)"
+    "outside the time window (-168 min to start)",
+    "outside the time window (-171 min to start)"
    ]
   },
   "p|1797899400|nba:4601025|ra|6.5|under": {
    "first_t": 1797900147,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 6.5,
    "mkt": "ra",
    "name": "Pelle Larsson",
    "side": "under",
    "start": 1797899400,
    "whys": [
-    "outside the time window (-148 min to start)",
     "outside the time window (-156 min to start)",
     "outside the time window (-159 min to start)",
     "outside the time window (-162 min to start)",
     "outside the time window (-165 min to start)",
-    "outside the time window (-168 min to start)"
+    "outside the time window (-168 min to start)",
+    "outside the time window (-171 min to start)"
    ]
   },
   "p|1797899400|nba:4712896|ast|1.5|under": {
    "first_t": 1797900147,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 1.5,
    "mkt": "ast",
    "name": "Noah Clowney",
    "side": "under",
    "start": 1797899400,
    "whys": [
-    "outside the time window (-148 min to start)",
     "outside the time window (-156 min to start)",
     "outside the time window (-159 min to start)",
     "outside the time window (-162 min to start)",
     "outside the time window (-165 min to start)",
-    "outside the time window (-168 min to start)"
+    "outside the time window (-168 min to start)",
+    "outside the time window (-171 min to start)"
    ]
   },
   "p|1797901200|nba:4594326|reb|3.5|over": {
    "best_ask": 0.53,
    "first_t": 1797900447,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 3.5,
    "mkt": "reb",
    "name": "Kris Murray",
    "side": "over",
    "start": 1797901200,
    "whys": [
-    "outside the time window (-118 min to start)",
     "outside the time window (-126 min to start)",
     "outside the time window (-129 min to start)",
     "outside the time window (-132 min to start)",
     "outside the time window (-135 min to start)",
-    "outside the time window (-138 min to start)"
+    "outside the time window (-138 min to start)",
+    "outside the time window (-141 min to start)"
    ]
   },
   "p|1797901200|nba:4845367|ast|7.5|over": {
    "best_ask": 0.54,
    "first_t": 1797900447,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 7.5,
    "mkt": "ast",
    "name": "Stephon Castle",
    "side": "over",
    "start": 1797901200,
    "whys": [
-    "outside the time window (-118 min to start)",
     "outside the time window (-126 min to start)",
     "outside the time window (-129 min to start)",
     "outside the time window (-132 min to start)",
     "outside the time window (-135 min to start)",
-    "outside the time window (-138 min to start)"
+    "outside the time window (-138 min to start)",
+    "outside the time window (-141 min to start)"
    ]
   },
   "p|1797901200|nba:5041935|3pm|1.5|under": {
    "best_ask": 0.66,
    "first_t": 1797900447,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Cameron Boozer",
    "side": "under",
    "start": 1797901200,
    "whys": [
-    "outside the time window (-118 min to start)",
     "outside the time window (-126 min to start)",
     "outside the time window (-129 min to start)",
     "outside the time window (-132 min to start)",
     "outside the time window (-135 min to start)",
-    "outside the time window (-138 min to start)"
+    "outside the time window (-138 min to start)",
+    "outside the time window (-141 min to start)"
    ]
   },
   "p|1797901200|nba:6440|ra|7.5|over": {
    "best_ask": 0.55,
    "first_t": 1797900447,
-   "last_t": 1797909472,
+   "last_t": 1797909652,
    "line": 7.5,
    "mkt": "ra",
    "name": "Tobias Harris",
    "side": "over",
    "start": 1797901200,
    "whys": [
-    "outside the time window (-118 min to start)",
     "outside the time window (-126 min to start)",
     "outside the time window (-129 min to start)",
     "outside the time window (-132 min to start)",
     "outside the time window (-135 min to start)",
-    "outside the time window (-138 min to start)"
+    "outside the time window (-138 min to start)",
+    "outside the time window (-141 min to start)"
    ]
   }
  },
