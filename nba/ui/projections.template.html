@@ -2981,6 +2981,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npl-res.P{background:var(--surface2);color:var(--fg2)}
 /* ── Plays table and play detail (own prefix npc-). Layout adapted from the Sales CRM kit by Kargul Studio, https://github.com/kargulstudio/sales-crm
    Copyright (c) 2026 Kargul Studio, MIT License: licenses/sales-crm-MIT.txt. Rebuilt in plain HTML and CSS on Vault's own colour tokens. */
+#npc{scroll-margin-top:84px}
 .npc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}
 .npc-f{display:inline-flex;align-items:center;height:32px;border:1px solid var(--border2);border-radius:999px;background:var(--surface2);font:500 13px var(--font-sans);color:var(--fg2);min-width:0}
 .npc-f>span{padding:0 10px 0 12px}
@@ -12724,7 +12725,7 @@ const nplUsd = x => (x > 0 ? '+' : x < 0 ? MINUS : '') + '$' + Math.abs(x).toFix
 const nplC = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
 const nplAm = a => a == null ? '' : String(a > 0 ? '+' + a : a).replace('-', MINUS);
 const nplTxt = p => (p.prop.side === 'over' ? 'Over ' : 'Under ') + p.prop.line + ' ' + (NPL_LBL[p.prop.mkt] || p.prop.label || p.prop.mkt);
-const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
+const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`}</span>`;
 const nplTag = p => { const r = nplRule(p); return `<span class="npl-tag ${r === 'rule_c' ? 'ok' : r === 'nba-aplus' ? 'ac' : r === 'early' ? '' : 'warn'}">${esc(NPL_RN[r] || r)}</span>`; };
 function nplStats(rs){
   const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((a, r) => a + (r.units || 0), 0);
@@ -13095,7 +13096,8 @@ const nplMob = () => window.matchMedia('(max-width:820px)').matches;
 const nplBar = (u, mx) => `<span class="npl-bar"><i style="width:${u < 0 ? Math.abs(u) / mx * 100 : 0}%"></i><i style="width:${u > 0 ? u / mx * 100 : 0}%"></i></span>`;
 // ── Plays table and play detail. Layout adapted from the Sales CRM kit by Kargul Studio (MIT, licenses/sales-crm-MIT.txt), rebuilt without React.
 // Every number is one the ledger stored at the lock or at settling. A play with no stored fair chance says so; nothing is worked out in its place.
-const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: 25, id: null, rows: []};
+const NPC_N = 25;   // rows shown before Show more
+const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: NPC_N, id: null, rows: []};
 const npcFair = p => !p.first ? null : p.first.fair != null ? p.first.fair : p.first.m6Fair != null ? p.first.m6Fair : null;   // fair: both rules, from Dec 22
 const npcCost = p => p.first && p.first.price && p.first.price.p || null;
 const npcEdge = p => { const f = npcFair(p), c = npcCost(p); return f == null || c == null ? null : f - c; };
@@ -13144,7 +13146,7 @@ function npcTable(all, BR, NV){
       <button type="button" class="npc-x" id="npcx"${rows.length ? '' : ' disabled'}>Export</button></div>
     <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th>' : '<th>Result</th><th class="r">Units</th>'}<th title="Bar: our fair chance. Marker: the price.">Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="${cols}" class="npl-empty" style="border-top:1px solid var(--border)">${empty}</td></tr>`}</tbody></table></div>
-    ${rows.length > NPC.n ? `<button type="button" class="npc-more" id="npcmore">Show more (${rows.length - NPC.n} left)</button>` : ''}
+    ${rows.length > NPC_N ? `<button type="button" class="npc-more" id="npcmore">${rows.length > NPC.n ? `Show more (${rows.length - NPC.n})` : 'Show less'}</button>` : ''}
     <div class="npc-foot" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${foot}</div></section>`;
 }
 function npcOpen(id){
@@ -13302,13 +13304,13 @@ $('v-plays').addEventListener('click', e => {
 });
 $('v-plays').addEventListener('click', e => {
   const t = e.target.closest('#npcseg [data-t]'), r = e.target.closest('.npc-t tr[data-p]');
-  if (t){ NPC.tab = t.dataset.t; NPC.n = 25; if (NPC.tab === 'open' && NPC.sort === 'units') NPC.sort = 'new'; npcDraw(); const b = document.querySelector(`#npcseg [data-t="${NPC.tab}"]`); if (b) b.focus({preventScroll: true}); return; }
-  if (e.target.closest('#npcmore')){ NPC.n += 50; npcDraw(); return; }
+  if (t){ NPC.tab = t.dataset.t; NPC.n = NPC_N; if (NPC.tab === 'open' && NPC.sort === 'units') NPC.sort = 'new'; npcDraw(); const b = document.querySelector(`#npcseg [data-t="${NPC.tab}"]`); if (b) b.focus({preventScroll: true}); return; }
+  if (e.target.closest('#npcmore')){ const more = NPC.n === NPC_N; NPC.n = more ? Infinity : NPC_N; npcDraw(); if (more){ const b = document.querySelectorAll('.npc-t .npc-n')[NPC_N]; if (b) b.focus({preventScroll: true}); } else $('npc').scrollIntoView({block: 'start'}); return; }
   if (e.target.closest('#npcx')){ npcCsv(); return; }
   if (r) npcOpen(r.dataset.p);
 });
-$('v-plays').addEventListener('input', e => { if (e.target.id === 'npcq'){ NPC.q = e.target.value; NPC.n = 25; npcDraw(); } });
-$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = 25; npcDraw(); } });
+$('v-plays').addEventListener('input', e => { if (e.target.id === 'npcq'){ NPC.q = e.target.value; NPC.n = NPC_N; npcDraw(); } });
+$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = NPC_N; npcDraw(); } });
 $('npcsheet').addEventListener('click', e => { if (e.target === $('npcsheet') || e.target.closest('#npcclose')) $('npcsheet').close(); });
 $('npcsheet').addEventListener('close', () => { const id = NPC.id; NPC.id = null; document.querySelectorAll('.npc-t tr[data-p]').forEach(r => { r.removeAttribute('aria-selected'); if (r.dataset.p === id) r.querySelector('.npc-n').focus({preventScroll: true}); }); });
 $('v-plays').addEventListener('input', e => {

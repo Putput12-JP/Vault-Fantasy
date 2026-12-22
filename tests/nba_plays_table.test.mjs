@@ -7,7 +7,7 @@ import vm from 'node:vm';
 const src = f => fs.readFileSync(new URL('../nba/' + f, import.meta.url), 'utf8');
 const BEST = 1797919200, NOW = Date.now() / 1000;
 function load(f) {
-  const h = src(f), a = h.indexOf('const NPC = {'), b = h.indexOf('function renderPlays(){');
+  const h = src(f), a = h.indexOf('const NPC_N ='), b = h.indexOf('function renderPlays(){');
   assert.ok(a > 0 && b > a, 'table code present in ' + f);
   const ctx = { MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
     esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, smAb: String,
@@ -41,3 +41,14 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
 test('the kit is credited and its license ships with the page', () => {
   assert.match(fs.readFileSync(new URL('../licenses/sales-crm-MIT.txt', import.meta.url), 'utf8'), /Copyright \(c\) 2026 Kargul Studio[^]*Permission is hereby granted/);
 });
+
+for (const f of ['ui/projections.template.html', 'projections.html']) {
+  test('Plays table: 25 rows, then all the rest: ' + f, () => {
+    const A = load(f), many = Array.from({ length: 103 }, (_, i) => mk('p' + i)), n = h => (h.match(/<tr data-p/g) || []).length;
+    A.NPC.tab = 'done'; let h = A.npcTable(many, {}, {});
+    assert.equal(n(h), 25); assert.match(h, /id="npcmore">Show more \(78\)</);
+    A.NPC.n = Infinity; h = A.npcTable(many, {}, {});
+    assert.equal(n(h), 103); assert.match(h, /id="npcmore">Show less</);
+    assert.doesNotMatch(A.npcTable(many.slice(0, 25), {}, {}), /npcmore/, 'no button when everything already shows');
+  });
+}
