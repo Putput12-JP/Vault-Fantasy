@@ -46,10 +46,12 @@ VaultAppearance.init({
     try{ localStorage.setItem("nba-theme", JSON.stringify(c.resolved)); }catch(e){}
     var surf = ["--bg","--surface","--surface2","--raised","--btn","--btn-h","--chip","--chip-h","--ctl","--pop","--nav-on","--seg-on"], all = surf.concat(["--primary","--on-primary","--primary-hover"]);
     all.forEach(function(p){ r.style.removeProperty(p); });
+    var pbk = r.dataset.pbk; delete r.dataset.pbk;                    // the tint is mixed from the site's own surfaces, never from the Player Props page's
     var cs = getComputedStyle(r);
     if (c.tint > 0) surf.forEach(function(p){ var v = cs.getPropertyValue(p).trim(), m = v && c.mix(v); if (m && m !== v) r.style.setProperty(p, m); });
     if (c.hue != null) r.style.setProperty("--acc-h", c.hue); else r.style.removeProperty("--acc-h");
     if (c.accent){ r.style.setProperty("--primary", c.accent); r.style.setProperty("--on-primary", c.ink); r.style.setProperty("--primary-hover", "color-mix(in srgb," + c.accent + " 86%,var(--fg))"); }
+    if (pbk) r.dataset.pbk = pbk;
   }
 });
 </script>
@@ -3102,32 +3104,32 @@ rd-x.go>rd-n{opacity:1;transform:none}
 :root[data-theme="light"] .nav[aria-current="page"]{background:var(--ax-l);color:var(--ax-ink)}
 :root[data-theme="light"] .nav[aria-current="page"] svg{color:var(--ax-b1)}
 @media (min-width:821px){
-  :root[data-theme="light"] .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root[data-theme="light"] .bar .title h1,:root[data-theme="light"] .bar .crumb{color:#fff}
-  :root[data-theme="light"] .bar .title p{color:rgba(255,255,255,.92)}
-  :root[data-theme="light"] .bar>.iconbtn{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"] .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
-  :root[data-theme="light"] .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
-  :root[data-theme="light"] .bar .btn:disabled{opacity:.6}
+  :root[data-theme="light"]:not([data-pbk]) .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  :root[data-theme="light"]:not([data-pbk]) .bar .title h1,:root[data-theme="light"]:not([data-pbk]) .bar .crumb{color:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .bar .title p{color:rgba(255,255,255,.92)}
+  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"]:not([data-pbk]) .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
+  :root[data-theme="light"]:not([data-pbk]) .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
+  :root[data-theme="light"]:not([data-pbk]) .bar .btn:disabled{opacity:.6}
   /* sidebar: one solid deep accent, white text, white active pill */
-  :root[data-theme="light"] .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
-  :root[data-theme="light"] .sidebar .brand b,:root[data-theme="light"] .sidebar .sb-brandtxt b{color:#fff}
-  :root[data-theme="light"] .sidebar .brand small,:root[data-theme="light"] .sidebar .navsec h3,:root[data-theme="light"] .sidebar .sb-secl,:root[data-theme="light"] .sidebar .sidefoot,:root[data-theme="light"] .sidebar .sidefoot b,:root[data-theme="light"] .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
-  :root[data-theme="light"] .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
-  :root[data-theme="light"] .sidebar .nav,:root[data-theme="light"] .sidebar .sb-a,:root[data-theme="light"] .sidebar .sb-tog{color:rgba(255,255,255,.8)}
-  :root[data-theme="light"] .sidebar .nav svg,:root[data-theme="light"] .sidebar .sb-a svg,:root[data-theme="light"] .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"] .sidebar .sb-a:hover,:root[data-theme="light"] .sidebar .nav:hover,:root[data-theme="light"] .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
-  :root[data-theme="light"] .sidebar .nav[aria-current="page"],:root[data-theme="light"] .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  :root[data-theme="light"] .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"] .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
-  :root[data-theme="light"] .sidebar .sb-dot{background:#fff}
-  :root[data-theme="light"] .sidebar .sb-brandtxt span{color:#fff!important}
-  :root[data-theme="light"] .sidebar .sb-l{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"] .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
-  :root[data-theme="light"] .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"] .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
-  :root[data-theme="light"] .bar .mode,:root[data-theme="light"] .bar .mode span{color:rgba(255,255,255,.86)}
-  :root[data-theme="light"] .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
-  :root[data-theme="light"] .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand b,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt b{color:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand small,:root[data-theme="light"]:not([data-pbk]) .sidebar .navsec h3,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot b,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog{color:rgba(255,255,255,.8)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"],:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-dot{background:#fff}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt span{color:#fff!important}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-l{color:rgba(255,255,255,.88)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
+  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
+  :root[data-theme="light"]:not([data-pbk]) .bar .mode,:root[data-theme="light"]:not([data-pbk]) .bar .mode span{color:rgba(255,255,255,.86)}
+  :root[data-theme="light"]:not([data-pbk]) .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
+  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
 }
 </style>
 
@@ -4340,6 +4342,7 @@ function show(v){
   if (ADMIN_VIEWS.includes(v) && !isAdminNow()) { v = 'summary'; try { history.replaceState(null, '', '#summary'); } catch (e) {} }
   if (v !== view) try { window.vfTrack('nba_view', {page: v}); } catch (e) {}
   view = v;
+  if (window.PBX) PBX.shell(v === 'propboard');
   paintTabs();
   const lab = v === 'lab';
   $('v-lab').hidden = $('foot').hidden = !lab;
