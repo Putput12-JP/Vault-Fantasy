@@ -298,7 +298,6 @@ function PropsTools(p) {
       <Stack gap={14}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {p.presets.map(x => <Chip key={x.k} theme={THEME} selected={p.preset === x.k} onToggle={() => p.onPreset(x.k)}>{x.l} {x.n}</Chip>)}
-          <span style={{ marginLeft: 'auto' }}><span id="pv-bell" aria-expanded={p.bellOpen}><Button theme={THEME} size="sm" variant={p.bellOpen ? 'primary' : 'secondary'} onClick={p.onBell}>Alerts{p.alerts ? ` ${p.alerts}` : ''}</Button></span></span>
         </div>
         <Divider theme={THEME} spacing={0} />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
