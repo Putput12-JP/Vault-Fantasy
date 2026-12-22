@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-22T21:09:59Z",
- "generated_ct": "Tue Dec 22, 3:09 PM CT",
+ "generated": "2026-12-22T22:09:51Z",
+ "generated_ct": "Tue Dec 22, 4:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10601,
- "pending": 219,
+ "ledger_rows": 10608,
+ "pending": 221,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 846,
@@ -65,24 +65,24 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6650,
-  "markets": 3325,
+  "rows": 6656,
+  "markets": 3328,
   "record": {
-   "n": 3144,
-   "w": 1609,
+   "n": 3145,
+   "w": 1610,
    "l": 1514,
    "p": 21,
-   "units": -21.78,
-   "roi": -0.0069,
+   "units": -20.95,
+   "roi": -0.0067,
    "breakeven": 0.518,
-   "win": 0.5152,
-   "wilson_lo": 0.4977,
-   "wilson_hi": 0.5327,
-   "game_days": 79,
-   "games": 1043,
-   "unpriced_n": 3402,
-   "unpriced_w": 1622,
-   "unpriced_l": 1697,
+   "win": 0.5154,
+   "wilson_lo": 0.4978,
+   "wilson_hi": 0.5329,
+   "game_days": 80,
+   "games": 1044,
+   "unpriced_n": 3406,
+   "unpriced_w": 1623,
+   "unpriced_l": 1700,
    "meter": "Context only"
   }
  },
@@ -165,9 +165,9 @@
     "wilson_hi": 0.6646,
     "game_days": 14,
     "games": 68,
-    "unpriced_n": 151,
+    "unpriced_n": 152,
     "unpriced_w": 94,
-    "unpriced_l": 55,
+    "unpriced_l": 56,
     "meter": "Leaning",
     "kind": "line",
     "sport": "cfb"
@@ -291,9 +291,9 @@
     "wilson_hi": 0.558,
     "game_days": 34,
     "games": 121,
-    "unpriced_n": 2423,
+    "unpriced_n": 2422,
     "unpriced_w": 1148,
-    "unpriced_l": 1168,
+    "unpriced_l": 1167,
     "meter": "Coin flip",
     "kind": "prop_call",
     "sport": "nfl"
@@ -522,9 +522,9 @@
     "wilson_hi": 0.5997,
     "game_days": 50,
     "games": 146,
-    "unpriced_n": 599,
+    "unpriced_n": 598,
     "unpriced_w": 331,
-    "unpriced_l": 235,
+    "unpriced_l": 234,
     "meter": "Coin flip"
    },
    {
@@ -579,9 +579,9 @@
     "wilson_hi": 0.586,
     "game_days": 64,
     "games": 306,
-    "unpriced_n": 2054,
+    "unpriced_n": 2055,
     "unpriced_w": 990,
-    "unpriced_l": 993,
+    "unpriced_l": 994,
     "meter": "Leaning"
    }
   ],
@@ -678,9 +678,9 @@
     "wilson_hi": 0.558,
     "game_days": 34,
     "games": 121,
-    "unpriced_n": 2423,
+    "unpriced_n": 2422,
     "unpriced_w": 1148,
-    "unpriced_l": 1168,
+    "unpriced_l": 1167,
     "meter": "Coin flip"
    },
    {
@@ -716,9 +716,9 @@
     "wilson_hi": 0.6416,
     "game_days": 52,
     "games": 167,
-    "unpriced_n": 279,
+    "unpriced_n": 280,
     "unpriced_w": 160,
-    "unpriced_l": 116,
+    "unpriced_l": 117,
     "meter": "Leaning"
    }
   ]
@@ -783,7 +783,27 @@
     "game_days": 20,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11637|rec|2026w15|under",
+     "game": "Keon Coleman (BUF WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 1.5 Receptions",
+     "line": 1.5,
+     "book": "BetMGM",
+     "price": 110,
+     "fired_ct": "Tue Dec 22, 4:08 PM CT",
+     "fired_utc": "2026-12-22T22:08:23Z",
+     "hours_before": 71.36,
+     "expires_ct": "Fri Dec 25, 3:30 PM CT",
+     "start_utc": "2026-12-25T21:30:00Z",
+     "price_to_beat": 146
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -914,21 +934,21 @@
   "context_only": true,
   "rows": 2712,
   "record": {
-   "n": 1437,
-   "w": 716,
-   "l": 710,
+   "n": 1440,
+   "w": 718,
+   "l": 711,
    "p": 11,
-   "units": -54.51,
-   "roi": -0.0379,
+   "units": -53.53,
+   "roi": -0.0372,
    "breakeven": 0.5222,
-   "win": 0.5021,
-   "wilson_lo": 0.4762,
-   "wilson_hi": 0.528,
-   "game_days": 64,
-   "games": 586,
-   "unpriced_n": 1162,
-   "unpriced_w": 565,
-   "unpriced_l": 576,
+   "win": 0.5024,
+   "wilson_lo": 0.4766,
+   "wilson_hi": 0.5283,
+   "game_days": 65,
+   "games": 587,
+   "unpriced_n": 1164,
+   "unpriced_w": 566,
+   "unpriced_l": 577,
    "meter": "Context only"
   }
  },
@@ -944,10 +964,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Tue Dec 22, 3:09 PM CT",
-   "cfb": "Tue Dec 22, 3:09 PM CT",
-   "nba": "Tue Dec 22, 3:09 PM CT",
-   "nfl": "Tue Dec 22, 3:01 PM CT"
+   "cbb": "Tue Dec 22, 4:09 PM CT",
+   "cfb": "Tue Dec 22, 4:09 PM CT",
+   "nba": "Tue Dec 22, 4:09 PM CT",
+   "nfl": "Tue Dec 22, 4:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
