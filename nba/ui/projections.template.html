@@ -12718,8 +12718,45 @@ async function nplLoadBot(){
 }
 // The Novig bot's local status (python3 -m scripts.novig_bot serve, read only, 127.0.0.1:8766). Same rules as the Polymarket bot above: it answers only
 // vaultfantasy.com and local dev sites, and no key, key id, signature or raw response ever comes back. This page never asks for, stores or sends a key.
+// ── Novig bot monitor: the recorder's own live record (novig/bot_live_ledger.json on nba-data, public), so it reads from any device with no local bot.
+// It holds every live order the recorder sent (price, size, Novig's answer, fill, result) and the bot wallet as of the last live pass. No key is in it.
+const NVL = {d: null, t: 0};
+async function nvLoadLive(){
+  if (NVL.d && Date.now() - NVL.t < 60000) return;
+  try {
+    const repo = (typeof H0 !== 'undefined' && H0 && H0.repo) || 'Putput12-JP/Vault-Fantasy', br = (typeof H0 !== 'undefined' && H0 && H0.branch) || 'nba-data';
+    const r = await fetch(`https://raw.githubusercontent.com/${repo}/${br}/novig/bot_live_ledger.json?t=${Math.floor(Date.now() / 60000)}`, {cache: 'no-store'});
+    if (r.ok){ NVL.d = await r.json(); NVL.t = Date.now(); }
+  } catch (e) {}
+}
+const nvStat = r => r.failed ? 'refused' : r.settled ? (r.result || 'settled') : r.unconfirmed ? 'order_sent' : r.filled ? 'filled' : 'no_fill';
+const nvLiveRows = () => Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => Object.assign({}, r, {status: nvStat(r)}));
+function nvMonitor(){
+  const L = NVL.d; if (!L) return '';
+  const now = Date.now() / 1000, rows = nvLiveRows().sort((a, c) => (c.t || 0) - (a.t || 0));
+  const w = L.wallet || {}, tk = NVB.st && NVB.st.trading_key, usd = x => x == null ? DASH : '$' + x.toFixed(2), hm = t => etFmt(t, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL;
+  const fresh = tk && tk.balance_usd != null, cash = fresh ? tk.balance_usd : w.cash_usd;
+  const cashH = fresh ? 'now, read by your bot' : w.at ? 'as of ' + hm(w.at) + (w.error ? ', last read failed' : '') : 'after the first live pass';
+  const open = rows.filter(r => r.filled && !r.failed && !r.settled), done = rows.filter(r => r.settled && r.result !== 'void');
+  const openUsd = open.reduce((a, r) => a + (r.cost_usd || 0), 0), won = done.filter(r => r.result === 'won').length, lost = done.filter(r => r.result === 'lost').length;
+  const pnl = done.reduce((a, r) => a + (r.pnl_usd || 0), 0), staked = done.reduce((a, r) => a + (r.cost_usd || 0), 0);
+  const day = rows.filter(r => now - (r.t || 0) < 86400), dayFill = day.filter(r => r.filled && !r.failed).length, dayRef = day.filter(r => r.failed).length;
+  const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
+  const skips = (L.last_skips || []).filter(s => !/^outside the time window/.test(s.why || '') && !/^already handled/.test(s.why || ''));
+  const top = skips.length ? Object.entries(skips.reduce((m, s) => (m[s.why] = (m[s.why] || 0) + 1, m), {})).sort((a, c) => c[1] - a[1])[0][0] : '';
+  const g = L.geo || {}, geo = g.code ? 'location check failing (' + esc(g.code) + '): no orders until it passes' : g.expiresAt ? 'location check good until ' + etFmt(Date.parse(g.expiresAt) / 1000, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
+  const lab = r => r.status === 'refused' ? 'Refused' + (r.response && r.response.code ? ' (' + esc(String(r.response.code).slice(0, 30)) + ')' : r.http ? ' (HTTP ' + r.http + ')' : '')
+    : r.status === 'order_sent' ? 'Sent, not confirmed' : r.status === 'filled' ? 'Filled' : r.status === 'won' ? 'Won' : r.status === 'lost' ? 'Lost' : r.status === 'no_fill' ? 'No fill' : esc(r.status);
+  const line = r => { const q = r.filled && !r.failed ? r.filled : 0, px = r.avg_px != null ? r.avg_px : r.limit, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
+    return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.settled ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot, live</h2><span>From the recorder's live record${L.last_run ? ', last pass ' + hm(L.last_run) : ''}. Dollars, after Novig's fee.</span></div>
+    <div class="npl-k" style="--n:4">${k('Bot wallet', usd(cash), cashH)}${k('Open bets', usd(openUsd), open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle'))}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused')}</div>
+    ${geo || skips.length ? `<div class="npl-note">${geo ? geo[0].toUpperCase() + geo.slice(1) + '.' : ''}${skips.length ? ' Last pass skipped ' + skips.length + (skips.length === 1 ? ' play' : ' plays') + ', most often: ' + esc(top) + '.' : ''}</div>` : ''}
+    ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th class="hm" title="Seconds from the lock poll to the bot pricing the play">Speed</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.slice(0, 25).map(line).join('')}</tbody></table>` : '<div class="npl-empty">No live orders yet. The bot orders at each play\u2019s lock, 15 minutes before tip.</div>'}</section>`;
+}
 const NVB = {st: null};
 async function nvLoadBot(){
+  await nvLoadLive();
   try {
     const ac = new AbortController(), t = setTimeout(() => ac.abort(), 1500);
     const r = await fetch('http://127.0.0.1:8766/state', {cache: 'no-store', signal: ac.signal}); clearTimeout(t);
@@ -12727,7 +12764,7 @@ async function nvLoadBot(){
     NVB.st = await r.json();
   } catch (e) { NVB.st = null; }
 }
-const nvRows = () => { const m = {}; ((NVB.st && NVB.st.rows) || []).forEach(r => { if (!m[r.play_id] || r.mode === 'live') m[r.play_id] = r; }); return m; };
+const nvRows = () => { const m = {}; ((NVB.st && NVB.st.rows) || []).concat(nvLiveRows()).forEach(r => { if (!m[r.play_id] || r.mode === 'live') m[r.play_id] = r; }); return m; };   // the recorder's live record wins
 const nvConn = () => !!(NVB.st && NVB.st.balances && NVB.st.balances.connected);
 function nvChip(){
   const s = NVB.st;
@@ -12753,6 +12790,8 @@ function nvPanel(){
     <li>Run <code>bash novig-bot/serve.sh</code>, then press Connect Novig and paste the key. It goes only to your own computer.</li>
     <li>Or set it up in a terminal: <code>python3 scripts/novig_setup.py</code>, then set <code>NOVIG_KEY_ID</code>, <code>NOVIG_KEY_PATH</code> and <code>NOVIG_HOST</code>, and check it with <code>python3 -m scripts.novig_bot check</code>.</li></ol></div></section>`;
   const b = s.balances || {}, ok = b.connected, d = '<span class="dim">' + DASH + '</span>', usd = x => x == null ? DASH : '$' + x.toFixed(2);
+  if (s.trading_key && NVL.d) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot controls</h2><span>Your local bot. 1u = $${s.unit_usd}.${ok ? ' Main Novig balance ' + usd(b.cash_usd) + '.' : ''}</span>${nvAct(s)}</div>
+    <div class="npl-note">Bot wallet: ${esc(s.trading_key.label)} subaccount ····${esc(s.trading_key.key_tail)}${s.trading_key.balance_usd == null ? '' : ', ' + usd(s.trading_key.balance_usd)}. The recorder places orders from this wallet only. Withdraw moves cash back to your main Novig balance.</div></section>`;
   const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
   const rows = s.rows.slice().sort((a, c) => c.start - a.start).slice(0, 15);
   const line = r => { const q = r.filled || r.dry_qty || r.qty || 0, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
@@ -13046,6 +13085,7 @@ function renderPlays(){
     <section class="npl-p"><div class="npl-ph"><h2>Open plays</h2><span>${open.length} open · prices as logged when the play locked · times ${TZL}</span></div>
       <div class="npl-cols"><span>Player</span><span>Play</span><span class="r">Price</span><span class="r">Implied</span><span>Rule</span><span class="r">Bot</span></div>${dayHtml}</section>
     ${nplFills()}
+    ${nvMonitor()}
     ${nvPanel()}
     <section class="npl-p"><div class="npl-ph" style="padding-bottom:0"><h2>Track record</h2></div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
       <div class="npl-k">${kpis}</div><div class="npl-cvb" id="nplchart"></div><div class="npl-note">${NPL_NOTE[NPL.f] || NPL_NOTE.all}</div></section>
