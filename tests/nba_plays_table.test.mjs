@@ -1,0 +1,42 @@
+/* The Plays table and play detail (npc-). Stored numbers only, and the two records are never added together. node --test tests/nba_plays_table.test.mjs */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+
+const src = f => fs.readFileSync(new URL('../nba/' + f, import.meta.url), 'utf8');
+const BEST = 1797919200, NOW = Date.now() / 1000;
+function load(f) {
+  const h = src(f), a = h.indexOf('const NPC = {'), b = h.indexOf('function renderPlays(){');
+  assert.ok(a > 0 && b > a, 'table code present in ' + f);
+  const ctx = { MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
+    esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, smAb: String,
+    nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', SMP: {}, $: () => null,
+    nplStats: rs => { const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((t, r) => t + r.units, 0); return { n: s.length, w, l: s.length - w, u, roi: s.length ? u / s.length : null }; } };
+  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPC,npcTable,npcEdge,npcFair,npcList}', ctx);
+  return ctx.api;
+}
+const mk = (id, o) => ({ id, rule: 'nba-m6-edge', start: BEST + 9e4, status: 'won', units: 0.9, first: { m6Fair: .57, m6Grade: 'B+', price: { am: -115, p: .5349, book: 'bet365' } }, prop: { name: 'Player ' + id, team: 'DEN', side: 'under', line: 5.5 }, ...o });
+const ALL = [mk('a'), mk('b', { status: 'lost', units: -1 }), mk('c', { start: BEST - 9e4 }), mk('d', { start: BEST - 9e4, rule: 'nba-7preset', first: { price: { am: 100, p: .5, book: 'lock' } } }), mk('e', { status: 'open', start: NOW + 3600, units: undefined })];
+
+for (const f of ['ui/projections.template.html', 'projections.html']) {
+  test('Plays table: ' + f, () => {
+    const A = load(f);
+    assert.ok(Math.abs(A.npcEdge(ALL[0]) - .0351) < 1e-9);
+    assert.equal(A.npcEdge(ALL[3]), null, 'no stored fair means no edge');
+    let h = A.npcTable(ALL, {}, {});
+    assert.match(h, /data-t="open" aria-pressed="true"/, 'open plays first when there are any');
+    assert.match(h, /BOT/); assert.equal((h.match(/<tr data-p/g) || []).length, 1);
+    A.NPC.tab = 'done'; h = A.npcTable(ALL, {}, {});
+    assert.equal((h.match(/<tr data-p/g) || []).length, 4);
+    assert.match(h, /Not stored/);
+    assert.match(h, /New rule <b>1-1<\/b>/); assert.match(h, /Old rule <b>2-0<\/b>/);
+    assert.doesNotMatch(h, /3-1/, 'the two records are never added together');
+    assert.equal((h.match(/<th[ >]/g) || []).length, (h.match(/<tr data-p="a"[^]*?<\/tr>/)[0].match(/<td/g) || []).length, 'as many headers as cells');
+    A.NPC.per = 'new'; h = A.npcTable(ALL, {}, {}); assert.doesNotMatch(h, /Old rule/); assert.deepEqual([...A.npcList(ALL).rows.map(p => p.id)].sort(), ['a', 'b']);
+    A.NPC.per = 'all'; A.NPC.q = '"><img src=x>'; h = A.npcTable(ALL, {}, {}); assert.doesNotMatch(h, /<img src=x>/, 'the search text is escaped'); assert.match(h, /No plays match/);
+  });
+}
+test('the kit is credited and its license ships with the page', () => {
+  assert.match(fs.readFileSync(new URL('../licenses/sales-crm-MIT.txt', import.meta.url), 'utf8'), /Copyright \(c\) 2026 Kargul Studio[^]*Permission is hereby granted/);
+});

@@ -85,10 +85,10 @@ test('Connect Novig buttons: Connect when no key, Reconnect and Disconnect when 
   assert.match(env, /Reconnect/); assert.doesNotMatch(env, /Disconnect/, 'a key from the environment cannot be removed from the page');
 });
 
-test('Bot balance: newest reading wins, sits above Open plays, and tracks by day', () => {
+test('Bot balance: newest reading wins, sits above the plays table, and tracks by day', () => {
   for (const f of ['ui/projections.template.html', 'projections.html']) {
     const h = src(f);
-    assert.ok(h.indexOf('${nvMonitor(true)}') > 0 && h.indexOf('${nvMonitor(true)}') < h.indexOf('<h2>Open plays</h2>'), 'balance comes first in ' + f);
+    assert.ok(h.indexOf('${nvMonitor(true)}') > 0 && h.indexOf('${nvMonitor(true)}') < h.indexOf('${npcTable(all, BR, NV)}'), 'balance comes first in ' + f);
     assert.doesNotMatch(h, /\.npl>section\.npl-p:nth-of-type/, 'no position-based reorder: it buried the bot section');
   }
   const ctx = {DASH: '-', MINUS: '-', TZL: 'CT', NPL_LBL: {}, esc: String, nplLbl: t => 'D' + Math.floor(t / 86400), etFmt: () => '2pm', nplC: () => '', nplS: String,
