@@ -1704,8 +1704,8 @@ window.PBX = (() => {
     put(to); ulAt = to;
   }
   const listY = () => { const tw = isWide() && document.querySelector('#pbx-root .pbk-tw'); return tw ? tw.scrollTop : scrollY; };
-  // the page skin: on while Player Props is the open page. 'list' is the board, 'prop' one prop's own page
-  function shell(on){ const d = document.documentElement; if (!on) { delete d.dataset.pbk; menuShut(); if (UI.sheet && UI.sheet.open) UI.sheet.close(); return; } css(); d.dataset.pbk = routeOf() ? 'prop' : 'list'; }
+  // the page skin (ui/crm.css): 'list' is the props board, 'prop' one prop's own page, 'page' every other page
+  function shell(on){ const d = document.documentElement; if (!on) { d.dataset.pbk = 'page'; menuShut(); if (UI.sheet && UI.sheet.open) UI.sheet.close(); return; } css(); d.dataset.pbk = routeOf() ? 'prop' : 'list'; }
 
   function render(B){
     css();
@@ -2212,23 +2212,8 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
 .pbx-hc{font-size:13px;font-weight:600}.pbx-two b,.pbx-odds b{font-size:16px;font-weight:700}
 .pbx-opp{font-size:13px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--gl-fill);box-shadow:inset 0 0 0 1px var(--gl-ring)}.pbx-opp small{color:var(--fg3);font-weight:400;margin-left:3px}
 .pbx-opp.h1{color:var(--pbx-g);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbx-g) 32%,transparent)}.pbx-opp.l1{color:var(--pbx-r);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbx-r) 32%,transparent)}
-/* ── Player Props skin (adapted from Sales CRM by Kargul Studio, MIT). Page tokens are swapped only while <html data-pbk> is set, so every other page keeps its look. ── */
-html:root[data-pbk]:not([data-palette],[data-contrast],[data-shade]){--bg:#161616;--surface:#1c1e21;--surface2:#232427;--raised:#2a2a2a;--border:#232323;--border2:#393939;--fg:#f9fbff;--fg2:#a9a9a9;--fg3:#8f8f8f;--up:#4ade80;--down:#f97373}
-html:root[data-pbk]{--k-line:var(--border2);--k-primary:#4124fb;--k-primaryh:#4b30ff;--k-onp:#f9fbff;--k-hit:#00b562;--k-track:#3a3a3a;--k-model:#b7aee9;--k-gold:#fbbf24;--k-focus:#8f80ff;--k-hover:rgb(255 255 255 / .05);--k-pop:color-mix(in srgb,var(--fg) 3%,var(--bg));
---k-lift:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .1),inset 0 0 0 1px rgb(255 255 255 / .06);--k-popsh:0 16px 40px rgb(0 0 0 / .5),0 0 0 1px #2c2c2c;
---tg:#b1ebc5;--tgb:#1f3a2d;--tgl:#275137;--tr:#febfc6;--trb:#3e1d1e;--trl:#5a2a2b;--tb:#bfdbfe;--tbb:#1d2b3e;--tbl:#2a4160;--ta:#fed7aa;--tab:#31221b;--tal:#6c4830;--tn:#cfcfcf;--tnb:#2a2a2a;--tnl:#363636}
-html:root[data-pbk][data-theme=light]:not([data-palette],[data-contrast],[data-shade]){--bg:#fff;--surface:#fafafb;--surface2:#f1f1f4;--raised:#eeeef1;--border:#e7e7ea;--border2:#d6d7db;--fg:#17181b;--fg2:#565a63;--fg3:#666a73;--up:#15803d;--down:#c62828}
-html:root[data-pbk][data-theme=light]{--k-hit:#0a9b57;--k-track:#d3d4da;--k-model:#6b46c1;--k-gold:#b7791f;--k-focus:#4124fb;--k-hover:rgb(20 22 30 / .045);--k-pop:#fff;
---k-lift:0 0 0 1px rgb(20 22 30 / .05),inset 0 0 0 1px rgb(20 22 30 / .1);--k-popsh:0 16px 40px rgb(20 22 30 / .16),0 0 0 1px #dfe0e4;
---tg:#14663a;--tgb:#e3f6ea;--tgl:#bfe6cd;--tr:#a02323;--trb:#fdeaea;--trl:#f4c9c9;--tb:#1e4f94;--tbb:#e6f0fd;--tbl:#c4dbf7;--ta:#8a4b10;--tab:#fdf0e0;--tal:#f0d3ad;--tn:#44474f;--tnb:#f0f0f3;--tnl:#dedfe3}
-html:root[data-pbk] body{background:var(--bg);margin:0}
-/* a palette or an accent picked in Appearance keeps its own button colour here too */
-html:root[data-pbk]:is([data-palette],[style*="--on-primary"]){--k-primary:var(--primary);--k-primaryh:color-mix(in srgb,var(--primary) 88%,var(--fg));--k-onp:var(--on-primary);--k-focus:var(--primary)}
-/* shell: sidebar and header */
+/* ── Player Props layout (adapted from Sales CRM by Kargul Studio, MIT). Its colours, shell and small parts are shared by every NBA page: ui/crm.css ── */
 .pbk-side{display:none}
-html[data-pbk] .sidebar{background:color-mix(in srgb,var(--fg) 1%,var(--bg));border-right:1px solid var(--border);box-shadow:none}
-html[data-pbk] #hk-side,html[data-pbk] #hk-side > div{display:contents!important}
-html[data-pbk] .sb-foot{order:3;margin-top:auto!important}
 html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px;padding-top:14px;border-top:1px solid var(--border)}
 .pbk-side h3{margin:0 0 6px;padding:0 10px;font:500 12px/1 var(--font-sans);color:var(--fg3)}
 .pbk-side button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 6px 0 10px;border:0;border-radius:8px;background:none;color:var(--fg2);font-size:12.5px;text-align:left;cursor:pointer}
@@ -2236,30 +2221,7 @@ html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px
 .pbk-side button.on{color:var(--fg);background:var(--raised);box-shadow:var(--k-lift)}
 .pbk-side button i{width:8px;height:8px;border-radius:50%;flex:none}.pbk-side button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbk-side em,.pbk-menu em{font:500 11px/1 var(--font-sans);font-variant-numeric:tabular-nums;padding:4px 7px;border-radius:99px;background:var(--tnb);border:1px solid var(--tnl);color:var(--tn)}
-@media (min-width:821px){
-html[data-pbk] .bar{background:var(--bg);border-bottom:0;box-shadow:none;min-height:52px;padding:8px 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-pbk] .bar .title h1{font-size:16px;font-weight:500}
-html[data-pbk][data-side="1"] .pbk-side{display:none}
-}
-@media (min-width:821px) and (max-width:1100px) and (max-aspect-ratio:7/4){html[data-pbk] .pbk-side{display:none}}
-/* small parts */
-.pbk-press{transition:transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),background-color .15s,color .15s}
-.pbk-press:active{transform:scale(.94);transition:transform var(--dur-press,80ms) ease-out}
 .pbk-side .pbk-press:active,.pbk-games .pbk-press:active{transform:scale(.975)}
-.pbk :focus-visible,.pbk-sheet :focus-visible,.pbk-side :focus-visible{outline:2px solid var(--k-focus);outline-offset:2px}
-.pbk .good{color:var(--up)}.pbk .bad{color:var(--down)}.pbk .dim{color:var(--fg3)}:is(.pbk,.pbk-menu,.pbk-side) .num{font-family:var(--font-sans);font-variant-numeric:tabular-nums}.pbk .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.pbk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:99px;font:500 12.5px/1 var(--font-sans);white-space:nowrap;color:var(--fg);background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));box-shadow:var(--k-lift);cursor:pointer}
-.pbk-btn:hover{background:var(--raised)}.pbk-btn svg{width:14px;height:14px;flex:none}.pbk-btn.ic{width:32px;padding:0}
-.pbk-btn.pri{background:var(--k-primary);color:var(--k-onp);box-shadow:0 1px 2px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .2),inset 0 0 0 1px rgb(255 255 255 / .12)}.pbk-btn.pri:hover{background:var(--k-primaryh)}
-.pbk-btn em{font-style:normal;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:99px;padding:3px 6px;font-size:11px}
-.pbk-btn.wt[aria-pressed=true]{color:var(--k-gold)}.pbk-btn.wt[aria-pressed=true] path{fill:currentColor}
-.pbk-btn.fm{padding:0;gap:0}.pbk-btn.fm > span{padding:0 9px 0 12px;font-weight:400;color:var(--fg3)}.pbk-btn.fm > b{display:flex;align-items:center;gap:6px;height:100%;padding:0 11px 0 9px;border-left:1px solid var(--border2);font-weight:500;max-width:240px}
-.pbk-btn.fm u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.pbk-btn.fm svg{width:12px;color:var(--fg3);transition:transform .2s var(--ease-out,cubic-bezier(.22,1,.36,1))}.pbk-btn.fm[aria-expanded=true] svg{transform:rotate(180deg)}
-.pbk-find{font-weight:400;cursor:text}.pbk-find input{border:0;background:none;outline:0;width:118px;font:inherit;color:inherit;padding:0}.pbk-find input::placeholder{color:var(--fg3);opacity:1}.pbk-find:focus-within{box-shadow:0 0 0 2px var(--k-focus)}.pbk-find input:focus-visible{outline:0}
-.pbk-find kbd{font:500 10px/1 var(--font-sans);color:var(--fg3);border:1px solid var(--k-line);border-radius:4px;padding:3px 5px}
-.pbk-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:99px;border:1px solid var(--tnl);background:var(--tnb);color:var(--tn);font-size:13px;font-weight:400;line-height:1;white-space:nowrap}
-.pbk-tag.g{border-color:var(--tgl);background:var(--tgb);color:var(--tg)}.pbk-tag.x{border-color:var(--trl);background:var(--trb);color:var(--tr)}.pbk-tag.a{border-color:var(--tal);background:var(--tab);color:var(--ta)}
-.pbk-tag.s{height:19px;padding:0 7px;font-size:11.5px}.pbk-tag small{font-size:11px;margin-left:4px}
 /* tabs, games, toolbar */
 .pbk-tabs{position:relative;display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;flex:none}.pbk-tabs::-webkit-scrollbar,.pbk-games::-webkit-scrollbar,.pbk-tool::-webkit-scrollbar{display:none}
 .pbk-tabs button{height:36px;padding:0;border:0;background:none;font-size:12.5px;color:var(--fg3);white-space:nowrap;flex:none;cursor:pointer;transition:color .15s}.pbk-tabs button:hover,.pbk-tabs button.on{color:var(--fg)}.pbk-tabs button.on{font-weight:500}.pbk .pbk-tabs button:focus-visible{outline-offset:-2px}
