@@ -25,7 +25,6 @@ from . import config as C
 from . import ledger as L
 from .safe_error import safe_error
 from . import markets as M
-from .account import CODE, ONE_MARKET, block_code
 
 PUBLIC = '/v3/public/catalog'
 
@@ -172,6 +171,7 @@ def still_blocked(b, env, now):
 def refusal(status, code):
     """How a refused order (nothing placed) is handled: 'stop' = halt the pass and do not count an attempt, because the reason is the account, the key,
     the network or the exchange and every other play would get the same answer; 'play' = this play's own problem, counts toward its attempts."""
+    from .account import ONE_MARKET                      # live only: the recorder's dry pass runs without account.py
     return 'stop' if status in (401, 403, 429, 451, 503) or code in ('INSUFFICIENT_BALANCE',) or (status == 423 and code not in ONE_MARKET) else 'play'
 
 
@@ -195,7 +195,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     led = L.load(args.state)
     reader = None
     if mode == 'live':
-        from .account import Reader
+        from .account import CODE, Reader, block_code
         reader = Reader(env, http)
         if still_blocked(led.get('blocked'), env, now):
             reader.blocked = led['blocked']['code']       # no signed call at all this pass
