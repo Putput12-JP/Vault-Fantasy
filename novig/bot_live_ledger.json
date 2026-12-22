@@ -1,148 +1,16 @@
 {
+ "fills_checked": {},
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-25T03:19:23.478Z",
-  "read_at": 1797910201
+  "expiresAt": "2026-12-25T04:24:39.646Z",
+  "read_at": 1797982686
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1797910201,
- "last_skips": [
-  {
-   "action": "skip",
-   "line": 1.5,
-   "mkt": "ast",
-   "mode": "live",
-   "name": "Noah Clowney",
-   "play_id": "p|1797899400|nba:4712896|ast|1.5|under",
-   "side": "under",
-   "start": 1797899400,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-180 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 1.5,
-   "mkt": "3pm",
-   "mode": "live",
-   "name": "Bobby Portis",
-   "play_id": "p|1797899400|nba:3064482|3pm|1.5|under",
-   "side": "under",
-   "start": 1797899400,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-180 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 4.5,
-   "mkt": "ast",
-   "mode": "live",
-   "name": "Julius Randle",
-   "play_id": "p|1797899400|nba:3064514|ast|4.5|under",
-   "side": "under",
-   "start": 1797899400,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-180 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 6.5,
-   "mkt": "ra",
-   "mode": "live",
-   "name": "Pelle Larsson",
-   "play_id": "p|1797899400|nba:4601025|ra|6.5|under",
-   "side": "under",
-   "start": 1797899400,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-180 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 1.5,
-   "mkt": "3pm",
-   "mode": "live",
-   "name": "Cameron Boozer",
-   "play_id": "p|1797901200|nba:5041935|3pm|1.5|under",
-   "side": "under",
-   "start": 1797901200,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-150 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 7.5,
-   "mkt": "ast",
-   "mode": "live",
-   "name": "Stephon Castle",
-   "play_id": "p|1797901200|nba:4845367|ast|7.5|over",
-   "side": "over",
-   "start": 1797901200,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-150 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 3.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Kris Murray",
-   "play_id": "p|1797901200|nba:4594326|reb|3.5|over",
-   "side": "over",
-   "start": 1797901200,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-150 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 7.5,
-   "mkt": "ra",
-   "mode": "live",
-   "name": "Tobias Harris",
-   "play_id": "p|1797901200|nba:6440|ra|7.5|over",
-   "side": "over",
-   "start": 1797901200,
-   "trigger": "m6_edge",
-   "why": "outside the time window (-150 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Pascal Siakam",
-   "play_id": "p|1797908400|nba:3149673|reb|5.5|under",
-   "side": "under",
-   "start": 1797908400,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "line": 10.5,
-   "mkt": "pts",
-   "mode": "live",
-   "name": "Max Strus",
-   "play_id": "p|1797910200|nba:4065778|pts|10.5|under",
-   "side": "under",
-   "start": 1797910200,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "line": 20.5,
-   "mkt": "ra",
-   "mode": "live",
-   "name": "Nikola Jokic",
-   "play_id": "p|1797910200|nba:3112335|ra|20.5|under",
-   "side": "under",
-   "start": 1797910200,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  }
- ],
+ "last_run": 1797982686,
+ "last_skips": [],
  "rows": {
-  "live|max strus|pts|10.5|under": {
+  "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
    "attempts": 3,
    "avg_fee": 0.0073,
@@ -183,7 +51,7 @@
    "t": 1797909837,
    "trigger": "m6_edge"
   },
-  "live|nikola jokic|ra|20.5|under": {
+  "live|2026-12-21|nikola jokic|ra|20.5|under": {
    "action": "order",
    "attempts": 3,
    "avg_fee": 0.0063,
@@ -224,7 +92,7 @@
    "t": 1797909837,
    "trigger": "m6_edge"
   },
-  "live|pascal siakam|reb|5.5|under": {
+  "live|2026-12-21|pascal siakam|reb|5.5|under": {
    "action": "order",
    "attempts": 3,
    "avg_fee": 0.0074,
@@ -442,5 +310,15 @@
    ]
   }
  },
- "v": 1
+ "v": 1,
+ "wallet": {
+  "at": 1797982686,
+  "cash_usd": 100.0,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
+  "resting_orders_usd": 0.0,
+  "total_equity_usd": 100.0,
+  "wallet": "subaccount"
+ }
 }
