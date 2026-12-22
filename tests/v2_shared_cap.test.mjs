@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const gates = createRequire(import.meta.url)(path.join(ROOT, 'sharp-money', 'v2', 'gates.js'));
 const G = gates.GATES;
-const T0 = 1797836400;   // Dec 21 2026 6:00 PM Central
+const T0 = 1797750000;   // Dec 20 2026 1:00 AM Central (a plain 10-cap night; Dec 21 has a one-night override, tested below)
 
 const m6 = (id, pid, gid, edge, start = T0) => ({ id, sport: 'nba', kind: 'prop', status: 'open', start, firstSeen: start - 900, rule: 'nba-m6-edge',
   first: { price: { p: 0.52 }, m6Edge: edge }, prop: { pid, gid, mkt: 'pts', side: 'over', line: 10.5 } });
@@ -56,4 +56,19 @@ test('nights before the cut keep the per-rule caps', () => {
 test('voids and other rules are left alone', () => {
   const v = m6('v', 1, 'g1', 0.05); v.status = 'void';
   assert.deepEqual(out([v, m6('a', 2, 'g1', 0.03), m6('b', 3, 'g1', 0.02)]), []);
+});
+
+test('Dec 21 2026 only: the cap is 14, so the 9:00 and 9:30 PM games can lock; Dec 22 is back to 10', () => {
+  assert.deepEqual(G.SHARED_CAP_NIGHT, { '2026-12-21': 14 });
+  const night = (t0) => {
+    const rows = [];
+    for (let g = 0; g < 8; g++) {           // 8 games, 2 plays each = 16 candidates
+      const st = t0 + g * 1800;
+      rows.push(m6('m' + g, 100 + g, 'g' + g, 0.03, st), m6('n' + g, 300 + g, 'g' + g, 0.02, st));
+    }
+    return rows;
+  };
+  const dec21 = 1797897600;                 // Dec 21 2026 6:00 PM Central
+  assert.equal(out(night(dec21)).length, 2, 'Dec 21: 14 of 16 kept');
+  assert.equal(out(night(dec21 + 86400)).length, 6, 'Dec 22: 10 of 16 kept');
 });
