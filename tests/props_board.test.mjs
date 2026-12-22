@@ -200,3 +200,63 @@ test('boot: props board IIFE does not throw when TRANKS0 is declared after it (t
   assert.ok(ctx.PBX && ctx.PBX._t, 'window.PBX exists after boot');
   assert.equal(ctx.PBX._t.trGet().teams.OPP_FAST.L10.pace[0], 30, 'lazy read still uses the embedded file');
 });
+
+// ── a prop with no projection: a rookie the extra markets' rates file does not cover (2026-12-22: 98 rows had a NaN projection and scrambled the Edge sort) ──
+const TPL = fs.readFileSync(new URL('../nba/ui/projections.template.html', import.meta.url), 'utf8');
+const fnSrc = name => { const m = TPL.match(new RegExp(`^function ${name}\\([\\s\\S]*?^}`, 'm')); assert.ok(m, `template has function ${name}`); return m[0]; };
+const lineSrc = start => { const l = TPL.split('\n').find(x => x.startsWith(start)); assert.ok(l, `template has ${start}`); return l; };
+// the page's own muFor and priceRow, with the minutes model and the guards stubbed
+function loadPricing(rate) {
+  const ctx = { console, MS: null, PIDX: {}, edits: {}, D: { teams: {} }, PK_BE: 0.5425, EDGE_MIN: 0.02, COUNT: new Set(), EXTRA: new Set(['stl', 'blk', 'sb']), STRETCH_B: {}, PROP_MIN_MODE: 'gp2_m6',
+    COMBO: { sb: ['stl', 'blk'] }, EXTRA_BLEND: { a: 0, wm: 0.75, wp: 0.25 }, PR: { variance: { stl: [0.5, 1, 0, 0], blk: [0.5, 1, 0, 0], sb: [0.5, 1, 0, 0] }, calibration: {}, kalshi: {}, book: {} },
+    PS: { mode: 'live', board: { players: { 1: ['Test Rookie', 'AAA', null, null] }, games: [{ id: 9, home: 'AAA', away: 'BBB', tip: 2e9 }] } },
+    gameMinutes: () => ({ 1: { min: 30, base: 30, pos: 'G', rate, mu: Object.fromEntries(Object.entries(rate).map(([s, v]) => [s, 30 * v])) } }),
+    v2Terms: () => ({}), Phi: x => 1 / (1 + Math.exp(-1.7 * x)), kFee: () => 0.02, gate: () => 'no-go', srcStale: () => false, addConsensus() {}, rosterHold: () => null, returningHold: () => null, sourceHold: () => null };
+  vm.createContext(ctx);
+  vm.runInContext([lineSrc('const noRate ='), lineSrc('const amP ='), lineSrc('const lg ='), lineSrc('const blendP ='), ...['pOverRaw', 'cal', 'muFor', 'priceRow'].map(fnSrc)].join('\n'), ctx);
+  return ctx;
+}
+const PROP = s => ({ p: 1, s, g: 9, books: [['DraftKings', 0.5, -120, 100, null, null, 1, null]], kal: [], pk: [['PrizePicks', 0.5, null, null, null, 1]] });
+
+test('a missing per-minute rate gives a null projection and no price, never NaN; a combo needs every part', () => {
+  const rookie = loadPricing({ pts: 0.4, stl: 0.03 });               // no block rate
+  for (const s of ['blk', 'sb']) {
+    const r = rookie.priceRow(PROP(s), {});
+    assert.equal(r.mu, null, s); assert.equal(r.pm, null, s); assert.equal(r.fair, null, s); assert.equal(r.best, null, s);
+    assert.equal(r.min, 30, 'his projected minutes stand'); assert.equal(r.line, 0.5, 'the line and the prices stand'); assert.equal(r.books.length, 1);
+    assert.equal(r.all.length, 0, 'nothing priced');
+    assert.ok(!/NaN/.test(JSON.stringify(r, (k, v) => typeof v === 'number' && Number.isNaN(v) ? 'NaN' : v)), 'no NaN anywhere on the row');
+  }
+  const ok = rookie.priceRow(PROP('stl'), {});
+  assert.ok(Math.abs(ok.mu - 0.9) < 1e-9, 'a stored rate prices as before: minutes x rate');
+  assert.ok(Number.isFinite(ok.best.edge) && Number.isFinite(ok.fair));
+});
+
+test('Edge sort: strictly descending with missing, NaN and infinite edges last', () => {
+  const T = loadPBX(null), mk = (edge, i) => { const x = mkRow('o', null, null); x.r.name = 'P' + i; x.fams.book.edge = edge; return x; };
+  const edges = [0.01, NaN, 0.112, -0.03, null, 0.05, NaN, Infinity, 0.08, -0.2, undefined, 0.02];
+  Object.assign(T.S.f, T.FDEF); T.S.stat = 'all'; T.S.side = 'all';
+  for (const dir of [-1, 1]) {
+    T.S.sort = 'edge'; T.S.dir = dir;
+    const got = T.filtered(edges.map(mk)).map(x => x.edge), n = edges.filter(Number.isFinite).length;
+    assert.equal(got.length, edges.length);
+    assert.deepEqual([...got.slice(0, n)], edges.filter(Number.isFinite).sort((a, b) => (a - b) * dir));
+    assert.ok(got.slice(n).every(v => v === null), 'the rest are missing, not NaN');
+  }
+});
+
+test('no model price: the row lists its real price with no edge, no signals and no grade, and the dropdown says so', () => {
+  const T = loadPBX(null), P = loadPricing({ pts: 0.4 });
+  const r = P.priceRow(PROP('blk'), {}), logs = Array.from({ length: 12 }, () => Array(24).fill(1).map((v, i) => i === 4 ? 0 : v));
+  r._logs = { all: logs };
+  const x = { r, side: 'o', fams: {}, po: [], sc: {}, g: null, opp: null, grp: null, orank: null, h: { L10: null }, fair: null, diff: null };
+  assert.equal(T.rowSig(x), null); assert.equal(T.rowGrade(x), null);
+  r.pm = NaN; delete r._sig; delete r._gr;                           // even if a NaN got through
+  assert.equal(T.rowSig(x), null); assert.equal(T.rowGrade(x), null);
+  const po = T.priceOnly(r, 'o');
+  assert.deepEqual(JSON.parse(JSON.stringify(po.map(c => [c.bk, c.line, c.price, c.edge, c.fair, c.g]))), [['DraftKings', 0.5, -120, null, null, 'no-go'], ['PrizePicks', 0.5, null, null, null, 'no-go']]);
+  assert.equal(T.priceOnly({ ...r, mu: 0.9 }, 'o').length, 0, 'a priced prop never gets price-only entries');
+  const strip = T.sumStrip.toString();
+  assert.match(strip, /num\(r\.mu\) == null[^\n]*No projection yet/);
+  assert.equal((strip.match(/No model price/g) || []).length, 2, 'grade and signals');
+});

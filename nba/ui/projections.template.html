@@ -5222,6 +5222,9 @@ function gameMinutesGbm(team, g, cache){
 }
 const PROP_MIN_MODE = 'gp2_m6';                                           // pricing.py PROP_MIN_MODE ('gp2_m6' | 'cap' | 'gp')
 const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B (active only in 'cap' rollback mode)
+// A player with no stored per-minute rate for a stat (a rookie the extra markets' rates file does not cover) has no projection: his minutes stand,
+// mu / extra / build are null, and nothing downstream prices him. undefined x minutes was NaN, which scrambled every sort it touched.
+const noRate = (rate, parts) => parts.some(s => !Number.isFinite(rate[s]));
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -5231,6 +5234,7 @@ function muFor(pid, stat, cache, g, bteam){
     if (G){
       const pl = {t: team0, p: {id: pid, grp: G.pos, rate: G.rate, min0: G.base}};
       const parts = COMBO[stat] || [stat];
+      if (noRate(G.rate, parts)) return {mu: null, min: G.min, min0: G.base, team: team0, build: null, extra: null, v2: false, src: G.mine ? 'yours' : G.lab ? 'lab' : 'model'};
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
       const cut = G.min > 0 && G.min_pool != null && PROP_MIN_MODE === 'cap' ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: active only in 'cap' rollback mode
@@ -5257,6 +5261,7 @@ function muFor(pid, stat, cache, g, bteam){
     pl = {...pl, p: {...pl.p, rate: snap.rate}};
   }
   const parts = COMBO[stat] || [stat];
+  if (noRate(pl.p.rate, parts) || noRate(x, parts)) return {mu: null, min, min0: pl.p.min0, team: pl.t, build: null, extra: null, v2: false, src: 'lab'};
   const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
   let mu = 0;
   for (const s of parts){
@@ -5363,7 +5368,7 @@ function priceRow(e, cache){
   const mm = muFor(e.p, e.s, cache, gm, P[1]);
   const r = {e, name: P[0], team: P[1], inj: P[2], lu: P[3], tm: mm && mm.team, extra: mm && mm.extra, src: mm && mm.src, mu: mm && mm.mu, min: mm && mm.min, min0: mm && mm.min0, build: mm && mm.build, v2: mm && mm.v2, cands: [], rec: null};
   const kc = PR.kalshi[e.s] || PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined), bc = PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined);
-  const model = line => mm && mm.min > 0 ? cal(e.s, pOverRaw(e.s, mm.mu, line, mm.extra)) : null;
+  const model = line => mm && mm.mu != null && mm.min > 0 ? cal(e.s, pOverRaw(e.s, mm.mu, line, mm.extra)) : null;
   // books: fair over at each book's line. e.shop (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is priced like any book here: it votes on the
   // headline line, shows in the price tables and can be the best price. The consensus (quotesOf, e.books) still never reads it, and DraftKings and
   // Pinnacle come first, so they win a tie for the line's source. Before 2026-11-24 the page ignored e.shop: a prop only FanDuel posted showed a
@@ -11450,12 +11455,12 @@ function pvMkBet(r, c, priceIn, stake){
   const am = pct != null && pct > 0 && pct < 1 ? (pct < .5 ? Math.round(100 * (1 - pct) / pct) : -Math.round(100 * pct / (1 - pct))) : +String(priceIn).trim().replace('−', '-');
   const cost = flat ? PK_BE : kal ? (cents > 0 && cents < 100 ? cents / 100 + kFee(cents / 100) : null) : Math.abs(am) >= 100 ? amP(am) : null;
   if (cost == null || !(cost > 0 && cost < 1) || !(stake > 0)) return null;
-  const g = r.game, edge = c.fair - cost, cv = [];
-  for (let l = c.line - 6; l <= c.line + 6; l++) if (l > 0 && r.extra != null) cv.push([l, +cal(r.e.s, pOverRaw(r.e.s, r.mu, l, r.extra)).toFixed(4)]);
+  const g = r.game, edge = c.fair == null ? null : c.fair - cost, cv = [];      // no model price: the bet saves with no fair and no edge
+  for (let l = c.line - 6; l <= c.line + 6; l++) if (l > 0 && r.mu != null && r.extra != null) cv.push([l, +cal(r.e.s, pOverRaw(r.e.s, r.mu, l, r.extra)).toFixed(4)]);
   return {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k: pvKey(r), p: r.e.p, s: r.e.s, gid: String(r.e.g), day: g ? g.day : null, tip: g ? g.tip : null,
           m: g ? `${g.away} @ ${g.home}` : '', name: r.name, venue: c.venue, bk: c.bk, side: c.side, line: c.line,
           price: flat ? 'flat' : kal ? `${Math.round(cents)}¢` : (am > 0 ? '+' : '') + am, cost: +cost.toFixed(4), stake: Math.round(stake * 100) / 100,
-          t: Math.round(Date.now() / 1000), fair: +c.fair.toFixed(4), edge: +edge.toFixed(4), call: edge >= EDGE_MIN ? (c.g === 'go' ? 'bet' : 'lean') : 'pass',
+          t: Math.round(Date.now() / 1000), fair: c.fair == null ? null : +c.fair.toFixed(4), edge: edge == null ? null : +edge.toFixed(4), call: edge != null && edge >= EDGE_MIN ? (c.g === 'go' ? 'bet' : 'lean') : 'pass',
           ex: PS.mode === 'example', cv, res: null};
 }
 

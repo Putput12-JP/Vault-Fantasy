@@ -58,6 +58,15 @@ window.PBX = (() => {
 
   // rows: one per prop and side, rebuilt when the board changes
   let cacheKey = null, ROWS = [];
+  const num = v => typeof v === 'number' && !Number.isFinite(v) ? null : v ?? null;      // NaN and Infinity count as missing
+  // A prop with no Vault projection has no fair, so priceRow makes no candidates for it. Its real prices at the line still list, with no edge and no gate.
+  function priceOnly(r, side){
+    if (r.mu != null) return [];
+    const mk = (venue, bk, line, o, u, t) => ({venue, bk, side: side === 'o' ? 'Over' : 'Under', line, price: (side === 'o' ? o : u) ?? null, edge: null, fair: null, g: 'no-go', t});
+    return [...(r.books || []).map(b => mk('book', b.bk, b.line, b.o, b.u, null)), ...(r.pk || []).map(k => mk('pickem', k.app, k.line, k.o, k.u, k.t))].filter(c => c.line === r.line);
+  }
+  // best first: by edge, and prices with no edge after them, cheapest first
+  const worth = c => num(c.edge) ?? -10 - (amP(c.price) ?? 1);
   // lockedOnly: just the games frozen at the lock (B.locks), tipped or not, uncached: the Track Record's night list reads tonight's locked props from it
   function build(B, lockedOnly){
     const key = `${B.t}|${(B.props || []).length}|${priceVer}`; if (!lockedOnly && key === cacheKey) return ROWS;
@@ -74,8 +83,10 @@ window.PBX = (() => {
       const opp = g ? (r.team === g.home ? g.away : g.home) : null, orank = rk && opp && grp ? rk[`${opp}|${grp}|${e.s}`] : null;
       for (const side of ['o', 'u']){
         const fams = {};
-        for (const c of r.all || []){ if (c.line !== r.line || c.edge == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
-        out.push({r, sc, side, fams, rec: r.rec ? r.rec[side] || null : null, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
+        for (const c of r.all || []){ if (c.line !== r.line || num(c.edge) == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
+        const po = priceOnly(r, side);
+        for (const c of po){ const f = famOf(c); if (!fams[f] || worth(c) > worth(fams[f])) fams[f] = c; }
+        out.push({r, po, sc, side, fams, rec: r.rec ? r.rec[side] || null : null, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
           diff: r.mu == null ? null : side === 'o' ? r.mu - r.line : r.line - r.mu, h: null});
       }
     }
@@ -89,9 +100,9 @@ window.PBX = (() => {
       S0: rate(all.filter(g => g[1] === GL.current_season)), S1: rate(all.filter(g => g[1] === GL.current_season - 1))};
   }
   function pick(x){                                   // the best price on this side among the venues the filter allows
-    const v = S.f.ven, c = Object.entries(x.fams).filter(([f]) => v[f] && f !== 'pickem').map(([, c]) => c).sort((a, b) => b.edge - a.edge);
+    const v = S.f.ven, c = Object.entries(x.fams).filter(([f]) => v[f] && f !== 'pickem').map(([, c]) => c).sort((a, b) => worth(b) - worth(a));
     x.best = c[0] || null; x.pk = v.pickem ? x.fams.pickem || null : null; x.nb = c.length;
-    x.edge = x.best ? x.best.edge : null; x.gate = x.best ? x.best.g : null;
+    x.edge = x.best ? num(x.best.edge) : null; x.gate = x.best ? x.best.g : null;
   }
   const priceTxt = c => !c ? null : c.venue === 'kalshi' ? fmtAm(pToAm(c.price)) : c.price == null ? 'flat' : String(c.price);
   const amOf = c => !c ? null : c.venue === 'kalshi' ? pToAm(c.price) : amNum(c.price);
@@ -168,7 +179,7 @@ window.PBX = (() => {
       return true;
     });
     const g = SORTS[S.sort] || SORTS.edge, dir = S.sort === 'prop' ? 1 : S.dir;
-    out.sort((a, b) => { const p = g(a), q2 = g(b); if (p == null || q2 == null) return (p == null) - (q2 == null); return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
+    out.sort((a, b) => { const p = num(g(a)), q2 = num(g(b)); if (p == null || q2 == null) return (p == null) - (q2 == null); return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
     return out;
   }
 
@@ -352,7 +363,7 @@ window.PBX = (() => {
   // tracker: every candidate on this side (any line) plus "Other book" at the main line
   function trkOpts(x){
     const r = x.r, sideW = x.side === 'o' ? 'Over' : 'Under', kSide = x.side === 'o' ? 'YES' : 'NO';
-    const c = (r.all || []).filter(c => c.side === sideW || c.side === kSide).sort((a, b) => (b.line === r.line) - (a.line === r.line) || b.edge - a.edge);
+    const c = [...(r.all || []), ...(x.po || [])].filter(c => c.side === sideW || c.side === kSide).sort((a, b) => (b.line === r.line) - (a.line === r.line) || worth(b) - worth(a));
     c.push({venue: 'book', bk: 'Other book', side: sideW, line: r.line, price: '-110', fair: x.fair, edge: null, g: null, other: true});
     return c;
   }
@@ -518,7 +529,7 @@ window.PBX = (() => {
   function sigOf(x, all0, hist){
     // each check: side 'O' | 'U' | null, v = the short reading for its tile, why = the full sentence (tooltip)
     const r = x.r, s = r.e.s, L = r.line, out = {};
-    if (r.pm == null) return null;
+    if (!Number.isFinite(r.pm)) return null;          // no model price: no signals
     const ps = r.pm > .5 ? r.pm : 1 - r.pm;
     out.model = {side: r.pm > .5 ? 'O' : 'U', v: `${pc(ps)} · Level ${sigLevel(r.pm)}`, why: `${pc(ps)} on the ${r.pm > .5 ? 'over' : 'under'}, level ${sigLevel(r.pm)}`};
     if (r.mkt == null) out.market = {side: null, v: 'No price', why: 'No no-vig market price'};
@@ -553,7 +564,7 @@ window.PBX = (() => {
   const grCls = n => ({'A+': 'ap', 'A': 'a', 'A-': 'am', 'B+': 'bp', 'B': 'b', 'C': 'c', 'D': 'd'})[n];
   let GRK = 0, GST = null, GOUT = {};                 // render counter, board status by player (reset each render)
   function gradeOf(x){
-    const r = x.r; if (r.pm == null) return null;
+    const r = x.r; if (!Number.isFinite(r.pm)) return null;
     const s = r.e.s, all0 = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]);
     if (all0.length < 8) return null;
     const rk = ranks(), z = rk && x.grp && SIG_RANKED.includes(s) ? rk[`${x.opp}|${x.grp}|${s}`] : null;
@@ -1028,7 +1039,7 @@ window.PBX = (() => {
         <div class="pts" aria-hidden="true">${parts.map(([, v]) => `<i class="${v * sgv > 0 ? 'a' : v * sgv < 0 ? 'd' : ''}"></i>`).join('')}</div>`, '',
         `Grade ${gr.g} for the ${gr.over ? 'over' : 'under'}. Points for the over: ${why}. Untested going forward: frozen ${GR_FWD.slice(5).replace('-', '/')}.`)); }
     // Vault projection against the line
-    if (r.mu == null) out.push(tile('', 'Vault projection', '', '<div class="big muted">-</div><p>No projection yet</p>'));
+    if (num(r.mu) == null) out.push(tile('', 'Vault projection', '', '<div class="big muted">-</div><p>No projection yet</p>'));
     else { const d = r.mu - r.line, top = Math.max(r.line, r.mu) * 1.3 || 1, at = v => (v / top * 100).toFixed(1) + '%';
       out.push(tile('vault', 'Vault projection', '', `<div class="big"><b class="v">${fmt(r.mu)}</b><span class="${d * sgv > 0 ? 'pos' : d * sgv < 0 ? 'neg' : ''}">${sgn(d)} vs ${r.line}</span></div>
         <div class="pbar" aria-hidden="true"><i class="fl" style="left:${at(Math.min(r.line, r.mu))};width:${(Math.abs(d) / top * 100).toFixed(1)}%"></i><i class="ln" style="left:${at(r.line)}"></i><i class="mu" style="left:${at(r.mu)}"></i></div>`)); }
@@ -1188,6 +1199,7 @@ window.PBX = (() => {
       : x.gate === 'go' ? `<b>Passes the gates.</b> ${esc(bestTxt)} beats Vault's fair ${pc(x.fair)} by ${sgn(x.edge * 100)} points after fees.`
       : x.edge != null && x.edge > 0 ? `<b>Thin edge, not a play.</b> ${esc(bestTxt)} is ${sgn(x.edge * 100)} points over fair but does not clear every gate.`
       : x.edge != null ? `<b>No edge on the ${side === 'o' ? 'over' : 'under'}.</b> The best price, ${esc(bestTxt)}, costs more than Vault's fair ${pc(x.fair)}.${other && other.edge > 0 ? ` The ${side === 'o' ? 'under' : 'over'} shows ${sgn(other.edge * 100)}.` : ''}`
+      : r.mu == null && bestTxt ? '<b>No model price.</b> Vault has no projection for this prop, so there is no edge to show.'
       : '<b>No priced market on this side.</b>';
     const bld = r.build, adj = bld && r.min > 0 ? PARTS.concat('bias').filter(k => bld[k] != null && Math.abs(bld[k]) >= .005) : [], amax = Math.max(.5, ...adj.map(k => Math.abs(bld[k])));
     const ev = x.sc.ev;
@@ -2221,7 +2233,7 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
     trackCard,
     gradeCard,
     presetCard,
-    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, filtered},   // test hook (tests/props_board.test.mjs)
+    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, rowGrade, filtered, priceOnly, sumStrip},   // test hook (tests/props_board.test.mjs)
     gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); const pr = $('tppr'); if (pr && pr.querySelector('.ppl')) pplDraw(pr); },   // a board refresh can bring a new lock
   };
 })();

@@ -3170,6 +3170,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npl-res.P{background:var(--surface2);color:var(--fg2)}
 /* ── Plays table and play detail (own prefix npc-). Layout adapted from the Sales CRM kit by Kargul Studio, https://github.com/kargulstudio/sales-crm
    Copyright (c) 2026 Kargul Studio, MIT License: licenses/sales-crm-MIT.txt. Rebuilt in plain HTML and CSS on Vault's own colour tokens. */
+#npc{scroll-margin-top:84px}
 .npc-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}
 .npc-f{display:inline-flex;align-items:center;height:32px;border:1px solid var(--border2);border-radius:999px;background:var(--surface2);font:500 13px var(--font-sans);color:var(--fg2);min-width:0}
 .npc-f>span{padding:0 10px 0 12px}
@@ -4342,6 +4343,15 @@ window.PBX = (() => {
 
   // rows: one per prop and side, rebuilt when the board changes
   let cacheKey = null, ROWS = [];
+  const num = v => typeof v === 'number' && !Number.isFinite(v) ? null : v ?? null;      // NaN and Infinity count as missing
+  // A prop with no Vault projection has no fair, so priceRow makes no candidates for it. Its real prices at the line still list, with no edge and no gate.
+  function priceOnly(r, side){
+    if (r.mu != null) return [];
+    const mk = (venue, bk, line, o, u, t) => ({venue, bk, side: side === 'o' ? 'Over' : 'Under', line, price: (side === 'o' ? o : u) ?? null, edge: null, fair: null, g: 'no-go', t});
+    return [...(r.books || []).map(b => mk('book', b.bk, b.line, b.o, b.u, null)), ...(r.pk || []).map(k => mk('pickem', k.app, k.line, k.o, k.u, k.t))].filter(c => c.line === r.line);
+  }
+  // best first: by edge, and prices with no edge after them, cheapest first
+  const worth = c => num(c.edge) ?? -10 - (amP(c.price) ?? 1);
   // lockedOnly: just the games frozen at the lock (B.locks), tipped or not, uncached: the Track Record's night list reads tonight's locked props from it
   function build(B, lockedOnly){
     const key = `${B.t}|${(B.props || []).length}|${priceVer}`; if (!lockedOnly && key === cacheKey) return ROWS;
@@ -4358,8 +4368,10 @@ window.PBX = (() => {
       const opp = g ? (r.team === g.home ? g.away : g.home) : null, orank = rk && opp && grp ? rk[`${opp}|${grp}|${e.s}`] : null;
       for (const side of ['o', 'u']){
         const fams = {};
-        for (const c of r.all || []){ if (c.line !== r.line || c.edge == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
-        out.push({r, sc, side, fams, rec: r.rec ? r.rec[side] || null : null, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
+        for (const c of r.all || []){ if (c.line !== r.line || num(c.edge) == null || isOver(c.side) !== (side === 'o')) continue; const f = famOf(c); if (!fams[f] || c.edge > fams[f].edge) fams[f] = c; }
+        const po = priceOnly(r, side);
+        for (const c of po){ const f = famOf(c); if (!fams[f] || worth(c) > worth(fams[f])) fams[f] = c; }
+        out.push({r, po, sc, side, fams, rec: r.rec ? r.rec[side] || null : null, g, opp, grp, orank, fair: r.fair == null ? null : side === 'o' ? r.fair : 1 - r.fair,
           diff: r.mu == null ? null : side === 'o' ? r.mu - r.line : r.line - r.mu, h: null});
       }
     }
@@ -4373,9 +4385,9 @@ window.PBX = (() => {
       S0: rate(all.filter(g => g[1] === GL.current_season)), S1: rate(all.filter(g => g[1] === GL.current_season - 1))};
   }
   function pick(x){                                   // the best price on this side among the venues the filter allows
-    const v = S.f.ven, c = Object.entries(x.fams).filter(([f]) => v[f] && f !== 'pickem').map(([, c]) => c).sort((a, b) => b.edge - a.edge);
+    const v = S.f.ven, c = Object.entries(x.fams).filter(([f]) => v[f] && f !== 'pickem').map(([, c]) => c).sort((a, b) => worth(b) - worth(a));
     x.best = c[0] || null; x.pk = v.pickem ? x.fams.pickem || null : null; x.nb = c.length;
-    x.edge = x.best ? x.best.edge : null; x.gate = x.best ? x.best.g : null;
+    x.edge = x.best ? num(x.best.edge) : null; x.gate = x.best ? x.best.g : null;
   }
   const priceTxt = c => !c ? null : c.venue === 'kalshi' ? fmtAm(pToAm(c.price)) : c.price == null ? 'flat' : String(c.price);
   const amOf = c => !c ? null : c.venue === 'kalshi' ? pToAm(c.price) : amNum(c.price);
@@ -4452,7 +4464,7 @@ window.PBX = (() => {
       return true;
     });
     const g = SORTS[S.sort] || SORTS.edge, dir = S.sort === 'prop' ? 1 : S.dir;
-    out.sort((a, b) => { const p = g(a), q2 = g(b); if (p == null || q2 == null) return (p == null) - (q2 == null); return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
+    out.sort((a, b) => { const p = num(g(a)), q2 = num(g(b)); if (p == null || q2 == null) return (p == null) - (q2 == null); return (typeof p === 'string' ? p.localeCompare(q2) : p - q2) * dir; });
     return out;
   }
 
@@ -4636,7 +4648,7 @@ window.PBX = (() => {
   // tracker: every candidate on this side (any line) plus "Other book" at the main line
   function trkOpts(x){
     const r = x.r, sideW = x.side === 'o' ? 'Over' : 'Under', kSide = x.side === 'o' ? 'YES' : 'NO';
-    const c = (r.all || []).filter(c => c.side === sideW || c.side === kSide).sort((a, b) => (b.line === r.line) - (a.line === r.line) || b.edge - a.edge);
+    const c = [...(r.all || []), ...(x.po || [])].filter(c => c.side === sideW || c.side === kSide).sort((a, b) => (b.line === r.line) - (a.line === r.line) || worth(b) - worth(a));
     c.push({venue: 'book', bk: 'Other book', side: sideW, line: r.line, price: '-110', fair: x.fair, edge: null, g: null, other: true});
     return c;
   }
@@ -4802,7 +4814,7 @@ window.PBX = (() => {
   function sigOf(x, all0, hist){
     // each check: side 'O' | 'U' | null, v = the short reading for its tile, why = the full sentence (tooltip)
     const r = x.r, s = r.e.s, L = r.line, out = {};
-    if (r.pm == null) return null;
+    if (!Number.isFinite(r.pm)) return null;          // no model price: no signals
     const ps = r.pm > .5 ? r.pm : 1 - r.pm;
     out.model = {side: r.pm > .5 ? 'O' : 'U', v: `${pc(ps)} · Level ${sigLevel(r.pm)}`, why: `${pc(ps)} on the ${r.pm > .5 ? 'over' : 'under'}, level ${sigLevel(r.pm)}`};
     if (r.mkt == null) out.market = {side: null, v: 'No price', why: 'No no-vig market price'};
@@ -4837,7 +4849,7 @@ window.PBX = (() => {
   const grCls = n => ({'A+': 'ap', 'A': 'a', 'A-': 'am', 'B+': 'bp', 'B': 'b', 'C': 'c', 'D': 'd'})[n];
   let GRK = 0, GST = null, GOUT = {};                 // render counter, board status by player (reset each render)
   function gradeOf(x){
-    const r = x.r; if (r.pm == null) return null;
+    const r = x.r; if (!Number.isFinite(r.pm)) return null;
     const s = r.e.s, all0 = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]);
     if (all0.length < 8) return null;
     const rk = ranks(), z = rk && x.grp && SIG_RANKED.includes(s) ? rk[`${x.opp}|${x.grp}|${s}`] : null;
@@ -5312,7 +5324,7 @@ window.PBX = (() => {
         <div class="pts" aria-hidden="true">${parts.map(([, v]) => `<i class="${v * sgv > 0 ? 'a' : v * sgv < 0 ? 'd' : ''}"></i>`).join('')}</div>`, '',
         `Grade ${gr.g} for the ${gr.over ? 'over' : 'under'}. Points for the over: ${why}. Untested going forward: frozen ${GR_FWD.slice(5).replace('-', '/')}.`)); }
     // Vault projection against the line
-    if (r.mu == null) out.push(tile('', 'Vault projection', '', '<div class="big muted">-</div><p>No projection yet</p>'));
+    if (num(r.mu) == null) out.push(tile('', 'Vault projection', '', '<div class="big muted">-</div><p>No projection yet</p>'));
     else { const d = r.mu - r.line, top = Math.max(r.line, r.mu) * 1.3 || 1, at = v => (v / top * 100).toFixed(1) + '%';
       out.push(tile('vault', 'Vault projection', '', `<div class="big"><b class="v">${fmt(r.mu)}</b><span class="${d * sgv > 0 ? 'pos' : d * sgv < 0 ? 'neg' : ''}">${sgn(d)} vs ${r.line}</span></div>
         <div class="pbar" aria-hidden="true"><i class="fl" style="left:${at(Math.min(r.line, r.mu))};width:${(Math.abs(d) / top * 100).toFixed(1)}%"></i><i class="ln" style="left:${at(r.line)}"></i><i class="mu" style="left:${at(r.mu)}"></i></div>`)); }
@@ -5472,6 +5484,7 @@ window.PBX = (() => {
       : x.gate === 'go' ? `<b>Passes the gates.</b> ${esc(bestTxt)} beats Vault's fair ${pc(x.fair)} by ${sgn(x.edge * 100)} points after fees.`
       : x.edge != null && x.edge > 0 ? `<b>Thin edge, not a play.</b> ${esc(bestTxt)} is ${sgn(x.edge * 100)} points over fair but does not clear every gate.`
       : x.edge != null ? `<b>No edge on the ${side === 'o' ? 'over' : 'under'}.</b> The best price, ${esc(bestTxt)}, costs more than Vault's fair ${pc(x.fair)}.${other && other.edge > 0 ? ` The ${side === 'o' ? 'under' : 'over'} shows ${sgn(other.edge * 100)}.` : ''}`
+      : r.mu == null && bestTxt ? '<b>No model price.</b> Vault has no projection for this prop, so there is no edge to show.'
       : '<b>No priced market on this side.</b>';
     const bld = r.build, adj = bld && r.min > 0 ? PARTS.concat('bias').filter(k => bld[k] != null && Math.abs(bld[k]) >= .005) : [], amax = Math.max(.5, ...adj.map(k => Math.abs(bld[k])));
     const ev = x.sc.ev;
@@ -6505,7 +6518,7 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
     trackCard,
     gradeCard,
     presetCard,
-    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, filtered},   // test hook (tests/props_board.test.mjs)
+    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, rowGrade, filtered, priceOnly, sumStrip},   // test hook (tests/props_board.test.mjs)
     gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); const pr = $('tppr'); if (pr && pr.querySelector('.ppl')) pplDraw(pr); },   // a board refresh can bring a new lock
   };
 })();
@@ -7958,6 +7971,9 @@ function gameMinutesGbm(team, g, cache){
 }
 const PROP_MIN_MODE = 'gp2_m6';                                           // pricing.py PROP_MIN_MODE ('gp2_m6' | 'cap' | 'gp')
 const STRETCH_B = {pts: 0.78, reb: -0.28, ast: 0.73, '3pm': 0.39};      // pricing.py STRETCH_B (active only in 'cap' rollback mode)
+// A player with no stored per-minute rate for a stat (a rookie the extra markets' rates file does not cover) has no projection: his minutes stand,
+// mu / extra / build are null, and nothing downstream prices him. undefined x minutes was NaN, which scrambled every sort it touched.
+const noRate = (rate, parts) => parts.some(s => !Number.isFinite(rate[s]));
 function muFor(pid, stat, cache, g, bteam){
   const state0 = MS && (PS.mode === 'example' ? MS.example : MS.live);
   const team0 = bteam || (PIDX[pid] && PIDX[pid].t);
@@ -7967,6 +7983,7 @@ function muFor(pid, stat, cache, g, bteam){
     if (G){
       const pl = {t: team0, p: {id: pid, grp: G.pos, rate: G.rate, min0: G.base}};
       const parts = COMBO[stat] || [stat];
+      if (noRate(G.rate, parts)) return {mu: null, min: G.min, min0: G.base, team: team0, build: null, extra: null, v2: false, src: G.mine ? 'yours' : G.lab ? 'lab' : 'model'};
       const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
       let mu = 0;
       const cut = G.min > 0 && G.min_pool != null && PROP_MIN_MODE === 'cap' ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: active only in 'cap' rollback mode
@@ -7993,6 +8010,7 @@ function muFor(pid, stat, cache, g, bteam){
     pl = {...pl, p: {...pl.p, rate: snap.rate}};
   }
   const parts = COMBO[stat] || [stat];
+  if (noRate(pl.p.rate, parts) || noRate(x, parts)) return {mu: null, min, min0: pl.p.min0, team: pl.t, build: null, extra: null, v2: false, src: 'lab'};
   const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
   let mu = 0;
   for (const s of parts){
@@ -8099,7 +8117,7 @@ function priceRow(e, cache){
   const mm = muFor(e.p, e.s, cache, gm, P[1]);
   const r = {e, name: P[0], team: P[1], inj: P[2], lu: P[3], tm: mm && mm.team, extra: mm && mm.extra, src: mm && mm.src, mu: mm && mm.mu, min: mm && mm.min, min0: mm && mm.min0, build: mm && mm.build, v2: mm && mm.v2, cands: [], rec: null};
   const kc = PR.kalshi[e.s] || PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined), bc = PR.book[e.s] || (EXTRA.has(e.s) ? EXTRA_BLEND : undefined);
-  const model = line => mm && mm.min > 0 ? cal(e.s, pOverRaw(e.s, mm.mu, line, mm.extra)) : null;
+  const model = line => mm && mm.mu != null && mm.min > 0 ? cal(e.s, pOverRaw(e.s, mm.mu, line, mm.extra)) : null;
   // books: fair over at each book's line. e.shop (FanDuel, BetMGM, BetRivers, bet365, Caesars, Fanatics) is priced like any book here: it votes on the
   // headline line, shows in the price tables and can be the best price. The consensus (quotesOf, e.books) still never reads it, and DraftKings and
   // Pinnacle come first, so they win a tie for the line's source. Before 2026-11-24 the page ignored e.shop: a prop only FanDuel posted showed a
@@ -14186,12 +14204,12 @@ function pvMkBet(r, c, priceIn, stake){
   const am = pct != null && pct > 0 && pct < 1 ? (pct < .5 ? Math.round(100 * (1 - pct) / pct) : -Math.round(100 * pct / (1 - pct))) : +String(priceIn).trim().replace('−', '-');
   const cost = flat ? PK_BE : kal ? (cents > 0 && cents < 100 ? cents / 100 + kFee(cents / 100) : null) : Math.abs(am) >= 100 ? amP(am) : null;
   if (cost == null || !(cost > 0 && cost < 1) || !(stake > 0)) return null;
-  const g = r.game, edge = c.fair - cost, cv = [];
-  for (let l = c.line - 6; l <= c.line + 6; l++) if (l > 0 && r.extra != null) cv.push([l, +cal(r.e.s, pOverRaw(r.e.s, r.mu, l, r.extra)).toFixed(4)]);
+  const g = r.game, edge = c.fair == null ? null : c.fair - cost, cv = [];      // no model price: the bet saves with no fair and no edge
+  for (let l = c.line - 6; l <= c.line + 6; l++) if (l > 0 && r.mu != null && r.extra != null) cv.push([l, +cal(r.e.s, pOverRaw(r.e.s, r.mu, l, r.extra)).toFixed(4)]);
   return {id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), k: pvKey(r), p: r.e.p, s: r.e.s, gid: String(r.e.g), day: g ? g.day : null, tip: g ? g.tip : null,
           m: g ? `${g.away} @ ${g.home}` : '', name: r.name, venue: c.venue, bk: c.bk, side: c.side, line: c.line,
           price: flat ? 'flat' : kal ? `${Math.round(cents)}¢` : (am > 0 ? '+' : '') + am, cost: +cost.toFixed(4), stake: Math.round(stake * 100) / 100,
-          t: Math.round(Date.now() / 1000), fair: +c.fair.toFixed(4), edge: +edge.toFixed(4), call: edge >= EDGE_MIN ? (c.g === 'go' ? 'bet' : 'lean') : 'pass',
+          t: Math.round(Date.now() / 1000), fair: c.fair == null ? null : +c.fair.toFixed(4), edge: edge == null ? null : +edge.toFixed(4), call: edge != null && edge >= EDGE_MIN ? (c.g === 'go' ? 'bet' : 'lean') : 'pass',
           ex: PS.mode === 'example', cv, res: null};
 }
 
@@ -15461,7 +15479,7 @@ const nplUsd = x => (x > 0 ? '+' : x < 0 ? MINUS : '') + '$' + Math.abs(x).toFix
 const nplC = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
 const nplAm = a => a == null ? '' : String(a > 0 ? '+' + a : a).replace('-', MINUS);
 const nplTxt = p => (p.prop.side === 'over' ? 'Over ' : 'Under ') + p.prop.line + ' ' + (NPL_LBL[p.prop.mkt] || p.prop.label || p.prop.mkt);
-const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onerror="this.remove()">`}</span>`;
+const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`}</span>`;
 const nplTag = p => { const r = nplRule(p); return `<span class="npl-tag ${r === 'rule_c' ? 'ok' : r === 'nba-aplus' ? 'ac' : r === 'early' ? '' : 'warn'}">${esc(NPL_RN[r] || r)}</span>`; };
 function nplStats(rs){
   const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((a, r) => a + (r.units || 0), 0);
@@ -15832,7 +15850,8 @@ const nplMob = () => window.matchMedia('(max-width:820px)').matches;
 const nplBar = (u, mx) => `<span class="npl-bar"><i style="width:${u < 0 ? Math.abs(u) / mx * 100 : 0}%"></i><i style="width:${u > 0 ? u / mx * 100 : 0}%"></i></span>`;
 // ── Plays table and play detail. Layout adapted from the Sales CRM kit by Kargul Studio (MIT, licenses/sales-crm-MIT.txt), rebuilt without React.
 // Every number is one the ledger stored at the lock or at settling. A play with no stored fair chance says so; nothing is worked out in its place.
-const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: 25, id: null, rows: []};
+const NPC_N = 25;   // rows shown before Show more
+const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: NPC_N, id: null, rows: []};
 const npcFair = p => !p.first ? null : p.first.fair != null ? p.first.fair : p.first.m6Fair != null ? p.first.m6Fair : null;   // fair: both rules, from Dec 22
 const npcCost = p => p.first && p.first.price && p.first.price.p || null;
 const npcEdge = p => { const f = npcFair(p), c = npcCost(p); return f == null || c == null ? null : f - c; };
@@ -15881,7 +15900,7 @@ function npcTable(all, BR, NV){
       <button type="button" class="npc-x" id="npcx"${rows.length ? '' : ' disabled'}>Export</button></div>
     <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th>' : '<th>Result</th><th class="r">Units</th>'}<th title="Bar: our fair chance. Marker: the price.">Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="${cols}" class="npl-empty" style="border-top:1px solid var(--border)">${empty}</td></tr>`}</tbody></table></div>
-    ${rows.length > NPC.n ? `<button type="button" class="npc-more" id="npcmore">Show more (${rows.length - NPC.n} left)</button>` : ''}
+    ${rows.length > NPC_N ? `<button type="button" class="npc-more" id="npcmore">${rows.length > NPC.n ? `Show more (${rows.length - NPC.n})` : 'Show less'}</button>` : ''}
     <div class="npc-foot" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${foot}</div></section>`;
 }
 function npcOpen(id){
@@ -16039,13 +16058,13 @@ $('v-plays').addEventListener('click', e => {
 });
 $('v-plays').addEventListener('click', e => {
   const t = e.target.closest('#npcseg [data-t]'), r = e.target.closest('.npc-t tr[data-p]');
-  if (t){ NPC.tab = t.dataset.t; NPC.n = 25; if (NPC.tab === 'open' && NPC.sort === 'units') NPC.sort = 'new'; npcDraw(); const b = document.querySelector(`#npcseg [data-t="${NPC.tab}"]`); if (b) b.focus({preventScroll: true}); return; }
-  if (e.target.closest('#npcmore')){ NPC.n += 50; npcDraw(); return; }
+  if (t){ NPC.tab = t.dataset.t; NPC.n = NPC_N; if (NPC.tab === 'open' && NPC.sort === 'units') NPC.sort = 'new'; npcDraw(); const b = document.querySelector(`#npcseg [data-t="${NPC.tab}"]`); if (b) b.focus({preventScroll: true}); return; }
+  if (e.target.closest('#npcmore')){ const more = NPC.n === NPC_N; NPC.n = more ? Infinity : NPC_N; npcDraw(); if (more){ const b = document.querySelectorAll('.npc-t .npc-n')[NPC_N]; if (b) b.focus({preventScroll: true}); } else $('npc').scrollIntoView({block: 'start'}); return; }
   if (e.target.closest('#npcx')){ npcCsv(); return; }
   if (r) npcOpen(r.dataset.p);
 });
-$('v-plays').addEventListener('input', e => { if (e.target.id === 'npcq'){ NPC.q = e.target.value; NPC.n = 25; npcDraw(); } });
-$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = 25; npcDraw(); } });
+$('v-plays').addEventListener('input', e => { if (e.target.id === 'npcq'){ NPC.q = e.target.value; NPC.n = NPC_N; npcDraw(); } });
+$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = NPC_N; npcDraw(); } });
 $('npcsheet').addEventListener('click', e => { if (e.target === $('npcsheet') || e.target.closest('#npcclose')) $('npcsheet').close(); });
 $('npcsheet').addEventListener('close', () => { const id = NPC.id; NPC.id = null; document.querySelectorAll('.npc-t tr[data-p]').forEach(r => { r.removeAttribute('aria-selected'); if (r.dataset.p === id) r.querySelector('.npc-n').focus({preventScroll: true}); }); });
 $('v-plays').addEventListener('input', e => {
