@@ -16,6 +16,8 @@ import json
 import time
 from decimal import Decimal, InvalidOperation
 
+from .account import ReadError
+
 LABEL = 'Vault bot'
 MAX_FUND_USD = Decimal('1000')        # a typo guard on one transfer, not a bet size: the bot's own caps still decide what it spends
 DONE = ('Applied', 'Rejected')
@@ -68,13 +70,21 @@ def fund_and_wait(reader, key_id, amount, client_id, sleep=time.sleep, tries=10,
     may still land: the next /state shows the balance)."""
     if direction not in ('fund', 'defund'):
         raise ValueError('direction')
-    d = _post(reader, '/v3/account/subaccounts/%s/transfer' % key_id, {'direction': direction, 'amount': amount, 'clientTransferId': client_id})
+    try:
+        d = _post(reader, '/v3/account/subaccounts/%s/transfer' % key_id, {'direction': direction, 'amount': amount, 'clientTransferId': client_id})
+    except ReadError as e:
+        if e.http and e.http < 500 or e.http == 503:       # refused: nothing moved
+            raise
+        raise ReadError('transfer_unknown', e.http)         # no answer: it may have moved, so never invite a blind retry
     tid, status = (d or {}).get('transferId'), (d or {}).get('status') or 'Requested'
     for _ in range(tries if tid else 0):
         if status in DONE:
             break
         sleep(gap)
-        status = (reader.get('/v3/account/subaccounts/%s/transfers/%s' % (key_id, tid)) or {}).get('status') or status
+        try:
+            status = (reader.get('/v3/account/subaccounts/%s/transfers/%s' % (key_id, tid)) or {}).get('status') or status
+        except ReadError:                                  # Novig already accepted it: a failed status read is not a failed transfer
+            pass
     return {'status': status, 'amount': amount, 'direction': direction}
 
 

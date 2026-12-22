@@ -20,6 +20,14 @@ from decimal import Decimal, InvalidOperation
 from . import config as C
 
 CODE = re.compile(r'^[A-Z][A-Z_]{2,40}$')
+ONE_MARKET = ('EVENT_LOCKED', 'MARKET_LOCKED')            # 423 codes about one event or market, not the account
+
+
+def block_code(status, ans):
+    """The code when an answer means 'stop calling': any 451, or a 423 on the account. Novig locks accounts whose client keeps retrying a 451."""
+    code = ans.get('code') if isinstance(ans, dict) else None
+    code = code if isinstance(code, str) and CODE.match(code) else 'http_%s' % status
+    return code if status in (451, 423) and code not in ONE_MARKET else None
 
 
 class ReadError(Exception):
@@ -58,6 +66,7 @@ class Reader:
         self.host = C.host(self.env)
         self.http = http or self._requests
         self._key = None
+        self.blocked = None                               # set by the first 451/423: every later signed call fails here, without the network
 
     @staticmethod
     def _requests(method, url, headers, data):
@@ -82,6 +91,8 @@ class Reader:
         return self._key
 
     def call(self, method, path, query='', body=b'', ts=None):
+        if self.blocked:
+            raise ReadError(self.blocked, 451)
         key = self._guard()
         import scripts.novig_client as nc
         stamp, sig = nc.sign(key, method, path, query, body, ts=ts)
@@ -92,6 +103,7 @@ class Reader:
             raise
         except Exception:
             raise ReadError('network')
+        self.blocked = block_code(status, ans)
         if not 200 <= status < 300:                       # 201 (subaccount opened) and 202 (transfer accepted) are answers too
             code = ans.get('code') if isinstance(ans, dict) else None
             raise ReadError(code if isinstance(code, str) and CODE.match(code) else 'http_%s' % status, status)

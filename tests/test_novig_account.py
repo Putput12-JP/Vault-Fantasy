@@ -203,9 +203,10 @@ class Connect(unittest.TestCase):
 
     def start(self, http=None, env=None, arm=None, put_fail=False):
         self.puts = []
+        self.put_fail = put_fail
         def put(st):
             self.puts.append(dict(st))
-            if put_fail:
+            if self.put_fail:
                 raise RuntimeError('gh down')
             return st
         kw = {'put_settings': put, 'read_cloud': False} if arm is None else {'arm': arm, 'put_settings': put, 'read_cloud': False}
@@ -740,6 +741,33 @@ class TradingKey(LiveConnect):
         self.assertEqual((st, body['created'], body['transfer']), (200, True, None))
         self.assertEqual(self.transfers, [])
 
+    def test_add_money_never_turns_live_back_on(self):
+        a = FakeArm()
+        self.connect(a)
+        self.send('/trading_key', {})
+        self.send('/live_off')
+        n, m = len(a.calls), len(self.puts)
+        st, _, body, _ = self.send('/trading_key', {'fund_usd': 10, 'confirm': True})
+        self.assertEqual((st, body['live'], body['transfer']['status']), (200, False, 'Applied'))
+        self.assertEqual((len(a.calls), len(self.puts)), (n, m))
+
+    def test_a_transfer_with_no_answer_is_not_called_a_failure(self):
+        from scripts.novig_bot import subaccount as SA
+        from scripts.novig_bot.account import ReadError
+
+        class Rd:
+            def __init__(self, post, get): self.p, self.g = post, get
+            def call(self, *a, **k):
+                if isinstance(self.p, Exception): raise self.p
+                return self.p
+            def get(self, *a): raise self.g
+        r = SA.fund_and_wait(Rd({'transferId': 'x', 'status': 'Requested'}, ReadError('network')), 'k', '5.00000', 'c', sleep=lambda s: None, tries=2)
+        self.assertEqual(r['status'], 'Requested')                       # accepted: a failed status read does not undo it
+        for e, want in ((ReadError('network'), 'transfer_unknown'), (ReadError('http_504', 504), 'transfer_unknown'), (ReadError('INSUFFICIENT_FUNDS', 422), 'INSUFFICIENT_FUNDS')):
+            with self.assertRaises(ReadError) as cm:
+                SA.fund_and_wait(Rd(e, e), 'k', '5.00000', 'c', sleep=lambda s: None)
+            self.assertEqual(cm.exception.reason, want)
+
     def test_novig_refusal_arms_nothing(self):
         a = FakeArm()
         self.connect(a, open_code=400)
@@ -826,6 +854,22 @@ class SettingsRoutes(LiveConnect):
         self.assertEqual((st, j['immediate']), (200, True))
         self.assertEqual(self.puts[-1], {'live': False, 'unit_usd': 5.0})
         self.assertEqual(a.calls[n][0], 'disarm')
+
+    def test_live_off_says_so_when_the_recorder_was_not_told(self):
+        self.go()
+        self.send('/connect', self.live())
+        self.put_fail = True
+        st, _, j, _ = self.send('/live_off', {})
+        self.assertEqual((st, j['error']), (502, 'live_off_incomplete'))
+        self.assertTrue(self.send('/state', method='GET')[2]['live_armed'])                # the button stays, so it can be pressed again
+        self.put_fail = False
+        self.assertEqual(self.send('/live_off', {})[0], 200)
+
+    def test_reconnect_keeps_the_saved_unit(self):
+        self.go()
+        self.send('/connect', self.live(unit_usd=5))
+        self.send('/connect', self.live(unit_usd=10))
+        self.assertEqual(self.puts[-1]['unit_usd'], 5.0)
 
     def test_settings_write_failure_means_live_is_not_on(self):
         self.go(put_fail=True)

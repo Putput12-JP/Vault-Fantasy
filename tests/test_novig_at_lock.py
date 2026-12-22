@@ -238,7 +238,7 @@ class SkipLog(unittest.TestCase):
         at_lock.keep_skips(led, 400)
         e = led['skip_log']['a']
         self.assertEqual((e['first_t'], e['last_t'], e['best_ask']), (100, 400, 0.61))
-        self.assertEqual(e['whys'], ['price rule: ask above logged', 'outside the time window (1 min to start)'])
+        self.assertEqual(e['whys'], ['price rule: ask above logged', 'outside the time window'])
         self.assertNotIn('b', led['skip_log'])
 
     def test_bounded(self):

@@ -71,7 +71,7 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           # Novig bot at the T-15 lock (scripts/novig_bot/at_lock.py). Dry unless ALL are set: vars.NOVIG_LIVE = 1, both secrets,
-          # live_allowed true in novig-bot/config.json, and vars.NOVIG_ALLOW_PRODUCTION = 1. vars.NOVIG_BOT_KILL = 1 stops new orders.
+          # live_allowed true in novig-bot/config.json, and vars.NOVIG_ALLOW_PRODUCTION = 1. vars.NOVIG_BOT_KILL = 1 stops new orders from the next run (read once here).
           # These are read once, when this step starts. The owner's on/off and 1u are read fresh on every lock poll from novig/settings.json
           # on nba-data (scripts/novig_bot/settings.py), so Turn off live and a new 1u take effect at the next lock, not the next run.
           NOVIG_LIVE: ${{ vars.NOVIG_LIVE }}

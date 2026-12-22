@@ -14,6 +14,7 @@ import json
 import sys
 import time
 import urllib.parse
+import uuid
 
 from scripts.polymarket_bot import feed, play_set
 from scripts.polymarket_bot.engine import night_of
@@ -75,10 +76,10 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     """Returns a row dict (with 'action': 'order' | 'skip') for one play."""
     pid, pr = play['id'], play['prop']
     row = {'play_id': pid, 'trigger': trg, 'mode': mode, 'name': pr['name'], 'mkt': pr['mkt'], 'line': pr['line'], 'side': pr['side'], 'start': play['start']}
-    prev = led['rows'].get(L.key(mode, pr))
+    prev = led['rows'].get(L.key(mode, pr, play['start']))
     if prev and (mode == 'dry' or prev.get('unconfirmed') or prev.get('settled') or prev.get('filled')
                  or prev.get('attempts', 0) >= cfg['max_attempts_per_play']):
-        return dict(row, action='skip', why='already handled')       # one order per (player, stat, line, side), across runs
+        return dict(row, action='skip', why='already handled')       # one order per (player, stat, line, side), that night, across runs
     mins = (play['start'] - now) / 60
     if mins < cfg['min_minutes_before_start'] or mins > cfg['max_hours_before_start'] * 60:
         return dict(row, action='skip', why='outside the time window (%.0f min to start)' % mins)
@@ -129,13 +130,26 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
-def reconcile(led, reader, sleep=time.sleep):
+UNKNOWN_WAIT_S = 60        # an IOC order matches at once; give the fills list this long before 'no fills' counts as 'not placed'
+
+
+def reconcile(led, reader, sleep=time.sleep, now=None):
     """Look again at live orders that were sent but never confirmed, so caps, the loss stop and settlement use what really filled.
     One status read each (no waiting); anything still unclear stays unconfirmed. Returns how many rows it confirmed."""
     from . import exec_live
+    now = now or time.time()
     n = 0
     for r in led['rows'].values():
-        if r.get('mode') != 'live' or not r.get('unconfirmed') or not r.get('order_id') or r.get('settled'):
+        if r.get('mode') != 'live' or not r.get('unconfirmed') or r.get('settled'):
+            continue
+        if not r.get('order_id'):                        # no answer came back (timeout, 504): the outcome's own fills say what happened
+            if not r.get('outcome_id') or now - (r.get('t') or now) < UNKNOWN_WAIT_S:
+                continue
+            try:
+                exec_live.apply_confirm(r, exec_live.total(reader.outcome_fills(r['outcome_id'])))
+                n += 1
+            except Exception:                            # unreadable: keep it as a full fill and look again next pass
+                pass
             continue
         res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=1, sleep=sleep)
         if res is not None:
@@ -144,7 +158,26 @@ def reconcile(led, reader, sleep=time.sleep):
     return n
 
 
-def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3, http=None):
+BLOCK_S = 6 * 3600
+
+
+def still_blocked(b, env, now):
+    """True while an earlier 451/423 must keep this recorder run away from Novig: the same run (so the same server address), under 6 hours old, and the
+    owner has not saved the live settings since (turning live off and on again is the all-clear)."""
+    e = env or {}
+    return bool(b) and b.get('run') == e.get('NOVIG_RUN_ID') and now - b.get('at', 0) < BLOCK_S and float(e.get('NOVIG_SETTINGS_T') or 0) <= b.get('at', 0)
+
+
+def refusal(status, code):
+    """How a refused order (nothing placed) is handled: 'stop' = halt the pass and do not count an attempt, because the reason is the account, the key,
+    the network or the exchange and every other play would get the same answer; 'play' = this play's own problem, counts toward its attempts."""
+    from .account import ONE_MARKET                      # live only: the recorder's dry pass runs without account.py
+    return 'stop' if status in (401, 403, 429, 451, 503) or code in ('INSUFFICIENT_BALANCE',) or (status == 423 and code not in ONE_MARKET) else 'play'
+
+
+def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3, http=None, live_check=None):
+    """live_check(): called right before every live order; False stops the pass (the owner turned live off after it started)."""
+    t0 = time.monotonic()
     cfg = C.load(args.config, env)
     mode = 'live' if args.live else 'dry'
     host = C.host(env)
@@ -162,15 +195,20 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     led = L.load(args.state)
     reader = None
     if mode == 'live':
-        from .account import Reader
+        from .account import CODE, Reader, block_code
         reader = Reader(env, http)
-        reconcile(led, reader, sleep)                # before settling and before the caps: real fills, not the worst case
+        if still_blocked(led.get('blocked'), env, now):
+            reader.blocked = led['blocked']['code']       # no signed call at all this pass
+        else:
+            led.pop('blocked', None)
+        reconcile(led, reader, sleep, now)                # before settling and before the caps: real fills, not the worst case
     L.settle(led, doc, mode)
     halted = 'kill switch' if cfg['kill_switch'] else None
-    lost_today = -sum(r['pnl_usd'] for r in led['rows'].values()
-                      if r.get('mode') == mode and r.get('settled') and now - r.get('settled_at', 0) < 86400 and r['pnl_usd'] < 0)
-    if not halted and lost_today >= cfg['caps']['daily_loss_stop_usd']:
-        halted = 'daily loss stop ($%.2f lost in 24h)' % lost_today
+    # Tonight's own games, net. Until Dec 22 2026 this summed losses by when the bot noticed them, so one night's losses stopped the next night instead.
+    lost_tonight = -sum(r['pnl_usd'] for r in led['rows'].values()
+                        if r.get('mode') == mode and r.get('settled') and r.get('start') and night_of(r['start']) == night_of(now))
+    if not halted and lost_tonight >= cfg['caps']['daily_loss_stop_usd'] - 0.02 * cfg['unit_usd']:      # whole contracts make 3 losses a few cents under 3u
+        halted = 'daily loss stop ($%.2f down tonight)' % lost_tonight
     if mode == 'live':
         from .account import ReadError
         try:
@@ -183,6 +221,8 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         led['geo'] = dict(geo, read_at=int(now))
         if geo.get('code') and not halted:            # orders would answer 451: place none, and say why
             halted = 'location check: %s' % geo['code']
+        if reader.blocked:
+            halted = 'Novig blocked this server or account: %s' % reader.blocked
     cat = Catalog(host, fetch, pace, sleep)
     cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     out = []
@@ -199,12 +239,16 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         out.append(row)
         if row['action'] != 'order':
             continue
-        key = L.key(mode, play['prop'])
+        key = L.key(mode, play['prop'], play['start'])
         if mode == 'dry':
             led['rows'][key] = dict(row, filled=0, dry_qty=row['qty'], attempts=0)
             continue
         if C.killed(cfg, env):                       # re-read before every order: the switch can be thrown mid-run
             out[-1] = dict(row, action='skip', why='kill switch')
+            continue
+        if live_check and not live_check():
+            halted = 'live trading was turned off'
+            out[-1] = dict(row, action='skip', why=halted)
             continue
         from . import exec_live
         prev_attempts = (led['rows'].get(key) or {}).get('attempts', 0)
@@ -212,16 +256,30 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             prior = reader.outcome_fills(row['outcome_id'])
         except Exception as e:                       # cannot tell whether this outcome already filled: do not risk a second order
             out[-1] = dict(row, action='skip', why='could not check Novig fills: %s' % safe_error(e))
+            if reader.blocked:
+                halted = 'Novig blocked this server or account: %s' % reader.blocked
             continue
         if prior:                                    # filled on Novig but not in this ledger (a lost commit): record it, place nothing
             led['rows'][key] = dict(row, attempts=prev_attempts, unconfirmed=True, filled=row['qty'], recovered=True,
-                                    error='fills on Novig for this outcome with no ledger row; counted at the limit until confirmed')
+                                    error='fills on Novig for this outcome with no ledger row')
+            try:
+                exec_live.apply_confirm(led['rows'][key], exec_live.total(prior))
+            except Exception:                            # unreadable rows: stays a full fill at the limit until reconcile() can read them
+                pass
+            L.save(args.state, led)
             out[-1] = dict(row, action='skip', why='already filled on Novig (%d fills)' % len(prior))
             continue
+        if now + (time.monotonic() - t0) > play['start'] - 30:       # the window was checked when the pass began; a slow pass must not bet after tip
+            out[-1] = dict(row, action='skip', why='too close to tip by the time it was priced')
+            continue
+        cid = str(uuid.uuid4())
+        # On disk before it is sent: a crash from here on leaves a row that blocks a second order and that reconcile() checks against Novig's fills.
+        led['rows'][key] = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid)
+        L.save(args.state, led)
         try:
-            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post)
+            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post, client_id=cid)
         except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks
-            r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], error=safe_error(e))
+            r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid, error=safe_error(e))
         else:
             r = dict(row, attempts=prev_attempts + 1, order=body, response=ans, http=status)
             if status == 201:
@@ -229,11 +287,17 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 r.update(unconfirmed=True, filled=row['qty'], order_id=oid)
                 if oid:                              # queued is not filled: read the order's final status and its fills
                     exec_live.apply_confirm(r, exec_live.confirm(reader, oid, row['qty'], sleep=sleep))
-            elif 400 <= status < 500:                # definitely refused: nothing is open, a retry is allowed up to max_attempts
+            elif 400 <= status < 500 or status == 503:   # definitely refused (Novig: a 503 changed nothing): nothing is open
                 r.update(filled=0, failed=True, cost_usd=0)
+                code = ans.get('code') if isinstance(ans, dict) else None
+                if refusal(status, code) == 'stop':
+                    r['attempts'] = prev_attempts
+                    reader.blocked = reader.blocked or block_code(status, ans)
+                    halted = 'Novig refused an order: %s' % (code if isinstance(code, str) and CODE.match(code) else 'http_%s' % status)
             else:
                 r.update(unconfirmed=True, filled=row['qty'])
         led['rows'][key] = r
+        L.save(args.state, led)
     led['last_run'], led['last_mode'], led['host'] = int(now), mode, host
     led['last_skips'] = [r for r in out if r['action'] != 'order'][:100]       # for the local status page; the ledger holds orders only
     if mode == 'live':                               # the bot wallet as of this pass, for the Plays tab's monitor (plain dollar numbers, no ids)
@@ -243,6 +307,8 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             led['wallet'] = dict({k: (round(v, 2) if isinstance(v, float) else v) for k, v in w.items() if k != 'fills_by_order'}, at=int(time.time()))
         except Exception as e:                       # keep the last good snapshot, say it is stale
             led['wallet'] = dict(led.get('wallet') or {}, error=safe_error(e)[:80])
+        if reader.blocked and not led.get('blocked'):
+            led['blocked'] = {'code': reader.blocked, 'at': int(now), 'run': (env or {}).get('NOVIG_RUN_ID')}
     L.save(args.state, led)
     for r in out:
         print(('ORDER ' if r['action'] == 'order' else 'skip  ') + '%-8s %-22s %s %s %s %s' % (

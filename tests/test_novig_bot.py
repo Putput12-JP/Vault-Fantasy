@@ -279,7 +279,7 @@ class Decide(unittest.TestCase):
         self.assertIn('time window', self._decide(play(), [market()], books, now=START - 30 * 3600)['why'])
         self.assertEqual(self._decide(play(), [market()], books, halted='kill switch')['why'], 'kill switch')
         self.assertIn('no Novig market type', self._decide(play(mkt='fantasy'), [market()], books)['why'])
-        self.assertEqual(self._decide(play(), [market()], books, led={'rows': {'dry|jamal murray|pts|24.5|over': {'mode': 'dry'}}})['why'], 'already handled')
+        self.assertEqual(self._decide(play(), [market()], books, led={'rows': {L.key('dry', play()['prop'], START): {'mode': 'dry'}}})['why'], 'already handled')
 
     def test_caps(self):
         big = {'m1': book(under_bids=[('0.400', 100000)])}
@@ -497,7 +497,7 @@ class LiveGuards(unittest.TestCase):
             rc, led, posts = self._live(t, http)
             self.assertEqual((rc, posts), (0, []))
             row = next(iter(led['rows'].values()))
-            self.assertTrue(row['recovered'] and row['unconfirmed'])
+            self.assertEqual((row['recovered'], row.get('unconfirmed'), row['filled'], row['cost_usd'], row['avg_px']), (True, None, 100, 0.6, 0.6))   # its real fill
             self.assertIn('already filled on Novig', led['last_skips'][0]['why'])
 
     def test_an_unreadable_fills_list_places_nothing(self):
@@ -586,6 +586,125 @@ class Confirm(unittest.TestCase):
     def test_waits_for_a_final_status(self):
         ex = Exchange({'o-1': ['PENDING', 'PENDING', 'FILLED']}, {'o-1': [fill('o-1', 1000, '6')]})
         self.assertEqual(self.confirm(ex)['filled'], 1000)
+
+
+class Audit(unittest.TestCase):
+    """Bugs found in the Dec 22 2026 audit."""
+    MKS = [market(), market(name='B B', mid='m2')]
+    BOOKS = {'m1': book(under_bids=[('0.400', 100000)]), 'm2': book('m2', under_bids=[('0.400', 100000)])}
+    PLAYS = [play(), play(pid='p2', name='B B')]
+
+    def go(self, t, status=201, ans=None, http=None, plays=None, env=None, **kw):
+        posts = []
+
+        class R:
+            status_code = status
+            text = ''
+            def json(self):
+                return ans if ans is not None else {'orderId': 'o-1'}
+        def post(*a, **k):
+            posts.append(json.loads(k['data']))
+            if status is None:
+                raise OSError('timeout')
+            return R()
+        e = dict({'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': _pem(t), 'NOVIG_RUN_ID': 'r1'}, **(env or {}))
+        rc, led = _run(t, plays or self.PLAYS, fetcher(self.MKS, self.BOOKS), live=True, env=e, cfg={'live_allowed': True}, post=post, http=http or no_reads, **kw)
+        self.assertEqual(rc, 0)
+        return led, posts
+
+    def test_a_451_stops_every_signed_call_for_this_run(self):
+        calls = []
+        def http(method, url, headers, data):
+            calls.append(url)
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            led, posts = self.go(t, 451, {'code': 'RESTRICTED_NETWORK_REGION'}, http)
+            self.assertEqual((len(posts), led['blocked']['code']), (1, 'RESTRICTED_NETWORK_REGION'))       # the second play is not tried
+            self.assertEqual([r['attempts'] for r in led['rows'].values()], [0])                            # and no attempt is used up
+            calls.clear()
+            led, posts = self.go(t, 201, None, http)
+            self.assertEqual((posts, calls), ([], []))                                                     # same run: nothing at all goes to Novig
+            led, posts = self.go(t, 201, None, http, env={'NOVIG_RUN_ID': 'r2'})
+            self.assertEqual(len(posts), 2); self.assertNotIn('blocked', led)                               # a new run (new server) tries again
+
+    def test_a_451_on_a_read_places_nothing_and_turning_live_on_again_clears_it(self):
+        def http(method, url, headers, data):
+            return 451, {'code': 'GEOLOCATION_NOT_FOUND'}
+        with tempfile.TemporaryDirectory() as t:
+            led, posts = self.go(t, http=http)
+            self.assertEqual((posts, led['blocked']['code']), ([], 'GEOLOCATION_NOT_FOUND'))
+            led, posts = self.go(t, env={'NOVIG_SETTINGS_T': str(START + 1)})
+            self.assertEqual(len(posts), 2)
+
+    def test_503_is_not_a_bet_and_account_refusals_cost_no_attempt(self):
+        for status, code in ((503, 'EXCHANGE_UNAVAILABLE'), (403, 'SCOPE_INSUFFICIENT'), (422, 'INSUFFICIENT_BALANCE')):
+            with tempfile.TemporaryDirectory() as t:
+                led, posts = self.go(t, status, {'code': code})
+                (r,) = led['rows'].values()
+                self.assertEqual((len(posts), r['filled'], r['attempts'], r.get('unconfirmed'), r['cost_usd']), (1, 0, 0, None, 0), code)
+                self.assertNotIn('blocked', led)
+
+    def test_an_order_with_no_answer_is_settled_by_the_outcomes_fills(self):
+        for items, want in (([], 0), ([{'outcomeId': 'm1-over', 'orderId': 'x', 'qty': 500, 'cost': '2.90', 'fee': '0.07'}], 500)):
+            with tempfile.TemporaryDirectory() as t:
+                led, posts = self.go(t, None, plays=[play()])
+                (r,) = led['rows'].values()
+                self.assertTrue(r['unconfirmed']); self.assertTrue(r['client_id'])
+
+                class Rd:
+                    def outcome_fills(self, o):
+                        return items
+                self.assertEqual(engine.reconcile(led, Rd(), now=r['t'] + 10), 0)       # too soon to call it not placed
+                self.assertEqual(engine.reconcile(led, Rd(), now=r['t'] + 300), 1)
+                self.assertEqual((r['filled'], r.get('unconfirmed')), (want, None))
+
+    def test_the_row_is_on_disk_before_the_order_is_sent(self):
+        seen = []
+        with tempfile.TemporaryDirectory() as t:
+            def post(*a, **k):
+                seen.append(L.load(os.path.join(t, 'ledger.json'))['rows'])
+                raise KeyboardInterrupt
+            with self.assertRaises(KeyboardInterrupt):
+                _run(t, [play()], fetcher(self.MKS, self.BOOKS), live=True, env={'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': _pem(t)},
+                     cfg={'live_allowed': True}, post=post, http=no_reads)
+        (r,) = seen[0].values()
+        self.assertTrue(r['unconfirmed'])
+
+    def test_live_turned_off_mid_pass_stops_the_next_order(self):
+        import scripts.novig_bot.engine as E
+        on = iter([True, False])
+        real = E.run
+        with tempfile.TemporaryDirectory() as t:
+            E.run = lambda *a, **k: real(*a, live_check=lambda: next(on), **k)
+            try:
+                led, posts = self.go(t)
+            finally:
+                E.run = real
+        self.assertEqual(len(posts), 1)
+        self.assertIn('turned off', led['last_skips'][0]['why'])
+
+    def test_the_same_prop_can_be_bought_in_a_later_game_and_old_rows_migrate(self):
+        self.assertNotEqual(L.key('live', play()['prop'], START), L.key('live', play()['prop'], START + 3 * 86400))
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, 'l.json')
+            row = {'mode': 'live', 'name': 'Jamal Murray', 'mkt': 'pts', 'line': 24.5, 'side': 'over', 'start': START}
+            json.dump({'v': 1, 'rows': {'live|jamal murray|pts|24.5|over': row}}, open(p, 'w'))
+            self.assertEqual(list(L.load(p)['rows']), [L.key('live', play()['prop'], START)])
+
+    def test_loss_stop_counts_tonight_net_and_not_last_night(self):
+        def rows(start, pnls):
+            return {'x%d' % i: {'mode': 'live', 'settled': True, 'settled_at': START - 3600, 'start': start, 'pnl_usd': x} for i, x in enumerate(pnls)}
+        for start, pnls, n in ((START - 86400, [-10] * 5, 2), (START - 7200, [-9.98] * 3, 0), (START - 7200, [-10, -10, -10, 9], 2)):
+            with tempfile.TemporaryDirectory() as t:
+                json.dump({'v': 1, 'rows': rows(start, pnls)}, open(os.path.join(t, 'ledger.json'), 'w'))
+                _, posts = self.go(t)
+                self.assertEqual(len(posts), n, pnls)
+
+    def test_novig_name_alias_and_readable_block_code(self):
+        self.assertEqual(len(M.find_markets([market(name='Alexandre Sarr')], 'Alex Sarr', 'pts', 24.5)), 1)
+        from scripts.novig_bot.account import ReadError
+        from scripts.novig_bot.safe_error import safe_error
+        self.assertEqual(safe_error(ReadError('RESTRICTED_NETWORK_REGION', 451)), 'ReadError: RESTRICTED_NETWORK_REGION')
 
 
 class LiveConfirm(unittest.TestCase):
