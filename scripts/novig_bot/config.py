@@ -29,6 +29,10 @@ DEFAULTS = {
     # The recorder's pick: 'best_price' = every M6 Edge and 7 Presets qualifier priced on Novig, biggest edge under fair first (pool.py). 'page' = the page's
     # Plays list, M6 Edge first (the rule until Dec 22 2026). Runs outside the recorder have no qualifier list and always use the page's.
     'pick': 'best_price',
+    # How far over the play's stored fair the bot may pay, in price (0.01 = 1 cent on the dollar), fee included. Owner's request, Dec 22 2026: most qualifiers
+    # sit above fair on Novig, so a strict fair limit left most of them out. 0.01 is the smallest size tested, so it costs the least by our own
+    # fair; past results do not separate the sizes (docs/novig-fair-buffer-2026-12-22.md). Untested forward. Plays with no stored fair get no buffer. Never above MAX_FAIR_BUFFER.
+    'fair_buffer': 0.01,
     'min_minutes_before_start': 2,       # plays lock from T-15 to about T-5 (5 min polls); 10 dropped late locks (Dec 20: 2 of 12)
     'max_hours_before_start': 24,
     'min_price': 0.05,
@@ -39,6 +43,15 @@ DEFAULTS = {
     # No rebate is assumed: the Taker Rebate Program is tiered by 30-day volume, so it is not modelled.
     'fee': {'fallback_coefficient': 0.03, 'taker_rebate': 0.0},
 }
+
+
+MAX_FAIR_BUFFER = 0.05
+
+
+def buffer_of(v):
+    """The buffer to use: a number from 0 to MAX_FAIR_BUFFER. Anything else (text, nan, negative, a 2 meant as 2 points) means no buffer, the strict rule."""
+    ok = isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= MAX_FAIR_BUFFER
+    return float(v) if ok else 0.0
 
 
 def _merge(base, over):
@@ -68,6 +81,7 @@ def load(path, env=None):
         with open(path) as f:
             over = json.load(f)
     cfg = _merge(DEFAULTS, over)
+    cfg['fair_buffer'] = buffer_of(cfg.get('fair_buffer'))
     cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
     cu = cfg['caps_units']
     cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],

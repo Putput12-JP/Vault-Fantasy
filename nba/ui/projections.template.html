@@ -3178,7 +3178,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
       <p>Sent only to your local bot on 127.0.0.1:8766 and saved on your computer. Never stored in browser storage or sent to Vault. Live trading also saves it to the site's encrypted GitHub secrets.</p>
       <label class="nvc-f"><span>Exchange</span><select id="nvc-host" autocomplete="off"><option value="https://api.paper.novig.com" selected>Paper (api.paper.novig.com)</option><option value="https://api.novig.com">Live read-only (api.novig.com)</option><option value="live">Live trading (api.novig.com)</option></select></label>
       <p class="nvc-note" id="nvc-live" hidden>Live read-only reads your real balance and positions. Connecting never turns on trading.</p>
-      <div class="nvc-note nvc-trade" id="nvc-trade" hidden><p style="margin:0 0 6px"><b>Real money.</b> 15 minutes before each tip, the props furthest under our fair price on Novig become the night's plays, and the bot buys those, never above the fair price. It runs from GitHub's servers, so your computer can be off. 1u a play, at most 2 plays a game and 10 a night, and it stops for the day after 3u lost.</p><p style="margin:0 0 6px">Your bot checks the key with Novig, then saves it to the site's encrypted GitHub secrets using the GitHub CLI signed in on this computer. Turn off live or Disconnect any time.</p><label class="nvc-ck"><input type="checkbox" id="nvc-ok"> I understand this places real-money orders on my Novig account.</label></div>
+      <div class="nvc-note nvc-trade" id="nvc-trade" hidden><p style="margin:0 0 6px"><b>Real money.</b> 15 minutes before each tip, the props with the best Novig price against our fair become the night's plays, and the bot buys those, never more than 1 point over fair. It runs from GitHub's servers, so your computer can be off. 1u a play, at most 2 plays a game and 10 a night, and it stops for the day after 3u lost.</p><p style="margin:0 0 6px">Your bot checks the key with Novig, then saves it to the site's encrypted GitHub secrets using the GitHub CLI signed in on this computer. Turn off live or Disconnect any time.</p><label class="nvc-ck"><input type="checkbox" id="nvc-ok"> I understand this places real-money orders on my Novig account.</label></div>
       <label class="nvc-f"><span>Key ID</span><input id="nvc-kid" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-form-type="other" aria-describedby="nvc-st" placeholder="Key ID from Novig"></label>
       <div class="nvc-f"><div class="nvc-fh"><label for="nvc-pem" style="font:inherit;letter-spacing:inherit;text-transform:inherit">Private key (PEM)</label><button type="button" class="nvc-link" id="nvc-show" aria-pressed="false">Show</button></div>
         <textarea id="nvc-pem" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore placeholder="Paste your PEM private key here" aria-describedby="nvc-st"></textarea>
@@ -3747,7 +3747,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 </div>
 
 <script src="../sharp-money/line-chart.js?v=3" defer></script>
-<script src="../sharp-money/v2/gates.js?v=cap2" defer></script>
+<script src="../sharp-money/v2/gates.js?v=cap3" defer></script>
 <script src="../sharp-money/side-cards.js?v=64" defer></script>
 <script src="../sharp-money/following.js?v=15" defer></script>
 <script src="../sharp-money/sharps-v2/embed.js?v=36" defer></script>
@@ -12704,7 +12704,7 @@ const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
-  all: 'From Dec 22: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge or 7 Presets is priced on Novig. The ones furthest under our fair price after the fee become plays: 10 a night, 2 a game, 1 per player. Units are flat 1u at Novig\u2019s price plus its fee. Pushes and voids are left out. This is an untested rule.',
+  all: 'From Dec 22: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge or 7 Presets is priced on Novig. The best prices against our fair, after the fee, become plays, up to 1 point over fair: 10 a night, 2 a game, 1 per player. Units are flat 1u at Novig\u2019s price plus its fee. Pushes and voids are left out. This is an untested rule.',
   'nba-m6-edge': 'M6 Edge plays picked since Dec 22, when both rules began sharing the night by best Novig price. A play that matches both rules is listed here.',
   'nba-7preset': '7 Presets plays picked since Dec 22, when both rules began sharing the night by best Novig price. The sportsbook price must be -233 or better to qualify.'
 };
@@ -13096,7 +13096,7 @@ const nplBar = (u, mx) => `<span class="npl-bar"><i style="width:${u < 0 ? Math.
 // ── Plays table and play detail. Layout adapted from the Sales CRM kit by Kargul Studio (MIT, licenses/sales-crm-MIT.txt), rebuilt without React.
 // Every number is one the ledger stored at the lock or at settling. A play with no stored fair chance says so; nothing is worked out in its place.
 const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: 25, id: null, rows: []};
-const npcFair = p => p.first && p.first.m6Fair != null ? p.first.m6Fair : null;
+const npcFair = p => !p.first ? null : p.first.fair != null ? p.first.fair : p.first.m6Fair != null ? p.first.m6Fair : null;   // fair: both rules, from Dec 22
 const npcCost = p => p.first && p.first.price && p.first.price.p || null;
 const npcEdge = p => { const f = npcFair(p), c = npcCost(p); return f == null || c == null ? null : f - c; };
 const npcBook = p => { const b = p.first && p.first.price && p.first.price.book; return !b || b === 'lock' ? 'Price at lock' : b === 'Novig' ? 'Novig, with fee' : b; };

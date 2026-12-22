@@ -299,17 +299,24 @@ class BestPrice(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             got, skips, led = self.go(d, pool, {'m1': .50, 'm2': .50, 'p1': .50})
         self.assertEqual(sorted(got), ['m2', 'p1'])
-        self.assertEqual(skips, {'m1': '2 better-priced plays already bought in this game'})
+        self.assertEqual(skips, {'m1': '2 plays already bought in this game'})
         r = next(x for x in led['rows'].values() if x['play_id'] == 'p1')
         self.assertEqual((r['trigger'], r['rule'], r['gid'], r['ceiling_src']), ('preset7', 'nba-7preset', 'g1', 'fair'))
         self.assertAlmostEqual(r['net'], 0.60 - 0.50 - 0.03 * 0.25, places=4)
         self.assertEqual(float(led['skip_log']['m1']['best_ask']), 0.5)
 
-    def test_never_above_fair_and_the_fee_counts(self):
+    def test_never_past_the_buffer_and_the_fee_counts(self):
         with tempfile.TemporaryDirectory() as d:
-            got, skips, _ = self.go(d, [q('a', 'A A', 0.505), q('b', 'B B', 0.51)], {'a': .50, 'b': .50})
+            got, skips, _ = self.go(d, [q('a', 'A A', 0.495), q('b', 'B B', 0.50)], {'a': .50, 'b': .50})     # cost 0.5075: 1.25 and 0.75 pt over fair
         self.assertEqual(got, ['b'])
-        self.assertEqual(skips['a'], 'no ask at or under the fair price')
+        self.assertEqual(skips['a'], 'no ask within 1 pt of the fair price')
+
+    def test_a_play_under_fair_goes_before_one_inside_the_buffer(self):
+        pool = [q('o', 'A A', 0.50), q('u1', 'B B', 0.55), q('u2', 'C C', 0.52)]
+        with tempfile.TemporaryDirectory() as d:
+            got, skips, _ = self.go(d, pool, {'o': .50, 'u1': .50, 'u2': .50})
+        self.assertEqual(sorted(got), ['u1', 'u2'])
+        self.assertEqual(skips, {'o': '2 plays already bought in this game'})
 
     def test_one_per_player_across_rules_and_the_better_price_wins(self):
         pool = [q('m1', 'A A', 0.55), dict(q('p1', 'A A', 0.60, 'nba-7preset'))]
@@ -335,13 +342,13 @@ class BestPrice(unittest.TestCase):
             self.go(d, pool, {'a': .50, 'b': .50, 'c': .80})
             got, skips, _ = self.go(d, pool, {'a': .50, 'b': .50, 'c': .50}, now=START - 500)
         self.assertEqual(sorted(got), ['a', 'b'])
-        self.assertEqual(skips['c'], '2 better-priced plays already bought in this game')
+        self.assertEqual(skips['c'], '2 plays already bought in this game')
 
     def test_a_refused_order_holds_no_slot_and_an_unanswered_one_does(self):
         from scripts.novig_bot import pool as P
         rows = lambda **k: {'rows': {str(i): dict({'mode': 'live', 'start': START, 'name': 'N%d' % i, 'gid': 'g1'}, **k) for i in range(2)}}
         self.assertIsNone(P.full(rows(filled=0, failed=True), 'live', q('z', 'Z Z', .6), None))
-        self.assertIn('better-priced', P.full(rows(unconfirmed=True, filled=0), 'live', q('z', 'Z Z', .6), None))
+        self.assertIn('already bought in this game', P.full(rows(unconfirmed=True, filled=0), 'live', q('z', 'Z Z', .6), None))
         self.assertIsNone(P.full(rows(filled=3), 'dry', q('z', 'Z Z', .6), None), 'live bets do not fill dry slots')
 
     def test_no_list_buys_nothing(self):

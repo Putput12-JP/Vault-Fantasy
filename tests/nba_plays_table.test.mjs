@@ -24,6 +24,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     const A = load(f);
     assert.ok(Math.abs(A.npcEdge(ALL[0]) - .0351) < 1e-9);
     assert.equal(A.npcEdge(ALL[3]), null, 'no stored fair means no edge');
+    assert.ok(Math.abs(A.npcEdge(mk('z', { rule: 'nba-7preset', first: { fair: .5, price: { am: -103, p: .5075 } } })) + .0075) < 1e-9, 'a 7 Presets play shows its stored fair, and a minus when bought over it');
     let h = A.npcTable(ALL, {}, {});
     assert.match(h, /data-t="open" aria-pressed="true"/, 'open plays first when there are any');
     assert.match(h, /BOT/); assert.equal((h.match(/<tr data-p/g) || []).length, 1);

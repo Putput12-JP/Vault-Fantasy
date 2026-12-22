@@ -110,7 +110,7 @@ def keep_skips(led, poll_t):
         e = log.setdefault(pid, {'first_t': int(poll_t), 'name': s.get('name'), 'mkt': s.get('mkt'), 'line': s.get('line'),
                                  'side': s.get('side'), 'start': s.get('start'), 'whys': []})
         e['last_t'] = int(poll_t)
-        for k in ('best_ask', 'net', 'rule', 'p_ceiling'):
+        for k in ('best_ask', 'net', 'rule', 'p_ceiling', 'fair_buffer'):
             if s.get(k) is not None:
                 e[k] = s[k]
         if why not in e['whys']:

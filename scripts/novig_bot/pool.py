@@ -3,8 +3,8 @@
 The lock's tracker writes every prop that qualifies under M6 Edge or 7 Presets, before the page's nightly cap cuts any (track-v2-plays.mjs novigPool),
 each with one fair price: 0.75 market / 0.25 model, the same blend for both rules. This module freezes that list per game at the game's first poll inside
 T-15, and the engine prices the frozen plays on Novig, then buys in tip order, the biggest (fair - price - fee) first:
-    NIGHT_MAX a night, GAME_MAX a game, one play per player, never above fair.
-That is the setup tested on stored Novig prices from Oct 30 to Dec 21 2026 (75-43, +18.0% ROI after fees, 95% range -5% to +39%: not proven). The picks
+    NIGHT_MAX a night, GAME_MAX a game, one play per player, never more than config fair_buffer above fair (1 point since Dec 22 2026; before that, never above fair).
+The setup with no buffer was tested on stored Novig prices from Oct 30 to Dec 21 2026 (75-43, +18.0% ROI after fees, 95% range -5% to +39%: not proven). The picks
 are the page's Plays (at_lock.pick), and the live bot buys from them. novig/qualifiers.jsonl keeps every frozen list, picked or not."""
 import json
 import os
@@ -94,7 +94,7 @@ def full(led, mode, play, event_id):
     if any(norm_name(r['name']) == name for r in held):
         return 'already bought another prop on this player tonight'
     if sum(1 for r in held if (gid and r.get('gid') == gid) or (event_id and r.get('event_id') == event_id)) >= GAME_MAX:
-        return '%d better-priced plays already bought in this game' % GAME_MAX
+        return '%d plays already bought in this game' % GAME_MAX
     if len(held) >= NIGHT_MAX:
         return 'already at %d plays tonight' % NIGHT_MAX
     return None
