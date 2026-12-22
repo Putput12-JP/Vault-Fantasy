@@ -2937,6 +2937,15 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npl-arch .npl-note{min-height:0;padding-top:8px}
 .nv-acts{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .nv-acts .btn{height:28px;padding:0 12px;font-size:12px}
+/* the bot's buttons, under its balance */
+.nv-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 16px;border-top:1px solid var(--border)}
+.nv-bar .nv-acts{margin-left:0}.nv-bar .nv-acts .btn{height:32px;font-size:13px}
+.nv-bar p{flex:1 1 260px;margin:0;font:500 13px/1.45 var(--font-sans);color:var(--fg2)}
+.nv-off{padding:12px 16px 14px;border-top:1px solid var(--border);background:var(--surface2);font:13px/1.5 var(--font-sans);color:var(--fg2)}
+.nv-off b{color:var(--fg)}.nv-off div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.nv-off code{padding:7px 10px;border:1px solid var(--border2);border-radius:6px;background:var(--surface);font:500 13px var(--font-mono);color:var(--fg)}
+.nv-off .btn{height:32px;padding:0 12px;font-size:13px}
+@media(max-width:820px){.nv-bar,.nv-off{padding-left:12px;padding-right:12px}.nv-bar .nv-acts .btn,.nv-off .btn{height:44px}}
 .nvc{margin:auto;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);color:var(--fg);box-shadow:0 24px 60px -20px rgb(0 0 0 / .55);overflow:hidden}
 .nvc[open]{display:flex;animation:ab-in .28s var(--ease-out,cubic-bezier(.23,1,.32,1))}
 .nvc::backdrop{background:rgb(0 0 0 / .4)}
@@ -12789,7 +12798,7 @@ function nvMonitor(head){
   const line = r => { const q = r.filled && !r.failed ? r.filled : 0, px = r.avg_px != null ? r.avg_px : r.limit, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : r.settled ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
   if (head) return `<section class="npl-p" id="nvbal"><div class="npl-ph"><h2>Novig bot balance</h2><span>Cash in the bot\u2019s own wallet, not your main Novig balance.</span></div>
-    <div class="npl-k" style="--n:4">${k('Balance', W.cash == null ? DASH : usd(W.cash), cashH)}${k('Open bets', usd(openUsd), open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle'))}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused')}</div></section>`;
+    <div class="npl-k" style="--n:4">${k('Balance', W.cash == null ? DASH : usd(W.cash), cashH)}${k('Open bets', usd(openUsd), open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle'))}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused')}</div>${nvBar()}</section>`;
   const days = nvDays();
   return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot orders</h2><span>From the recorder\u2019s live record${L.last_run ? ', last lock pass ' + hm(L.last_run) : ''}. Dollars, after Novig\u2019s fee.</span></div>
     ${geo || skips.length ? `<div class="npl-note">${geo ? geo[0].toUpperCase() + geo.slice(1) + '.' : ''}${skips.length ? ' Last pass skipped ' + skips.length + (skips.length === 1 ? ' play' : ' plays') + ', most often: ' + esc(top) + '.' : ''}</div>` : ''}
@@ -12827,22 +12836,34 @@ function nvCell(br){
 // Connect / Reconnect / Disconnect buttons for the panel header. The key form itself is the #nvconnect dialog (nvcOpen, below); nothing about a key lives in this block.
 const nvAct = s => `<div class="nv-acts">${!s || !s.key_configured ? '<button type="button" class="btn primary" data-nv="connect">Connect Novig</button>'
   : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.host_kind === 'production' && s.connection_source === 'saved' ? '<button type="button" class="btn' + (s.trading_key ? '' : ' primary') + '" data-nv="tkey">' + (s.trading_key ? 'Add money' : 'Create trading key') + '</button>' + (s.trading_key ? '<button type="button" class="btn" data-nv="tout">Withdraw</button>' : '') : '') + (s.live_armed ? '<button type="button" class="btn" data-nv="live-off">Turn off live</button>' : '') + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
+// Under the balance: the bot's buttons, always there. They work through the bot on your own computer, so with it off a press looks for it again (nvDo) and, if it
+// is still off, shows how to start it here.
+const NV_OFF = [['connect', 'Connect Novig'], ['tkey', 'Add money'], ['tout', 'Withdraw'], ['live-off', 'Turn off live']];
+function nvBar(){
+  const s = NVB.st, usd = x => '$' + x.toFixed(2);
+  if (s){
+    const b = s.balances || {}, tk = s.trading_key;
+    return `<div class="nv-bar">${nvAct(s)}<p>${tk ? 'The bot bets only from this wallet (' + esc(tk.label) + ' \u00b7\u00b7\u00b7\u00b7' + esc(tk.key_tail) + '), 1u = $' + s.unit_usd + '. Withdraw moves cash back to your main Novig balance' + (b.connected && b.cash_usd != null ? ', now ' + usd(b.cash_usd) : '') + '.' : 'Your computer\u2019s bot is running.'}</p></div>`;
+  }
+  const w = (NV_OFF.find(x => x[0] === NVB.ask) || [])[1];
+  return `<div class="nv-bar"><div class="nv-acts">${NV_OFF.map(([k, l]) => `<button type="button" class="btn" data-nv="${k}">${l}</button>`).join('')}</div>${w ? '' : '<p>These need the bot running on your Mac. Betting does not.</p>'}</div>
+    ${w ? `<div class="nv-off" role="status"><b>${w} needs the bot on your Mac, and it is not answering.</b> In your Vault project folder, run this and leave it open:<div><code>bash novig-bot/serve.sh</code><button type="button" class="btn" data-nv="copy">Copy</button><button type="button" class="btn primary" data-nv="${NVB.ask}">Try again</button></div>${w === 'Turn off live' ? '<div>Live betting is unchanged until this goes through.</div>' : ''}</div>` : ''}`;
+}
 function nvPanel(){
-  const s = NVB.st;
-  if (!s && NVL.d && NVL.d.last_mode === 'live') return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot controls</h2><span>Your computer\u2019s bot is not running. The recorder does not need it.</span></div><div class="npl-setup">To add money, withdraw, or turn live off, run <code>bash novig-bot/serve.sh</code> on your Mac and reload this page.</div></section>`;
-  if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
+  const s = NVB.st, top = !!(NVL.d || NVL.w);          // with the balance section on the page, the buttons live there
+  if (!s && NVL.d && NVL.d.last_mode === 'live') return '';
+  if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${top ? '' : nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
     <li>In Novig: Profile, Settings, Novig API. Make a key for the practice exchange (paper.novig.com).</li>
     <li>Run <code>bash novig-bot/serve.sh</code>, then press Connect Novig and paste the key. It goes only to your own computer.</li>
     <li>Or set it up in a terminal: <code>python3 scripts/novig_setup.py</code>, then set <code>NOVIG_KEY_ID</code>, <code>NOVIG_KEY_PATH</code> and <code>NOVIG_HOST</code>, and check it with <code>python3 -m scripts.novig_bot check</code>.</li></ol></div></section>`;
   const b = s.balances || {}, ok = b.connected, d = '<span class="dim">' + DASH + '</span>', usd = x => x == null ? DASH : '$' + x.toFixed(2);
-  if (s.trading_key && NVL.d) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot controls</h2><span>Your local bot. 1u = $${s.unit_usd}.${ok ? ' Main Novig balance ' + usd(b.cash_usd) + '.' : ''}</span>${nvAct(s)}</div>
-    <div class="npl-note">Bot wallet: ${esc(s.trading_key.label)} subaccount ····${esc(s.trading_key.key_tail)}${s.trading_key.balance_usd == null ? '' : ', ' + usd(s.trading_key.balance_usd)}. The recorder places orders from this wallet only. Withdraw moves cash back to your main Novig balance.</div></section>`;
+  if (s.trading_key && NVL.d) return '';
   const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
   const rows = s.rows.slice().sort((a, c) => c.start - a.start).slice(0, 15);
   const line = r => { const q = r.filled || r.dry_qty || r.qty || 0, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${esc(r.status.replace('_', ' '))}</td><td class="hm">${q} @ ${(r.avg_px != null ? r.avg_px : r.limit || 0).toFixed(2)}</td><td>$${(r.cost_usd || 0).toFixed(2)}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">open</span>'}</td><td class="${nplC(r.pnl_usd)}">${r.settled ? nplUsd(r.pnl_usd) : DASH}</td></tr>`; };
   const pnl = b.daily_pnl_usd;
-  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = $${s.unit_usd}.</span>${nvAct(s)}</div>
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = $${s.unit_usd}.</span>${top ? '' : nvAct(s)}</div>
     <div class="npl-k" style="--n:4">${k('Balance', ok ? usd(b.cash_usd) : DASH, ok ? 'cash' : 'not connected')}${k('Open exposure', ok ? usd(b.open_exposure_usd) : usd(s.ledger_open_usd), ok ? b.open_positions + ' positions' : 'from bot record')}${k('Daily P&amp;L', pnl == null ? DASH : nplUsd(pnl), 'settled, last 24 h', nplC(pnl))}${k('Equity', ok ? usd(b.total_equity_usd) : DASH, ok ? 'cash + positions' : 'not connected')}</div>
     ${s.host_kind === 'production' && s.key_configured ? (s.trading_key ? `<div class="npl-note">Bot wallet: ${esc(s.trading_key.label)} subaccount ····${esc(s.trading_key.key_tail)}${s.trading_key.balance_usd == null ? '' : ', ' + usd(s.trading_key.balance_usd)}. The recorder places orders from this wallet only. Withdraw moves cash back to your main Novig balance.</div>` : `<div class="npl-note">${s.live_armed ? '<b>Live is on, but no order can go through yet.</b> ' : ''}Novig’s Profile key can read your account but can never place an order. Press Create trading key: Novig opens a Vault bot subaccount with its own wallet, and the bot orders from that.</div>`) : ''}
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table>` : '<div class="npl-empty">No Novig plays yet. A dry run logs what it would buy.</div>'}
@@ -13037,10 +13058,23 @@ async function nvcDisconnect(){
   await nvLoadBot();
   if (view === 'plays') renderPlays();
 }
-$('v-plays').addEventListener('click', e => {
-  const b = e.target.closest('[data-nv]'); if (!b) return;
-  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect(); else if (b.dataset.nv === 'live-off') nvcLiveOff(); else if (b.dataset.nv === 'tkey') nvcTradingKey(); else if (b.dataset.nv === 'tout') nvcWithdraw();
-});
+// A press while the bot is off looks for it once more, so starting it needs no reload; then the action runs only if the connected bot offers it.
+async function nvDo(k){
+  if (NVB.busy) return;
+  if (k === 'copy'){ try { await navigator.clipboard.writeText('bash novig-bot/serve.sh'); const c = document.querySelector('[data-nv=copy]'); if (c) c.textContent = 'Copied'; } catch (e) {} return; }
+  if (!NVB.st){
+    NVB.busy = true;
+    try { await nvLoadBot(); } finally { NVB.busy = false; }
+    const off = !NVB.st && !!(NVL.d || NVL.w); NVB.ask = off ? k : null;
+    if (view !== 'plays') return;
+    renderPlays();
+    const f = document.querySelector((off ? '.nv-off' : '#nvbal') + ` [data-nv="${k}"]`); if (f) f.focus({preventScroll: true});
+    if (off || (NVB.st && !nvAct(NVB.st).includes('data-nv="' + k + '"'))) return;
+    if (k === 'connect' && NVB.st && NVB.st.key_configured) return;      // already connected: the buttons now show it
+  }
+  if (k === 'connect') nvcOpen(); else if (k === 'disconnect') nvcDisconnect(); else if (k === 'live-off') nvcLiveOff(); else if (k === 'tkey') nvcTradingKey(); else if (k === 'tout') nvcWithdraw();
+}
+$('v-plays').addEventListener('click', e => { const b = e.target.closest('[data-nv]'); if (b) nvDo(b.dataset.nv); });
 $('nvc-form').addEventListener('submit', e => { e.preventDefault(); nvcSubmit(); });
 $('nvc-retry').addEventListener('click', nvcSubmit);
 $('nvc-host').addEventListener('change', e => { const v = e.target.value; $('nvc-live').hidden = v !== 'https://api.novig.com'; $('nvc-trade').hidden = v !== 'live'; $('nvc-ok').checked = false; $('nvc-go').textContent = v === 'live' ? 'Connect and go live' : (NVB.st && NVB.st.key_configured ? 'Reconnect' : 'Connect'); });
