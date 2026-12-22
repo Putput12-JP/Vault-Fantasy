@@ -11,6 +11,9 @@ Two write routes exist for the Connect Novig modal, and only these two (credenti
                       GitHub secrets through the signed-in `gh` and turns on live trading at the recorder's T-15 lock
     POST /unit        sets the bot's 1u in dollars (novig/settings.json on nba-data; the recorder uses it from the next lock poll)
     POST /live_off    turns live trading off (NOVIG_LIVE=0) and deletes the key from GitHub; the local read-only key stays
+    POST /trading_key {"fund_usd", "confirm": true}  with the saved management key: opens the bot's own subaccount and its trading key once
+                      (subaccount.py; the key pair is made here), moves fund_usd into it if given, then puts the TRADING key on the recorder
+                      (arm.py) and turns live on. A management key can never place an order; this is the key the recorder orders with.
 All need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
 the key id. None places an order: orders are placed only by the recorder (at_lock.py), under its caps, loss stop and kill switch.
 
@@ -23,7 +26,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from scripts.polymarket_bot.server import ORIGINS
 
-from . import account as A, arm as ARM, config as C, credentials as K, ledger as L, settings as S
+from . import account as A, arm as ARM, config as C, credentials as K, ledger as L, settings as S, subaccount as SA
 from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
@@ -31,7 +34,7 @@ KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'q
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
 MAX_BODY = 8192
-WRITE_PATHS = ('/connect', '/disconnect', '/live_off', '/unit')
+WRITE_PATHS = ('/connect', '/disconnect', '/live_off', '/unit', '/trading_key')
 SETTINGS_FILE = 'novig_settings.json'   # local copy of what was last written to novig/settings.json on nba-data
 LIVE_FILE = 'novig_live.json'          # local note that this computer armed live trading on the recorder (no secret in it)
 
@@ -157,6 +160,24 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
     cache = {'t': 0, 'v': None}
     cloud = {'t': 0 if read_cloud else float('inf'), 'v': None}
     store = K.Store(os.path.dirname(os.path.abspath(state_path)))
+    tstore = K.Store(os.path.join(os.path.dirname(os.path.abspath(state_path)), 'trading'))   # the bot subaccount's trading key (kept on Disconnect: it is the only copy)
+    sub = {'t': 0, 'v': None}
+
+    def trading_info(e):
+        """{'key_tail', 'label', 'balance_usd'} of the saved trading key's subaccount, None if there is none; read with the management key, cached."""
+        t = tstore.load()
+        if not t:
+            return None
+        if time.time() - sub['t'] > TTL:
+            info = {'key_tail': t['key_id'][-4:], 'label': SA.LABEL, 'balance_usd': None}
+            try:
+                for s in SA.list_subs(A.Reader(e, http)):
+                    if s['keyId'] == t['key_id']:
+                        info.update(label=s.get('label') or SA.LABEL, balance_usd=float(A._dollars(s.get('balance') or '0')))
+            except Exception:
+                pass
+            sub.update(t=time.time(), v=info)
+        return sub['v']
     base = lambda: os.environ if env is None else env
 
     def effective():
@@ -236,6 +257,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             st['unit_cloud'] = cloud['v']
             st['live_settings'] = ls
             st['live_armed'] = armed()
+            st['trading_key'] = trading_info(e) if src else None
             self._json(200, st)
 
         def _body(self):
@@ -289,6 +311,9 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     return
                 self._json(200, {'ok': True, 'unit_usd': unit, 'live': on})
                 return
+            if path == '/trading_key':
+                self._trading_key(d)
+                return
             immediate = None
             if path in ('/live_off', '/disconnect') and armed():
                 immediate = push(False, unit_now(C.load(config_path, base())['unit_usd']))   # the recorder stops at the next lock poll
@@ -328,9 +353,14 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                 self._json(500, {'ok': False, 'error': 'could_not_save', 'message': safe_text(type(e).__name__)})
                 return
             cache['t'] = 0                                       # the next /state reads the new account at once
+            tk = tstore.load() if live else None
             if live:
                 try:
-                    arm.arm(key_id, pem)
+                    if tk:                                        # the recorder orders with the bot subaccount's trading key when there is one
+                        with open(tstore.key_path) as f:
+                            arm.arm(tk['key_id'], f.read())
+                    else:
+                        arm.arm(key_id, pem)
                 except arm.ArmError as e:                     # the key is saved here (read-only works); live is not on
                     self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
                     return
@@ -345,7 +375,55 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             out = {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'}
             if live:
                 out['live'] = True
+                out['trading_key'] = bool(tk)                  # False: orders will be refused until Create trading key is run
             self._json(200, out)
+
+        def _trading_key(self, d):
+            def err(code, status=400):
+                self._json(status, {'ok': False, 'error': code, 'message': safe_text(code.replace('_', ' ').lower())})
+            e, src = effective()
+            if not src:
+                return err('not_connected')
+            if not C.is_production(e.get('NOVIG_HOST', '')):
+                return err('live_needs_production')
+            try:
+                amount = SA.parse_amount(d.get('fund_usd'))
+            except ValueError:
+                return err('invalid_amount')
+            if amount and d.get('confirm') is not True:
+                return err('confirm_required')
+            r = A.Reader(e, http)
+            created = False
+            try:
+                t = tstore.load()
+                if t and not any(s['keyId'] == t['key_id'] for s in SA.list_subs(r)):
+                    tstore.clear()                               # closed or revoked on Novig: make a new one
+                    t = None
+                if not t:
+                    priv, pub = SA.new_keypair()
+                    kid = SA.open_sub(r, pub)
+                    tstore.save(kid, priv, e['NOVIG_HOST'])
+                    t, created = tstore.load(), True
+                transfer = SA.fund_and_wait(r, t['key_id'], amount, 'vault-bot-%s-%d' % (t['key_id'][:8], int(time.time()))) if amount else None
+            except A.ReadError as x:
+                return err(x.reason if x.http and x.http < 500 else 'exchange_error', 400 if x.http and x.http < 500 else 502)
+            except (OSError, ValueError):
+                return err('exchange_error', 502)
+            sub['t'] = 0
+            cache['t'] = 0
+            try:
+                with open(tstore.key_path) as f:
+                    arm.arm(t['key_id'], f.read())
+            except arm.ArmError as x:
+                self._json(502, {'ok': False, 'created': created, 'live': False, 'error': x.code, 'message': safe_text(x.code.replace('_', ' '))})
+                return
+            set_armed(True)
+            if not push(True, unit_now(C.load(config_path, base())['unit_usd'])):
+                self._json(502, {'ok': False, 'created': created, 'live': False, 'error': 'settings_failed', 'message': 'settings failed'})
+                return
+            info = trading_info(e) or {}
+            self._json(200, {'ok': True, 'created': created, 'live': True, 'key_tail': t['key_id'][-4:], 'label': info.get('label', SA.LABEL),
+                             'balance_usd': info.get('balance_usd'), 'transfer': transfer})
 
         def log_message(self, *a):
             pass

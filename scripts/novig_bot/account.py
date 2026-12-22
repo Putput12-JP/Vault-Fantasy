@@ -92,7 +92,7 @@ class Reader:
             raise
         except Exception:
             raise ReadError('network')
-        if status != 200:
+        if not 200 <= status < 300:                       # 201 (subaccount opened) and 202 (transfer accepted) are answers too
             code = ans.get('code') if isinstance(ans, dict) else None
             raise ReadError(code if isinstance(code, str) and CODE.match(code) else 'http_%s' % status, status)
         return ans

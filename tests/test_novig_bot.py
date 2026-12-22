@@ -455,6 +455,17 @@ class LiveGuards(unittest.TestCase):
             self.assertEqual(led['geo']['code'], 'GEOLOCATION_EXPIRED')
             self.assertIn('location check', led['last_skips'][0]['why'])
 
+    def test_a_trading_key_that_cannot_read_the_location_check_still_orders(self):
+        # A subaccount trading key may get 403 SCOPE_INSUFFICIENT on the account's location check; Novig still judges each order (451 refuses it).
+        def http(method, url, headers, data):
+            if url.split('?')[0].endswith('/v3/account/geolocation'):
+                return 403, {'code': 'SCOPE_INSUFFICIENT', 'message': 'api key scope is insufficient for this route'}
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            rc, led, posts = self._live(t, http)
+            self.assertEqual((rc, len(posts)), (0, 1))
+            self.assertEqual((led['geo']['code'], led['geo']['unread']), (None, 'not readable with this key'))
+
     def test_fills_on_novig_without_a_ledger_row_block_a_second_order(self):
         def http(method, url, headers, data):
             path, _, q = url.partition('?')

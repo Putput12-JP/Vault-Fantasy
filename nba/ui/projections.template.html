@@ -12745,7 +12745,7 @@ function nvCell(br){
 }
 // Connect / Reconnect / Disconnect buttons for the panel header. The key form itself is the #nvconnect dialog (nvcOpen, below); nothing about a key lives in this block.
 const nvAct = s => `<div class="nv-acts">${!s || !s.key_configured ? '<button type="button" class="btn primary" data-nv="connect">Connect Novig</button>'
-  : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.live_armed ? '<button type="button" class="btn" data-nv="live-off">Turn off live</button>' : '') + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
+  : '<button type="button" class="btn" data-nv="connect">Reconnect</button>' + (s.host_kind === 'production' && s.connection_source === 'saved' ? '<button type="button" class="btn' + (s.trading_key ? '' : ' primary') + '" data-nv="tkey">' + (s.trading_key ? 'Add money' : 'Create trading key') + '</button>' : '') + (s.live_armed ? '<button type="button" class="btn" data-nv="live-off">Turn off live</button>' : '') + (s.connection_source === 'saved' ? '<button type="button" class="btn" data-nv="disconnect">Disconnect</button>' : '')}</div>`;
 function nvPanel(){
   const s = NVB.st;
   if (!s) return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>Not connected</span>${nvAct(s)}</div><div class="npl-setup">Start the local status server to see your Novig balance and plays here. Your keys stay on your machine.<ol>
@@ -12760,6 +12760,7 @@ function nvPanel(){
   const pnl = b.daily_pnl_usd;
   return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = $${s.unit_usd}.</span>${nvAct(s)}</div>
     <div class="npl-k" style="--n:4">${k('Balance', ok ? usd(b.cash_usd) : DASH, ok ? 'cash' : 'not connected')}${k('Open exposure', ok ? usd(b.open_exposure_usd) : usd(s.ledger_open_usd), ok ? b.open_positions + ' positions' : 'from bot record')}${k('Daily P&amp;L', pnl == null ? DASH : nplUsd(pnl), 'settled, last 24 h', nplC(pnl))}${k('Equity', ok ? usd(b.total_equity_usd) : DASH, ok ? 'cash + positions' : 'not connected')}</div>
+    ${s.host_kind === 'production' && s.key_configured ? (s.trading_key ? `<div class="npl-note">Bot wallet: ${esc(s.trading_key.label)} subaccount ····${esc(s.trading_key.key_tail)}${s.trading_key.balance_usd == null ? '' : ', ' + usd(s.trading_key.balance_usd)}. The recorder places orders from this wallet only.</div>` : `<div class="npl-note">${s.live_armed ? '<b>Live is on, but no order can go through yet.</b> ' : ''}Novig’s Profile key can read your account but can never place an order. Press Create trading key: Novig opens a Vault bot subaccount with its own wallet, and the bot orders from that.</div>`) : ''}
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table>` : '<div class="npl-empty">No Novig plays yet. A dry run logs what it would buy.</div>'}
     ${(s.skipped || []).length ? `<div class="npl-note">${s.skipped.length} plays skipped on the last run. Most common: ${esc(Object.entries(s.skipped.reduce((m, r) => (m[r.why] = (m[r.why] || 0) + 1, m), {})).sort((a, c) => c[1] - a[1])[0][0])}.</div>` : ''}</section>`;
 }
@@ -12817,7 +12818,13 @@ const NVC_ERR = {
   network: 'Your bot could not reach Novig. Check your connection and try again.',
   exchange_error: 'Novig had a problem. Try again in a minute.',
   origin_not_allowed: 'Your bot does not accept this page. Open Vault at vaultfantasy.com.',
-  could_not_save: 'The bot could not save the key on this computer. Check that novig-bot/state is writable.'
+  could_not_save: 'The bot could not save the key on this computer. Check that novig-bot/state is writable.',
+  not_connected: 'Connect your Novig key first (Live trading), then create the trading key.',
+  invalid_amount: 'Enter a dollar amount from $1 to $1,000, in whole cents.',
+  confirm_required: 'Confirm the transfer to continue.',
+  ACCOUNT_RULE_REFUSED: 'Novig refused: the account may already have 10 subaccounts, or a rule blocks opening one.',
+  KYC_REQUIRED: 'Novig needs your identity check (KYC) finished before it opens a subaccount or moves money.',
+  INSUFFICIENT_FUNDS: 'Your Novig balance does not cover that amount.'
 };
 const nvcMsg = c => NVC_ERR[c] || 'Something went wrong (' + esc(String(c || 'unknown').slice(0, 40)) + ').';
 function nvcStatus(kind, html, retry){ const el = $('nvc-st'); el.dataset.k = kind || ''; el.innerHTML = html || ''; $('nvc-retry').hidden = !retry; }
@@ -12884,6 +12891,26 @@ function nvSendUnit(v){
     if (NVB.st){ await nvLoadBot(); if (view === 'plays') renderPlays(); }
   }, 900);
 }
+// Create trading key / Add money: Novig's Profile key is a management key and can never place an order, so the local bot opens the bot's own subaccount
+// and trading key with it (scripts/novig_bot/subaccount.py) and moves the amount typed here into it. Money moves only after the confirm below.
+async function nvcTradingKey(){
+  const has = !!(NVB.st && NVB.st.trading_key);
+  const raw = window.prompt(has ? 'Add money to the Vault bot subaccount. Amount in dollars, moved from your main Novig balance:' : 'Create the bot’s trading key. Novig opens a Vault bot subaccount with its own wallet. How many dollars should move into it from your main Novig balance? (0 to fund it later)', has ? '' : '50');
+  if (raw == null) return;
+  const amt = Number(String(raw).replace(/[$,\s]/g, ''));
+  if (!(amt >= 0) || amt > 1000){ window.alert(nvcMsg('invalid_amount')); return; }
+  if (amt > 0 && !window.confirm('Move $' + amt.toFixed(2) + ' from your main Novig balance to the Vault bot subaccount' + (has ? '' : ', and switch live trading to its trading key') + '? The bot’s caps still decide what it spends.')) return;
+  if (amt === 0 && !window.confirm('Create the Vault bot subaccount and trading key with no money in it yet?')) return;
+  let j = null;
+  try {
+    const r = await fetch(NVC_BASE + '/trading_key', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(amt > 0 ? {fund_usd: amt, confirm: true} : {}), cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer'});
+    j = await r.json().catch(() => null); if (!r.ok || !j || !j.ok) throw j;
+  } catch (e) { window.alert(j && j.error ? nvcMsg(j.error) : 'Could not reach your local bot. Start it with: ' + NVC_CMD); return; }
+  const tr = j.transfer, st = !tr ? 'No money moved.' : tr.status === 'Applied' ? '$' + Number(tr.amount).toFixed(2) + ' moved.' : tr.status === 'Rejected' ? 'Novig rejected the transfer, so no money moved.' : 'Novig accepted the transfer and is still applying it.';
+  window.alert((j.created ? 'Trading key created (Vault bot subaccount ····' + j.key_tail + '). ' : '') + st + ' Live trading now orders with this key. The recorder picks it up when it next restarts.');
+  await nvLoadBot();
+  if (view === 'plays') renderPlays();
+}
 async function nvcLiveOff(){
   if (!window.confirm('Turn off live trading? The bot stops placing orders at the next lock. Your read-only connection stays.')) return;
   let j = null;
@@ -12903,7 +12930,7 @@ async function nvcDisconnect(){
 }
 $('v-plays').addEventListener('click', e => {
   const b = e.target.closest('[data-nv]'); if (!b) return;
-  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect(); else if (b.dataset.nv === 'live-off') nvcLiveOff();
+  if (b.dataset.nv === 'connect') nvcOpen(); else if (b.dataset.nv === 'disconnect') nvcDisconnect(); else if (b.dataset.nv === 'live-off') nvcLiveOff(); else if (b.dataset.nv === 'tkey') nvcTradingKey();
 });
 $('nvc-form').addEventListener('submit', e => { e.preventDefault(); nvcSubmit(); });
 $('nvc-retry').addEventListener('click', nvcSubmit);

@@ -176,7 +176,10 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         try:
             geo = reader.geolocation()
         except ReadError as e:
-            geo = {'code': 'READ_FAILED ' + str(e.reason), 'expiresAt': None}
+            if e.reason == 'SCOPE_INSUFFICIENT':      # a trading key may not read the account's location check: let Novig judge each order (451 = refused, no money moves)
+                geo = {'code': None, 'expiresAt': None, 'unread': 'not readable with this key'}
+            else:
+                geo = {'code': 'READ_FAILED ' + str(e.reason), 'expiresAt': None}
         led['geo'] = dict(geo, read_at=int(now))
         if geo.get('code') and not halted:            # orders would answer 451: place none, and say why
             halted = 'location check: %s' % geo['code']
