@@ -40,6 +40,7 @@
     NBA_7PRESET_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central (was Dec 19): moved back with NBA_SHARED_CAP_SINCE so the Dec 10-18 7 Presets back-adds count (owner's decision, Dec 20)
     NBA_SHARED_CAP_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central: nba-m6-edge and nba-7preset share one cap, SHARED_CAP a night, SHARED_PER_GAME per game, 1 per player across both, M6 Edge first in each game (owner's decision Dec 20, re-marked back to Dec 10: docs/nba-m6-edge-prereg.md)
     SHARED_CAP: 10,
+    SHARED_CAP_NIGHT: { '2026-12-21': 14 },   // one-night overrides of SHARED_CAP, by Central night: Dec 21 raised to 14 at 7:10 PM CT so the 9:00 and 9:30 PM games (2 per game) can lock after the early games used all 10 (owner's decision; back to 10 from Dec 22)
     SHARED_PER_GAME: 2,
     NBA_M6_CAP2_SINCE: 1797660000, // Dec 19, 2026 12:00 AM Central: nba-m6-edge goes from 5 a night to 10 a night with at most 2 per game (owner's decision, docs/nba-m6-edge-prereg.md addendum). Set to Dec 19 so the Dec 19 back-add (no M6 play locked that night: prop_rules crash) is judged under it; nights before keep 5, no per-game limit
     PRESET7_NIGHTLY_CAP: 8,         // most nba-7preset plays a night (null = no limit)
@@ -564,7 +565,7 @@
         inGame[k] = (inGame[k] || 0) + 1; kept.push(p);
       });
       const g = {}; kept.forEach(p => (g[p.start] || (g[p.start] = [])).push(p));
-      let slots = GATES.SHARED_CAP;
+      let slots = sharedCapOf(nightOf(list[0].start));
       Object.keys(g).map(Number).sort((a, b) => a - b).forEach(start => {
         const rs = g[start], lock = start - GATES.NBA_LOCK_MIN * 60;
         const early = rs.filter(p => p.firstSeen <= lock).sort(ord), late = rs.filter(p => p.firstSeen > lock).sort((a, b) => a.firstSeen - b.firstSeen);
@@ -576,6 +577,7 @@
     return out;
   }
   const sharedNight = start => start >= GATES.NBA_SHARED_CAP_SINCE;
+  const sharedCapOf = nk => { const o = GATES.SHARED_CAP_NIGHT && GATES.SHARED_CAP_NIGHT[nk]; return Number.isFinite(o) ? o : GATES.SHARED_CAP };
   const sharedPri = rule => rule === 'nba-m6-edge' ? 0 : 1;
   const m6RowEdge = p => p.first && p.first.m6Edge != null ? p.first.m6Edge : (p.first && p.first.worst != null ? p.first.worst : -9);
 
@@ -868,8 +870,9 @@
     cs.forEach(c => (by[nightOf(c.start)] || (by[nightOf(c.start)] = [])).push(c));
     const demote = (c, why) => { c.tier = 'pass'; if (c.rule === 'nba-m6-edge') c.m6Capped = true; else c.p7Capped = true; delete c.rule; c.reasons = [why]; c.cautions = c.gateCautions || [] };
     const candKey = c => [c.row.pid, c.row.mkt, c.row.line, c.side].join('|');
-    const cap = GATES.SHARED_CAP, perG = GATES.SHARED_PER_GAME;
+    const perG = GATES.SHARED_PER_GAME;
     for (const [k, list] of Object.entries(by)) {
+      const cap = sharedCapOf(k);
       const logged = done[k] || new Set(), pids = new Set(takenPid[k] || []), games = { ...(takenGame[k] || {}) };
       const open = list.filter(c => !logged.has(candKey(c))).sort((a, b) => a.start - b.start || shRank(a, b));
       open.forEach(c => { c.capLock = gameLockOf(c) });
