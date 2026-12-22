@@ -1379,6 +1379,16 @@ def commit(root):
         # Catching only Exception let it kill the Record step, skip the snapshot commit and skip Hand off.
         print('v2 lock skipped', type(e).__name__, str(e)[:200], flush=True)
         flag_lock_failure('v2 lock raised ' + type(e).__name__ + ': ' + str(e)[:200])
+    try:                                                    # the Novig bot's balance between locks (scripts/novig_bot/at_lock.py wallet), after the lock so it can never delay one
+        ws = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
+        if ws not in sys.path:
+            sys.path.insert(0, ws)
+        from scripts.novig_bot import at_lock
+        out = at_lock.wallet(root)
+        if out:
+            print(out, flush=True)
+    except Exception as e:
+        print('novig wallet skipped', type(e).__name__, flush=True)
     git = ['git', '-C', root]
     extra = [p for p in ('novig', 'track.json', 'results', 'bets', 'leans', 'gpicks', 'xstats', 'season_types.json', 'v2_nba_locks.jsonl', 'board_lock.json') if os.path.exists(os.path.join(root, p))]
     subprocess.run(git + ['add', '-A', 'snapshots', 'status.json'] + extra, check=True)
