@@ -105,15 +105,17 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                caps['max_per_market_usd'] - L.spent(led, mode, lambda r: r.get('market_id') == mk['marketId']),
                caps['max_per_night_usd'] - L.spent(led, mode, lambda r: night_of(r['start']) == night_of(play['start'])),
                caps['max_open_usd'] - L.spent(led, mode, lambda r: r.get('filled') and not r.get('settled')))
-    # The most the bot pays (price + fee): the play's stored model fair when it has one (owner's rule, Dec 21 2026: buy whenever Novig is
-    # under fair, even above the sportsbook price the play was logged at), else the logged price as before. Never an invented number.
+    # The most the bot pays (price + fee): the play's stored model fair plus cfg fair_buffer when it has one (owner's rules: Dec 21 2026, buy up to fair even
+    # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
     f = play.get('first') or {}
     fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
     ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
+    buf = cfg.get('fair_buffer', 0.0) if ceiling_src == 'fair' else 0.0
+    ceiling = min(ceiling + buf, 1.0)
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
-               ceiling_src=ceiling_src, fee_coef=coef, t=int(now), rule=play.get('rule'))
+               ceiling_src=ceiling_src, fair_buffer=buf, fee_coef=coef, t=int(now), rule=play.get('rule'))
     if pr.get('gid'):
         row['gid'] = pr['gid']
     if halted:
@@ -126,11 +128,12 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why and ceiling_src == 'fair':
-        why = 'no ask at or under the fair price'
+        why = 'no ask within %g pt of the fair price' % (buf * 100) if buf else 'no ask at or under the fair price'
     if why:
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
-    return dict(row, action='order', net=round(ceiling - avg - fee, 4), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    # net = what the play is worth to us minus what it costs, so a play bought inside the buffer shows a small minus
+    return dict(row, action='order', net=round(ceiling - buf - avg - fee, 4), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
@@ -254,7 +257,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     out = []
     best = getattr(args, 'pool', None) is not None and cfg['pick'] == 'best_price'
-    if best:                                             # price every qualifier first, then buy in tip order, biggest edge under fair first
+    if best:                                             # price every qualifier first, then buy in tip order, biggest edge against fair first
         quoted = []
         for play, trg in P.plays(args.pool, cfg):
             try:

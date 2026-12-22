@@ -914,7 +914,7 @@
   }
   /* From NBA_BEST_PRICE_SINCE the gates never lock an M6 Edge or 7 Presets play: they have no fresh Novig price. A candidate stays a Play only when the lock
      already logged it; every other one is a Pass that says what it is waiting for. */
-  const BEST_WHY = 'Qualifies for M6 Edge or 7 Presets. It becomes a Play only if Novig is under our fair price, after the fee, when it locks 15 minutes before tip. Best priced first, up to 2 a game and 10 a night.';
+  const BEST_WHY = 'Qualifies for M6 Edge or 7 Presets. It becomes a Play only if Novig is no more than 1 point over our fair price, after the fee, when it locks 15 minutes before tip. Best priced first, up to 2 a game and 10 a night.';
   function capBest(cs, X) {
     if (!cs.length) return;
     const logged = new Set(), key = (night, pr) => [night, pr.pid, pr.mkt, pr.line, pr.side].join('|');
