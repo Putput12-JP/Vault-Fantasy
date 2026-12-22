@@ -32,6 +32,8 @@ on:
       - 'tests/test_lock_v2_plays.py'
       - 'tests/test_lock_v2_sparse.py'
       - 'tests/test_novig_at_lock.py'
+      - 'tests/test_novig_recorder_imports.py'
+      - 'scripts/novig_client.py'
       - 'scripts/novig_bot/**'
       - 'scripts/polymarket_bot/**'
       - 'novig-bot/config.json'
@@ -67,3 +69,5 @@ jobs:
         run: node --test tests/v2_stale_banner.test.mjs
       - name: Prop close regrade, ledger snapshot guard, T-15 lock from the workflow's sparse checkout, and the sharp-data publish
         run: python3 -m unittest tests.test_sharp_v2_data tests.test_sharp_v2_forward tests.test_lock_v2_plays tests.test_lock_v2_sparse tests.test_novig_at_lock tests.test_publish_sharp_data tests.test_check_sharp_freshness tests.test_nba_7preset tests.test_polymarket_bot tests.test_nba_prop_rules
+      - name: The Novig bot imports from the recorder's sparse checkout (lazy imports included)
+        run: pip install -q cryptography requests && python3 -m unittest tests.test_novig_recorder_imports
