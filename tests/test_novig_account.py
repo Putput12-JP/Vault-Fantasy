@@ -498,7 +498,7 @@ class LiveConnect(Connect):
         a = FakeArm()
         self.start(http=exchange(self.key, self.calls, production=True), arm=a)
         st, _, body, raw = self.send('/connect', self.live())
-        self.assertEqual((st, body), (200, {'ok': True, 'connected': True, 'host_kind': 'production', 'live': True}))
+        self.assertEqual((st, body), (200, {'ok': True, 'connected': True, 'host_kind': 'production', 'live': True, 'trading_key': False}))
         self.assertEqual(a.calls, [('arm', KID, True)])
         self.assertNotIn(self.pem.encode(), raw); self.assertNotIn(KID.encode(), raw)
         self.assertIn('novig_live.json', self.files())
@@ -656,6 +656,116 @@ class LiveSettings(unittest.TestCase):
         class Missing:
             status_code = 404
         self.assertIsNone(S.read_firestore(get=lambda u: Missing()))
+
+
+class TradingKey(LiveConnect):
+    """POST /trading_key: the management key opens the bot's subaccount and trading key (Novig's Profile key can never place an order: 403
+    SCOPE_INSUFFICIENT on the first live order, Dec 21 2026), funds it with the confirmed amount, and the TRADING key goes to the recorder."""
+    TKID = '01a2bbbb-0000-7000-8000-00000000abcd'
+
+    def novig(self, transfer_status='Applied', open_code=201, subs=None):
+        self.subs = [] if subs is None else subs
+        self.opened, self.transfers = [], []
+        base = exchange(self.key, self.calls, production=True)
+        from cryptography.hazmat.primitives import serialization as ser
+
+        def http(method, url, headers, data):
+            path = url.split('novig.com', 1)[1].split('?')[0]
+            if path == '/v3/account/subaccounts' and method == 'GET':
+                return 200, list(self.subs)
+            if path == '/v3/account/subaccounts' and method == 'POST':
+                b = json.loads(data)
+                ser.load_pem_public_key(b['publicKey'].encode())             # a real SPKI PEM, never a private key
+                self.assertNotIn('PRIVATE', b['publicKey'])
+                self.opened.append(b)
+                if open_code != 201:
+                    return open_code, {'code': 'ACCOUNT_RULE_REFUSED', 'message': 'too many'}
+                self.subs.append({'keyId': self.TKID, 'label': b['label'], 'balance': '0.00000'})
+                return 201, {'keyId': self.TKID, 'label': b['label'], 'balance': '0.00000'}
+            if path == '/v3/account/subaccounts/%s/transfer' % self.TKID:
+                b = json.loads(data)
+                self.transfers.append(b)
+                if transfer_status == 'Applied':
+                    self.subs[-1]['balance'] = b['amount']
+                return 202, {'transferId': 'tr1', 'status': 'Requested', 'amount': b['amount']}
+            if path == '/v3/account/subaccounts/%s/transfers/tr1' % self.TKID:
+                return 200, {'transferId': 'tr1', 'status': transfer_status}
+            return base(method, url, headers, data)
+        return http
+
+    def connect(self, a, **kw):
+        self.start(http=self.novig(**kw), arm=a)
+        st, _, body, _ = self.send('/connect', self.live())
+        self.assertEqual(st, 200)
+
+    def test_opens_funds_and_arms_the_trading_key(self):
+        a = FakeArm()
+        self.connect(a)
+        st, _, body, raw = self.send('/trading_key', {'fund_usd': 50, 'confirm': True})
+        self.assertEqual(st, 200, body)
+        self.assertEqual((body['created'], body['live'], body['key_tail'], body['label'], body['balance_usd'], body['transfer']),
+                         (True, True, 'abcd', 'Vault bot', 50.0, {'status': 'Applied', 'amount': '50.00000'}))
+        self.assertEqual([(o['label'], o['algorithm']) for o in self.opened], [('Vault bot', 'Ed25519')])
+        self.assertEqual((self.transfers[0]['direction'], self.transfers[0]['amount']), ('fund', '50.00000'))
+        self.assertEqual(a.calls[-1], ('arm', self.TKID, True))           # the recorder gets the trading key, not the management key
+        self.assertNotIn(b'PRIVATE', raw); self.assertNotIn(self.TKID.encode(), raw)
+        k = os.path.join(self.dir, 'trading', 'novig_key.pem')
+        self.assertEqual(oct(os.stat(k).st_mode & 0o777), '0o600')
+        st, _, s, _ = self.send('/state', method='GET')
+        self.assertEqual(s['trading_key'], {'key_tail': 'abcd', 'label': 'Vault bot', 'balance_usd': 50.0})
+        # again: no second subaccount, a top-up only
+        st, _, body, _ = self.send('/trading_key', {'fund_usd': '10', 'confirm': True})
+        self.assertEqual((st, body['created'], len(self.opened), len(self.transfers)), (200, False, 1, 2))
+        # a later live Connect arms the trading key too
+        st, _, body, _ = self.send('/connect', self.live())
+        self.assertEqual((body['trading_key'], a.calls[-1]), (True, ('arm', self.TKID, True)))
+
+    def test_money_needs_confirm_and_a_sane_amount(self):
+        a = FakeArm()
+        self.connect(a)
+        for bad in ({'fund_usd': 50}, {'fund_usd': 50, 'confirm': 'yes'}):
+            st, _, body, _ = self.send('/trading_key', bad)
+            self.assertEqual((st, body['error']), (400, 'confirm_required'))
+        for amt in (-5, 'abc', 5000, 1.234, True):
+            st, _, body, _ = self.send('/trading_key', {'fund_usd': amt, 'confirm': True})
+            self.assertEqual((st, body['error']), (400, 'invalid_amount'), amt)
+        self.assertEqual((self.opened, self.transfers), ([], []))
+
+    def test_no_money_still_opens_the_key(self):
+        a = FakeArm()
+        self.connect(a)
+        st, _, body, _ = self.send('/trading_key', {})
+        self.assertEqual((st, body['created'], body['transfer']), (200, True, None))
+        self.assertEqual(self.transfers, [])
+
+    def test_novig_refusal_arms_nothing(self):
+        a = FakeArm()
+        self.connect(a, open_code=400)
+        n = len(a.calls)
+        st, _, body, _ = self.send('/trading_key', {'fund_usd': 50, 'confirm': True})
+        self.assertEqual((st, body['error']), (400, 'ACCOUNT_RULE_REFUSED'))
+        self.assertEqual((len(a.calls), self.transfers), (n, []))
+        self.assertFalse(os.path.exists(os.path.join(self.dir, 'trading', 'novig_key.pem')))
+
+    def test_needs_a_saved_connection(self):
+        self.start(http=self.novig(), arm=FakeArm())
+        st, _, body, _ = self.send('/trading_key', {})
+        self.assertEqual((st, body['error']), (400, 'not_connected'))
+
+    def test_a_key_closed_on_novig_is_replaced(self):
+        a = FakeArm()
+        self.connect(a)
+        self.send('/trading_key', {})
+        self.subs.clear()                                                   # revoked on Novig's site
+        st, _, body, _ = self.send('/trading_key', {})
+        self.assertEqual((st, body['created'], len(self.opened)), (200, True, 2))
+
+    def test_disconnect_keeps_the_trading_key(self):
+        a = FakeArm()
+        self.connect(a)
+        self.send('/trading_key', {})
+        self.send('/disconnect')
+        self.assertTrue(os.path.exists(os.path.join(self.dir, 'trading', 'novig_key.pem')))
 
 
 class SettingsRoutes(LiveConnect):
