@@ -11,7 +11,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     const h = src(f), nv = slice(h);
     assert.ok(nv.length > 500, 'Novig block present');
     assert.match(nv, /127\.0\.0\.1:8766\/state/);
-    assert.match(nv, /python3 -m scripts\.novig_bot serve/);
+    assert.match(nv, /bash novig-bot\/serve\.sh/);
     assert.match(nv, /scripts\/novig_setup\.py/);
     assert.match(nv, /Not connected/);
     // the panel itself has no input for a key, stores nothing and sends nothing: the key form is the separate #nvconnect dialog (tested below)
@@ -52,12 +52,12 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.ok(js.length > 1500 && dlg.length > 800, 'connect block and dialog present');
     // the key goes to the local bot only, and is never kept
     assert.match(js, /NVC_BASE = 'http:\/\/127\.0\.0\.1:8766'/);
-    assert.deepEqual([...js.matchAll(/fetch\(([^,]+),/g)].map(m => m[1].trim()), ['NVC_BASE + \'/connect\'', 'NVC_BASE + \'/disconnect\'']);
+    assert.deepEqual([...js.matchAll(/fetch\(([^,]+),/g)].map(m => m[1].trim()), ['/connect', '/unit', '/trading_key', '/trading_withdraw', '/live_off', '/disconnect'].map(x => "NVC_BASE + '" + x + "'"));
     assert.doesNotMatch(js, /localStorage|sessionStorage|document\.cookie|indexedDB|history\.(push|replace)State|location\.(hash|search|href)|navigator\.sendBeacon|XMLHttpRequest|console\./);
     assert.match(js, /credentials: 'omit'/);
     assert.match(js, /invalid_pem[^]*key_rejected[^]*network/);
     assert.match(js, /nvcClear\(\);\s+nvcStatus\(\);\s+const d = \$\('nvconnect'\)/, 'closing clears the inputs');
-    assert.match(js, /python3 -m scripts\.novig_bot serve/);
+    assert.match(js, /bash novig-bot\/serve\.sh/);
     assert.match(js, /id="nvc-retry"|nvc-retry/);
     assert.match(js, /await nvLoadBot\(\);\s+if \(view === 'plays'\) renderPlays\(\)/, 'success refreshes /state');
     // form fields
@@ -99,7 +99,9 @@ test('Bot balance: newest reading wins, sits above the plays table, and tracks b
   assert.equal(nvMonitor(true), '');
   NVL.d = {last_mode: 'live', rows: {}};
   assert.match(nvMonitor(true), /not read yet/);
-  assert.match(nvPanel(), /The recorder does not need it/); assert.match(nvChip(), /on the recorder/);
+  assert.equal(nvPanel(), '', 'the controls live under the balance');
+  for (const k of ['connect', 'tkey', 'tout', 'live-off']) assert.match(nvMonitor(true), new RegExp('data-nv="' + k + '"'), k + ' shows with the bot off');
+  assert.doesNotMatch(nvMonitor(true), /serve\.sh/); NVB.ask = 'tout'; assert.match(nvMonitor(true), /Withdraw needs the bot on your Mac[^]*serve\.sh/); NVB.ask = null; assert.match(nvChip(), /on the recorder/);
   NVL.d.wallet = {at: 100, cash_usd: 90};
   NVL.w = {at: 200, cash_usd: 95.5, hist: [[86400, 100, 100, 0], [86500, 98, 93, 5], [172800, 95.5, 95.5, 0]]};
   assert.match(nvMonitor(true), /\$95\.50/);
