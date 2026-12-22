@@ -81,8 +81,10 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.match(r, /\$\{byRule\}<\/tbody><\/table>\$\{archHtml\}/, 'the drawer sits under the main table');
     assert.match(r, /NPL_ARCH\.map\(/); assert.match(r, /const rules = NPL_RULES\.filter\(r => r\[0\] !== 'all'\)/);
     assert.doesNotMatch(r, /\u2014/, 'no em dash in the Plays copy');
-    // the open list, By day and Settled list all read `all` or `rs` (derived from `all`), never the archive
-    assert.match(r, /const open = all\.filter\(/); assert.match(r, /const rs = all\.filter\(/);
+    // the open list, By day and Settled list all read `all` or `rs` (or `cur`, both from `all`), never the archive
+    assert.match(r, /const open = all\.filter\(/); assert.match(r, /rs = cur\.filter\(inF\)/);
+    assert.match(r, /const cur = all\.filter\(p => !nplOld\(p\)\), old = all\.filter\(nplOld\)/, 'the headline is the rule from Dec 22; the old rule sits below it');
+    assert.match(r, /A = nplStats\(cur\)/); assert.match(r, /oS = nplStats\(old\)/);
     const afterArch = r.slice(r.indexOf('const archRows'));
     assert.ok(!/\barch\b\.(filter|map)/.test(afterArch.slice(afterArch.indexOf('// by day'))), 'nothing after the drawer reads the archive');
   });

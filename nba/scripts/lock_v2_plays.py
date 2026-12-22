@@ -282,6 +282,7 @@ def _lock_now(board_path, now, workspace, repo, log_path):
             print('v2 lock restore skipped', type(e).__name__, str(e)[:200], flush=True)
         node = shutil.which('node') or 'node'
         # Combine the nba-data log and any local fallback so capNba sees already-locked slots.
+        picks = _novig_picks(tmp, data_dir, now, log_path, workspace, node)
         lock_arg = []
         combined = None
         if log_path or os.path.isfile(lock_log_fallback_path()):
@@ -292,7 +293,7 @@ def _lock_now(board_path, now, workspace, repo, log_path):
                     f.write(json.dumps(e, separators=(',', ':')) + '\n')
             lock_arg = ['--lock-log=' + combined]
         for tier in ('play', 'watch', 'pass'):
-            extra = ['--tier=' + tier] if tier != 'play' else ['--novig-pool=' + os.path.join(tmp, 'novig_pool.json')]
+            extra = ['--tier=' + tier] if tier != 'play' else (['--novig-picks=' + picks] if picks else [])
             r = _run([node, os.path.join(workspace, 'scripts/track-v2-plays.mjs'),
                       '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--no-refetch=1', *lock_arg, *extra],
                      cwd=workspace)
@@ -318,6 +319,25 @@ def _lock_now(board_path, now, workspace, repo, log_path):
             _novig_dry_finish(nv)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _novig_picks(tmp, data_dir, now, log_path, workspace, node):
+    """The night's Plays rule from Dec 22 2026: list every M6 Edge and 7 Presets qualifier in its lock window, price them on Novig (public books, no key), and
+    write the picks, best price first, for the tracker to log. Returns the picks file, or None. A failure means no new play this poll, never a stopped lock."""
+    if not log_path or os.environ.get('NOVIG_DRY_AT_LOCK', '1') == '0':
+        return None
+    try:
+        pool = os.path.join(tmp, 'novig_pool.json')
+        r = _run([node, os.path.join(workspace, 'scripts/track-v2-plays.mjs'), '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--novig-pool=' + pool], cwd=workspace)
+        if r.returncode != 0:
+            print('::warning title=Novig picks::could not list the qualifiers: ' + (r.stderr or r.stdout or '')[-300:].replace('\n', ' '), flush=True)
+        if workspace not in sys.path:
+            sys.path.insert(0, workspace)
+        from scripts.novig_bot import at_lock
+        return at_lock.pick(os.path.join(tmp, 'v2_plays.json'), now, os.path.dirname(log_path), workspace, os.path.join(tmp, 'novig_picks.json'))
+    except Exception as e:
+        print('::warning title=Novig picks::no picks this poll: %s %s' % (type(e).__name__, str(e)[:200]), flush=True)
+        return None
 
 
 def _novig_dry_start(plays_path, now, log_path, workspace):

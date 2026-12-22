@@ -183,6 +183,66 @@ def settle_live(plays_path, state_path):
         L.save(state_path, led)
 
 
+PICK_S = 60
+
+
+def picked(rows, state):
+    """The frozen qualifiers the pick pass chose (its ledger holds one row per pick), each with that row."""
+    led = L.load(state)['rows']
+    return [(p, led[k]) for p in rows for k in [L.key('dry', p['prop'], p['start'])] if k in led]
+
+
+def _american(p):
+    return -round(100 * p / (1 - p)) if p >= .5 else round(100 * (1 - p) / p)
+
+
+def pick(plays_path, poll_t, data_root, workspace, out_path, run_fn=None, timeout=PICK_S):
+    """Choose this poll's Plays: price the frozen qualifiers on Novig's public books and keep the best, by pool.py's caps. The picks live in the dry ledger, so a
+    slot stays taken across polls. Writes the picks as ledger rows priced at Novig's ask plus fee, and returns out_path. The live bot then buys from these.
+    The bot's loss stop and kill switch do not apply here: they stop bets, not the record of the rule."""
+    import json
+    state = os.path.join(data_root, LEDGER)
+    rows = freeze_pool(os.path.join(os.path.dirname(plays_path), 'novig_pool.json'), data_root, poll_t)
+    if rows:
+        tmp = tempfile.mkdtemp(prefix='novig-pick-')
+        cfg = {}
+        src = os.path.join(workspace, 'novig-bot', 'config.json')
+        if os.path.isfile(src):
+            with open(src) as f:
+                cfg = json.load(f)
+        cfg.update(kill_switch=False, pick='best_price', caps_units=dict(cfg.get('caps_units') or {}, daily_loss_stop=1e6, open=1e6))
+        path = os.path.join(tmp, 'config.json')
+        with open(path, 'w') as f:
+            json.dump(cfg, f)
+        box = {}
+
+        def work():
+            try:
+                box['out'] = (run_fn or run)(plays_path, poll_t, state, path, pool=rows)
+            except BaseException as e:
+                box['out'] = 'novig picks failed %s %s' % (type(e).__name__, str(e)[:200])
+            finally:
+                shutil.rmtree(tmp, ignore_errors=True)
+                _running.release()
+        if _running.acquire(blocking=False):             # never beside a bot pass: both write novig/
+            th = threading.Thread(target=work, name='novig-pick', daemon=True)
+            th.start()
+            th.join(timeout)
+            print('picks:', box.get('out', 'still pricing after %ds' % timeout), flush=True)
+        else:
+            shutil.rmtree(tmp, ignore_errors=True)
+            print('picks: a bot pass is still running, no new picks this poll', flush=True)
+    out = []
+    for p, r in picked(rows, state):
+        cost = round(r['avg_px'] + r['avg_fee'], 4)
+        row = json.loads(json.dumps(p))
+        row['first'].update(us=row['first'].get('price'), price={'am': _american(cost), 'p': cost, 'book': 'Novig', 'ask': r['avg_px'], 'fee': r['avg_fee'], 'kal': False})
+        out.append(row)
+    with open(out_path, 'w') as f:
+        json.dump(out, f)
+    return out_path
+
+
 def freeze_pool(path, data_root, poll_t):
     """This poll's qualifiers, frozen per game. A missing or broken list means no new games: the bot buys nothing from them, never the other rule's picks."""
     import json
@@ -209,7 +269,7 @@ def start(plays_path, poll_t, data_root, workspace):
         tmp = tempfile.mkdtemp(prefix='novig-dry-')      # outside nba-data, so a slow run never leaves the copy in a commit
         snap = os.path.join(tmp, 'v2_plays.json')
         shutil.copy(plays_path, snap)
-        for f in ('v2_passed.json', 'v2_watch.json', 'novig_pool.json'):
+        for f in ('v2_passed.json', 'v2_watch.json'):
             src = os.path.join(os.path.dirname(plays_path), f)
             if os.path.isfile(src):
                 shutil.copy(src, os.path.join(tmp, f))
@@ -228,7 +288,8 @@ def start(plays_path, poll_t, data_root, workspace):
         nonlocal live
         try:
             note = ''
-            pool = freeze_pool(os.path.join(tmp, 'novig_pool.json'), data_root, poll_t)
+            # the bot buys the Plays the lock just picked, and only those, so the page and the bot cannot disagree
+            pool = [p for p, _ in picked(P.freeze(os.path.join(data_root, P.FILE), None, poll_t), os.path.join(data_root, LEDGER))]
             if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
                 st = S.read_remote(data_root)
                 if st is None or not st['live']:

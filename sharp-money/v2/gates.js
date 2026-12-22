@@ -39,6 +39,8 @@
        Ranking that fills the cap: presets matched (most first), then Agree (signals agreeing, missing = 0), then Grade v2 points on the side, then blended edge at the stored price, then the better (lower) price, then id. */
     NBA_7PRESET_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central (was Dec 19): moved back with NBA_SHARED_CAP_SINCE so the Dec 10-18 7 Presets back-adds count (owner's decision, Dec 20)
     NBA_SHARED_CAP_SINCE: 1796882400, // Dec 10, 2026 12:00 AM Central: nba-m6-edge and nba-7preset share one cap, SHARED_CAP a night, SHARED_PER_GAME per game, 1 per player across both, M6 Edge first in each game (owner's decision Dec 20, re-marked back to Dec 10: docs/nba-m6-edge-prereg.md)
+    NBA_BEST_PRICE_SINCE: 1797919200, // Dec 22, 2026 12:00 AM Central (owner's decision, Dec 22): either rule, best Novig price first. The T-15 lock prices every
+                         // M6 Edge and 7 Presets qualifier on Novig and logs its picks (scripts/novig_bot/at_lock.py pick); nothing else logs one. Same caps. Forward only.
     SHARED_CAP: 10,
     SHARED_CAP_NIGHT: { '2026-12-21': 14 },   // one-night overrides of SHARED_CAP, by Central night: Dec 21 raised to 14 at 7:10 PM CT so the 9:00 and 9:30 PM games (2 per game) can lock after the early games used all 10 (owner's decision; back to 10 from Dec 22)
     SHARED_PER_GAME: 2,
@@ -576,6 +578,7 @@
     }
     return out;
   }
+  const bestNight = start => sharedNight(start) && start >= GATES.NBA_BEST_PRICE_SINCE;
   const sharedNight = start => start >= GATES.NBA_SHARED_CAP_SINCE;
   const sharedCapOf = nk => { const o = GATES.SHARED_CAP_NIGHT && GATES.SHARED_CAP_NIGHT[nk]; return Number.isFinite(o) ? o : GATES.SHARED_CAP };
   const sharedPri = rule => rule === 'nba-m6-edge' ? 0 : 1;
@@ -706,7 +709,7 @@
     });
     const picked = Object.values(pick).map(x => x.c);
     /* Every M6 Edge / 7 Presets qualifier before the shared cap cuts any, with one fair for its own side (r[9] is the fair of the model's side r[1]).
-       Only the Novig bot's pick list reads this (track-v2-plays.mjs novigPool); the Plays list is still what capShared keeps. */
+       The T-15 lock's pick list reads this (track-v2-plays.mjs novigPool). */
     picked.forEach(c => {
       const r = c.ruleRow;
       if ((c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && sharedNight(c.start) && r && r[9] != null)
@@ -715,7 +718,8 @@
     capReb(picked.filter(c => c.rule === 'nba-reb-a'), X);
     capM6(picked.filter(c => c.rule === 'nba-m6-edge' && !sharedNight(c.start)), X);
     capP7(picked.filter(c => c.rule === 'nba-7preset' && !sharedNight(c.start)), X);
-    capShared(picked.filter(c => (c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && sharedNight(c.start)), X);
+    capShared(picked.filter(c => (c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && sharedNight(c.start) && !bestNight(c.start)), X);
+    capBest(picked.filter(c => (c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && bestNight(c.start)), X);
   }
   /* nba-reb-a nightly cap: see the rule list above. */
   const REB_CAP_WHY = 'Outside tonight\u2019s top ' + REB_CAP + ' rebounds plays (ranked by grade, then the model\u2019s edge over the market). The rebounds rule is capped at ' + REB_CAP + ' a night.';
@@ -907,6 +911,19 @@
         left = Math.max(0, left - gs.length);
       });
     }
+  }
+  /* From NBA_BEST_PRICE_SINCE the gates never lock an M6 Edge or 7 Presets play: they have no fresh Novig price. A candidate stays a Play only when the lock
+     already logged it; every other one is a Pass that says what it is waiting for. */
+  const BEST_WHY = 'Qualifies for M6 Edge or 7 Presets. It becomes a Play only if Novig is under our fair price, after the fee, when it locks 15 minutes before tip. Best priced first, up to 2 a game and 10 a night.';
+  function capBest(cs, X) {
+    if (!cs.length) return;
+    const logged = new Set(), key = (night, pr) => [night, pr.pid, pr.mkt, pr.line, pr.side].join('|');
+    Object.values((X.L && X.L.plays) || {}).concat(lockLogRows(X)).forEach(r => { if (r && r.prop && (r.rule === 'nba-m6-edge' || r.rule === 'nba-7preset')) logged.add(key(nightOf(r.start), r.prop)) });
+    cs.forEach(c => {
+      if (logged.has(key(nightOf(c.start), { ...c.row, side: c.side }))) return;
+      c.tier = 'pass'; if (c.rule === 'nba-m6-edge') c.m6Capped = true; else c.p7Capped = true;
+      delete c.rule; c.reasons = [BEST_WHY]; c.cautions = c.gateCautions || [];
+    });
   }
   /* A stored rule row re-scored from its own fields (heldBack): a price, and an NBA prop inside the early-call window. */
   function ruleHeld(p) {

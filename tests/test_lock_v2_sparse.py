@@ -31,6 +31,33 @@ def workflow_sparse_list():
     return [l.strip() for l in m.group(1).splitlines() if l.strip()]
 
 
+# From Dec 22 2026 the lock prices each qualifier on Novig before it logs a Play. This stands in for Novig's public books: python runs it at startup.
+FAKE_NOVIG = '''
+import io, json, time, urllib.request
+time.time = lambda: %d.0
+MK = [('m1', 'Play Er 24.5 POINTS', 'POINTS', '24.5'), ('m6', 'Quest Quinn 2.5 THREE_POINTERS_MADE', 'THREE_POINTERS_MADE', '2.5')]
+def urlopen(req, timeout=None):
+    url = req.full_url
+    if '/events?' in url:
+        d = {'items': [{'eventId': 'e1', 'description': 'DET @ BOS', 'status': 'OPEN_PREGAME', 'startsTs': 1800000600000}]}
+    elif '/markets?' in url:
+        d = {'items': [{'marketId': i, 'description': n, 'marketType': t, 'strike': k, 'status': 'OPEN', 'fee': {'preGame': {'coefficient': '0.03'}},
+                        'outcomes': [{'outcomeId': i + '-o', 'side': 'OVER'}, {'outcomeId': i + '-u', 'side': 'UNDER'}]} for i, n, t, k in MK]}
+    else:
+        i = url.split('/markets/')[1].split('/')[0]
+        d = {'marketId': i, 'orders': {i + '-o': [], i + '-u': [{'price': '%s', 'qty': 100000}]}}
+    return io.BytesIO(json.dumps(d).encode())
+urllib.request.urlopen = urlopen
+'''
+
+
+def fake_novig(where, under_bid='0.60'):
+    os.makedirs(where, exist_ok=True)
+    with open(os.path.join(where, 'sitecustomize.py'), 'w') as f:
+        f.write(FAKE_NOVIG % (NOW, under_bid))
+    return where
+
+
 def head_commit():
     return sh(['git', 'rev-parse', 'HEAD'], cwd=ROOT).stdout.strip()
 
@@ -67,18 +94,19 @@ class LockFromSparseCheckout(unittest.TestCase):
         for rel in ('nba/scripts/lock_v2_plays.py', 'nba/scripts/snapshot.py',
                     'scripts/publish_sharp_data.py', 'scripts/track-v2-plays.mjs',
                     'scripts/track-prop-plays.mjs', 'scripts/build-props-board.mjs',
-                    'sharp-money/v2/gates.js'):
+                    'sharp-money/v2/gates.js', 'scripts/novig_bot/at_lock.py', 'scripts/novig_bot/pool.py'):
             src, dest = os.path.join(ROOT, rel), os.path.join(ws, rel)
             if os.path.isfile(src):
                 os.makedirs(os.path.dirname(dest), exist_ok=True)
                 shutil.copy2(src, dest)
         return ws
 
-    def run_lock(self, patterns):
+    def run_lock(self, patterns, under_bid='0.60'):
         ws = self.clone_sparse(patterns)
         data_root = os.path.join(self.tmp, 'nba-data')
         os.makedirs(data_root)
-        env = dict(os.environ, V2_LOCK_LOG_FALLBACK=os.path.join(self.tmp, 'fallback.jsonl'), RUNNER_TEMP=self.tmp)
+        env = dict(os.environ, V2_LOCK_LOG_FALLBACK=os.path.join(self.tmp, 'fallback.jsonl'), RUNNER_TEMP=self.tmp,
+                   PYTHONPATH=fake_novig(os.path.join(self.tmp, 'fake'), under_bid))
         r = sh([sys.executable, os.path.join(ws, 'nba', 'scripts', 'lock_v2_plays.py'), '--board=' + BOARD, '--now=%d' % NOW,
                 '--workspace=' + ws, '--data-root=' + data_root], env=env, check=False)
         return ws, data_root, r
@@ -93,6 +121,7 @@ class LockFromSparseCheckout(unittest.TestCase):
         nba = sorted(p['id'] for p in plays.values() if p.get('sport') == 'nba')
         # board fixture: prop 1 (Play Er Over 24.5 Points) and prop 6 (a Questionable 3pm play) are the two plays 10 minutes from tip
         self.assertEqual(nba, ['p|1800000600|nba:1|pts|24.5|over', 'p|1800000600|nba:6|3pm|2.5|over'], label + ': the board\'s two plays are locked on sharp-data')
+        self.assertEqual({p['first']['price']['book'] for p in plays.values()}, {'Novig'}, label + ': priced at Novig, fee included')
         log = open(os.path.join(data_root, 'v2_nba_locks.jsonl')).read().strip().splitlines()
         self.assertEqual(sorted(json.loads(l)['id'] for l in log), nba, label + ': the lock log holds the same two plays')
 
@@ -106,6 +135,12 @@ class LockFromSparseCheckout(unittest.TestCase):
         self.assert_locked(data_root, r, 'base list')
         for f in ('scripts/build-props-board.mjs', 'scripts/publish_sharp_data.py'):
             self.assertTrue(os.path.isfile(os.path.join(ws, f)), f)
+
+    def test_a_prop_above_fair_on_novig_is_not_a_play(self):
+        _, data_root, r = self.run_lock(workflow_sparse_list(), under_bid='0.20')     # the Over costs 80 cents
+        self.assertEqual(r.returncode, 0, r.stderr[-400:])
+        plays = json.loads(sh(['git', '--git-dir', self.bare, 'show', 'sharp-data:v2_plays.json']).stdout)['plays']
+        self.assertEqual([p for p in plays.values() if p.get('sport') == 'nba'], [], r.stdout[-600:])
 
     def test_workflow_list_covers_the_lock_imports(self):
         listed = set(workflow_sparse_list())
@@ -200,7 +235,7 @@ class MissingLockLogDoesNotKillTheRecorder(LockFromSparseCheckout):
                    RUNNER_TEMP=self.tmp,
                    GITHUB_OUTPUT=out,
                    V2_LOCK_LOG_FALLBACK=os.path.join(self.tmp, 'no-fallback.jsonl'),
-                   PYTHONPATH=os.path.join(ws, 'nba', 'scripts'))
+                   PYTHONPATH=os.path.join(ws, 'nba', 'scripts') + os.pathsep + fake_novig(os.path.join(self.tmp, 'fake')))
         script = (
             'import snapshot\n'
             'from unittest import mock\n'
