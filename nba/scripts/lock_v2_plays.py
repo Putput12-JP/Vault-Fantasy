@@ -33,7 +33,8 @@ NEEDED = (
 # The Novig bot's dry run at the lock (scripts/novig_bot/at_lock.py). Missing files only turn that dry run off, never the lock.
 NOVIG_NEEDED = tuple('scripts/novig_bot/%s.py' % m for m in ('__init__', 'at_lock', 'config', 'engine', 'ledger', 'markets', 'safe_error')) + \
     tuple('scripts/polymarket_bot/%s' % m for m in ('__init__.py', 'engine.py', 'feed.py', 'http.py', 'ledger.py', 'match.py', 'play_set.py',
-                                                     'preset7.py', 'pricing.py', 'config.py', 'official_set.mjs')) + ('novig-bot/config.json',)
+                                                     'preset7.py', 'pricing.py', 'config.py', 'official_set.mjs')) + \
+    ('novig-bot/config.json', 'scripts/novig_client.py')   # the signed reads and live orders import it; missing, the live pass crashed (Dec 21)
 
 
 def tips_soon(board, now, window_s=WINDOW_MIN * 60):
