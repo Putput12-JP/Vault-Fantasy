@@ -317,6 +317,97 @@ def start(plays_path, poll_t, data_root, workspace):
     return th
 
 
+WALLET_FILE = os.path.join('novig', 'wallet.json')        # its own file: a balance read never touches the ledger the orders depend on
+WALLET_S = 15 * 60
+WALLET_JOIN_S = 20
+HIST_MAX, HIST_GAP_S = 600, 3 * 3600
+_reading = threading.Lock()
+
+
+def _load_json(path):
+    import json
+    try:
+        with open(path) as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def read_wallet(path, env, now, http=None):
+    """One signed read of the bot's own wallet into path: the latest numbers plus a short history for the Plays tab. A failed read keeps the last good
+    numbers and their time, and says the read failed. Reads only: nothing here can place an order or move money."""
+    import json
+    from .account import Reader, snapshot
+    from .safe_error import safe_error
+    doc = _load_json(path)
+    reader = Reader(env, http)
+    doc['tried'] = int(now)
+    doc.pop('blocked', None)
+    try:
+        w = snapshot(reader)
+        w = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in w.items() if k != 'fills_by_order'}
+        doc.update(w, at=int(now))
+        doc.pop('error', None)
+        point = [int(now), w['total_equity_usd'], w['cash_usd'], w['open_exposure_usd']]
+        hist = doc.get('hist') or []
+        if not hist or hist[-1][1:] != point[1:] or now - hist[-1][0] >= HIST_GAP_S:
+            hist.append(point)
+        doc['hist'] = hist[-HIST_MAX:]
+        out = 'novig wallet: read'
+    except Exception as e:
+        doc['error'] = safe_error(e)[:80]
+        out = 'novig wallet: %s' % doc['error']
+    if reader.blocked:                                   # 451/423: stay away from Novig, like the bot itself does
+        doc['blocked'] = {'code': reader.blocked, 'at': int(now), 'run': env.get('NOVIG_RUN_ID')}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + '.tmp', 'w') as f:
+        json.dump(doc, f)
+    os.replace(path + '.tmp', path)
+    return out
+
+
+def wallet(data_root, now=None, environ=None, http=None):
+    """The bot wallet between locks, at most every WALLET_S, so the Plays tab has a balance all day and not only after a lock. Called after the lock step.
+    Only while live is on (off or disconnected means the key is not used), never beside a bot pass, never while Novig has blocked this run. It does not take
+    _running: a slow read must not make the next lock skip its orders. Returns a status line, or None when there was nothing to do."""
+    e = os.environ if environ is None else environ
+    now = time.time() if now is None else now
+    if not data_root or not live_wanted(e):
+        return None
+    path = os.path.join(data_root, WALLET_FILE)
+    doc = _load_json(path)
+    if now - (doc.get('tried') or 0) < WALLET_S or _running.locked():
+        return None
+    st = S.read_remote(data_root)
+    if st is None or not st['live']:
+        return None
+    env = {'NOVIG_HOST': HOST, 'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''),
+           'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(st['t'])}
+    if any(engine.still_blocked(b, env, now) for b in (doc.get('blocked'), _load_json(os.path.join(data_root, LIVE_LEDGER)).get('blocked'))):
+        return None
+    if not _reading.acquire(blocking=False):
+        return None
+    box = {}
+
+    def work():
+        tmp = None
+        try:
+            tmp = tempfile.mkdtemp(prefix='novig-wallet-')
+            box['out'] = read_wallet(path, dict(env, NOVIG_KEY_PATH=_key_file(e['NOVIG_KEY_PEM'], tmp)), now, http)
+        except BaseException as x:
+            box['out'] = 'novig wallet skipped %s' % type(x).__name__
+        finally:
+            if tmp:
+                shutil.rmtree(tmp, ignore_errors=True)
+            _reading.release()
+
+    th = threading.Thread(target=work, name='novig-wallet', daemon=True)
+    th.start()
+    th.join(WALLET_JOIN_S)
+    return box.get('out', 'novig wallet: still reading after %ds' % WALLET_JOIN_S)
+
+
 def finish(th, timeout=JOIN_S):
     """Wait for the thread, at most `timeout` seconds, and print what it did. A slow run keeps going in the background."""
     if th is None:

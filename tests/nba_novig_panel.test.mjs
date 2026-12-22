@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const src = f => fs.readFileSync(new URL('../nba/' + f, import.meta.url), 'utf8');
-const slice = h => { const a = h.indexOf('const NVB = {'), b = h.indexOf('const nplBotRows'); return h.slice(a, b); };
+const slice = h => { const a = h.indexOf('const NVL = {'), b = h.indexOf('const nplBotRows'); return h.slice(a, b); };
 
 for (const f of ['ui/projections.template.html', 'projections.html']) {
   test('Plays tab Novig panel: ' + f, () => {
@@ -83,4 +83,28 @@ test('Connect Novig buttons: Connect when no key, Reconnect and Disconnect when 
   assert.match(saved, /Reconnect/); assert.match(saved, /Disconnect/); assert.doesNotMatch(saved, /Connect Novig/);
   const env = ctx.nvAct({key_configured: true, connection_source: 'env'});
   assert.match(env, /Reconnect/); assert.doesNotMatch(env, /Disconnect/, 'a key from the environment cannot be removed from the page');
+});
+
+test('Bot balance: newest reading wins, sits above Open plays, and tracks by day', () => {
+  for (const f of ['ui/projections.template.html', 'projections.html']) {
+    const h = src(f);
+    assert.ok(h.indexOf('${nvMonitor(true)}') > 0 && h.indexOf('${nvMonitor(true)}') < h.indexOf('<h2>Open plays</h2>'), 'balance comes first in ' + f);
+    assert.doesNotMatch(h, /\.npl>section\.npl-p:nth-of-type/, 'no position-based reorder: it buried the bot section');
+  }
+  const ctx = {DASH: '-', MINUS: '-', TZL: 'CT', NPL_LBL: {}, esc: String, nplLbl: t => 'D' + Math.floor(t / 86400), etFmt: () => '2pm', nplC: () => '', nplS: String,
+    nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), AbortController, setTimeout, clearTimeout};
+  vm.createContext(ctx);
+  vm.runInContext(slice(src('ui/projections.template.html')) + ';this.api={NVL,NVB,nvMonitor,nvPanel,nvChip}', ctx);
+  const {NVL, NVB, nvMonitor, nvPanel, nvChip} = ctx.api;
+  assert.equal(nvMonitor(true), '');
+  NVL.d = {last_mode: 'live', rows: {}};
+  assert.match(nvMonitor(true), /not read yet/);
+  assert.match(nvPanel(), /The recorder does not need it/); assert.match(nvChip(), /on the recorder/);
+  NVL.d.wallet = {at: 100, cash_usd: 90};
+  NVL.w = {at: 200, cash_usd: 95.5, hist: [[86400, 100, 100, 0], [86500, 98, 93, 5], [172800, 95.5, 95.5, 0]]};
+  assert.match(nvMonitor(true), /\$95\.50/);
+  const m = nvMonitor(); assert.match(m, /Balance by day/); assert.match(m, /-\$2\.50/);
+  NVL.d.wallet.at = 300; assert.match(nvMonitor(true), /\$90\.00/);
+  NVL.w.error = 'x'; assert.match(nvMonitor(true), /last read failed/);
+  NVB.st = {trading_key: {balance_usd: 97, label: 'a', key_tail: 'b'}}; assert.match(nvMonitor(true), /\$97\.00/);
 });
