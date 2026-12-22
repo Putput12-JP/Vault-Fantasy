@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <title>Vault NBA</title>
 <link rel="preload" href="data/track.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/gamelogs.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/model_state_page.json" as="fetch" crossorigin="anonymous"><link rel="preload" href="data/data_health.json" as="fetch" crossorigin="anonymous">
-<script>try{var __t=JSON.parse(localStorage.getItem("nba-theme"));if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t;if(localStorage.getItem("nba-side")==="1")document.documentElement.dataset.side="1"}catch(e){}</script>
+<script>document.documentElement.dataset.pbk="page";try{var __t=JSON.parse(localStorage.getItem("nba-theme"));if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t;if(localStorage.getItem("nba-side")==="1")document.documentElement.dataset.side="1"}catch(e){}</script>
 <script>/* Vault Appearance: the Appearance panel shared by Sharp Money and Vault NBA.
    Source of truth is THIS file; each page inlines it (scripts/inline_appearance.py). Settings: Theme (System / Light / Dark /
    High contrast, plus Charcoal when the adapter sets charcoal:true), Accent (hue slider + swatches), Background tint, Density. One key, 'vault-appearance', so both pages (same
@@ -1300,6 +1300,9 @@ button.pl-hit{border:0;background:none;text-align:left;cursor:pointer;font:inher
 .pp-rule{padding:8px 12px;border-left:3px solid var(--warn);background:var(--surface2);border-radius:8px}
 .pp-pk{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 8px;border-radius:12px;background:var(--surface)}
 .pp-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:2px solid var(--border2);font-size:12px;font-weight:700;color:var(--fg2);position:relative;overflow:hidden}
+/* photos are cut out, so the initials would show around the player: hide them while a photo is there. A photo that fails is removed and they come back. */
+.pbx-face .hs:has(>img)>b,.pbx-tmh:has(>img)>b,.sm-face:has(>img)>span,.npl-face:has(>img)>span{visibility:hidden}
+.pp-av:has(>img){color:transparent}
 /* photos: a headshot covers the initials circle, cropped to the face; logos sit inline before a team code */
 .av{position:relative;overflow:hidden}
 .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.3);transform-origin:50% 10%;background:var(--raised)}
@@ -3266,60 +3269,287 @@ rd-x.go>rd-n{opacity:1;transform:none}
   #provsharps .sv2-embedded .sv2-col-rail{top:calc(var(--nba-bar-h,56px) + 12px)}
   #provsharps .sv2-embedded .sv2-col-rail:has(.sv2-fz){max-height:calc(100vh - var(--nba-bar-h,56px) - 24px)}
 }
-/* ── Light theme, "Mix" look (chosen 2026-12-04 from mocks/rbs-light-accent.html): one accent hue, used as a deep header band, soft tiles and card headers.
-   Light only; dark and Charcoal are untouched. The hue is the appearance panel's Accent slider (--acc-h, set by the adapter at the top of the page),
-   and 190 (teal) until someone picks one. Page-wash strength stays the panel's Background tint. ── */
-:root[data-theme="light"]{
-  --acc-h:190;
-  --ax-l:oklch(.945 .04 var(--acc-h)); --ax-m:oklch(.87 .08 var(--acc-h)); --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-ink2:oklch(.42 .08 var(--acc-h));
-  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5); --ax-side:var(--ax-b1);
-  --ax-sh:oklch(.3 .08 var(--acc-h) / .26);
-}
-:root[data-theme="light"] .card,:root[data-theme="light"] .sm-mod,:root[data-theme="light"] .sm-b,:root[data-theme="light"] .kpi,:root[data-theme="light"] .lw{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px oklch(.3 .06 var(--acc-h) / .1),0 3px 6px -1px oklch(.3 .06 var(--acc-h) / .1),0 10px 20px -6px oklch(.3 .07 var(--acc-h) / .16),0 26px 44px -18px var(--ax-sh)}
-/* Game Lines was drawn for dark: black 14% and 20% overlays stacked into a muddy grey in light. The open row's detail area is a soft panel and its tiles are white cards on it. */
+/* Game Lines was drawn for dark: readable inks and tracks in light */
 :root[data-theme="light"] .lw-dt{background:var(--surface2)}
-:root[data-theme="light"] .lw-tile,:root[data-theme="light"] .lw .lv-chart,:root[data-theme="light"] .lw-sh,:root[data-theme="light"] .lw-key{background:var(--surface);box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 8px 16px -8px oklch(.3 .07 var(--acc-h) / .22)}
 :root[data-theme="light"] .lw-bar{background:rgba(0,0,0,.07)}
 :root[data-theme="light"] .lw-pips i{background:rgba(0,0,0,.1)}
 :root[data-theme="light"] .lw-opp.o-lag,:root[data-theme="light"] .lw-tag.t-shop,:root[data-theme="light"] .lw-mg.g-B{color:#1d64b8}
 :root[data-theme="light"] .lw-opp.o-stale,:root[data-theme="light"] .lw-tag.t-stale,:root[data-theme="light"] .lw-mg.g-C{color:#9a5b00}
 :root[data-theme="light"] .lw-opp.o-dual,:root[data-theme="light"] .lw-mg.g-A{color:#157a3c}
-:root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
-:root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
-:root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
-:root[data-theme="light"] .kpi{background:var(--ax-l);border-color:var(--ax-m)}
-:root[data-theme="light"] .kpi .card-h h2,:root[data-theme="light"] .kpi .val{color:var(--ax-ink)}
-:root[data-theme="light"] .kpi .hint{color:var(--ax-ink2)}
-:root[data-theme="light"] .nav[aria-current="page"]{background:var(--ax-l);color:var(--ax-ink)}
-:root[data-theme="light"] .nav[aria-current="page"] svg{color:var(--ax-b1)}
+</style>
+<style id="crm-css">/* The Vault NBA look, adapted from Sales CRM by Kargul Studio (MIT, licenses/sales-crm-MIT.txt). Inlined by render_app.py.
+   Part 1 is shared with Player Props (<html data-pbk> = list | prop | page). Part 2 maps the older page classes onto it, for data-pbk=page only. */
+
+/* ── 1. Colours, shell and small parts ── */
+html:root[data-pbk]:not([data-palette],[data-contrast],[data-shade]){--bg:#161616;--surface:#1c1e21;--surface2:#232427;--raised:#2a2a2a;--border:#232323;--border2:#393939;--fg:#f9fbff;--fg2:#a9a9a9;--fg3:#8f8f8f;--up:#4ade80;--down:#f97373}
+html:root[data-pbk]{--k-line:var(--border2);--k-primary:#4124fb;--k-primaryh:#4b30ff;--k-onp:#f9fbff;--k-hit:#00b562;--k-track:#3a3a3a;--k-model:#b7aee9;--k-gold:#fbbf24;--k-focus:#8f80ff;--k-hover:rgb(255 255 255 / .05);--k-pop:color-mix(in srgb,var(--fg) 3%,var(--bg));
+--k-lift:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .1),inset 0 0 0 1px rgb(255 255 255 / .06);--k-popsh:0 16px 40px rgb(0 0 0 / .5),0 0 0 1px #2c2c2c;
+--tg:#b1ebc5;--tgb:#1f3a2d;--tgl:#275137;--tr:#febfc6;--trb:#3e1d1e;--trl:#5a2a2b;--tb:#bfdbfe;--tbb:#1d2b3e;--tbl:#2a4160;--ta:#fed7aa;--tab:#31221b;--tal:#6c4830;--tn:#cfcfcf;--tnb:#2a2a2a;--tnl:#363636}
+html:root[data-pbk][data-theme=light]:not([data-palette],[data-contrast],[data-shade]){--bg:#fff;--surface:#fafafb;--surface2:#f1f1f4;--raised:#eeeef1;--border:#e7e7ea;--border2:#d6d7db;--fg:#17181b;--fg2:#565a63;--fg3:#666a73;--up:#15803d;--down:#c62828}
+html:root[data-pbk][data-theme=light]{--k-hit:#0a9b57;--k-track:#d3d4da;--k-model:#6b46c1;--k-gold:#b7791f;--k-focus:#4124fb;--k-hover:rgb(20 22 30 / .045);--k-pop:#fff;
+--k-lift:0 0 0 1px rgb(20 22 30 / .05),inset 0 0 0 1px rgb(20 22 30 / .1);--k-popsh:0 16px 40px rgb(20 22 30 / .16),0 0 0 1px #dfe0e4;
+--tg:#14663a;--tgb:#e3f6ea;--tgl:#bfe6cd;--tr:#a02323;--trb:#fdeaea;--trl:#f4c9c9;--tb:#1e4f94;--tbb:#e6f0fd;--tbl:#c4dbf7;--ta:#8a4b10;--tab:#fdf0e0;--tal:#f0d3ad;--tn:#44474f;--tnb:#f0f0f3;--tnl:#dedfe3}
+html:root[data-pbk] body{background:var(--bg);margin:0}
+/* a palette or an accent picked in Appearance keeps its own button colour here too */
+html:root[data-pbk]:is([data-palette],[style*="--on-primary"]){--k-primary:var(--primary);--k-primaryh:color-mix(in srgb,var(--primary) 88%,var(--fg));--k-onp:var(--on-primary);--k-focus:var(--primary)}
+/* shell: sidebar and header */
+html[data-pbk] .sidebar{background:color-mix(in srgb,var(--fg) 1%,var(--bg));border-right:1px solid var(--border);box-shadow:none}
+html[data-pbk] #hk-side,html[data-pbk] #hk-side > div{display:contents!important}
+html[data-pbk] .sb-foot{order:3;margin-top:auto!important}
 @media (min-width:821px){
-  :root[data-theme="light"]:not([data-pbk]) .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root[data-theme="light"]:not([data-pbk]) .bar .title h1,:root[data-theme="light"]:not([data-pbk]) .bar .crumb{color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .bar .title p{color:rgba(255,255,255,.92)}
-  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn:disabled{opacity:.6}
-  /* sidebar: one solid deep accent, white text, white active pill */
-  :root[data-theme="light"]:not([data-pbk]) .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand b,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt b{color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand small,:root[data-theme="light"]:not([data-pbk]) .sidebar .navsec h3,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot b,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog{color:rgba(255,255,255,.8)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"],:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-dot{background:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt span{color:#fff!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-l{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .mode,:root[data-theme="light"]:not([data-pbk]) .bar .mode span{color:rgba(255,255,255,.86)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
-  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
+html[data-pbk] .bar{background:var(--bg);border-bottom:0;box-shadow:none;min-height:52px;padding:8px 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
+html[data-pbk] .bar .title h1{font-size:16px;font-weight:500}
+html[data-pbk][data-side="1"] .pbk-side{display:none}
 }
+@media (min-width:821px) and (max-width:1100px) and (max-aspect-ratio:7/4){html[data-pbk] .pbk-side{display:none}}
+/* small parts */
+.pbk-press{transition:transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),background-color .15s,color .15s}
+.pbk-press:active{transform:scale(.94);transition:transform var(--dur-press,80ms) ease-out}
+.pbk :focus-visible,.pbk-sheet :focus-visible,.pbk-side :focus-visible{outline:2px solid var(--k-focus);outline-offset:2px}
+.pbk .good{color:var(--up)}.pbk .bad{color:var(--down)}.pbk .dim{color:var(--fg3)}:is(.pbk,.pbk-menu,.pbk-side) .num{font-family:var(--font-sans);font-variant-numeric:tabular-nums}.pbk .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pbk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:99px;font:500 12.5px/1 var(--font-sans);white-space:nowrap;color:var(--fg);background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));box-shadow:var(--k-lift);cursor:pointer}
+.pbk-btn:hover{background:var(--raised)}.pbk-btn svg{width:14px;height:14px;flex:none}.pbk-btn.ic{width:32px;padding:0}
+.pbk-btn.pri{background:var(--k-primary);color:var(--k-onp);box-shadow:0 1px 2px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .2),inset 0 0 0 1px rgb(255 255 255 / .12)}.pbk-btn.pri:hover{background:var(--k-primaryh)}
+.pbk-btn em{font-style:normal;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:99px;padding:3px 6px;font-size:11px}
+.pbk-btn.wt[aria-pressed=true]{color:var(--k-gold)}.pbk-btn.wt[aria-pressed=true] path{fill:currentColor}
+.pbk-btn.fm{padding:0;gap:0}.pbk-btn.fm > span{padding:0 9px 0 12px;font-weight:400;color:var(--fg3)}.pbk-btn.fm > b{display:flex;align-items:center;gap:6px;height:100%;padding:0 11px 0 9px;border-left:1px solid var(--border2);font-weight:500;max-width:240px}
+.pbk-btn.fm u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.pbk-btn.fm svg{width:12px;color:var(--fg3);transition:transform .2s var(--ease-out,cubic-bezier(.22,1,.36,1))}.pbk-btn.fm[aria-expanded=true] svg{transform:rotate(180deg)}
+.pbk-find{font-weight:400;cursor:text}.pbk-find input{border:0;background:none;outline:0;width:118px;font:inherit;color:inherit;padding:0}.pbk-find input::placeholder{color:var(--fg3);opacity:1}.pbk-find:focus-within{box-shadow:0 0 0 2px var(--k-focus)}.pbk-find input:focus-visible{outline:0}
+.pbk-find kbd{font:500 10px/1 var(--font-sans);color:var(--fg3);border:1px solid var(--k-line);border-radius:4px;padding:3px 5px}
+.pbk-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:99px;border:1px solid var(--tnl);background:var(--tnb);color:var(--tn);font-size:13px;font-weight:400;line-height:1;white-space:nowrap}
+.pbk-tag.g{border-color:var(--tgl);background:var(--tgb);color:var(--tg)}.pbk-tag.x{border-color:var(--trl);background:var(--trb);color:var(--tr)}.pbk-tag.a{border-color:var(--tal);background:var(--tab);color:var(--ta)}
+.pbk-tag.s{height:19px;padding:0 7px;font-size:11.5px}.pbk-tag small{font-size:11px;margin-left:4px}
+
+/* ── 2. Every other page ── P = html[data-pbk=page]. :is(main,#_) lifts a rule above the older #v-… ones without !important. */
+html[data-pbk=page]{--r-card:12px;--pad:16px;--font-mono:var(--font-sans);--btn:color-mix(in srgb,var(--fg) 3.5%,var(--bg));--btn-h:var(--raised);--ctl:var(--bg);--chip:var(--surface2);--chip-h:var(--raised);--pop:var(--k-pop);--pop-b:var(--border2)}
+html[data-pbk=page] main *{font-variant-numeric:tabular-nums}
+html[data-pbk=page] .crumb{font-family:var(--font-sans);font-size:12.5px;letter-spacing:0;text-transform:none}
+html[data-pbk=page] :is(main,.famtabs) :focus-visible{outline-color:var(--k-focus)}
+/* cards: flat panels with a hairline */
+html[data-pbk=page] :is(.card,.sm-mod,.sm-b,.lw,.kpi){background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:none}
+html[data-pbk=page] :is(main,#_) .card-h h2{font-size:15px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] :is(main,#_) .card-h p{font-size:13px;color:var(--fg3)}
+html[data-pbk=page] .card-b{padding-bottom:16px}
+/* number tiles: label above, value below, left aligned like the totals bar */
+html[data-pbk=page] .kpi{text-align:left}
+html[data-pbk=page] .kpi .card-h{justify-content:flex-start;padding:12px 14px 0}html[data-pbk=page] .kpi .card-b{padding:2px 14px 12px}
+html[data-pbk=page] .kpi .card-h h2{padding-inline:0 20px}
+html[data-pbk=page] :is(main,#_) .kpi .card-h h2{font-size:12.5px;font-weight:400;color:var(--fg3)}
+html[data-pbk=page] :is(main,#_) .kpi .val{font-size:20px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] :is(main,#_) .kpi .hint{font-size:12.5px;color:var(--fg3)}
+html[data-pbk=page] .kpi .card-h svg{color:var(--fg3)}
+/* buttons, selects, switches */
+html[data-pbk=page] :is(main,.bar) .btn{border:0;border-radius:99px;font-weight:500;box-shadow:var(--k-lift)}
+html[data-pbk=page] :is(main,.bar) .btn.primary{background:var(--k-primary);color:var(--k-onp)}html[data-pbk=page] :is(main,.bar) .btn.primary:hover{background:var(--k-primaryh)}
+html[data-pbk=page] main :is(.sel,.sm-r1 select){border:0;border-radius:99px;box-shadow:var(--k-lift);font-weight:500}
+html[data-pbk=page] main .seg{background:none;border-radius:99px;padding:2px;box-shadow:var(--k-lift);gap:0}
+html[data-pbk=page] main .seg button{border-radius:99px;height:28px;padding:0 12px;font-weight:400;color:var(--fg3)}
+html[data-pbk=page] main .seg button:hover{color:var(--fg)}
+html[data-pbk=page] main .seg button[aria-pressed="true"]{background:var(--raised);color:var(--fg);font-weight:500;box-shadow:var(--k-lift)}
+/* filter bars sit on the page, not in a box */
+html[data-pbk=page] main .card.tbar{background:var(--bg);border:0;border-radius:0;padding:0}
+/* sub-page tabs: underlined, like the stat tabs */
+html[data-pbk=page] .famtabs{padding:0 16px;border-bottom:1px solid var(--border)}
+html[data-pbk=page] .famtabs .seg{background:none;border-radius:0;padding:0;gap:18px}
+html[data-pbk=page] .famtabs .seg button{height:36px;padding:0;border-radius:0;background:none;font-size:12.5px;font-weight:400;color:var(--fg3)}
+html[data-pbk=page] .famtabs .seg button:hover{color:var(--fg)}
+html[data-pbk=page] .famtabs .seg button[aria-pressed="true"]{background:none;color:var(--fg);font-weight:500;box-shadow:inset 0 -2px var(--fg)}
+/* tags */
+html[data-pbk=page] main :is(.badge,.pill,.gate,.sm-tag,.sm-dot,.wr-s){height:21px;padding:0 8px;border-radius:99px;border:1px solid var(--tnl);background:var(--tnb);color:var(--tn);font-size:12px;font-weight:400;letter-spacing:0}
+html[data-pbk=page] main :is(.badge.solid,.pill.ok,.pill.proven,.pill.working,.pill.backtested,.gate.go,.sm-tag.up,.sm-dot.p,.sm-dot.live){border-color:var(--tgl);background:var(--tgb);color:var(--tg)}
+html[data-pbk=page] main :is(.badge.bad,.pill.bad,.pill.hidden,.sm-tag.bad,.sm-dot.n,.wr-s.out){border-color:var(--trl);background:var(--trb);color:var(--tr)}
+html[data-pbk=page] main :is(.badge.warn,.pill.warn,.pill.collecting,.pill.tracking,.gate.watch,.sm-tag.warn,.sm-dot.b,.wr-s.dbt,.wr-s.qst){border-color:var(--tal);background:var(--tab);color:var(--ta)}
+/* tables */
+html[data-pbk=page] :is(main,#_) th{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--fg3)}
+html[data-pbk=page] main :is(table.nt,table.sl-t) td{padding-block:10px}
+html[data-pbk=page] main :is(table.nt,table.sl-t) tbody tr{transition:background-color .15s}html[data-pbk=page] main :is(table.nt,table.sl-t) tbody tr:hover{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+@media (min-width:821px){html[data-pbk=page] main{padding:16px;gap:16px}}
+
+/* ── Summary ── */
+html[data-pbk=page] #v-summary :is(.sm-t,.sm-mod){border-radius:12px}
+html[data-pbk=page] #v-summary .sm-t.fav{background:var(--surface);border-color:var(--border2)}
+html[data-pbk=page] #v-summary .sm-next{background:var(--surface);border-color:var(--border)}html[data-pbk=page] .sm-next .wm{opacity:.05}
+html[data-pbk=page] #v-summary .sm-mu .c b{font-size:26px;font-weight:500}
+html[data-pbk=page] #v-summary .sm-b .ic{border-radius:10px}
+html[data-pbk=page] #v-summary .sm-b :is(.w b,.v b){font-size:16px;font-weight:500}
+html[data-pbk=page] #v-summary .sm-t .hd b{font-weight:500}
+html[data-pbk=page] #v-summary .sm-t .tm .nm{font-size:15px;font-weight:500}
+html[data-pbk=page] #v-summary .sm-t .tm .n{font-size:15px;font-weight:400}html[data-pbk=page] #v-summary .sm-t .tm .n.v{color:var(--k-model);font-weight:500}
+html[data-pbk=page] #v-summary .sm-t .pks{gap:0;border-top:1px solid var(--border);margin:12px -18px 0}
+html[data-pbk=page] #v-summary .sm-t .pks>div{background:none;border:0;border-radius:0;padding:10px 18px 0}html[data-pbk=page] #v-summary .sm-t .pks>div+div{border-left:1px solid var(--border)}
+html[data-pbk=page] #v-summary .sm-t .pks b{font-weight:500}
+html[data-pbk=page] #v-summary :is(.sm-low h2,.sm-low h3,.sm-mod>header b,.card-h h2){font-size:15px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] #v-summary .sm-tot b{font-weight:500}
+html[data-pbk=page] #v-summary .sm-gauge .mk.vl{background:var(--k-model)}html[data-pbk=page] #v-summary .sm-gauge .mk.vl em{color:var(--k-model)}html[data-pbk=page] #v-summary .sm-gauge .seg{background:color-mix(in srgb,var(--k-model) 35%,transparent);box-shadow:none;padding:0}
+html[data-pbk=page] #v-summary .sm-chip{border:0;border-radius:10px;height:34px;box-shadow:inset 0 0 0 1px var(--border);font-weight:400}
+html[data-pbk=page] #v-summary .sm-chip:hover{background:var(--k-hover)}
+html[data-pbk=page] #v-summary .sm-chip[aria-pressed="true"]{background:var(--raised);color:var(--fg);box-shadow:var(--k-lift)}
+
+/* ── Slate ── */
+html[data-pbk=page] #v-slate .sv-side{background:none;border-radius:10px}
+html[data-pbk=page] #v-slate .sv-tl{background:none;border-radius:10px}html[data-pbk=page] #v-slate :is(.sv-tl b,.sv-n b,.sv-sh h3){font-weight:500}
+html[data-pbk=page] #v-slate :is(.sv-tl small,.sv-tag){letter-spacing:0;text-transform:none}
+html[data-pbk=page] #v-slate .sv-q{border-radius:99px;border-color:var(--tal);background:var(--tab);color:var(--ta);font-weight:400;padding:1px 6px}
+
+/* ── Injury Wire ── */
+html[data-pbk=page] #v-wire .wr-g{background:none;border-radius:10px}
+html[data-pbk=page] #v-wire .wr-p{min-height:36px;border-top:1px solid var(--border)}
+html[data-pbk=page] #v-wire :is(.wr-gh b,.wr-th b){font-weight:500}
+
+/* ── Game Lines: one table with hairline rows, the open game keeps its detail ── */
+html[data-pbk=page] .lw-list{gap:0}
+html[data-pbk=page] .lw-hd{font-size:12px;font-weight:400;color:var(--fg3);padding:9px 16px;border-block:1px solid var(--border)}
+html[data-pbk=page] .lw,html[data-pbk=page] .lw-list>.lw:first-child{background:none;border:0;border-bottom:1px solid var(--border);border-radius:0}
+html[data-pbk=page] .lw-b:hover{background:color-mix(in srgb,var(--fg) 3%,var(--bg))}html[data-pbk=page] .lw.open>.lw-b{background:var(--surface)}
+html[data-pbk=page] .lw :is(.lw-t,.lw-v,.lw-mt b,.lw-ev,.lw-big,.lw-bp b,.lw-bs span,.lw-wl,.lw-tag,.lw-vd,.lw-opp,.lw-oppl,.lw-mg){font-weight:500}
+html[data-pbk=page] .lw :is(.lw-mt,.lw-v){font-size:15px}html[data-pbk=page] .lw .lw-big{font-size:24px}
+html[data-pbk=page] .lw .lw-split{height:6px;border-radius:3px;background:var(--k-track)}
+html[data-pbk=page] .lw .lw-bs span,html[data-pbk=page] .lw .lw-bp{background:none;border-color:var(--border);border-radius:8px}html[data-pbk=page] .lw .lw-bp span{background:var(--tnb);color:var(--tn);border-radius:6px;font-weight:500}
+html[data-pbk=page] .lw .lw-dt{background:var(--surface);border-top:0}
+html[data-pbk=page] .lw :is(.lw-tile,.lw-sh,.lw-key,.lv-chart,.lw-note){background:var(--bg);border:1px solid var(--border);border-radius:10px;box-shadow:none}
+html[data-pbk=page] .lw :is(.lw-tile h4,.lw-bl,.lw-kh span,.lw-ctxdiv){font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--fg3)}
+html[data-pbk=page] .lw .lw-bar{background:var(--k-track);height:8px;border-radius:4px}
+@media (min-width:821px){html[data-pbk=page] #v-lines .lw-list,html[data-pbk=page] #v-lines .lw-hd{margin-inline:-16px}}
+/* leftovers: no all-caps labels, lines that show inside a card */
+html[data-pbk=page] .bar .title p{font-family:var(--font-sans);font-size:12.5px;letter-spacing:0;text-transform:none}
+html[data-pbk=page] #v-slate :is(.sv-dh,.sv-h,h4,h5){letter-spacing:0;text-transform:none;font-weight:500}
+html[data-pbk=page] main :is(.sv-side,.sv-tl,.wr-g){border-color:color-mix(in srgb,var(--fg) 9%,transparent)}
+/* dashed still means "not locked" (a lean) or "watch list, not a bet" */
+html[data-pbk=page] #v-summary .sm-t .pks{border-top:0}
+html[data-pbk=page] #v-summary .sm-t .pks>div{border-top:1px solid var(--border2)}html[data-pbk=page] #v-summary .sm-t .pks>div.lean{border-top-style:dashed}
+html[data-pbk=page] main :is(.sm-tag.fu,.sm-dot.fu){background:none;color:var(--fg);border:1px dashed var(--fg3);box-shadow:none}
+/* price-follow chips, chart label, full names in the injury report */
+html[data-pbk=page] #v-wire .wt .rx span{border-radius:99px;border:1px solid var(--tnl);background:var(--tnb);color:var(--tn)}
+html[data-pbk=page] #v-wire .wt .rx span.fast{border-color:var(--tgl);background:var(--tgb);color:var(--tg)}html[data-pbk=page] #v-wire .wt .rx span.slow{border-color:var(--tal);background:var(--tab);color:var(--ta)}html[data-pbk=page] #v-wire .wt .rx span.none{border-color:var(--trl);background:var(--trb);color:var(--tr)}
+html[data-pbk=page] .lv-lab{font-family:var(--font-sans);font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none}
+@media (min-width:821px){html[data-pbk=page] .wr-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}}
+@media (max-width:820px){
+html[data-pbk=page] #v-wire .wt td .pl b{white-space:nowrap}html[data-pbk=page] #v-wire .wt{min-width:760px}
+html[data-pbk=page] .sm-r1 .sm-k{white-space:nowrap}html[data-pbk=page] .sm-r1 select{min-width:0;flex:0 1 auto;max-width:100%}
+}
+html[data-pbk=page] .lw .lw-vd:not(.mix),html[data-pbk=page] .lw .lw-tag:not([class*="t-"]){background:var(--tnb);color:var(--tn);box-shadow:inset 0 0 0 1px var(--tnl)}
+@media (max-width:820px){html[data-pbk=page] #v-summary .sm-r1 select{width:124px;min-width:0;text-overflow:ellipsis}}
+
+/* ── The remaining pages: shared details ── */
+html[data-pbk=page] :is(.bar,#_) .title p{font-family:var(--font-sans);font-size:12.5px;letter-spacing:0;text-transform:none}
+html[data-pbk=page] .title .crumb:empty{display:none}html[data-pbk=page] .title:has(.crumb:empty){grid-template-columns:minmax(0,1fr)}
+html[data-pbk=page] main :is(b,strong,h2,h3,h4){font-weight:500}
+/* small labels: sentence case, no tracking */
+html[data-pbk=page] :is(main,#_) :is(.gp2-k,.gp2-pk .k,.gp2-r .q .k,.gdl,.gdl b,.ps-lbl,.ps-ar.h,.ps-ar.h span,.ps-mv small,.np-l,.sx-lab,.tpk-hd,.tpk-hd span,.sg-k,.sg-f>i,.sg-pair i,.sg-rb>i,.sg-lh,.fb-r.h,.tl-r.h,.ws-hd,.ws-hd span,.eyebrow,.cr-h,.wk-sec,.wk-ctl>label,.bt-when small,.pp-line span,.pp-slip small,.tq,.tbreak h3,.ml-kp small,.ml-prah small,.ml-p small,.ml-c,.ml-outb,.mu2-lh,.st-ctl label,.npl-k small,.npl-tick small,.pl-c small,.pl-hd small,small,label,h3,h4,tr.sep td){letter-spacing:0;text-transform:none}
+html[data-pbk=page] main :is(.wk-sec,.cr-h,.eyebrow,.sx-lab,.np-l,.tbreak h3){font-family:var(--font-sans);font-size:13px;font-weight:500;color:var(--fg2)}
+/* game picker strip and day picker: the same tiles as Player Props */
+html[data-pbk=page] main :is(.gstrip,.gp2-days) button{border:0;border-radius:10px;background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--fg3)}
+html[data-pbk=page] main :is(.gstrip,.gp2-days) button:hover{background:var(--k-hover)}
+html[data-pbk=page] main :is(.gstrip,.gp2-days) button:is([aria-pressed="true"],.on){background:var(--raised);color:var(--fg);box-shadow:var(--k-lift);outline:0}
+html[data-pbk=page] main :is(.gstrip,.gp2-days) button:is([aria-pressed="true"],.on) span{color:var(--fg2)}
+html[data-pbk=page] main :is(.gstrip,.gp2-days) button:focus-visible{outline:2px solid var(--k-focus);outline-offset:-2px}
+html[data-pbk=page] main .gp2-days button b{font-weight:500}
+/* other segmented rows and picks in a set */
+html[data-pbk=page] main .sg-seg{background:none;border:0;border-radius:99px;padding:2px;box-shadow:var(--k-lift)}
+html[data-pbk=page] main .sg-seg button{border-radius:99px;font-weight:400;color:var(--fg3)}html[data-pbk=page] main .sg-seg button.on{background:var(--raised);color:var(--fg);font-weight:500;box-shadow:var(--k-lift)}
+/* more tags */
+html[data-pbk=page] main :is(.gp2-gr,.gp2-rk){border-radius:99px;font-weight:500}
+html[data-pbk=page] main .gp2-gr.A{border-color:var(--tgl);background:var(--tgb);color:var(--tg)}html[data-pbk=page] main .gp2-gr.B{border-color:var(--tbl);background:var(--tbb);color:var(--tb)}html[data-pbk=page] main .gp2-gr.C{border-color:var(--tnl);background:var(--tnb);color:var(--tn)}
+html[data-pbk=page] main :is(.nt-p,.tl-k,.wk-tag,.pv-vp,.fb-chip,.ml-bs,.sc-flag){border:1px solid var(--tnl);border-radius:99px;background:var(--tnb);color:var(--tn);font-family:var(--font-sans);font-weight:400;letter-spacing:0}
+html[data-pbk=page] main :is(.nt-p,.tl-k,.wk-tag,.pv-vp){height:21px;font-size:12px}
+html[data-pbk=page] main :is(.nt-p.up,.tl-k.p_acct,.wk-tag.passed,.wk-tag.proven,.pv-vp.bet,.ml-bs.ok){border-color:var(--tgl);background:var(--tgb);color:var(--tg)}
+html[data-pbk=page] main :is(.nt-p.dn,.wk-tag.no,.ml-bs.hi,.sc-flag.neg){border-color:var(--trl);background:var(--trb);color:var(--tr)}
+html[data-pbk=page] main :is(.tl-k.p_kal,.wk-tag.watch,.pv-vp.lean,.ml-bs.lo,.sc-flag.warn){border-color:var(--tal);background:var(--tab);color:var(--ta)}
+html[data-pbk=page] main .tl-k.p_pin{border-color:var(--tbl);background:var(--tbb);color:var(--tb)}
+html[data-pbk=page] main .wk-tag.ex{background:none;border:1px dashed var(--tal);color:var(--ta)}
+/* inputs */
+html[data-pbk=page] main :is(.nt-min input,.pp-pay input,.ps-ln,.pro-n input,.pfind){border:0;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--border2)}
+html[data-pbk=page] main .nt-min input.mine{box-shadow:inset 0 0 0 1px var(--k-gold)}
+
+/* ── Game Picks (and its card on Track Record) ── */
+html[data-pbk=page] main :is(.gp2-hero,.gp2-g,.gp2-day2){border:1px solid var(--border);border-radius:12px;box-shadow:none;background:var(--surface)}
+html[data-pbk=page] main :is(.gp2-hero,.gp2-day2)::before{display:none}
+html[data-pbk=page] main .gp2-g:hover{transform:none;border-color:var(--border2)}
+html[data-pbk=page] main .gp2-day2{border:0;background:none;padding:4px 0;min-height:0}
+html[data-pbk=page] main .gp2-pk{border-radius:10px;border:1px solid var(--border2);background:none}html[data-pbk=page] main .gp2-pk.lean{border-style:dashed}
+html[data-pbk=page] main .gp2-pk .v{font-size:18px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] main .gp2-teams .tm{font-size:17px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] main .gp2-sec h2{font-size:15px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] main .gp2-big{font-size:48px;font-weight:500;letter-spacing:-.03em;line-height:1}html[data-pbk=page] main .gp2-num{font-size:24px;font-weight:500;letter-spacing:-.02em}
+html[data-pbk=page] main .gp2-r{border-radius:10px;border:1px solid var(--border);background:none}html[data-pbk=page] main .gp2-r::before{width:3px}
+html[data-pbk=page] main .gp2-r :is(.m b,.q b){font-weight:500;letter-spacing:0}
+
+/* ── Matchups: the court keeps its own colors ── */
+html[data-pbk=page] main .mu2-live{border:0;border-radius:99px;background:none;box-shadow:var(--k-lift);padding:7px 14px}
+
+/* ── Props Simulation ── */
+html[data-pbk=page] main .ps-top{background:var(--surface);color:var(--fg);box-shadow:inset 0 0 0 1px var(--border);border-radius:12px}html[data-pbk=page] main .ps-top span{color:var(--fg2)}
+html[data-pbk=page] main .ps-top b.tag{border:1px solid var(--tgl);background:var(--tgb);color:var(--tg);border-radius:99px;font-size:12px;font-weight:500;letter-spacing:0}
+html[data-pbk=page] main .ps-pc{border-color:transparent;border-radius:10px;background:none}html[data-pbk=page] main .ps-pc:hover{background:var(--k-hover)}
+html[data-pbk=page] main .ps-pc[aria-pressed="true"]{background:var(--raised);border-color:transparent;box-shadow:var(--k-lift)}
+html[data-pbk=page] main :is(.ps-tabs,.ps-side) button{border:0;border-radius:10px;box-shadow:inset 0 0 0 1px var(--border);font-family:var(--font-sans);font-weight:500}
+html[data-pbk=page] main .ps-tabs button[aria-pressed="true"]{background:var(--raised);color:var(--fg);box-shadow:var(--k-lift)}html[data-pbk=page] main .ps-tabs button[aria-pressed="true"] small{color:var(--fg2)}
+html[data-pbk=page] main .ps-side button[data-sd="over"][aria-pressed="true"]{background:var(--tgb);color:var(--tg);box-shadow:inset 0 0 0 1px var(--tgl)}
+html[data-pbk=page] main .ps-side button[data-sd="under"][aria-pressed="true"]{background:var(--trb);color:var(--tr);box-shadow:inset 0 0 0 1px var(--trl)}
+html[data-pbk=page] main .ps-chips .o{background:var(--tgb);color:var(--tg)}html[data-pbk=page] main .ps-chips .u{background:var(--trb);color:var(--tr)}
+html[data-pbk=page] main .ps-ar[aria-pressed="true"]{border-color:transparent;background:var(--raised);box-shadow:var(--k-lift)}
+html[data-pbk=page] main :is(.ps-conf .lv,.ps-mv .m b,.ps-mv .e b,.ps-rec b){font-weight:500;letter-spacing:-.01em}
+
+/* ── Minutes Lab and Tonight ── */
+html[data-pbk=page] main :is(.ml-hero,.ml-sc,.ml-br){background:var(--surface);border:1px solid var(--border);border-radius:12px}
+html[data-pbk=page] main .ml-hh h2{font-size:15px;font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] main .ml-bar{height:22px;border-radius:6px;background:var(--k-track)}html[data-pbk=page] main .ml-bar i{border-radius:3px;background:color-mix(in srgb,var(--k-model) calc(var(--a)*100%),transparent)}html[data-pbk=page] main .ml-bar i:first-child{border-radius:6px 3px 3px 6px}
+html[data-pbk=page] main :is(.ml-bn,.ml-prah b,.ml-kp b,.ml-num){font-weight:500;letter-spacing:-.01em}html[data-pbk=page] main :is(.ml-c b,.ml-p b,.ml-nm){font-weight:500}
+html[data-pbk=page] main .ml-step{border:0;border-radius:99px;background:var(--btn);box-shadow:var(--k-lift)}html[data-pbk=page] main .ml-step:hover:not(:disabled){background:var(--raised)}
+html[data-pbk=page] main .ml-q button{border:0;border-radius:8px;box-shadow:inset 0 0 0 1px var(--border);font-weight:500}html[data-pbk=page] main .ml-q button.on{background:var(--raised);color:var(--fg);box-shadow:var(--k-lift)}
+html[data-pbk=page] main :is(.ml-outb,.ml-fit){border:0;border-radius:99px;font-family:var(--font-sans);font-weight:500;background:var(--btn);box-shadow:var(--k-lift)}html[data-pbk=page] main .ml-outb.on{background:var(--trb);color:var(--tr);box-shadow:inset 0 0 0 1px var(--trl)}
+
+/* ── Sharp Price family ── */
+html[data-pbk=page] main .fb-chip .m{font-family:var(--font-sans);color:var(--fg3)}
+html[data-pbk=page] main .st-t b{font-weight:500}
+
+/* ── Pick'em, What Works, signals ── */
+html[data-pbk=page] main .pp-slip{border-radius:12px;background:var(--bg);border-color:var(--border2)}
+html[data-pbk=page] main .pp-pk{border-radius:10px;background:var(--surface)}html[data-pbk=page] main .pp-ml span{border-radius:99px;font-weight:500}
+html[data-pbk=page] main .pp-ml span.on{background:var(--raised);color:var(--fg);border-color:transparent;box-shadow:var(--k-lift)}
+html[data-pbk=page] main :is(.pp-line b,.pp-tst .big,.sg-big,.wk-big b){font-weight:500;letter-spacing:-.01em}
+html[data-pbk=page] main :is(.wk-big>div,.sg-tile){background:none;border:1px solid var(--border);border-radius:10px}
+html[data-pbk=page] main .wk-h2{font-size:15px;font-weight:500}
+html[data-pbk=page] main :is(.pp-av,.pro-badge){font-weight:500}html[data-pbk=page] main .pro-badge{border-radius:12px}
+
+/* ── Plays ── */
+html[data-pbk=page] #v-plays{--npl-ac:var(--fg)}html[data-pbk=page] main .npl-p{border-radius:12px}
+html[data-pbk=page] main :is(.npl-ph h2,.npl-ph>b){font-size:15px;font-weight:500}html[data-pbk=page] main .npl-k b{font-size:22px;font-weight:500;letter-spacing:-.01em}
+
+/* ── Player page ── */
+html[data-pbk=page] main :is(.pl-c b,.pl-hd b){font-weight:500}
+
+/* ── Sharps: the shared Sharp Money component, retinted only where it sits inside this page ── */
+html[data-pbk=page] #provsharps,html[data-pbk=page] #provsharps .sv2-root{--sv2-page:var(--bg);--sv2-card:var(--surface);--sv2-box:var(--raised);--sv2-ink:var(--fg);--sv2-mut:var(--fg2);--sv2-faint:var(--fg3);--sv2-line:var(--border);--sv2-r:12px;--sv2-r-sm:8px;--sv2-num:var(--font-sans);--sv2-num-ls:0;--sv2-glass-row:transparent}
+html[data-pbk=page] #provsharps :is(.sv2-ld,.sv2-card,.sv2-box){border-radius:12px;background:var(--surface);border:1px solid var(--border);box-shadow:none}
+html[data-pbk=page] #provsharps :is(.sv2-ld,.sv2-card,.sv2-box)::before,html[data-pbk=page] #provsharps :is(.sv2-ld,.sv2-card,.sv2-box)::after{background-image:none}
+html[data-pbk=page] #provsharps :is(b,strong,.sv2-h2,.sv2-mg-w,.sv2-tb-c,.sv2-ld-t,.sv2-ld-n){font-weight:500}
+html[data-pbk=page] #provsharps :is(.sv2-h2,.sv2-mg-w,.sv2-tb-c){text-transform:none;letter-spacing:0}
+html[data-pbk=page] #provsharps .sv2-ld-t{font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}html[data-pbk=page] #provsharps .sv2-ld-n{font-size:22px;letter-spacing:-.01em}
+html[data-pbk=page] #provsharps .sv2-tb-c.c-px,html[data-pbk=page] #provsharps .sv2-tb-c.c-fair{font-size:15px}
+html[data-pbk=page] #provsharps :is(.sv2-mg,.sv2-chip,.sv2-bv,.sv2-play){border-radius:99px;font-weight:400}
+html[data-pbk=page] #provsharps .sv2-seg{background:none;border:0;border-radius:99px;box-shadow:var(--k-lift)}html[data-pbk=page] #provsharps .sv2-seg :is(.sv2-pill,button){border-radius:99px}
+html[data-pbk=page] #provsharps .sv2-seg .sv2-pill{background:var(--raised);box-shadow:var(--k-lift)}html[data-pbk=page] #provsharps .sv2-seg button{color:var(--fg3)}html[data-pbk=page] #provsharps .sv2-seg button:is(.on,[aria-selected="true"],[aria-pressed="true"]){color:var(--fg)}
+html[data-pbk=page] #provsharps :is(.sv2-sp-ftog,.sv2-sp-btn){border:0;border-radius:99px;background:var(--btn);box-shadow:var(--k-lift)}
+
+/* Minutes Lab leftovers */
+html[data-pbk=page] #lab-root .ml-range::-webkit-slider-thumb{background:var(--fg);border-color:var(--surface);box-shadow:0 0 0 1px var(--border2)}
+html[data-pbk=page] #lab-root .ml-range::-moz-range-thumb{border-color:var(--surface)}
+html[data-pbk=page] #lab-root small{letter-spacing:0!important;text-transform:none!important}
+html[data-pbk=page] main .kpi .val{font-size:18px;font-weight:500}
+html[data-pbk=page] main .wk-ctl .seg{justify-self:start;max-width:100%}
+/* the strongest move tag was dark on dark in table rows: the row rule removes its fill, so its ink has to be the text color */
+html[data-pbk=page] #provsharps .sv2-tb-r .sv2-mg--a{color:var(--fg)}
+html[data-pbk=page] #provsharps .sv2-box.sv2-sp-rb::before,html[data-pbk=page] #provsharps .sv2-box.sv2-sp-rb::after{display:none}
+html[data-pbk=page] main .ps-top b:not(.tag){color:var(--fg)}
+html[data-pbk=page] :is(main,#_) :is(td,div,span)::before{letter-spacing:0;text-transform:none}
+html[data-pbk=page] #lab-root [style*="uppercase"]{text-transform:none!important;letter-spacing:0!important;font-family:var(--font-sans)!important;font-size:13px!important}
+html[data-pbk=page] main .ps-top span[style]{color:var(--fg)!important}
+html[data-pbk=page] :is(main,#_) .fb-lab{font-family:var(--font-sans);font-size:12px;letter-spacing:0;text-transform:none}
+html[data-pbk=page] :is(main,#_) .kpi .card-b .val{font-size:18px;font-weight:500;line-height:1.3}
+/* the court card stays dark in every theme: its text is always light */
+html[data-pbk=page] :is(main,#_) .mu2-stage{background:#14110d;border-color:#2a241c}
+html[data-pbk=page] #lab-root .ml-act button{white-space:nowrap;flex:none}
 </style>
 
 <div class="app" id="app">
@@ -5991,8 +6221,8 @@ window.PBX = (() => {
     put(to); ulAt = to;
   }
   const listY = () => { const tw = isWide() && document.querySelector('#pbx-root .pbk-tw'); return tw ? tw.scrollTop : scrollY; };
-  // the page skin: on while Player Props is the open page. 'list' is the board, 'prop' one prop's own page
-  function shell(on){ const d = document.documentElement; if (!on) { delete d.dataset.pbk; menuShut(); if (UI.sheet && UI.sheet.open) UI.sheet.close(); return; } css(); d.dataset.pbk = routeOf() ? 'prop' : 'list'; }
+  // the page skin (ui/crm.css): 'list' is the props board, 'prop' one prop's own page, 'page' every other page
+  function shell(on){ const d = document.documentElement; if (!on) { d.dataset.pbk = 'page'; menuShut(); if (UI.sheet && UI.sheet.open) UI.sheet.close(); return; } css(); d.dataset.pbk = routeOf() ? 'prop' : 'list'; }
 
   function render(B){
     css();
@@ -6499,23 +6729,8 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
 .pbx-hc{font-size:13px;font-weight:600}.pbx-two b,.pbx-odds b{font-size:16px;font-weight:700}
 .pbx-opp{font-size:13px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--gl-fill);box-shadow:inset 0 0 0 1px var(--gl-ring)}.pbx-opp small{color:var(--fg3);font-weight:400;margin-left:3px}
 .pbx-opp.h1{color:var(--pbx-g);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbx-g) 32%,transparent)}.pbx-opp.l1{color:var(--pbx-r);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pbx-r) 32%,transparent)}
-/* ── Player Props skin (adapted from Sales CRM by Kargul Studio, MIT). Page tokens are swapped only while <html data-pbk> is set, so every other page keeps its look. ── */
-html:root[data-pbk]:not([data-palette],[data-contrast],[data-shade]){--bg:#161616;--surface:#1c1e21;--surface2:#232427;--raised:#2a2a2a;--border:#232323;--border2:#393939;--fg:#f9fbff;--fg2:#a9a9a9;--fg3:#8f8f8f;--up:#4ade80;--down:#f97373}
-html:root[data-pbk]{--k-line:var(--border2);--k-primary:#4124fb;--k-primaryh:#4b30ff;--k-onp:#f9fbff;--k-hit:#00b562;--k-track:#3a3a3a;--k-model:#b7aee9;--k-gold:#fbbf24;--k-focus:#8f80ff;--k-hover:rgb(255 255 255 / .05);--k-pop:color-mix(in srgb,var(--fg) 3%,var(--bg));
---k-lift:0 0 0 1px rgb(0 0 0 / .4),inset 0 1px 0 rgb(255 255 255 / .1),inset 0 0 0 1px rgb(255 255 255 / .06);--k-popsh:0 16px 40px rgb(0 0 0 / .5),0 0 0 1px #2c2c2c;
---tg:#b1ebc5;--tgb:#1f3a2d;--tgl:#275137;--tr:#febfc6;--trb:#3e1d1e;--trl:#5a2a2b;--tb:#bfdbfe;--tbb:#1d2b3e;--tbl:#2a4160;--ta:#fed7aa;--tab:#31221b;--tal:#6c4830;--tn:#cfcfcf;--tnb:#2a2a2a;--tnl:#363636}
-html:root[data-pbk][data-theme=light]:not([data-palette],[data-contrast],[data-shade]){--bg:#fff;--surface:#fafafb;--surface2:#f1f1f4;--raised:#eeeef1;--border:#e7e7ea;--border2:#d6d7db;--fg:#17181b;--fg2:#565a63;--fg3:#666a73;--up:#15803d;--down:#c62828}
-html:root[data-pbk][data-theme=light]{--k-hit:#0a9b57;--k-track:#d3d4da;--k-model:#6b46c1;--k-gold:#b7791f;--k-focus:#4124fb;--k-hover:rgb(20 22 30 / .045);--k-pop:#fff;
---k-lift:0 0 0 1px rgb(20 22 30 / .05),inset 0 0 0 1px rgb(20 22 30 / .1);--k-popsh:0 16px 40px rgb(20 22 30 / .16),0 0 0 1px #dfe0e4;
---tg:#14663a;--tgb:#e3f6ea;--tgl:#bfe6cd;--tr:#a02323;--trb:#fdeaea;--trl:#f4c9c9;--tb:#1e4f94;--tbb:#e6f0fd;--tbl:#c4dbf7;--ta:#8a4b10;--tab:#fdf0e0;--tal:#f0d3ad;--tn:#44474f;--tnb:#f0f0f3;--tnl:#dedfe3}
-html:root[data-pbk] body{background:var(--bg);margin:0}
-/* a palette or an accent picked in Appearance keeps its own button colour here too */
-html:root[data-pbk]:is([data-palette],[style*="--on-primary"]){--k-primary:var(--primary);--k-primaryh:color-mix(in srgb,var(--primary) 88%,var(--fg));--k-onp:var(--on-primary);--k-focus:var(--primary)}
-/* shell: sidebar and header */
+/* ── Player Props layout (adapted from Sales CRM by Kargul Studio, MIT). Its colours, shell and small parts are shared by every NBA page: ui/crm.css ── */
 .pbk-side{display:none}
-html[data-pbk] .sidebar{background:color-mix(in srgb,var(--fg) 1%,var(--bg));border-right:1px solid var(--border);box-shadow:none}
-html[data-pbk] #hk-side,html[data-pbk] #hk-side > div{display:contents!important}
-html[data-pbk] .sb-foot{order:3;margin-top:auto!important}
 html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px;padding-top:14px;border-top:1px solid var(--border)}
 .pbk-side h3{margin:0 0 6px;padding:0 10px;font:500 12px/1 var(--font-sans);color:var(--fg3)}
 .pbk-side button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 6px 0 10px;border:0;border-radius:8px;background:none;color:var(--fg2);font-size:12.5px;text-align:left;cursor:pointer}
@@ -6523,30 +6738,7 @@ html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px
 .pbk-side button.on{color:var(--fg);background:var(--raised);box-shadow:var(--k-lift)}
 .pbk-side button i{width:8px;height:8px;border-radius:50%;flex:none}.pbk-side button span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pbk-side em,.pbk-menu em{font:500 11px/1 var(--font-sans);font-variant-numeric:tabular-nums;padding:4px 7px;border-radius:99px;background:var(--tnb);border:1px solid var(--tnl);color:var(--tn)}
-@media (min-width:821px){
-html[data-pbk] .bar{background:var(--bg);border-bottom:0;box-shadow:none;min-height:52px;padding:8px 16px;-webkit-backdrop-filter:none;backdrop-filter:none}
-html[data-pbk] .bar .title h1{font-size:16px;font-weight:500}
-html[data-pbk][data-side="1"] .pbk-side{display:none}
-}
-@media (min-width:821px) and (max-width:1100px) and (max-aspect-ratio:7/4){html[data-pbk] .pbk-side{display:none}}
-/* small parts */
-.pbk-press{transition:transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),background-color .15s,color .15s}
-.pbk-press:active{transform:scale(.94);transition:transform var(--dur-press,80ms) ease-out}
 .pbk-side .pbk-press:active,.pbk-games .pbk-press:active{transform:scale(.975)}
-.pbk :focus-visible,.pbk-sheet :focus-visible,.pbk-side :focus-visible{outline:2px solid var(--k-focus);outline-offset:2px}
-.pbk .good{color:var(--up)}.pbk .bad{color:var(--down)}.pbk .dim{color:var(--fg3)}:is(.pbk,.pbk-menu,.pbk-side) .num{font-family:var(--font-sans);font-variant-numeric:tabular-nums}.pbk .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.pbk-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:99px;font:500 12.5px/1 var(--font-sans);white-space:nowrap;color:var(--fg);background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));box-shadow:var(--k-lift);cursor:pointer}
-.pbk-btn:hover{background:var(--raised)}.pbk-btn svg{width:14px;height:14px;flex:none}.pbk-btn.ic{width:32px;padding:0}
-.pbk-btn.pri{background:var(--k-primary);color:var(--k-onp);box-shadow:0 1px 2px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .2),inset 0 0 0 1px rgb(255 255 255 / .12)}.pbk-btn.pri:hover{background:var(--k-primaryh)}
-.pbk-btn em{font-style:normal;font-variant-numeric:tabular-nums;background:color-mix(in srgb,currentColor 22%,transparent);border-radius:99px;padding:3px 6px;font-size:11px}
-.pbk-btn.wt[aria-pressed=true]{color:var(--k-gold)}.pbk-btn.wt[aria-pressed=true] path{fill:currentColor}
-.pbk-btn.fm{padding:0;gap:0}.pbk-btn.fm > span{padding:0 9px 0 12px;font-weight:400;color:var(--fg3)}.pbk-btn.fm > b{display:flex;align-items:center;gap:6px;height:100%;padding:0 11px 0 9px;border-left:1px solid var(--border2);font-weight:500;max-width:240px}
-.pbk-btn.fm u{text-decoration:none;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.pbk-btn.fm svg{width:12px;color:var(--fg3);transition:transform .2s var(--ease-out,cubic-bezier(.22,1,.36,1))}.pbk-btn.fm[aria-expanded=true] svg{transform:rotate(180deg)}
-.pbk-find{font-weight:400;cursor:text}.pbk-find input{border:0;background:none;outline:0;width:118px;font:inherit;color:inherit;padding:0}.pbk-find input::placeholder{color:var(--fg3);opacity:1}.pbk-find:focus-within{box-shadow:0 0 0 2px var(--k-focus)}.pbk-find input:focus-visible{outline:0}
-.pbk-find kbd{font:500 10px/1 var(--font-sans);color:var(--fg3);border:1px solid var(--k-line);border-radius:4px;padding:3px 5px}
-.pbk-tag{display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 8px;border-radius:99px;border:1px solid var(--tnl);background:var(--tnb);color:var(--tn);font-size:13px;font-weight:400;line-height:1;white-space:nowrap}
-.pbk-tag.g{border-color:var(--tgl);background:var(--tgb);color:var(--tg)}.pbk-tag.x{border-color:var(--trl);background:var(--trb);color:var(--tr)}.pbk-tag.a{border-color:var(--tal);background:var(--tab);color:var(--ta)}
-.pbk-tag.s{height:19px;padding:0 7px;font-size:11.5px}.pbk-tag small{font-size:11px;margin-left:4px}
 /* tabs, games, toolbar */
 .pbk-tabs{position:relative;display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;flex:none}.pbk-tabs::-webkit-scrollbar,.pbk-games::-webkit-scrollbar,.pbk-tool::-webkit-scrollbar{display:none}
 .pbk-tabs button{height:36px;padding:0;border:0;background:none;font-size:12.5px;color:var(--fg3);white-space:nowrap;flex:none;cursor:pointer;transition:color .15s}.pbk-tabs button:hover,.pbk-tabs button.on{color:var(--fg)}.pbk-tabs button.on{font-weight:500}.pbk .pbk-tabs button:focus-visible{outline-offset:-2px}
