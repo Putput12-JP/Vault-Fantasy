@@ -66,6 +66,11 @@ class Catalog:
         return self._get('/markets/%s/book' % market_id)
 
 
+# Nights (Eastern, as night_of) where the bot takes every play at any price inside min_price/max_price, to prove live orders work end to end.
+# Owner's decision at 7:56 PM CT on Dec 21 2026, the first live night, after the price rule had bought nothing. Dec 21 only.
+ANY_PRICE_NIGHTS = {'2026-12-21'}
+
+
 def decide(play, trg, cfg, led, cat, now, mode, halted):
     """Returns a row dict (with 'action': 'order' | 'skip') for one play."""
     pid, pr = play['id'], play['prop']
@@ -102,6 +107,8 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # under fair, even above the sportsbook price the play was logged at), else the logged price as before. Never an invented number.
     fair = (play.get('first') or {}).get('m6Fair')
     ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
+    if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
+        ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
                ceiling_src=ceiling_src, fee_coef=coef, t=int(now))
     if halted:
