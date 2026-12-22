@@ -117,6 +117,9 @@ jobs:
             timeout 120 git fetch -q --depth=1 origin main || { sleep $((i * 5)); continue; }
             git reset -q --hard FETCH_HEAD
             echo "$FILES" | xargs git checkout -q "$OURS" --
+            # The page we built came from the code this run started on. Render it again from the tip's code and our data, or a page change
+            # merged during the build is undone (Dec 22, 2026: the redesign in #787).
+            python3 nba/scripts/render_app.py
             git add -A nba/data nba/img nba/projections.html
             git commit -q -m "nba: daily refresh $(date -u +%Y-%m-%d) [skip ci]" || { echo "Nothing to add on tip."; exit 0; }
             timeout 120 git push -q origin HEAD:main && exit 0
