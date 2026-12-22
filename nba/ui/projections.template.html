@@ -2103,7 +2103,6 @@ th{font-weight:500}
 .sb-a[aria-current="page"]{background:var(--nav-on)!important;border-color:var(--border2);box-shadow:0 1px 0 rgb(var(--ink) / .06) inset,0 1px 3px rgb(var(--shc) / calc(.35 * var(--shk)))}
 .sb-tog{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;cursor:pointer;color:var(--fg3);flex:none;transition:background-color .12s ease,color .12s ease}
 .sb-tog:hover{background:rgb(var(--ink) / .07);color:var(--fg)}.sb-tog:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.sb-dot{display:none;position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--c-blue)}
 .sidebar{box-shadow:inset -1px 0 0 rgb(var(--ink) / .05)}.bar{box-shadow:0 1px 0 rgb(var(--ink) / .04)}
 #sbtip{position:fixed;z-index:60;pointer-events:none;background:var(--pop);border:1px solid var(--pop-b);border-radius:8px;padding:4px 10px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgb(var(--shc) / calc(.4 * var(--shk)));opacity:0;transform:translateX(-4px);transition:opacity .12s ease-out,transform .12s ease-out}
 #sbtip.on{opacity:1;transform:none}
@@ -2117,7 +2116,6 @@ th{font-weight:500}
   :root[data-side="1"] .sb-sec::before{content:"";display:block;height:1px;background:var(--border);margin:8px 10px}
   :root[data-side="1"] .sb-sec:first-child::before{display:none}
   :root[data-side="1"] .sb-a{justify-content:center;position:relative;padding-left:0!important;padding-right:0!important}
-  :root[data-side="1"] .sb-dot{display:block}
 }
 @media (max-width:820px){ .sb-tog{display:none} }
 /* Page groups open and shut like dropdowns (views.jsx Sidebar). The header reuses .sb-secl so the icon rail still hides it. */
@@ -4039,8 +4037,7 @@ const NAV_HIDDEN = ['props', 'edges'];
 const navPages = () => (isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]))
   .map(([g, items]) => [g, items.filter(x => !NAV_HIDDEN.includes(x[3]))]);
 function renderNav(){
-  let n = 0; try { n = pvNavCount(); } catch (e) {}
-  HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, pvCount: n, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
+  HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
   const g = PAGES.find(gr => gr[1].some(x => x[3] === pageFam(view))); $('tcrumb').textContent = g ? g[0] : '';
   renderChip();
   renderFam();
