@@ -226,6 +226,7 @@ def render(full=False):
     tpl = tpl.replace('/*VAULT_APPEARANCE*/', open(os.path.join(HERE, '..', '..', 'src', 'vault-appearance.js')).read().replace('</script', '<\\/script'))
     tpl = tpl.replace('/*MINUTES_GBM_JS*/', open(gj).read().replace('</script', '<\\/script'))
     tpl = tpl.replace('/*ROTATION_MINUTES_JS*/', open(rj).read().replace('</script', '<\\/script'))
+    tpl = tpl.replace('/*CRM_CSS*/', open(os.path.join(HERE, '..', 'ui', 'crm.css')).read())   # the shared page look
     tpl = tpl.replace('/*PROPS_BOARD_JS*/', open(os.path.join(HERE, '..', 'ui', 'props_board.js')).read().replace('</script', '<\\/script'))   # the Outlier-style Props Table
     if full:
         tpl = tpl.replace('/*APPOPEN*/', '<script>').replace('<!--PRELOAD-->', '').replace('<!--APPEND-->', '')

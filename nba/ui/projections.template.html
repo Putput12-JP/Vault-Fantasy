@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <title>Vault NBA</title>
 <!--PRELOAD-->
-<script>try{var __t=JSON.parse(localStorage.getItem("nba-theme"));if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t;if(localStorage.getItem("nba-side")==="1")document.documentElement.dataset.side="1"}catch(e){}</script>
+<script>document.documentElement.dataset.pbk="page";try{var __t=JSON.parse(localStorage.getItem("nba-theme"));if(__t==="light"||__t==="dark")document.documentElement.dataset.theme=__t;if(localStorage.getItem("nba-side")==="1")document.documentElement.dataset.side="1"}catch(e){}</script>
 <script>/*VAULT_APPEARANCE*/</script>
 <!-- USAGE: the same Firebase Analytics (GA4) property as the main Vault app. Page and action names only: never a player, a bet, a price or an account.
      Sends nothing on localhost (events go to window.__vfEvents for testing), or when the browser says Do Not Track / Global Privacy Control. -->
@@ -3077,61 +3077,15 @@ rd-x.go>rd-n{opacity:1;transform:none}
   #provsharps .sv2-embedded .sv2-col-rail{top:calc(var(--nba-bar-h,56px) + 12px)}
   #provsharps .sv2-embedded .sv2-col-rail:has(.sv2-fz){max-height:calc(100vh - var(--nba-bar-h,56px) - 24px)}
 }
-/* ── Light theme, "Mix" look (chosen 2026-12-04 from mocks/rbs-light-accent.html): one accent hue, used as a deep header band, soft tiles and card headers.
-   Light only; dark and Charcoal are untouched. The hue is the appearance panel's Accent slider (--acc-h, set by the adapter at the top of the page),
-   and 190 (teal) until someone picks one. Page-wash strength stays the panel's Background tint. ── */
-:root[data-theme="light"]{
-  --acc-h:190;
-  --ax-l:oklch(.945 .04 var(--acc-h)); --ax-m:oklch(.87 .08 var(--acc-h)); --ax-ink:oklch(.30 .09 var(--acc-h)); --ax-ink2:oklch(.42 .08 var(--acc-h));
-  --ax-b1:oklch(.46 .14 var(--acc-h)); --ax-b2:oklch(.34 .11 var(--acc-h)); --ax-glow:oklch(.62 .16 var(--acc-h) / .5); --ax-side:var(--ax-b1);
-  --ax-sh:oklch(.3 .08 var(--acc-h) / .26);
-}
-:root[data-theme="light"] .card,:root[data-theme="light"] .sm-mod,:root[data-theme="light"] .sm-b,:root[data-theme="light"] .kpi,:root[data-theme="light"] .lw{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 1px oklch(.3 .06 var(--acc-h) / .1),0 3px 6px -1px oklch(.3 .06 var(--acc-h) / .1),0 10px 20px -6px oklch(.3 .07 var(--acc-h) / .16),0 26px 44px -18px var(--ax-sh)}
-/* Game Lines was drawn for dark: black 14% and 20% overlays stacked into a muddy grey in light. The open row's detail area is a soft panel and its tiles are white cards on it. */
+/* Game Lines was drawn for dark: readable inks and tracks in light */
 :root[data-theme="light"] .lw-dt{background:var(--surface2)}
-:root[data-theme="light"] .lw-tile,:root[data-theme="light"] .lw .lv-chart,:root[data-theme="light"] .lw-sh,:root[data-theme="light"] .lw-key{background:var(--surface);box-shadow:0 1px 2px oklch(.3 .06 var(--acc-h) / .1),0 8px 16px -8px oklch(.3 .07 var(--acc-h) / .22)}
 :root[data-theme="light"] .lw-bar{background:rgba(0,0,0,.07)}
 :root[data-theme="light"] .lw-pips i{background:rgba(0,0,0,.1)}
 :root[data-theme="light"] .lw-opp.o-lag,:root[data-theme="light"] .lw-tag.t-shop,:root[data-theme="light"] .lw-mg.g-B{color:#1d64b8}
 :root[data-theme="light"] .lw-opp.o-stale,:root[data-theme="light"] .lw-tag.t-stale,:root[data-theme="light"] .lw-mg.g-C{color:#9a5b00}
 :root[data-theme="light"] .lw-opp.o-dual,:root[data-theme="light"] .lw-mg.g-A{color:#157a3c}
-:root[data-theme="light"] body{background-image:linear-gradient(to bottom,oklch(.955 .035 var(--acc-h)) 0,transparent 380px);background-repeat:no-repeat}
-:root[data-theme="light"] .card:not(.kpi)>.card-h:first-child{background:var(--ax-l);border-radius:23px 23px 0 0;padding-bottom:14px;margin-bottom:8px}
-:root[data-theme="light"] .sm-mh{background:var(--ax-l);border-radius:13px 13px 0 0;margin-bottom:4px}
-:root[data-theme="light"] .kpi{background:var(--ax-l);border-color:var(--ax-m)}
-:root[data-theme="light"] .kpi .card-h h2,:root[data-theme="light"] .kpi .val{color:var(--ax-ink)}
-:root[data-theme="light"] .kpi .hint{color:var(--ax-ink2)}
-:root[data-theme="light"] .nav[aria-current="page"]{background:var(--ax-l);color:var(--ax-ink)}
-:root[data-theme="light"] .nav[aria-current="page"] svg{color:var(--ax-b1)}
-@media (min-width:821px){
-  :root[data-theme="light"]:not([data-pbk]) .bar{background:radial-gradient(900px 220px at 85% -40%,var(--ax-glow),transparent 70%),linear-gradient(120deg,var(--ax-b1),var(--ax-b2));border-bottom-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  :root[data-theme="light"]:not([data-pbk]) .bar .title h1,:root[data-theme="light"]:not([data-pbk]) .bar .crumb{color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .bar .title p{color:rgba(255,255,255,.92)}
-  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.4)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn:hover:not(:disabled){background:rgba(0,0,0,.3)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .btn:disabled{opacity:.6}
-  /* sidebar: one solid deep accent, white text, white active pill */
-  :root[data-theme="light"]:not([data-pbk]) .sidebar{background:var(--ax-side);border-right:0;box-shadow:none;color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand b,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt b{color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .brand small,:root[data-theme="light"]:not([data-pbk]) .sidebar .navsec h3,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot,:root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot b,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav .tag{color:rgba(255,255,255,.62);border-color:rgba(255,255,255,.22)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sidefoot{border-top-color:rgba(255,255,255,.16)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog{color:rgba(255,255,255,.8)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog svg{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .nav:hover,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-tog:hover{background:rgba(255,255,255,.12);color:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"],:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"]{background:#fff!important;color:var(--ax-ink);border-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.2)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .nav[aria-current="page"] svg,:root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] svg{color:var(--ax-b1)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-dot{background:#fff}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-brandtxt span{color:#fff!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-l{color:rgba(255,255,255,.88)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-a[aria-current="page"] .sb-l{color:var(--ax-ink)}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-secl span{color:rgba(255,255,255,.88)!important}
-  :root[data-theme="light"]:not([data-pbk]) .sidebar .sb-sec::before{background:rgba(255,255,255,.2)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .mode,:root[data-theme="light"]:not([data-pbk]) .bar .mode span{color:rgba(255,255,255,.86)}
-  :root[data-theme="light"]:not([data-pbk]) .bar .mode .pill{background:rgba(0,0,0,.2);color:#fff;border-color:rgba(255,255,255,.35)}
-  :root[data-theme="light"]:not([data-pbk]) .bar>.iconbtn:hover{background:rgba(255,255,255,.16);color:#fff}
-}
 </style>
+<style id="crm-css">/*CRM_CSS*/</style>
 
 <div class="app" id="app">
 <script src="/auth/vault-admin.js"></script>
