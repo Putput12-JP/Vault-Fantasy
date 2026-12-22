@@ -90,7 +90,9 @@ The recorder (`.github/workflows/nba-snapshots.yml`) runs the bot seconds after 
 
 **1u from any device:** signed in to Vault with the owner's Google account, the 1u box also saves `{unit_usd, t}` to Firestore `botSettings/novig` (write: owner only, 1 to 100 dollars; read: public, see `firestore.rules`). The recorder reads it over Firestore REST before every pass, and whichever of it and `novig/settings.json` was saved last sets the unit. On/off stays in the settings file.
 
-Repository variable `NOVIG_BOT_KILL` = `1` stops new orders at the next order. Live rows go to `novig/bot_live_ledger.json` on `nba-data`, dry rows to `novig/bot_dry_ledger.json`. The run log prints `novig LIVE: N orders, M skips` or `novig dry: ...` after each lock poll.
+To stop a running recorder, press Turn off live (`novig/settings.json`, read before every pass and again before every order). Repository variable `NOVIG_BOT_KILL` = `1` is read once, when a recorder run starts, so it only stops the next run.
+
+Any 451, or a 423 on the account, stops every signed call for the rest of that recorder run (`blocked` in the live ledger): Novig locks accounts whose client keeps retrying a 451. It resumes in the next run, or after live is turned off and on. Novig's docs also say not to trade from a hosted runner's rotating addresses: some GitHub runners are in Arizona, a restricted state. The lasting fix is a fixed US address. Live rows go to `novig/bot_live_ledger.json` on `nba-data`, dry rows to `novig/bot_dry_ledger.json`. The run log prints `novig LIVE: N orders, M skips` or `novig dry: ...` after each lock poll.
 
 ## Known limits
 

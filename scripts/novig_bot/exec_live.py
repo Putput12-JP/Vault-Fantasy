@@ -42,9 +42,9 @@ def client(env=None):
     return nc._load_key(env['NOVIG_KEY_PATH']), env['NOVIG_KEY_ID']
 
 
-def place(cl, host, outcome_id, price, qty, post=None):
+def place(cl, host, outcome_id, price, qty, post=None, client_id=None):
     """cl = (private key, key id). Returns (body, status, answer)."""
-    body = body_for(outcome_id, price, qty)
+    body = body_for(outcome_id, price, qty, client_id)
     status, ans = signed_post(host, PATH, body, cl[0], cl[1], post=post)
     return body, status, ans
 
@@ -61,6 +61,18 @@ def _order(d):
         if len(inner) == 1:
             return inner[0]
     return None
+
+
+def total(items):
+    """A confirm()-style answer from fill rows, for an order whose own status cannot be read (no order id came back)."""
+    from .account import _dollars
+    q = sum(int(f['qty']) for f in items)
+    cost = sum((_dollars(f['cost']) for f in items), Decimal(0))
+    fee = sum((_dollars(f.get('fee') or 0) for f in items), Decimal(0))
+    if not q:
+        return {'status': 'NO_FILLS', 'filled': 0, 'cost_usd': 0.0}
+    return {'status': 'FROM_FILLS', 'filled': q, 'avg_px': round(float(100 * cost / q), 4), 'avg_fee': round(float(100 * fee / q), 6),
+            'cost_usd': round(float(cost + fee), 2)}
 
 
 def _fills(reader, order_id):
@@ -99,7 +111,7 @@ def confirm(reader, order_id, qty, polls=8, gap=0.5, sleep=time.sleep):
         first = _fills(reader, order_id)
         sleep(gap)
         second = _fills(reader, order_id)
-    except (ReadError, KeyError, ValueError, TypeError):
+    except (ReadError, KeyError, ValueError, TypeError, AttributeError):
         return None
     if first != second:
         return None

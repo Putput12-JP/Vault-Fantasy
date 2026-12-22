@@ -10,6 +10,7 @@ from scripts.polymarket_bot.match import norm_name
 
 STAT_TYPE = {'pts': 'POINTS', 'reb': 'REBOUNDS', 'ast': 'ASSISTS', '3pm': 'THREE_POINTERS_MADE', 'pra': 'POINTS_REBOUNDS_ASSISTS',
              'pr': 'POINTS_REBOUNDS', 'pa': 'POINTS_ASSISTS', 'ra': 'REBOUNDS_ASSISTS', 'stl': 'STEALS', 'blk': 'BLOCKS'}
+ALIAS = {'alex sarr': 'alexandre sarr'}                     # our name -> Novig's, both normalised
 DESC = re.compile(r'^(?P<name>.+?)\s+(?P<k>-?[\d.]+)\s+[A-Z_]+$')
 
 
@@ -27,6 +28,7 @@ def pick_events(events, start, window=2 * 3600):
 
 def find_markets(markets, name, stat, line):
     want = norm_name(name)
+    want = ALIAS.get(want, want)
     mtype = STAT_TYPE.get(stat)
     hits = []
     for m in markets:

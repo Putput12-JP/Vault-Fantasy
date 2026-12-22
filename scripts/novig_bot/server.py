@@ -23,8 +23,9 @@ Balances come from read-only account reads (account.py) when keys are set, cache
 skips and results come from the bot ledger (novig-bot/state, git-ignored); when keys are set, each placed order is also matched to its exchange fills."""
 import json
 import os
+import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from scripts.polymarket_bot.server import ORIGINS
 
@@ -138,7 +139,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             s = put_settings(s) or s
             ok = True
         except Exception:
-            ok = False
+            return False                                  # the recorder still reads the old file, so the local copy must not claim the new one
         save_local(dict(s, t=int(time.time())))
         return ok
 
@@ -205,7 +206,11 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
         except Exception:
             return 502, 'exchange_error'
 
+    money = threading.Lock()                              # one transfer at a time: a double click must not move the money twice
+
     class H(BaseHTTPRequestHandler):
+        timeout = 20                                      # an idle connection is dropped
+
         def _cors(self):
             o = self.headers.get('Origin')
             if o in allowed:
@@ -245,7 +250,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             self.end_headers()
 
         def do_GET(self):
-            if self._path() != '/state':
+            if (self.headers.get('Host') or '').rsplit(':', 1)[0] not in ('127.0.0.1', 'localhost') or self._path() != '/state':
                 self.send_response(404)
                 self.end_headers()
                 return
@@ -313,19 +318,25 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     return
                 self._json(200, {'ok': True, 'unit_usd': unit, 'live': on})
                 return
-            if path == '/trading_key':
-                self._trading_key(d)
-                return
-            if path == '/trading_withdraw':
-                self._trading_withdraw(d)
+            if path in ('/trading_key', '/trading_withdraw'):
+                if not money.acquire(blocking=False):
+                    self._json(409, {'ok': False, 'error': 'transfer_running', 'message': 'transfer running'})
+                    return
+                try:
+                    self._trading_key(d) if path == '/trading_key' else self._trading_withdraw(d)
+                finally:
+                    money.release()
                 return
             immediate = None
-            if path in ('/live_off', '/disconnect') and armed():
+            if path == '/live_off' or path == '/disconnect' and armed():
                 immediate = push(False, unit_now(C.load(config_path, base())['unit_usd']))   # the recorder stops at the next lock poll
                 try:
                     arm.disarm()
                 except arm.ArmError as e:                     # live could not be turned off: keep everything as it is and say so
                     self._json(502, {'ok': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
+                    return
+                if not immediate:                             # a running recorder reads only that file, so it is still trading: say so, and keep Turn off live on the page
+                    self._json(502, {'ok': False, 'error': 'live_off_incomplete', 'message': 'live off incomplete'})
                     return
                 set_armed(False)
             if path == '/live_off':
@@ -369,14 +380,16 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                 except arm.ArmError as e:                     # the key is saved here (read-only works); live is not on
                     self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': e.code, 'message': safe_text(e.code.replace('_', ' '))})
                     return
-                set_armed(True)
-                try:
-                    unit = S.parse_unit(d['unit_usd']) if d.get('unit_usd') is not None else unit_now(C.load(config_path, base())['unit_usd'])
+                try:                                           # a saved bot unit wins: the page's box starts at $10 in a new browser
+                    unit = S.unit_of(local_settings(), cloud['v'] or (S.read_firestore() if read_cloud else None))
+                    if not unit:
+                        unit = S.parse_unit(d['unit_usd']) if d.get('unit_usd') is not None else C.load(config_path, base())['unit_usd']
                 except ValueError:
                     unit = unit_now(C.load(config_path, base())['unit_usd'])
                 if not push(True, unit):                       # secrets are set, but the recorder trades only once this file says live
                     self._json(502, {'ok': False, 'connected': True, 'live': False, 'error': 'settings_failed', 'message': 'settings failed'})
                     return
+                set_armed(True)
             out = {'ok': True, 'connected': True, 'host_kind': 'production' if C.is_production(host) else 'paper'}
             if live:
                 out['live'] = True
@@ -403,7 +416,7 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     return err('nothing_to_withdraw' if str(x) == 'empty' else 'invalid_amount')
                 transfer = SA.fund_and_wait(r, t['key_id'], amount, 'vault-bot-out-%s-%d' % (t['key_id'][:8], int(time.time())), direction='defund')
             except A.ReadError as x:
-                return err(x.reason if x.http and x.http < 500 else 'exchange_error', 400 if x.http and x.http < 500 else 502)
+                return err(x.reason if x.http and x.http < 500 or x.reason == 'transfer_unknown' else 'exchange_error', 400 if x.http and x.http < 500 else 502)
             except (OSError, ValueError):
                 return err('exchange_error', 502)
             sub['t'] = 0
@@ -430,7 +443,8 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             try:
                 t = tstore.load()
                 if t and not any(s['keyId'] == t['key_id'] for s in SA.list_subs(r)):
-                    tstore.clear()                               # closed or revoked on Novig: make a new one
+                    keep = os.path.join(os.path.dirname(os.path.abspath(state_path)), 'trading-old-%d' % int(time.time()))
+                    os.rename(os.path.dirname(tstore.key_path), keep)   # not listed on Novig: make a new one, but never delete the only copy of a key
                     t = None
                 if not t:
                     priv, pub = SA.new_keypair()
@@ -439,21 +453,26 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                     t, created = tstore.load(), True
                 transfer = SA.fund_and_wait(r, t['key_id'], amount, 'vault-bot-%s-%d' % (t['key_id'][:8], int(time.time()))) if amount else None
             except A.ReadError as x:
-                return err(x.reason if x.http and x.http < 500 else 'exchange_error', 400 if x.http and x.http < 500 else 502)
+                return err(x.reason if x.http and x.http < 500 or x.reason == 'transfer_unknown' else 'exchange_error', 400 if x.http and x.http < 500 else 502)
             except (OSError, ValueError):
                 return err('exchange_error', 502)
             sub['t'] = 0
             cache['t'] = 0
+            if not created and not armed():                   # adding money never turns live trading on
+                info = trading_info(e) or {}
+                self._json(200, {'ok': True, 'created': False, 'live': False, 'key_tail': t['key_id'][-4:], 'label': info.get('label', SA.LABEL),
+                                 'balance_usd': info.get('balance_usd'), 'transfer': transfer})
+                return
             try:
                 with open(tstore.key_path) as f:
                     arm.arm(t['key_id'], f.read())
             except arm.ArmError as x:
                 self._json(502, {'ok': False, 'created': created, 'live': False, 'error': x.code, 'message': safe_text(x.code.replace('_', ' '))})
                 return
-            set_armed(True)
             if not push(True, unit_now(C.load(config_path, base())['unit_usd'])):
                 self._json(502, {'ok': False, 'created': created, 'live': False, 'error': 'settings_failed', 'message': 'settings failed'})
                 return
+            set_armed(True)
             info = trading_info(e) or {}
             self._json(200, {'ok': True, 'created': created, 'live': True, 'key_tail': t['key_id'][-4:], 'label': info.get('label', SA.LABEL),
                              'balance_usd': info.get('balance_usd'), 'transfer': transfer})
@@ -476,7 +495,7 @@ def serve(config_path, state_path, port=8766, extra_origins=()):
         # Without it every Connect fails; stop here with the fix instead of a confusing modal error.
         raise SystemExit('This Python is missing the "cryptography" or "requests" package, so the bot cannot check your Novig key.\n'
                          'Start the bot with:  bash novig-bot/serve.sh')
-    srv = HTTPServer(('127.0.0.1', port), make_handler(config_path, state_path, extra_origins))
+    srv = ThreadingHTTPServer(('127.0.0.1', port), make_handler(config_path, state_path, extra_origins))
     print('serving http://127.0.0.1:%d/state (read only, local). Ctrl+C to stop.' % port)
     try:
         srv.serve_forever()

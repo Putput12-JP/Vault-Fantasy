@@ -12,7 +12,8 @@ step (Live trading: scripts/novig_bot/arm.py, through the owner's signed-in gh),
     NOVIG_KEY_ID, NOVIG_KEY_PEM   repository secrets: the trading key's id and its private key (PEM text, written to a 0600 temp file per pass)
     NOVIG_ALLOW_PRODUCTION=1      repository variable vars.NOVIG_ALLOW_PRODUCTION (real money)
 and then the engine's own gates: Novig's location check must pass, the outcome must have no fills on Novig the ledger does not know about,
-the caps and the 3u daily loss stop. NOVIG_BOT_KILL=1 (vars.NOVIG_BOT_KILL) stops new orders at once. Live orders go to their own ledger,
+the caps and the 3u nightly loss stop. To stop a running recorder, turn live off (novig/settings.json, read before every pass and again before every
+order); NOVIG_BOT_KILL=1 is read once, when a recorder run starts, so it only stops the next run. Live orders go to their own ledger,
 novig/bot_live_ledger.json, committed with the poll like the dry one.
 
 Each would-buy row in the ledger also carries:
@@ -76,7 +77,7 @@ def _key_file(pem, tmp):
 
 def geo_note(geo, now):
     """None, or a warning line about Novig's location pass (lapsed, or expiring within GEO_WARN_H)."""
-    if not geo:
+    if not geo or geo.get('unread'):                     # a trading key cannot read it; a lapsed pass then shows as a 451 on an order (led['blocked'])
         return None
     if geo.get('code'):
         return 'Novig location check is failing (%s): no live orders until the Novig app is opened in a permitted state' % geo['code']
@@ -100,6 +101,10 @@ def keep_skips(led, poll_t):
     for s in led.get('last_skips') or []:
         pid = s.get('play_id')
         why = s.get('why') or ''
+        if why.startswith('outside the time window'):    # the minute count made every pass a new reason and pushed the real one out
+            if s.get('start') and poll_t >= s['start']:
+                continue
+            why = 'outside the time window'
         if not pid or why == 'already handled':
             continue
         e = log.setdefault(pid, {'first_t': int(poll_t), 'name': s.get('name'), 'mkt': s.get('mkt'), 'line': s.get('line'),
@@ -114,7 +119,7 @@ def keep_skips(led, poll_t):
             del log[pid]
 
 
-def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None):
+def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None, live_check=None):
     """One pass over the Plays ledger at plays_path, dry unless live_env (the key and switches) is given. Returns a short status line.
     Raises only on a bug in the caller's paths."""
     before = {k: (r.get('t'), r.get('attempts')) for k, r in L.load(state_path)['rows'].items()}
@@ -125,7 +130,7 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
     live = live_env is not None
     env = dict(live_env or {}, NOVIG_HOST=HOST)
     rc = engine.run(_Args(plays_path, state_path, config if config and os.path.isfile(config) else None, live=live), fetch=fetch, now=t0,
-                    env=env, pace=pace, **kw)
+                    env=env, pace=pace, live_check=live_check, **kw)
     if live and rc != 0:
         return 'novig live refused (see the line above): no orders this pass'
     led = L.load(state_path)
@@ -138,6 +143,9 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
         r.update(poll_t=int(poll_t), quote_s=round(qt - poll_t, 1), at='lock')
     L.save(state_path, led)
     if live:
+        b = led.get('blocked')
+        if b:
+            print('::error title=Novig blocked the bot::%s. No more calls to Novig from this run. Fix the cause, then turn live off and on.' % b['code'], flush=True)
         note = geo_note(led.get('geo'), t0)
         if note:
             print('::warning title=Novig location::' + note, flush=True)
@@ -145,16 +153,42 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
     return 'novig dry: %d would-buy, %d skips' % (len(new), len(led.get('last_skips') or []))
 
 
+def settle_live(plays_path, state_path):
+    """Results for live bets already placed, on passes where live is off (a live pass settles its own). No Novig call."""
+    if not os.path.isfile(state_path):
+        return
+    import json
+    with open(plays_path) as f:
+        doc = json.load(f)
+    led = L.load(state_path)
+    if L.settle(led, doc, 'live'):
+        L.save(state_path, led)
+
+
+_running = threading.Lock()
+
+
 def start(plays_path, poll_t, data_root, workspace):
     """Copy the ledger (the caller deletes its temp dir) and price it on a thread. Returns the thread, or None."""
     if not data_root or not os.path.isfile(plays_path):
         return None
-    tmp = tempfile.mkdtemp(prefix='novig-dry-')          # outside nba-data, so a slow run never leaves the copy in a commit
-    snap = os.path.join(tmp, 'v2_plays.json')
-    shutil.copy(plays_path, snap)
+    if not _running.acquire(blocking=False):             # two passes at once would overwrite each other's ledger rows
+        print('novig: the last pass is still running, skipping this one', flush=True)
+        return None
+    try:
+        tmp = tempfile.mkdtemp(prefix='novig-dry-')      # outside nba-data, so a slow run never leaves the copy in a commit
+        snap = os.path.join(tmp, 'v2_plays.json')
+        shutil.copy(plays_path, snap)
+    except BaseException:
+        _running.release()
+        raise
     config = os.path.join(workspace, 'novig-bot', 'config.json')
     box = {}
     live = live_wanted()
+
+    def still_on():
+        st = S.read_remote(data_root)                    # an unreadable file here is a git hiccup: the pass started from a good read, so go on
+        return st is None or st['live']
 
     def work():
         nonlocal live
@@ -169,14 +203,17 @@ def start(plays_path, poll_t, data_root, workspace):
                 e = os.environ
                 config_live = live_config(config, tmp, S.unit_of(st, S.read_firestore()))   # 1u: newest of the file and the page's save
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
-                        'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', '')}
-                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv)
+                        'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', ''),
+                        'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(st['t'])}
+                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv, live_check=still_on)
             else:
+                settle_live(snap, os.path.join(data_root, LIVE_LEDGER))
                 box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config) + note
         except BaseException as e:                       # the bot must never take the lock down
             box['out'] = 'novig %s skipped %s %s' % ('live' if live else 'dry', type(e).__name__, str(e)[:200])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+            _running.release()
 
     th = threading.Thread(target=work, name='novig-live' if live else 'novig-dry', daemon=True)
     th.box = box

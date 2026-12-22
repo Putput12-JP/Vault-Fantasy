@@ -5,6 +5,7 @@ with URLs, header and credential values, long token-like strings and line breaks
 import re
 
 LIMIT = 120
+_CODE = re.compile(r'^[A-Za-z][A-Za-z0-9_]{2,40}$')
 
 _URL = re.compile(r'\b[a-z][a-z0-9+.-]*://\S+', re.I)
 _SECRET = re.compile(
@@ -29,6 +30,9 @@ def safe_text(text, limit=LIMIT):
 def safe_error(e, limit=LIMIT):
     """'TypeName: short safe reason' (or just the type when there is no message)."""
     name = type(e).__name__
+    reason = getattr(e, 'reason', None)
+    if isinstance(reason, str) and _CODE.match(reason):       # a checked public code (RESTRICTED_NETWORK_REGION), not a secret: never redact it
+        return '%s: %s' % (name, reason)
     msg = safe_text(e, limit)
     out = '%s: %s' % (name, msg) if msg else name
     return out if len(out) <= limit else out[:limit - 3].rstrip() + '...'
