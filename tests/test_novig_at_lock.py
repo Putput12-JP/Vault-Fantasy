@@ -113,7 +113,7 @@ class Run(unittest.TestCase):
             src = write_plays(d, play())
             seen = {}
 
-            def fake_run(plays, poll_t, state, config):
+            def fake_run(plays, poll_t, state, config, pool=None):
                 seen.update(plays=plays, exists=os.path.isfile(plays), state=state, config=config)
                 return 'novig dry: 0 would-buy, 0 skips'
             with mock.patch.object(at_lock, 'run', fake_run):
@@ -134,7 +134,7 @@ class Run(unittest.TestCase):
             with mock.patch.object(at_lock, 'run', side_effect=SystemExit(3)):
                 self.assertIn('novig dry skipped SystemExit', at_lock.finish(at_lock.start(src, 1, d, d)))
             gate = __import__('threading').Event()
-            with mock.patch.object(at_lock, 'run', lambda *a: gate.wait(5) or 'late'):
+            with mock.patch.object(at_lock, 'run', lambda *a, **k: gate.wait(5) or 'late'):
                 th = at_lock.start(src, 1, d, d)
                 self.assertEqual(at_lock.finish(th, timeout=0.05), 'novig still running after 0s')
                 gate.set()
@@ -259,3 +259,142 @@ class LiveConfig(unittest.TestCase):
             out = json.load(open(at_lock.live_config(src, d)))
             self.assertEqual(out, {'live_allowed': True, 'kill_switch': True, 'bankroll_usd': 500})
             self.assertEqual(json.load(open(at_lock.live_config(None, d))), {'live_allowed': True})
+
+
+def q(pid, name, fair, rule='nba-m6-edge', gid='g1', start=START, mkt='pts', line=24.5, side='over'):
+    """One qualifier, as novigPool writes it."""
+    return {'id': pid, 'kind': 'prop', 'sport': 'nba', 'rule': rule, 'status': 'open', 'start': start, 'first': {'price': {'p': 0.5}, 'fair': fair},
+            'prop': {'pid': pid, 'gid': gid, 'name': name, 'mkt': mkt, 'line': line, 'side': side}}
+
+
+def books(plays, asks):
+    """Novig's books: one market per qualifier, its Over asked at asks[id]."""
+    ev = {}
+    for p in plays:
+        ev.setdefault((p['prop']['gid'], p['start']), []).append(p)
+
+    def fetch(url):
+        if '/events?' in url:
+            return {'items': [{'eventId': g, 'description': 'A @ B', 'status': 'OPEN_PREGAME', 'startsTs': st * 1000} for g, st in ev]}
+        if '/markets?' in url:
+            gid = url.split('event=')[1].split('&')[0]
+            return {'items': [{'marketId': p['id'], 'description': '%s 24.5 POINTS' % p['prop']['name'], 'marketType': 'POINTS', 'strike': '24.5', 'status': 'OPEN',
+                               'fee': {'preGame': {'coefficient': '0.03'}}, 'outcomes': [{'outcomeId': p['id'] + '-o', 'side': 'OVER'}, {'outcomeId': p['id'] + '-u', 'side': 'UNDER'}]}
+                              for (g, _), ps in ev.items() if g == gid for p in ps]}
+        pid = url.split('/markets/')[1].split('/')[0]
+        return {'marketId': pid, 'orders': {pid + '-o': [], pid + '-u': [{'price': '%.2f' % (1 - asks[pid]), 'qty': 100000}]}}
+    return fetch
+
+
+class BestPrice(unittest.TestCase):
+    """Either rule, best Novig price first (pool.py, owner's decision Dec 22 2026)."""
+    def go(self, d, pool, asks, now=START - 800, **kw):
+        state = os.path.join(d, 'l.json')
+        at_lock.run(write_plays(d), now, state, fetch=books(pool, asks), official_fn=lambda doc: self.fail('the page list must not be read'), now=now, pace=0, pool=pool, **kw)
+        led = L.load(state)
+        return [r['play_id'] for r in led['rows'].values()], {r['play_id']: r['why'] for r in led['last_skips']}, led
+
+    def test_a_better_priced_7_presets_play_beats_m6(self):
+        pool = [q('m1', 'A A', 0.55), q('m2', 'B B', 0.56), q('p1', 'C C', 0.60, 'nba-7preset')]
+        with tempfile.TemporaryDirectory() as d:
+            got, skips, led = self.go(d, pool, {'m1': .50, 'm2': .50, 'p1': .50})
+        self.assertEqual(sorted(got), ['m2', 'p1'])
+        self.assertEqual(skips, {'m1': '2 better-priced plays already bought in this game'})
+        r = next(x for x in led['rows'].values() if x['play_id'] == 'p1')
+        self.assertEqual((r['trigger'], r['rule'], r['gid'], r['ceiling_src']), ('preset7', 'nba-7preset', 'g1', 'fair'))
+        self.assertAlmostEqual(r['net'], 0.60 - 0.50 - 0.03 * 0.25, places=4)
+        self.assertEqual(float(led['skip_log']['m1']['best_ask']), 0.5)
+
+    def test_never_above_fair_and_the_fee_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            got, skips, _ = self.go(d, [q('a', 'A A', 0.505), q('b', 'B B', 0.51)], {'a': .50, 'b': .50})
+        self.assertEqual(got, ['b'])
+        self.assertEqual(skips['a'], 'no ask at or under the fair price')
+
+    def test_one_per_player_across_rules_and_the_better_price_wins(self):
+        pool = [q('m1', 'A A', 0.55), dict(q('p1', 'A A', 0.60, 'nba-7preset'))]
+        pool[1]['prop'] = dict(pool[1]['prop'], line=24.5, name='A A Jr.')
+        with tempfile.TemporaryDirectory() as d:
+            got, skips, _ = self.go(d, [pool[0], q('x', 'Z Z', 0.52)], {'m1': .50, 'x': .50})
+            self.assertEqual(got, ['m1', 'x'])
+        from scripts.novig_bot import pool as P
+        led = {'rows': {'k': {'mode': 'live', 'start': START, 'name': 'A. A', 'filled': 5, 'event_id': 'e'}}}
+        self.assertIn('player', P.full(led, 'live', q('z', 'A A', .6), 'other'))
+
+    def test_ten_a_night_in_tip_order(self):
+        pool = [q('g%dp%d' % (g, i), 'P%s %s' % ('abcdefg'[g], 'xyz'[i]), 0.6, gid='g%d' % g, start=START + g) for g in range(6) for i in range(3)]
+        with tempfile.TemporaryDirectory() as d:
+            got, skips, _ = self.go(d, pool, {p['id']: .50 for p in pool})
+        self.assertEqual(len(got), 10)
+        self.assertEqual({x[:2] for x in got}, {'g0', 'g1', 'g2', 'g3', 'g4'})
+        self.assertEqual(skips['g5p0'], 'already at 10 plays tonight')
+
+    def test_later_polls_hold_the_slots(self):
+        pool = [q('a', 'A A', 0.6), q('b', 'B B', 0.6), q('c', 'C C', 0.7)]
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, pool, {'a': .50, 'b': .50, 'c': .80})
+            got, skips, _ = self.go(d, pool, {'a': .50, 'b': .50, 'c': .50}, now=START - 500)
+        self.assertEqual(sorted(got), ['a', 'b'])
+        self.assertEqual(skips['c'], '2 better-priced plays already bought in this game')
+
+    def test_a_refused_order_holds_no_slot_and_an_unanswered_one_does(self):
+        from scripts.novig_bot import pool as P
+        rows = lambda **k: {'rows': {str(i): dict({'mode': 'live', 'start': START, 'name': 'N%d' % i, 'gid': 'g1'}, **k) for i in range(2)}}
+        self.assertIsNone(P.full(rows(filled=0, failed=True), 'live', q('z', 'Z Z', .6), None))
+        self.assertIn('better-priced', P.full(rows(unconfirmed=True, filled=0), 'live', q('z', 'Z Z', .6), None))
+        self.assertIsNone(P.full(rows(filled=3), 'dry', q('z', 'Z Z', .6), None), 'live bets do not fill dry slots')
+
+    def test_no_list_buys_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            got, _, _ = self.go(d, [], {})
+        self.assertEqual(got, [])
+
+    def test_a_trigger_that_is_off_never_trades(self):
+        with tempfile.TemporaryDirectory() as d:
+            c = os.path.join(d, 'c.json')
+            json.dump({'triggers': {'preset7': {'enabled': False}}}, open(c, 'w'))
+            got, _, _ = self.go(d, [q('m', 'A A', .6), q('p', 'B B', .6, 'nba-7preset')], {'m': .5, 'p': .5}, config=c)
+        self.assertEqual(got, ['m'])
+
+    def test_the_list_is_frozen_at_a_games_first_poll(self):
+        from scripts.novig_bot import pool as P
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, 'novig', 'qualifiers.jsonl')
+            one = {'t': 1, 'games': {'g1': {'start': START, 'plays': [q('a', 'A A', .6)]}, 'g2': {'start': START, 'plays': []}}}
+            two = {'t': 2, 'games': {'g1': {'start': START, 'plays': [q('b', 'B B', .6)]}, 'g2': {'start': START, 'plays': [q('c', 'C C', .6)]},
+                                     'g3': {'start': START + 60, 'plays': [q('d', 'D D', .6)]}}}
+            self.assertEqual([p['id'] for p in P.freeze(f, one, START - 900)], ['a'])
+            open(f, 'a').write('{"torn')
+            self.assertEqual([p['id'] for p in P.freeze(f, two, START - 600)], ['a', 'd'])
+            self.assertEqual([p['id'] for p in P.freeze(f, None, START - 500)], ['a', 'd'], 'a poll with no list keeps the frozen ones')
+            self.assertEqual([p['id'] for p in P.freeze(f, None, START + 1)], ['d'], 'tipped games drop out')
+
+    def test_caps_match_the_page(self):
+        from scripts.novig_bot import pool as P
+        js = open(os.path.join(os.path.dirname(__file__), '..', 'sharp-money', 'v2', 'gates.js')).read()
+        num = lambda k: int(__import__('re').search(r'\b%s: (\d+)' % k, js).group(1))
+        self.assertEqual((P.NIGHT_MAX, P.GAME_MAX), (num('SHARED_CAP'), num('SHARED_PER_GAME')))
+
+    def test_a_bet_the_page_cut_settles_from_the_passed_ledger(self):
+        past = int(time.time()) - 8 * 3600
+        row = {'mode': 'live', 'play_id': 'cut', 'name': 'A A', 'mkt': 'pts', 'line': 24.5, 'side': 'over', 'start': past, 'filled': 1000, 'avg_px': .5, 'avg_fee': .0075, 'limit': .5}
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d, 'live.json')
+            L.save(state, {'rows': {L.key('live', row, past): row}})
+            src = write_plays(d)
+            json.dump({'plays': {'other-id': dict(q('x', 'A A', .6, start=past + 60), status='won'), 'n': {'sport': 'nfl', 'status': 'won'}}}, open(os.path.join(d, 'v2_passed.json'), 'w'))
+            at_lock.settle_live(src, state)
+            (r,) = L.load(state)['rows'].values()
+        self.assertEqual((r['result'], r['pnl_usd']), ('won', 4.925))
+
+    def test_start_hands_the_frozen_list_to_the_pass(self):
+        with tempfile.TemporaryDirectory() as d, tempfile.TemporaryDirectory() as root:
+            src = write_plays(d, play())
+            json.dump({'t': START - 800, 'games': {'g1': {'start': START, 'plays': [q('a', 'A A', .6)]}}}, open(os.path.join(d, 'novig_pool.json'), 'w'))
+            with mock.patch.object(at_lock, 'run', return_value='ok') as r:
+                at_lock.finish(at_lock.start(src, START - 800, root, d))
+                self.assertEqual([p['id'] for p in r.call_args.kwargs['pool']], ['a'])
+                os.remove(os.path.join(d, 'novig_pool.json'))
+                at_lock.finish(at_lock.start(src, START - 700, root, d))
+                self.assertEqual([p['id'] for p in r.call_args.kwargs['pool']], ['a'])
+            self.assertTrue(os.path.isfile(os.path.join(root, 'novig', 'qualifiers.jsonl')))

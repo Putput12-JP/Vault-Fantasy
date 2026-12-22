@@ -705,6 +705,13 @@
       c.gateCautions = c.cautions; c.cautions = [ruleUntested(c.rule, X), ...(c.cautions || [])];
     });
     const picked = Object.values(pick).map(x => x.c);
+    /* Every M6 Edge / 7 Presets qualifier before the shared cap cuts any, with one fair for its own side (r[9] is the fair of the model's side r[1]).
+       Only the Novig bot's pick list reads this (track-v2-plays.mjs novigPool); the Plays list is still what capShared keeps. */
+    picked.forEach(c => {
+      const r = c.ruleRow;
+      if ((c.rule === 'nba-m6-edge' || c.rule === 'nba-7preset') && sharedNight(c.start) && r && r[9] != null)
+        c.qualifies = { rule: c.rule, fair: +(r[1] === (c.side === 'over' ? 'O' : 'U') ? r[9] : 1 - r[9]).toFixed(4) };
+    });
     capReb(picked.filter(c => c.rule === 'nba-reb-a'), X);
     capM6(picked.filter(c => c.rule === 'nba-m6-edge' && !sharedNight(c.start)), X);
     capP7(picked.filter(c => c.rule === 'nba-7preset' && !sharedNight(c.start)), X);

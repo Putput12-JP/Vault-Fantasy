@@ -560,7 +560,7 @@ export function stampLedgerFile(file) {
 }
 /* The long-job CLI: refetch, fetch boxes (slow), then re-read sharp-data and reassert locks BEFORE settle, then run and write.
    If the re-read fails, the write is skipped (fail closed) so a stale ledger cannot overwrite a lock. */
-export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, lockLogPath = null, locks = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps }) {
+export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch = false, refetchLedgersFn = refetchLedgers, readFreshFn = null, readLockLogFn = null, lockLogPath = null, locks = null, fetchNbaBoxesFn = fetchNbaBoxes, fetchNflSnapsFn = fetchNflSnaps, poolPath = null }) {
   if (!noRefetch && tier === 'play') refetchLedgersFn(dir);
   const file = resolve(dir, ledgerFile(tier));
   const prev = loadLedger(file);
@@ -587,7 +587,7 @@ export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch 
   }
   if (log) reassertFromLockLog(Lwork, log);
   writeFileSync(file + '.tmp', JSON.stringify(Lwork)); renameSync(file + '.tmp', file);
-  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps, locks: log });
+  const result = run({ dir, dataDir, nowS, tier, nbaBoxes, nflSnaps, locks: log, poolPath });
   if (tier === 'play') stampLedgerCaps(result.L);
   result.L.updated = nowS;
   writeFileSync(result.file + '.tmp', JSON.stringify(result.L)); renameSync(result.file + '.tmp', result.file);
@@ -596,7 +596,24 @@ export async function trackV2Cli({ dir, dataDir, nowS, tier = 'play', noRefetch 
 
 export const ledgerFile = tier => tier === 'play' ? 'v2_plays.json' : tier === 'watch' ? 'v2_watch.json' : 'v2_passed.json';
 
-export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {}, locks = null }) {
+/* The Novig bot's pick list: for every NBA game inside its lock window, each prop that qualifies under M6 Edge or 7 Presets, before the nightly cap.
+   {t, games: {gid: {start, plays: [...]}}}. A game with no qualifier is listed with an empty plays, so the bot knows it was looked at. No games while the
+   rules file is missing or old: the bot then waits for the next poll instead of freezing an empty list. */
+export function novigPool(all, N, nowS) {
+  const R = N && N.rules, games = {};
+  if (!R || !R.rows || nowS - R.t > GATES.MAX_AGE) return { t: nowS, games };
+  for (const c of all) {
+    if (c.sport !== 'nba' || c.kind !== 'prop' || !c.row || !c.start || c.start <= nowS || nowS < c.start - GATES.NBA_LOCK_MIN * 60) continue;
+    const g = games[c.row.game] ||= { start: c.start, plays: [] }, q = c.qualifies;
+    if (!q) continue;
+    g.plays.push({ id: ledgerKey(c), kind: 'prop', sport: 'nba', start: c.start, status: 'open', rule: q.rule, rules: c.rules, ...(c.p7 ? { presets: c.p7.ids } : {}),
+      first: { price: { am: c.price.am, p: r4(c.price.p), book: c.price.book }, fair: q.fair },
+      prop: { pid: c.row.pid, gid: c.row.game, name: c.row.name, team: c.row.team, mkt: c.row.mkt, line: c.row.line, side: c.side } });
+  }
+  return { t: nowS, games };
+}
+
+export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps = {}, locks = null, poolPath = null }) {
   const D = rj(resolve(dir, 'data.json')), P = rj(resolve(dir, 'props.json')), T = rj(resolve(dir, 'prop_close_tape.json')), E = rj(resolve(dataDir, 'exchange_edge_live.json')), N = rj(resolve(dir, 'nba_board.json'));
   if (!D) throw new Error('no data.json in ' + dir);
   const file = resolve(dir, ledgerFile(tier)), L = loadLedger(file);
@@ -608,6 +625,7 @@ export function run({ dir, dataDir, nowS, tier = 'play', nbaBoxes = {}, nflSnaps
   const Lp = tier === 'play' ? L : loadLedger(resolve(dir, ledgerFile('play')));   // the nightly NBA cap counts the plays already logged
   const built = gates.build({ D, P, T, E: Eok, N, now: nowS, L: Lp, locks });
   const cand = tier === 'play' ? built.cand : gates.stance(built.cand);        // Watch and Passed keep one side per market, so a bet is never logged as both Over and Under
+  if (poolPath && tier === 'play') writeFileSync(poolPath, JSON.stringify(novigPool(built.all, N, nowS)));
   const season = P && P.props ? P.props.season : null, week = P && P.props ? P.props.week : null;
   const added = logPlays(L, cand, nowS, { edgeGenerated: eg, season, week, tier });
   if (tier === 'play') gates.capStamp(L, built.all, { N, now: nowS });      // NBA props logged before the nightly cap shipped: picked or capped at their night's lock
@@ -629,7 +647,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   const tier = arg('tier') || 'play';
   if (!['play', 'watch', 'pass'].includes(tier)) throw new Error('--tier must be play, watch or pass');
   if (arg('stamp-caps')) { stampLedgerFile(resolve(arg('stamp-caps'))); process.exit(0); }
-  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1', lockLogPath: arg('lock-log') || process.env.V2_LOCK_LOG || null });
+  const result = await trackV2Cli({ dir, dataDir, nowS, tier, noRefetch: arg('no-refetch') === '1' && arg('refetch') !== '1', lockLogPath: arg('lock-log') || process.env.V2_LOCK_LOG || null, poolPath: arg('novig-pool') ? resolve(arg('novig-pool')) : null });
   if (result.skippedWrite) { console.error('v2 plays: skipped write: ' + result.error); process.exit(1); }
   const { L, added, out, merged, skippedExch } = result;
   const s = summary(L);

@@ -26,6 +26,9 @@ DEFAULTS = {
     },
     # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.
     'preset7_caps': {'nightly_cap': P7.PRESET7_NIGHTLY_CAP, 'max_per_player': P7.PRESET7_MAX_PER_PLAYER},
+    # The recorder's pick: 'best_price' = every M6 Edge and 7 Presets qualifier priced on Novig, biggest edge under fair first (pool.py). 'page' = the page's
+    # Plays list, M6 Edge first (the rule until Dec 22 2026). Runs outside the recorder have no qualifier list and always use the page's.
+    'pick': 'best_price',
     'min_minutes_before_start': 2,       # plays lock from T-15 to about T-5 (5 min polls); 10 dropped late locks (Dec 20: 2 of 12)
     'max_hours_before_start': 24,
     'min_price': 0.05,

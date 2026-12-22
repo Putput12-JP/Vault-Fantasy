@@ -31,7 +31,7 @@ NEEDED = (
     'sharp-money/v2/gates.js',
 )
 # The Novig bot's dry run at the lock (scripts/novig_bot/at_lock.py). Missing files only turn that dry run off, never the lock.
-NOVIG_NEEDED = tuple('scripts/novig_bot/%s.py' % m for m in ('__init__', 'at_lock', 'config', 'engine', 'ledger', 'markets', 'safe_error')) + \
+NOVIG_NEEDED = tuple('scripts/novig_bot/%s.py' % m for m in ('__init__', 'at_lock', 'config', 'engine', 'ledger', 'markets', 'pool', 'safe_error', 'settings')) + \
     tuple('scripts/polymarket_bot/%s' % m for m in ('__init__.py', 'engine.py', 'feed.py', 'http.py', 'ledger.py', 'match.py', 'play_set.py',
                                                      'preset7.py', 'pricing.py', 'config.py', 'official_set.mjs')) + \
     ('novig-bot/config.json', 'scripts/novig_client.py')   # the signed reads and live orders import it; missing, the live pass crashed (Dec 21)
@@ -282,7 +282,7 @@ def _lock_now(board_path, now, workspace, repo, log_path):
                     f.write(json.dumps(e, separators=(',', ':')) + '\n')
             lock_arg = ['--lock-log=' + combined]
         for tier in ('play', 'watch', 'pass'):
-            extra = ['--tier=' + tier] if tier != 'play' else []
+            extra = ['--tier=' + tier] if tier != 'play' else ['--novig-pool=' + os.path.join(tmp, 'novig_pool.json')]
             r = _run([node, os.path.join(workspace, 'scripts/track-v2-plays.mjs'),
                       '--dir=' + tmp, '--data=' + data_dir, '--now=' + str(int(now)), '--no-refetch=1', *lock_arg, *extra],
                      cwd=workspace)

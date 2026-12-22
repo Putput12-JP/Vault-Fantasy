@@ -29,7 +29,7 @@ import time
 
 from scripts.polymarket_bot.http import get_json
 
-from . import settings as S, engine, ledger as L
+from . import settings as S, engine, ledger as L, pool as P
 
 HOST = 'https://api.novig.com'
 LEDGER = os.path.join('novig', 'bot_dry_ledger.json')     # under the recorder's nba-data root; the recorder already commits novig/
@@ -40,8 +40,8 @@ GEO_WARN_H = 24                                           # warn when Novig's lo
 
 
 class _Args:
-    def __init__(self, plays, state, config, live=False):
-        self.plays, self.state, self.config, self.live = plays, state, config, live
+    def __init__(self, plays, state, config, live=False, pool=None, more=None):
+        self.plays, self.state, self.config, self.live, self.pool, self.more = plays, state, config, live, pool, more
 
 
 def live_wanted(environ=None):
@@ -110,8 +110,9 @@ def keep_skips(led, poll_t):
         e = log.setdefault(pid, {'first_t': int(poll_t), 'name': s.get('name'), 'mkt': s.get('mkt'), 'line': s.get('line'),
                                  'side': s.get('side'), 'start': s.get('start'), 'whys': []})
         e['last_t'] = int(poll_t)
-        if s.get('best_ask') is not None:
-            e['best_ask'] = s['best_ask']
+        for k in ('best_ask', 'net', 'rule', 'p_ceiling'):
+            if s.get(k) is not None:
+                e[k] = s[k]
         if why not in e['whys']:
             e['whys'] = (e['whys'] + [why])[-6:]
     if len(log) > SKIP_LOG_MAX:
@@ -119,8 +120,9 @@ def keep_skips(led, poll_t):
             del log[pid]
 
 
-def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None, live_check=None):
+def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None, live_check=None, pool=None):
     """One pass over the Plays ledger at plays_path, dry unless live_env (the key and switches) is given. Returns a short status line.
+    pool: the frozen qualifiers (pool.freeze) to pick from by best price; None = the page's Plays list.
     Raises only on a bug in the caller's paths."""
     before = {k: (r.get('t'), r.get('attempts')) for k, r in L.load(state_path)['rows'].items()}
     kw = {} if official_fn is None else {'official_fn': official_fn}
@@ -129,7 +131,8 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
     t0 = now if now is not None else time.time()
     live = live_env is not None
     env = dict(live_env or {}, NOVIG_HOST=HOST)
-    rc = engine.run(_Args(plays_path, state_path, config if config and os.path.isfile(config) else None, live=live), fetch=fetch, now=t0,
+    rc = engine.run(_Args(plays_path, state_path, config if config and os.path.isfile(config) else None, live=live, pool=pool,
+                          more=others(plays_path)), fetch=fetch, now=t0,
                     env=env, pace=pace, live_check=live_check, **kw)
     if live and rc != 0:
         return 'novig live refused (see the line above): no orders this pass'
@@ -153,6 +156,21 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
     return 'novig dry: %d would-buy, %d skips' % (len(new), len(led.get('last_skips') or []))
 
 
+def others(plays_path):
+    """Reads the watch and passed ledgers beside plays_path, when asked: that is where a bet the page's cap cut gets its result."""
+    def read():
+        import json
+        out = []
+        for f in ('v2_passed.json', 'v2_watch.json'):
+            try:
+                with open(os.path.join(os.path.dirname(plays_path), f)) as fh:
+                    out.append(json.load(fh))
+            except (OSError, ValueError):
+                pass
+        return out
+    return read
+
+
 def settle_live(plays_path, state_path):
     """Results for live bets already placed, on passes where live is off (a live pass settles its own). No Novig call."""
     if not os.path.isfile(state_path):
@@ -161,8 +179,20 @@ def settle_live(plays_path, state_path):
     with open(plays_path) as f:
         doc = json.load(f)
     led = L.load(state_path)
-    if L.settle(led, doc, 'live'):
+    if L.settle(led, doc, 'live', others(plays_path)):
         L.save(state_path, led)
+
+
+def freeze_pool(path, data_root, poll_t):
+    """This poll's qualifiers, frozen per game. A missing or broken list means no new games: the bot buys nothing from them, never the other rule's picks."""
+    import json
+    try:
+        with open(path) as f:
+            doc = json.load(f)
+    except (OSError, ValueError):
+        print('::warning title=Novig bot::no qualifier list from the lock this poll: no new games are priced', flush=True)
+        doc = None
+    return P.freeze(os.path.join(data_root, P.FILE), doc, poll_t)
 
 
 _running = threading.Lock()
@@ -179,6 +209,10 @@ def start(plays_path, poll_t, data_root, workspace):
         tmp = tempfile.mkdtemp(prefix='novig-dry-')      # outside nba-data, so a slow run never leaves the copy in a commit
         snap = os.path.join(tmp, 'v2_plays.json')
         shutil.copy(plays_path, snap)
+        for f in ('v2_passed.json', 'v2_watch.json', 'novig_pool.json'):
+            src = os.path.join(os.path.dirname(plays_path), f)
+            if os.path.isfile(src):
+                shutil.copy(src, os.path.join(tmp, f))
     except BaseException:
         _running.release()
         raise
@@ -194,6 +228,7 @@ def start(plays_path, poll_t, data_root, workspace):
         nonlocal live
         try:
             note = ''
+            pool = freeze_pool(os.path.join(tmp, 'novig_pool.json'), data_root, poll_t)
             if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
                 st = S.read_remote(data_root)
                 if st is None or not st['live']:
@@ -205,10 +240,10 @@ def start(plays_path, poll_t, data_root, workspace):
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
                         'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', ''),
                         'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(st['t'])}
-                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv, live_check=still_on)
+                box['out'] = run(snap, poll_t, os.path.join(data_root, LIVE_LEDGER), config_live, live_env=lenv, live_check=still_on, pool=pool)
             else:
                 settle_live(snap, os.path.join(data_root, LIVE_LEDGER))
-                box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config) + note
+                box['out'] = run(snap, poll_t, os.path.join(data_root, LEDGER), config, pool=pool) + note
         except BaseException as e:                       # the bot must never take the lock down
             box['out'] = 'novig %s skipped %s %s' % ('live' if live else 'dry', type(e).__name__, str(e)[:200])
         finally:
