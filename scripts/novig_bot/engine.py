@@ -113,7 +113,9 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
-               ceiling_src=ceiling_src, fee_coef=coef, t=int(now))
+               ceiling_src=ceiling_src, fee_coef=coef, t=int(now), rule=play.get('rule'))
+    if pr.get('gid'):
+        row['gid'] = pr['gid']
     if halted:
         return dict(row, action='skip', why=halted)
     if room < 1:
@@ -128,9 +130,7 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if why:
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
-    if play['prop'].get('gid'):
-        row['gid'] = play['prop']['gid']
-    return dict(row, action='order', net=round(ceiling - avg - fee, 4), rule=play.get('rule'), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    return dict(row, action='order', net=round(ceiling - avg - fee, 4), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
@@ -170,6 +170,29 @@ def still_blocked(b, env, now):
     owner has not saved the live settings since (turning live off and on again is the all-clear)."""
     e = env or {}
     return bool(b) and b.get('run') == e.get('NOVIG_RUN_ID') and now - b.get('at', 0) < BLOCK_S and float(e.get('NOVIG_SETTINGS_T') or 0) <= b.get('at', 0)
+
+
+def recover_lost(led, reader, rows, run_id):
+    """Bets on Novig that this ledger does not know about (a recorder run that died after an order and before its commit), put back before any slot is
+    counted. Without this the next run would see an empty game and buy two more. Each outcome is asked once per recorder run. Raises when Novig cannot be read."""
+    from . import exec_live
+    done = led.setdefault('fills_checked', {})
+    n = 0
+    for r in rows:
+        oid = r.get('outcome_id')
+        k = L.key('live', r, r['start']) if oid else None
+        if not oid or k in led['rows'] or (run_id and done.get(oid) == run_id):
+            continue
+        got = exec_live.total(reader.outcome_fills(oid))
+        if got['filled']:
+            led['rows'][k] = exec_live.apply_confirm(dict({x: r[x] for x in r if x not in ('action', 'why')}, action='order', attempts=1, recovered=True,
+                                                          limit=got['avg_px'], error='fills on Novig for this outcome with no ledger row'), got)
+            n += 1
+        if run_id:
+            done[oid] = run_id
+    for oid in list(done)[:-300]:
+        del done[oid]
+    return n
 
 
 def refusal(status, code):
@@ -242,6 +265,12 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 quoted.append((play['start'], -row['net'], play['id'], play, trg, row))
             else:
                 out.append(row)
+        if mode == 'live' and not halted:
+            try:
+                if recover_lost(led, reader, [q[5] for q in quoted] + [r for r in out if r.get('outcome_id')], (env or {}).get('NOVIG_RUN_ID')):
+                    L.save(args.state, led)
+            except Exception as e:                       # cannot tell what is already bought tonight: buy nothing this pass
+                halted = 'Novig blocked this server or account: %s' % reader.blocked if reader.blocked else 'could not check Novig fills: %s' % safe_error(e)
         queue = [(q[3], q[4], q[5]) for q in sorted(quoted, key=lambda q: q[:3])]
     else:
         official = official_fn(doc)

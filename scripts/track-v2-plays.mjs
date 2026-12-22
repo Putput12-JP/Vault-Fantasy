@@ -606,9 +606,9 @@ export function novigPool(all, N, nowS) {
     if (c.sport !== 'nba' || c.kind !== 'prop' || !c.row || !c.start || c.start <= nowS || nowS < c.start - GATES.NBA_LOCK_MIN * 60) continue;
     const g = games[c.row.game] ||= { start: c.start, plays: [] }, q = c.qualifies;
     if (!q) continue;
-    g.plays.push({ id: ledgerKey(c), kind: 'prop', sport: 'nba', start: c.start, status: 'open', rule: q.rule, rules: c.rules, ...(c.p7 ? { presets: c.p7.ids } : {}),
-      first: { price: { am: c.price.am, p: r4(c.price.p), book: c.price.book }, fair: q.fair },
-      prop: { pid: c.row.pid, gid: c.row.game, name: c.row.name, team: c.row.team, mkt: c.row.mkt, line: c.row.line, side: c.side } });
+    const one = { plays: {} };                                   // the same row a ledger would hold, so a lost Passed row can be put back and graded (pool.py restore)
+    const [id] = logPlays(one, [{ ...c, tier: 'pool', rule: q.rule, capPending: false }], nowS, { tier: 'pool' });
+    if (id) { const row = one.plays[id]; row.first.fair = q.fair; g.plays.push(row); }
   }
   return { t: nowS, games };
 }

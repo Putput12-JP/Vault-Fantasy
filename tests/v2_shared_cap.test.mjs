@@ -100,6 +100,7 @@ test('novigPool lists the qualifiers the cap cuts, their fair, and looked-at gam
   assert.deepEqual([1, 3, 4, 5].map(i => by[i].first.fair), [0.60, 0.58, 0.57, 0.55], 'the under gets 1 minus the fair of the over');
   assert.deepEqual([by[5].prop.side, by[5].rule, by[3].rule, by[3].prop.gid], ['under', 'nba-7preset', 'nba-m6-edge', 'g1']);
   assert.deepEqual(pool.games.g2.plays, []);
+  assert.ok(by[3].prop.espnId !== undefined && by[3].firstSeen === NOW && by[3].status === 'open' && by[3].first.price.p > 0, 'a full ledger row, so it can be graded');
   const L = { plays: {} }; logPlays(L, b.cand, NOW, {}); logPlays(L, b.cand, NOW, { tier: 'pass' });
   assert.ok(pool.games.g1.plays.every(p => L.plays[p.id]), 'the ids match the Plays and Passed ledgers, which grade them');
   assert.deepEqual(go(board([{ pid: 1, m6: 1, fair: 0.6 }], TIP, NOW - 46 * 60))[1].games, {}, 'old rules: wait, do not freeze an empty list');

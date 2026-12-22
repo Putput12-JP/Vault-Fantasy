@@ -270,6 +270,16 @@ def _lock_now(board_path, now, workspace, repo, log_path):
                     before_ids = set(json.loads(before[f]).get('plays') or {})
                 except json.JSONDecodeError:
                     before_ids = set()
+        try:                                             # qualifiers whose Passed row was overwritten: put back, so the tracker below grades them
+            if log_path:
+                if workspace not in sys.path:
+                    sys.path.insert(0, workspace)
+                from scripts.novig_bot import pool
+                n = pool.restore(os.path.join(os.path.dirname(log_path), pool.FILE), tmp, now)
+                if n:
+                    print('v2 lock restored passed rows', n, flush=True)
+        except Exception as e:
+            print('v2 lock restore skipped', type(e).__name__, str(e)[:200], flush=True)
         node = shutil.which('node') or 'node'
         # Combine the nba-data log and any local fallback so capNba sees already-locked slots.
         lock_arg = []

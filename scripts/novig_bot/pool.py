@@ -50,12 +50,38 @@ def freeze(path, pool, now):
     return [p for g in have.values() if g['start'] > now for p in g['plays']]
 
 
+def restore(path, ledger_dir, now, days=3):
+    """Put back frozen plays that are in none of the three ledgers, as Passed rows, so they are graded. The long Sharp Money job can publish an older copy of
+    the Passed ledger over the row the lock just wrote; Plays rows have the lock log for that, Passed rows had nothing. Returns how many it put back."""
+    rows = [p for g in _lines(path) if now - days * 86400 < g['start'] for p in g['plays']]
+    if not rows:
+        return 0
+    seen, dst, led = set(), os.path.join(ledger_dir, 'v2_passed.json'), {'v': 1, 'plays': {}}
+    for f in ('v2_plays.json', 'v2_watch.json', 'v2_passed.json'):
+        fp = os.path.join(ledger_dir, f)
+        if os.path.isfile(fp):
+            with open(fp) as fh:
+                d = json.load(fh)
+            seen |= set(d.get('plays') or {}) | set(d.get('merged') or {})
+            if f == 'v2_passed.json':
+                led = d
+    lost = [p for p in rows if p['id'] not in seen]
+    if lost:
+        for p in lost:
+            led.setdefault('plays', {})[p['id']] = p
+        with open(dst + '.tmp', 'w') as fh:
+            json.dump(led, fh, separators=(',', ':'))
+        os.replace(dst + '.tmp', dst)
+    return len(lost)
+
+
 def plays(rows, cfg):
     """[(play, trigger)] for the triggers that are on."""
     out = []
     for p in rows:
         trg = RULE_TRIGGER.get(p.get('rule'))
-        if trg in ('m6_edge', 'preset7') and (cfg['triggers'].get(trg) or {}).get('enabled'):
+        tc = cfg['triggers'].get(trg) or {}
+        if trg in ('m6_edge', 'preset7') and tc.get('enabled') and (not tc.get('markets') or p['prop']['mkt'] in tc['markets']):
             out.append((p, trg))
     return out
 
