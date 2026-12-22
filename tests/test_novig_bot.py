@@ -214,6 +214,28 @@ class Decide(unittest.TestCase):
         r3 = self._decide(play(p=0.6), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
         self.assertEqual(r3['action'], 'skip')
 
+    def test_any_price_test_night(self):
+        # Dec 21 2026 is the only test night. On a test night Harris's book (ask 0.56 + fee over a 0.5426 fair) buys anyway; off it, it skips.
+        from scripts.polymarket_bot.engine import night_of
+        self.assertEqual(engine.ANY_PRICE_NIGHTS, {'2026-12-21'})
+        self.assertIn(night_of(1797901200), engine.ANY_PRICE_NIGHTS)           # Dec 21 2026 7:00 PM Central
+        self.assertNotIn(night_of(1797901200 + 86400), engine.ANY_PRICE_NIGHTS)
+        fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+        harris = play(p=0.5)
+        harris['first']['m6Fair'] = 0.5426
+        bk = {'m1': book(under_bids=[('0.440', 5000)])}
+        old = engine.ANY_PRICE_NIGHTS
+        try:
+            engine.ANY_PRICE_NIGHTS = {night_of(START)}
+            r = self._decide(harris, [market(fee=fee)], bk)
+            self.assertEqual((r['action'], r['ceiling_src'], r['price']), ('order', 'any price (test night)', '0.560'))
+            r3 = self._decide(play(p=0.5), [market()], {'m1': book(under_bids=[('0.030', 5000)])})   # max_price 0.95 still holds
+            self.assertEqual(r3['action'], 'skip')
+        finally:
+            engine.ANY_PRICE_NIGHTS = old
+        r2 = self._decide(harris, [market(fee=fee)], bk)
+        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask at or under the fair price'))
+
     def test_fair_price_rule(self):
         # Dec 21 2026, 7:00 PM games: Novig asks were above the logged sportsbook price on all four plays. With the stored m6Fair as the ceiling,
         # a play buys when ask + fee is at or under fair (Castle: logged 0.5122, fair 0.5565, ask 0.54 + fee = 0.5475) and still skips above it
