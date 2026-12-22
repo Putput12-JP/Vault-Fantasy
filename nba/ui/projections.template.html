@@ -845,12 +845,11 @@ h1,h2{letter-spacing:-.025em}
 /* grain: a fixed, faint noise layer over the whole app (pointer-events off, under menus and toasts) */
 body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;opacity:.04;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.pv-preset,.pv-ghost,.pv-bell,.pv-star,.pv-more,.seg button,.btn,.linkbtn{transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .16s ease-out}
-.pv-preset:hover:not([aria-pressed="true"]),.pv-ghost:hover,.pv-bell:hover,.pv-star:hover{border-color:var(--fg3);color:var(--fg)}
-.pv-preset:active,.pv-ghost:active,.pv-bell:active,.pv-star:active,.pv-more:active,.seg button:active,.btn:active{transform:scale(.96);transition:transform 80ms ease-out}
-@media (prefers-reduced-motion:reduce){ .pv-preset,.pv-ghost,.pv-bell,.pv-star,.pv-more,.seg button,.btn{transition:none} .pv-preset:active,.pv-ghost:active,.pv-bell:active,.pv-star:active,.pv-more:active,.seg button:active,.btn:active{transform:none} }
+.pv-preset,.pv-ghost,.pv-star,.pv-more,.seg button,.btn,.linkbtn{transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .16s ease-out}
+.pv-preset:hover:not([aria-pressed="true"]),.pv-ghost:hover,.pv-star:hover{border-color:var(--fg3);color:var(--fg)}
+.pv-preset:active,.pv-ghost:active,.pv-star:active,.pv-more:active,.seg button:active,.btn:active{transform:scale(.96);transition:transform 80ms ease-out}
+@media (prefers-reduced-motion:reduce){ .pv-preset,.pv-ghost,.pv-star,.pv-more,.seg button,.btn{transition:none} .pv-preset:active,.pv-ghost:active,.pv-star:active,.pv-more:active,.seg button:active,.btn:active{transform:none} }
 .wk-h2{margin:18px 0 0;font-size:20px;font-weight:600;letter-spacing:-.01em;padding-top:18px;border-top:1px solid var(--border)}
-#v-props > .pv-alerts{margin-bottom:0}
 .pv-toolcard{display:grid;gap:10px;padding:12px 14px}
 #pv-tools{position:relative;z-index:6}   /* the filter bar's dropdowns open over the list and detail cards below it */
 .pv-presets{display:flex;flex-wrap:wrap;gap:8px}
@@ -1111,6 +1110,9 @@ button.pl-hit{border:0;background:none;text-align:left;cursor:pointer;font:inher
 .pp-rule{padding:8px 12px;border-left:3px solid var(--warn);background:var(--surface2);border-radius:8px}
 .pp-pk{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 8px;border-radius:12px;background:var(--surface)}
 .pp-av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--raised);border:2px solid var(--border2);font-size:12px;font-weight:700;color:var(--fg2);position:relative;overflow:hidden}
+/* photos are cut out, so the initials would show around the player: hide them while a photo is there. A photo that fails is removed and they come back. */
+.pbx-face .hs:has(>img)>b,.pbx-tmh:has(>img)>b,.sm-face:has(>img)>span,.npl-face:has(>img)>span{visibility:hidden}
+.pp-av:has(>img){color:transparent}
 /* photos: a headshot covers the initials circle, cropped to the face; logos sit inline before a team code */
 .av{position:relative;overflow:hidden}
 .ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;transform:scale(1.3);transform-origin:50% 10%;background:var(--raised)}
@@ -1297,32 +1299,13 @@ table.nt.ps-nt{min-width:0}table.nt.ps-nt td{white-space:normal}table.nt.ps-nt t
 .pp-empty{padding:20px 16px;color:var(--fg3);font-size:13px}
 @media (max-width:1000px){ .pp-tests{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:600px){ .pp-slips{padding:10px} .pp-pk{grid-template-columns:36px minmax(0,1fr) auto auto;gap:8px} .pp-av{width:36px;height:36px} .pp-read{padding:16px} }
-/* Player Props phase 2: watchlist, alerts, my bets */
+/* Player Props phase 2: watchlist, my bets */
 .tbar .pv-grow{flex:1}
-.pv-bell{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:var(--r-ctl);border:1px solid var(--border2);background:none;cursor:pointer;font-size:13px;color:var(--fg2);white-space:nowrap}
-.pv-bell[aria-expanded="true"]{color:var(--fg);border-color:var(--fg3)}
-.pv-ct{min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--warn);color:#000;font-size:11px;font-weight:700;display:inline-grid;place-items:center}
-.nav .pv-nb{margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--warn);color:#000;font-size:10.5px;font-weight:700;display:inline-grid;place-items:center}
-.pv-alerts{padding:14px 18px 16px;display:grid;gap:10px}
-.pv-al{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--border)}
-.pv-al:first-child{border-top:0}
-.pv-al p{margin:0;font-size:13px;color:var(--fg2)} .pv-al p b{color:var(--fg);font-weight:600}
-.pv-al small{display:block;font-size:11.5px;color:var(--fg3)}
-.pv-al.new p::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn);margin-right:7px;vertical-align:1px}
-.pv-ak{display:inline-flex;justify-content:center;align-items:center;height:22px;padding:0 8px;border-radius:var(--r-pill);font-size:11px;font-weight:500;border:1px solid var(--border2);color:var(--fg2);white-space:nowrap}
-.pv-ak.k-edge{color:var(--up);border-color:rgba(74,222,128,.4)} .pv-ak.k-gone{color:var(--down);border-color:rgba(248,113,113,.4)}
-.pv-ak.k-line{color:var(--c-blue);border-color:rgba(147,197,253,.4)} .pv-ak.k-sharp,.pv-ak.k-news{color:var(--warn);border-color:rgba(251,191,36,.4)}
 .pv-ghost{height:28px;padding:0 10px;border-radius:var(--r-ctl);border:1px solid var(--border2);background:none;cursor:pointer;font-size:12px;color:var(--fg2);white-space:nowrap}
 .pv-ghost:hover{color:var(--fg)}
-.pv-chk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--fg2)}
-.pv-chk label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.pv-chk input{accent-color:var(--fg);margin:0}
 .pv-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .pv-star{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:var(--r-pill);border:1px solid var(--border2);background:none;cursor:pointer;font-size:12.5px;color:var(--fg2)}
 .pv-star[aria-pressed="true"]{color:var(--warn);border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
-.pv-watch{display:grid;gap:8px;padding:12px 14px;border-radius:10px;border:1px dashed rgba(251,191,36,.35)}
-.pv-watch b{font-size:12.5px;font-weight:600}
-.pv-watch small{font-size:11.5px;color:var(--fg3)}
 .pv-marks{display:inline-flex;gap:6px;align-items:center}
 .pv-mk{font-size:10px;font-weight:600;letter-spacing:.05em;color:var(--c-blue)}
 .pv-mk.w{color:var(--warn);font-size:12px}
@@ -1382,7 +1365,6 @@ table.nt.ps-nt{min-width:0}table.nt.ps-nt td{white-space:normal}table.nt.ps-nt t
   .pv-bt small.k{display:inline;margin-right:6px}
 }
 @media (max-width:600px){
-  .pv-al{grid-template-columns:minmax(0,1fr) auto} .pv-al .pv-ak{justify-self:start;grid-column:1/-1}
   .pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .pv-bt{padding-inline:14px} .pv-read,.pv-backup{padding:16px}
 }
 /* What Works */
@@ -2046,7 +2028,7 @@ body::after{display:none}
 .pv-kpi{padding:9px 14px;text-align:center}
 #skpis .kpi .hint{font-size:11.5px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 /* controls: pills for buttons and chips, a soft rounded track for segmented controls */
-.btn,.pv-ghost,.pv-bell,.pv-star,.pv-more,.ev-alert button{border-radius:var(--r-pill)}
+.btn,.pv-ghost,.pv-star,.pv-more,.ev-alert button{border-radius:var(--r-pill)}
 .btn{background:var(--btn)}
 .btn:hover{background:var(--btn-h)}
 .btn.primary{background:var(--primary);color:var(--on-primary);border-color:var(--primary)}
@@ -2100,7 +2082,6 @@ th{font-weight:500}
 .sb-a[aria-current="page"]{background:var(--nav-on)!important;border-color:var(--border2);box-shadow:0 1px 0 rgb(var(--ink) / .06) inset,0 1px 3px rgb(var(--shc) / calc(.35 * var(--shk)))}
 .sb-tog{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:8px;display:inline-grid;place-items:center;cursor:pointer;color:var(--fg3);flex:none;transition:background-color .12s ease,color .12s ease}
 .sb-tog:hover{background:rgb(var(--ink) / .07);color:var(--fg)}.sb-tog:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.sb-dot{display:none;position:absolute;top:7px;right:12px;width:7px;height:7px;border-radius:50%;background:var(--c-blue)}
 .sidebar{box-shadow:inset -1px 0 0 rgb(var(--ink) / .05)}.bar{box-shadow:0 1px 0 rgb(var(--ink) / .04)}
 #sbtip{position:fixed;z-index:60;pointer-events:none;background:var(--pop);border:1px solid var(--pop-b);border-radius:8px;padding:4px 10px;font-size:12px;white-space:nowrap;box-shadow:0 6px 18px rgb(var(--shc) / calc(.4 * var(--shk)));opacity:0;transform:translateX(-4px);transition:opacity .12s ease-out,transform .12s ease-out}
 #sbtip.on{opacity:1;transform:none}
@@ -2114,7 +2095,6 @@ th{font-weight:500}
   :root[data-side="1"] .sb-sec::before{content:"";display:block;height:1px;background:var(--border);margin:8px 10px}
   :root[data-side="1"] .sb-sec:first-child::before{display:none}
   :root[data-side="1"] .sb-a{justify-content:center;position:relative;padding-left:0!important;padding-right:0!important}
-  :root[data-side="1"] .sb-dot{display:block}
 }
 @media (max-width:820px){ .sb-tog{display:none} }
 /* Page groups open and shut like dropdowns (views.jsx Sidebar). The header reuses .sb-secl so the icon rail still hides it. */
@@ -3148,7 +3128,6 @@ rd-x.go>rd-n{opacity:1;transform:none}
 
     <main id="v-props" hidden>
       <div class="banner" id="pbanner" hidden></div>
-      <section class="card pv-alerts" id="pv-alerts" hidden></section>
       <div id="pv-bets" class="pv-wrap" hidden></div>
       <div class="pv-toast" id="pv-toast" role="status" aria-live="polite"></div>
       <div id="pv-v2" class="pv-wrap">
@@ -3976,7 +3955,7 @@ const PAGES = [
   ['Markets', [
     ['Game Lines', SVG('<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>'), 'Spread, total and moneyline across books, Kalshi and Polymarket, with the Vault line as context.', 'lines'],
     ['Game Picks', SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7v10M8.5 10.5 12 7l3.5 3.5"/>'), 'The Vault line\'s side against the spread and straight up, written once both starting lineups are confirmed, 20 minutes before tip at the latest, and graded in public.', 'games'],
-    ['Player Props', SVG('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'), 'One decision per prop: Bet, Lean or Pass, where to take it and why. Watch props for alerts.', 'propboard'],
+    ['Player Props', SVG('<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'), 'One decision per prop: Bet, Lean or Pass, where to take it and why. Star the props you want to follow.', 'propboard'],
     ['Prop Picks', SVG('<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/>'), 'The props that passed every check tonight, with presets for Kalshi NO, pick\'em and sharp money.', 'props'],
     ['All Edges', SVG('<path d="M3 12h4l3-8 4 16 3-8h4"/>'), 'Every prop priced 3% or more past the fair line, grouped by game, with the signals behind it.', 'edges'],
     ['Sharp Price', SVG('<path d="m12 2 3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/>'), 'Opens on Sharps: who holds each side on Polymarket. Pinnacle, Kalshi and Polymarket as the sharp anchor, line moves and sharp-account flow are the other tabs.', 'sharps'],
@@ -4036,8 +4015,7 @@ const NAV_HIDDEN = ['props', 'edges'];
 const navPages = () => (isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]))
   .map(([g, items]) => [g, items.filter(x => !NAV_HIDDEN.includes(x[3]))]);
 function renderNav(){
-  let n = 0; try { n = pvNavCount(); } catch (e) {}
-  HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, pvCount: n, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
+  HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
   const g = PAGES.find(gr => gr[1].some(x => x[3] === pageFam(view))); $('tcrumb').textContent = g ? g[0] : '';
   renderChip();
   renderFam();
@@ -4352,7 +4330,6 @@ function show(v){
     $('tname').textContent = {props: 'Prop Picks', mybets: 'My Bets', propboard: 'Player Props'}[v];
     $('tsub').textContent = '';
     renderProps();
-    if (v === 'props' && pvNavCount()){ $('pv-alerts').hidden = false; pvRenderAlerts(); }    // new alerts open on arrival, not behind a button
     if (!boardTried) loadBoard();
     return;
   }
@@ -5544,7 +5521,7 @@ async function loadBoard(){
     if (view === 'pairs') renderPairs();
     if (view === 'player') renderPlayer();
     if (view === 'bankroll'){ renderBankroll(); if ($('cc-fold').open) renderCombo(); }
-    pvBackground(); pvSettle();
+    pvTidy(); pvSettle();
     clearTimeout(boardTimer); boardTimer = setTimeout(loadBoard, (NBA_WORKER ? 30 : 5 * 60) * 1000);
   } catch (e) { /* keep the snapshot */ }
 }
@@ -5946,7 +5923,7 @@ function pbClick(e, again){
     if (r && !r.sharp) r.sharp = pvSharp(r);            // Player Props rows carry it; the snapshot a watch compares against reads it
     const side = sb.dataset.pbside || null, w = pvW[k], sw = s => s === 'o' ? 'over' : 'under';   // the Props Table page stars one side
     if (w && side && w.side !== side){ w.side = side; pvSave(); again(); pvToast(`Watching the ${sw(side)} only.`); return true; }
-    if (w) delete pvW[k]; else pvW[k] = {edge: true, line: true, sharp: true, news: true, side, tip: r && r.game ? r.game.tip : null, snap: r ? pvSnap(r, Date.now() / 1000) : null};
+    if (w) delete pvW[k]; else pvW[k] = {side, tip: r && r.game ? r.game.tip : null};
     pvSave(); again(); pvToast(pvW[k] ? `Watching${side ? ` the ${sw(side)}` : ''}. Switch on Watching above the table to see your watched props.` : 'No longer watching.'); return true;
   }
   if (t.closest('[data-pbbets]')){ goView('mybets'); return true; }
@@ -8390,7 +8367,7 @@ function slateGame(g, B, status, openAll, parts){
   const gapW = dW == null ? '' : Math.abs(dW) < .005 ? '<span class="muted">same</span>' : `<span class="sl-gap${Math.abs(dW) >= .08 ? ' big' : ''}">${dW > 0 ? g.home : g.away} +${fmt(Math.abs(dW) * 100, 1)}%</span>`;
   const row = (lab, sub, s, t, w, cls = '') => `<tr class="${cls}"><td class="l"><b>${lab}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</td><td>${s ?? ''}</td><td>${t ?? ''}</td><td>${w ?? ''}</td></tr>`;
   const opened = mk.open && (mk.open.spread != null || mk.open.total != null) ? `opened ${[spTxt(g, mk.open.spread), mk.open.total != null ? fmt(mk.open.total) : ''].filter(Boolean).join(' · ')}` : '';
-  const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '',
+  const badges = [g.opening ? '<span class="badge" title="Posted early. Props and edges start when the game is 3 days out">Early lines</span>' : '',
     pre ? '<span class="badge">Preseason</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours: the model takes ${MS.game.P.B2B} pts off">${g.away} back-to-back</span>` : '',
     V && V.bh ? `<span class="badge warn" title="Played within 30 hours: the model takes ${MS.game.P.B2B} pts off">${g.home} back-to-back</span>` : ''].join('');
@@ -8801,7 +8778,7 @@ function lineCard(g, B, status){
   const tn = t => (D.teams[t] && D.teams[t].name) || t, pre = g.season_type === 1, early = isEarly(g, B), noT = early && !(MS.game && MS.game.tot_reset);
   const books = lvBooks(mk), cons = books.find(b => b.n === 'Consensus'), opn = books.find(b => b.n === 'Open'), P = o && (o.pin || []).filter(p => p[1] != null), c = P && P.length ? P[P.length - 1] : null, p0 = P && P.length ? P[0] : null;
   const mkt = sv.mk[gid] || 's', showAll = !!sv.all[gid], sdOpen = !!sv.sd[gid], now = Date.now() / 1000;
-  const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason: no Vault line</span>' : '',
+  const badges = [g.opening ? '<span class="badge" title="Posted early. Props and edges start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason: no Vault line</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
   const asof = cons && cons.ts ? `Odds as of ${Math.max(1, Math.round((now - cons.ts) / 60))} min ago` : '';
   // market lean + move grade + tiered opportunity
@@ -9385,7 +9362,7 @@ function slateCard(g, B, status){
   const NV = B.novig && B.novig.games && B.novig.games[gid], nf = NV ? nvFlow(g, B) : null;
   const ln = lvLean(g, mk, o, nf, lvMoveGrade(g, o));
   const read = ln.VOTE.length < 2 || ln.verdict === 'Quiet' ? '' : `Market lean: ${ln.verdict.toLowerCase()}`;
-  const badges = [g.opening ? '<span class="badge" title="Posted early. Props, edges and alerts start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason</span>' : '',
+  const badges = [g.opening ? '<span class="badge" title="Posted early. Props and edges start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} back-to-back</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} back-to-back</span>` : ''].join('');
   const tl = (k, v) => `<div class="sv-tl"><small>${k}</small><b>${v}</b></div>`;
   const xw = mk.kalshi && mk.kalshi.win != null ? ['Kalshi', mk.kalshi.win] : mk.poly && mk.poly.win != null ? ['Polymarket', mk.poly.win] : null;
@@ -10941,7 +10918,7 @@ function renderPropsV2(){
   pv.cache = {};
   const {rows} = pvRows(), B = PS.board;
   pv.rows = rows;
-  pvCheck(rows, Date.now() / 1000); pvBell();
+  pvTidy();
   if (!pv.seen){ pv.seen = true; if (innerWidth <= 820 && pv.preset === 'passed' && !rows.some(PV_PRESETS[0][2])) pv.preset = 'all'; }   // phone: open on rows, not on an empty default filter
   const f = PV_PRESETS.find(x => x[0] === pv.preset)[2], q = pv.q.toLowerCase();
   const games = B.games || [];
@@ -10957,8 +10934,7 @@ function renderPropsV2(){
     stats: stats.map(x => ({s: x, l: x === 'all' ? 'All' : PV_SS[x] || x})), stat: pv.stat,
     games: games.length > 1 ? games.map(g => ({id: String(g.id), label: `${g.away} @ ${g.home} · ${etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)}`})) : [], game: pv.game, sort: pv.sort, q: pv.q,
     onPreset: k => { pv.preset = k; renderPropsV2(); }, onStat: x => { pv.stat = x; renderPropsV2(); },
-    onGame: v => { pv.game = v; renderPropsV2(); }, onSort: v => { pv.sort = v; renderPropsV2(); }, onQ: v => { pv.q = v.trim(); clearTimeout(pvQT); pvQT = setTimeout(renderPropsV2, 120); },
-    onBell: () => { pvToggleAlerts(); pvMountTools(); }};
+    onGame: v => { pv.game = v; renderPropsV2(); }, onSort: v => { pv.sort = v; renderPropsV2(); }, onQ: v => { pv.q = v.trim(); clearTimeout(pvQT); pvQT = setTimeout(renderPropsV2, 120); }};
   pvMountTools();
   if (innerWidth <= 820){ const on = document.querySelector('#pv-tools button[aria-pressed="true"]'); if (on && on.parentElement) on.parentElement.scrollLeft = Math.max(0, on.offsetLeft - 16); }   // phone: keep the active preset chip in view
   $('pv-since').innerHTML = sinceLast(rows, PS.board);
@@ -10981,7 +10957,7 @@ function renderPropsV2(){
 
 function pvMountTools(){
   if (!pv.tp) return;
-  HK.mount($('pv-tools'), 'PropsTools', {...pv.tp, alerts: pvUnseen(), bellOpen: !$('pv-alerts').hidden});
+  HK.mount($('pv-tools'), 'PropsTools', pv.tp);
 }
 
 function pvWays(r){
@@ -11230,48 +11206,39 @@ function pvDetail(r){
         <div class="mv"><i>⏱</i><span>${fiveS ? '<b>Starting five confirmed</b> by NBA.com.' : 'Lineups usually post about 30 minutes before tip.'}</span></div></div>`}]});
 }
 
-// ── Player Props phase 2: watchlist, alerts and the user's own bets (browser storage, backup by copy and paste) ──
-// Alerts compare each refresh of the board with what the prop looked like when last checked; they land in the Alerts
-// list here and in a count on the nav. Bets settle from closes.json on nba-data (ledger.closes_record: each prop's
+// ── Player Props phase 2: watchlist and the user's own bets (browser storage, backup by copy and paste) ──
+// Bets settle from closes.json on nba-data (ledger.closes_record: each prop's
 // closing prices and the box score), or from the game logs when that file cannot be reached.
 const PV_ONE = {pts: 'point', reb: 'rebound', ast: 'assist', '3pm': 'three', stl: 'steal', blk: 'block', tov: 'turnover', fgm: 'field goal', fga: 'field goal attempt', ftm: 'free throw', fta: 'free throw attempt', tpa: '3-point attempt', oreb: 'offensive rebound', dreb: 'defensive rebound', pf: 'foul'};
 const PV_BOXI = {pts: [0], reb: [1], ast: [2], '3pm': [3], pra: [0, 1, 2], pr: [0, 1], pa: [0, 2], ra: [1, 2], stl: [4], blk: [5], tov: [6], sb: [4, 5], fgm: [7], fga: [8], ftm: [9], fta: [10], tpa: [11], oreb: [12], dreb: [13], pf: [14]};
-const PV_WT = [['edge', 'its edge reaches 3% or goes away'], ['line', 'a line moves a point'], ['sharp', 'sharp money shows up'], ['news', 'news on him or his team']];
 let pvW = store.get('nba-watch') || {};
-let pvA = store.get('nba-alerts') || [];
 let pvBets = store.get('nba-bets') || [];
 let pvNLogged = pvBets.length;   // usage tracking counts a bet only when the list grows through pvSave
-let pvCfg = {anyBet: false, ...(store.get('nba-alertcfg') || {})};
-const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-alerts', pvA.slice(0, 150)); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg); try { nsyPush(); } catch (e) {} };
+for (const k of ['nba-alerts', 'nba-alertcfg', 'nba-betseen']) try { localStorage.removeItem(k); } catch (e) {}   // prop alerts were removed Dec 22, 2026: drop what they left behind
+const pvSave = () => { if (pvBets.length > pvNLogged) try { window.vfTrack('nba_bet_logged'); } catch (e) {} pvNLogged = pvBets.length; store.set('nba-watch', pvW); store.set('nba-bets', pvBets); try { nsyPush(); } catch (e) {} };
 const pvKey = r => `${r.e.p}|${r.e.s}|${r.e.g}`;
 const pvSg = (x, d = 1) => x == null ? '' : (x >= 0 ? '+' : '-') + pc(Math.abs(x), d);
 const pvMoney = x => (x < 0 ? '-$' : '+$') + Math.abs(x).toFixed(2);
-const pvUnseen = () => pvA.filter(a => !a.seen).length;
-function pvNavCount(){ try { return pvUnseen(); } catch (e) { return 0; } }   // the nav renders before this block runs
-// ── Account sync: the watchlist, alerts and My bets follow your login across devices ──
+// ── Account sync: the watchlist and My bets follow your login across devices ──
 // One document per account (users/{uid}/kv/nba-state, owner-only in firestore.rules). Signed out, everything stays in this browser.
-// First sign-in on a device merges what is already here with the account (bets and alerts by id, so nothing is lost); after that the
+// First sign-in on a device merges what is already here with the account (bets by id, so nothing is lost); after that the
 // newest save wins on every device and open pages update live. Signing out or switching accounts clears the local copy so the next
 // person starts empty; the data stays in the account.
 const NSY = {uid: null, t: 0, applying: false, timer: null, unsub: null, LINK: 'nba-sync-uid', DIRTY: 'nba-sync-dirty'};
 function nsyMerge(a, b){
   const bets = [...((b && b.bets) || [])], have = new Set(bets.map(x => x && x.id));
   for (const x of (a && a.bets) || []) if (x && !have.has(x.id)) bets.push(x);
-  const alerts = [...((b && b.alerts) || [])], ha = new Set(alerts.map(x => x && x.id));
-  for (const x of (a && a.alerts) || []) if (x && !ha.has(x.id)) alerts.push(x);
-  alerts.sort((x, y) => (y.t || 0) - (x.t || 0));
-  return {watch: {...((a && a.watch) || {}), ...((b && b.watch) || {})}, bets, alerts: alerts.slice(0, 150), cfg: {...((a && a.cfg) || {}), ...((b && b.cfg) || {})}};
+  return {watch: {...((a && a.watch) || {}), ...((b && b.watch) || {})}, bets};
 }
-const nsySnap = () => ({watch: pvW, alerts: pvA.slice(0, 150), bets: pvBets, cfg: pvCfg});
+const nsySnap = () => ({watch: pvW, bets: pvBets});
 function nsyApply(st){
   NSY.applying = true;
   try {
-    pvW = (st && st.watch) || {}; pvA = (st && st.alerts) || []; pvBets = (st && st.bets) || []; pvCfg = {anyBet: false, ...((st && st.cfg) || {})};
+    pvW = (st && st.watch) || {}; pvBets = (st && st.bets) || [];
     pvNLogged = pvBets.length;
-    store.set('nba-watch', pvW); store.set('nba-alerts', pvA); store.set('nba-bets', pvBets); store.set('nba-alertcfg', pvCfg);
+    store.set('nba-watch', pvW); store.set('nba-bets', pvBets);
     try { renderNav(); } catch (e) {}
     try { pvShow(); } catch (e) {}
-    try { if (!$('pv-alerts').hidden) pvRenderAlerts(); } catch (e) {}
   } finally { NSY.applying = false; }
 }
 const nsyDoc = () => firebase.firestore().collection('users').doc(NSY.uid).collection('kv').doc('nba-state');
@@ -11322,75 +11289,15 @@ const pvStakeFor = (fair, cost, c) => { const s = ecfg.bank * Math.min(ecfg.cap,
 const PV_KF = {0.125: '⅛', 0.25: '¼', 0.5: '½'};
 PV_PRESETS.splice(5, 0, ['watch', 'Watching', r => !!pvW[pvKey(r)]]);
 
-function pvSnap(r, now){
-  return {v: r.verdict, best: r.best ? `${pvBetShort(r.best)} at ${pvPrice(r.best)}` : null, books: Object.fromEntries((r.books || []).map(b => [b.bk, [b.line, b.o]])),
-          sig: r.sharp.sig.length, inj: r.inj || null, lu: r.lu || null, newsT: now};
-}
-// what changed on the watched props since the last check -> new alerts (the example board never changes, so it is skipped)
-function pvCheck(rows, now){
-  if (PS.mode !== 'live' && PS.mode !== 'snapshot') return;
-  const byK = new Map(rows.map(r => [pvKey(r), r])), news = PS.board.news || [], add = [];
-  for (const [k, w] of Object.entries(pvW)){
-    if (w.tip && now > w.tip + 6 * 3600){ delete pvW[k]; continue; }       // game over: the watch ends with it
-    const r = byK.get(k); if (!r) continue;
-    if (!w.snap){ w.snap = pvSnap(r, now); continue; }
-    const s = w.snap, who = `<b>${esc(r.name)}</b> ${(PV_SL[r.e.s] || r.e.s).toLowerCase()}`, A = (kind, tag, txt) => add.push({k, kind, tag, txt});
-    if (w.edge && r.verdict !== s.v){
-      if (r.verdict !== 'pass' && (s.v === 'pass' || r.verdict === 'bet')) A('edge', r.verdict === 'bet' ? 'Now a Bet' : 'Now a Lean', `${who}: ${esc(pvBetShort(r.best))} at ${pvPrice(r.best)}, +${pc(r.best.edge, 1)} edge${r.verdict === 'bet' ? ', a kind of bet that passed the backtest' : ''}.`);
-      else if (r.verdict === 'pass') A('gone', 'Edge gone', `${who}: the ${s.v} is gone${s.best ? ` (was ${esc(s.best)})` : ''}. Best price now ${r.best ? `${esc(pvBetShort(r.best))} at ${pvPrice(r.best)}, ${pvSg(r.best.edge)}` : 'none'}.`);
-      s.v = r.verdict;
-    }
-    s.best = r.best ? `${pvBetShort(r.best)} at ${pvPrice(r.best)}` : null;
-    for (const b of r.books || []){
-      const o = s.books[b.bk];
-      if (o && Math.abs(b.line - o[0]) >= 1){ if (w.line) A('line', 'Line moved', `${who}: ${esc(b.bk)} moved ${o[0]} to ${b.line} (over ${o[1]} to ${b.o}). We project ${fmt(r.mu)}.`); s.books[b.bk] = [b.line, b.o]; }
-      else if (!o) s.books[b.bk] = [b.line, b.o];
-    }
-    if (r.sharp.sig.length > s.sig){
-      const x = r.sharp.sig[r.sharp.sig.length - 1];
-      if (w.sharp) A('sharp', 'Sharp money', `${who}: ${x.type === 'p_mkt' ? `venues moving together toward the ${x.side}` : pvSharpText(x, r)}${r.sharp.vs ? `; that is <b>${r.sharp.vs}</b> our ${r.verdict}` : ''}.`);
-      s.sig = r.sharp.sig.length;
-    }
-    if ((r.inj || null) !== s.inj){ if (w.news) A('news', 'News', `${who}: ${r.inj ? `now listed ${esc(r.inj)}` : 'off the injury report'}. We project ${fmt(r.mu)}.`); s.inj = r.inj || null; }
-    if ((r.lu || null) !== s.lu){ if (w.news && (r.lu === 'S' || r.lu === 'B' || r.lu === 'X')) A('news', 'Lineup', `${who}: ${r.lu === 'S' ? 'confirmed starter' : r.lu === 'B' ? 'not in the starting five' : 'inactive'} (NBA.com).`); s.lu = r.lu || null; }
-    const fresh = news.filter(n => n[3] === r.tm && n[0] > s.newsT && n[2] !== r.name);
-    if (w.news) for (const n of fresh.slice(0, 3)) A('news', 'Team news', `${who}: ${esc(n[2])} ${n[4] === 'lu' ? (n[5] === 'X' ? 'inactive (NBA.com)' : 'confirmed starter') : `${esc(n[5] || '')} (injury report)`}. We project ${fmt(r.mu)}.`);
-    if (fresh.length) s.newsT = Math.max(...fresh.map(n => n[0]));
-  }
-  if (pvCfg.anyBet){
-    const seen = new Set(store.get('nba-betseen') || []);
-    for (const r of rows) if (r.verdict === 'bet' && !seen.has(pvKey(r))){
-      seen.add(pvKey(r));
-      if (!pvW[pvKey(r)]) add.push({k: pvKey(r), kind: 'edge', tag: 'New Bet', txt: `<b>${esc(r.name)}</b> ${(PV_SL[r.e.s] || r.e.s).toLowerCase()}: ${esc(pvBetShort(r.best))} at ${pvPrice(r.best)}, +${pc(r.best.edge, 1)} edge.`});
-    }
-    store.set('nba-betseen', [...seen].slice(-800));
-  }
-  if (add.length) pvA = [...add.map((a, i) => ({...a, id: `${now}-${i}-${a.k}`, t: now, seen: false})), ...pvA].slice(0, 150);
-  pvSave();
-}
-// on other pages the board still refreshes: check the watchlist there too, so the nav count is current
-function pvBackground(){
-  if (view === 'props' || (!Object.keys(pvW).length && !pvCfg.anyBet)) return;
-  const keep = [PS.board, PS.mode], pick = pickBoard();
-  if (pick.mode !== 'live') return;
-  PS.board = pick.board; PS.mode = pick.mode;
-  try { pvCheck(pvRows().rows, Date.now() / 1000); } catch (e) {} finally { [PS.board, PS.mode] = keep; }
-  renderNav();
-}
-function pvBell(){ pvMountTools(); }
-function pvAgo(t){ const d = etFmt(t, {month: 'short', day: 'numeric'}), today = etFmt(Date.now() / 1000, {month: 'short', day: 'numeric'}); return `${d === today ? '' : d + ', '}${clock(t)} ${TZL}`; }
-function pvRenderAlerts(){
-  const nW = Object.keys(pvW).length;
-  $('pv-alerts').innerHTML = `<div class="pv-sh"><h3>Since you last looked</h3><p>Alerts on the ${nW} prop${nW === 1 ? '' : 's'} you watch: the edge reaching 3% or going away, a line moving a point, sharp money, news. They collect here while the page is open and wait for you when you come back.</p></div>
-    <div>${pvA.slice(0, 40).map(a => `<div class="pv-al ${a.seen ? '' : 'new'}"><span class="pv-ak k-${a.kind}">${esc(a.tag)}</span><div><p>${a.txt}</p><small>${pvAgo(a.t)}</small></div><button class="pv-ghost" type="button" data-open="${esc(a.k)}">Open</button></div>`).join('')
-      || `<p class="muted pv-none">Nothing yet. ${nW ? 'Alerts appear as the board refreshes, every 5 minutes on vaultfantasy.com.' : 'Star a prop (☆ Watch on its page) and you will hear when its edge reaches 3%, a line moves, sharp money shows up or news hits.'}</p>`}</div>
-    <div class="pv-acts"><span class="pv-chk"><label><input type="checkbox" id="pv-anybet" ${pvCfg.anyBet ? 'checked' : ''}> Also alert me to any prop that becomes a Bet, watched or not</label></span><span class="pv-grow"></span>${pvA.length ? '<button class="pv-ghost" type="button" data-clearal="1">Clear alerts</button>' : ''}</div>`;
-  pvA.forEach(a => { a.seen = true; }); pvSave(); pvBell(); renderNav();
+// a watch ends 6 hours after its game starts
+function pvTidy(now = Date.now() / 1000){
+  const old = Object.keys(pvW).filter(k => pvW[k].tip && now > pvW[k].tip + 6 * 3600);
+  if (!old.length) return;
+  old.forEach(k => { delete pvW[k]; }); pvSave();
 }
 function pvWatchUI(r){
   const k = pvKey(r), w = pvW[k], n = pvBets.filter(b => b.k === k).length;
-  return `<div class="pv-acts"><button class="pv-star" type="button" data-star="${esc(k)}" aria-pressed="${!!w}">${w ? '★ Watching' : '☆ Watch'}</button>${n ? `<button class="pv-ghost" type="button" data-tab="bets">${n} bet${n > 1 ? 's' : ''} logged</button>` : ''}<a class="pv-ghost pl-link" href="#player/${r.e.p}">Player profile</a></div>
-    ${w ? `<div class="pv-watch"><b>Alert me when</b><div class="pv-chk">${PV_WT.map(([t, l]) => `<label><input type="checkbox" data-wt="${t}" ${w[t] ? 'checked' : ''}> ${l}</label>`).join('')}</div><small>${PS.mode === 'example' ? 'The example board never changes, so it will not raise alerts; star props on a live board.' : 'Alerts land under Alerts at the top of this page and as a count on Player Props in the menu.'}</small></div>` : ''}`;
+  return `<div class="pv-acts"><button class="pv-star" type="button" data-star="${esc(k)}" aria-pressed="${!!w}">${w ? '★ Watching' : '☆ Watch'}</button>${n ? `<button class="pv-ghost" type="button" data-tab="bets">${n} bet${n > 1 ? 's' : ''} logged</button>` : ''}<a class="pv-ghost pl-link" href="#player/${r.e.p}">Player profile</a></div>`;
 }
 function pvStakeHtml(c){
   const s = pvStakeFor(c.fair, pvCost(c), c), full = pvStakeFor(c.fair, pvCost(c)), av = fillUSD(c);
@@ -11612,7 +11519,6 @@ function pvToast(t){ const el = $('pv-toast'); el.textContent = t; el.classList.
 function pvOpen(k){
   if (!pv.rows || !pv.rows.some(r => pvKey(r) === k)){ pvToast('That prop is no longer on the board.'); return; }
   pv.preset = pvW[k] ? 'watch' : 'all'; pv.stat = 'all'; pv.game = 'all'; pv.q = ''; pv.sel = k; pv.logIdx = null;
-  $('pv-alerts').hidden = true;
   goView('props'); $('pv-detail').scrollIntoView({behavior: 'smooth', block: 'start'});
 }
 
@@ -12528,7 +12434,6 @@ $('bk-root').addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key 
 
 function pvShow(){
   for (const t of ['v2', 'bets', 'full']) $('pv-' + t).hidden = pv.tab !== t;
-  if (pv.tab !== 'v2') $('pv-alerts').hidden = true;
   if (pv.tab === 'bets'){                                               // the board's notes are about the props list, not your bets
     $('pbanner').hidden = $('pfoot').hidden = true;
     $('mode').innerHTML = `<span>${pvBets.length} bet${pvBets.length === 1 ? '' : 's'} logged · ${NSY.uid ? 'saved to your account' : 'saved in this browser'}</span>`;
@@ -12543,15 +12448,14 @@ $('pv-detail').addEventListener('click', e => {
   const sb = t.closest('[data-star]');
   if (sb){
     const k = sb.dataset.star, r = (pv.rows || []).find(x => pvKey(x) === k);
-    if (pvW[k]) delete pvW[k]; else pvW[k] = {edge: true, line: true, sharp: true, news: true, tip: r && r.game ? r.game.tip : null, snap: r ? pvSnap(r, Date.now() / 1000) : null};
-    pvSave(); renderPropsV2(); pvToast(pvW[k] ? 'Watching. Changes on this prop show under Alerts.' : 'No longer watching.'); return;
+    if (pvW[k]) delete pvW[k]; else pvW[k] = {tip: r && r.game ? r.game.tip : null};
+    pvSave(); renderPropsV2(); pvToast(pvW[k] ? 'Watching. Find it under the Watching preset.' : 'No longer watching.'); return;
   }
   const lg = t.closest('[data-log]');
   if (lg){ pv.logIdx = +lg.dataset.log; renderPropsV2(); document.querySelector('.pv-logf input[name="price"]')?.focus(); return; }
   if (t.closest('[data-logcancel]')){ pv.logIdx = null; renderPropsV2(); return; }
   if (t.closest('[data-tab="bets"]')) goView('mybets');
 });
-$('pv-detail').addEventListener('change', e => { const wt = e.target.closest('[data-wt]'); if (wt && pvW[pv.sel]){ pvW[pv.sel][wt.dataset.wt] = wt.checked; pvSave(); } });
 $('pv-detail').addEventListener('submit', e => {
   e.preventDefault(); const f = e.target.closest('[data-logform]'); if (!f) return;
   const r = (pv.rows || []).find(x => pvKey(x) === pv.sel), c = r && r.all[+f.dataset.logform];
@@ -12559,17 +12463,6 @@ $('pv-detail').addEventListener('submit', e => {
   if (!b){ pvToast(c && c.venue === 'kalshi' ? 'Enter the price in cents or a percent, like 48 or 48%, and a stake.' : 'Enter American odds or a percent, like -115, +120 or 45%, and a stake.'); return; }
   pvBets.unshift(b); pv.logIdx = null; pvSave(); pvShow(); pvSettle();
   pvToast(b.ex ? 'Saved to My bets. The example game is over, so it settles right away.' : 'Saved to My bets. It settles after the game.');
-});
-function pvToggleAlerts(){ const open = $('pv-alerts').hidden; $('pv-alerts').hidden = !open; $('pv-bell')?.setAttribute('aria-expanded', open); if (open) pvRenderAlerts(); }
-$('pv-alerts').addEventListener('click', e => {
-  const o = e.target.closest('[data-open]'); if (o){ pvOpen(o.dataset.open); return; }
-  if (e.target.closest('[data-clearal]')){ pvA = []; pvSave(); pvRenderAlerts(); }
-});
-$('pv-alerts').addEventListener('change', e => {
-  if (e.target.id !== 'pv-anybet') return;
-  pvCfg.anyBet = e.target.checked;
-  if (pvCfg.anyBet) store.set('nba-betseen', (pv.rows || []).filter(r => r.verdict === 'bet').map(pvKey));   // from now on, not the ones already showing
-  pvSave(); pvToast(pvCfg.anyBet ? 'You will get an alert when any prop becomes a Bet.' : 'Only watched props raise alerts now.');
 });
 $('pv-bets').addEventListener('click', async e => {
   const t = e.target, o = t.closest('[data-open]'), d = t.closest('[data-del]');

@@ -44,7 +44,7 @@ const GROUP_IC = {
 const CHEV_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>';
 const SB_KEY = 'vault-nba-sb-groups';
 const readSecs = () => { try { return JSON.parse(localStorage.getItem(SB_KEY)) || {}; } catch (e) { return {}; } };
-export function Sidebar({ pages, view, season, pvCount, onGo, collapsed, onToggle, brand, onBrand }) {
+export function Sidebar({ pages, view, season, onGo, collapsed, onToggle, brand, onBrand }) {
   const pal = usePal(THEME);
   const [openSecs, setOpenSecs] = useState(readSecs);
   // Arriving on a page opens its group, even one the reader shut earlier
@@ -81,7 +81,6 @@ export function Sidebar({ pages, view, season, pvCount, onGo, collapsed, onToggl
                 <a key={live} href={'#' + live} className="sb-a" data-tip={name} title={collapsed ? undefined : what} aria-current={on ? 'page' : undefined} aria-label={collapsed ? name : undefined} onClick={e => { e.preventDefault(); onGo(live); }}
                   style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '7px 10px', borderRadius: tokens.radius.sm, textDecoration: 'none', ...tokens.type.base, color: on ? pal.text : pal.textSecondary, fontWeight: on ? tokens.weight.medium : tokens.weight.regular, transition: `background ${motion.fast || '120ms'} ease, color ${motion.fast || '120ms'} ease` }}>
                   <span style={{ display: 'inline-flex', color: on ? pal.text : pal.textTertiary, flex: 'none' }}><Ico html={icon} /></span><span className="sb-l">{name}</span>
-                  {(live === 'props' || live === 'propboard') && pvCount ? <><span className="sb-l" style={{ marginLeft: 'auto' }}><Badge variant="accent">{pvCount}</Badge></span><i className="sb-dot" aria-hidden="true" /></> : null}
                 </a>
               );
             })}
@@ -299,7 +298,6 @@ function PropsTools(p) {
       <Stack gap={14}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
           {p.presets.map(x => <Chip key={x.k} theme={THEME} selected={p.preset === x.k} onToggle={() => p.onPreset(x.k)}>{x.l} {x.n}</Chip>)}
-          <span style={{ marginLeft: 'auto' }}><span id="pv-bell" aria-expanded={p.bellOpen}><Button theme={THEME} size="sm" variant={p.bellOpen ? 'primary' : 'secondary'} onClick={p.onBell}>Alerts{p.alerts ? ` ${p.alerts}` : ''}</Button></span></span>
         </div>
         <Divider theme={THEME} spacing={0} />
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
