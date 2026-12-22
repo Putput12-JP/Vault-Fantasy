@@ -1,5 +1,5 @@
 {
- "generated": 1797906536,
+ "generated": 1797907120,
  "logged_counted": 61,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -7,62 +7,62 @@
  "missed_price": 0,
  "note": "shadow / context only, not a bet signal",
  "over_control": {
-  "beat_close": 0.76,
+  "beat_close": 0.7308,
   "clv_ci95": [
-   0.8,
-   1.94
+   0.75,
+   1.8654
   ],
-  "clv_mean_pts": 1.36,
-  "clv_n": 25,
-  "decided": 25,
-  "graded": 25,
-  "h1_roi": 0.5899,
+  "clv_mean_pts": 1.288,
+  "clv_n": 26,
+  "decided": 26,
+  "graded": 26,
+  "h1_roi": 0.4676,
   "h2_roi": 0.3201,
-  "l": 6,
+  "l": 7,
   "logged": 28,
   "p": 0,
-  "roi": 0.4496,
+  "roi": 0.3939,
   "roi_ci95": [
-   0.1399,
-   0.7544
+   0.031,
+   0.69
   ],
-  "units": 11.241,
+  "units": 10.241,
   "w": 19,
-  "win_rate": 0.76,
-  "z_vs_price": 2.36
+  "win_rate": 0.7308,
+  "z_vs_price": 2.11
  },
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.6667,
+  "beat_close": 0.6429,
   "clv_ci95": [
-   0.6481,
-   2.1111
+   0.5357,
+   2.0
   ],
-  "clv_mean_pts": 1.352,
-  "clv_n": 27,
-  "decided": 27,
-  "graded": 27,
-  "h1_roi": -0.2617,
-  "h2_roi": 0.3678,
-  "l": 12,
+  "clv_mean_pts": 1.25,
+  "clv_n": 28,
+  "decided": 28,
+  "graded": 28,
+  "h1_roi": -0.175,
+  "h2_roi": 0.2283,
+  "l": 13,
   "logged": 33,
   "p": 0,
-  "roi": 0.0647,
+  "roi": 0.0267,
   "roi_ci95": [
-   -0.2921,
-   0.421
+   -0.3179,
+   0.3706
   ],
-  "units": 1.747,
+  "units": 0.747,
   "w": 15,
-  "win_rate": 0.5556,
-  "z_vs_price": 0.33
+  "win_rate": 0.5357,
+  "z_vs_price": 0.12
  },
  "under_by_move": {
   "1.5_to_2.0": {
    "beat_close": 0.7,
    "clv_ci95": [
-    0.55,
+    0.575,
     2.1
    ],
    "clv_mean_pts": 1.325,
@@ -76,8 +76,8 @@
    "p": 0,
    "roi": 0.2464,
    "roi_ci95": [
-    -0.1411,
-    0.6312
+    -0.1418,
+    0.631
    ],
    "units": 4.928,
    "w": 13,
@@ -85,29 +85,29 @@
    "z_vs_price": 1.13
   },
   "2.5_plus": {
-   "beat_close": 0.5714,
+   "beat_close": 0.5,
    "clv_ci95": [
-    -0.1429,
-    3.2857
+    -0.4375,
+    2.875
    ],
-   "clv_mean_pts": 1.429,
-   "clv_n": 7,
-   "decided": 7,
-   "graded": 7,
+   "clv_mean_pts": 1.062,
+   "clv_n": 8,
+   "decided": 8,
+   "graded": 8,
    "h1_roi": -1.0,
    "h2_roi": -0.0453,
-   "l": 5,
+   "l": 6,
    "logged": 9,
    "p": 0,
-   "roi": -0.4544,
+   "roi": -0.5226,
    "roi_ci95": [
     -1.0,
-    0.1005
+    0.1872
    ],
-   "units": -3.181,
+   "units": -4.181,
    "w": 2,
-   "win_rate": 0.2857,
-   "z_vs_price": -1.27
+   "win_rate": 0.25,
+   "z_vs_price": -1.56
   }
  }
 }
