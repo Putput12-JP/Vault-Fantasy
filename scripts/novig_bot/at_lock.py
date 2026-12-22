@@ -117,7 +117,7 @@ def keep_skips(led, poll_t):
 def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None):
     """One pass over the Plays ledger at plays_path, dry unless live_env (the key and switches) is given. Returns a short status line.
     Raises only on a bug in the caller's paths."""
-    before = set(L.load(state_path)['rows'])
+    before = {k: (r.get('t'), r.get('attempts')) for k, r in L.load(state_path)['rows'].items()}
     kw = {} if official_fn is None else {'official_fn': official_fn}
     if http is not None:
         kw['http'] = http
@@ -130,7 +130,8 @@ def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn
         return 'novig live refused (see the line above): no orders this pass'
     led = L.load(state_path)
     keep_skips(led, poll_t)
-    new = [k for k in led['rows'] if k not in before]
+    # every row this pass wrote: a new play, or a refused order tried again (the engine rewrites that row, so its stamp from the first try is gone)
+    new = [k for k, r in led['rows'].items() if before.get(k) != (r.get('t'), r.get('attempts'))]
     for k in new:
         r = led['rows'][k]
         qt = r.get('quote_t') or t0

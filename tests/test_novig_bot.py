@@ -455,6 +455,27 @@ class LiveGuards(unittest.TestCase):
             self.assertEqual(led['geo']['code'], 'GEOLOCATION_EXPIRED')
             self.assertIn('location check', led['last_skips'][0]['why'])
 
+    def test_a_live_pass_saves_the_bot_wallet(self):
+        def http(method, url, headers, data):
+            path = url.split('?')[0]
+            if '/v3/account/subaccounts/' in path and path.endswith('/balance'):
+                return 200, {'balance': '95.00000'}
+            if path.endswith('/v3/account/positions'):
+                return 200, {'positions': [{'qty': 900, 'cost': '5.00', 'last': '0.60'}]}
+            if path.endswith('/v3/orders'):
+                return 200, {'items': []}
+            if path.endswith('/v3/portfolio/fills') and 'outcome=' not in url:
+                return 200, {'items': []}
+            return no_reads(method, url, headers, data)
+        with tempfile.TemporaryDirectory() as t:
+            rc, led, posts = self._live(t, http)
+            w = led['wallet']
+            self.assertEqual((w['wallet'], w['cash_usd'], w['open_positions'], w['open_exposure_usd'], w['positions_value_usd']), ('subaccount', 95.0, 1, 5.0, 5.4))
+            self.assertNotIn('fills_by_order', w); self.assertIn('at', w)
+        with tempfile.TemporaryDirectory() as t:                   # reads fail: the pass still runs, the snapshot says why
+            rc, led, posts = self._live(t, no_reads)
+            self.assertEqual(rc, 0); self.assertIn('error', led['wallet'])
+
     def test_a_trading_key_that_cannot_read_the_location_check_still_orders(self):
         # A subaccount trading key may get 403 SCOPE_INSUFFICIENT on the account's location check; Novig still judges each order (451 refuses it).
         def http(method, url, headers, data):

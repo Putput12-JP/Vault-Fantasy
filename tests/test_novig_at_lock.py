@@ -60,6 +60,30 @@ class Run(unittest.TestCase):
         self.assertLess(row['quote_s'], 60)
         self.assertTrue(calls)
 
+    def test_a_row_rewritten_this_pass_is_stamped_again(self):
+        # Dec 21 2026: refused live orders were retried, the engine rewrote their rows, and the speed stamp from the first try was lost.
+        with tempfile.TemporaryDirectory() as d:
+            state = os.path.join(d, 'novig', 'bot_dry_ledger.json')
+            kw = dict(fetch=fetcher([]), official_fn=lambda doc: set(doc['plays']), pace=0)
+            at_lock.run(write_plays(d, play()), time.time(), state, now=START - 20 * 60, **kw)
+            led = L.load(state)
+            (k,) = led['rows']
+            t1 = START - 10 * 60
+            led['rows'][k].pop('quote_s')
+            L.save(state, led)
+            real = at_lock.engine.run
+            def rewrite(args, **ekw):                                           # the engine rewrites the row at t1, as a live retry does
+                rc = real(args, **ekw)
+                l2 = L.load(args.state); l2['rows'][k] = dict(l2['rows'][k], t=int(t1), attempts=2); l2['rows'][k].pop('quote_s', None); L.save(args.state, l2)
+                return rc
+            with mock.patch.object(at_lock.engine, 'run', rewrite):
+                at_lock.run(write_plays(d, play()), t1 - 5, state, now=t1, **kw)
+            self.assertEqual(L.load(state)['rows'][k]['poll_t'], int(t1 - 5))
+            self.assertIn('quote_s', L.load(state)['rows'][k])
+            led = L.load(state); led['rows'][k].pop('quote_s'); L.save(state, led)
+            at_lock.run(write_plays(d, play()), t1 + 55, state, now=t1 + 60, **kw)   # a later pass that did not touch it leaves it alone
+            self.assertNotIn('quote_s', L.load(state)['rows'][k])
+
     def test_never_live_even_with_keys_in_the_environment(self):
         calls = []
         env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': '/nope.pem', 'NOVIG_ALLOW_PRODUCTION': '1'}

@@ -236,6 +236,13 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         led['rows'][key] = r
     led['last_run'], led['last_mode'], led['host'] = int(now), mode, host
     led['last_skips'] = [r for r in out if r['action'] != 'order'][:100]       # for the local status page; the ledger holds orders only
+    if mode == 'live':                               # the bot wallet as of this pass, for the Plays tab's monitor (plain dollar numbers, no ids)
+        try:
+            from .account import snapshot
+            w = snapshot(reader)
+            led['wallet'] = dict({k: (round(v, 2) if isinstance(v, float) else v) for k, v in w.items() if k != 'fills_by_order'}, at=int(time.time()))
+        except Exception as e:                       # keep the last good snapshot, say it is stale
+            led['wallet'] = dict(led.get('wallet') or {}, error=safe_error(e)[:80])
     L.save(args.state, led)
     for r in out:
         print(('ORDER ' if r['action'] == 'order' else 'skip  ') + '%-8s %-22s %s %s %s %s' % (
