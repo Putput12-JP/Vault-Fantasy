@@ -33,15 +33,33 @@ def load(path):
     return led
 
 
-def settle(led, plays_doc, mode):
+def _results(docs, want):
+    """{prop key with night: status} of the settled NBA props in docs that `want` asks for."""
+    out = {}
+    for d in docs:
+        for p in (d.get('plays') or {}).values():
+            if not isinstance(p, dict) or p.get('status') not in ('won', 'lost', 'void') or p.get('sport') != 'nba' or not p.get('prop'):
+                continue
+            try:
+                k = key('', p['prop'], p['start'])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if k in want:
+                out.setdefault(k, p['status'])
+    return out
+
+
+def settle(led, plays_doc, mode, more=None):
     """Mark filled rows won, lost or void from the Play ledger. 1 contract pays 1 cent, so dollars = contracts x price / 100. A row whose fill was not
-    confirmed (the order was queued, not reported filled) is settled as if filled in full at its limit price: the worst case for a loss."""
+    confirmed (the order was queued, not reported filled) is settled as if filled in full at its limit price: the worst case for a loss.
+    more(): the other graded ledgers (watch, passed). A bet the page's cap cut is graded there, not on the Plays ledger; read only when one is open."""
     plays = plays_doc.get('plays') or {}
     n = 0
-    for r in led['rows'].values():
-        if r.get('mode') != mode or r.get('settled') or not r.get('filled'):
-            continue
-        st = (plays.get(r['play_id']) or {}).get('status')
+    todo = [r for r in led['rows'].values() if r.get('mode') == mode and not r.get('settled') and r.get('filled')]
+    off = {key('', r, r['start']) for r in todo if r['play_id'] not in plays and r.get('start') and r['start'] < time.time()}
+    other = _results([plays_doc] + list(more()), off) if off and more else {}
+    for r in todo:
+        st = (plays.get(r['play_id']) or {}).get('status') or (other.get(key('', r, r['start'])) if other else None)
         if st not in ('won', 'lost', 'void'):
             continue
         c, fee = r['filled'], r['avg_fee']

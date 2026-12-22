@@ -25,6 +25,7 @@ from . import config as C
 from . import ledger as L
 from .safe_error import safe_error
 from . import markets as M
+from . import pool as P
 
 PUBLIC = '/v3/public/catalog'
 
@@ -106,12 +107,15 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                caps['max_open_usd'] - L.spent(led, mode, lambda r: r.get('filled') and not r.get('settled')))
     # The most the bot pays (price + fee): the play's stored model fair when it has one (owner's rule, Dec 21 2026: buy whenever Novig is
     # under fair, even above the sportsbook price the play was logged at), else the logged price as before. Never an invented number.
-    fair = (play.get('first') or {}).get('m6Fair')
+    f = play.get('first') or {}
+    fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
     ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
-               ceiling_src=ceiling_src, fee_coef=coef, t=int(now))
+               ceiling_src=ceiling_src, fee_coef=coef, t=int(now), rule=play.get('rule'))
+    if pr.get('gid'):
+        row['gid'] = pr['gid']
     if halted:
         return dict(row, action='skip', why=halted)
     if room < 1:
@@ -126,7 +130,7 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if why:
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
-    return dict(row, action='order', qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    return dict(row, action='order', net=round(ceiling - avg - fee, 4), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
@@ -168,6 +172,29 @@ def still_blocked(b, env, now):
     return bool(b) and b.get('run') == e.get('NOVIG_RUN_ID') and now - b.get('at', 0) < BLOCK_S and float(e.get('NOVIG_SETTINGS_T') or 0) <= b.get('at', 0)
 
 
+def recover_lost(led, reader, rows, run_id):
+    """Bets on Novig that this ledger does not know about (a recorder run that died after an order and before its commit), put back before any slot is
+    counted. Without this the next run would see an empty game and buy two more. Each outcome is asked once per recorder run. Raises when Novig cannot be read."""
+    from . import exec_live
+    done = led.setdefault('fills_checked', {})
+    n = 0
+    for r in rows:
+        oid = r.get('outcome_id')
+        k = L.key('live', r, r['start']) if oid else None
+        if not oid or k in led['rows'] or (run_id and done.get(oid) == run_id):
+            continue
+        got = exec_live.total(reader.outcome_fills(oid))
+        if got['filled']:
+            led['rows'][k] = exec_live.apply_confirm(dict({x: r[x] for x in r if x not in ('action', 'why')}, action='order', attempts=1, recovered=True,
+                                                          limit=got['avg_px'], error='fills on Novig for this outcome with no ledger row'), got)
+            n += 1
+        if run_id:
+            done[oid] = run_id
+    for oid in list(done)[:-300]:
+        del done[oid]
+    return n
+
+
 def refusal(status, code):
     """How a refused order (nothing placed) is handled: 'stop' = halt the pass and do not count an attempt, because the reason is the account, the key,
     the network or the exchange and every other play would get the same answer; 'play' = this play's own problem, counts toward its attempts."""
@@ -202,7 +229,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         else:
             led.pop('blocked', None)
         reconcile(led, reader, sleep, now)                # before settling and before the caps: real fills, not the worst case
-    L.settle(led, doc, mode)
+    L.settle(led, doc, mode, getattr(args, 'more', None))
     halted = 'kill switch' if cfg['kill_switch'] else None
     # Tonight's own games, net. Until Dec 22 2026 this summed losses by when the bot noticed them, so one night's losses stopped the next night instead.
     lost_tonight = -sum(r['pnl_usd'] for r in led['rows'].values()
@@ -226,11 +253,36 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     cat = Catalog(host, fetch, pace, sleep)
     cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     out = []
-    official = official_fn(doc)
-    if official is None:
-        print('could not compute the official Plays set (node + sharp-money/v2/gates.js). Trading nothing.', file=sys.stderr)
-    for play, trg in feed.open_plays(doc, cfg, now, official):
-        try:
+    best = getattr(args, 'pool', None) is not None and cfg['pick'] == 'best_price'
+    if best:                                             # price every qualifier first, then buy in tip order, biggest edge under fair first
+        quoted = []
+        for play, trg in P.plays(args.pool, cfg):
+            try:
+                row = decide(play, trg, cfg, led, cat, now, mode, halted)
+            except Exception as e:
+                row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % safe_error(e)}
+            if row['action'] == 'order':
+                quoted.append((play['start'], -row['net'], play['id'], play, trg, row))
+            else:
+                out.append(row)
+        if mode == 'live' and not halted:
+            try:
+                if recover_lost(led, reader, [q[5] for q in quoted] + [r for r in out if r.get('outcome_id')], (env or {}).get('NOVIG_RUN_ID')):
+                    L.save(args.state, led)
+            except Exception as e:                       # cannot tell what is already bought tonight: buy nothing this pass
+                halted = 'Novig blocked this server or account: %s' % reader.blocked if reader.blocked else 'could not check Novig fills: %s' % safe_error(e)
+        queue = [(q[3], q[4], q[5]) for q in sorted(quoted, key=lambda q: q[:3])]
+    else:
+        official = official_fn(doc)
+        if official is None:
+            print('could not compute the official Plays set (node + sharp-money/v2/gates.js). Trading nothing.', file=sys.stderr)
+        queue = [(play, trg, None) for play, trg in feed.open_plays(doc, cfg, now, official)]
+    for play, trg, quote in queue:
+        why = P.full(led, mode, play, quote['event_id']) if best else None
+        if why:
+            out.append(dict(quote, action='skip', why=why, best_ask=quote['price']))
+            continue
+        try:                                             # best price: priced again right before the order, against the slots and dollars left now
             row = decide(play, trg, cfg, led, cat, now, mode, halted)
         except Exception as e:      # one bad play must not stop the others
             row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % safe_error(e)}

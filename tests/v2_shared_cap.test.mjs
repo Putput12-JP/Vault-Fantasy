@@ -72,3 +72,38 @@ test('Dec 21 2026 only: the cap is 14, so the 9:00 and 9:30 PM games can lock; D
   assert.equal(out(night(dec21)).length, 2, 'Dec 21: 14 of 16 kept');
   assert.equal(out(night(dec21 + 86400)).length, 6, 'Dec 22: 10 of 16 kept');
 });
+
+/* The Novig bot's pick list (track-v2-plays.mjs novigPool): every M6 Edge and 7 Presets qualifier before the shared cap, with one fair for its own side. */
+test('novigPool lists the qualifiers the cap cuts, their fair, and looked-at games with none', async () => {
+  const { novigPool, logPlays } = await import('../scripts/track-v2-plays.mjs');
+  const NOW = 1_800_000_000, TIP = NOW + 600;
+  const bk = (n, o, u) => [n, 10.5, o, u, 10.5, '+100', NOW - 900];
+  const board = (specs, tip = TIP, rulesT = NOW - 60) => {
+    const N = { t: NOW, src_ok: { kalshi: { ok: NOW - 60 }, pinnacle: { ok: NOW - 60 }, espn: { ok: NOW - 60 } }, games: ['g1', 'g2'].map(id => ({ id, tip, away: 'DET', home: 'BOS' })),
+      players: {}, outs: [], novig: { asof: NOW - 30, props: {} }, props: [], rules: { v: 1, t: rulesT, rows: {} } };
+    for (const s of specs) {
+      N.players[s.pid] = ['Q ' + s.pid, 'BOS', null, 's'];
+      N.props.push({ p: s.pid, s: 'pts', g: s.g || 'g1', kal: [[10.5, 0.49, 0.51, 0.5, 10, 10, NOW - 100]], books: [bk('DraftKings', '-110', '-110'), bk('Pinnacle', '-105', '-105')] });
+      if (s.none) continue;
+      const r = [10.5, s.model || 'O', 2, 0, 'B', 'O', 0.05, s.m6 ? 'A' : 'B', s.model || 'O', s.fair];
+      if (s.p7) r[10] = { [s.p7]: { ids: ['x'], pts: 5, edge: 0.02 } };
+      N.rules.rows[(s.g || 'g1') + '|' + s.pid + '|pts'] = r;
+    }
+    return N;
+  };
+  const go = (N, now = NOW) => { const b = gates.build({ N, L: null, now, D: { games: [] }, P: null, T: null, E: null }); return [b, novigPool(b.all, N, now)] };
+  const N = board([{ pid: 1, m6: 1, fair: 0.60 }, { pid: 2, m6: 1, fair: 0.59 }, { pid: 3, m6: 1, fair: 0.58 }, { pid: 4, p7: 'o', fair: 0.57 }, { pid: 5, p7: 'u', fair: 0.45 }, { pid: 6, g: 'g2', none: 1 }]);
+  const [b, pool] = go(N);
+  assert.equal(b.cand.filter(c => c.tier === 'play').length, 2, 'the page keeps 2 in the game');
+  const by = Object.fromEntries(pool.games.g1.plays.map(p => [String(p.prop.pid).replace('nba:', ''), p]));
+  assert.deepEqual(Object.keys(by).sort(), ['1', '2', '3', '4', '5']);
+  assert.deepEqual([1, 3, 4, 5].map(i => by[i].first.fair), [0.60, 0.58, 0.57, 0.55], 'the under gets 1 minus the fair of the over');
+  assert.deepEqual([by[5].prop.side, by[5].rule, by[3].rule, by[3].prop.gid], ['under', 'nba-7preset', 'nba-m6-edge', 'g1']);
+  assert.deepEqual(pool.games.g2.plays, []);
+  assert.ok(by[3].prop.espnId !== undefined && by[3].firstSeen === NOW && by[3].status === 'open' && by[3].first.price.p > 0, 'a full ledger row, so it can be graded');
+  const L = { plays: {} }; logPlays(L, b.cand, NOW, {}); logPlays(L, b.cand, NOW, { tier: 'pass' });
+  assert.ok(pool.games.g1.plays.every(p => L.plays[p.id]), 'the ids match the Plays and Passed ledgers, which grade them');
+  assert.deepEqual(go(board([{ pid: 1, m6: 1, fair: 0.6 }], TIP, NOW - 46 * 60))[1].games, {}, 'old rules: wait, do not freeze an empty list');
+  assert.deepEqual(go(board([{ pid: 1, m6: 1, fair: 0.6 }], NOW + 1000))[1].games, {}, 'not inside T-15 yet');
+  assert.deepEqual(go(board([{ pid: 1, m6: 1, fair: 0.6 }], NOW - 5))[1].games, {}, 'tipped');
+});
