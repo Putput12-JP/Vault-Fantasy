@@ -4,6 +4,7 @@ Novig's Profile screen makes only a `management` key, and a management key can n
 first live order, Dec 21 2026). Orders need a `trading` key, which belongs to one subaccount with its own wallet. Novig makes those only
 through the API, so the Connect Novig modal calls POST /trading_key on the local status server (server.py), which runs, in order:
 
+    fund_and_wait(direction='defund')   Withdraw from bot: the same transfer back to the main balance (POST /trading_withdraw)
     new_keypair()          an Ed25519 key pair made here; Novig receives only the public half ("We receive only the public half of each keypair")
     open_sub()             POST /v3/account/subaccounts {label, publicKey (SPKI PEM), algorithm}: opens the subaccount, its wallet and its trading key
     fund_and_wait()        POST /v3/account/subaccounts/{keyId}/transfer {direction: fund, amount (dollar string, 5 places), clientTransferId},
@@ -61,14 +62,38 @@ def open_sub(reader, public_pem, label=LABEL):
     return d['keyId']
 
 
-def fund_and_wait(reader, key_id, amount, client_id, sleep=time.sleep, tries=10, gap=1.0):
-    """Move `amount` (a parse_amount string) into the subaccount and wait for the transfer to land. Returns {'status', 'amount'}; status
-    stays 'Requested' if Novig has not applied it after `tries` reads (it may still land: the next /state shows the balance)."""
-    d = _post(reader, '/v3/account/subaccounts/%s/transfer' % key_id, {'direction': 'fund', 'amount': amount, 'clientTransferId': client_id})
+def fund_and_wait(reader, key_id, amount, client_id, sleep=time.sleep, tries=10, gap=1.0, direction='fund'):
+    """Move `amount` (a parse_amount string) into the subaccount (direction 'fund') or back to the main balance ('defund'), and wait for the
+    transfer to land. Returns {'status', 'amount', 'direction'}; status stays 'Requested' if Novig has not applied it after `tries` reads (it
+    may still land: the next /state shows the balance)."""
+    if direction not in ('fund', 'defund'):
+        raise ValueError('direction')
+    d = _post(reader, '/v3/account/subaccounts/%s/transfer' % key_id, {'direction': direction, 'amount': amount, 'clientTransferId': client_id})
     tid, status = (d or {}).get('transferId'), (d or {}).get('status') or 'Requested'
     for _ in range(tries if tid else 0):
         if status in DONE:
             break
         sleep(gap)
         status = (reader.get('/v3/account/subaccounts/%s/transfers/%s' % (key_id, tid)) or {}).get('status') or status
-    return {'status': status, 'amount': amount}
+    return {'status': status, 'amount': amount, 'direction': direction}
+
+
+def balance_of(reader, key_id):
+    """The subaccount's cash balance in dollars (Decimal), read with the management key; None if it is not listed."""
+    for s in list_subs(reader):
+        if s['keyId'] == key_id:
+            return Decimal(str(s.get('balance') or '0'))
+    return None
+
+
+def withdraw_amount(v, balance):
+    """What to move back: 'all' is the whole cash balance (money in open bets is not cash, so it stays until they settle), else a parse_amount
+    string no larger than the balance. Raises ValueError."""
+    if balance is None or balance <= 0:
+        raise ValueError('empty')
+    if v == 'all':
+        return '%.5f' % balance.quantize(Decimal('0.00001'))
+    amt = parse_amount(v)
+    if amt is None or Decimal(amt) > balance:
+        raise ValueError('amount')
+    return amt

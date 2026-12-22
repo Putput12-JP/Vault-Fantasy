@@ -686,7 +686,9 @@ class TradingKey(LiveConnect):
                 b = json.loads(data)
                 self.transfers.append(b)
                 if transfer_status == 'Applied':
-                    self.subs[-1]['balance'] = b['amount']
+                    from decimal import Decimal as D
+                    sign = 1 if b['direction'] == 'fund' else -1
+                    self.subs[-1]['balance'] = '%.5f' % (D(self.subs[-1]['balance']) + sign * D(b['amount']))
                 return 202, {'transferId': 'tr1', 'status': 'Requested', 'amount': b['amount']}
             if path == '/v3/account/subaccounts/%s/transfers/tr1' % self.TKID:
                 return 200, {'transferId': 'tr1', 'status': transfer_status}
@@ -704,7 +706,7 @@ class TradingKey(LiveConnect):
         st, _, body, raw = self.send('/trading_key', {'fund_usd': 50, 'confirm': True})
         self.assertEqual(st, 200, body)
         self.assertEqual((body['created'], body['live'], body['key_tail'], body['label'], body['balance_usd'], body['transfer']),
-                         (True, True, 'abcd', 'Vault bot', 50.0, {'status': 'Applied', 'amount': '50.00000'}))
+                         (True, True, 'abcd', 'Vault bot', 50.0, {'status': 'Applied', 'amount': '50.00000', 'direction': 'fund'}))
         self.assertEqual([(o['label'], o['algorithm']) for o in self.opened], [('Vault bot', 'Ed25519')])
         self.assertEqual((self.transfers[0]['direction'], self.transfers[0]['amount']), ('fund', '50.00000'))
         self.assertEqual(a.calls[-1], ('arm', self.TKID, True))           # the recorder gets the trading key, not the management key
@@ -759,6 +761,36 @@ class TradingKey(LiveConnect):
         self.subs.clear()                                                   # revoked on Novig's site
         st, _, body, _ = self.send('/trading_key', {})
         self.assertEqual((st, body['created'], len(self.opened)), (200, True, 2))
+
+    def test_withdraw_moves_money_back_after_confirm(self):
+        a = FakeArm()
+        self.connect(a)
+        self.send('/trading_key', {'fund_usd': 100, 'confirm': True})
+        n = len(a.calls)
+        st, _, body, _ = self.send('/trading_withdraw', {'amount_usd': 25})
+        self.assertEqual((st, body['error']), (400, 'confirm_required'))
+        st, _, body, raw = self.send('/trading_withdraw', {'amount_usd': 25, 'confirm': True})
+        self.assertEqual(st, 200, body)
+        self.assertEqual((body['transfer'], body['balance_usd']), ({'status': 'Applied', 'amount': '25.00000', 'direction': 'defund'}, 75.0))
+        self.assertEqual((self.transfers[-1]['direction'], self.transfers[-1]['amount']), ('defund', '25.00000'))
+        st, _, body, _ = self.send('/trading_withdraw', {'amount_usd': 'all', 'confirm': True})
+        self.assertEqual((st, body['transfer']['amount'], body['balance_usd']), (200, '75.00000', 0.0))
+        self.assertEqual(len(a.calls), n)                                  # withdrawing never touches GitHub
+        self.assertNotIn(self.TKID.encode(), raw)
+
+    def test_withdraw_refuses_bad_amounts_and_an_empty_wallet(self):
+        a = FakeArm()
+        self.connect(a)
+        st, _, body, _ = self.send('/trading_withdraw', {'amount_usd': 5, 'confirm': True})
+        self.assertEqual((st, body['error']), (400, 'no_trading_key'))
+        self.send('/trading_key', {'fund_usd': 20, 'confirm': True})
+        for amt in (50, -1, 'abc', None, True, 1.234):
+            st, _, body, _ = self.send('/trading_withdraw', {'amount_usd': amt, 'confirm': True})
+            self.assertEqual((st, body['error']), (400, 'invalid_amount'), amt)
+        self.send('/trading_withdraw', {'amount_usd': 'all', 'confirm': True})
+        st, _, body, _ = self.send('/trading_withdraw', {'amount_usd': 'all', 'confirm': True})
+        self.assertEqual((st, body['error']), (400, 'nothing_to_withdraw'))
+        self.assertEqual([t['direction'] for t in self.transfers], ['fund', 'defund'])
 
     def test_disconnect_keeps_the_trading_key(self):
         a = FakeArm()

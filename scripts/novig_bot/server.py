@@ -14,6 +14,8 @@ Two write routes exist for the Connect Novig modal, and only these two (credenti
     POST /trading_key {"fund_usd", "confirm": true}  with the saved management key: opens the bot's own subaccount and its trading key once
                       (subaccount.py; the key pair is made here), moves fund_usd into it if given, then puts the TRADING key on the recorder
                       (arm.py) and turns live on. A management key can never place an order; this is the key the recorder orders with.
+    POST /trading_withdraw {"amount_usd" (dollars, or "all"), "confirm": true}  moves money from the bot subaccount back to the main Novig
+                      balance (a defund transfer, signed by the management key). Withdrawing to a bank is done on Novig's own site.
 All need an allowed Origin (the same list as GET /state), Content-Type: application/json and a small body; the answer never carries the key or
 the key id. None places an order: orders are placed only by the recorder (at_lock.py), under its caps, loss stop and kill switch.
 
@@ -34,7 +36,7 @@ KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'q
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
 MAX_BODY = 8192
-WRITE_PATHS = ('/connect', '/disconnect', '/live_off', '/unit', '/trading_key')
+WRITE_PATHS = ('/connect', '/disconnect', '/live_off', '/unit', '/trading_key', '/trading_withdraw')
 SETTINGS_FILE = 'novig_settings.json'   # local copy of what was last written to novig/settings.json on nba-data
 LIVE_FILE = 'novig_live.json'          # local note that this computer armed live trading on the recorder (no secret in it)
 
@@ -314,6 +316,9 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
             if path == '/trading_key':
                 self._trading_key(d)
                 return
+            if path == '/trading_withdraw':
+                self._trading_withdraw(d)
+                return
             immediate = None
             if path in ('/live_off', '/disconnect') and armed():
                 immediate = push(False, unit_now(C.load(config_path, base())['unit_usd']))   # the recorder stops at the next lock poll
@@ -377,6 +382,34 @@ def make_handler(config_path, state_path, extra_origins=(), env=None, http=None,
                 out['live'] = True
                 out['trading_key'] = bool(tk)                  # False: orders will be refused until Create trading key is run
             self._json(200, out)
+
+        def _trading_withdraw(self, d):
+            def err(code, status=400):
+                self._json(status, {'ok': False, 'error': code, 'message': safe_text(code.replace('_', ' ').lower())})
+            e, src = effective()
+            t = tstore.load()
+            if not src:
+                return err('not_connected')
+            if not t:
+                return err('no_trading_key')
+            if d.get('confirm') is not True:
+                return err('confirm_required')
+            r = A.Reader(e, http)
+            try:
+                bal = SA.balance_of(r, t['key_id'])
+                try:
+                    amount = SA.withdraw_amount(d.get('amount_usd'), bal)
+                except ValueError as x:
+                    return err('nothing_to_withdraw' if str(x) == 'empty' else 'invalid_amount')
+                transfer = SA.fund_and_wait(r, t['key_id'], amount, 'vault-bot-out-%s-%d' % (t['key_id'][:8], int(time.time())), direction='defund')
+            except A.ReadError as x:
+                return err(x.reason if x.http and x.http < 500 else 'exchange_error', 400 if x.http and x.http < 500 else 502)
+            except (OSError, ValueError):
+                return err('exchange_error', 502)
+            sub['t'] = 0
+            cache['t'] = 0
+            info = trading_info(e) or {}
+            self._json(200, {'ok': True, 'transfer': transfer, 'balance_usd': info.get('balance_usd')})
 
         def _trading_key(self, d):
             def err(code, status=400):

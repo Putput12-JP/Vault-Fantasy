@@ -13505,6 +13505,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-21T22:15', tag:'New', title:'Withdraw from the Novig bot wallet', items:['A Withdraw button on the Plays tab moves money from the bot\u2019s Novig wallet back to your main Novig balance. Pick an amount or all of it, and confirm before anything moves.','To reach your bank, withdraw from your main balance on Novig\u2019s own site.'] },
   { ts:'2026-12-21T21:30', tag:'Fixed', title:'Novig bot can place orders', items:['Novig\u2019s own API key can read your account but can never place a bet. Press Create trading key on the Plays tab: Novig opens a Vault bot wallet of its own and the bot bets from that.','You pick how much money moves into the bot\u2019s wallet, and confirm it before anything moves. Add money any time.'] },
   { ts:'2026-12-21T15:15', tag:'Improved', title:'New sidebar: product switcher and page groups',
     items:['The top of the sidebar now shows which Vault product you are in. Tap it to switch between Football, NBA and Sharp Money, or open All products and Settings.','Pages are grouped into sections that open and close, like My team and Draft. The section you are in opens by itself, and the rest remember how you left them.','The strip of product icons on the far left is gone, so pages get that room back.'] },
