@@ -56,6 +56,8 @@ Novig lists every NBA prop stat Vault has a play for: pts, reb, ast, 3pm, pra, p
 
 ## The price rule
 
+**Dec 22, 2026 only.** If a pick pass finds nothing inside the limit, the qualifier closest to fair is picked, up to 10 points over fair (`FIRST_ORDER_NIGHTS` in `engine.py`), one at a time, until a live bet fills that night. It proves live orders work; it is not a rule with an edge.
+
 **Buffer.** `fair_buffer` is 0.01: the bot may pay up to 1 point over fair, fee included (owner's request, 2026-12-22). Games go in tip order, closest to fair first within a poll. A play over fair uses a slot, so it can shut out a better price that shows up at a later poll or in a later game. Set it to 0 for the strict rule; 0.05 is the most it accepts, and a bad value means 0. The test behind the size is in `docs/novig-fair-buffer-2026-12-22.md`.
 
 Buy only while **best ask + modelled fee is at or under the play's stored model fair plus `fair_buffer`** (`first.fair` on the recorder's list, for both rules; else `first.m6Fair`), by the owner's decision on 2026-12-21: on the first live night Novig was above the logged sportsbook price on every play, so the old rule bought nothing. A play with no stored fair keeps the old ceiling, the probability it was logged at. Each row records `p_ceiling` and `ceiling_src` (`fair` or `logged`). This rule is untested: a fill above the logged price does worse than the record. The ask on an outcome is 1 minus the best bid on the other outcome. No new threshold.

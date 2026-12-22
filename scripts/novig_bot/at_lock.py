@@ -192,6 +192,17 @@ def picked(rows, state):
     return [(p, led[k]) for p in rows for k in [L.key('dry', p['prop'], p['start'])] if k in led]
 
 
+def first_order_open(data_root, now):
+    """True while a pick pass may take one play past the price limit (engine.FIRST_ORDER_NIGHTS): no live bet has filled, or may have filled, tonight, and
+    no pick is waiting on a game that has not tipped."""
+    night = engine.night_of(now)
+    if night not in engine.FIRST_ORDER_NIGHTS:
+        return False
+    live = L.load(os.path.join(data_root, LIVE_LEDGER))['rows'].values()
+    dry = L.load(os.path.join(data_root, LEDGER))['rows'].values()
+    return not any((r.get('filled') or r.get('unconfirmed')) and engine.night_of(r['start']) == night for r in live) and not any(r['start'] > now for r in dry)
+
+
 def _american(p):
     return -round(100 * p / (1 - p)) if p >= .5 else round(100 * (1 - p) / p)
 
@@ -210,7 +221,7 @@ def pick(plays_path, poll_t, data_root, workspace, out_path, run_fn=None, timeou
         if os.path.isfile(src):
             with open(src) as f:
                 cfg = json.load(f)
-        cfg.update(kill_switch=False, pick='best_price', caps_units=dict(cfg.get('caps_units') or {}, daily_loss_stop=1e6, open=1e6))
+        cfg.update(kill_switch=False, pick='best_price', first_order=first_order_open(data_root, poll_t), caps_units=dict(cfg.get('caps_units') or {}, daily_loss_stop=1e6, open=1e6))
         path = os.path.join(tmp, 'config.json')
         with open(path, 'w') as f:
             json.dump(cfg, f)
@@ -289,7 +300,7 @@ def start(plays_path, poll_t, data_root, workspace):
         try:
             note = ''
             # the bot buys the Plays the lock just picked, and only those, so the page and the bot cannot disagree
-            pool = [p for p, _ in picked(P.freeze(os.path.join(data_root, P.FILE), None, poll_t), os.path.join(data_root, LEDGER))]
+            pool = [dict(p, first_order=True) if r.get('ceiling_src') == engine.FIRST_ORDER else p for p, r in picked(P.freeze(os.path.join(data_root, P.FILE), None, poll_t), os.path.join(data_root, LEDGER))]
             if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
                 st = S.read_remote(data_root)
                 if st is None or not st['live']:

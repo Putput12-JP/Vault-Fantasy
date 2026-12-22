@@ -71,6 +71,12 @@ class Catalog:
 # Nights (Eastern, as night_of) where the bot takes every play at any price inside min_price/max_price, to prove live orders work end to end.
 # Owner's decision at 7:56 PM CT on Dec 21 2026, the first live night, after the price rule had bought nothing. Dec 21 only.
 ANY_PRICE_NIGHTS = {'2026-12-21'}
+# Nights where one bet goes in even when no qualifier is inside the price limit, because the bot has never had a real order filled (owner, Dec 22 2026: "tonight
+# needs to be a real order"). When a pick pass finds nothing inside the limit, the qualifier closest to fair is picked, up to FIRST_ORDER_OVER above fair. One at a
+# time, and none once a live bet has filled that night (at_lock.first_order_open).
+FIRST_ORDER_NIGHTS = {'2026-12-22'}
+FIRST_ORDER_OVER = 0.10
+FIRST_ORDER = 'first order (Dec 22 only)'
 
 
 def decide(play, trg, cfg, led, cat, now, mode, halted):
@@ -111,6 +117,8 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
     ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     buf = cfg.get('fair_buffer', 0.0) if ceiling_src == 'fair' else 0.0
+    if play.get('first_order') and ceiling_src == 'fair' and night_of(play['start']) in FIRST_ORDER_NIGHTS:
+        buf, ceiling_src = FIRST_ORDER_OVER, FIRST_ORDER
     ceiling = min(ceiling + buf, 1.0)
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
@@ -138,6 +146,23 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
 
 
 UNKNOWN_WAIT_S = 60        # an IOC order matches at once; give the fills list this long before 'no fills' counts as 'not placed'
+
+
+def closest_over(out, rows):
+    """The qualifier closest to fair among those skipped only for their price, marked as the night's first order, or None."""
+    by_id = {p['id']: p for p in rows}
+    near = []
+    for r in out:
+        p = by_id.get(r.get('play_id'))
+        if p and r.get('best_ask') and r.get('ceiling_src') == 'fair' and night_of(p['start']) in FIRST_ORDER_NIGHTS:
+            a = r['best_ask']
+            over = a + r['fee_coef'] * a * (1 - a) - (r['p_ceiling'] - r['fair_buffer'])
+            if over <= FIRST_ORDER_OVER:
+                near.append((over, p['start'], p['id'], p, r['trigger']))
+    if not near:
+        return None
+    _, _, _, p, trg = min(near, key=lambda x: x[:3])
+    return dict(p, first_order=True), trg
 
 
 def reconcile(led, reader, sleep=time.sleep, now=None):
@@ -268,6 +293,12 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 quoted.append((play['start'], -row['net'], play['id'], play, trg, row))
             else:
                 out.append(row)
+        extra = closest_over(out, args.pool) if cfg.get('first_order') and mode == 'dry' and not quoted else None
+        if extra:
+            row = decide(extra[0], extra[1], cfg, led, cat, now, mode, halted)
+            if row['action'] == 'order':
+                out = [r for r in out if r.get('play_id') != extra[0]['id']]
+                quoted.append((extra[0]['start'], -row['net'], extra[0]['id'], extra[0], extra[1], row))
         if mode == 'live' and not halted:
             try:
                 if recover_lost(led, reader, [q[5] for q in quoted] + [r for r in out if r.get('outcome_id')], (env or {}).get('NOVIG_RUN_ID')):
