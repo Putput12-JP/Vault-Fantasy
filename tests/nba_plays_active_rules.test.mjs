@@ -78,13 +78,13 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.match(r, /aon = !!NPL\.opened\.arch/, 'collapsed unless the user opened it');
     assert.match(r, /aria-expanded="\$\{aon\}"/);
     assert.match(r, /ARCHIVED RULES/); assert.match(r, /Archived history stays preserved in the data/);
-    assert.match(r, /\$\{byRule\}<\/tbody><\/table>\$\{archHtml\}/, 'the drawer sits under the main table');
+    assert.match(r, /oRow\('All', cS, 1\)\}<\/tbody><\/table>\$\{archHtml\}/, 'the drawer sits under the table of every pick, not under the record');
     assert.match(r, /NPL_ARCH\.map\(/); assert.match(r, /const rules = NPL_RULES\.filter\(r => r\[0\] !== 'all'\)/);
     assert.doesNotMatch(r, /\u2014/, 'no em dash in the Plays copy');
-    // the open list, By day and Settled list all read `all` or `rs` (or `cur`, both from `all`), never the archive
-    assert.match(r, /const open = all\.filter\(/); assert.match(r, /rs = cur\.filter\(inF\)/);
-    assert.match(r, /const cur = all\.filter\(p => !nplOld\(p\)\), old = all\.filter\(nplOld\)/, 'the headline is the rule from Dec 22; the old rule sits below it');
-    assert.match(r, /A = nplStats\(cur\)/); assert.match(r, /oS = nplStats\(old\)/);
+    // the record, By rule and By day read only the bot's confirmed bets; the picks table reads `cur`; none read the archive
+    assert.match(r, /const BT = nvBought\(\)/); assert.match(r, /rs = BT\.filter\(inF\)/); assert.match(r, /const sett = rs\.filter\(/);
+    assert.match(r, /const cur = all\.filter\(p => !nplOld\(p\)\), old = all\.filter\(nplOld\)/, 'the two rules stay apart');
+    assert.match(r, /A = nvStats\(BT\)/); assert.match(r, /cS = nplStats\(cur\)/); assert.match(r, /oS = nplStats\(old\)/);
     const afterArch = r.slice(r.indexOf('const archRows'));
     assert.ok(!/\barch\b\.(filter|map)/.test(afterArch.slice(afterArch.indexOf('// by day'))), 'nothing after the drawer reads the archive');
   });

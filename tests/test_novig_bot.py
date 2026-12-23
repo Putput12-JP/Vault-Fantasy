@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest import mock
 from decimal import Decimal
 
 from scripts.novig_bot import config as C, engine, exec_live, ledger as L, markets as M
@@ -775,6 +776,28 @@ class LiveConfirm(unittest.TestCase):
             self.assertAlmostEqual(row['avg_px'], 0.57)
             L.settle(led, {'plays': {'p1': {'status': 'lost'}}}, 'live')
             self.assertAlmostEqual(row['pnl_usd'], -row['qty'] * 0.57 / 100, places=3)   # the real fill, not the 0.58 limit
+
+    def test_bet_graded_before_it_was_confirmed_is_regraded_at_its_real_fill(self):
+        from scripts.novig_bot import engine
+        for got, want in ((600, 1), (0, 0)):                              # filled 600 of 1000, or nothing at all
+            posts = []
+            with tempfile.TemporaryDirectory() as t:
+                _, led = self.live(t, Exchange({'o-1': 'PENDING'}), posts)
+                (row,) = led['rows'].values()
+                L.settle(led, {'plays': {'p1': {'status': 'lost'}}}, 'live')
+                self.assertTrue(row['settled'] and row['unconfirmed'])
+                worst = row['pnl_usd']
+                state = dict(row)
+                led = {'rows': {'k': state}}
+                from scripts.novig_bot import exec_live
+                with mock.patch.object(exec_live, 'confirm', return_value={'status': 'CANCELED', 'filled': got, 'cost_usd': round(got * .57 / 100, 2), 'avg_px': .57, 'avg_fee': 0.0}):
+                    self.assertEqual(engine.reconcile(led, None), 1)
+                self.assertNotIn('settled', state)
+                L.settle(led, {'plays': {'p1': {'status': 'lost'}}}, 'live')
+                self.assertEqual(bool(state.get('settled')), bool(want))
+                if want:
+                    self.assertAlmostEqual(state['pnl_usd'], -600 * .57 / 100, places=3)
+                    self.assertGreater(state['pnl_usd'], worst)
 
     def test_rejected_ioc_frees_the_prop_for_a_retry(self):
         posts = []

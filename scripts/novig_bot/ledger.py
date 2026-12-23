@@ -49,6 +49,12 @@ def _results(docs, want):
     return out
 
 
+def unsettle(row):
+    """Drop a result that was worked out before the fill was known."""
+    for k in ('settled', 'result', 'pnl_usd', 'settled_at', 'pnl_unknown'):
+        row.pop(k, None)
+
+
 def settle(led, plays_doc, mode, more=None):
     """Mark filled rows won, lost or void from the Play ledger. 1 contract pays 1 cent, so dollars = contracts x price / 100. A row whose fill was not
     confirmed (the order was queued, not reported filled) is settled as if filled in full at its limit price: the worst case for a loss.
