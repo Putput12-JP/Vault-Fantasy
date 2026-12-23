@@ -4,12 +4,12 @@
  },
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-25T04:24:39.646Z",
-  "read_at": 1797996362
+  "expiresAt": "2026-12-26T23:23:05.407Z",
+  "read_at": 1798069149
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1797996362,
+ "last_run": 1798069149,
  "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
@@ -170,6 +170,7 @@
    "p_ceiling": 0.5914,
    "p_logged": 0.5763,
    "play_id": "p|1797987600|nba:5107199|ra|8.5|under",
+   "pnl_usd": -5.0,
    "poll_t": 1797986892,
    "price": "0.525",
    "qty": 939,
@@ -179,7 +180,10 @@
     "clientId": "779ea17f-b8ea-464c-aa0e-59eb27ac5c47",
     "orderId": "01a2a05e-dbef-7843-a748-24d0447cb448"
    },
+   "result": "lost",
    "rule": "nba-7preset",
+   "settled": true,
+   "settled_at": 1798069149,
    "side": "under",
    "start": 1797987600,
    "t": 1797986899,
@@ -364,13 +368,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1797996362,
-  "cash_usd": 95.0,
-  "open_exposure_usd": 4.93,
-  "open_positions": 1,
-  "positions_value_usd": 4.88,
+  "at": 1798069149,
+  "cash_usd": 200.0,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 99.88,
+  "total_equity_usd": 200.0,
   "wallet": "subaccount"
  }
 }
