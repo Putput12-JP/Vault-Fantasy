@@ -342,6 +342,27 @@ class Decide(unittest.TestCase):
         finally:
             CFG = keep
 
+    def test_profit_unlocked_night_cap(self):
+        cfg = C.load('novig-bot/config.json', {})
+        u = cfg['unit_usd']
+        self.assertEqual((cfg['caps']['max_per_night_usd'], cfg['caps']['max_per_night_profit_usd'], cfg['caps']['max_open_usd']), (10 * u, 15 * u, 10 * u))
+        night = engine.night_of(START)
+        # No settled bets -> base 10u
+        self.assertAlmostEqual(engine.night_cap_usd(cfg, {'rows': {}}, 'live', night), 10 * u)
+        # Settled net loss -> stays at base 10u
+        led_loss = {'rows': {'a': {'mode': 'live', 'settled': True, 'start': START, 'pnl_usd': -2 * u}}}
+        self.assertAlmostEqual(engine.night_cap_usd(cfg, led_loss, 'live', night), 10 * u)
+        # Settled +3u profit same night -> unlocks 13u; different night is ignored
+        led_win = {'rows': {
+            'a': {'mode': 'live', 'settled': True, 'start': START, 'pnl_usd': 3 * u},
+            'b': {'mode': 'live', 'settled': True, 'start': START - 86400, 'pnl_usd': 4 * u},
+            'c': {'mode': 'live', 'settled': False, 'start': START, 'pnl_usd': 4 * u},
+        }}
+        self.assertAlmostEqual(engine.night_cap_usd(cfg, led_win, 'live', night), 13 * u)
+        # Settled +8u profit -> capped at 15u max
+        led_big = {'rows': {'a': {'mode': 'live', 'settled': True, 'start': START, 'pnl_usd': 8 * u}}}
+        self.assertAlmostEqual(engine.night_cap_usd(cfg, led_big, 'live', night), 15 * u)
+
     def test_edge_tiered_sizing(self):
         global CFG
         keep = CFG

@@ -19,7 +19,7 @@ DEFAULTS = {
     'equity_unit_pct': None,
     'edge_sizing': {'enabled': False, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0},
     'maker': {'enabled': False, 'max_over_ceiling': 0.04, 'cancel_before_start_s': 120, 'min_ttl_s': 60},
-    'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': float(NIGHT_PLAYS), 'open': float(NIGHT_PLAYS), 'daily_loss_stop': 3.0},
+    'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': float(NIGHT_PLAYS), 'per_night_profit_max': None, 'open': float(NIGHT_PLAYS), 'daily_loss_stop': 3.0},
     # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but polymarket_bot.feed.RETIRED_TRIGGERS keeps them off even if a file says enabled.
     'triggers': {
         'rule_c': {'enabled': False, 'markets': ['pts', 'pra'], 'weight': 1.0},
@@ -89,8 +89,11 @@ def load(path, env=None):
             tc['fair_buffer'] = buffer_of(tc['fair_buffer'])
     cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
     cu = cfg['caps_units']
+    pmax = cu.get('per_night_profit_max')
     cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],
-                   'max_per_night_usd': cu['per_night'] * cfg['unit_usd'], 'max_open_usd': cu['open'] * cfg['unit_usd'],
+                   'max_per_night_usd': cu['per_night'] * cfg['unit_usd'],
+                   'max_per_night_profit_usd': (float(pmax) * cfg['unit_usd']) if pmax is not None else None,
+                   'max_open_usd': cu['open'] * cfg['unit_usd'],
                    'daily_loss_stop_usd': cu['daily_loss_stop'] * cfg['unit_usd']}
     if killed(cfg, env):
         cfg['kill_switch'] = True
