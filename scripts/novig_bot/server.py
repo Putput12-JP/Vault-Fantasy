@@ -33,7 +33,7 @@ from . import account as A, arm as ARM, config as C, credentials as K, ledger as
 from .safe_error import safe_text
 
 KEEP = ('play_id', 'trigger', 'mode', 'name', 'mkt', 'line', 'side', 'start', 'qty', 'dry_qty', 'filled', 'avg_px', 'avg_fee', 'cost_usd', 'limit',
-        'p_logged', 'fee_coef', 'settled', 'result', 'pnl_usd', 'unconfirmed', 'failed', 't')
+        'p_logged', 'fee_coef', 'size_mult', 'settled', 'result', 'pnl_usd', 'unconfirmed', 'failed', 't')
 SKIP_KEEP = ('play_id', 'trigger', 'name', 'mkt', 'line', 'side', 'start', 'why')
 TTL = 30
 MAX_BODY = 8192

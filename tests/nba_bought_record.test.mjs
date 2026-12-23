@@ -44,6 +44,13 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     A = load(f, no, [play('won')]);
     assert.equal(A.nvBought().length, 0, 'refused, unfilled, unconfirmed and dry orders are not bets');
     assert.match(A.nvMonitor(true), /none settled yet/);
+    assert.match(A.nvMonitor(), /No bought orders yet/, 'orders table excludes refused, unfilled, and unconfirmed orders');
+    assert.doesNotMatch(A.nvMonitor(), /Refused/, 'refused orders never appear in the bought orders table');
+    A = load(f, [{ ...FIRST, size_mult: 1.5 }, { ...FIRST, play_id: 'x', name: 'Refused Player', filled: 0, failed: true, http: 403 }], [play('open')]);
+    const ordHtml = A.nvMonitor();
+    assert.match(ordHtml, /Daniss Jenkins/, 'bought order appears in orders table');
+    assert.match(ordHtml, /1\.5x/, 'size multiplier badge appears on tiered bets');
+    assert.doesNotMatch(ordHtml, /Refused Player/, 'refused order is hidden from orders table');
     assert.equal(load(f, [], [play('won')]).nvBought().length, 0, 'a pick with no order never counts');
   });
   test('record copy and sections: ' + f, () => {

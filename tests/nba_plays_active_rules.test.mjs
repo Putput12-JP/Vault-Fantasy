@@ -78,7 +78,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.match(r, /aon = !!NPL\.opened\.arch/, 'collapsed unless the user opened it');
     assert.match(r, /aria-expanded="\$\{aon\}"/);
     assert.match(r, /ARCHIVED RULES/); assert.match(r, /Archived history stays preserved in the data/);
-    assert.match(r, /oRow\('All', cS, 1\)\}<\/tbody><\/table>\$\{archHtml\}/, 'the drawer sits under the table of every pick, not under the record');
+    assert.match(r, /id="nplref"[\s\S]*\$\{pickDrawer\}\$\{oldDrawer\}\$\{archDrawer\}/, 'the reference and archive drawers sit together below the record');
     assert.match(r, /NPL_ARCH\.map\(/); assert.match(r, /const rules = NPL_RULES\.filter\(r => r\[0\] !== 'all'\)/);
     assert.doesNotMatch(r, /\u2014/, 'no em dash in the Plays copy');
     // the record, By rule and By day read only the bot's confirmed bets; the picks table reads `cur`; none read the archive
