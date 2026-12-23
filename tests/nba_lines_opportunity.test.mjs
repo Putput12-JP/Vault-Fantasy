@@ -38,7 +38,7 @@ function loadLinesEngine() {
     ${pDevigM[0]}
     ${ladFairM[0]}
     ${block}
-    this.__exports = { lvIsRef, lvBooks, lvBestEv, lvMoveGrade, lvExchFair, lvOpportunity, lvSignals, lvLean, nvLine, nvFlow, lvSharpGame, SML };
+    this.__exports = { lvIsRef, lvBooks, lvBestEv, lvMoveGrade, lvExchFair, lvOpportunity, lvPinUnderShadow, lvSignals, lvLean, nvLine, nvFlow, lvSharpGame, SML };
   `, ctx);
   return ctx.__exports;
 }
@@ -214,6 +214,48 @@ test('NBA UI audit regressions stay fixed in template and rendered projections.h
     assert.ok(!src.includes('href="#props"'), `${label}: Player Props links must target #propboard, not legacy #props`);
     assert.ok(!src.includes('[${kLabel}]'), `${label}: ckDots header must not render literal bracketed [minutes] token`);
     assert.ok(!src.includes('nba/docs/pickem-v2.md'), `${label}: Pick\'em banner must not leak internal repo doc path`);
+    assert.ok(src.includes('id="lmkt"'), `${label}: Game Lines toolbar must include Spread/Total/ML market toggle`);
+    assert.ok(src.includes('id="lfilt"'), `${label}: Game Lines toolbar must include quick filter chips`);
+    assert.ok(src.includes('data-goprops='), `${label}: Game Lines open card must include Player props deep-link`);
   }
+});
+
+test('EXCH LAG deducts Novig taker fee (0.03 * p * (1 - p)) before requiring >= 1% net EV', () => {
+  const oLag = {
+    pin: [[NOW - 7200, -8.5, 0.50, 221.5, 0.50, 0.60], [NOW, -8.5, 0.50, 221.5, 0.50, 0.635]],
+    lad: { sp: {}, tot: {}, ml: [-176, 160] }, // home fair ~0.632
+  };
+  // Gross EV ~+1.4% (0.632 / 0.623 - 1) drops to ~+0.3% after 0.70c taker fee -> must NOT fire EXCH LAG
+  const nvThin = { ml: { o: ['ORL', 'CHI'], bid: [0.610, 0.375], ask: [0.623, 0.390], mid: 0.6165, depth: 8000, rest: 15000 } };
+  const rThin = E.lvOpportunity(G, [], oLag, nvThin, null, NOW);
+  assert.notEqual(rThin.top && rThin.top.tier, 'lag');
+
+  // Gross EV ~+4.5% (0.632 / 0.605 - 1) stays > +3% net after 0.72c taker fee -> fires EXCH LAG with fee stored
+  const nvWide = { ml: { o: ['ORL', 'CHI'], bid: [0.590, 0.390], ask: [0.605, 0.410], mid: 0.5975, depth: 8000, rest: 15000 } };
+  const rWide = E.lvOpportunity(G, [], oLag, nvWide, null, NOW);
+  assert.equal(rWide.top && rWide.top.tier, 'lag');
+  assert.ok(rWide.top.fee > 0.005 && rWide.top.ev < rWide.top.fair / 0.605 - 1);
+});
+
+test('lvPinUnderShadow detects >= 1.5 pt Pinnacle total drop and best US under at -115 or better (context only)', () => {
+  const books = E.lvBooks({
+    books: [
+      ['Pinnacle', -5.5, '-105', '-105', null, null, 224.0, '-105', '-105', null, NOW],
+      ['DraftKings', -5.5, '-110', '-110', null, null, 224.5, '-108', '-112', null, NOW],
+      ['FanDuel', -5.5, '-110', '-110', null, null, 224.5, '-110', '-110', null, NOW],
+      ['BetMGM', -5.5, '-110', '-110', null, null, 225.0, '-102', '-122', null, NOW], // worse than -115 -> ineligible
+    ],
+  });
+  const oDrop = { pin: [[NOW - 7200, -5.5, 0.5, 226.0, 0.5, 0.6], [NOW, -5.5, 0.5, 224.0, 0.5, 0.6]] };
+  const hit = E.lvPinUnderShadow(G, books, oDrop, NOW);
+  assert.ok(hit);
+  assert.equal(hit.drop, 2.0);
+  assert.equal(hit.best.venue, 'FanDuel'); // 224.5 -110 beats DK 224.5 -112; BetMGM -122 excluded
+  assert.equal(hit.best.line, 224.5);
+  assert.equal(hit.best.price, -110);
+
+  // < 1.5 pt drop -> null
+  const oSmall = { pin: [[NOW - 7200, -5.5, 0.5, 225.0, 0.5, 0.6], [NOW, -5.5, 0.5, 224.0, 0.5, 0.6]] };
+  assert.equal(E.lvPinUnderShadow(G, books, oSmall, NOW), null);
 });
 

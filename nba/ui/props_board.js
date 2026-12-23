@@ -2367,6 +2367,7 @@ html[data-pbk=list] #pbx-root{margin:0}
   return {
     shell,
     render(B){ if (!wired){ wire(); wired = true; } render(B); },
+    setGame(gid){ S.game = gid ? String(gid) : 'all'; S.limit = 60; },
     trackCard,
     gradeCard,
     presetCard,
