@@ -51,3 +51,16 @@ test('every helper the page calls still exists: the full prop page needs the inj
   for (const m of new Set([...SRC.matchAll(/\$\{(\w+)\((?:r|x)\)\}/g)].map(m => m[1])))
     assert.match(SRC, new RegExp(`(?:const|let|function)\\s+${m}\\b|[,{]\\s*${m}\\s*[=:(]`), `${m} is called but never defined`);
 });
+
+test('activating an either-side preset resets S.side to all, and toggling oppFav clears S.mPreset', () => {
+  const T = load();
+  T.S.side = 'u';
+  T.apply({ preset: 'ctx_am_l1' });
+  assert.equal(T.S.side, 'all');
+  assert.equal(T.S.mPreset, 'ctx_am_l1');
+  assert.ok(T.presetOn(T.ALL_PRESETS.ctx_am_l1));
+  T.apply({ f: 'oppFav' });
+  assert.equal(T.S.f.oppFav, true);
+  assert.equal(T.S.mPreset, null);
+  assert.ok(!T.presetOn(T.ALL_PRESETS.ctx_am_l1));
+});
