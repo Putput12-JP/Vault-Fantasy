@@ -46,7 +46,7 @@ def git(*args):
 
 
 def recorder():
-    subprocess.run(['git', '-C', ROOT, 'fetch', '-q', 'origin', 'nba-data'], check=False)
+    subprocess.run(['git', '-C', ROOT, 'fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', '+refs/heads/nba-data:refs/remotes/origin/nba-data'], check=False)
     try:
         status = json.loads(git('show', f'{BRANCH}:status.json') or 'null')
     except json.JSONDecodeError:

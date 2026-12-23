@@ -102,9 +102,9 @@ def report(bad, status, now, stale_h=STALE_H, behind_note=''):
 
 def main():
     out = sys.argv[sys.argv.index('--out') + 1] if '--out' in sys.argv else 'watch.md'
-    subprocess.run(['git', 'fetch', '-q', 'origin', 'nba-data'], check=False)
+    subprocess.run(['git', 'fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', '+refs/heads/nba-data:refs/remotes/origin/nba-data'], check=False)
     names = git('ls-tree', '--name-only', 'origin/nba-data:snapshots').split()
-    has = lambda d: subprocess.run(['git', 'cat-file', '-e', f'origin/nba-data:snapshots/{d}/polls.jsonl'], capture_output=True).returncode == 0
+    has = lambda d: bool(git('ls-tree', '--name-only', f'origin/nba-data:snapshots/{d}', 'polls.jsonl').strip())
     days = days_with_polls(names, has)
     if not days:
         md = 'The watchdog found no day with a `polls.jsonl` on `nba-data` (the branch did not fetch, or the recorder has never run).'

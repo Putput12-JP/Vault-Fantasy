@@ -90,7 +90,7 @@ def ebin(b):
 
 
 def snapshot():
-    subprocess.run(['git', '-C', ROOT, 'fetch', '-q', 'origin', 'nba-data'], check=False)
+    subprocess.run(['git', '-C', ROOT, 'fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', '+refs/heads/nba-data:refs/remotes/origin/nba-data'], check=False)
     bs = load_bets()
     if not bs:
         return
