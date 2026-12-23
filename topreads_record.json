@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-23T17:09:27Z",
- "generated_ct": "Wed Dec 23, 11:09 AM CT",
+ "generated": "2026-12-23T17:39:27Z",
+ "generated_ct": "Wed Dec 23, 11:39 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10686,
- "pending": 273,
+ "ledger_rows": 10692,
+ "pending": 279,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 847,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6696,
-  "markets": 3348,
+  "rows": 6698,
+  "markets": 3349,
   "record": {
    "n": 3154,
    "w": 1614,
@@ -786,6 +786,25 @@
    "today": [
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12474|rec_yd|2026w16|under",
+     "game": "Woody Marks (HOU RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 13.5 Receiving yards",
+     "line": 13.5,
+     "book": "BetMGM",
+     "price": -110,
+     "fired_ct": "Wed Dec 23, 11:37 AM CT",
+     "fired_utc": "2026-12-23T17:37:59Z",
+     "hours_before": 31.62,
+     "expires_ct": "Thu Dec 24, 7:15 PM CT",
+     "start_utc": "2026-12-25T01:15:00Z",
+     "price_to_beat": 146
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:11637|rec|2026w15|under",
      "game": "Keon Coleman (BUF WR)",
      "sport": "nfl",
@@ -801,6 +820,25 @@
      "hours_before": 71.36,
      "expires_ct": "Fri Dec 25, 3:30 PM CT",
      "start_utc": "2026-12-25T21:30:00Z",
+     "price_to_beat": 146
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11762|rec|2026w16|under",
+     "game": "Anthony Gould (IND WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "BetMGM",
+     "price": 105,
+     "fired_ct": "Wed Dec 23, 11:37 AM CT",
+     "fired_utc": "2026-12-23T17:37:59Z",
+     "hours_before": 75.87,
+     "expires_ct": "Sat Dec 26, 3:30 PM CT",
+     "start_utc": "2026-12-26T21:30:00Z",
      "price_to_beat": 146
     }
    ]
@@ -971,7 +1009,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 2760,
+  "rows": 2764,
   "record": {
    "n": 1454,
    "w": 726,
@@ -1003,10 +1041,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 23, 11:08 AM CT",
-   "cfb": "Wed Dec 23, 11:08 AM CT",
-   "nba": "Wed Dec 23, 11:08 AM CT",
-   "nfl": "Wed Dec 23, 11:00 AM CT"
+   "cbb": "Wed Dec 23, 11:38 AM CT",
+   "cfb": "Wed Dec 23, 11:38 AM CT",
+   "nba": "Wed Dec 23, 11:38 AM CT",
+   "nfl": "Wed Dec 23, 11:21 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
