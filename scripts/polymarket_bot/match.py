@@ -16,6 +16,7 @@ TITLE = re.compile(r'^(?P<name>.+?)\s+(?P<n>\d+)\+\s')
 
 def norm_name(s):
     s = unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
+    s = s.replace('.', '').replace("'", '')
     parts = [w for w in re.sub(r"[^a-z\s]", ' ', s).split() if w not in SUFFIX]
     return ' '.join(parts)
 

@@ -10,8 +10,13 @@ from scripts.polymarket_bot.match import norm_name
 
 STAT_TYPE = {'pts': 'POINTS', 'reb': 'REBOUNDS', 'ast': 'ASSISTS', '3pm': 'THREE_POINTERS_MADE', 'pra': 'POINTS_REBOUNDS_ASSISTS',
              'pr': 'POINTS_REBOUNDS', 'pa': 'POINTS_ASSISTS', 'ra': 'REBOUNDS_ASSISTS', 'stl': 'STEALS', 'blk': 'BLOCKS'}
-ALIAS = {'alex sarr': 'alexandre sarr'}                     # our name -> Novig's, both normalised
+ALIAS = {'alex sarr': 'alexandre sarr', 'nic claxton': 'nicolas claxton', 'herb jones': 'herbert jones', 'bub carrington': 'carlton carrington'}
 DESC = re.compile(r'^(?P<name>.+?)\s+(?P<k>-?[\d.]+)\s+[A-Z_]+$')
+
+
+def _canon(name):
+    n = norm_name(name)
+    return ALIAS.get(n, n)
 
 
 def player_of(mk):
@@ -27,8 +32,7 @@ def pick_events(events, start, window=2 * 3600):
 
 
 def find_markets(markets, name, stat, line):
-    want = norm_name(name)
-    want = ALIAS.get(want, want)
+    want = _canon(name)
     mtype = STAT_TYPE.get(stat)
     hits = []
     for m in markets:
@@ -39,7 +43,7 @@ def find_markets(markets, name, stat, line):
             k = float(m.get('strike'))
         except (TypeError, ValueError):
             continue
-        if who is None or norm_name(who) != want or abs(k - float(line)) > 1e-9:
+        if who is None or _canon(who) != want or abs(k - float(line)) > 1e-9:
             continue
         if sorted(o.get('side') for o in m.get('outcomes') or []) != ['OVER', 'UNDER']:
             continue
