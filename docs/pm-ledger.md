@@ -31,7 +31,7 @@ Each case is counted in `summary.json` under `conditions`.
 ## Look-ahead rules
 
 - **Settle time is the market's close, never the wallet's last trade.** Polymarket's `last_event_at` is often a pre-game trade.
-- **A row is written only after the market resolves.** Until then its fills wait in `pending.json`.
+- **A row is written only after the market resolves.** Until then its fills wait in the sharded `pending/` store (`scripts/pm_pending_store.py`).
 - **Fills are read once the cutoff is 30 minutes old**, so the activity index has every pre-cutoff fill. If Gamma later moves the
   game start, the fills are read again for the new cutoff.
 - **`first_seen.json` holds the epoch second a wallet was first selected**, from the real clock. A game whose cutoff is before
@@ -130,7 +130,7 @@ kickoff, so the quarantine rule decides, never a bare trust of gst.
 
 `scripts/fix_pm_ledger_start.py` applies the same rule to rows already in `bets/` (dry run unless `--apply`): quarantined markets move to
 `quarantine/`, pure in-play rows (first fill after the real cutoff) move to `quarantine/` as `in_play_only`, and rows that held fills
-near the real cutoff move as `regrade` and are re-queued in `pending.json`, so the next ledger run reads the fills again and writes the
+near the real cutoff move as `regrade` and are re-queued in the sharded `pending/` store (`scripts/pm_pending_store.py`), so the next ledger run reads the fills again and writes the
 corrected row through the normal path. Known gap: a wallet that held a position at the real cutoff but sold it before the old cutoff
 has no row and gets none from a re-queue (that needs a position re-walk). Month files stay named by the UTC month of Gamma's gst; the
 name is not read by any consumer (all load every file of a sport and key rows on wallet, condition and outcome), so renaming would
