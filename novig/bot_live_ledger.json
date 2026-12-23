@@ -9,12 +9,48 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-26T23:23:05.407Z",
-  "read_at": 1798069612
+  "read_at": 1798070073
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798069612,
+ "last_run": 1798070073,
  "last_skips": [
+  {
+   "action": "skip",
+   "line": 3.5,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Daniss Jenkins",
+   "play_id": "p|1798070400|nba:5107199|reb|3.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 19.5,
+   "mkt": "pa",
+   "mode": "live",
+   "name": "Kingston Flemings",
+   "play_id": "p|1798070400|nba:5149077|pa|19.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 16.5,
+   "mkt": "pra",
+   "mode": "live",
+   "name": "Ryan Kalkbrenner",
+   "play_id": "p|1798070400|nba:4576060|pra|16.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
   {
    "action": "skip",
    "best_ask": 0.69,
@@ -35,7 +71,7 @@
    "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798070400,
-   "t": 1798069612,
+   "t": 1798070073,
    "trigger": "m6_edge",
    "why": "no ask at or under the fair price"
   }
@@ -558,7 +594,7 @@
    "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Peyton Watson",
@@ -573,13 +609,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798069631,
-  "cash_usd": 194.0,
-  "open_exposure_usd": 5.92,
-  "open_positions": 1,
-  "positions_value_usd": 5.92,
-  "resting_orders_usd": 12.0,
-  "total_equity_usd": 199.92,
+  "at": 1798070082,
+  "cash_usd": 182.23,
+  "open_exposure_usd": 17.69,
+  "open_positions": 3,
+  "positions_value_usd": 17.77,
+  "resting_orders_usd": 0.23,
+  "total_equity_usd": 200.0,
   "wallet": "subaccount"
  }
 }

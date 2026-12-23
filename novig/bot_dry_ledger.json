@@ -1,7 +1,7 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798069595,
+ "last_run": 1798070061,
  "last_skips": [
   {
    "action": "skip",
@@ -20,12 +20,60 @@
    "line": 3.5,
    "mkt": "reb",
    "mode": "dry",
+   "name": "Daniss Jenkins",
+   "play_id": "p|1798070400|nba:5107199|reb|3.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 19.5,
+   "mkt": "pa",
+   "mode": "dry",
+   "name": "Kingston Flemings",
+   "play_id": "p|1798070400|nba:5149077|pa|19.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 3.5,
+   "mkt": "reb",
+   "mode": "dry",
    "name": "Grant Williams",
    "play_id": "p|1798070400|nba:4066218|reb|3.5|under",
    "side": "under",
    "start": 1798070400,
    "trigger": "m6_edge",
    "why": "0 matching markets"
+  },
+  {
+   "action": "skip",
+   "line": 16.5,
+   "mkt": "pra",
+   "mode": "dry",
+   "name": "Ryan Kalkbrenner",
+   "play_id": "p|1798070400|nba:4576060|pra|16.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "line": 1.5,
+   "mkt": "3pm",
+   "mode": "dry",
+   "name": "Peyton Watson",
+   "play_id": "p|1798070400|nba:4576087|3pm|1.5|under",
+   "side": "under",
+   "start": 1798070400,
+   "trigger": "m6_edge",
+   "why": "already handled"
   },
   {
    "action": "skip",
@@ -55,10 +103,10 @@
    "side": "under",
    "size_mult": 1.0,
    "start": 1798070400,
-   "t": 1798069595,
+   "t": 1798070061,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 684000,
+   "ttl_ms": 218000,
    "why": "2 plays already bought in this game"
   },
   {
@@ -89,10 +137,10 @@
    "side": "under",
    "size_mult": 1.0,
    "start": 1798070400,
-   "t": 1798069595,
+   "t": 1798070061,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 684000,
+   "ttl_ms": 218000,
    "why": "already bought another prop on this player tonight"
   },
   {
@@ -123,10 +171,10 @@
    "side": "under",
    "size_mult": 1.0,
    "start": 1798070400,
-   "t": 1798069595,
+   "t": 1798070061,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 684000,
+   "ttl_ms": 218000,
    "why": "2 plays already bought in this game"
   }
  ],
@@ -462,7 +510,7 @@
   },
   "p|1798070400|nba:4066218|reb|3.5|under": {
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 3.5,
    "mkt": "reb",
    "name": "Grant Williams",
@@ -476,7 +524,7 @@
    "best_ask": "0.620",
    "fair_buffer": 0.02,
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 3.5,
    "mkt": "reb",
    "name": "Kevin Huerter",
@@ -493,7 +541,7 @@
    "best_ask": "0.540",
    "fair_buffer": 0.02,
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 23.5,
    "mkt": "pts",
    "name": "Nickeil Alexander-Walker",
@@ -508,7 +556,7 @@
   },
   "p|1798070400|nba:4278562|ra|8.5|under": {
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 8.5,
    "mkt": "ra",
    "name": "Paul Reed",
@@ -522,7 +570,7 @@
    "best_ask": "0.535",
    "fair_buffer": 0.02,
    "first_t": 1798069592,
-   "last_t": 1798069592,
+   "last_t": 1798070058,
    "line": 10.5,
    "mkt": "ra",
    "name": "Kingston Flemings",
