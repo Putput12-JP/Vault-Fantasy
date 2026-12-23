@@ -8,7 +8,7 @@
 window.PBX = (() => {
   const LS = 'nba-pbx-f';
   try{ localStorage.removeItem('nba-pbx-classic'); }catch(e){}   // the classic table is gone; forget a saved choice of it
-  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null, maxEdge: null, paceL10: null};
+  const FDEF = {ven: {book: 1, kalshi: 1, poly: 1, pickem: 1}, gate: 'any', minEdge: null, minGap: null, minL10: null, oppFav: false, oMin: '', oMax: '', healthy: false, starters: false, moved: 'any', watch: false, sig: 'any', agree: null, lvl: null, grade: null, maxEdge: null, paceL10: null, mktMin: null, mktMax: null, s0Min: null, startMax: null, mpgMax: null};
   const load = () => { try{ const f = JSON.parse(localStorage.getItem(LS)); return f ? {...FDEF, ...f, ven: {...FDEF.ven, ...(f.ven || {})}} : JSON.parse(JSON.stringify(FDEF)); }catch(e){ return JSON.parse(JSON.stringify(FDEF)); } };
   const S = {stat: 'all', side: 'all', game: 'all', q: '', sort: 'edge', dir: -1, limit: 60, fOpen: false, f: load(), open: null, mPreset: null};
   const save = () => { try{ localStorage.setItem(LS, JSON.stringify(S.f)); }catch(e){} };
@@ -99,6 +99,21 @@ window.PBX = (() => {
     return x.h = {L5: rate(windowGames(r, 'L5').gl), L10: rate(windowGames(r, 'L10').gl), L20: rate(windowGames(r, 'L20').gl), H2H: rate(windowGames(r, 'H2H').gl),
       S0: rate(all.filter(g => g[1] === GL.current_season)), S1: rate(all.filter(g => g[1] === GL.current_season - 1))};
   }
+  // Market chance on this side, and what the player's own earlier games say: exact mirror of prior_use in scripts/build_prop_grades.py.
+  // Season numbers need 5 games this season, the start share needs 10 games; anything short is null, and a null fails its filter.
+  const sideMkt = x => x.r.mkt == null ? null : x.side === 'o' ? x.r.mkt : 1 - x.r.mkt;
+  function useOf(x){
+    if (x._use) return x._use;
+    const r = x.r, gl = (r._logs || (r._logs = logsOf(r))).all.filter(z => !z[4]), cur = gl.filter(z => z[1] === GL.current_season), o = {hit: null, mpg: null, st10: null};
+    if (cur.length >= 5){
+      o.mpg = cur.reduce((a, z) => a + z[5], 0) / cur.length;
+      if (r.line != null) o.hit = cur.filter(z => x.side === 'o' ? gval(z, r.e.s) > r.line : gval(z, r.e.s) < r.line).length / cur.length;
+    }
+    const st = gl.slice(0, 10).map(z => z[START_I]).filter(v => v != null);
+    if (st.length === 10) o.st10 = st.reduce((a, v) => a + v, 0) / 10;
+    return x._use = o;
+  }
+  const atLeast = (v, pct) => v != null && v * 100 >= pct - 1e-7, atMost = (v, pct) => v != null && v * 100 <= pct + 1e-7;
   function pick(x){                                   // the best price on this side among the venues the filter allows
     const v = S.f.ven, c = Object.entries(x.fams).filter(([f]) => v[f] && f !== 'pickem').map(([, c]) => c).sort((a, b) => worth(b) - worth(a));
     x.best = c[0] || null; x.pk = v.pickem ? x.fams.pickem || null : null; x.nb = c.length;
@@ -125,6 +140,11 @@ window.PBX = (() => {
     if (f.agree != null) o.push(['agree', f.agree === 4 ? 'All 4 checks agree' : `${f.agree}+ of 4 checks agree`]);
     if (f.lvl != null) o.push(['lvl', f.lvl === -1 ? 'Props Sim L1 only' : f.lvl === 4 ? 'Props Sim L4' : `Props Sim L${f.lvl}+`]);
     if (f.paceL10 != null) o.push(['paceL10', `Opponent L10 pace top ${f.paceL10}`]);
+    if (f.mktMin != null) o.push(['mktMin', `Market chance ${f.mktMin}%+`]);
+    if (f.mktMax != null) o.push(['mktMax', `Market chance ${f.mktMax}% or less`]);
+    if (f.s0Min != null) o.push(['s0Min', `Season hit rate ${f.s0Min}%+`]);
+    if (f.startMax != null) o.push(['startMax', `Started ${f.startMax / 10} or fewer of last 10`]);
+    if (f.mpgMax != null) o.push(['mpgMax', `${f.mpgMax} minutes a game or less`]);
     if (f.moved !== 'any') o.push(['moved', f.moved === 'with' ? 'Line moved toward side' : 'Line moved against side']);
     return o;
   }
@@ -161,6 +181,11 @@ window.PBX = (() => {
       if (f.minGap != null && !(x.diff != null && x.diff >= f.minGap)) return false;
       if (f.minL10 != null){ const h = hits(x).L10; if (!h || h.pct * 100 < f.minL10) return false; }
       if (f.paceL10 != null && !paceAligned(x.opp, x.side, f.paceL10)) return false;
+      if (f.mktMin != null && !atLeast(sideMkt(x), f.mktMin)) return false;
+      if (f.mktMax != null && !atMost(sideMkt(x), f.mktMax)) return false;
+      if (f.s0Min != null && !atLeast(useOf(x).hit, f.s0Min)) return false;
+      if (f.startMax != null && !atMost(useOf(x).st10, f.startMax)) return false;
+      if (f.mpgMax != null){ const m = useOf(x).mpg; if (m == null || m > f.mpgMax + 1e-9) return false; }
       if (f.oppFav && !(x.orank && oppGood(x.orank[0], x.side) > 0)) return false;
       if (oMin != null || oMax != null){ const a = preOn ? (x.rec && (x.side === 'o' ? r.pm > .5 : r.pm <= .5) ? amNum(x.rec.price) : null) : amOf(x.best); if (a == null) return false; if (oMin != null && amP(a) > amP(oMin) + 1e-9) return false; if (oMax != null && amP(a) < amP(oMax) - 1e-9) return false; }
       if (f.healthy && r.inj && !/^available$/i.test(r.inj)) return false;
@@ -209,6 +234,11 @@ window.PBX = (() => {
       <section class="fs"><h3>Checks agreeing (of 4)</h3><div>${o('agree', 'null', 'Any', f.agree == null)}${[1, 2, 3].map(v => o('agree', v, v + '+', f.agree === v)).join('')}${o('agree', 4, 'All 4', f.agree === 4)}</div></section>
       <section class="fs"><h3>Props Sim level (model's side)</h3><div>${o('lvl', 'null', 'Any', f.lvl == null)}${o('lvl', -1, 'L1 only', f.lvl === -1)}${[2, 3].map(v => o('lvl', v, `L${v}+`, f.lvl === v)).join('')}${o('lvl', 4, 'L4', f.lvl === 4)}</div></section>
       <section class="fs"><h3>Opponent rankings: L10 pace (top N for the side)</h3><div>${o('paceL10', 'null', 'Any', f.paceL10 == null)}${[5, 8, 10, 12].map(v => o('paceL10', v, 'Top ' + v, f.paceL10 === v)).join('')}</div></section>
+      <section class="fs"><h3>Market chance, at least</h3><div>${o('mktMin', 'null', 'Any', f.mktMin == null)}${[50, 55, 60, 62, 65].map(v => o('mktMin', v, v + '%+', f.mktMin === v)).join('')}</div></section>
+      <section class="fs"><h3>Market chance, at most</h3><div>${o('mktMax', 'null', 'Any', f.mktMax == null)}${[60, 65, 68, 75].map(v => o('mktMax', v, v + '%', f.mktMax === v)).join('')}</div></section>
+      <section class="fs"><h3>Season hit rate</h3><div>${o('s0Min', 'null', 'Any', f.s0Min == null)}${[50, 60, 70, 80].map(v => o('s0Min', v, v + '%+', f.s0Min === v)).join('')}</div></section>
+      <section class="fs"><h3>Starts in his last 10</h3><div>${o('startMax', 'null', 'Any', f.startMax == null)}${[0, 30, 50].map(v => o('startMax', v, v ? `${v / 10} or fewer` : 'None', f.startMax === v)).join('')}</div></section>
+      <section class="fs"><h3>Minutes a game</h3><div>${o('mpgMax', 'null', 'Any', f.mpgMax == null)}${[18, 24, 30].map(v => o('mpgMax', v, `${v} or less`, f.mpgMax === v)).join('')}</div></section>
       <section class="fs"><h3>Player and matchup</h3><div>${o('oppFav', 1, 'Soft matchup', f.oppFav)}${o('healthy', 1, 'No injury tag', f.healthy)}${o('starters', 1, 'Starters only', f.starters)}${o('watch', 1, '★ Watching only', f.watch)}</div></section>`;
   }
 
@@ -720,6 +750,7 @@ window.PBX = (() => {
     const pct = rc => rc && rc[0] ? `${Math.round(rc[1] / rc[0] * 1000) / 10}%` : '-';
     const tn = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
     const mktEntries = Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => ({st, p})));
+    const newP = Object.values(NPRESETS).flat();
     const allIds = [...mktEntries.map(x => x.p.id), '_mkt65'];
     const hasFwd = allIds.some(id => PR[id] && PR[id].fw && PR[id].fw[0]);
     const fwdFirst = allIds.map(id => (G.preset_fwd_by || {})[id] || G.mpreset_fwd || MPRESET_FWD).sort()[0];
@@ -728,6 +759,8 @@ window.PBX = (() => {
       const tag = rc => rc === (PR._mkt65 || {}).fw ? `forward from ${fwdOf('_mkt65')}` : 'in-sample';
       stat.textContent = m65R && m65R[0] ? `All ${mktEntries.length} presets: ${wl(m65R)} (${pct(m65R)}${recRoi(m65R) != null ? `, ${sgnPt(recRoi(m65R))}% ROI` : ''}, ${tag(m65R)})`
         : '65%+ quick-filter presets, in-sample and forward';
+      const nw = newP.map(p => (PR[p.id] || {}).fw).filter(rc => rc && rc[0]);   // the untested ones keep their own tally: both start at 0-0
+      stat.textContent += ` · ${newP.length} new, untested: ${newP.map(p => { const rc = (PR[p.id] || {}).fw; return `${p.lbl} ${rc && rc[0] ? wl(rc) : '0-0'}`; }).join(' and ')}${nw.length ? '' : `, from ${fwdOf(newP[0].id)}`}`;
     }
     const lm = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, fb = (PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10, lastLbl = lastNightLbl(G.through);
     const mktName = k => MKT_NAME[k] || SLABEL[k] || k.toUpperCase();
@@ -747,7 +780,7 @@ window.PBX = (() => {
     const X = v => Math.max(0, Math.min(100, (v - 35) / 50 * 100));
     const bar = (lbl, rc, id, st, rule) => { const d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null;
       return `<div class="sg-lr${id ? ' pr-go' : ' pr-tot'}"${id ? ' ' + open(id, st) : ''}><span class="sg-lk"${rule ? ` title="${esc(rule)}"` : ''}>${lbl}</span><span class="sg-trk">${has ? `<i class="sg-fill ${tn(d)}" style="width:${X(hit).toFixed(1)}%"></i><i class="sg-mk" style="left:${X(mkt).toFixed(1)}%" title="Market chance ${mkt.toFixed(1)}%"></i>` : ''}</span>
-        <span class="sg-lv">${has ? `<b>${hit.toFixed(1)}%</b> <small>${wl(rc)} · n ${rc[0].toLocaleString()}</small>` : '-'}</span><span class="sg-ld ${tn(d)}">${has ? sgnPt(d) : '-'}</span><span class="sg-lroi ${tn(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</span></div>`; };
+        <span class="sg-lv">${has ? `<b>${hit.toFixed(1)}%</b> <small>${wl(rc)} · n ${rc[0].toLocaleString()}</small>` : id && (ALL_PRESETS[id] || {}).isNew && W === 'fw' ? '<b>0-0</b> <small>no games yet</small>' : '-'}</span><span class="sg-ld ${tn(d)}">${has ? sgnPt(d) : '-'}</span><span class="sg-lroi ${tn(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</span></div>`; };
     const since = id => W === 'fw' ? ` <small>from ${fwdOf(id)}</small>` : '';
     const lad = mktEntries.map(({st, p}) => bar(`<b>${esc(mktName(st))}</b> ${esc(p.lbl.replace(/^★\s*/, ''))}${since(p.id)}`, recOf(p.id), p.id, st, ruleTxt(p))).join('')
       + (PR._mkt65 ? bar(`<b>All ${mktEntries.length} presets</b> <small>each prop once</small>${since('_mkt65')}`, recOf('_mkt65'), null, null) : '');
@@ -755,13 +788,17 @@ window.PBX = (() => {
     const heat = rc => { if (!rc || !rc[0]) return '<td class="num">-</td><td class="num">-</td><td class="num">-</td>'; const d = recDiff(rc), roi = recRoi(rc), a = Math.min(.34, Math.abs(d) / 14 * .34);
       return `<td class="num">${rc[0].toLocaleString()}</td><td class="num sg-hc" style="background:${d >= 0 ? `rgba(95,207,140,${a})` : `rgba(236,127,127,${a})`}"><b>${pct1(rc[1], rc[0])}%</b> <small class="${tn(d)}">${sgnPt(d)}</small></td><td class="num ${tn(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</td>`; };
     const fwdNote = id => fwdOf(id) !== fmtD(fwdFirst) ? ` <small>forward from ${fwdOf(id)}</small>` : '';
-    const hRows = [...mktEntries.map(({st, p}) => [`${esc(mktName(st))} · ${esc(p.lbl.replace(/^★\s*/, ''))}${fwdNote(p.id)}`, p.id]), ...(PR._mkt65 ? [[`All ${mktEntries.length} presets, each prop once${fwdNote('_mkt65')}`, '_mkt65']] : [])];
+    const hRows = [...mktEntries.map(({st, p}) => [`${esc(mktName(st))} · ${esc(p.lbl.replace(/^★\s*/, ''))}${fwdNote(p.id)}`, p.id]), ...(PR._mkt65 ? [[`All ${mktEntries.length} presets, each prop once${fwdNote('_mkt65')}`, '_mkt65']] : []),
+      ...newP.map(p => [`New: ${esc(presetLbl(p))}${fwdNote(p.id)}`, p.id])];
     const hTh = (a, b, c) => `<thead><tr><th class="l"></th><th colspan="3">${a}</th><th colspan="3">${b}</th><th colspan="3">${c}</th></tr><tr><th class="l"></th>${'<th>Props</th><th>Hit · vs mkt</th><th>ROI</th>'.repeat(3)}</tr></thead>`;
     const RB = G.rebuilt && G.rebuilt.presets;
     el.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Record</i>${seg('prwin', W, WINS)}</div></div>
       <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: only nights after each preset was frozen; each row shows its own start)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
       <h3 class="sim-h">65%+ presets <small class="sg-hs">${esc(wM)} · each clears 65%+ with positive ROI in both halves · bar is the win rate, the tick is the market's chance</small></h3>
       <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${lad}</div>
+      <h3 class="sim-h">New presets, untested <small class="sg-hs">${esc(wM)} · own records, not in the total above</small></h3>
+      <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${newP.map(p => bar(`${esc(presetLbl(p))}${since(p.id)}`, recOf(p.id), p.id, p.st, ruleTxt(p))).join('')}</div>
+      <p class="hint">Added on 12/22 from a search of 2024 to 12/21/26 prices, and picked after seeing those results. Only props from ${fwdOf(newP[0].id)} on are a fair test, so both start at 0-0. They are not in Plays and no bot bets them. A market chance over 68% is left out because the price is too steep.</p>
       <h3 class="sim-h">Does it hold up? <small class="sg-hs">both halves of the season, then forward</small></h3>
       <div class="tablewrap"><table class="ht tsim">${hTh(`To ${fmtD(G.half)}`, `From ${fmtD(G.half)}`, `Forward <small>from ${fmtD(fwdFirst)} unless noted</small>`)}<tbody>${hRows.map(([l, id]) => { const d = PR[id] || {}; return `<tr><td class="l">${l}</td>${heat(d.h1)}${heat(d.h2)}${heat(d.fw)}</tr>`; }).join('')}</tbody></table></div>
       <p class="hint">vs market: the preset's win rate minus the no-vig market's average chance, in points. ROI: 1 unit at the best stored sportsbook price; Props counts every prop, and rows whose side flipped have no stored price. Edge and odds are read at the stored sportsbook price, as the board shows them, so a prop with no stored price never meets an edge or odds filter. Soft matchup is the board's filter: the opponent ranks 21st or worse at stopping this stat for an Over, 10th or better for an Under. Line moved toward side requires the locked line to sit at a better number than its first look (lower for an Over, higher for an Under). ${esc(lastLbl)} is the latest settled night (${fmtD(G.through)}). Held props, players with fewer than 8 games, and pushes are left out. Retired on 12/16 after falling below 65% or vig break-even: AST Under A -250 to -115, R+A Under A- Lean Sim L4, and 3PM Under B+ Sim L4.</p>
@@ -808,7 +845,7 @@ window.PBX = (() => {
       const rows = build(B, true);
       if (!rows.length) return null;
       S.game = 'all'; S.q = '';
-      const defs = Object.entries(MPRESETS).flatMap(([st, l]) => l.map(p => [p, st]));
+      const defs = Object.values(ALL_PRESETS).map(p => [p, p.st]);
       for (const [p, st] of defs){
         S.f = {...JSON.parse(JSON.stringify(FDEF)), ...p.f}; S.stat = st; S.side = p.side || 'all'; S.mPreset = p.id;
         filtered(rows.slice()).forEach(x => hits_.push([p.id, x, rowGrade(x)]));
@@ -851,7 +888,7 @@ window.PBX = (() => {
     if (!PPL.day || !nights.includes(PPL.day)){ PPL.day = liveDays.size ? [...liveDays].sort().pop() : nights.includes(G.through) ? G.through : nights[0]; PPL.autoDay = true; }
     const live = liveDays.has(PPL.day);
     const mktName = k => MKT_NAME[k] || SLABEL[k] || k.toUpperCase();
-    const pres = [['all', 'Any preset'], ...Object.entries(MPRESETS).flatMap(([st, list]) => list.map(p => [p.id, `${mktName(st)} · ${p.lbl.replace(/^★\s*/, '')}`]))];
+    const pres = [['all', 'Any preset'], ...Object.values(ALL_PRESETS).map(p => [p.id, presetLbl(p)])];
     const pName = Object.fromEntries(pres);
     const seg = (attr, cur, items) => `<div class="sg-seg" role="group">${items.map(([k, l]) => `<button type="button" data-${attr}="${esc(k)}" class="${k === cur ? 'on' : ''}" aria-pressed="${k === cur}">${esc(l)}</button>`).join('')}</div>`;
     // one entry per prop and side; with "Any preset" a prop lists every preset it met
@@ -1378,7 +1415,7 @@ window.PBX = (() => {
   // three thirds of the season under the Hybrid T-15 -> T-10 lock (2026-12-16 audit: retired AST Under A -250..-115 at 63.0%, R+A Under A- Lean
   // Sim L4 at 62.3%, and vig-heavy 3PM Under B+ Sim L4 at +1.3% ROI; added Line Value · B+ · Edge 1%+ · line moved toward side · -160 to +115).
   // 7-preset suite, same order and parameters as PRESET_DEFS in scripts/build_prop_grades.py (a test compares the two).
-  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav', 'moved', 'paceL10'];
+  const PKEYS = ['grade', 'sig', 'agree', 'lvl', 'minEdge', 'maxEdge', 'oMin', 'oMax', 'oppFav', 'moved', 'paceL10', 'mktMin', 'mktMax', 's0Min', 'startMax', 'mpgMax'];
   const MKT_NAME = {all: 'All markets', pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'};
   const MPRESETS = {
     all: [
@@ -1401,9 +1438,19 @@ window.PBX = (() => {
       {id: 'ra_un_am_pace', mkt: 1, side: 'u', lbl: '★ Under · A- · Slow pace', tip: 'R+A Under · Grade A- or better · opponent L10 pace in the slowest 10 · odds -160 to +115', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
     ],
   };
+  // New presets on trial, same ids and parameters as NEW_PRESET_DEFS in scripts/build_prop_grades.py (a test compares the two; docs/nba-new-presets-prereg.md).
+  // Kept apart from MPRESETS: that list is the 7-preset suite, which Plays and the bots follow and which shares one combined record. These two feed neither.
+  const NPRESETS = {
+    reb: [
+      {id: 'reb_un_bench', mkt: 1, isNew: 1, side: 'u', lbl: 'Bench Rebounds Under', tip: 'REB Under · soft matchup · market chance 55% to 68% · under has hit in 60%+ of his games this season · started 5 or fewer of his last 10 · new, untested', f: {oppFav: true, mktMin: 55, mktMax: 68, s0Min: 60, startMax: 50}},
+    ],
+    '3pm': [
+      {id: '3pm_un_lowmin', mkt: 1, isNew: 1, side: 'u', lbl: 'Threes Under, Low Minutes', tip: '3PM Under · soft matchup · market chance 62% to 68% · 24 minutes a game or less · new, untested', f: {oppFav: true, mktMin: 62, mktMax: 68, mpgMax: 24}},
+    ],
+  };
   // every preset sets every preset key (a key it leaves out is the default), and knows its market
-  Object.entries(MPRESETS).forEach(([st, l]) => l.forEach(p => { p.st = st; PKEYS.forEach(k => { if (!(k in p.f)) p.f[k] = FDEF[k]; }); }));
-  const ALL_PRESETS = Object.fromEntries(Object.values(MPRESETS).flat().map(p => [p.id, p]));
+  [MPRESETS, NPRESETS].forEach(M => Object.entries(M).forEach(([st, l]) => l.forEach(p => { p.st = st; PKEYS.forEach(k => { if (!(k in p.f)) p.f[k] = FDEF[k]; }); })));
+  const ALL_PRESETS = Object.fromEntries([MPRESETS, NPRESETS].flatMap(M => Object.values(M).flat()).map(p => [p.id, p]));
   const presetOn = p => S.stat === p.st && PKEYS.every(k => S.f[k] === p.f[k]) && (!p.side || S.side === p.side);
 
   // ── expanded row: a row opens in place, under itself, with two rows: the prop page's summary strip and the hit-rate chart ──
@@ -1566,9 +1613,9 @@ window.PBX = (() => {
     find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
     lock: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="currentColor"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
   };
-  const DOTS = ['#fde047', '#f472b6', '#a78bfa', '#4ade80', '#60a5fa', '#fb923c', '#2dd4bf'];
+  const DOTS = ['#fde047', '#f472b6', '#a78bfa', '#4ade80', '#60a5fa', '#fb923c', '#2dd4bf', '#e879f9', '#a3e635'];
   const PRESETS = Object.values(ALL_PRESETS);
-  const presetLbl = p => (p.st === 'all' ? '' : (MKT_NAME[p.st] || p.st.toUpperCase()) + ' · ') + p.lbl.replace(/^★\s*/, '');
+  const presetLbl = p => (p.st === 'all' || p.isNew ? '' : (MKT_NAME[p.st] || p.st.toUpperCase()) + ' · ') + p.lbl.replace(/^★\s*/, '');
   const curPreset = () => PRESETS.find(presetOn) || null;
   const SORT_LBL = () => [['edge', 'Edge'], ['prop', 'Player'], ['line', 'Line'], ['odds', 'Best odds'], ['proj', 'Vault projection gap'], ['fair', 'Fair'], ['sig', 'Signals'], ['grade', 'Grade'], ['lv', 'Sim level'], ['opp', 'Opponent rank'], ['min', 'Minutes change'], ...WIN.map(([k, l]) => [k, l + ' hit rate'])];
   const SIDES = [['all', 'Over / Under'], ['o', 'Over'], ['u', 'Under']];
@@ -1682,7 +1729,7 @@ window.PBX = (() => {
   }
   function drawSide(all){
     const n = presetCounts(all);
-    UI.side.innerHTML = `<h3>Presets</h3>${PRESETS.map((p, i) => `<button type="button" class="pbk-press${presetOn(p) ? ' on' : ''}" data-preset="${p.id}" aria-pressed="${presetOn(p)}" title="${esc(p.tip)}"><i style="background:${DOTS[i % DOTS.length]}"></i><span>${esc(presetLbl(p))}</span><em class="num">${n[p.id]}</em></button>`).join('')}`;
+    UI.side.innerHTML = `<h3>Presets</h3>${PRESETS.map((p, i) => `${p.isNew && !PRESETS[i - 1].isNew ? '<h3 class="pbk-new">New, untested</h3>' : ''}<button type="button" class="pbk-press${presetOn(p) ? ' on' : ''}" data-preset="${p.id}" aria-pressed="${presetOn(p)}" title="${esc(p.tip)}"><i style="background:${DOTS[i % DOTS.length]}"></i><span>${esc(presetLbl(p))}</span><em class="num">${n[p.id]}</em></button>`).join('')}`;
   }
   function drawSheet(n){
     const b = UI.sheet.querySelector('.shb'), top = b.scrollTop, a = document.activeElement, at = a && b.contains(a) ? focusSel(a) : null;
@@ -2216,6 +2263,7 @@ button.pbx-smt:active{transform:scale(var(--press-card,.975));transition:transfo
 .pbk-side{display:none}
 html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px;padding-top:14px;border-top:1px solid var(--border)}
 .pbk-side h3{margin:0 0 6px;padding:0 10px;font:500 12px/1 var(--font-sans);color:var(--fg3)}
+.pbk-side h3.pbk-new{margin:12px 0 6px}
 .pbk-side button{display:flex;align-items:center;gap:8px;min-height:32px;padding:0 6px 0 10px;border:0;border-radius:8px;background:none;color:var(--fg2);font-size:12.5px;text-align:left;cursor:pointer}
 .pbk-side button:hover{color:var(--fg);background:var(--k-hover)}
 .pbk-side button.on{color:var(--fg);background:var(--raised);box-shadow:var(--k-lift)}
@@ -2316,7 +2364,7 @@ html[data-pbk=list] #pbx-root{margin:0}
     trackCard,
     gradeCard,
     presetCard,
-    _t: {S, FDEF, PKEYS, MPRESETS, ALL_PRESETS, presetOn, fActive, fClear, paceAligned, trGet, rowSig, rowGrade, filtered, priceOnly, sumStrip},   // test hook (tests/props_board.test.mjs)
+    _t: {S, FDEF, PKEYS, MPRESETS, NPRESETS, ALL_PRESETS, useOf, sideMkt, presetOn, fActive, fClear, paceAligned, trGet, rowSig, rowGrade, filtered, priceOnly, sumStrip},   // test hook (tests/props_board.test.mjs)
     gradePlays(){ const el = $('tpgr'); if (el) gplDraw(el); const pr = $('tppr'); if (pr && pr.querySelector('.ppl')) pplDraw(pr); },   // a board refresh can bring a new lock
     _list: {S, FDEF, ALL_PRESETS, presetOn, presetCounts, chips, apply, filterPanel, rowHtml},      // test hook (tests/nba_props_table.test.mjs)
   };

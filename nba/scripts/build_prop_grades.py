@@ -83,6 +83,21 @@ PRESET_DEFS = (
     ('pra_3ag_even',      'pra', None, 0, None,     3,  0, None, None, EVEN,     0, 0, 0),
     ('ra_un_am_pace',     'ra',  'u',  5, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
 )
+# New presets on trial (docs/nba-new-presets-prereg.md): mirror of NPRESETS in ui/props_board.js. They use no Vault grade, signal or edge, only the
+# matchup, the market's no-vig chance and the player's own games before tonight. Kept OUT of PRESET_DEFS on purpose: that tuple is the nba-7preset
+# rule (Plays and the bots) and the combined '_mkt65' record, and these two feed neither. Each has its own record, forward from NEW_PRESET_FWD.
+#   mkt        lowest no-vig market chance on this side (p_mkt)
+#   mkt_max    highest one. It stands in for the -233 price limit the research used (about half the props at 68% still paid -233 or better, Oct to Dec):
+#              the record stores a price for the model's side only, and a prop priced at -400 was never part of the test
+#   s0         lowest share of his games this season that finished on this side of tonight's line (5+ games; a tie is not a hit)
+#   start_max  highest share of his last 10 games he started (10+ games)
+#   mpg_max    highest minutes a game this season (5+ games)
+NEW_PRESET_FWD = '2026-12-23'
+NEW_PRESET_DEFS = (
+    {'id': 'reb_un_bench',  'stat': 'reb', 'side': 'u', 'soft': 1, 'mkt': 0.55, 'mkt_max': 0.68, 's0': 0.60, 'start_max': 0.50},
+    {'id': '3pm_un_lowmin', 'stat': '3pm', 'side': 'u', 'soft': 1, 'mkt': 0.62, 'mkt_max': 0.68, 'mpg_max': 24.0},
+)
+SEASON_MIN_GAMES = 5
 
 
 def grade_of(total):
@@ -183,11 +198,14 @@ def load_lock_spreads(days):
 
 
 PDEF = {d[0]: d for d in PRESET_DEFS}
+pre_id = lambda d: d['id'] if isinstance(d, dict) else d[0]
+NEW_IDS = tuple(d['id'] for d in NEW_PRESET_DEFS)
+ALL_PRESET_DEFS = PRESET_DEFS + NEW_PRESET_DEFS          # everything the Track Record tracks; the nba-7preset rule reads PRESET_DEFS only
 
 
 def preset_fwd(k):
     """The forward-test start of one preset id (or '_mkt65', the combined row)."""
-    return PRESET_FWD_BY.get(k, MPRESET_FWD)
+    return NEW_PRESET_FWD if k in NEW_IDS else PRESET_FWD_BY.get(k, MPRESET_FWD)
 
 
 GRADE_NAME = {2: 'C', 3: 'B', 4: 'B+', 5: 'A-', 6: 'A', 7: 'A+'}
@@ -219,6 +237,30 @@ def pit_opp_ranks(pit_doc, day_s, opp):
         if arr and len(arr) == len(mks):
             out[wk] = dict(zip(mks, arr))
     return out
+
+
+def prior_use(prev, s_, line, season):
+    """What the new presets read from a player's earlier games (newest first, none from tonight):
+    {'o': share of this season's games over the line, 'u': share under it, 'mpg': minutes a game this season, 'st10': share of the last 10 started}.
+    Season numbers need SEASON_MIN_GAMES games and st10 needs 10; anything short is None."""
+    cur = [x for x in prev if x[1] == season]
+    out = {'o': None, 'u': None, 'mpg': None, 'st10': None}
+    if len(cur) >= SEASON_MIN_GAMES:
+        out['mpg'] = sum(x[S.GI['min']] for x in cur) / len(cur)
+        if line is not None and (s_ in S.GI or s_ in S.COMBO):
+            vals = [S.gval(x, s_) for x in cur]
+            out['o'], out['u'] = sum(v > line for v in vals) / len(cur), sum(v < line for v in vals) / len(cur)
+    st = [x[START_I] for x in prev[:10] if len(x) > START_I and x[START_I] is not None]
+    if len(st) == 10:
+        out['st10'] = sum(st) / 10
+    return out
+
+
+def with_use(ev, row, day, logs):
+    """Add prior_use to a grade_eval result. Only the record needs it: grade_eval also runs in the live recorder (prop_rules.py), which plays none of the new presets."""
+    if ev is not None:
+        ev['use'] = prior_use(logs.before(row['pid'], day), row['stat'], row['line'], logs.cur)
+    return ev
 
 
 def grade_eval(row, day, games, logs, spreads, min_prev=8):
@@ -260,6 +302,7 @@ def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):
     pm_ = row['p_mkt']
     fair_o = PX.blend(PRESET_BLEND, pm_, row['p'])
     gr_abs = abs(ev['total'])
+    use = ev.get('use') or {}                   # the player's earlier games (prior_use), read by NEW_PRESET_DEFS only
     rk = ev.get('rank')                         # opponent rank for this stat: soft matchup is 21+ for an Over, 10 or better for an Under (the board's filter)
     opp_rks = pit_opp_ranks(pit_doc, day_s, ev.get('opp')) if pit_doc else {}
     pace_l10 = opp_rks.get('L10', {}).get('pace') if opp_rks else ev.get('pace_l10')
@@ -284,12 +327,37 @@ def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):
                      'gr': ev['gr'] if ev['over_side'] == is_o else None,
                      'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced,
                      'soft': rk is not None and (rk >= S.RANK_SOFT if is_o else rk <= S.RANK_TOUGH),
-                     'moved': mv, 'pace_l10': pace_l10}
+                     'moved': mv, 'pace_l10': pace_l10,
+                     'mkt': None if pm_ is None else (pm_ if is_o else 1.0 - pm_), 's0': use.get(sd_s), 'mpg': use.get('mpg'), 'st10': use.get('st10')}
     return out
+
+
+def new_preset_fail(d, sm):
+    """preset_fail for one NEW_PRESET_DEFS entry. A number the build does not have (too few games, no market) fails."""
+    if sm['stat'] != d['stat']:
+        return 'other stat'
+    if sm['side'] != d['side']:
+        return 'other side'
+    if d.get('soft') and not sm['soft']:
+        return 'matchup not soft'
+    lo = lambda k: sm.get(k) is None or sm[k] < d[k] - 1e-9
+    if 'mkt' in d and lo('mkt'):
+        return f"market chance below {d['mkt'] * 100:g}%"
+    if 'mkt_max' in d and sm['mkt'] > d['mkt_max'] + 1e-9:
+        return f"market chance over {d['mkt_max'] * 100:g}% (price too steep)"
+    if 's0' in d and lo('s0'):
+        return f"season hit rate below {d['s0'] * 100:g}%"
+    if 'start_max' in d and (sm.get('st10') is None or sm['st10'] > d['start_max'] + 1e-9):
+        return f"started more than {d['start_max'] * 10:g} of his last 10"
+    if 'mpg_max' in d and (sm.get('mpg') is None or sm['mpg'] > d['mpg_max'] + 1e-9):
+        return f"over {d['mpg_max']:g} minutes a game"
+    return None
 
 
 def preset_fail(pdef, sm):
     """None when the side passes the preset, else the first gate it misses, in plain words (the Track Record shows it)."""
+    if isinstance(pdef, dict):
+        return new_preset_fail(pdef, sm)
     pid_k, p_stat, p_side, p_gr, p_sig, p_ag, p_lv, p_ed, p_emax, p_odds, p_soft, p_moved, p_pace = (*pdef, 0, 0)[:13]
     if p_stat and sm['stat'] != p_stat:
         return 'other stat'
@@ -326,12 +394,13 @@ def preset_fail(pdef, sm):
     return None
 
 
-def preset_matches(row, ev, day_s, first_line=None, pit_doc=None):
+def preset_matches(row, ev, day_s, first_line=None, pit_doc=None, defs=PRESET_DEFS):
     """Which #propboard quick-filter presets one lean row meets, per side (no outcome used):
-    [{'side': 'o'|'u', 'ids': [preset ids], 'edge', 'am', 'priced'}], one entry per side (ids may be empty)."""
+    [{'side': 'o'|'u', 'ids': [preset ids], 'edge', 'am', 'priced'}], one entry per side (ids may be empty).
+    The default is the 7-preset suite, which is what the nba-7preset rule (prop_rules.py) plays; the record passes ALL_PRESET_DEFS."""
     out = []
     for sm in side_metrics(row, ev, day_s, first_line, pit_doc).values():
-        out.append({**sm, 'ids': [d[0] for d in PRESET_DEFS if preset_fail(d, sm) is None]})
+        out.append({**sm, 'ids': [pre_id(d) for d in defs if preset_fail(d, sm) is None]})
     return out
 
 
@@ -368,7 +437,7 @@ def build(days=None, logs=None, spreads=None, clock=None, pit_doc=None):
             if row['y'] == row['line']:
                 continue
             pid, s_ = row['pid'], row['stat']
-            ev = grade_eval(row, day, games, logs, spreads)
+            ev = with_use(grade_eval(row, day, games, logs, spreads), row, day, logs)
             if ev is None:
                 continue
             gr, over_side, total, ms, kf, ka, lv_i, tier_s = (ev[k] for k in ('gr', 'over_side', 'total', 'ms', 'kf', 'ka', 'lv', 'tier'))
@@ -391,18 +460,18 @@ def build(days=None, logs=None, spreads=None, clock=None, pit_doc=None):
             for rec in (allr[gr], side[f'{gr}|{"o" if over_side else "u"}'], (h1 if day_s < half else h2)[gr], by_day[day_s][gr]):
                 rec.add(win, exp, night, u)
             fl = first_lines.get((row['game'], pid, s_))
-            for m in preset_matches(row, ev, day_s, fl, pit_doc):
+            for m in preset_matches(row, ev, day_s, fl, pit_doc, ALL_PRESET_DEFS):
                 sd_s, ids = m['side'], m['ids']
                 win_s = over if sd_s == 'o' else not over
                 mkt_s = pm_ if sd_s == 'o' else 1.0 - pm_
                 px_u = S.units(row['price'], win_s, row.get('book')) if m['priced'] else None
-                for pid_k in (ids + ['_mkt65'] if ids else []):
+                for pid_k in ids + (['_mkt65'] if any(i in PDEF for i in ids) else []):      # '_mkt65' is the 7-preset suite; a new preset never adds to it
                     for bucket in (pr_all[pid_k], (pr_fw if day_s >= preset_fwd(pid_k) else pr_rb)[pid_k], (pr_h1 if day_s < half else pr_h2)[pid_k], *((pr_last[pid_k],) if day_s == last_night else ())):
                         bucket.add(win_s, mkt_s, night, px_u)
             plays.append([day_s, pid, s_, row['line'], 'o' if over_side else 'u', int(win), None if u is None else round(u, 2), gr, kf if same else None])
             n_rows += 1
     out = lambda dd: {k: v.out() for k, v in sorted(dd.items())}
-    pkeys = [d[0] for d in PRESET_DEFS] + ['_mkt65']
+    pkeys = [d[0] for d in PRESET_DEFS] + ['_mkt65'] + list(NEW_IDS)
     presets_out = {k: {'all': pr_all[k].out(), 'rb': pr_rb[k].out(), 'fw': pr_fw[k].out(), 'h1': pr_h1[k].out(), 'h2': pr_h2[k].out(), 'last': pr_last[k].out()} for k in pkeys}
     return {'t': int(time.time()), 'first': nights[0] if nights else None, 'through': nights[-1] if nights else None, 'n': n_rows, 'half': half,
             'cuts': {'matchup': [5, 10, 21, 26], 'level': LEVEL_PTS, 'minutes': [2, 5], 'form': [FORM_LO, FORM_HI], 'fav': [FAV_LO, FAV_HI], 'flip': [FLIP_ST_LO, FLIP_ST_HI], 'grades': list(GRADES)},
@@ -433,7 +502,7 @@ def preset_plays(days, logs, spreads, pit_doc=None):
         def look(row, fl):
             if row is None or row['p'] is None or row['p_mkt'] is None:
                 return None, {}
-            ev = grade_eval(dict(row), day, games, logs, spreads, 0)
+            ev = with_use(grade_eval(dict(row), day, games, logs, spreads, 0), row, day, logs)
             return ev, side_metrics(row, ev, day_s, fl, pit_doc)
 
         for (gid, pid, s_), cl in sorted(by.items(), key=lambda z: (str(z[0][0]), z[0][1], z[0][2])):
@@ -442,7 +511,7 @@ def preset_plays(days, logs, spreads, pit_doc=None):
             ev_f, sm_f = look(f, fl)
             ev_c, sm_c = look(c, fl)
             for sd in ('o', 'u'):
-                for pdef in PRESET_DEFS:
+                for pdef in ALL_PRESET_DEFS:
                     at_f = sd in sm_f and preset_fail(pdef, sm_f[sd]) is None
                     at_c = sd in sm_c and preset_fail(pdef, sm_c[sd]) is None
                     if not (at_f or at_c):
@@ -472,7 +541,7 @@ def preset_plays(days, logs, spreads, pit_doc=None):
                         units = None if u_ is None else round(u_, 2)
                     g = lambda sm: sm[sd]['gr'] if sm else None          # None: the grade points to the other side
                     e = lambda sm: round(sm[sd]['edge'] * 100, 1) if sm and sm[sd]['edge'] is not None else None
-                    rows.append([day_s, pdef[0], str(gid), pid, base['player'], base['team'], s_, line, sd, int(why is None), why,
+                    rows.append([day_s, pre_id(pdef), str(gid), pid, base['player'], base['team'], s_, line, sd, int(why is None), why,
                                  g(sm_f), e(sm_f), g(sm_c), e(sm_c), round(sm_c[sd]['am']) if sm_c and sm_c[sd]['am'] is not None else None, res, units,
                                  f['line'] if f else None, c['line'] if c else None])
     return {'lock_min': S.LOCK_MIN, 'lock_fallback_min': S.LOCK_FALLBACK_MIN,

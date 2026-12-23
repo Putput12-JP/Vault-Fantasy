@@ -44,6 +44,59 @@ def sides(stat, e, first_line=None, pit=None, **kw):
         return R.preset_sides(k, v, m, None, {}, first_line, pit)
 
 
+class NewPresets(unittest.TestCase):
+    """reb_un_bench and 3pm_un_lowmin (docs/nba-new-presets-prereg.md): their own record, never the nba-7preset rule."""
+    USE = {'o': 0.4, 'u': 0.6, 'mpg': 24.0, 'st10': 0.5}
+
+    def sm(self, stat, p_mkt=0.40, rank=10, use=None, **kw):
+        row = {'stat': stat, 'line': 4.5, 'p': 0.55, 'p_mkt': p_mkt, 'price': '-110', 'book': 'DraftKings'}      # the model leans over: these presets do not care
+        return GR.side_metrics(row, dict(ev(1, None, rank=rank), use={**self.USE, **(use or {})}))['u']
+
+    def why(self, i, stat, **kw):
+        return GR.preset_fail(GR.NEW_PRESET_DEFS[i], self.sm(stat, **kw))
+
+    def test_bench_rebounds(self):
+        self.assertIsNone(self.why(0, 'reb'))
+        self.assertIsNone(self.why(0, 'reb', p_mkt=0.45))
+        self.assertEqual(self.why(0, 'reb', p_mkt=0.46), 'market chance below 55%')
+        self.assertIn('price too steep', self.why(0, 'reb', p_mkt=0.31))
+        self.assertEqual(self.why(0, 'reb', use={'u': 0.59}), 'season hit rate below 60%')
+        self.assertEqual(self.why(0, 'reb', use={'st10': 0.6}), 'started more than 5 of his last 10')
+        self.assertEqual(self.why(0, 'reb', rank=11), 'matchup not soft')
+        self.assertEqual(self.why(0, 'ra'), 'other stat')
+        for k in ('u', 'st10'):
+            self.assertIsNotNone(self.why(0, 'reb', use={k: None}))                  # a missing number fails
+
+    def test_low_minute_threes(self):
+        self.assertIsNone(self.why(1, '3pm', p_mkt=0.38))
+        self.assertEqual(self.why(1, '3pm', p_mkt=0.39), 'market chance below 62%')
+        self.assertEqual(self.why(1, '3pm', p_mkt=0.38, use={'mpg': 24.1}), 'over 24 minutes a game')
+        self.assertIsNotNone(self.why(1, '3pm', p_mkt=0.38, use={'mpg': None}))
+
+    def test_never_in_the_7_preset_rule(self):
+        suite = {d[0] for d in GR.PRESET_DEFS}
+        self.assertEqual(len(suite), 7)
+        self.assertFalse(suite & set(GR.NEW_IDS))
+        got = sides('reb', dict(ev(1, None, rank=3), use=self.USE), p=0.55, p_mkt=0.40)      # meets reb_un_bench and none of the 7
+        self.assertEqual(got, {})
+        row = {'stat': 'reb', 'line': 4.5, 'p': 0.55, 'p_mkt': 0.40, 'price': '-110', 'book': 'DraftKings'}
+        e = dict(ev(1, None, rank=3), use=self.USE)
+        ids = {m['side']: m['ids'] for m in GR.preset_matches(row, e, '2026-12-23', defs=GR.ALL_PRESET_DEFS)}
+        self.assertEqual(ids['u'], ['reb_un_bench'])
+        self.assertEqual(GR.preset_fwd('reb_un_bench'), '2026-12-23')
+        self.assertEqual(GR.preset_fwd('3pm_un_lowmin'), '2026-12-23')
+
+    def test_prior_use_counts_only_this_season_and_no_ties(self):
+        def g(reb, season=2027, start=0, mins=20.0):
+            z = [0] * 22
+            z[1], z[5], z[7], z[21] = season, mins, reb, start
+            return z
+        u = GR.prior_use([g(3), g(4), g(5), g(3), g(6)] + [g(1, 2026, 1)] * 5, 'reb', 4, 2027)
+        self.assertEqual((u['u'], u['o'], u['mpg'], u['st10']), (0.4, 0.4, 20.0, 0.5))        # the 4 is a tie: a hit for neither side
+        u = GR.prior_use([g(3)] * 4, 'reb', 4.5, 2027)
+        self.assertEqual((u['u'], u['mpg'], u['st10']), (None, None, None))
+
+
 class EachPreset(unittest.TestCase):
     def test_ctx_am_l1(self):
         self.assertIn('ctx_am_l1', sides('ast', ev(5, 'lean', lv=1))['o']['ids'])
