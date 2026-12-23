@@ -18,10 +18,10 @@ const pages = readFileSync(join(root, 'sharp-money/v2-pages.js'), 'utf8');
 const rule = (css, sel) => { const i = css.indexOf(sel + '{'); assert.ok(i >= 0, 'missing CSS rule ' + sel); return css.slice(i + sel.length + 1, css.indexOf('}', i)); };
 
 test('both shells declare English', () => {
-  assert.match(desk.slice(0, 40), /^<html lang="en">\n/);
+  assert.match(desk.slice(0, 40), /^<html lang="en"( data-smk="desk")?>\n/);
   // The desktop page has always rendered in quirks mode. A doctype would re-flow it, so it stays out of this PR.
   assert.doesNotMatch(desk.slice(0, 200), /<!doctype/i);
-  assert.match(phone.slice(0, 60), /^<!doctype html>\n<html lang="en">\n/);
+  assert.match(phone.slice(0, 60), /^<!doctype html>\n<html lang="en"( data-smk="phone")?>\n/);
 });
 
 test('the visible page title is the h1, with its old type and no new margin', () => {
