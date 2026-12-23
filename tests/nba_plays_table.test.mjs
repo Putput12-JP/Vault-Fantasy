@@ -53,12 +53,13 @@ test('the kit is credited and its license ships with the page', () => {
 });
 
 for (const f of ['ui/projections.template.html', 'projections.html']) {
-  test('Plays table: 25 rows, then all the rest: ' + f, () => {
+  test('Plays table: hard-capped at 25 rows: ' + f, () => {
     const A = load(f), many = Array.from({ length: 103 }, (_, i) => mk('p' + i)), n = h => (h.match(/<tr data-p/g) || []).length;
     A.NPC.tab = 'done'; let h = A.npcTable(many, {}, {});
-    assert.equal(n(h), 25); assert.match(h, /id="npcmore">Show more \(78\)</);
+    assert.equal(n(h), 25); assert.match(h, /Showing latest 25 of 103 plays/);
+    assert.doesNotMatch(h, /npcmore/, 'no expand-all button');
     A.NPC.n = Infinity; h = A.npcTable(many, {}, {});
-    assert.equal(n(h), 103); assert.match(h, /id="npcmore">Show less</);
-    assert.doesNotMatch(A.npcTable(many.slice(0, 25), {}, {}), /npcmore/, 'no button when everything already shows');
+    assert.equal(n(h), 25, 'remains capped at 25');
+    assert.doesNotMatch(A.npcTable(many.slice(0, 25), {}, {}), /Showing latest 25/, 'no cap note when 25 or fewer');
   });
 }

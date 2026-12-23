@@ -12685,14 +12685,16 @@ function nvMonitor(head){
   const g = L.geo || {}, geo = L.blocked ? 'Novig blocked the bot (' + esc(L.blocked.code) + '), so it has stopped calling Novig. Fix the cause, then turn live off and on' : g.code ? 'location check failing (' + esc(g.code) + '): no orders until it passes' : g.expiresAt ? 'location check good until ' + etFmt(Date.parse(g.expiresAt) / 1000, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
   const lab = r => r.status === 'refused' ? 'Refused' + (r.response && r.response.code ? ' (' + esc(String(r.response.code).slice(0, 30)) + ')' : r.http ? ' (HTTP ' + r.http + ')' : '')
     : r.status === 'order_sent' ? 'Sent, not confirmed' : r.status === 'filled' ? 'Filled' : r.status === 'won' ? 'Won' : r.status === 'lost' ? 'Lost' : r.status === 'no_fill' ? 'No fill' : esc(r.status);
+  const bought = rows.filter(r => r.filled > 0 && !r.failed && !r.unconfirmed);
   const line = r => { const q = r.filled && !r.failed ? r.filled : 0, px = r.avg_px != null ? r.avg_px : r.limit, res = r.settled && !r.unconfirmed ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
-    return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : res ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
+    const mult = r.size_mult && r.size_mult > 1 ? ` · ${+Number(r.size_mult).toFixed(2)}x` : '';
+    return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}${mult}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : res ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
   if (head) return `<section class="npl-p" id="nvbal"><div class="npl-ph"><h2>Novig bot balance</h2><span>Cash in the bot\u2019s own wallet, not your main Novig balance.</span></div>
     <div class="npl-k" style="--n:4">${k('Balance', W.cash == null ? DASH : usd(W.cash), cashH)}${k('Open bets', usd(openUsd), open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle'))}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused')}</div>${nvBar()}</section>`;
   const days = nvDays();
-  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot orders</h2><span>From the recorder\u2019s live record${L.last_run ? ', last lock pass ' + hm(L.last_run) : ''}. Dollars, after Novig\u2019s fee.</span></div>
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot orders</h2><span>Bought plays from the recorder\u2019s live record${L.last_run ? ', last lock pass ' + hm(L.last_run) : ''}. Dollars, after Novig\u2019s fee.</span></div>
     ${geo || skips.length ? `<div class="npl-note">${geo ? geo[0].toUpperCase() + geo.slice(1) + '.' : ''}${skips.length ? ' Last pass skipped ' + skips.length + (skips.length === 1 ? ' play' : ' plays') + ', most often: ' + esc(top) + '.' : ''}</div>` : ''}
-    ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th class="hm" title="Seconds from the lock poll to the bot pricing the play">Speed</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.slice(0, 25).map(line).join('')}</tbody></table>` : '<div class="npl-empty">No live orders yet. The bot orders at each play\u2019s lock, 15 minutes before tip.</div>'}
+    ${bought.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th class="hm" title="Seconds from the lock poll to the bot pricing the play">Speed</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${bought.slice(0, 25).map(line).join('')}</tbody></table>` : '<div class="npl-empty">No bought orders yet. The bot orders at each play\u2019s lock, 15 minutes before tip.</div>'}
     ${days.length ? `<div class="npl-ph"><h2>Balance by day</h2><span>Last reading each day. Change includes money you add or withdraw, so it is not profit.</span></div>
     <table class="npl-t"><thead><tr><th>Day</th><th>Total</th><th>Change</th><th class="hm">Cash</th><th class="hm">In open bets</th></tr></thead><tbody>${days.slice(0, 14).map(d => `<tr><td>${d.d}</td><td>${usd(d.total)}</td><td>${d.chg == null ? '<span class="dim">' + DASH + '</span>' : nplUsd(d.chg)}</td><td class="hm">${usd(d.cash)}</td><td class="hm">${usd(d.open)}</td></tr>`).join('')}</tbody></table>` : ''}</section>`;
 }
@@ -13093,7 +13095,7 @@ function npcList(all){
 function npcTable(all, BR, NV){
   const {tab, by, rows} = npcList(all), B = nvBought(), got = new Map(B.map(b => [b.id, b])); NPC.rows = rows;
   const opt = (v, l, on) => `<option value="${v}"${v === on ? ' selected' : ''}>${l}</option>`, sel = (id, l, on, o) => `<label class="npc-f"><span>${l}</span><select id="npc${id}">${o.map(([v, t]) => opt(v, t, on)).join('')}</select></label>`;
-  const body = rows.slice(0, NPC.n).map(p => {
+  const body = rows.slice(0, NPC_N).map(p => {
     const f = npcFair(p), c = npcCost(p), e = npcEdge(p), px = p.first && p.first.price || {};
     const bot = (NV[p.id] && !BR[p.id] ? '' : nplBotCell(p, BR[p.id])) + nvCell(NV[p.id]);   // an order says more than Eligible
     return `<tr data-p="${esc(p.id)}"${NPC.id === p.id ? ' aria-selected="true"' : ''}><td><button type="button" class="npc-n" aria-label="Open ${esc(p.prop.name)} ${esc(nplTxt(p))}">${nplFace(p)}<span>${esc(p.prop.name)} <small>${esc(smAb(p.prop.team))}</small></span></button></td>
@@ -13119,7 +13121,7 @@ function npcTable(all, BR, NV){
       <button type="button" class="npc-x" id="npcx"${rows.length ? '' : ' disabled'}>Export</button></div>
     <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th><th title="The stat so far against the line">Live</th>' : '<th>Result</th><th class="r">Units</th>'}<th${tab === 'open' ? '' : ' title="Bar: our fair chance. Marker: the price."'}>Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="${cols}" class="npl-empty" style="border-top:1px solid var(--border)">${empty}</td></tr>`}</tbody></table></div>
-    ${rows.length > NPC_N ? `<button type="button" class="npc-more" id="npcmore">${rows.length > NPC.n ? `Show more (${rows.length - NPC.n})` : 'Show less'}</button>` : ''}
+    ${rows.length > NPC_N ? `<div class="npl-note">Showing latest ${NPC_N} of ${rows.length} plays. Use search or filters to narrow, or Export for all ${rows.length}.</div>` : ''}
     <div class="npc-foot" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${foot}</div></section>`;
 }
 function npcOpen(id){
@@ -13178,11 +13180,11 @@ function renderPlays(){
   const BR = nplBotRows(), NV = nvRows();
   // record
   // the bot's own bets, in dollars (owner's decision, Dec 22): a pick it could not buy is not in the record. The picks have their own table below.
-  const BT = nvBought(), has = !!NVL.d, inF = b => NPL.f === 'all' || b.rule === NPL.f, rs = BT.filter(inF), st = nvStats(rs), U = NPL.unit, A = nvStats(BT);
+  const BT = nvBought(), has = !!NVL.d, inF = b => NPL.f === 'all' || b.rule === NPL.f, rs = BT.filter(inF), st = nvStats(rs), A = nvStats(BT);
   const wait = nvLiveRows().filter(r => r.unconfirmed && !r.failed).length, usd = x => '$' + x.toFixed(2);
+  const W = nvWallet(), openCost = BT.filter(b => b.status === 'open').reduce((a, b) => a + (b.cost || 0), 0);
+  const eq = W.cash == null ? null : W.cash + openCost, eqU = eq == null ? null : Math.max(1, Math.round(eq * 3) / 100);
   NPL.rs = rs;
-  const tk = (l, v, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b></div>`;
-  const tick = tk('Bought W' + MINUS + 'L', has ? A.w + MINUS + A.l : DASH) + tk('Profit', has ? nplUsd(A.u) : DASH, nplC(A.u)) + tk('ROI', A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%', nplC(A.roi)) + tk('Avg CLV', A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%', nplC(A.clv));
   const kpi = (l, v, h, c, x) => `<div class="${x || ''}"><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
   const bets = n => n + (n === 1 ? ' bet' : ' bets'), none = NVL.tried ? 'could not load' : 'loading';
   const kpis = kpi('Record', has ? `${st.w}${MINUS}${st.l}` : DASH, !has ? none : st.n ? `${(st.w / st.n * 100).toFixed(1)}% on ${st.n} settled` : 'none settled yet') +
@@ -13196,22 +13198,24 @@ function renderPlays(){
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
   const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;
-  // every pick the rules made, bought or not: it says how the rules do and is never added to the record above. Then the old rule's record, Dec 10 to 21: shown under the new one, never added to it
+  // Reference & history drawers (collapsed by default so the record area stays focused on live Novig bets)
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
   const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} ${s.n === 1 ? 'play' : 'plays'}</td></tr>`;
-  const oldHtml = oS.n ? `<section class="npl-p" id="nplold"><div class="npl-ph"><h2>Old rule, before Dec 22</h2><span>M6 Edge first, at sportsbook prices. Not in the record above</span></div>
-      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(old.filter(p => nplRule(p) === k)))).join('')}${oRow('All', oS, 1)}</tbody></table>
-      ${oLate ? `<div class="npl-note">${oLate} of these ${oS.n} plays were added after their games were over, using stored prices. The other ${oS.n - oLate} locked live.</div>` : ''}</section>` : '';
-  // archived rules: collapsed drawer under the table. Read-only history; nothing in it feeds the All row, the open list or By day.
+  const cS = nplStats(cur), pon = !!NPL.opened.pick, oon = !!NPL.opened.old, aon = !!NPL.opened.arch;
+  const sumTxt = s => s.n ? `${s.w}${MINUS}${s.l} · ${nplS(s.u, 1)}u · ${nplS(s.roi * 100, 1)}% ROI · ${s.n} ${s.n === 1 ? 'play' : 'plays'}` : '0 plays';
+  const pickDrawer = `<div class="npl-day npl-arch${pon ? ' open' : ''}" data-d="pick"><button type="button" class="npl-dh" id="nplpick" aria-expanded="${pon}" aria-controls="nplpickb"><b>EVERY PICK SINCE DEC 22</b><span class="c">${sumTxt(cS)} · flat 1u, bought or not · Not your results</span>${chev}</button><div class="npl-db" id="nplpickb"><div>
+    <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(cur.filter(p => nplRule(p) === k)))).join('')}${oRow('All', cS, 1)}</tbody></table>
+    <div class="npl-note">Every pick since Dec 22, bought or not, flat 1u at the Novig price logged at the lock. Not your results.</div></div></div></div>`;
+  const oldDrawer = oS.n ? `<div class="npl-day npl-arch${oon ? ' open' : ''}" data-d="old"><button type="button" class="npl-dh" id="nplold" aria-expanded="${oon}" aria-controls="nploldb"><b>OLD RULE, BEFORE DEC 22</b><span class="c">${sumTxt(oS)} · sportsbook prices</span>${chev}</button><div class="npl-db" id="nploldb"><div>
+    <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(old.filter(p => nplRule(p) === k)))).join('')}${oRow('All', oS, 1)}</tbody></table>
+    ${oLate ? `<div class="npl-note">M6 Edge first, at sportsbook prices. Not in the record above. ${oLate} of these ${oS.n} plays were added after their games were over, using stored prices; the other ${oS.n - oLate} locked live.</div>` : ''}</div></div></div>` : '';
   const archRows = NPL_ARCH.map(([k, n]) => ({k, n, s: nplStats(arch.filter(p => nplRule(p) === k))}));
-  const archOpen = arch.filter(p => p.status === 'open' && p.start > now - 3 * 3600).length, aon = !!NPL.opened.arch;
+  const archOpen = arch.filter(p => p.status === 'open' && p.start > now - 3 * 3600).length;
   const archBody = archRows.map(({n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${s.n ? nplS(s.u, 1) : '0.0'}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="dim hm">${s.n} settled</td></tr>`).join('');
-  const archHtml = `<div class="npl-day npl-arch${aon ? ' open' : ''}" data-d="arch"><button type="button" class="npl-dh" id="nplarch" aria-expanded="${aon}" aria-controls="nplarchb"><b>ARCHIVED RULES</b><span class="c">${archRows.length} rules · not in any table above</span>${chev}</button><div class="npl-db" id="nplarchb"><div>
+  const archDrawer = `<div class="npl-day npl-arch${aon ? ' open' : ''}" data-d="arch"><button type="button" class="npl-dh" id="nplarch" aria-expanded="${aon}" aria-controls="nplarchb"><b>ARCHIVED RULES</b><span class="c">${archRows.length} rules · not in any table above</span>${chev}</button><div class="npl-db" id="nplarchb"><div>
     <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">Sample</th></tr></thead><tbody>${archBody}</tbody></table>
     <div class="npl-note">Archived history stays preserved in the data. These rules no longer add plays: Rule C and Rebounds A were retired on Dec 19, A+ on Dec 8, 5/5 signal and Assists A- over on Dec 10, and Before rule C is the record from before Nov 3. None of it counts in the track record, the open plays list or By day.${archOpen ? ` ${archOpen} play${archOpen > 1 ? 's' : ''} from these rules ${archOpen > 1 ? 'are' : 'is'} still open and will settle into the numbers here.` : ''}</div></div></div></div>`;
-  const cS = nplStats(cur);
-  const pickHtml = `<section class="npl-p" id="nplpick"><div class="npl-ph"><h2>Every pick since Dec 22</h2><span>Bought or not, flat 1u at the Novig price logged at the lock. Not your results</span></div>
-      <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(cur.filter(p => nplRule(p) === k)))).join('')}${oRow('All', cS, 1)}</tbody></table>${archHtml}</section>`;
+  const refHtml = `<section class="npl-p" id="nplref"><div class="npl-ph"><h2>Reference &amp; history</h2><span>Model pick records and retired rules. Not in the bought track record above</span></div>${pickDrawer}${oldDrawer}${archDrawer}</section>`;
   // by day: the bot's bets
   const sett = rs.filter(r => r.status === 'won' || r.status === 'lost'), m = {};
   sett.forEach(r => (m[nplDay(r.start)] = m[nplDay(r.start)] || []).push(r));
@@ -13222,7 +13226,7 @@ function renderPlays(){
   el.innerHTML = `
     ${nvMonitor(true)}
     ${npcTable(all, BR, NV)}
-    <div class="npl-top"><div class="npl-tick">${tick}</div><div class="npl-ctl"><label class="npl-unit" title="What 1 unit is worth to you. Signed in to Vault, it also sets your Novig bot's bet size (1 to 100 dollars) from the next lock, from any device."><span>1u =</span><b style="font-weight:500">$</b><input id="nplunit" type="number" min="1" step="1" value="${U}" inputmode="decimal" aria-label="Dollar value of one unit"></label>${nplChip()}${nvChip()}</div></div>
+    <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Base unit auto-scales to 3% of live Novig wallet equity ($1 floor). Tiered 1.0x / 1.5x / 2.0x by edge, capped at 10u/night."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · 10u/night cap</span></span><div class="npl-ctl">${nvChip()}</div></div>
     ${nplFills()}
     ${nvMonitor()}
     ${nvPanel()}
@@ -13233,8 +13237,7 @@ function renderPlays(){
     <section class="npl-p"><div class="npl-ph"><h2>By day</h2><span>Bets the bot bought</span></div>
       <table class="npl-t"><thead><tr><th>Day</th><th>Bets</th><th>W${MINUS}L</th><th>Bet</th><th>Profit</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
       ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section></div>
-    ${pickHtml}
-    ${oldHtml}`;
+    ${refHtml}`;
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
   npcRail(); npcFocus(fid, fat);
@@ -13286,7 +13289,6 @@ $('v-plays').addEventListener('click', e => {
 $('v-plays').addEventListener('click', e => {
   const t = e.target.closest('#npcseg [data-t]'), r = e.target.closest('.npc-t tr[data-p]');
   if (t){ NPC.tab = t.dataset.t; NPC.n = NPC_N; if (NPC.tab === 'open' && NPC.sort === 'units') NPC.sort = 'new'; npcDraw(); const b = document.querySelector(`#npcseg [data-t="${NPC.tab}"]`); if (b) b.focus({preventScroll: true}); return; }
-  if (e.target.closest('#npcmore')){ const more = NPC.n === NPC_N; NPC.n = more ? Infinity : NPC_N; npcDraw(); if (more){ const b = document.querySelectorAll('.npc-t .npc-n')[NPC_N]; if (b) b.focus({preventScroll: true}); } else $('npc').scrollIntoView({block: 'start'}); return; }
   if (e.target.closest('#npcx')){ npcCsv(); return; }
   if (r) npcOpen(r.dataset.p);
 });
