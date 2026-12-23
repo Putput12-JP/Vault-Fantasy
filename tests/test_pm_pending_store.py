@@ -1,5 +1,6 @@
 """Sharded pending store (scripts/pm_pending_store.py)."""
 import json, os, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(os.path.dirname(HERE), "scripts")
@@ -29,7 +30,7 @@ class Store(unittest.TestCase):
     def test_round_trip(self):
         PS.save_pending(self.root, sample())
         self.assertEqual(PS.load_pending(self.root), sample())
-        self.assertEqual(sorted(os.listdir(self.root + "/pending")), ["ab.json", "cd.json"])
+        self.assertEqual(sorted(os.listdir(self.root + "/pending")), ["ab.json", "cd.json", "manifest.json"])
 
     def test_nothing_returns_empty(self):
         self.assertEqual(PS.load_pending(self.root), {})
@@ -52,14 +53,14 @@ class Store(unittest.TestCase):
 
     def test_empty_wallets_dropped(self):
         PS.save_pending(self.root, {WA: {}, WC: {"c4": {"fills": None}}})
-        self.assertEqual(os.listdir(self.root + "/pending"), ["cd.json"])
+        self.assertEqual(sorted(os.listdir(self.root + "/pending")), ["cd.json", "manifest.json"])
         self.assertEqual(PS.load_pending(self.root), {WC: {"c4": {"fills": None}}})
 
     def test_stale_shard_deleted_and_other_files_kept(self):
         PS.save_pending(self.root, sample())
         open(self.root + "/keep.txt", "w").close()
         PS.save_pending(self.root, {WC: {"c4": {"fills": None}}})
-        self.assertEqual(os.listdir(self.root + "/pending"), ["cd.json"])
+        self.assertEqual(sorted(os.listdir(self.root + "/pending")), ["cd.json", "manifest.json"])
         self.assertTrue(os.path.exists(self.root + "/keep.txt"))
 
     def test_unchanged_shard_not_rewritten(self):
@@ -80,7 +81,7 @@ class Store(unittest.TestCase):
         self.assertEqual(PS.shard_key("0xab"), "_")
         self.assertEqual(PS.shard_key(WB), "ab")
         PS.save_pending(self.root, {"odd": {"c": {"fills": None}}})
-        self.assertEqual(os.listdir(self.root + "/pending"), ["_.json"])
+        self.assertEqual(sorted(os.listdir(self.root + "/pending")), ["_.json", "manifest.json"])
         self.assertEqual(PS.load_pending(self.root), {"odd": {"c": {"fills": None}}})
 
     def test_size_guard_splits_and_loads_mixed(self):
@@ -98,6 +99,87 @@ class Store(unittest.TestCase):
         PS.save_pending(self.root, sample())                        # merged back, sub dir removed
         self.assertFalse(os.path.exists(self.root + "/pending/ab"))
         self.assertEqual(PS.load_pending(self.root), sample())
+
+    # ---------- manifest and crash safety ----------
+
+    def crash_remove(self, victim):
+        real = os.remove
+
+        def fake(path, *a, **k):
+            if os.path.abspath(path) == os.path.abspath(victim):
+                raise OSError("simulated crash")
+            return real(path, *a, **k)
+        return mock.patch.object(PS.os, "remove", side_effect=fake)
+
+    def test_manifest_lists_sorted_shards(self):
+        PS.save_pending(self.root, sample())
+        with open(self.root + "/pending/manifest.json") as f:
+            self.assertEqual(json.load(f)["shards"], ["ab.json", "cd.json"])
+        self.assertNotIn(self.root + "/pending/manifest.json", PS.shard_files(self.root))
+
+    def test_crash_deleting_stale_shard_does_not_resurrect(self):
+        PS.save_pending(self.root, sample())
+        second = {WA: sample()[WA], WB: sample()[WB]}       # cd shard fully gone
+        with self.crash_remove(self.root + "/pending/cd.json"):
+            with self.assertRaises(OSError):
+                PS.save_pending(self.root, second)
+        self.assertTrue(os.path.exists(self.root + "/pending/cd.json"))     # leftover on disk
+        self.assertEqual(PS.load_pending(self.root), second)
+        PS.save_pending(self.root, second)
+        self.assertFalse(os.path.exists(self.root + "/pending/cd.json"))
+        self.assertEqual(PS.load_pending(self.root), second)
+
+    def test_crash_deleting_stale_sub_shard(self):
+        old = PS.MAX_SHARD_BYTES
+        PS.MAX_SHARD_BYTES = 60
+        self.addCleanup(setattr, PS, "MAX_SHARD_BYTES", old)
+        PS.save_pending(self.root, sample())
+        self.assertTrue(os.path.exists(self.root + "/pending/ab/22.json"))
+        second = {WA: sample()[WA], WC: sample()[WC]}       # sub-shard ab/22 (WB) gone
+        with self.crash_remove(self.root + "/pending/ab/22.json"):
+            with self.assertRaises(OSError):
+                PS.save_pending(self.root, second)
+        self.assertTrue(os.path.exists(self.root + "/pending/ab/22.json"))
+        self.assertEqual(PS.load_pending(self.root), second)
+        PS.save_pending(self.root, second)
+        self.assertFalse(os.path.exists(self.root + "/pending/ab/22.json"))
+        self.assertEqual(PS.load_pending(self.root), second)
+
+    def test_crash_before_manifest_keeps_previous_state(self):
+        PS.save_pending(self.root, sample())
+        WE = "0xef" + "4" * 38
+        second = {WA: sample()[WA], WB: sample()[WB], WE: {"c9": {"fills": None}}}   # cd dropped, ef added
+        with mock.patch.object(PS, "write_manifest", side_effect=OSError("simulated crash")):
+            with self.assertRaises(OSError):
+                PS.save_pending(self.root, second)
+        self.assertTrue(os.path.exists(self.root + "/pending/ef.json"))     # new shard written but not listed
+        self.assertEqual(PS.load_pending(self.root), sample())
+        PS.save_pending(self.root, second)
+        self.assertEqual(PS.load_pending(self.root), second)
+        self.assertFalse(os.path.exists(self.root + "/pending/cd.json"))
+
+    def test_no_manifest_fallback_reads_every_shard(self):
+        PS.save_pending(self.root, sample())
+        os.remove(self.root + "/pending/manifest.json")
+        self.assertEqual(PS.load_pending(self.root), sample())
+
+    def test_manifest_listing_missing_shard_raises(self):
+        PS.save_pending(self.root, sample())
+        os.remove(self.root + "/pending/cd.json")
+        with self.assertRaises(RuntimeError) as cm:
+            PS.load_pending(self.root)
+        self.assertIn("cd.json", str(cm.exception))
+
+    def test_migration_from_legacy_writes_manifest(self):
+        write_legacy(self.root, sample())
+        before = PS.load_pending(self.root)
+        PS.save_pending(self.root, before)
+        self.assertFalse(os.path.exists(self.root + "/pending.json"))
+        self.assertTrue(os.path.exists(self.root + "/pending/manifest.json"))
+        after = PS.load_pending(self.root)
+        self.assertEqual(after, sample())
+        self.assertEqual(PS.counts(after), PS.counts(before))
+        self.assertEqual(PS.digest(after), PS.digest(before))
 
     def run_cli(self, *args):
         return subprocess.run([sys.executable, os.path.join(SCRIPT, "pm_pending_store.py"), *args], capture_output=True, text=True)

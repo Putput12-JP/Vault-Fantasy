@@ -7,6 +7,20 @@ by wallet into shards:
   pending/<ab>.json       wallets 0xab..., ab = the first two hex chars after 0x (lower case); other wallet names go to pending/_.json
   pending/<ab>/<cd>.json  only when one shard would pass MAX_SHARD_BYTES: split again by the next two hex chars
 
+pending/manifest.json lists exactly the valid shard paths (relative to pending/, forward slashes, sorted). It is not a shard and is never
+counted as data. save_pending() is ordered so a crash at any point loses nothing and resurrects nothing:
+
+  1. write every wanted shard (temp file plus rename)
+  2. write manifest.json (temp file plus rename); this is the commit point
+  3. delete shard files the manifest does not list
+  4. read back and compare, then remove the legacy pending.json
+
+A crash before step 2 leaves the old manifest in force. Shard files it does not list are ignored, so a shard that was added or is about
+to be removed keeps its old state. A shard rewritten in place is already new at that point, so that part of the save can show early. A
+crash during step 3 leaves stale shard files on disk, but the manifest does not list them, so load ignores them and the next save deletes
+them. load_pending() reads only the manifest's shards when a manifest exists and raises if a listed shard file is missing. With no
+manifest (shards from the earlier version of this PR) it reads every shard file.
+
 load_pending() also reads a legacy pending.json (shards win on the same wallet and condition); save_pending() writes the shards and
 then removes the legacy file.
 
@@ -16,6 +30,7 @@ usage: pm_pending_store.py migrate --root DIR [--dry-run]
 import argparse, glob, hashlib, json, os, re, sys
 
 SHARD_DIR = "pending"
+MANIFEST = "manifest.json"
 LEGACY = "pending.json"
 MAX_SHARD_BYTES = 40_000_000
 WALLET = re.compile(r"0x[0-9a-fA-F]{40}")
@@ -38,14 +53,53 @@ def merge(into, part):
         into.setdefault(w, {}).update(conds)
 
 
+def manifest_path(root):
+    return os.path.join(root, SHARD_DIR, MANIFEST)
+
+
 def shard_files(root):
+    """Every shard file on disk (the manifest is not a shard)."""
     d = os.path.join(root, SHARD_DIR)
-    return sorted(glob.glob(os.path.join(d, "*.json")) + glob.glob(os.path.join(d, "*", "*.json")))
+    found = glob.glob(os.path.join(d, "*.json")) + glob.glob(os.path.join(d, "*", "*.json"))
+    return sorted(fn for fn in found if fn != manifest_path(root))
+
+
+def read_manifest(root):
+    """Absolute shard paths listed by the manifest, or None when there is no manifest."""
+    try:
+        with open(manifest_path(root)) as f:
+            listed = json.load(f)["shards"]
+    except FileNotFoundError:
+        return None
+    base = os.path.join(root, SHARD_DIR)
+    out = []
+    for rel in listed:
+        parts = rel.split("/")
+        if rel.startswith("/") or ".." in parts or "" in parts:
+            raise RuntimeError("pending manifest lists an invalid shard path: %r" % rel)
+        out.append(os.path.join(base, *parts))
+    return out
+
+
+def write_manifest(root, rels):
+    path = manifest_path(root)
+    data = dumps(dict(shards=sorted(r.replace(os.sep, "/") for r in rels)))
+    tmp = path + ".tmp"
+    with open(tmp, "wb") as f:
+        f.write(data)
+    os.replace(tmp, path)
 
 
 def load_shards(root):
+    listed = read_manifest(root)
+    if listed is None:
+        listed = shard_files(root)
+    else:
+        missing = [os.path.relpath(fn, root) for fn in listed if not os.path.exists(fn)]
+        if missing:
+            raise RuntimeError("pending manifest lists missing shard files: %s" % ", ".join(missing))
     out = {}
-    for fn in shard_files(root):
+    for fn in listed:
         with open(fn) as f:
             merge(out, json.load(f))
     return out
@@ -98,6 +152,7 @@ def save_pending(root, pend):
         with open(tmp, "wb") as f:
             f.write(data)
         os.replace(tmp, path)
+    write_manifest(root, files)
     want = {os.path.join(base, rel) for rel in files}
     for fn in shard_files(root):
         if fn not in want:
@@ -132,6 +187,9 @@ def report_files(root):
         sizes[legacy] = os.path.getsize(legacy)
     for fn, n in sorted(sizes.items()):
         print("  %s  %d bytes" % (os.path.relpath(fn, root), n))
+    manifest = manifest_path(root)
+    if os.path.exists(manifest):
+        print("  %s  %d bytes (manifest, not data)" % (os.path.relpath(manifest, root), os.path.getsize(manifest)))
     print("files: %d  largest: %d bytes" % (len(sizes), max(sizes.values(), default=0)))
 
 
