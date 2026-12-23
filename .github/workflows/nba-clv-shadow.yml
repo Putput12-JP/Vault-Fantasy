@@ -18,7 +18,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
@@ -36,13 +36,21 @@ jobs:
         run: python3 -I nba/scripts/clv_shadow.py --dir=nba-data
       - name: Commit if changed
         run: |
+          rm -rf nba-data
           git config user.name  "vault-bot"
           git config user.email "vault-bot@users.noreply.github.com"
           git add nba/data/clv_shadow.json
           if git diff --cached --quiet; then echo "Nothing changed."; exit 0; fi
           git commit -q -m "nba: closing-line shadow $(date -u +%Y-%m-%d) [skip ci]"
-          for i in 1 2 3 4; do
-            git pull -q --rebase && git push -q && exit 0
+          OURS=$(git rev-parse HEAD)
+          for i in 1 2 3 4 5 6; do
+            timeout 120 git fetch -q --depth=1 origin main || { sleep $((i * 5)); continue; }
+            git reset -q --hard FETCH_HEAD
+            git checkout -q "$OURS" -- nba/data/clv_shadow.json
+            git add nba/data/clv_shadow.json
+            git diff --cached --quiet && { echo "Nothing changed on tip."; exit 0; }
+            git commit -q -m "nba: closing-line shadow $(date -u +%Y-%m-%d) [skip ci]"
+            timeout 120 git push -q origin HEAD:main && exit 0
             sleep $((i * 5))
           done
           echo "push failed" && exit 1
