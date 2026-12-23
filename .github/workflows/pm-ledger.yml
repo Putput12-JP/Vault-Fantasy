@@ -37,7 +37,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Unit tests
-        run: python3 -m unittest tests.test_pm_ledger tests.test_pm_ledger_integrity tests.test_pm_pending_store tests.test_pm_start_guard_threadsafe
+        run: python3 -m unittest tests.test_pm_ledger tests.test_pm_ledger_integrity tests.test_pm_pending_store tests.test_pm_start_guard_threadsafe tests.test_pm_archive_games tests.test_pm_pending_callers
       - name: Check out sharp-history
         run: |
           if git ls-remote --exit-code --heads origin sharp-history >/dev/null 2>&1; then

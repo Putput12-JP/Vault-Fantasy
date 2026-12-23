@@ -42,6 +42,16 @@ class Store(unittest.TestCase):
         self.assertFalse(os.path.exists(self.root + "/pending.json"))
         self.assertEqual(PS.load_pending(self.root), sample())
 
+    def test_read_back_mismatch_raises_and_keeps_legacy(self):
+        write_legacy(self.root, sample())
+        pend = PS.load_pending(self.root)
+        with mock.patch.object(PS, "load_shards", return_value={WA: {"c1": {"fills": None}}}):
+            with self.assertRaises(RuntimeError):
+                PS.save_pending(self.root, pend)
+        self.assertTrue(os.path.exists(self.root + "/pending.json"))
+        with open(self.root + "/pending.json") as f:
+            self.assertEqual(json.load(f), sample())
+
     def test_shards_override_legacy(self):
         write_legacy(self.root, {WA: {"c1": {"fills": None}, "old": {"fills": None}}, "0xlegacy": {"x": {"fills": None}}})
         os.makedirs(self.root + "/pending")
