@@ -1,0 +1,77 @@
+{
+ "read_on": "2026-12-23",
+ "cohorts": {
+  "O1": {
+   "rows": 3794,
+   "games": 385,
+   "hit": 0.5865,
+   "ci95": [
+    0.5661,
+    0.6064
+   ],
+   "priced_rows": 2332,
+   "units_per_priced_row": 0.0045,
+   "verdict": "WORKS"
+  },
+  "O2": {
+   "rows": 7754,
+   "games": 391,
+   "hit": 0.5542,
+   "ci95": [
+    0.5386,
+    0.5694
+   ],
+   "priced_rows": 5846,
+   "units_per_priced_row": -0.0422,
+   "verdict": "WORKS"
+  },
+  "O3": {
+   "rows": 3413,
+   "games": 375,
+   "hit": 0.4823,
+   "ci95": [
+    0.462,
+    0.503
+   ],
+   "priced_rows": 2619,
+   "units_per_priced_row": -0.0416,
+   "verdict": "FAILS"
+  },
+  "U1": {
+   "rows": 1455,
+   "games": 352,
+   "hit": 0.6357,
+   "ci95": [
+    0.6015,
+    0.6702
+   ],
+   "priced_rows": 758,
+   "units_per_priced_row": 0.0303,
+   "verdict": "WORKS"
+  },
+  "A_over": {
+   "rows": 15203,
+   "games": 392,
+   "hit": 0.5311,
+   "ci95": [
+    0.518,
+    0.5439
+   ],
+   "priced_rows": 9160,
+   "units_per_priced_row": -0.0387,
+   "verdict": "inconclusive"
+  },
+  "A_under": {
+   "rows": 23929,
+   "games": 392,
+   "hit": 0.54,
+   "ci95": [
+    0.529,
+    0.5507
+   ],
+   "priced_rows": 14257,
+   "units_per_priced_row": -0.0372,
+   "verdict": "WORKS"
+  }
+ }
+}
