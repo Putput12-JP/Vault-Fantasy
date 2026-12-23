@@ -112,7 +112,9 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     f = play.get('first') or {}
     fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
     ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
-    buf = cfg.get('fair_buffer', 0.0) if ceiling_src == 'fair' else 0.0
+    tc = (cfg.get('triggers') or {}).get(trg) or {}
+    raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)
+    buf = C.buffer_of(raw_buf) if ceiling_src == 'fair' else 0.0
     if play.get('first_order') and ceiling_src == 'fair' and night_of(play['start']) in FIRST_ORDER_NIGHTS:
         buf, ceiling_src = FIRST_ORDER_OVER, FIRST_ORDER
     ceiling = min(ceiling + buf, 1.0)

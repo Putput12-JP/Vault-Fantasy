@@ -9,8 +9,8 @@
   "caps_units": {"per_play": 2.0, "per_market": 2.0, "per_night": 6.0, "open": 6.0},
   "triggers": {
     "rule_c": {"enabled": false, "markets": ["pts", "pra"], "weight": 1},
-    "m6_edge": {"enabled": true, "markets": ["pts", "reb", "3pm", "pra", "pr", "pa", "ra"], "weight": 1},
+    "m6_edge": {"enabled": true, "markets": ["pts", "reb", "3pm", "pra", "pr", "pa", "ra"], "weight": 1, "fair_buffer": 0.0},
     "reb_a": {"enabled": false, "weight": 1},
-    "preset7": {"enabled": true, "weight": 1}
+    "preset7": {"enabled": true, "weight": 1, "fair_buffer": 0.02}
   }
 }
