@@ -1,28 +1,30 @@
 {
-  "enabled": true,
+  "enabled": false,
   "since": "2026-10-26",
+  "demoted_on": "2026-12-23",
+  "demoted_reason": "All 6 stats hit DEMOTE on their registered forward reads (nba/data/matchup_forward.json, nba/data/xstat_forward.json): 3pm -0.0031 (t -1.77), ast -0.0161 (t -3.17, crossed -2.5 early-stop), pts -0.0102 (t -1.23), reb -0.0013 (t -1.58), stl +0.00072 (t +0.98 < 1.65), tov +0.00032 (t +0.26 < 1.65).",
   "clip": [
     0.7,
     1.3
   ],
   "stats": {
     "3pm": {
-      "beta": 0.881,
+      "beta": 0.0,
       "index": "own 3-point shot mix against the opponent's 3-point allowance (corner and above the break)"
     },
     "ast": {
-      "beta": 0.778,
+      "beta": 0.0,
       "index": "own assist-location mix against the opponent's assists allowed by location"
     },
     "pts": {
       "team_terms": [
         {
           "index": "P_vol",
-          "beta": 0.6845
+          "beta": 0.0
         },
         {
           "index": "P_eff",
-          "beta": 0.7
+          "beta": 0.0
         }
       ],
       "index": "the opponent's field-goal attempts allowed per 48 and field-goal points allowed per attempt, each against the league (data/team_allowance.json)"
@@ -31,7 +33,7 @@
       "team_terms": [
         {
           "index": "R_miss",
-          "beta": 0.259
+          "beta": 0.0
         }
       ],
       "index": "misses per 48 in the opponent's games against the league (data/team_allowance.json)"
@@ -40,11 +42,11 @@
       "team_terms": [
         {
           "index": "Pace",
-          "beta": -0.0515
+          "beta": 0.0
         },
         {
           "index": "S_tov",
-          "beta": 0.6818
+          "beta": 0.0
         }
       ],
       "index": "pace and the opponent's turnovers committed per 48 (data/team_allowance.json); extras are display-only"
@@ -53,17 +55,17 @@
       "team_terms": [
         {
           "index": "Pace",
-          "beta": -0.4652
+          "beta": 0.0
         },
         {
           "index": "T_forced",
-          "beta": 0.7917
+          "beta": 0.0
         }
       ],
       "index": "pace and the turnovers the opponent's defense forces per 48 (data/team_allowance.json); extras are display-only"
     }
   },
-  "source": "nba/docs/matchup-volume-corrected-results.md: slopes fitted on 2024-25 and frozen (3PM 0.881, AST 0.778); on 2025-26 they cut volume error (3PM t 3.59, AST t 3.88) while a random-defense control did not. Confirmation is the 2026-27 forward read in nba/docs/matchup-live.md. Points and rebounds: nba/docs/matchup-points-rebounds-results.md (slopes fitted on 2024-25 and frozen; points use the registered joint pair 0.6845 and 0.700). Steals and turnovers: nba/docs/matchup-stl-blk-tov-results.md, wiring in nba/docs/matchup-extras-wiring.md (joint pace + matchup slopes fitted on 2024-25, frozen).",
+  "source": "nba/docs/matchup-volume-corrected-results.md: slopes fitted on 2024-25 and frozen (3PM 0.881, AST 0.778); on 2025-26 they cut volume error (3PM t 3.59, AST t 3.88) while a random-defense control did not. Confirmation was the 2026-27 forward read in nba/docs/matchup-live.md (DEMOTE 2026-12-23). Points and rebounds: nba/docs/matchup-points-rebounds-results.md (0.6845, 0.700, 0.259; DEMOTE 2026-12-23). Steals and turnovers: nba/docs/matchup-stl-blk-tov-results.md, wiring in nba/docs/matchup-extras-wiring.md (DEMOTE 2026-12-23).",
   "kill_switch": "set enabled to false (the nba-daily job re-renders the page and the recorder reads this file on its next poll)",
   "since_pts_reb": "2026-10-27",
   "since_extras": "2026-10-27"
