@@ -6,12 +6,12 @@ import vm from 'node:vm';
 
 const src = f => fs.readFileSync(new URL('../nba/' + f, import.meta.url), 'utf8');
 const BEST = 1797919200, NOW = Date.now() / 1000;
-const BOUGHT = [{ id: 'a', status: 'won', units: 4.39, cost: 5 }, { id: 'e', status: 'open', units: 0, cost: 5 }];
+const BOUGHT = [{ id: 'a', status: 'won', units: 4.39, cost: 5, paid: .5325, px: .525, toWin: 4.39 }, { id: 'e', status: 'open', units: 0, cost: 6, paid: .5702, px: .5628, toWin: 4.52 }];
 function load(f) {
   const h = src(f), a = h.indexOf('const NPC_N ='), b = h.indexOf('function renderPlays(){');
   assert.ok(a > 0 && b > a, 'table code present in ' + f);
   const ctx = { MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
-    esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, smAb: String,
+    esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, stAmOf: p => p >= .5 ? Math.round(-100 * p / (1 - p)) : Math.round(100 * (1 - p) / p), smAb: String,
     nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplDay: t => Math.floor(t / 86400), nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), NVL: { d: {} }, nvBought: () => BOUGHT,
     nvStats: bs => { const s = bs.filter(b => b.status !== 'open'), w = s.filter(b => b.status === 'won').length, u = s.reduce((t, b) => t + b.units, 0), c = s.reduce((t, b) => t + b.cost, 0); return { n: s.length, w, l: s.length - w, u, roi: c ? u / c : null }; }, SMP: {}, $: () => null, document: { addEventListener() {} }, NPL_LBL: { reb: 'Reb', ast: 'Ast' }, etFmt: () => '8 PM',
     nplStats: rs => { const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((t, r) => t + r.units, 0); return { n: s.length, w, l: s.length - w, u, roi: s.length ? u / s.length : null }; } };
@@ -30,7 +30,10 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     let h = A.npcTable(ALL, {}, {});
     assert.match(h, /data-t="open" aria-pressed="true"/, 'open plays first when there are any');
     assert.match(h, /BOT/); assert.equal((h.match(/<tr data-p/g) || []).length, 1);
+    assert.match(h, />Bought at<[^]*>To win</); assert.match(h, />-133<\/td>/); assert.match(h, />\$4\.52<\/td>/); assert.match(h, /npc-mb">-133, to win \$4\.52</);
+    assert.equal((h.match(/<th[ >]/g) || []).length, (h.match(/<tr data-p="e"[^]*?<\/tr>/)[0].match(/<td/g) || []).length, 'open tab: as many headers as cells');
     A.NPC.tab = 'done'; h = A.npcTable(ALL, {}, {});
+    assert.equal((h.match(/has not bought this/g) || []).length, 6, 'a play the bot did not buy shows no bought price or win');
     assert.equal((h.match(/<tr data-p/g) || []).length, 4);
     assert.match(h, /Not stored/);
     assert.match(h, /new rule <b>1-1<\/b>/); assert.match(h, /old rule <b>2-0<\/b>/);

@@ -3196,6 +3196,11 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npv em{font-style:normal;color:color-mix(in srgb,var(--c) 72%,var(--fg))}
 .npv-b{display:block;width:52px;height:5px;margin-left:6px;border-radius:3px;background:var(--border2);overflow:hidden}.npv-b u{display:block;height:100%;border-radius:3px;background:var(--c);transition:width 400ms var(--ease-rail,cubic-bezier(.32,.72,0,1))}
 .npc-t td.lv{padding-top:6px;padding-bottom:6px}
+.npc-mb{display:none}
+/* too narrow for the two bet columns: the bet goes under its tag instead of making the table scroll sideways */
+.npc-w{container-type:inline-size}
+@container (max-width:1250px){.npc-t th,.npc-t td{padding:0 7px}}
+@container (max-width:1084px){.npc-t .npc-by{display:none}.npc-t td:has(.npc-mb){padding-top:6px;padding-bottom:6px}.npc-mb{display:block;margin:3px 0 4px;font-size:12px;color:var(--fg2)}}
 .npv.big{display:grid;gap:10px;font-size:15px}.npv.big b{font-size:28px;letter-spacing:-.02em}.npv.big .npv-b{width:100%;height:8px;margin:0}
 .npc-foot{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--border)}
 .npc-foot div{padding:12px 16px;border-left:1px solid var(--border);font:500 13px var(--font-sans);color:var(--fg2);min-width:0}
@@ -15889,13 +15894,14 @@ function nvGrade(r, p){
 const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all || []).concat(SMP.rows || []).forEach(p => { m[p.id] = p; }); return m; };
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
+// paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
 const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset'};
 function nvBought(){
   const P = nvPlays();
   return nvLiveRows().filter(r => r.filled > 0 && !r.failed && !r.unconfirmed).map(r => {
     const p = P[r.play_id], c = p && p.close && p.close.p, paid = r.avg_px != null && r.avg_fee != null ? r.avg_px + r.avg_fee : null;
     return {id: r.play_id, rule: r.rule || NV_TRG[r.trigger] || r.trigger, start: r.start, status: r.settled ? r.result : 'open', units: r.settled && r.result !== 'void' ? r.pnl_usd || 0 : 0, cost: r.cost_usd || 0,
-      clv: c && paid ? c / paid - 1 : null, prop: {name: r.name}};
+      clv: c && paid ? c / paid - 1 : null, paid, px: r.avg_px, toWin: paid != null ? r.filled * (1 - paid) / 100 : null, prop: {name: r.name}};
   });
 }
 function nvStats(bs){
@@ -16350,12 +16356,15 @@ function npcTable(all, BR, NV){
   const body = rows.slice(0, NPC_N).map(p => {
     const f = npcFair(p), c = npcCost(p), e = npcEdge(p), px = p.first && p.first.price || {};
     const bot = (NV[p.id] && !BR[p.id] ? '' : nplBotCell(p, BR[p.id])) + nvCell(NV[p.id]);   // an order says more than Eligible
+    const b = got.get(p.id), am = b && b.paid != null ? nplAm(stAmOf(b.paid)) : '', win = b && b.toWin != null ? '$' + b.toWin.toFixed(2) : '', none = `<span class="dim" title="The bot has not bought this">${DASH}</span>`;
+    const buy = `<td class="r hm npc-by"${am ? ` title="${(b.px * 100).toFixed(1)}\u00a2 a contract before the fee"` : ''}>${am || none}</td><td class="r hm npc-by"${win ? ` title="Profit if it wins, after the fee, on $${b.cost.toFixed(2)}"` : ''}>${win || none}</td>`;
+    const mob = am ? `<small class="npc-mb">${am}, to win ${win}</small>` : '';      // narrow tables hide the two columns, so the bet goes under its tag
     return `<tr data-p="${esc(p.id)}"${NPC.id === p.id ? ' aria-selected="true"' : ''}><td><button type="button" class="npc-n" aria-label="Open ${esc(p.prop.name)} ${esc(nplTxt(p))}">${nplFace(p)}<span>${esc(p.prop.name)} <small>${esc(smAb(p.prop.team))}</small></span></button></td>
-      <td>${esc(nplTxt(p))}</td><td class="hm">${npcRules(p)}</td><td class="r">${nplAm(px.am)}</td>${tab === 'open' ? `<td class="r">${bot}</td><td class="lv" data-lv="${esc(p.id)}">${npvCell(p)}</td>` : `<td>${npcRes(p)}${got.has(p.id) ? ' ' + npcTag('Bought', 'blue') : ''}</td><td class="r hm ${nplC(p.units)}">${p.status === 'void' ? DASH : nplS(p.units || 0, 2) + 'u'}</td>`}
+      <td>${esc(nplTxt(p))}</td><td class="hm">${npcRules(p)}</td><td class="r">${nplAm(px.am)}</td>${tab === 'open' ? `<td class="r">${bot}${mob}</td>${buy}<td class="lv" data-lv="${esc(p.id)}">${npvCell(p)}</td>` : `<td>${npcRes(p)}${got.has(p.id) ? ' ' + npcTag('Bought', 'blue') : ''}${mob}</td>${buy}<td class="r hm ${nplC(p.units)}">${p.status === 'void' ? DASH : nplS(p.units || 0, 2) + 'u'}</td>`}
       <td class="hm">${f == null ? '<span class="dim">Not stored</span>' : (tab === 'open' ? '' : npcSeg(f, 14, c) + ' ') + npcPct(f)}</td><td class="r hm ${nplC(e)}">${e == null ? DASH : npcPts(e)}</td>
       <td class="hm">${tab === 'open' ? (nplDay(p.start) === nplDay(Date.now() / 1000) ? '' : nplLbl(p.start) + ', ') + nplClk(p.start) : nplLbl(p.start)}</td></tr>`;
   }).join('');
-  const cols = 9, any = NPC.q || NPC.rule !== 'all' || NPC.per !== 'all';
+  const cols = 11, any = NPC.q || NPC.rule !== 'all' || NPC.per !== 'all';
   const empty = any ? 'No plays match these filters.' : tab === 'open' ? 'No open plays yet. Plays lock 15 minutes before each tip.' : 'No settled plays yet.';
   // the records are never added together (owner's decision, Dec 22): when more than one is in view the footer shows them side by side
   const rec = rs => { const s = nplStats(rs); return s.n ? `<b>${s.w}${MINUS}${s.l}</b><b class="${nplC(s.u)}">${nplS(s.u, 1)}u</b>${nplS(s.roi * 100, 1)}% ROI, ${s.n} ${s.n === 1 ? 'play' : 'plays'}` : '<b>None settled</b>'; };
@@ -16371,7 +16380,7 @@ function npcTable(all, BR, NV){
       ${sel('rule', 'Rule', NPC.rule, NPL_RULES.map(([k, l]) => [k, k === 'all' ? 'Any' : l]))}
       ${sel('per', 'Show', NPC.per, [['all', 'All picks'], ['bot', 'Bought'], ['new', 'Since Dec 22'], ['old', 'Before Dec 22']])}
       <button type="button" class="npc-x" id="npcx"${rows.length ? '' : ' disabled'}>Export</button></div>
-    <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th><th title="The stat so far against the line">Live</th>' : '<th>Result</th><th class="r">Units</th>'}<th${tab === 'open' ? '' : ' title="Bar: our fair chance. Marker: the price."'}>Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
+    <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th>' : '<th>Result</th>'}<th class="r npc-by" title="The price the bot paid on Novig, fee included">Bought at</th><th class="r npc-by" title="Profit if the bet wins, after the fee">To win</th>${tab === 'open' ? '<th title="The stat so far against the line">Live</th>' : '<th class="r">Units</th>'}<th${tab === 'open' ? '' : ' title="Bar: our fair chance. Marker: the price."'}>Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="${cols}" class="npl-empty" style="border-top:1px solid var(--border)">${empty}</td></tr>`}</tbody></table></div>
     ${rows.length > NPC_N ? `<div class="npl-note">Showing latest ${NPC_N} of ${rows.length} plays. Use search or filters to narrow, or Export for all ${rows.length}.</div>` : ''}
     <div class="npc-foot" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${foot}</div></section>`;
@@ -16379,7 +16388,7 @@ function npcTable(all, BR, NV){
 function npcOpen(id){
   const p = (SMP.play || []).find(x => x.id === id), d = $('npcsheet'); if (!p || !d) return;
   NPC.id = id;
-  const f = npcFair(p), c = npcCost(p), e = npcEdge(p), fst = p.first || {}, px = fst.price || {}, br = nplBotRows()[id], nv = nvRows()[id], U = NPL.unit;
+  const f = npcFair(p), c = npcCost(p), e = npcEdge(p), fst = p.first || {}, px = fst.price || {}, br = nplBotRows()[id], nv = nvRows()[id], bt = nvBought().find(b => b.id === id), U = NPL.unit;
   const cell = (l, v, k) => `<div><small>${l}</small><b class="${k || ''}">${v}</b></div>`;
   const shop = Array.isArray(px.shop) ? px.shop : [];
   const bar = (l, v, col) => `<div class="npc-l"><span>${l}</span><span>${npcPct(v)}</span></div><div style="--c:${col}">${npcSeg(v, 50)}</div>`;
@@ -16390,7 +16399,7 @@ function npcOpen(id){
     <div class="npc-s"><h3>Price against our fair</h3>${f == null ? '<p class="m" style="margin:0">No fair chance was stored for this play' + (nplRule(p) === 'nba-7preset' ? '. 7 Presets picks on its presets, not on an edge' : '') + '.</p>' + (c == null ? '' : bar('Chance the price implies', c, 'var(--fg2)'))
       : `<div class="npc-big ${nplC(e)}">${e == null ? DASH : npcPts(e)}</div><p>Our fair chance minus what the price implies</p>${bar('Our fair chance', f, 'var(--up)')}${c == null ? '' : bar('Chance the price implies', c, 'var(--fg2)')}`}</div>
     ${npcDone(p) ? `<div class="npc-s"><h3>Result</h3><div class="npc-g">${cell('Actual', p.actual == null ? DASH : p.actual + ' (line ' + p.prop.line + ')')}${cell('Units', p.status === 'void' ? 'Void' : nplS(p.units || 0, 2) + 'u', nplC(p.units))}${cell('If $' + U + ' a unit', p.status === 'void' ? '$0.00' : nplUsd((p.units || 0) * U), nplC(p.units))}${cell('Against the close', p.clv == null ? 'No close stored' : nplS(p.clv * 100, 1) + '%', nplC(p.clv))}</div></div>` : ''}
-    <div class="npc-s"><h3>Novig bot</h3>${nv ? `<div class="npc-g">${cell('Order', nvCell(nv).replace(/<[^>]+>/g, '').trim() || DASH)}${cell('Cost', nv.cost_usd == null ? DASH : '$' + nv.cost_usd.toFixed(2))}${cell('Average price', nv.avg_px == null ? DASH : (nv.avg_px * 100).toFixed(1) + '\u00a2')}${nv.mode === 'live' && nv.settled && !nv.unconfirmed ? cell('Profit', nv.pnl_unknown ? 'Not known' : nplUsd(nv.pnl_usd || 0), nplC(nv.pnl_usd)) : ''}</div>` : '<p class="m" style="margin:0">No order on record for this play.</p>'}${br ? `<p class="m">Polymarket bot: ${nplBotCell(p, br).replace(/<[^>]+>/g, '')}</p>` : ''}</div>
+    <div class="npc-s"><h3>Novig bot</h3>${nv ? `<div class="npc-g">${cell('Order', nvCell(nv).replace(/<[^>]+>/g, '').trim() || DASH)}${cell('Cost', nv.cost_usd == null ? DASH : '$' + nv.cost_usd.toFixed(2))}${cell('Average price', nv.avg_px == null ? DASH : (nv.avg_px * 100).toFixed(1) + '\u00a2')}${bt && bt.paid != null ? cell('Bought at, with fee', nplAm(stAmOf(bt.paid))) + cell('To win', '$' + bt.toWin.toFixed(2)) : ''}${nv.mode === 'live' && nv.settled && !nv.unconfirmed ? cell('Profit', nv.pnl_unknown ? 'Not known' : nplUsd(nv.pnl_usd || 0), nplC(nv.pnl_usd)) : ''}</div>` : '<p class="m" style="margin:0">No order on record for this play.</p>'}${br ? `<p class="m">Polymarket bot: ${nplBotCell(p, br).replace(/<[^>]+>/g, '')}</p>` : ''}</div>
     ${(p.presets || []).length ? `<div class="npc-s"><h3>Presets matched</h3>${p.presets.map(x => npcTag(x.replace(/_/g, ' '), 'violet')).join('')}</div>` : ''}
     ${(fst.cautions || []).length ? `<div class="npc-s"><h3>Cautions stored with the play</h3><ul>${fst.cautions.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}`;
   if (!d.open) d.showModal();
@@ -16399,7 +16408,7 @@ function npcOpen(id){
 function npcCsv(){
   const got = new Map(nvBought().map(b => [b.id, b]));
   const q = x => { let s = x == null ? '' : String(x); if (/^[=+\-@]/.test(s) && isNaN(s)) s = "'" + s; return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
-  const out = [['Date', 'Player', 'Team', 'Play', 'Rule', 'Record', 'American price', 'Implied', 'Book', 'Our fair', 'Edge', 'Status', 'Actual', 'Units', 'CLV', 'Bought cost $', 'Bought P&L $']].concat(NPC.rows.map(p => [nplDay(p.start), p.prop.name, p.prop.team, nplTxt(p), NPL_RN[nplRule(p)], nplOld(p) ? 'Before Dec 22' : 'Since Dec 22', p.first.price && p.first.price.am, npcCost(p), npcBook(p), npcFair(p), npcEdge(p) == null ? null : +npcEdge(p).toFixed(4), p.status, p.actual, p.units, p.clv].concat((b => b ? [b.cost, b.status === 'won' || b.status === 'lost' ? +b.units.toFixed(2) : ''] : ['', ''])(got.get(p.id)))));
+  const out = [['Date', 'Player', 'Team', 'Play', 'Rule', 'Record', 'American price', 'Implied', 'Book', 'Our fair', 'Edge', 'Status', 'Actual', 'Units', 'CLV', 'Bought cost $', 'Bought P&L $', 'Bought at', 'To win $']].concat(NPC.rows.map(p => [nplDay(p.start), p.prop.name, p.prop.team, nplTxt(p), NPL_RN[nplRule(p)], nplOld(p) ? 'Before Dec 22' : 'Since Dec 22', p.first.price && p.first.price.am, npcCost(p), npcBook(p), npcFair(p), npcEdge(p) == null ? null : +npcEdge(p).toFixed(4), p.status, p.actual, p.units, p.clv].concat((b => b ? [b.cost, b.status === 'won' || b.status === 'lost' ? +b.units.toFixed(2) : '', b.paid == null ? '' : stAmOf(b.paid), b.toWin == null ? '' : +b.toWin.toFixed(2)] : ['', '', '', ''])(got.get(p.id)))));
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([out.map(r => r.map(q).join(',')).join('\n')], {type: 'text/csv'})); a.download = 'vault-nba-plays-' + nplDay(Date.now() / 1000) + '.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 // Redraw only the table, so typing in the search box keeps its place.
