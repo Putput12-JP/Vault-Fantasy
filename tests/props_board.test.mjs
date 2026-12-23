@@ -67,6 +67,7 @@ function loadPBX(trData) {
     matchMedia: () => ({ matches: false, addEventListener() {} }), fetch: () => Promise.reject(new Error('no net')),
     document: { head: { appendChild() {} }, createElement: () => ({}), getElementById: () => null, addEventListener() {} } };
   ctx.amP = a => { a = +a; return a > 0 ? 100 / (a + 100) : -a / (-a + 100); };     // page global (template)
+  ctx.GL = { current_season: 2027 }; ctx.gval = (g, s) => g[{ pts: 6, reb: 7, ast: 8, '3pm': 9 }[s]];
   if (trData !== undefined) ctx.TRANKS0 = trData;
   ctx.window = ctx; vm.createContext(ctx); vm.runInContext(PB_SRC, ctx);
   return ctx.PBX._t;
@@ -167,8 +168,43 @@ test('MPRESETS mirror PRESET_DEFS in scripts/build_prop_grades.py: same order, s
     assert.equal(p.side || null, side, id + ' side');
     assert.deepEqual(JSON.parse(JSON.stringify(p.f)), {
       grade: gr || null, sig: sig || 'any', agree: ag || null, lvl: lv || null, minEdge: ed == null ? null : Math.round(ed * 100), maxEdge: emax == null ? null : Math.round(emax * 100),
-      oMin: odds ? am(odds[0]) : '', oMax: odds ? am(odds[1]) : '', oppFav: !!soft, moved: moved ? 'with' : 'any', paceL10: pace || null }, id + ' filters');
+      oMin: odds ? am(odds[0]) : '', oMax: odds ? am(odds[1]) : '', oppFav: !!soft, moved: moved ? 'with' : 'any', paceL10: pace || null, mktMin: null, mktMax: null, s0Min: null, startMax: null, mpgMax: null }, id + ' filters');
   });
+});
+
+test('NPRESETS mirror NEW_PRESET_DEFS and stay out of the 7-preset suite', () => {
+  const py = spawnSync('python3', ['-c', 'import json,sys; sys.path.insert(0, "nba/scripts"); import build_prop_grades as G; print(json.dumps(G.NEW_PRESET_DEFS))'],
+    { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', env: process.env });
+  assert.equal(py.status, 0, py.stderr);
+  const defs = JSON.parse(py.stdout), T = loadPBX(null), js = Object.values(T.NPRESETS).flat(), suite = Object.values(T.MPRESETS).flat().map(p => p.id);
+  assert.deepEqual(js.map(p => p.id), defs.map(d => d.id));
+  const pct = v => v == null ? null : Math.round(v * 100);
+  defs.forEach((d, i) => { const p = js[i];
+    assert.equal(p.st, d.stat); assert.equal(p.side, d.side); assert.ok(!suite.includes(p.id)); assert.ok(p.isNew); assert.match(p.tip, /untested/); assert.ok(!/—|–/.test(p.lbl + p.tip));
+    assert.deepEqual(JSON.parse(JSON.stringify(p.f)), { ...JSON.parse(JSON.stringify(Object.fromEntries(T.PKEYS.map(k => [k, T.FDEF[k]])))),
+      oppFav: !!d.soft, mktMin: pct(d.mkt), mktMax: pct(d.mkt_max), s0Min: pct(d.s0), startMax: pct(d.start_max), mpgMax: d.mpg_max ?? null }, d.id + ' filters');
+    Object.assign(T.S.f, T.FDEF, p.f); T.S.stat = p.st; T.S.side = p.side; assert.ok(T.presetOn(p));
+    assert.equal(Object.values(T.ALL_PRESETS).filter(q => T.presetOn(q)).length, 1, d.id + ' lights only itself');
+  });
+});
+
+test('market chance, season hit rate, starts and minutes filters: edges pass, missing numbers fail', () => {
+  const T = loadPBX(null);
+  // game-log row: day, season, opp, home, playoff, min, pts, reb, ast, 3pm, ... start at 21
+  const g = (reb, min, start, season = 2027, playoff = 0) => { const z = Array(22).fill(0); z[1] = season; z[4] = playoff; z[5] = min; z[7] = reb; z[21] = start; return z; };
+  const row = (logs, mkt = 0.4) => { const x = mkRow('u', null, null); x.r.e.s = 'reb'; x.r.line = 4.5; x.r.mkt = mkt; x.r._logs = { all: logs }; return x; };
+  const logs = [...Array(6)].map(() => g(3, 20, 0)).concat([...Array(4)].map(() => g(6, 30, 1)));     // 6 of 10 under 4.5, 24 minutes, 4 starts
+  assert.deepEqual(JSON.parse(JSON.stringify(T.useOf(row(logs)))), { hit: 0.6, mpg: 24, st10: 0.4 });
+  assert.ok(pass(T, { s0Min: 60 }, row(logs))); assert.ok(!pass(T, { s0Min: 70 }, row(logs)));
+  assert.ok(pass(T, { mpgMax: 24 }, row(logs))); assert.ok(!pass(T, { mpgMax: 18 }, row(logs)));
+  assert.ok(pass(T, { startMax: 50 }, row(logs))); assert.ok(!pass(T, { startMax: 30 }, row(logs)));
+  assert.ok(pass(T, { mktMin: 60, mktMax: 60 }, row(logs, 0.4)), 'an under at 40% over is 60%'); assert.ok(!pass(T, { mktMin: 62 }, row(logs, 0.4))); assert.ok(!pass(T, { mktMax: 68 }, row(logs, 0.3)));
+  assert.ok(!pass(T, { mktMin: 50 }, row(logs, null)), 'no market price fails');
+  const four = logs.slice(0, 4);
+  for (const f of [{ s0Min: 50 }, { mpgMax: 30 }, { startMax: 50 }]) assert.ok(!pass(T, f, row(four)), 'too few games fails');
+  const old = logs.map(z => { const y = z.slice(); y[1] = 2026; return y; });
+  assert.equal(T.useOf(row([...four, ...old])).hit, null, 'last season does not count toward this season');
+  assert.equal(T.useOf(row([g(20, 40, 1, 2027, 1), ...logs])).mpg, 24, 'playoff games are left out');
 });
 
 test('boot order: TRANKS0 is declared before the props board IIFE in the template and the rendered page', () => {
