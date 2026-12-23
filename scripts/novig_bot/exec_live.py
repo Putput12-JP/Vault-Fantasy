@@ -16,8 +16,11 @@ from decimal import Decimal
 PATH = '/v3/orders'
 
 
-def body_for(outcome_id, price, qty, client_id=None):
-    return {'outcomeId': outcome_id, 'price': price, 'qty': int(qty), 'tif': 'IOC', 'clientId': client_id or str(uuid.uuid4())}
+def body_for(outcome_id, price, qty, client_id=None, tif='IOC', ttl_ms=None):
+    b = {'outcomeId': outcome_id, 'price': price, 'qty': int(qty), 'tif': tif, 'clientId': client_id or str(uuid.uuid4())}
+    if ttl_ms is not None and tif in ('PO', 'GTT'):
+        b['ttl'] = int(ttl_ms)
+    return b
 
 
 def signed_post(host, path, body, key, key_id, post=None, ts=None):
@@ -36,17 +39,37 @@ def signed_post(host, path, body, key, key_id, post=None, ts=None):
         return r.status_code, r.text[:300]
 
 
+def signed_delete(host, path, key, key_id, delete=None, ts=None):
+    """Sign and DELETE. `delete` is requests.delete by default; tests pass a fake, so no network. Returns (status, parsed answer or text)."""
+    import scripts.novig_client as nc
+    stamp, sig = nc.sign(key, 'DELETE', path, '', b'', ts=ts)
+    headers = {'Novig-Key-Id': key_id, 'Novig-Timestamp': stamp, 'Novig-Signature': sig, 'Content-Type': 'application/json'}
+    if delete is None:
+        import requests
+        delete = requests.delete
+    r = delete(host.rstrip('/') + path, headers=headers, timeout=15)
+    try:
+        return r.status_code, r.json()
+    except ValueError:
+        return r.status_code, r.text[:300]
+
+
 def client(env=None):
     import scripts.novig_client as nc
     env = os.environ if env is None else env
     return nc._load_key(env['NOVIG_KEY_PATH']), env['NOVIG_KEY_ID']
 
 
-def place(cl, host, outcome_id, price, qty, post=None, client_id=None):
+def place(cl, host, outcome_id, price, qty, post=None, client_id=None, tif='IOC', ttl_ms=None):
     """cl = (private key, key id). Returns (body, status, answer)."""
-    body = body_for(outcome_id, price, qty, client_id)
+    body = body_for(outcome_id, price, qty, client_id, tif=tif, ttl_ms=ttl_ms)
     status, ans = signed_post(host, PATH, body, cl[0], cl[1], post=post)
     return body, status, ans
+
+
+def cancel(cl, host, order_id, delete=None):
+    """Cancel a resting order via DELETE /v3/orders/{id}. Returns (status, answer)."""
+    return signed_delete(host, '%s/%s' % (PATH, order_id), cl[0], cl[1], delete=delete)
 
 
 TERMINAL = ('FILLED', 'CANCELED', 'REJECTED')
@@ -129,6 +152,7 @@ def apply_confirm(row, res):
     if res is None:
         return row
     row.pop('unconfirmed', None)
+    row.pop('resting', None)
     row.update(confirmed=True, order_status=res['status'], filled=res['filled'], cost_usd=res['cost_usd'])
     if res['filled']:
         row.update(avg_px=res['avg_px'], avg_fee=res['avg_fee'])

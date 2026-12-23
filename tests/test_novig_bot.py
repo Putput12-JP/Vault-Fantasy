@@ -300,16 +300,43 @@ class Decide(unittest.TestCase):
         global CFG
         keep = CFG
         try:
-            CFG = C.load('novig-bot/config.json', {})
+            CFG = dict(C.load('novig-bot/config.json', {}), maker={'enabled': False})
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.460', 100000)])}  # ask 0.54, fee 0.00745 -> cost 0.54745
             p = play(p=0.50); p['first']['fair'] = 0.535       # 1.25 pt over fair: rejected on m6_edge (0 pt), accepted on preset7 (2 pt)
             r_m6 = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
             self.assertEqual((r_m6['action'], r_m6['fair_buffer']), ('skip', 0.0))
             r_p7 = self._decide(p, [market(fee=fee)], bk, trg='preset7')
-            self.assertEqual((r_p7['action'], r_p7['fair_buffer'], r_p7['p_ceiling']), ('order', 0.02, 0.555))
+            self.assertEqual((r_p7['action'], r_p7['fair_buffer'], r_p7['p_ceiling'], r_p7['tif']), ('order', 0.02, 0.555, 'IOC'))
             p['first']['fair'] = 0.52                          # 2.75 pt over fair: rejected even on preset7
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, trg='preset7')['action'], 'skip')
+        finally:
+            CFG = keep
+
+    def test_maker_post_only_hybrid(self):
+        global CFG
+        keep = CFG
+        try:
+            CFG = C.load('novig-bot/config.json', {})
+            self.assertTrue(CFG['maker']['enabled'])
+            fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+            bk = {'m1': book(under_bids=[('0.460', 100000)])}  # best ask 0.540
+            now = START - 3600
+            # 1) Ask <= ceiling after taker fee -> immediate IOC
+            p = play(p=0.50); p['first']['fair'] = 0.55
+            r_ioc = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
+            self.assertEqual((r_ioc['action'], r_ioc['tif']), ('order', 'IOC'))
+            # 2) Ask 1.25 pt above fair (within 4c max_over_ceiling) -> Post-Only (PO) resting bid at fair, $0 fee, ttl = T-2m
+            p = play(p=0.50); p['first']['fair'] = 0.535
+            r_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
+            self.assertEqual((r_po['action'], r_po['tif'], r_po['price'], r_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
+            self.assertEqual(r_po['ttl_ms'], (p['start'] - 120 - now) * 1000)
+            # 3) Ask > ceiling + 4c -> skipped (too far above ceiling to rest)
+            p = play(p=0.50); p['first']['fair'] = 0.49
+            self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
+            # 4) Inside T-3m (ttl < min_ttl_s=60) -> skipped (no fresh resting order right before tip)
+            p = play(p=0.50); p['first']['fair'] = 0.535
+            self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=START - 150, trg='m6_edge')['action'], 'skip')
         finally:
             CFG = keep
 
@@ -859,6 +886,44 @@ class LiveConfirm(unittest.TestCase):
             self.assertEqual((row['filled'], row['cost_usd'], row['order_status']), (0, 0.0, 'REJECTED'))
             self.live(t, Exchange({'o-1': 'REJECTED'}), posts)
             self.assertEqual(len(posts), 2)                               # nothing filled: the next run may try again, up to the cap
+
+    def test_maker_po_body_and_cancel_resting(self):
+        from scripts.novig_bot import engine, exec_live
+        # body_for includes ttl for PO and omits it for IOC
+        b_po = exec_live.body_for('out-1', '0.535', 500, 'c-1', tif='PO', ttl_ms=300000)
+        self.assertEqual((b_po['tif'], b_po['ttl']), ('PO', 300000))
+        self.assertNotIn('ttl', exec_live.body_for('out-1', '0.535', 500, 'c-1', tif='IOC', ttl_ms=300000))
+        # cancel_resting cancels PO orders inside T-2m or when halted, and confirms partial/zero fills
+        deleted = []
+        class FakeResp:
+            status_code = 200
+            def json(self): return {'status': 'CANCELED'}
+        def fake_del(url, headers=None, timeout=15):
+            deleted.append(url)
+            return FakeResp()
+        now = START - 3600
+        led = {'rows': {
+            'far': {'mode': 'live', 'unconfirmed': True, 'resting': True, 'tif': 'PO', 'order_id': 'o-far', 'start': now + 600, 'qty': 500, 'filled': 500, 'cost_usd': 2.68},
+            'near': {'mode': 'live', 'unconfirmed': True, 'resting': True, 'tif': 'PO', 'order_id': 'o-near', 'start': now + 90, 'qty': 500, 'filled': 500, 'cost_usd': 2.68},
+        }}
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        k = ed25519.Ed25519PrivateKey.generate()
+        cl = (k, 'key-1')
+        with mock.patch.object(exec_live, 'confirm', return_value={'status': 'CANCELED', 'filled': 0, 'cost_usd': 0.0}):
+            n = engine.cancel_resting(led, cl, 'https://api.paper.novig.com', None, CFG, now, halted=False, delete=fake_del, sleep=lambda _: None)
+        self.assertEqual(n, 1)
+        self.assertEqual(deleted, ['https://api.paper.novig.com/v3/orders/o-near'])
+        self.assertFalse(led['rows']['near'].get('unconfirmed'))
+        self.assertFalse(led['rows']['near'].get('resting'))
+        self.assertEqual(led['rows']['near']['filled'], 0)
+        self.assertTrue(led['rows']['far'].get('resting'))            # far-from-tip stays resting
+        # When halted (e.g. kill switch or live turned off), cancel_resting cancels even far-from-tip resting orders
+        with mock.patch.object(exec_live, 'confirm', return_value={'status': 'CANCELED', 'filled': 200, 'cost_usd': 1.07, 'avg_px': 0.535, 'avg_fee': 0.0}):
+            n2 = engine.cancel_resting(led, cl, 'https://api.paper.novig.com', None, CFG, now, halted=True, delete=fake_del, sleep=lambda _: None)
+        self.assertEqual(n2, 1)
+        self.assertEqual(deleted[-1], 'https://api.paper.novig.com/v3/orders/o-far')
+        self.assertEqual((led['rows']['far']['filled'], led['rows']['far']['cost_usd'], led['rows']['far']['avg_fee']), (200, 1.07, 0.0))
+        self.assertFalse(led['rows']['far'].get('resting'))
 
 
 class Settle(unittest.TestCase):

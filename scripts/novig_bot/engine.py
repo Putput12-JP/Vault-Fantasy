@@ -135,14 +135,48 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     stake *= mult
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
-    if why and ceiling_src == 'fair':
-        why = 'no ask within %g pt of the fair price' % (buf * 100) if buf else 'no ask at or under the fair price'
     if why:
+        mk_ord = plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now)
+        if mk_ord:
+            return dict(row, **mk_ord)
+        if ceiling_src == 'fair':
+            why = 'no ask within %g pt of the fair price' % (buf * 100) if buf else 'no ask at or under the fair price'
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
     # net = what the play is worth to us minus what it costs, so a play bought inside the buffer shows a small minus
-    return dict(row, action='order', net=round(ceiling - buf - avg - fee, 4), size_mult=mult, qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    return dict(row, action='order', tif='IOC', net=round(ceiling - buf - avg - fee, 4), size_mult=mult, qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
+
+
+def plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now):
+    """Post-Only (PO) resting maker bid fallback when best ask sits slightly above ceiling. Zero taker fee, exchange-side ttl auto-expires at T-2m."""
+    mc = cfg.get('maker') or {}
+    if not mc.get('enabled') or not levels:
+        return None
+    best_ask = float(levels[0][0])
+    max_over = float(mc.get('max_over_ceiling', 0.04))
+    if best_ask > ceiling + max_over + 1e-9:
+        return None
+    cancel_s = int(mc.get('cancel_before_start_s', 120))
+    min_ttl_s = int(mc.get('min_ttl_s', 60))
+    ttl_s = int(play['start'] - cancel_s - now)
+    if ttl_s < min_ttl_s:
+        return None
+    raw_bid = min(ceiling, best_ask - 0.005)
+    if raw_bid < cfg['min_price']:
+        return None
+    px = M.snap_down(min(raw_bid, cfg['max_price']))
+    px_f = float(px)
+    if not (cfg['min_price'] <= px_f <= cfg['max_price']) or px_f >= best_ask - 1e-9:
+        return None
+    mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, [(px_f, 1e9)], lambda _p: 0.0)
+    stake = min(cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult, room)
+    qty = int(stake * 100 / px_f)
+    cost = round(qty * px_f / 100, 2)
+    if qty < 1 or cost < 1.0:
+        return None
+    return {'action': 'order', 'tif': 'PO', 'ttl_ms': ttl_s * 1000, 'net': round(ceiling - buf - px_f, 4),
+            'size_mult': mult, 'qty': qty, 'limit': px_f, 'price': px, 'avg_px': round(px_f, 4), 'avg_fee': 0.0, 'cost_usd': cost}
 
 
 def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
@@ -253,7 +287,30 @@ def refusal(status, code):
     return 'stop' if status in (401, 403, 429, 451, 503) or code in ('INSUFFICIENT_BALANCE',) or (status == 423 and code not in ONE_MARKET) else 'play'
 
 
-def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3, http=None, live_check=None):
+def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, sleep=time.sleep):
+    """Cancel resting Post-Only (PO) orders when halted or inside cancel_before_start_s of tip (belt-and-suspenders alongside exchange ttl)."""
+    from . import exec_live
+    mc = cfg.get('maker') or {}
+    cancel_s = int(mc.get('cancel_before_start_s', 120))
+    n = 0
+    for r in led['rows'].values():
+        if r.get('mode') != 'live' or not r.get('unconfirmed') or r.get('tif') != 'PO' or not r.get('order_id'):
+            continue
+        if not halted and now < (r.get('start') or 0) - cancel_s:
+            continue
+        try:
+            exec_live.cancel(cl, host, r['order_id'], delete=delete)
+            n += 1
+        except Exception:
+            continue
+        res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=2, sleep=sleep)
+        if res is not None:
+            exec_live.apply_confirm(r, res)
+            L.unsettle(r)
+    return n
+
+
+def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official_ids, env=None, sleep=time.sleep, pace=0.3, http=None, live_check=None, delete=None):
     """live_check(): called right before every live order; False stops the pass (the owner turned live off after it started)."""
     t0 = time.monotonic()
     cfg = C.load(args.config, env)
@@ -272,6 +329,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         doc = fetch(PLAYS_URL)
     led = L.load(args.state)
     reader = None
+    cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     if mode == 'live':
         from .account import CODE, Reader, block_code
         reader = Reader(env, http)
@@ -301,8 +359,9 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             halted = 'location check: %s' % geo['code']
         if reader.blocked:
             halted = 'Novig blocked this server or account: %s' % reader.blocked
+        if not reader.blocked and any(r.get('mode') == 'live' and r.get('unconfirmed') and r.get('tif') == 'PO' and r.get('order_id') for r in led['rows'].values()):
+            cancel_resting(led, cl, host, reader, cfg, now, halted=bool(halted or (live_check and not live_check())), delete=delete, sleep=sleep)
     cat = Catalog(host, fetch, pace, sleep)
-    cl = None if mode == 'dry' else __import__('scripts.novig_bot.exec_live', fromlist=['x']).client(env)
     out = []
     best = getattr(args, 'pool', None) is not None and cfg['pick'] == 'best_price'
     if best:                                             # price every qualifier first, then buy in tip order, biggest edge against fair first
@@ -382,11 +441,12 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             out[-1] = dict(row, action='skip', why='too close to tip by the time it was priced')
             continue
         cid = str(uuid.uuid4())
+        tif = row.get('tif', 'IOC')
         # On disk before it is sent: a crash from here on leaves a row that blocks a second order and that reconcile() checks against Novig's fills.
         led['rows'][key] = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid)
         L.save(args.state, led)
         try:
-            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post, client_id=cid)
+            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post, client_id=cid, tif=tif, ttl_ms=row.get('ttl_ms'))
         except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks
             r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid, error=safe_error(e))
         else:
@@ -395,7 +455,10 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 oid = (ans or {}).get('orderId') if isinstance(ans, dict) else None
                 r.update(unconfirmed=True, filled=row['qty'], order_id=oid)
                 if oid:                              # queued is not filled: read the order's final status and its fills
-                    exec_live.apply_confirm(r, exec_live.confirm(reader, oid, row['qty'], sleep=sleep))
+                    polls = 2 if tif == 'PO' else 8
+                    exec_live.apply_confirm(r, exec_live.confirm(reader, oid, row['qty'], polls=polls, sleep=sleep))
+                    if tif == 'PO' and r.get('unconfirmed'):
+                        r['resting'] = True
             elif 400 <= status < 500 or status == 503:   # definitely refused (Novig: a 503 changed nothing): nothing is open
                 r.update(filled=0, failed=True, cost_usd=0)
                 code = ans.get('code') if isinstance(ans, dict) else None
