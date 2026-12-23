@@ -1935,6 +1935,7 @@ table.nt.sx-tk{min-width:420px}
 .ml-bench .ml-br>.ml-bd,.ml-bench .ml-br>.ml-outb{display:none}.ml-br .ml-bi{grid-column:1/-1}.ml-br .ml-bi .ml-sg{margin-top:2px}
 .ml-starters{grid-template-columns:repeat(2,minmax(0,1fr))}.ml-br{grid-template-columns:54px minmax(0,1fr) auto}.ml-br>.ml-bd,.ml-br>.ml-outb{display:none}.ml-br>.ml-pb{grid-column:3}.ml-br .ml-row{grid-column:1/-1;justify-content:flex-end;margin-bottom:8px}.ml-br .ml-bi{grid-column:2}}
 @media(max-width:640px){.ml-hero{padding:16px 14px;border-radius:16px}.ml-kp{grid-template-columns:1fr 1fr}.ml-kp>div:last-child{grid-column:1/-1}.ml-grid{grid-template-columns:minmax(0,1fr)}.ml-bn{font-size:26px}}
+@media(max-width:520px){.ml-sc{padding:0 10px 10px}.ml-sc .ml-q{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.ml-sc .ml-q button{padding:5px 2px}}
 @media(prefers-reduced-motion:reduce){.ml-bar i,.ml-step,.ml-q button,.ml-outb,.ml-fit{transition:none}}
 /* Slate V2: starting fives, who is out, defense by position */
 .sv-card{container:svc / inline-size;padding:18px 20px;gap:14px}
@@ -1953,8 +1954,8 @@ table.nt.sx-tk{min-width:420px}
 .sv-q{font-style:normal;margin-left:6px;font-size:10px;font-weight:700;color:var(--warn);border:1px solid rgba(251,191,36,.45);border-radius:4px;padding:0 4px}
 .sv-mp{display:flex;gap:4px;justify-content:flex-end}
 /* Game Lines scan list (mocks/lines/lines-c-scan.html): slim rows, open one for the tiles, sharp read and book board */
-.lw-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
-.lw-hd,.lw-b{display:grid;grid-template-columns:58px minmax(188px,1.05fr) 102px 76px 104px minmax(154px,1fr) 168px 134px 18px;gap:10px;align-items:center}   /* fits ~1114px container (1440px desktop with sidebar) with zero overlap */
+.lw-list{container:lwlist / inline-size;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px}
+.lw-hd,.lw-b{display:grid;grid-template-columns:56px minmax(172px,1.05fr) 98px 74px 98px minmax(144px,1fr) 160px 128px 18px;gap:8px;align-items:center}   /* fits 1050px+ container (1400px desktop with sidebar) with zero overlap */
 .lw-hd{padding:4px 16px;font:500 10.5px var(--mono,ui-monospace,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
 .lw{container:lw / inline-size;background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:border-color .15s}
 .lw:hover{border-color:var(--fg3)}.lw.open{border-color:var(--fg3)}
@@ -2014,8 +2015,8 @@ table.nt.sx-tk{min-width:420px}
 .lw-kf{margin:6px 0 0;padding-top:8px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
 .lw-vl{display:grid;gap:10px;min-width:0}.lw .lv-board{margin-top:12px}
 .lv-ref{font-size:10.5px;color:var(--fg3);border:1px solid var(--border);border-radius:9999px;padding:1px 7px;margin-left:8px;font-weight:500}
-@container lw (max-width:1100px){.lw-b{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"t m m c" "t s o c" "t w w c" "t b b c" "t e k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){grid-area:o}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:1360px){.lw-hd{display:none}}   /* below this the card is under 1100px and the rows stack, so the column header would not line up */
+@container lw (max-width:1050px){.lw-b{grid-template-columns:62px minmax(0,1fr) minmax(0,1fr) 22px;grid-template-areas:"t m m c" "t s o c" "t w w c" "t b b c" "t e k c";gap:8px 12px}.lw-b>*:nth-child(1){grid-area:t}.lw-b>*:nth-child(2){grid-area:m}.lw-b>*:nth-child(3){grid-area:s}.lw-b>*:nth-child(4){grid-area:o}.lw-b>*:nth-child(5){grid-area:w}.lw-b>*:nth-child(6){grid-area:b}.lw-b>*:nth-child(7){grid-area:e}.lw-b>*:nth-child(8){grid-area:k}.lw-b>*:nth-child(9){grid-area:c}.lw-tiles,.lw-two{grid-template-columns:minmax(0,1fr)}}
+@container lwlist (max-width:1050px){.lw-hd{display:none}}   /* hides in lockstep with .lw-b stacking, regardless of sidebar state */
 /* Game Lines remake: games first, bigger names and numbers, sentence-case labels, 13px floor, summary tiles below the list */
 #v-slate>.banner{order:0}#v-slate>.tbar{order:1}#v-slate>#sgames{order:2}#v-slate>#skpis{order:3}#v-slate>#sratings{order:4}
 #v-slate #skpis .kpi .val{font-size:22px}#v-slate #skpis .kpi .card-h h2{font-size:13px}#v-slate #skpis .kpi .hint{font-size:13px}
@@ -11319,7 +11320,7 @@ setInterval(renderChip, 60000);
 // Betting style: your logged bets read the way My Bets reads them (pvGrp), turned into a short portrait.
 function proStyleHtml(){
   const S = (pvBets || []).filter(b => b.kind !== 'pair').map(b => ({b})), T = pvGrp(S);
-  if (!S.length) return `<div class="card-h"><div><h2>Betting style</h2><p>How you bet, from the bets you log.</p></div></div><div class="card-b"><p class="empty">Nothing yet. Open a prop on <a href="#props" data-pgo="props">Player Props</a>, find the bet under Ways to bet it and press Log bet; your style shows up here.</p></div>`;
+  if (!S.length) return `<div class="card-h"><div><h2>Betting style</h2><p>How you bet, from the bets you log.</p></div></div><div class="card-b"><p class="empty">Nothing yet. Open a prop on <a href="#propboard" data-pgo="propboard">Player Props</a>, find the bet under Ways to bet it and press Log bet; your style shows up here.</p></div>`;
   const by = f => { const m = {}; for (const x of S) (m[f(x.b)] = m[f(x.b)] || []).push(x); return m; };
   const stats = Object.entries(by(b => b.s)).map(([k, L]) => [k, pvGrp(L)]).sort((a, b) => b[1].pl - a[1].pl);
   const overs = S.filter(x => /over|more|yes/i.test(x.b.side || '')).length, oPct = overs / S.length;
@@ -14274,7 +14275,7 @@ function ckBars(id, {games, line, mu, stat, W = 640, CH = 130, minutes = false, 
 
 // Dot pairs on a shared axis, one row per item (minutes by player). rows: [{name, a (solid), b (hollow)}]
 function ckDots(id, {rows, a, b, kLabel, unit = 'min', max = 48, fmtD = v => fmt(v)}){
-  const RH = 26, L = ckNarrow() ? 118 : 160, W = ckNarrow() ? 560 : 980, R = 18, T = 6, H = T + rows.length * RH + 24, x = v => L + (W - L - R) * Math.min(max, Math.max(0, v)) / max, def = 0;
+  const RH = 26, L = ckNarrow() ? 138 : 160, W = ckNarrow() ? 560 : 980, R = 18, T = 6, H = T + rows.length * RH + 24, x = v => L + (W - L - R) * Math.min(max, Math.max(0, v)) / max, def = 0;
   let s = (max === 48 ? [0, 12, 24, 36, 48] : ckTicks(0, max)).map(t => `<line class="ck-grid" x1="${x(t).toFixed(1)}" x2="${x(t).toFixed(1)}" y1="${T}" y2="${H - 22}"/><text x="${x(t).toFixed(1)}" y="${H - 8}" text-anchor="middle">${t}</text>`).join('');
   rows.forEach((p, i) => { const cy = T + i * RH + RH / 2;
     s += `<g data-i="${i}" class="${i === def ? 'on' : ''}"><rect class="ck-rowbg" x="0" y="${cy - RH / 2}" width="${W}" height="${RH}" rx="6"/>
@@ -14285,7 +14286,7 @@ function ckDots(id, {rows, a, b, kLabel, unit = 'min', max = 48, fmtD = v => fmt
       <rect class="ck-hit" x="0" y="${cy - RH / 2}" width="${W}" height="${RH}"/></g>`; });
   return ckCard(id, {svg: `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`, n: rows.length, def, aria: `${a} against ${b} by player`,
     legend: [[a, 'dot', 'var(--chart-1)'], [b, 'ring', 'var(--chart-4)']],
-    head: i => { const p = rows[i], d = p.a - p.b; return {k: `[${kLabel}] ${p.name}`, v: fmtD(p.a), unit, right: [[`${b.toLowerCase()} ${fmtD(p.b)} ${unit}`], [Math.abs(d) < .05 ? `same as ${b.toLowerCase()}` : `${d > 0 ? '+' : ''}${fmtD(d)} vs ${b.toLowerCase()}`, Math.abs(d) < .05 ? 'dim' : d > 0 ? 'pos' : 'neg']]}; },
+    head: i => { const p = rows[i], d = p.a - p.b; return {k: `${p.name} \u00b7 ${kLabel}`, v: fmtD(p.a), unit, right: [[`${b.toLowerCase()} ${fmtD(p.b)} ${unit}`], [Math.abs(d) < .05 ? `same as ${b.toLowerCase()}` : `${d > 0 ? '+' : ''}${fmtD(d)} vs ${b.toLowerCase()}`, Math.abs(d) < .05 ? 'dim' : d > 0 ? 'pos' : 'neg']]}; },
     focus: (i, root) => root.querySelectorAll('svg [data-i]').forEach(g => { const c = g.querySelectorAll('circle')[1]; if (c) c.setAttribute('r', +g.dataset.i === i ? 6 : 4.5); })});
 }
 
@@ -14633,7 +14634,7 @@ function pvRenderBets(){
       <div class="pv-acts"><button class="pv-ghost" type="button" data-copy="1">Copy backup</button></div>
       <textarea id="pv-restore" placeholder="Paste a backup here" aria-label="Paste a backup"></textarea>
       <div class="pv-acts"><button class="pv-ghost" type="button" data-restore="1">Restore from backup</button></div></details>`;
-  if (!S.length){ $('pv-bets').innerHTML = `<section class="card pv-read"><p class="big">No bets logged yet.</p><p>Open any prop on <a href="#props" data-go="props">Player Props</a>, find the bet under Ways to bet it and press <b>Log bet</b> with the price you actually got. Each bet settles after the game with its result and your closing-line value: whether your price beat the market's fair price at tip.</p></section>${backup}`; return; }
+  if (!S.length){ $('pv-bets').innerHTML = `<section class="card pv-read"><p class="big">No bets logged yet.</p><p>Open any prop on <a href="#propboard" data-go="propboard">Player Props</a>, find the bet under Ways to bet it and press <b>Log bet</b> with the price you actually got. Each bet settles after the game with its result and your closing-line value: whether your price beat the market's fair price at tip.</p></section>${backup}`; return; }
   const by = (f, order) => { const m = {}; for (const x of S) (m[f(x)] = m[f(x)] || []).push(x); return (order || Object.keys(m)).filter(k => m[k]).map(k => [k, pvGrp(m[k])]); };
   const calls = by(x => x.b.call, ['bet', 'lean', 'pass']), CALL = {bet: 'Bet', lean: 'Lean', pass: 'Pass'};
   const row = (l, g) => `<tr><td class="l">${esc(l)}</td><td>${g.n}</td><td>${g.w}-${g.l}</td><td class="${g.pl >= 0 ? 'pos' : 'neg'}">${pvMoney(g.pl)}</td><td>${g.roi == null ? '' : pvSg(g.roi)}</td><td class="${g.clv >= 0 ? 'pos' : 'neg'}">${g.clv == null ? '' : pvSg(g.clv)}</td><td>${g.ncl ? `${g.beat} of ${g.ncl}` : ''}</td></tr>`;
@@ -14779,7 +14780,7 @@ function renderPairs(){
   $('pp-root').innerHTML = `
     <section class="card pp-read pp-v2">
       <p class="big">No profitable slip found yet</p>
-      <p>Pay tables need <b>54.2% to 59.1%</b> per pick. Our best rule hit <b>53.8%</b> on the last three nights, so every slip is a Pass. One player per team. A ${pp.n}-pick at ${pay}x needs <b>${pc(need, 1)}</b> per pick. Method: nba/docs/pickem-v2.md.</p>
+      <p>Pay tables need <b>54.2% to 59.1%</b> per pick. Our best rule hit <b>53.8%</b> on the last three nights, so every slip is a Pass. One player per team. A ${pp.n}-pick at ${pay}x needs <b>${pc(need, 1)}</b> per pick.</p>
     </section>
     <section class="card">
       <div class="pp-tools"><h2>Tonight's slip</h2><span class="pv-grow"></span>
@@ -16584,7 +16585,7 @@ function smLow(X, B, now){
   const T = pvGrp(pvBets.filter(b => !b.ex).map(b => ({b}))), win = open.reduce((a, b) => a + (b.cost ? b.stake * (1 - b.cost) / b.cost : 0), 0);
   const bets = `<section class="sm-mod"><div class="sm-mh"><h2>My bets</h2>${open.length ? `<span class="muted">${open.length} open · $${open.reduce((a, b) => a + b.stake, 0).toFixed(0)} risked</span>` : ''}<a class="act" href="#mybets" data-go="mybets">All bets</a></div>
     ${open.length ? open.slice(0, 5).map(b => `<div class="sm-li">${smFace(b.p, b.name, 30)}<div class="m"><b>${esc(b.name)} ${esc(b.side)} ${b.line} ${smStat(b.s)}</b><span>${esc(b.m)} · ${clock(b.tip)} · ${esc(b.bk || b.venue)}</span></div><div class="r">${esc(String(b.price).replace('-', MINUS))}<span class="pos">+$${(b.cost ? b.stake * (1 - b.cost) / b.cost : 0).toFixed(2)}</span></div></div>`).join('')
-      : `<p class="sm-note">No open bets. Log one from <a href="#props" data-go="props">Player Props</a> with the price you got and it shows here and on its game.</p>`}
+      : `<p class="sm-note">No open bets. Log one from <a href="#propboard" data-go="propboard">Player Props</a> with the price you got and it shows here and on its game.</p>`}
     <div class="sm-tot"><div><span class="sm-k">To win</span><b class="${win ? 'pos' : ''}">${win ? '+$' + win.toFixed(2) : DASH}</b></div><div><span class="sm-k">All-time CLV</span><b class="${T.clv == null ? '' : T.clv >= 0 ? 'pos' : 'neg'}">${T.clv == null ? DASH : pvSg(T.clv)}</b></div></div></section>`;
   const R = smRecord(), items = gpItems(), A = gpStats(items, 'ats'), M = gpStats(items, 'ml');
   const row = (l, sub, rec, u) => `<div class="sm-li"><div class="m"><b>${l}</b><span>${sub}</span></div><div class="r">${rec}<span class="${u == null ? 'muted' : u >= 0 ? 'pos' : 'neg'}">${u == null ? '' : gpS(u, 1) + 'u'}</span></div></div>`;

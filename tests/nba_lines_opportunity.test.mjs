@@ -206,3 +206,14 @@ test('Rendered nba/projections.html stays in sync with template Game Lines upgra
   assert.ok(OUT.includes('function lvLean('), 'rendered page must include lvLean');
   assert.ok(OUT.includes('Best opportunity'), 'rendered page must include Best opportunity sort');
 });
+
+test('NBA UI audit regressions stay fixed in template and rendered projections.html', () => {
+  for (const [label, src] of [['template', TPL], ['rendered', OUT]]) {
+    assert.ok(src.includes('@container lw (max-width:1050px)'), `${label}: .lw-b must stack at 1050px container width`);
+    assert.ok(src.includes('@container lwlist (max-width:1050px){.lw-hd{display:none}}'), `${label}: .lw-hd must hide at the same 1050px container width`);
+    assert.ok(!src.includes('href="#props"'), `${label}: Player Props links must target #propboard, not legacy #props`);
+    assert.ok(!src.includes('[${kLabel}]'), `${label}: ckDots header must not render literal bracketed [minutes] token`);
+    assert.ok(!src.includes('nba/docs/pickem-v2.md'), `${label}: Pick\'em banner must not leak internal repo doc path`);
+  }
+});
+
