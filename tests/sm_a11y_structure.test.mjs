@@ -90,10 +90,11 @@ test('Passed and Open rows answer Enter and Space like a click', () => {
 test('the changelog entry is newest first and has no em dash', () => {
   const index = readFileSync(join(root, 'index.html'), 'utf8');
   const i = index.indexOf('const VAULT_CHANGELOG = [');
-  const head = index.slice(i, i + 4000);
-  const a = head.indexOf("ts:'2026-11-26T08:25'"), b = head.indexOf("ts:'2026-11-26T04:15'");
+  const end = index.indexOf('];', i);
+  const log = index.slice(i, end > i ? end + 2 : i + 40000);
+  const a = log.indexOf("ts:'2026-11-26T08:25'"), b = log.indexOf("ts:'2026-11-26T04:15'");
   assert.ok(a > 0 && b > a);
-  const entry = head.slice(a, b);
+  const entry = log.slice(a, b);
   assert.match(entry, /easier to use with a keyboard or screen reader/);
   assert.match(entry, /Nothing on the page looks different/);
   assert.doesNotMatch(entry, /skip/i);
