@@ -135,6 +135,12 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     stake *= mult
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
+    if not why and mult > 1.0 and ceiling_src == 'fair':
+        eff_mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, [(avg, qty)], lambda _p: fee)
+        if eff_mult < mult:
+            mult = eff_mult
+            stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult
+            qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why:
         mk_ord = plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now)
         if mk_ord:
@@ -180,15 +186,13 @@ def plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now):
 
 
 def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
-    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or M6+7-Preset overlap; max_mult at t20+ net edge."""
+    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or positive-edge M6+7-Preset overlap; max_mult at t20+ net edge."""
     es = cfg.get('edge_sizing') or {}
     if not es.get('enabled'):
         return 1.0
     max_m = max(1.0, float(es.get('max_mult', 2.0)))
     mult = 1.0
-    rules = set(play.get('rules') or [])
-    if 'nba-m6-edge' in rules and 'nba-7preset' in rules:
-        mult = max(mult, 1.5)
+    net0 = None
     if ceiling_src == 'fair' and levels:
         ask0 = float(levels[0][0])
         net0 = fair - ask0 - fee_fn(ask0)
@@ -196,6 +200,9 @@ def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
             mult = max(mult, max_m)
         elif net0 >= float(es.get('t15', 0.03)) - 1e-9:
             mult = max(mult, 1.5)
+    rules = set(play.get('rules') or [])
+    if 'nba-m6-edge' in rules and 'nba-7preset' in rules and net0 is not None and net0 > 0:
+        mult = max(mult, 1.5)
     return min(mult, max_m)
 
 
@@ -257,21 +264,52 @@ def still_blocked(b, env, now):
     return bool(b) and b.get('run') == e.get('NOVIG_RUN_ID') and now - b.get('at', 0) < BLOCK_S and float(e.get('NOVIG_SETTINGS_T') or 0) <= b.get('at', 0)
 
 
+def _open_by_outcome(reader):
+    """Map {outcomeId: [open orders]} from Novig, or {} when the reader has no open_orders method (minimal test doubles)."""
+    fn = getattr(reader, 'open_orders', None)
+    if not fn:
+        return {}
+    by = {}
+    for o in fn() or []:
+        oid = o.get('outcomeId')
+        if oid:
+            by.setdefault(oid, []).append(o)
+    return by
+
+
+def _recovered_open(r, oo):
+    """Ledger row for a resting order found on Novig with no ledger row, so caps, cancel_resting and reconcile track it."""
+    q = int(oo.get('qty') or oo.get('remaining') or r.get('qty') or 0)
+    px = float(oo.get('price') if oo.get('price') is not None else (r.get('limit') or 0))
+    base = {x: r[x] for x in r if x not in ('action', 'why')}
+    return dict(base, action='order', tif=oo.get('tif') or 'PO', order_id=oo.get('orderId'), attempts=1, unconfirmed=True,
+                resting=True, recovered=True, qty=q, filled=q, limit=px, price=str(oo.get('price') or r.get('price') or ''),
+                avg_px=round(px, 4), avg_fee=0.0, cost_usd=round(q * px / 100, 2),
+                error='open order on Novig for this outcome with no ledger row')
+
+
 def recover_lost(led, reader, rows, run_id):
-    """Bets on Novig that this ledger does not know about (a recorder run that died after an order and before its commit), put back before any slot is
-    counted. Without this the next run would see an empty game and buy two more. Each outcome is asked once per recorder run. Raises when Novig cannot be read."""
+    """Bets and resting orders on Novig that this ledger does not know about (a recorder run that died after an order and before its commit), put back
+    before any slot is counted. Without this the next run would see an empty game and buy again. Each outcome is asked once per recorder run.
+    Raises when Novig cannot be read."""
     from . import exec_live
     done = led.setdefault('fills_checked', {})
-    n = 0
+    todo = []
     for r in rows:
         oid = r.get('outcome_id')
         k = L.key('live', r, r['start']) if oid else None
-        if not oid or k in led['rows'] or (run_id and done.get(oid) == run_id):
-            continue
+        if oid and k not in led['rows'] and not (run_id and done.get(oid) == run_id):
+            todo.append((r, oid, k))
+    open_by = _open_by_outcome(reader) if todo else {}
+    n = 0
+    for r, oid, k in todo:
         got = exec_live.total(reader.outcome_fills(oid))
         if got['filled']:
             led['rows'][k] = exec_live.apply_confirm(dict({x: r[x] for x in r if x not in ('action', 'why')}, action='order', attempts=1, recovered=True,
                                                           limit=got['avg_px'], error='fills on Novig for this outcome with no ledger row'), got)
+            n += 1
+        elif open_by.get(oid):
+            led['rows'][k] = _recovered_open(r, open_by[oid][0])
             n += 1
         if run_id:
             done[oid] = run_id
@@ -287,9 +325,11 @@ def refusal(status, code):
     return 'stop' if status in (401, 403, 429, 451, 503) or code in ('INSUFFICIENT_BALANCE',) or (status == 423 and code not in ONE_MARKET) else 'play'
 
 
-def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, sleep=time.sleep):
-    """Cancel resting Post-Only (PO) orders when halted or inside cancel_before_start_s of tip (belt-and-suspenders alongside exchange ttl)."""
+def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, sleep=time.sleep, state_path=None):
+    """Cancel resting Post-Only (PO) orders when halted or inside cancel_before_start_s of tip (belt-and-suspenders alongside exchange ttl).
+    Stops immediately on a 451/423 block so retries cannot lock the account, and persists confirmed cancels to state_path when given."""
     from . import exec_live
+    from .account import block_code
     mc = cfg.get('maker') or {}
     cancel_s = int(mc.get('cancel_before_start_s', 120))
     n = 0
@@ -298,15 +338,27 @@ def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, s
             continue
         if not halted and now < (r.get('start') or 0) - cancel_s:
             continue
+        if reader and getattr(reader, 'blocked', None):
+            break
         try:
-            exec_live.cancel(cl, host, r['order_id'], delete=delete)
-            n += 1
+            status, ans = exec_live.cancel(cl, host, r['order_id'], delete=delete)
         except Exception:
+            continue
+        blk = block_code(status, ans)
+        if blk:
+            if reader is not None:
+                reader.blocked = getattr(reader, 'blocked', None) or blk
+            break
+        if 200 <= status < 300:
+            n += 1
+        elif status != 404:
             continue
         res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=2, sleep=sleep)
         if res is not None:
             exec_live.apply_confirm(r, res)
             L.unsettle(r)
+            if state_path:
+                L.save(state_path, led)
     return n
 
 
@@ -360,11 +412,13 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         if reader.blocked:
             halted = 'Novig blocked this server or account: %s' % reader.blocked
         if not reader.blocked and any(r.get('mode') == 'live' and r.get('unconfirmed') and r.get('tif') == 'PO' and r.get('order_id') for r in led['rows'].values()):
-            cancel_resting(led, cl, host, reader, cfg, now, halted=bool(halted or (live_check and not live_check())), delete=delete, sleep=sleep)
+            cancel_resting(led, cl, host, reader, cfg, now, halted=bool(halted or (live_check and not live_check())), delete=delete, sleep=sleep, state_path=args.state)
+            if reader.blocked:
+                halted = 'Novig blocked this server or account: %s' % reader.blocked
     cat = Catalog(host, fetch, pace, sleep)
     out = []
     best = getattr(args, 'pool', None) is not None and cfg['pick'] == 'best_price'
-    if best:                                             # price every qualifier first, then buy in tip order, biggest edge against fair first
+    if best:                                             # price every qualifier first, then buy in tip order, IOC before PO, biggest edge against fair first
         quoted = []
         for play, trg in P.plays(args.pool, cfg):
             try:
@@ -372,7 +426,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             except Exception as e:
                 row = {'play_id': play.get('id'), 'trigger': trg, 'action': 'skip', 'why': 'error: %s' % safe_error(e)}
             if row['action'] == 'order':
-                quoted.append((play['start'], -row['net'], play['id'], play, trg, row))
+                quoted.append((play['start'], 0 if row.get('tif', 'IOC') == 'IOC' else 1, -row['net'], play['id'], play, trg, row))
             else:
                 out.append(row)
         extra = closest_over(out, args.pool) if cfg.get('first_order') and mode == 'dry' and not quoted else None
@@ -380,14 +434,14 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
             row = decide(extra[0], extra[1], cfg, led, cat, now, mode, halted)
             if row['action'] == 'order':
                 out = [r for r in out if r.get('play_id') != extra[0]['id']]
-                quoted.append((extra[0]['start'], -row['net'], extra[0]['id'], extra[0], extra[1], row))
+                quoted.append((extra[0]['start'], 0 if row.get('tif', 'IOC') == 'IOC' else 1, -row['net'], extra[0]['id'], extra[0], extra[1], row))
         if mode == 'live' and not halted:
             try:
-                if recover_lost(led, reader, [q[5] for q in quoted] + [r for r in out if r.get('outcome_id')], (env or {}).get('NOVIG_RUN_ID')):
+                if recover_lost(led, reader, [q[6] for q in quoted] + [r for r in out if r.get('outcome_id')], (env or {}).get('NOVIG_RUN_ID')):
                     L.save(args.state, led)
             except Exception as e:                       # cannot tell what is already bought tonight: buy nothing this pass
                 halted = 'Novig blocked this server or account: %s' % reader.blocked if reader.blocked else 'could not check Novig fills: %s' % safe_error(e)
-        queue = [(q[3], q[4], q[5]) for q in sorted(quoted, key=lambda q: q[:3])]
+        queue = [(q[4], q[5], q[6]) for q in sorted(quoted, key=lambda q: q[:4])]
     else:
         official = official_fn(doc)
         if official is None:
@@ -422,7 +476,8 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         prev_attempts = (led['rows'].get(key) or {}).get('attempts', 0)
         try:
             prior = reader.outcome_fills(row['outcome_id'])
-        except Exception as e:                       # cannot tell whether this outcome already filled: do not risk a second order
+            open_same = _open_by_outcome(reader).get(row['outcome_id']) or []
+        except Exception as e:                       # cannot tell whether this outcome already filled or rests: do not risk a second order
             out[-1] = dict(row, action='skip', why='could not check Novig fills: %s' % safe_error(e))
             if reader.blocked:
                 halted = 'Novig blocked this server or account: %s' % reader.blocked
@@ -436,6 +491,12 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
                 pass
             L.save(args.state, led)
             out[-1] = dict(row, action='skip', why='already filled on Novig (%d fills)' % len(prior))
+            continue
+        if open_same:                                # resting order on Novig with no ledger row (a lost commit): record it, place nothing
+            led['rows'][key] = _recovered_open(row, open_same[0])
+            led['rows'][key]['attempts'] = max(1, prev_attempts)
+            L.save(args.state, led)
+            out[-1] = dict(row, action='skip', why='already resting on Novig (%d open)' % len(open_same))
             continue
         if now + (time.monotonic() - t0) > play['start'] - 30:       # the window was checked when the pass began; a slow pass must not bet after tip
             out[-1] = dict(row, action='skip', why='too close to tip by the time it was priced')

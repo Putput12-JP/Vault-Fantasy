@@ -1379,11 +1379,14 @@ def commit(root):
         # Catching only Exception let it kill the Record step, skip the snapshot commit and skip Hand off.
         print('v2 lock skipped', type(e).__name__, str(e)[:200], flush=True)
         flag_lock_failure('v2 lock raised ' + type(e).__name__ + ': ' + str(e)[:200])
-    try:                                                    # the Novig bot's balance between locks (scripts/novig_bot/at_lock.py wallet), after the lock so it can never delay one
+    try:                                                    # post-tip PO reconciliation, live-off resting cancels, and wallet balance between locks (never delays a lock)
         ws = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
         if ws not in sys.path:
             sys.path.insert(0, ws)
         from scripts.novig_bot import at_lock
+        mout = at_lock.maintain_live(root, config=os.path.join(ws, 'novig-bot', 'config.json'))
+        if mout:
+            print(mout, flush=True)
         out = at_lock.wallet(root)
         if out:
             print(out, flush=True)

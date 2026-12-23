@@ -549,3 +549,95 @@ class LostLedger(unittest.TestCase):
         sent, asked, led = self.go(set(), fail=True)
         self.assertEqual((sent, led['rows']), ([], {}))
         self.assertIn('could not check Novig fills', led['last_skips'][-1]['why'])
+
+    def test_lost_open_po_order_is_recovered_before_slots_are_counted(self):
+        from scripts.novig_bot import account, exec_live
+        pool = [q(x, x.upper() + ' X', .60) for x in 'abc']
+        asks = {'a': .62, 'b': .50, 'c': .50}
+        sent = []
+
+        class Rd:
+            blocked = None
+            def __init__(self, *a): pass
+            def geolocation(self): return {'code': None, 'expiresAt': None}
+            def outcome_fills(self, oid): return []
+            def open_orders(self):
+                return [{'orderId': 'o-rest-a', 'outcomeId': 'a-o', 'tif': 'PO', 'qty': 800, 'remaining': 800, 'price': '0.600'}]
+
+        def place(cl, host, oid, price, qty, post=None, client_id=None, **kw):
+            sent.append(oid)
+            return {}, 201, {'orderId': 'o' + oid}
+        env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PATH': '/x', 'NOVIG_ALLOW_PRODUCTION': '1', 'NOVIG_RUN_ID': 'r3'}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(account, 'Reader', Rd), mock.patch.object(account, 'snapshot', return_value={}), \
+                mock.patch.object(exec_live, 'client', return_value=None), mock.patch.object(exec_live, 'place', place), \
+                mock.patch.object(exec_live, 'confirm', return_value={'status': 'FILLED', 'filled': 900, 'avg_px': .5, 'avg_fee': .0075, 'cost_usd': 4.57}):
+            c = os.path.join(d, 'c.json'); json.dump({'live_allowed': True, 'bankroll_usd': 500}, open(c, 'w'))
+            state = os.path.join(d, 'live.json')
+            at_lock.run(write_plays(d), START - 700, state, config=c, fetch=books(pool, asks), now=START - 700, pace=0, live_env=env, pool=pool)
+            led = L.load(state)
+        self.assertEqual(len(sent), 1, 'recovered resting PO occupies 1 of the 2 game slots')
+        rec = next(r for r in led['rows'].values() if r['play_id'] == 'a')
+        self.assertEqual((rec['recovered'], rec['resting'], rec['order_id']), (True, True, 'o-rest-a'))
+
+
+class RestingMaintenance(unittest.TestCase):
+    def test_ioc_outranks_po_even_when_po_has_higher_zero_fee_net(self):
+        # Play p_ioc: fair 0.56, ask 0.545 + 0.0074 fee = 0.5524 (IOC, net +0.0076)
+        # Play p_po:  fair 0.56, ask 0.555 + 0.0074 fee = 0.5624 > 0.56 (PO bid at 0.550, $0 fee, net +0.0100)
+        # Play p_ioc2: fair 0.57, ask 0.550 + 0.0074 fee = 0.5574 (IOC, net +0.0126)
+        pool = [q('p_ioc', 'A A', 0.56), q('p_po', 'B B', 0.56), q('p_ioc2', 'C C', 0.57)]
+        asks = {'p_ioc': .545, 'p_po': .555, 'p_ioc2': .550}
+        with tempfile.TemporaryDirectory() as d:
+            cfg = os.path.join(d, 'c.json')
+            json.dump({'maker': {'enabled': True, 'max_over_ceiling': 0.04, 'cancel_before_start_s': 120, 'min_ttl_s': 60}}, open(cfg, 'w'))
+            state = os.path.join(d, 'l.json')
+            at_lock.run(write_plays(d), START - 800, state, config=cfg, fetch=books(pool, asks), now=START - 800, pace=0, pool=pool)
+            rows = L.load(state)['rows'].values()
+            got = sorted(r['play_id'] for r in rows)
+        self.assertEqual(got, ['p_ioc', 'p_ioc2'])
+
+    def test_maintain_live_cancels_on_live_off_and_reconciles_after_tip(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        pem = ed25519.Ed25519PrivateKey.generate().private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+        env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': pem, 'NOVIG_ALLOW_PRODUCTION': '1', 'GITHUB_RUN_ID': 'r1'}
+        deleted = []
+        class Resp200:
+            status_code = 200
+            def json(self): return {'status': 'CANCELED'}
+        def fake_http(method, url, headers, data):
+            if '/v3/orders/o-live-off' in url:
+                return 200, {'orderId': 'o-live-off', 'status': 'CANCELED', 'qty': 500, 'remaining': 500}
+            if '/v3/orders/o-post-tip' in url:
+                return 200, {'orderId': 'o-post-tip', 'status': 'FILLED', 'qty': 500, 'remaining': 0}
+            if '/v3/portfolio/fills' in url and 'order=o-post-tip' in url:
+                return 200, {'items': [{'orderId': 'o-post-tip', 'qty': 500, 'cost': '2.65', 'fee': '0.00'}]}
+            if '/v3/portfolio/fills' in url:
+                return 200, {'items': []}
+            return 404, {'code': 'NOT_FOUND'}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            live_state = os.path.join(d, at_lock.LIVE_LEDGER)
+            # Case 1: live turned off with a far-from-tip resting PO order -> cancel immediately
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|a a|pts|24.5|over': {'mode': 'live', 'play_id': 'p1', 'name': 'A A', 'mkt': 'pts', 'line': 24.5, 'side': 'over',
+                                                      'start': START, 'tif': 'PO', 'order_id': 'o-live-off', 'qty': 500, 'filled': 500, 'unconfirmed': True, 'resting': True}
+            }})
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': False, 'unit_usd': 5.0, 't': 10}):
+                out = at_lock.maintain_live(d, now=START - 1200, environ=env, http=fake_http, delete=lambda u, **k: deleted.append(u) or Resp200(), sleep=lambda _: None)
+            self.assertIn('canceled 1 resting', out)
+            self.assertEqual(len(deleted), 1)
+            (r1,) = L.load(live_state)['rows'].values()
+            self.assertEqual((r1['filled'], r1.get('resting'), r1.get('unconfirmed')), (0, None, None))
+
+            # Case 2: after last game tips (tips_soon is False), maintain_live reconciles resting PO fill
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|b b|pts|24.5|over': {'mode': 'live', 'play_id': 'p2', 'name': 'B B', 'mkt': 'pts', 'line': 24.5, 'side': 'over',
+                                                      'start': START, 'tif': 'PO', 'order_id': 'o-post-tip', 'qty': 500, 'filled': 500, 'unconfirmed': True, 'resting': True}
+            }})
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out2 = at_lock.maintain_live(d, now=START + 300, environ=env, http=fake_http, delete=lambda u, **k: Resp200(), sleep=lambda _: None)
+            self.assertIsNotNone(out2)
+            (r2,) = L.load(live_state)['rows'].values()
+            self.assertEqual((r2['filled'], r2['avg_px'], r2['avg_fee'], r2.get('resting'), r2.get('unconfirmed')), (500, 0.53, 0.0, None, None))

@@ -46,11 +46,17 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.match(A.nvMonitor(true), /none settled yet/);
     assert.match(A.nvMonitor(), /No bought orders yet/, 'orders table excludes refused, unfilled, and unconfirmed orders');
     assert.doesNotMatch(A.nvMonitor(), /Refused/, 'refused orders never appear in the bought orders table');
-    A = load(f, [{ ...FIRST, size_mult: 1.5 }, { ...FIRST, play_id: 'x', name: 'Refused Player', filled: 0, failed: true, http: 403 }], [play('open')]);
+    A = load(f, [{ ...FIRST, size_mult: 1.5 }, { ...FIRST, play_id: 'x', name: 'Refused Player', filled: 0, failed: true, http: 403 },
+      { ...FIRST, play_id: 'po1', name: 'Resting Player', tif: 'PO', resting: true, unconfirmed: true, confirmed: false, avg_fee: 0 }], [play('open')]);
     const ordHtml = A.nvMonitor();
     assert.match(ordHtml, /Daniss Jenkins/, 'bought order appears in orders table');
     assert.match(ordHtml, /1\.5x/, 'size multiplier badge appears on tiered bets');
     assert.doesNotMatch(ordHtml, /Refused Player/, 'refused order is hidden from orders table');
+    assert.match(ordHtml, /Resting maker bids/, 'resting PO bids section renders when a PO bid is open');
+    assert.match(ordHtml, /Resting Player/, 'resting PO player appears in resting table');
+    assert.match(ordHtml, /Resting \(PO\)/, 'resting PO status label renders');
+    assert.equal(A.nvBought().length, 1, 'resting PO bid never counts in bought record until filled');
+    assert.match(A.nvMonitor(true), /1 resting bid/, 'balance card open-bets subtitle shows resting bid count');
     assert.equal(load(f, [], [play('won')]).nvBought().length, 0, 'a pick with no order never counts');
   });
   test('record copy and sections: ' + f, () => {
