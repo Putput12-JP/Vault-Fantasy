@@ -1,6 +1,6 @@
 # Favorite unders: a watch list, forward-tested
 
-Status: **forward test from 2026-11-04.** A watch list on the Summary page, never a bet. Sharp money plays no part.
+Status: **NO-GO (read 2026-12-23; removed from Summary page).** Forward (`>= 2026-11-04`, 107 team-games, 462 props): 251-211 (54.3%), +17.75u, ROI +3.84% ± 8.81% (team-game clustered z = +0.85 < 2.0), mean close EV -3.50% (n=457 < 0%). Historical `favu_days` remains preserved in `track.json`.
 
 ## Where it came from
 
