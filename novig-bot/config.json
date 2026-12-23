@@ -3,8 +3,10 @@
   "kill_switch": false,
   "bankroll_usd": 1000,
   "unit_pct": 0.01,
+  "equity_unit_pct": 0.03,
   "fair_buffer": 0.0,
-  "caps_units": {"per_night": 6.0, "open": 6.0},
+  "edge_sizing": {"enabled": true, "t15": 0.03, "t20": 0.05, "max_mult": 2.0},
+  "caps_units": {"per_play": 2.0, "per_market": 2.0, "per_night": 6.0, "open": 6.0},
   "triggers": {
     "rule_c": {"enabled": false, "markets": ["pts", "pra"], "weight": 1},
     "m6_edge": {"enabled": true, "markets": ["pts", "reb", "3pm", "pra", "pr", "pa", "ra"], "weight": 1},

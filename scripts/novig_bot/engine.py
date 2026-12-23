@@ -129,6 +129,8 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if not levels:
         return dict(row, action='skip', why='no ask (book empty or one-sided)')
     stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
+    mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, levels, fee_fn)
+    stake *= mult
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why and ceiling_src == 'fair':
@@ -137,8 +139,28 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
     # net = what the play is worth to us minus what it costs, so a play bought inside the buffer shows a small minus
-    return dict(row, action='order', net=round(ceiling - buf - avg - fee, 4), qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    return dict(row, action='order', net=round(ceiling - buf - avg - fee, 4), size_mult=mult, qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
+
+
+def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
+    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or M6+7-Preset overlap; max_mult at t20+ net edge."""
+    es = cfg.get('edge_sizing') or {}
+    if not es.get('enabled'):
+        return 1.0
+    max_m = max(1.0, float(es.get('max_mult', 2.0)))
+    mult = 1.0
+    rules = set(play.get('rules') or [])
+    if 'nba-m6-edge' in rules and 'nba-7preset' in rules:
+        mult = max(mult, 1.5)
+    if ceiling_src == 'fair' and levels:
+        ask0 = float(levels[0][0])
+        net0 = fair - ask0 - fee_fn(ask0)
+        if net0 >= float(es.get('t20', 0.05)) - 1e-9:
+            mult = max(mult, max_m)
+        elif net0 >= float(es.get('t15', 0.03)) - 1e-9:
+            mult = max(mult, 1.5)
+    return min(mult, max_m)
 
 
 UNKNOWN_WAIT_S = 60        # an IOC order matches at once; give the fills list this long before 'no fills' counts as 'not placed'

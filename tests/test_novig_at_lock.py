@@ -369,6 +369,15 @@ class BestPrice(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertLessEqual(rows[0]['cost_usd'], 5.01)
 
+    def test_equity_unit_compounds_from_wallet(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            json.dump({'total_equity_usd': 250.0}, open(os.path.join(d, at_lock.WALLET_FILE), 'w'))
+            self.assertEqual(at_lock.equity_unit({'equity_unit_pct': 0.03}, d), 7.5)
+            json.dump({'total_equity_usd': 20.0}, open(os.path.join(d, at_lock.WALLET_FILE), 'w'))
+            self.assertEqual(at_lock.equity_unit({'equity_unit_pct': 0.03}, d), 1.0)     # $1 floor
+            self.assertIsNone(at_lock.equity_unit({'equity_unit_pct': None}, d))
+
     def test_one_per_player_across_rules_and_the_better_price_wins(self):
         pool = [q('m1', 'A A', 0.55), dict(q('p1', 'A A', 0.60, 'nba-7preset'))]
         pool[1]['prop'] = dict(pool[1]['prop'], line=24.5, name='A A Jr.')
