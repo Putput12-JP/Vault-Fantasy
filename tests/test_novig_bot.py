@@ -290,7 +290,7 @@ class Decide(unittest.TestCase):
         self.assertEqual(cfg['triggers']['preset7']['fair_buffer'], 0.02)
         self.assertEqual(cfg['equity_unit_pct'], 0.03)
         self.assertTrue(cfg['edge_sizing']['enabled'])
-        self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 6.0, 6.0))
+        self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 10.0, 10.0))
         self.assertNotIn('ast', cfg['triggers']['m6_edge']['markets'])
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
             self.assertEqual(C.buffer_of(bad), 0.0, bad)
