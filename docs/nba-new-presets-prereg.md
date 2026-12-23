@@ -1,56 +1,37 @@
-# NBA new presets: Bench Rebounds Under and Threes Under, Low Minutes
+# NBA new presets on trial: Bench Rebounds Under, R+A Under (Ast Allowed #1-6), and P+R Under (3+ Sig)
 
-Written Dec 22, 2026 (Central). Forward record starts with the games of **Dec 23, 2026** at 0-0.
+Updated Dec 22, 2026 (Central) before any forward game tipped. Forward record starts with the games of **Dec 23, 2026** at 0-0.
 
-## The two presets (frozen)
+- Replaced `3pm_un_lowmin` (Threes Under, Low Minutes) before its Dec 23 start after auditing its Vault headline-line record: 35-29 (54.7% vs 64.2% market, -19.5% ROI, -10.3u) across Oct 22 to Dec 21, losing in both halves (-25.0% H1, -16.6% H2). Its research edge relied on shopping off-board alternate lines, which Vault's headline line does not do.
 
-Both are unders. Neither uses Vault's grade, signals or edge.
+## The three trial presets (frozen)
 
-| | `reb_un_bench` | `3pm_un_lowmin` |
-|---|---|---|
-| Prop | Rebounds | 3-pointers |
-| Matchup | Opponent is 10th or better this season at holding down this stat for his position | Same |
-| Market chance of the under, vig removed | 55% to 68% | 62% to 68% |
-| Share of his games this season under the line | 60%+ (5+ games, a tie is not a hit) | not used |
-| Starts in his last 10 games | 5 or fewer | not used |
-| Minutes a game this season | not used | 24 or less |
-
-The 68% top is a stand-in for the -233 price limit the research used. The record stores a price for the model's side only, so a price rule would drop props the model leans over on. From Oct to Dec, about half the 3-point props at 68% still paid -233 or better. It was set from that, not from results.
+| | `reb_un_bench` | `ra_un_bp_ast` | `pr_un_3ag` |
+|---|---|---|---|
+| Prop | Rebounds Under | R+A Under | P+R Under |
+| Grade / Signals | none | Grade B+ or better | 3+ of 4 signals agree |
+| Matchup / Opp rank | Soft position matchup (top 10) | Opp season assists allowed #1-6 (PIT) | none |
+| Market / Odds | Market chance 55% to 68% | Stored odds -160 to +115 | Stored odds -160 to +115 |
+| Player usage | 60%+ season under rate (5+ g), <=5 starts in L10 | none | none |
 
 Code: `NEW_PRESET_DEFS` in `nba/scripts/build_prop_grades.py`, mirrored by `NPRESETS` in `nba/ui/props_board.js` (a test compares them).
 
 ## What they do not touch
 
-They are not in `PRESET_DEFS`, so they are not part of the `nba-7preset` rule, Plays, the bots, the shared cap, or the combined 7-preset record. The 7 presets and their records are unchanged.
+They are not in `PRESET_DEFS`, so they are not part of the `nba-7preset` rule, Plays, the bots, the shared cap, or the combined 7-preset record (`_mkt65`). The 7 active presets and their records are unchanged.
 
-## What we knew when we froze them
+## In-sample baseline (Oct 22 to Dec 21, 2026, headline line at the lock)
 
-Both were chosen after looking at every number below, so none of it is a fair test.
+Chosen after seeing these numbers, so none of this is a fair test. Only the Forward column from Dec 23 counts.
 
-**Research: best offer across books and lines, one play per player, prices -233 to +130**
-
-| | Bench Rebounds | Threes, Low Minutes |
-|---|---:|---:|
-| Jan to Jun 2024 | 65.2% (112) | 75.7% (74) |
-| 2024-25 | 64.6% (384) | 71.6% (183) |
-| 2025-26 | 65.9% (466) | 67.6% (287) |
-| Oct to Nov 2026 | 79.2% (77) | 65.4% (52) |
-| Dec 1 to 21, 2026 | 72.1% (61) | 71.4% (35) |
-| All | 66.6% (1,100), +10.8% ROI | 69.7% (631), +4.1% ROI |
-
-**The board's own record: headline line, at the lock, Oct 22 to Dec 21, 2026**
-
-| | Bench Rebounds | Threes, Low Minutes |
-|---|---:|---:|
-| Won-lost | 66-19 (77.6%) | 35-29 (54.7%) |
-| Market chance | 57.9% | 64.2% |
-| ROI where a price is stored | +26.7% (63) | -19.5% (53) |
-
-**Threes needs watching.** The two versions agree on 51 plays, which won 29. The research had 21 more that used a different line from the board's, and those won 18. So much of its research win rate came from shopping for a friendlier line, which the board's record does not do.
+| Preset | Won-lost | Market chance | ROI (priced) | H1 / H2 | Net-new (not in 7) |
+|---|---:|---:|---:|---:|---:|
+| `reb_un_bench` | 66-19 (77.6%) | 57.9% | +26.7% (n 63) | 81.1% / 75.0% | 72 of 85 |
+| `ra_un_bp_ast` | 100-51 (66.2%) | 51.5% | +22.1% (n 151) | 68.1% / 65.4% | 120 of 151 |
+| `pr_un_3ag` | 54-27 (66.7%) | 51.9% | +20.2% (n 81) | 64.3% / 69.2% | 73 of 81 |
 
 ## Judging them
 
 - Each has its own record on the Track Record page. The season columns are in-sample. Only the Forward column counts.
 - First look at 100 settled forward plays each. No change to any cutoff before then; a changed cutoff is a new preset with a new start date.
-- Keep as a 65% preset only if, at 100 or more forward plays, it has won 65%+ and more often than the market's chance. Retire it if it is below the market's chance at that point.
-- Our own forward guess was 62% to 65% for Bench Rebounds and about 66% for Threes. The Threes guess was made before the board record above was seen.
+- Keep as a 65% preset only if, at 100 or more forward plays, it has won 65%+ and beats the market's chance with positive ROI. Retire it if it is below the market's chance at that point.

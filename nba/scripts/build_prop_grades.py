@@ -83,19 +83,23 @@ PRESET_DEFS = (
     ('pra_3ag_even',      'pra', None, 0, None,     3,  0, None, None, EVEN,     0, 0, 0),
     ('ra_un_am_pace',     'ra',  'u',  5, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
 )
-# New presets on trial (docs/nba-new-presets-prereg.md): mirror of NPRESETS in ui/props_board.js. They use no Vault grade, signal or edge, only the
-# matchup, the market's no-vig chance and the player's own games before tonight. Kept OUT of PRESET_DEFS on purpose: that tuple is the nba-7preset
-# rule (Plays and the bots) and the combined '_mkt65' record, and these two feed neither. Each has its own record, forward from NEW_PRESET_FWD.
+# New presets on trial (docs/nba-new-presets-prereg.md): mirror of NPRESETS in ui/props_board.js. Kept OUT of PRESET_DEFS on purpose: that tuple is
+# the nba-7preset rule (Plays and the bots) and the combined '_mkt65' record, and these trial presets feed neither. Each has its own record, forward
+# from NEW_PRESET_FWD.
 #   mkt        lowest no-vig market chance on this side (p_mkt)
-#   mkt_max    highest one. It stands in for the -233 price limit the research used (about half the props at 68% still paid -233 or better, Oct to Dec):
-#              the record stores a price for the model's side only, and a prop priced at -400 was never part of the test
+#   mkt_max    highest one. Stands in for the -233 price limit on market-only presets (the record stores a price for the model's side only)
 #   s0         lowest share of his games this season that finished on this side of tonight's line (5+ games; a tie is not a hit)
 #   start_max  highest share of his last 10 games he started (10+ games)
 #   mpg_max    highest minutes a game this season (5+ games)
+#   grade      minimum Symmetric Grade v2 points on this side (4 = B+)
+#   agree      minimum signals agreeing with the model on this side (of 4)
+#   ast_all    opponent season assists-allowed rank aligned in the top N for the side (1..N for Under, 31-N..30 for Over; PIT)
+#   odds       inclusive American odds range at the stored sportsbook price
 NEW_PRESET_FWD = '2026-12-23'
 NEW_PRESET_DEFS = (
-    {'id': 'reb_un_bench',  'stat': 'reb', 'side': 'u', 'soft': 1, 'mkt': 0.55, 'mkt_max': 0.68, 's0': 0.60, 'start_max': 0.50},
-    {'id': '3pm_un_lowmin', 'stat': '3pm', 'side': 'u', 'soft': 1, 'mkt': 0.62, 'mkt_max': 0.68, 'mpg_max': 24.0},
+    {'id': 'reb_un_bench', 'stat': 'reb', 'side': 'u', 'soft': 1, 'mkt': 0.55, 'mkt_max': 0.68, 's0': 0.60, 'start_max': 0.50},
+    {'id': 'ra_un_bp_ast', 'stat': 'ra',  'side': 'u', 'grade': 4, 'ast_all': 6, 'odds': VAL_ODDS},
+    {'id': 'pr_un_3ag',    'stat': 'pr',  'side': 'u', 'agree': 3, 'odds': VAL_ODDS},
 )
 SEASON_MIN_GAMES = 5
 
@@ -306,6 +310,7 @@ def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):
     rk = ev.get('rank')                         # opponent rank for this stat: soft matchup is 21+ for an Over, 10 or better for an Under (the board's filter)
     opp_rks = pit_opp_ranks(pit_doc, day_s, ev.get('opp')) if pit_doc else {}
     pace_l10 = opp_rks.get('L10', {}).get('pace') if opp_rks else ev.get('pace_l10')
+    ast_all = opp_rks.get('all', {}).get('ast') if opp_rks else ev.get('ast_all')
     if first_line is None:
         first_line = row.get('first_line')
     line = row.get('line')
@@ -327,23 +332,31 @@ def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):
                      'gr': ev['gr'] if ev['over_side'] == is_o else None,
                      'tier': ev['tier'], 'kf': ev['kf'], 'lv': ev['lv'], 'edge': edge_s, 'am': am_s, 'priced': priced,
                      'soft': rk is not None and (rk >= S.RANK_SOFT if is_o else rk <= S.RANK_TOUGH),
-                     'moved': mv, 'pace_l10': pace_l10,
+                     'moved': mv, 'pace_l10': pace_l10, 'ast_all': ast_all,
                      'mkt': None if pm_ is None else (pm_ if is_o else 1.0 - pm_), 's0': use.get(sd_s), 'mpg': use.get('mpg'), 'st10': use.get('st10')}
     return out
 
 
 def new_preset_fail(d, sm):
-    """preset_fail for one NEW_PRESET_DEFS entry. A number the build does not have (too few games, no market) fails."""
+    """preset_fail for one NEW_PRESET_DEFS entry. A number the build does not have (too few games, no market, unranked opp) fails."""
     if sm['stat'] != d['stat']:
         return 'other stat'
     if sm['side'] != d['side']:
         return 'other side'
+    if d.get('grade') and sm['gr_pts'] < d['grade']:
+        return 'grade fell below ' + GRADE_NAME.get(d['grade'], str(d['grade']))
+    if d.get('agree') and (not sm['sig_on'] or sm['kf'] < d['agree']):
+        return f"fewer than {d['agree']} signals agree"
     if d.get('soft') and not sm['soft']:
         return 'matchup not soft'
+    if d.get('ast_all'):
+        ark = sm.get('ast_all')
+        if ark is None or not (ark >= (31 - d['ast_all']) if sm['side'] == 'o' else ark <= d['ast_all']):
+            return f"opp assists allowed outside top {d['ast_all']}"
     lo = lambda k: sm.get(k) is None or sm[k] < d[k] - 1e-9
     if 'mkt' in d and lo('mkt'):
         return f"market chance below {d['mkt'] * 100:g}%"
-    if 'mkt_max' in d and sm['mkt'] > d['mkt_max'] + 1e-9:
+    if 'mkt_max' in d and (sm.get('mkt') is None or sm['mkt'] > d['mkt_max'] + 1e-9):
         return f"market chance over {d['mkt_max'] * 100:g}% (price too steep)"
     if 's0' in d and lo('s0'):
         return f"season hit rate below {d['s0'] * 100:g}%"
@@ -351,6 +364,11 @@ def new_preset_fail(d, sm):
         return f"started more than {d['start_max'] * 10:g} of his last 10"
     if 'mpg_max' in d and (sm.get('mpg') is None or sm['mpg'] > d['mpg_max'] + 1e-9):
         return f"over {d['mpg_max']:g} minutes a game"
+    if d.get('odds'):
+        if sm['edge'] is None:
+            return 'no stored price, so no edge or odds'
+        if not (d['odds'][0] <= sm['am'] <= d['odds'][1]):
+            return f"price outside {d['odds'][0]:+.0f} to {d['odds'][1]:+.0f}"
     return None
 
 

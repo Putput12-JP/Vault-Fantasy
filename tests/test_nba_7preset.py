@@ -45,12 +45,15 @@ def sides(stat, e, first_line=None, pit=None, **kw):
 
 
 class NewPresets(unittest.TestCase):
-    """reb_un_bench and 3pm_un_lowmin (docs/nba-new-presets-prereg.md): their own record, never the nba-7preset rule."""
+    """reb_un_bench, ra_un_bp_ast and pr_un_3ag (docs/nba-new-presets-prereg.md): their own record, never the nba-7preset rule."""
     USE = {'o': 0.4, 'u': 0.6, 'mpg': 24.0, 'st10': 0.5}
 
-    def sm(self, stat, p_mkt=0.40, rank=10, use=None, **kw):
-        row = {'stat': stat, 'line': 4.5, 'p': 0.55, 'p_mkt': p_mkt, 'price': '-110', 'book': 'DraftKings'}      # the model leans over: these presets do not care
-        return GR.side_metrics(row, dict(ev(1, None, rank=rank), use={**self.USE, **(use or {})}))['u']
+    def sm(self, stat, p_mkt=0.40, rank=10, use=None, total=1, p=0.55, kf=1, ast_all=None, price='-110', **kw):
+        row = {'stat': stat, 'line': 4.5, 'p': p, 'p_mkt': p_mkt, 'price': price, 'book': 'DraftKings'}
+        e = dict(ev(total, None, kf=kf, rank=rank), ms='O' if p > 0.5 else 'U', use={**self.USE, **(use or {})})
+        if ast_all is not None:
+            e['ast_all'] = ast_all
+        return GR.side_metrics(row, e)['u']
 
     def why(self, i, stat, **kw):
         return GR.preset_fail(GR.NEW_PRESET_DEFS[i], self.sm(stat, **kw))
@@ -67,11 +70,19 @@ class NewPresets(unittest.TestCase):
         for k in ('u', 'st10'):
             self.assertIsNotNone(self.why(0, 'reb', use={k: None}))                  # a missing number fails
 
-    def test_low_minute_threes(self):
-        self.assertIsNone(self.why(1, '3pm', p_mkt=0.38))
-        self.assertEqual(self.why(1, '3pm', p_mkt=0.39), 'market chance below 62%')
-        self.assertEqual(self.why(1, '3pm', p_mkt=0.38, use={'mpg': 24.1}), 'over 24 minutes a game')
-        self.assertIsNotNone(self.why(1, '3pm', p_mkt=0.38, use={'mpg': None}))
+    def test_ra_under_ast_allowed(self):
+        self.assertIsNone(self.why(1, 'ra', total=-4, p=0.45, ast_all=6))
+        self.assertEqual(self.why(1, 'ra', total=-3, p=0.45, ast_all=6), 'grade fell below B+')
+        self.assertEqual(self.why(1, 'ra', total=-4, p=0.45, ast_all=7), 'opp assists allowed outside top 6')
+        self.assertEqual(self.why(1, 'ra', total=-4, p=0.45, ast_all=None), 'opp assists allowed outside top 6')
+        self.assertIn('price outside', self.why(1, 'ra', total=-4, p=0.45, ast_all=6, price='-170'))
+        self.assertEqual(self.why(1, 'ra', total=-4, p=0.55, ast_all=6), 'no stored price, so no edge or odds')
+
+    def test_pr_under_3ag(self):
+        self.assertIsNone(self.why(2, 'pr', total=-1, p=0.45, kf=3))
+        self.assertEqual(self.why(2, 'pr', total=-1, p=0.45, kf=2), 'fewer than 3 signals agree')
+        self.assertEqual(self.why(2, 'pr', total=-1, p=0.55, kf=3), 'fewer than 3 signals agree')
+        self.assertIn('price outside', self.why(2, 'pr', total=-1, p=0.45, kf=3, price='+120'))
 
     def test_never_in_the_7_preset_rule(self):
         suite = {d[0] for d in GR.PRESET_DEFS}
@@ -83,8 +94,8 @@ class NewPresets(unittest.TestCase):
         e = dict(ev(1, None, rank=3), use=self.USE)
         ids = {m['side']: m['ids'] for m in GR.preset_matches(row, e, '2026-12-23', defs=GR.ALL_PRESET_DEFS)}
         self.assertEqual(ids['u'], ['reb_un_bench'])
-        self.assertEqual(GR.preset_fwd('reb_un_bench'), '2026-12-23')
-        self.assertEqual(GR.preset_fwd('3pm_un_lowmin'), '2026-12-23')
+        for pid in ('reb_un_bench', 'ra_un_bp_ast', 'pr_un_3ag'):
+            self.assertEqual(GR.preset_fwd(pid), '2026-12-23')
 
     def test_prior_use_counts_only_this_season_and_no_ties(self):
         def g(reb, season=2027, start=0, mins=20.0):
