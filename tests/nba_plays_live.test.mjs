@@ -11,7 +11,8 @@ const KEYS = ['minutes', 'points', 'fieldGoalsMade-fieldGoalsAttempted', 'threeP
 const JENKINS = ['16', '11', '4-7', '3-4', '0-0', '3', '5', '0', '0', '1', '1', '2', '2', '+7'];
 const TYPE = { half: { state: 'in', completed: false, description: 'Halftime', shortDetail: 'Halftime' }, q4: { state: 'in', completed: false, description: 'In Progress', shortDetail: '8:02 - 4th' }, final: { state: 'post', completed: true, description: 'Final', shortDetail: 'Final' },
   pre: { state: 'pre', completed: false, description: 'Scheduled', shortDetail: '12/22 - 10:30 PM EST' }, ppd: { state: 'post', completed: false, description: 'Postponed', shortDetail: 'Postponed' } };
-const box = (type, stats, extra) => ({ header: { competitions: [{ status: { type: TYPE[type] } }] }, boxscore: { players: [{ statistics: [{ keys: KEYS, athletes: [{ athlete: { id: '5107199' }, didNotPlay: false, stats, ...extra }] }] }] } });
+const box = (type, stats, extra) => ({ header: { competitions: [{ status: { type: TYPE[type] } }] }, boxscore: { players: [{ statistics: [{ keys: KEYS, athletes: [{ athlete: { id: '5107199' }, didNotPlay: false, stats, ...extra },
+  ...Array.from({ length: type === 'final' ? 10 : 0 }, (_, i) => ({ athlete: { id: 'f' + i }, didNotPlay: false, stats: ['40', ...JENKINS.slice(1)] }))] }] }] } });
 const play = o => { const { prop, ...r } = o || {}; return { id: 'p1', sport: 'nba', kind: 'prop', rule: 'nba-7preset', status: 'open', start: NOW - 3600, prop: { gid: '401910170', espnId: 5107199, mkt: 'ra', line: 8.5, side: 'under', name: 'Daniss Jenkins', ...prop }, ...r }; };
 
 function load(f, o = {}) {
@@ -20,8 +21,8 @@ function load(f, o = {}) {
   const seen = [], timers = [];
   const ctx = { NPL_LBL: { pts: 'Pts', reb: 'Reb', ast: 'Ast', '3pm': '3PM' }, esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), etFmt: () => '8:20:05 PM', TZL: 'CT', view: 'plays', SMP: { play: o.plays || [] },
     npcAll: () => o.plays || [], $: () => null, document: { hidden: !!o.hidden, addEventListener() {}, querySelectorAll: () => [] }, AbortController, setTimeout: (fn, ms) => { timers.push(ms); return timers.length; }, clearTimeout() {},
-    fetch: async u => { seen.push(u); if (o.fail) throw new Error('down'); return { ok: true, json: async () => o.box }; } };
-  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,npvParse,npvRead,npvCell,npvBig,npvTick,npvNote,npvOn}', ctx);
+    fetch: async u => { seen.push(u); if (o.fail && (o.fail === true || u.endsWith(o.fail))) throw new Error('down'); return { ok: true, json: async () => o.box }; } };
+  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,npvParse,npvRead,npvCell,npvBig,npvTick,npvNote,npvOn,npvOver}', ctx);
   return Object.assign(ctx.api, { seen, timers });
 }
 
@@ -61,7 +62,15 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     await A.npvTick(); assert.deepEqual(A.seen.map(u => u.split('event=')[1]), ['401910170'], 'one read a game'); assert.ok(A.timers.includes(15000));
     A = load(f, { plays: [play()], box: box('final', JENKINS) }); await A.npvTick(); assert.ok(!A.timers.includes(15000) && !A.timers.includes(60000), 'a final game is not read again');
     A = load(f, { plays: [play()], hidden: true }); await A.npvTick(); assert.equal(A.seen.length, 0);
-    A = load(f, { plays: [play()], fail: true }); await A.npvTick(); assert.equal(A.NPV.bad, true); assert.match(A.npvNote([play()]), /could not load/); assert.ok(A.timers.includes(15000), 'it keeps trying');
+    A = load(f, { plays: [play()], fail: true }); await A.npvTick(); assert.match(A.npvNote([play()]), /not updating right now/); assert.equal(A.npvRead(play()).head, 'No live stats'); assert.ok(A.timers.includes(15000), 'it keeps trying');
+    // one of two games stops loading: its row carries the time of its last read, and the note says one game
+    const two = [play(), play({ id: 'q', prop: { gid: '77' } })];
+    A = load(f, { plays: two, box: box('q4', JENKINS), fail: '77' }); A.NPV.g['77'] = A.npvParse(box('q4', JENKINS)); A.NPV.g['77'].at = NOW - 600; await A.npvTick();
+    assert.match(A.npvNote(two), /not updating for 1 game\./); assert.match(A.npvRead(two[1]).sub, /^as of /); assert.equal(A.npvRead(two[0]).sub, '4th 8:02');
+    A.NPV.g['77'] = A.npvParse(box('final', JENKINS)); assert.match(A.npvNote(two), /Live stats from ESPN/); assert.equal(A.npvNote([two[1]]), '', 'nothing left to read, nothing to warn about');
+    // ESPN can say final before the box is filled in: keep reading, and call nothing
+    const o = { plays: [play()], box: { header: box('final', []).header, boxscore: { players: [] } } }; A = load(f, o); await A.npvTick();
+    assert.equal(A.npvRead(play()).head, 'Final, stats loading'); assert.ok(A.timers.includes(15000)); o.box = box('final', JENKINS); await A.npvTick(); assert.equal(A.npvRead(play()).head, 'Looks won'); assert.equal(A.seen.length, 2);
     A = load(f, { plays: [play({ prop: { gid: '1&x=2' } })] }); await A.npvTick(); assert.equal(A.seen.length, 0, 'only a plain game id goes in the address');
     assert.equal(A.npvOn(play({ start: NOW - 6 * 3600 }), NOW), true, 'an ungraded play stays listed'); assert.equal(A.npvOn(play({ start: NOW - 19 * 3600 }), NOW), false);
   });
