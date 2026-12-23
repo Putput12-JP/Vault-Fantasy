@@ -56,7 +56,9 @@ def row_status(r):
         return 'refused'
     if r.get('settled'):
         return r.get('result') or 'settled'
-    return 'order_sent' if r.get('unconfirmed') else 'filled' if r.get('filled') else 'no_fill'
+    if r.get('unconfirmed'):
+        return 'resting' if r.get('resting') else 'order_sent'
+    return 'filled' if r.get('filled') else 'no_fill'
 
 
 def balances(reader, env):

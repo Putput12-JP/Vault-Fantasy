@@ -175,11 +175,13 @@ GEO_OK = {'code': None, 'expiresAt': '2099-01-01T00:00:00Z'}
 
 
 def no_reads(method, url, headers, data):
-    """Default signed-read fake: the location check passes, no outcome has fills, nothing is known about an order, and nothing goes to the network."""
+    """Default signed-read fake: the location check passes, no outcome has fills or open orders, nothing is known about an order, and nothing goes to the network."""
     path, _, q = url.partition('?')
     if path.endswith('/v3/account/geolocation'):
         return 200, GEO_OK
     if path.endswith('/v3/portfolio/fills') and 'outcome=' in q:
+        return 200, {'items': []}
+    if path.endswith('/v3/orders') and 'status=OPEN' in q:
         return 200, {'items': []}
     return 404, {'code': 'ORDER_NOT_FOUND'}
 
@@ -624,8 +626,8 @@ class LiveGuards(unittest.TestCase):
 class Exchange:
     """Fake signed reads: GET /v3/orders/{id} and GET /v3/portfolio/fills?order={id}. `orders` maps id -> status (or a list of
     statuses, one per read), `fills` maps id -> fill rows (or a list of answers, one per read)."""
-    def __init__(self, orders=None, fills=None, wrap=None):
-        self.orders, self.fills, self.wrap, self.calls = dict(orders or {}), dict(fills or {}), wrap, []
+    def __init__(self, orders=None, fills=None, wrap=None, open_orders=None):
+        self.orders, self.fills, self.wrap, self.open_orders, self.calls = dict(orders or {}), dict(fills or {}), wrap, list(open_orders or []), []
 
     @staticmethod
     def _next(v):
@@ -640,6 +642,8 @@ class Exchange:
             return 200, GEO_OK
         if path.endswith('/v3/portfolio/fills') and 'outcome=' in q:
             return 200, {'items': []}
+        if path.endswith('/v3/orders'):
+            return 200, {'items': list(self.open_orders)}
         if '/v3/orders/' in path:
             oid = path.rsplit('/', 1)[1]
             if oid not in self.orders:
@@ -924,6 +928,57 @@ class LiveConfirm(unittest.TestCase):
         self.assertEqual(deleted[-1], 'https://api.paper.novig.com/v3/orders/o-far')
         self.assertEqual((led['rows']['far']['filled'], led['rows']['far']['cost_usd'], led['rows']['far']['avg_fee']), (200, 1.07, 0.0))
         self.assertFalse(led['rows']['far'].get('resting'))
+
+    def test_cancel_resting_stops_on_451_and_saves_state(self):
+        from scripts.novig_bot import engine, exec_live
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        cl = (ed25519.Ed25519PrivateKey.generate(), 'key-1')
+        deleted = []
+        class Resp451:
+            status_code = 451
+            def json(self): return {'code': 'RESTRICTED_NETWORK_REGION'}
+        class FakeReader:
+            blocked = None
+        now = START - 60
+        led = {'rows': {
+            'a': {'mode': 'live', 'unconfirmed': True, 'resting': True, 'tif': 'PO', 'order_id': 'o-1', 'start': START, 'qty': 500, 'filled': 500},
+            'b': {'mode': 'live', 'unconfirmed': True, 'resting': True, 'tif': 'PO', 'order_id': 'o-2', 'start': START, 'qty': 500, 'filled': 500},
+        }}
+        rd = FakeReader()
+        n = engine.cancel_resting(led, cl, 'https://api.paper.novig.com', rd, CFG, now, halted=True,
+                                  delete=lambda u, **kw: deleted.append(u) or Resp451(), sleep=lambda _: None)
+        self.assertEqual((n, len(deleted), rd.blocked), (0, 1, 'RESTRICTED_NETWORK_REGION'))
+
+    def test_open_order_on_novig_without_ledger_row_blocks_duplicate_order(self):
+        posts = []
+        ex = Exchange(open_orders=[{'orderId': 'o-rest', 'outcomeId': 'm1-over', 'tif': 'PO', 'qty': 800, 'remaining': 800, 'price': '0.575'}])
+        with tempfile.TemporaryDirectory() as t:
+            rc, led = self.live(t, ex, posts)
+            self.assertEqual((rc, posts), (0, []))
+            (row,) = led['rows'].values()
+            self.assertEqual((row['recovered'], row['resting'], row['unconfirmed'], row['order_id'], row['filled']), (True, True, True, 'o-rest', 800))
+            self.assertIn('already resting on Novig', led['last_skips'][0]['why'])
+
+    def test_edge_mult_requires_positive_edge_for_overlap_and_checks_depth_avg(self):
+        cfg = C.load(None, {})
+        cfg['edge_sizing'] = {'enabled': True, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0}
+        cfg['caps_units']['per_play'] = 2.0
+        cfg['caps']['max_per_play_usd'] = 20.0
+        p_both = play(rules=['nba-m6-edge', 'nba-7preset'], first={'price': {'p': 0.55}, 'fair': 0.55})
+        # Overlap with non-positive net edge (bought inside a buffer) stays 1.0x
+        self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.56, 1000)], lambda _p: 0.0), 1.0)
+        self.assertEqual(engine.edge_mult(cfg, p_both, 'logged', 0.55, [(0.50, 1000)], lambda _p: 0.0), 1.0)
+        self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.54, 1000)], lambda _p: 0.0), 1.5)
+        # Thin top level (+6% edge for 10 contracts = $5) followed by huge level at +1% edge:
+        # avg edge drops below 3%, so decide() downsizes from 2.0x to 1.0x (not $20 into thin edge)
+        p_solo = play(rules=['nba-m6-edge'], first={'price': {'p': 0.55}, 'fair': 0.56})
+        mks = [market()]
+        bks = {'m1': book(under_bids=[('0.500', 10), ('0.450', 100000)])}     # asks: 0.500 (qty 10, +6% edge) then 0.550 (+1% edge)
+        with tempfile.TemporaryDirectory() as t:
+            _, led = _run(t, [p_solo], fetcher(mks, bks), cfg={'edge_sizing': {'enabled': True, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0}, 'caps_units': {'per_play': 2.0, 'per_market': 2.0}})
+            (row,) = led['rows'].values()
+            self.assertEqual(row['size_mult'], 1.0)
+            self.assertLessEqual(row['cost_usd'], 10.05)
 
 
 class Settle(unittest.TestCase):

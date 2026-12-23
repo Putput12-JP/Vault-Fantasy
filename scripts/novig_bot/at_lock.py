@@ -282,7 +282,10 @@ def pick(plays_path, poll_t, data_root, workspace, out_path, run_fn=None, timeou
     for p, r in picked(rows, state):
         cost = round(r['avg_px'] + r['avg_fee'], 4)
         row = json.loads(json.dumps(p))
-        row['first'].update(us=row['first'].get('price'), price={'am': _american(cost), 'p': cost, 'book': 'Novig', 'ask': r['avg_px'], 'fee': r['avg_fee'], 'kal': False})
+        px_doc = {'am': _american(cost), 'p': cost, 'book': 'Novig', 'ask': r['avg_px'], 'fee': r['avg_fee'], 'kal': False}
+        if r.get('tif') == 'PO':
+            px_doc['tif'] = 'PO'
+        row['first'].update(us=row['first'].get('price'), price=px_doc)
         out.append(row)
     with open(out_path, 'w') as f:
         json.dump(out, f)
@@ -302,6 +305,49 @@ def freeze_pool(path, data_root, poll_t):
 
 
 _running = threading.Lock()
+
+
+def _live_env_for(e, key_path, settings_t=0):
+    return {'NOVIG_HOST': HOST, 'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': key_path,
+            'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', ''),
+            'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(settings_t)}
+
+
+def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, delete=None, sleep=time.sleep):
+    """Cancel resting PO orders (when live is off or inside cancel_before_start_s) and reconcile unconfirmed live rows.
+    Caller must hold _running and own tmp. Returns (canceled, confirmed) or None when nothing needed a signed call."""
+    live_state = os.path.join(data_root, LIVE_LEDGER)
+    if not os.path.isfile(live_state):
+        return None
+    led = L.load(live_state)
+    unconf = [r for r in led['rows'].values() if r.get('mode') == 'live' and r.get('unconfirmed')]
+    if not unconf:
+        return None
+    from . import config as C
+    cfg = C.load(config if config and os.path.isfile(config) else None, e)
+    cancel_s = int((cfg.get('maker') or {}).get('cancel_before_start_s', 120))
+    live_off = bool(cfg.get('kill_switch')) or (st is not None and not st['live'])
+    need_cancel = [r for r in unconf if r.get('tif') == 'PO' and r.get('order_id') and (live_off or now >= (r.get('start') or 0) - cancel_s)]
+    need_rec = [r for r in unconf if (r.get('order_id') and (not r.get('resting') or now >= (r.get('start') or 0) - cancel_s))
+                or (not r.get('order_id') and now - (r.get('t') or now) >= engine.UNKNOWN_WAIT_S)]
+    if not need_cancel and not need_rec:
+        return None
+    lenv = _live_env_for(e, _key_file(e['NOVIG_KEY_PEM'], tmp), (st or {}).get('t', 0))
+    if engine.still_blocked(led.get('blocked'), lenv, now):
+        return None
+    if e.get('NOVIG_ALLOW_PRODUCTION') != '1':
+        return None
+    from .account import Reader
+    from . import exec_live
+    reader = Reader(lenv, http)
+    cl = exec_live.client(lenv)
+    nc = engine.cancel_resting(led, cl, HOST, reader, cfg, now, halted=live_off, delete=delete, sleep=sleep, state_path=live_state) if need_cancel else 0
+    nr = engine.reconcile(led, reader, sleep=sleep, now=now) if not reader.blocked else 0
+    if reader.blocked and not led.get('blocked'):
+        led['blocked'] = {'code': reader.blocked, 'at': int(now), 'run': lenv.get('NOVIG_RUN_ID')}
+    if nc or nr or reader.blocked:
+        L.save(live_state, led)
+    return nc, nr
 
 
 def start(plays_path, poll_t, data_root, workspace):
@@ -336,11 +382,16 @@ def start(plays_path, poll_t, data_root, workspace):
             note = ''
             # the bot buys the Plays the lock just picked, and only those, so the page and the bot cannot disagree
             pool = [dict(p, first_order=True) if r.get('ceiling_src') == engine.FIRST_ORDER else p for p, r in picked(P.freeze(os.path.join(data_root, P.FILE), None, poll_t), os.path.join(data_root, LEDGER))]
+            st = None
             if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
                 st = S.read_remote(data_root)
                 if st is None or not st['live']:
                     live = False
                     note = ' (live off: %s)' % ('settings unreadable' if st is None else 'turned off')
+                    if st is not None and not st['live']:
+                        res = _maintain_resting_locked(data_root, config, time.time(), os.environ, st, tmp)
+                        if res and (res[0] or res[1]):
+                            note += ' [canceled %d resting, confirmed %d]' % res
             if live:
                 e = os.environ
                 config_live = live_config(config, tmp, S.unit_of(st, S.read_firestore()), data_root=data_root)   # 1u: live equity compounding, else newest saved 1u
@@ -361,6 +412,37 @@ def start(plays_path, poll_t, data_root, workspace):
     th.box = box
     th.start()
     return th
+
+
+def maintain_live(data_root, config=None, now=None, environ=None, http=None, delete=None, sleep=time.sleep):
+    """Between locks (including after the last game tips or when live is turned off): cancel resting PO orders past T-2m or halted, and reconcile
+    unconfirmed live rows so last-wave fills don't stay stuck until the next evening. Zero Novig calls when nothing is unconfirmed."""
+    e = os.environ if environ is None else environ
+    now = time.time() if now is None else now
+    if not data_root or not (e.get('NOVIG_KEY_ID') and (e.get('NOVIG_KEY_PEM') or '').strip()):
+        return None
+    live_state = os.path.join(data_root, LIVE_LEDGER)
+    if not os.path.isfile(live_state):
+        return None
+    led = L.load(live_state)
+    if not any(r.get('mode') == 'live' and r.get('unconfirmed') for r in led['rows'].values()):
+        return None
+    if not _running.acquire(blocking=False):
+        return None
+    tmp = None
+    try:
+        st = S.read_remote(data_root)
+        tmp = tempfile.mkdtemp(prefix='novig-maint-')
+        res = _maintain_resting_locked(data_root, config, now, e, st, tmp, http=http, delete=delete, sleep=sleep)
+        if not res or (res[0] == 0 and res[1] == 0):
+            return None
+        return 'novig maintain: canceled %d resting, confirmed %d' % res
+    except BaseException as x:
+        return 'novig maintain skipped %s' % type(x).__name__
+    finally:
+        if tmp:
+            shutil.rmtree(tmp, ignore_errors=True)
+        _running.release()
 
 
 WALLET_FILE = os.path.join('novig', 'wallet.json')        # its own file: a balance read never touches the ledger the orders depend on
