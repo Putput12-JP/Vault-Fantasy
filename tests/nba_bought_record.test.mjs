@@ -23,6 +23,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
   test('bought record: ' + f, () => {
     let A = load(f, [FIRST], [play('open')]), s = A.nvStats(A.nvBought());
     assert.deepEqual([s.n, s.open, s.u, s.roi], [0, 1, 0, null], 'an open bet is not in the record');
+    const b0 = A.nvBought()[0]; assert.ok(Math.abs(b0.paid - .5325) < 1e-9 && Math.abs(b0.toWin - 939 * (1 - .5325) / 100) < 1e-9, 'price with fee, and the profit if it wins');
 
     A = load(f, [FIRST], [play('won')]); s = A.nvStats(A.nvBought());          // graded, and the bot has not written its own result yet
     assert.deepEqual([s.w, s.l, s.cost], [1, 0, 5]); assert.ok(Math.abs(s.u - 939 * (1 - .525 - .0075) / 100) < 1e-9);
