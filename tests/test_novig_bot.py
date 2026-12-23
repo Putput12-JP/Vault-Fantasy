@@ -286,11 +286,43 @@ class Decide(unittest.TestCase):
         self.assertEqual(C.load(None, {})['fair_buffer'], 0.0)
         cfg = C.load('novig-bot/config.json', {})
         self.assertEqual(cfg['fair_buffer'], 0.0)
-        self.assertEqual((cfg['caps_units']['per_night'], cfg['caps_units']['open']), (6.0, 6.0))
+        self.assertEqual(cfg['equity_unit_pct'], 0.03)
+        self.assertTrue(cfg['edge_sizing']['enabled'])
+        self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 6.0, 6.0))
         self.assertNotIn('ast', cfg['triggers']['m6_edge']['markets'])
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
             self.assertEqual(C.buffer_of(bad), 0.0, bad)
         self.assertEqual((C.buffer_of(0), C.buffer_of(0.03), C.buffer_of(0.05)), (0.0, 0.03, 0.05))
+
+    def test_edge_tiered_sizing(self):
+        global CFG
+        keep = CFG
+        try:
+            CFG = dict(keep, edge_sizing={'enabled': True, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0},
+                       caps=dict(keep['caps'], max_per_play_usd=20.0, max_per_market_usd=20.0))
+            bk = {'m1': book(under_bids=[('0.500', 100000)])}  # ask 0.50, fee 0.0075 -> cost 0.5075
+            # <3% net edge -> 1.0x ($10)
+            p1 = play(p=0.50); p1['first']['fair'] = 0.525
+            r1 = self._decide(p1, [market()], bk)
+            self.assertEqual((r1['action'], r1['size_mult']), ('order', 1.0))
+            self.assertAlmostEqual(r1['cost_usd'], 10.0, delta=0.05)
+            # 3-5% net edge -> 1.5x ($15)
+            p2 = play(p=0.50); p2['first']['fair'] = 0.545
+            r2 = self._decide(p2, [market()], bk)
+            self.assertEqual((r2['action'], r2['size_mult']), ('order', 1.5))
+            self.assertAlmostEqual(r2['cost_usd'], 15.0, delta=0.05)
+            # 5%+ net edge -> 2.0x ($20)
+            p3 = play(p=0.50); p3['first']['fair'] = 0.57
+            r3 = self._decide(p3, [market()], bk)
+            self.assertEqual((r3['action'], r3['size_mult']), ('order', 2.0))
+            self.assertAlmostEqual(r3['cost_usd'], 20.0, delta=0.05)
+            # M6 Edge + 7 Presets overlap with <3% net edge -> 1.5x ($15)
+            p4 = play(p=0.50); p4['first']['fair'] = 0.525; p4['rules'] = ['nba-m6-edge', 'nba-7preset']
+            r4 = self._decide(p4, [market()], bk)
+            self.assertEqual((r4['action'], r4['size_mult']), ('order', 1.5))
+            self.assertAlmostEqual(r4['cost_usd'], 15.0, delta=0.05)
+        finally:
+            CFG = keep
 
     def test_under_buys_under_outcome_and_sizing_is_cents(self):
         r = self._decide(play(side='under', p=0.55), [market()], {'m1': book(over_bids=[('0.500', 100000)])})

@@ -50,7 +50,28 @@ def live_wanted(environ=None):
     return e.get('NOVIG_LIVE') == '1' and bool(e.get('NOVIG_KEY_ID')) and bool((e.get('NOVIG_KEY_PEM') or '').strip())
 
 
-def live_config(config, tmp, unit_usd=None):
+def equity_unit(cfg, data_root):
+    """Base 1u in dollars from live wallet equity (total_equity_usd x equity_unit_pct, floor $1), or None when unavailable."""
+    pct = (cfg or {}).get('equity_unit_pct')
+    if not data_root or not isinstance(pct, (int, float)) or isinstance(pct, bool) or not (0 < pct <= 0.10):
+        return None
+    import json
+    for rel in (WALLET_FILE, LIVE_LEDGER):
+        p = os.path.join(data_root, rel)
+        if not os.path.isfile(p):
+            continue
+        try:
+            with open(p) as f:
+                d = json.load(f)
+            eq = d.get('total_equity_usd') if rel == WALLET_FILE else (d.get('wallet') or {}).get('total_equity_usd')
+            if isinstance(eq, (int, float)) and eq > 0:
+                return round(max(1.0, float(eq) * float(pct)), 2)
+        except (OSError, ValueError):
+            pass
+    return None
+
+
+def live_config(config, tmp, unit_usd=None, data_root=None):
     """The repo config with live_allowed true: on the recorder NOVIG_LIVE=1 is the owner's switch (set from the Connect Novig modal). Every other
     setting (caps, loss stop, kill switch, triggers) comes from novig-bot/config.json unchanged."""
     import json
@@ -59,8 +80,9 @@ def live_config(config, tmp, unit_usd=None):
         with open(config) as f:
             cfg = json.load(f)
     cfg['live_allowed'] = True
-    if unit_usd:                                         # 1u from novig/settings.json: unit_usd = bankroll_usd x unit_pct, so set the bankroll
-        cfg['bankroll_usd'] = round(unit_usd / float(cfg.get('unit_pct') or 0.01), 2)
+    u = equity_unit(cfg, data_root) or unit_usd
+    if u:                                                # 1u from live equity compounding (when configured) else novig/settings.json
+        cfg['bankroll_usd'] = round(u / float(cfg.get('unit_pct') or 0.01), 2)
     path = os.path.join(tmp, 'config_live.json')
     with open(path, 'w') as f:
         json.dump(cfg, f)
@@ -221,14 +243,19 @@ def pick(plays_path, poll_t, data_root, workspace, out_path, run_fn=None, timeou
         if os.path.isfile(src):
             with open(src) as f:
                 cfg = json.load(f)
-        st_path = os.path.join(data_root, 'novig', 'settings.json')
-        if os.path.isfile(st_path):
-            try:
-                st = S.valid(json.load(open(st_path)))
-                if st and st.get('unit_usd'):
-                    cfg['bankroll_usd'] = round(st['unit_usd'] / float(cfg.get('unit_pct') or 0.01), 2)
-            except (OSError, ValueError):
-                pass
+        u = equity_unit(cfg, data_root)
+        if not u:
+            st_path = os.path.join(data_root, 'novig', 'settings.json')
+            if os.path.isfile(st_path):
+                try:
+                    with open(st_path) as f:
+                        st = S.valid(json.load(f))
+                    if st and st.get('unit_usd'):
+                        u = st['unit_usd']
+                except (OSError, ValueError):
+                    pass
+        if u:
+            cfg['bankroll_usd'] = round(u / float(cfg.get('unit_pct') or 0.01), 2)
         cfg.update(kill_switch=False, pick='best_price', first_order=first_order_open(data_root, poll_t), caps_units=dict(cfg.get('caps_units') or {}, daily_loss_stop=1e6, open=1e6))
         path = os.path.join(tmp, 'config.json')
         with open(path, 'w') as f:
@@ -316,7 +343,7 @@ def start(plays_path, poll_t, data_root, workspace):
                     note = ' (live off: %s)' % ('settings unreadable' if st is None else 'turned off')
             if live:
                 e = os.environ
-                config_live = live_config(config, tmp, S.unit_of(st, S.read_firestore()))   # 1u: newest of the file and the page's save
+                config_live = live_config(config, tmp, S.unit_of(st, S.read_firestore()), data_root=data_root)   # 1u: live equity compounding, else newest saved 1u
                 lenv = {'NOVIG_KEY_ID': e['NOVIG_KEY_ID'], 'NOVIG_KEY_PATH': _key_file(e['NOVIG_KEY_PEM'], tmp),
                         'NOVIG_ALLOW_PRODUCTION': e.get('NOVIG_ALLOW_PRODUCTION', ''), 'NOVIG_BOT_KILL': e.get('NOVIG_BOT_KILL', ''),
                         'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(st['t'])}

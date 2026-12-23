@@ -15730,7 +15730,7 @@ const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. How plays are picked: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge (excluding assists) or 7 Presets is priced on Novig. The best prices at or under our fair, after the fee, become plays: up to 6 units a night, 2 a game, 1 per player. This is an untested rule.',
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. How plays are picked: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge (excluding assists) or 7 Presets is priced on Novig. The best prices at or under our fair, after the fee, become plays: 1u = 3% of live equity, sized 1.0x (under 3% edge), 1.5x (3% to 5% or both rules), or 2.0x (5%+ edge), up to 6u a night, 2 a game, 1 per player. This is an untested rule.',
   'nba-m6-edge': 'M6 Edge plays the bot bought (assists excluded forward-only). A play that matches both rules is listed here.',
   'nba-7preset': '7 Presets plays the bot bought. The sportsbook price must be -233 or better to qualify.'
 };
