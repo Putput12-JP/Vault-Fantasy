@@ -15,6 +15,7 @@ Nothing here invents a number: kickoffs are stored ESPN values, minimum duration
 """
 import datetime as dt
 import re
+import time
 
 TOL = 10 * 60                      # gst and the independent kickoff may differ by this much before the gap is flagged
 MAX_GAP = 36 * 3600                # gst and kickoff further apart than this (the audit's worst real case was 29 h) are a conflict
@@ -97,6 +98,15 @@ def cutoff_for(sport, gst, closed_at, kickoff=None, moved=False):
     return (None if start is None else start - CUTOFF_SEC), status, reason
 
 
+def _values_snapshot(d):
+    """list(d.values()), retried if another thread resizes d mid-copy."""
+    while True:
+        try:
+            return list(d.values())
+        except RuntimeError:
+            time.sleep(0)  # yield, then retry
+
+
 class KickoffReader:
     """Independent kickoffs from ESPN scoreboards, one request per sport and date, cached for the run. A failed read is cached as
     empty, so a market with no kickoff falls back to the quarantine rule rather than to trusting gst. `fetch(sport, date)` returns
@@ -142,9 +152,11 @@ class KickoffSource:
         return (m.group(1), m.group(2)) if m else (None, None)
 
     def _index(self):
-        self.seen = len(self.markets)
+        # worker threads add markets while this runs: iterate a snapshot, and record the snapshot's size so growth after it re-indexes
+        snap = _values_snapshot(self.markets)
+        self.seen = len(snap)
         self.teams = {}
-        for m in self.markets.values():
+        for m in snap:
             if m.get("mt") in ("moneyline", "spreads"):
                 e, _ = self.event(m.get("slug"))
                 if e:
@@ -159,13 +171,15 @@ class KickoffSource:
             return fact.get("closed_at")
         e, _ = self.event(fact.get("slug"))
         if e not in self.ml_close and len(self.markets) != self.seen_ml:
-            self.seen_ml = len(self.markets)
-            self.ml_close = {}
-            for m in self.markets.values():
+            snap = _values_snapshot(self.markets)
+            self.seen_ml = len(snap)
+            ml_close = {}
+            for m in snap:
                 if m.get("mt") == "moneyline" and m.get("closed_at") is not None:
                     ee, _ = self.event(m.get("slug"))
                     if ee:
-                        self.ml_close[ee] = m["closed_at"]
+                        ml_close[ee] = m["closed_at"]
+            self.ml_close = ml_close
         return self.ml_close.get(e)
 
     def get(self, fact):

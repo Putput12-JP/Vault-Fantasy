@@ -12,7 +12,7 @@ What one row means
 
 Look-ahead rules (the traps the plan review found)
   - settled_at is the market's Gamma `closedTime`, never the wallet's `last_event_at` (that is the wallet's last trade, often pre-game).
-  - A row is written only once the market is closed and resolved; until then its fills wait in pending.json.
+  - A row is written only once the market is closed and resolved; until then its fills wait in pending/ (sharded).
   - Every universe snapshot is dated, and first_seen.json records the first date each wallet entered the universe. A row whose cutoff is
     before that date is `src:"backfill"` (the wallet was chosen with hindsight); otherwise `src:"forward"`. Consumers must keep them apart.
   - user-stats (market-maker features) are snapshotted per date, never overwritten, so an exclusion can be applied as of a date.
@@ -26,7 +26,7 @@ Files under --out (a checkout of the never-force-pushed `sharp-history` branch, 
   bets/<sport>/<YYYY-MM>.jsonl the graded rows, by month of game start; append-only, keyed wallet|condition|outcome_index
                               (slug, outcome name and line are looked up in markets/<sport>.json by `cid`; cutoff = gst - 900)
   quarantine/<sport>.jsonl    rows the start-time guard kept out of bets/ (scripts/pm_start_guard.py), each with `q` = the reason
-  pending.json                fills of positions whose market has not resolved yet
+  pending/<shard>.json        fills of positions whose market has not resolved yet, sharded by wallet (scripts/pm_pending_store.py)
   state.json                  per-wallet sync cursors, so a capped run resumes where it stopped
   summary.json                counts, request totals, and the rate-limit observations of the last run
 
@@ -42,6 +42,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pm_data_api import PM_DATA, PMDataError  # noqa: E402
+import pm_pending_store  # noqa: E402
 import pm_start_guard as SG  # noqa: E402
 
 GAMMA = "https://gamma-api.polymarket.com"
@@ -887,7 +888,7 @@ def main():
     cli = Client(a.pace, a.max_req, now + a.max_secs)
 
     state = jload(os.path.join(root, "state.json"), {})
-    pend = jload(os.path.join(root, "pending.json"), {})
+    pend = pm_pending_store.load_pending(root)
     first_seen = jload(os.path.join(root, "first_seen.json"), {})     # {wallet: epoch seconds the wallet was first selected}
     follow_fs = jload(os.path.join(root, "follow_only.json"), {})     # same, for follow-only wallets (never read by the card tests)
     markets = {}
@@ -1046,7 +1047,7 @@ def main():
     for s in a.sports:
         jsave(os.path.join(root, "markets", s + ".json"), {c: m for c, m in markets.items() if sport_of(m.get("slug")) == s
                                                            and m.get("mt") in FULL_GAME})
-    jsave(os.path.join(root, "pending.json"), {w: v for w, v in pend.items() if v})
+    pm_pending_store.save_pending(root, pend)
     jsave(os.path.join(root, "state.json"), state)
     # A priority run keeps its own summary: summary.json's run_at is what the side cards test against the cut, and it stays the
     # nightly full run's. The rows a priority run adds are still filtered by settled_at < cut on every card.

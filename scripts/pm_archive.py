@@ -69,8 +69,19 @@ def games(sport, since, until):
             q = (f'https://gamma-api.polymarket.com/events?series_id={SERIES[sport]}&closed={closed}&limit=100&offset={off}'
                  f'&end_date_min={iso(since)}&end_date_max={iso(until + 86400)}')
             E = curl_json(q) or []
+            for i in range(3):
+                if isinstance(E, list):
+                    break
+                time.sleep(2 * (i + 1))
+                E = curl_json(q) or []
+            if not isinstance(E, list):
+                raise RuntimeError(f'gamma events for {sport} (closed={closed}, offset={off}): expected a list, got '
+                                   f'{type(E).__name__}: {str(E)[:200]}')
             for e in E:
-                ms = [m for m in e.get('markets') or [] if m.get('sportsMarketType') in TYPES]
+                if not isinstance(e, dict):
+                    print(f'warning: {sport} skipping non-object event {str(e)[:80]!r} ({type(e).__name__})')
+                    continue
+                ms = [m for m in e.get('markets') or [] if isinstance(m, dict) and m.get('sportsMarketType') in TYPES]
                 if not any(m['sportsMarketType'] == 'moneyline' for m in ms) or e['id'] in seen:
                     continue
                 k = e.get('startTime') or e.get('endDate')

@@ -9,6 +9,7 @@ import build_side_cards as C  # noqa: E402
 import fix_pm_ledger_start as FIX  # noqa: E402
 import pm_clv_tiers as CT  # noqa: E402
 import pm_game_unit as GU  # noqa: E402
+import pm_pending_store as PS  # noqa: E402
 import pm_start_guard as SG  # noqa: E402
 
 GST = 1_800_000_000
@@ -175,7 +176,28 @@ class Repair(unittest.TestCase):
         self.assertEqual([r["cid"] for r in kept], ["c2"])
         quar = [json.loads(l) for l in open(root + "/quarantine/nba.jsonl")]
         self.assertEqual(sorted(r["q"] for r in quar), ["in_play_only", "regrade"])
-        self.assertEqual(json.load(open(root + "/pending.json")), {"0xw": {"c1": {"fills": None}}})
+        self.assertEqual(PS.load_pending(root), {"0xw": {"c1": {"fills": None}}})
+
+    def test_apply_keeps_sharded_pending_entries(self):
+        ko = GST - 29 * H
+        root = tempfile.mkdtemp()
+        os.makedirs(root + "/markets"), os.makedirs(root + "/bets/nba")
+        mk = {"c1": fact(), "c2": fact(slug="nba-lal-bos-2026-01-24", outs=["Lakers", "Celtics"])}
+        json.dump(mk, open(root + "/markets/nba.json", "w"))
+        base = {"w": "0xw", "oi": 0, "sport": "nba", "mt": "moneyline", "gst": GST, "settled_at": GST + 4 * H, "stake": 50.0, "pnl": 10.0}
+        rows = [dict(base, cid="c1", first=ko - 1800, last=ko + 600), dict(base, cid="c1", w="0xv", first=ko + 600, last=ko + 600),
+                dict(base, cid="c2", first=GST - 7200, last=GST - 7000)]
+        with open(root + "/bets/nba/2026-01.jsonl", "w") as f:
+            for r in rows:
+                f.write(json.dumps(r) + "\n")
+        PS.save_pending(root, {"0xother": {"cx": {"fills": [{"p": 1}]}}})       # shards only, no legacy pending.json
+        import datetime as dt
+        iso = dt.datetime.fromtimestamp(ko, dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+        fetch = lambda s, d: [{"date": iso, "teams": ["Chicago Bulls", "Brooklyn Nets"]}] if d == "2026-01-24" else []
+        st = FIX.run(root, ["nba"], fetch, apply=True)
+        self.assertEqual(st["requeued"], 1)
+        self.assertEqual(PS.load_pending(root), {"0xother": {"cx": {"fills": [{"p": 1}]}}, "0xw": {"c1": {"fills": None}}})
+        self.assertFalse(os.path.exists(root + "/pending.json"))
 
 
 def mk_markets():
