@@ -83,6 +83,9 @@ def load(path, env=None):
             over = json.load(f)
     cfg = _merge(DEFAULTS, over)
     cfg['fair_buffer'] = buffer_of(cfg.get('fair_buffer'))
+    for tc in (cfg.get('triggers') or {}).values():
+        if isinstance(tc, dict) and 'fair_buffer' in tc:
+            tc['fair_buffer'] = buffer_of(tc['fair_buffer'])
     cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
     cu = cfg['caps_units']
     cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],

@@ -286,6 +286,8 @@ class Decide(unittest.TestCase):
         self.assertEqual(C.load(None, {})['fair_buffer'], 0.0)
         cfg = C.load('novig-bot/config.json', {})
         self.assertEqual(cfg['fair_buffer'], 0.0)
+        self.assertEqual(cfg['triggers']['m6_edge']['fair_buffer'], 0.0)
+        self.assertEqual(cfg['triggers']['preset7']['fair_buffer'], 0.02)
         self.assertEqual(cfg['equity_unit_pct'], 0.03)
         self.assertTrue(cfg['edge_sizing']['enabled'])
         self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 6.0, 6.0))
@@ -293,6 +295,23 @@ class Decide(unittest.TestCase):
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
             self.assertEqual(C.buffer_of(bad), 0.0, bad)
         self.assertEqual((C.buffer_of(0), C.buffer_of(0.03), C.buffer_of(0.05)), (0.0, 0.03, 0.05))
+
+    def test_per_trigger_fair_buffer(self):
+        global CFG
+        keep = CFG
+        try:
+            CFG = C.load('novig-bot/config.json', {})
+            fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+            bk = {'m1': book(under_bids=[('0.460', 100000)])}  # ask 0.54, fee 0.00745 -> cost 0.54745
+            p = play(p=0.50); p['first']['fair'] = 0.535       # 1.25 pt over fair: rejected on m6_edge (0 pt), accepted on preset7 (2 pt)
+            r_m6 = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
+            self.assertEqual((r_m6['action'], r_m6['fair_buffer']), ('skip', 0.0))
+            r_p7 = self._decide(p, [market(fee=fee)], bk, trg='preset7')
+            self.assertEqual((r_p7['action'], r_p7['fair_buffer'], r_p7['p_ceiling']), ('order', 0.02, 0.555))
+            p['first']['fair'] = 0.52                          # 2.75 pt over fair: rejected even on preset7
+            self.assertEqual(self._decide(p, [market(fee=fee)], bk, trg='preset7')['action'], 'skip')
+        finally:
+            CFG = keep
 
     def test_edge_tiered_sizing(self):
         global CFG
