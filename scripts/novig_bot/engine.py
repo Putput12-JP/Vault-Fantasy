@@ -167,18 +167,20 @@ def closest_over(out, rows):
 
 def reconcile(led, reader, sleep=time.sleep, now=None):
     """Look again at live orders that were sent but never confirmed, so caps, the loss stop and settlement use what really filled.
-    One status read each (no waiting); anything still unclear stays unconfirmed. Returns how many rows it confirmed."""
+    One status read each (no waiting); anything still unclear stays unconfirmed. Returns how many rows it confirmed.
+    A row graded before it was confirmed (its result assumed a full fill) is looked at too: once confirmed, its result is cleared so settle grades the real fill."""
     from . import exec_live
     now = now or time.time()
     n = 0
     for r in led['rows'].values():
-        if r.get('mode') != 'live' or not r.get('unconfirmed') or r.get('settled'):
+        if r.get('mode') != 'live' or not r.get('unconfirmed'):
             continue
         if not r.get('order_id'):                        # no answer came back (timeout, 504): the outcome's own fills say what happened
             if not r.get('outcome_id') or now - (r.get('t') or now) < UNKNOWN_WAIT_S:
                 continue
             try:
                 exec_live.apply_confirm(r, exec_live.total(reader.outcome_fills(r['outcome_id'])))
+                L.unsettle(r)
                 n += 1
             except Exception:                            # unreadable: keep it as a full fill and look again next pass
                 pass
@@ -186,6 +188,7 @@ def reconcile(led, reader, sleep=time.sleep, now=None):
         res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=1, sleep=sleep)
         if res is not None:
             exec_live.apply_confirm(r, res)
+            L.unsettle(r)
             n += 1
     return n
 

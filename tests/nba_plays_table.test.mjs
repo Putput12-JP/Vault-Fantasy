@@ -39,6 +39,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.equal((h.match(/<th[ >]/g) || []).length, (h.match(/<tr data-p="a"[^]*?<\/tr>/)[0].match(/<td/g) || []).length, 'as many headers as cells');
     A.NPC.per = 'new'; h = A.npcTable(ALL, {}, {}); assert.doesNotMatch(h, /old rule/); assert.doesNotMatch(h, /<div>Bought/); assert.deepEqual([...A.npcList(ALL).rows.map(p => p.id)].sort(), ['a', 'b']);
     A.NPC.per = 'bot'; h = A.npcTable(ALL, {}, {}); assert.deepEqual([...A.npcList(ALL).rows.map(p => p.id)], ['a']); assert.match(h, /<div>Bought/); assert.doesNotMatch(h, /All picks, /);
+    A.NPC.rule = 'nba-7preset'; assert.match(A.npcTable(ALL, {}, {}), /Bought <b>None settled/, 'a rule filter counts only what is listed'); A.NPC.rule = 'all';
     A.NPC.per = 'all'; A.NPC.q = '"><img src=x>'; h = A.npcTable(ALL, {}, {}); assert.doesNotMatch(h, /<img src=x>/, 'the search text is escaped'); assert.match(h, /No plays match/);
   });
 }

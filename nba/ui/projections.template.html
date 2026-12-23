@@ -3013,6 +3013,7 @@ rd-x.go>rd-n{opacity:1;transform:none}
 .npc-s ul{margin:0;padding-left:18px;color:var(--fg2);font-size:13px}.npc-s li+li{margin-top:6px}.npc-s p.m{margin:10px 0 0;color:var(--fg2);font-size:13px}
 .npc-d .pos{color:var(--up)}.npc-d .neg{color:var(--down)}
 @media(prefers-reduced-motion:reduce){.npc-d[open]{animation:none}.npc-t tbody tr[data-p]{transition:none}}
+@media(min-width:1181px) and (max-width:1360px){.npc-t th,.npc-t td{padding:0 7px}}
 @media(min-width:821px) and (max-width:1180px){.npc-t .npc-seg{display:none}.npc-t th,.npc-t td{padding:0 8px}}
 @media(max-width:820px){
   .npc-bar{padding:10px 12px}.npc-f,.npc-x{height:40px}.npc-f select{max-width:128px}.npc-f>span{padding:0 6px 0 10px}
@@ -12665,7 +12666,7 @@ function nvMonitor(head){
   const W = nvWallet(), usd = x => x == null ? DASH : '$' + x.toFixed(2), hm = t => etFmt(t, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL;
   const day0 = W.at && nplLbl(W.at) !== nplLbl(now) ? nplLbl(W.at) + ', ' : '';
   const cashH = W.now ? 'now, read by your bot' : W.at ? 'as of ' + day0 + hm(W.at) + (W.failed ? ', last read failed' : '') : W.failed ? 'the last read failed' : 'not read yet';
-  const open = rows.filter(r => r.filled && !r.failed && (!r.settled || r.unconfirmed)), done = rows.filter(r => r.settled && r.result !== 'void' && !r.failed && !r.unconfirmed);
+  const open = rows.filter(r => r.filled && !r.failed && !r.settled), done = rows.filter(r => r.settled && r.result !== 'void' && !r.failed && !r.unconfirmed);
   const openUsd = open.reduce((a, r) => a + (r.cost_usd || 0), 0), voids = rows.filter(r => r.result === 'void').length, won = done.filter(r => r.result === 'won').length, lost = done.filter(r => r.result === 'lost').length;
   const pnl = done.reduce((a, r) => a + (r.pnl_usd || 0), 0), staked = done.reduce((a, r) => a + (r.cost_usd || 0), 0);
   const day = rows.filter(r => now - (r.t || 0) < 86400), dayFill = day.filter(r => r.filled && !r.failed).length, dayRef = day.filter(r => r.failed).length;
@@ -13011,11 +13012,11 @@ function npcTable(all, BR, NV){
   const cols = tab === 'open' ? 8 : 9, any = NPC.q || NPC.rule !== 'all' || NPC.per !== 'all';
   const empty = any ? 'No plays match these filters.' : tab === 'open' ? 'No open plays yet. Plays lock 15 minutes before each tip.' : 'No settled plays yet.';
   // the records are never added together (owner's decision, Dec 22): when more than one is in view the footer shows them side by side
-  const rec = rs => { const s = nplStats(rs); return s.n ? `<b>${s.w}${MINUS}${s.l}</b><b class="${nplC(s.u)}">${nplS(s.u, 1)}u</b>${nplS(s.roi * 100, 1)}% ROI, ${s.n} plays` : '<b>None settled</b>'; };
+  const rec = rs => { const s = nplStats(rs); return s.n ? `<b>${s.w}${MINUS}${s.l}</b><b class="${nplC(s.u)}">${nplS(s.u, 1)}u</b>${nplS(s.roi * 100, 1)}% ROI, ${s.n} ${s.n === 1 ? 'play' : 'plays'}` : '<b>None settled</b>'; };
   const nvRecTxt = s => !NVL.d ? '<b>Not loaded</b>' : s.n ? `<b>${s.w}${MINUS}${s.l}</b><b class="${nplC(s.u)}">${nplUsd(s.u)}</b>${nplS(s.roi * 100, 1)}% ROI, ${s.n} ${s.n === 1 ? 'bet' : 'bets'}` : '<b>None settled</b>';
   const nw = rows.filter(p => !nplOld(p)), od = rows.filter(nplOld), es = rows.map(npcEdge).filter(x => x != null);
   const foot = `<div><b>${rows.length}</b>in view</div>` + (tab === 'open' ? `<div><b>${es.length ? npcPts(es.reduce((a, x) => a + x, 0) / es.length) : DASH}</b>average edge${es.length < rows.length ? `, ${es.length} stored` : ''}</div>`
-    : (NPC.per === 'all' || NPC.per === 'bot' ? `<div>Bought ${nvRecTxt(nvStats(rows.map(p => got.get(p.id)).filter(Boolean)))}</div>` : '') + (NPC.per === 'all' || NPC.per === 'new' ? `<div>All picks, new rule ${rec(nw)}</div>` : '') + (NPC.per === 'all' || NPC.per === 'old' ? `<div>All picks, old rule ${rec(od)}</div>` : ''));
+    : (NPC.per === 'all' || NPC.per === 'bot' ? `<div>Bought ${nvRecTxt(nvStats(!NPC.q && NPC.rule === 'all' ? B : rows.map(p => got.get(p.id)).filter(Boolean)))}</div>` : '') + (NPC.per === 'all' || NPC.per === 'new' ? `<div>All picks, new rule ${rec(nw)}</div>` : '') + (NPC.per === 'all' || NPC.per === 'old' ? `<div>All picks, old rule ${rec(od)}</div>` : ''));
   const n = (foot.match(/<div>/g) || []).length;
   return `<section class="npl-p" id="npc"><div class="npl-ph" style="padding-bottom:0"><h2>Plays</h2><span>Prices as logged when the play locked. Times ${TZL}.</span></div>
     <div style="padding:8px 8px 0"><div class="npl-tabs" id="npcseg" role="group" aria-label="Plays"><span class="npl-rp"></span>${[['open', 'Open'], ['done', 'Settled']].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${tab === k}">${l}<sup>${by[k].length}</sup></button>`).join('')}</div></div>
@@ -13093,18 +13094,18 @@ function renderPlays(){
   const bets = n => n + (n === 1 ? ' bet' : ' bets'), none = NVL.tried ? 'could not load' : 'loading';
   const kpis = kpi('Record', has ? `${st.w}${MINUS}${st.l}` : DASH, !has ? none : st.n ? `${(st.w / st.n * 100).toFixed(1)}% on ${st.n} settled` : 'none settled yet') +
     kpi('Profit', has ? nplUsd(st.u) : DASH, st.n ? `on ${usd(st.cost)} bet` : 'after fees', nplC(st.u)) +
-    kpi('ROI', st.roi == null ? DASH : nplS(st.roi * 100, 1) + '%', !st.n ? 'no bets settled' : st.n < 100 ? `small sample, ${bets(st.n)}` : bets(st.n), nplC(st.roi)) +
-    kpi('Avg CLV', st.clv == null ? DASH : nplS(st.clv * 100, 1) + '%', `${st.nclv} with a close`, nplC(st.clv)) +
+    kpi('ROI', st.roi == null ? DASH : nplS(st.roi * 100, 1) + '%', !has ? none : !st.n ? 'no bets settled' : st.n < 100 ? `small sample, ${bets(st.n)}` : bets(st.n), nplC(st.roi)) +
+    kpi('Avg CLV', st.clv == null ? DASH : nplS(st.clv * 100, 1) + '%', !has ? none : `${st.nclv} with a close`, nplC(st.clv)) +
     kpi('Open', has ? st.open : DASH, 'bought, not settled', '', 'ok5');
-  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup></button>`).join('');
+  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}${has ? `<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup>` : ''}</button>`).join('');
   // by rule
   const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
-  const byRule = rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
+  const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;
   // every pick the rules made, bought or not: it says how the rules do and is never added to the record above. Then the old rule's record, Dec 10 to 21: shown under the new one, never added to it
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
-  const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} plays</td></tr>`;
+  const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} ${s.n === 1 ? 'play' : 'plays'}</td></tr>`;
   const oldHtml = oS.n ? `<section class="npl-p" id="nplold"><div class="npl-ph"><h2>Old rule, before Dec 22</h2><span>M6 Edge first, at sportsbook prices. Not in the record above</span></div>
       <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => oRow(n, nplStats(old.filter(p => nplRule(p) === k)))).join('')}${oRow('All', oS, 1)}</tbody></table>
       ${oLate ? `<div class="npl-note">${oLate} of these ${oS.n} plays were added after their games were over, using stored prices. The other ${oS.n - oLate} locked live.</div>` : ''}</section>` : '';
@@ -13162,7 +13163,7 @@ function nplRail(animate){
 function nplChart(rs){
   const el = $('nplchart'), s = rs.filter(r => r.status === 'won' || r.status === 'lost').sort((a, b) => a.start - b.start);
   const mob = nplMob();
-  if (s.length < 2){ el.innerHTML = '<div class="npl-empty">The curve starts at two settled bets.</div>'; return; }
+  if (s.length < 2){ el.innerHTML = `<div class="npl-empty" style="border:0;padding:8px 0">${NVL.d ? 'The curve starts at two settled bets.' : 'The bot\u2019s record ' + (NVL.tried ? 'could not load.' : 'is loading.')}</div>`; return; }
   let c = 0; const pts = s.map((r, i) => (c += r.units || 0, {i: i + 1, u: c, t: r.start, r}));
   const W = mob ? 420 : 1000, H = mob ? 210 : 240, pl = mob ? 56 : 64, pr = 8, pt = 10, pb = 22, ys = pts.map(p => p.u).concat(0), mn = Math.min(...ys), mx = Math.max(...ys), pad = (mx - mn) * .12 || 1, y0 = mn - pad, y1 = mx + pad;
   const X = i => pl + (i - 1) / (pts.length - 1) * (W - pl - pr), Y = u => pt + (1 - (u - y0) / (y1 - y0)) * (H - pt - pb);
