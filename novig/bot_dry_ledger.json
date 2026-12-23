@@ -1,11 +1,23 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1797986895,
+ "last_run": 1797987142,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.64,
+   "line": 8.5,
+   "mkt": "ra",
+   "mode": "dry",
+   "name": "Daniss Jenkins",
+   "play_id": "p|1797987600|nba:5107199|ra|8.5|under",
+   "side": "under",
+   "start": 1797987600,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "best_ask": 0.645,
    "ceiling_src": "fair",
    "event_id": "01a290ff-237f-7e63-8983-8ea4ee3636fa",
    "fair_buffer": 0.01,
@@ -23,7 +35,7 @@
    "rule": "nba-m6-edge",
    "side": "under",
    "start": 1797987600,
-   "t": 1797986895,
+   "t": 1797987142,
    "trigger": "m6_edge",
    "why": "no ask within 1 pt of the fair price"
   }
@@ -188,10 +200,10 @@
    ]
   },
   "p|1797987600|nba:5241364|ast|2.5|under": {
-   "best_ask": 0.64,
+   "best_ask": 0.645,
    "fair_buffer": 0.01,
    "first_t": 1797986892,
-   "last_t": 1797986892,
+   "last_t": 1797987140,
    "line": 2.5,
    "mkt": "ast",
    "name": "Bennett Stirtz",

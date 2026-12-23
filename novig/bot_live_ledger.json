@@ -5,12 +5,25 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-25T04:24:39.646Z",
-  "read_at": 1797986899
+  "read_at": 1797987146
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1797986899,
- "last_skips": [],
+ "last_run": 1797987146,
+ "last_skips": [
+  {
+   "action": "skip",
+   "line": 8.5,
+   "mkt": "ra",
+   "mode": "live",
+   "name": "Daniss Jenkins",
+   "play_id": "p|1797987600|nba:5107199|ra|8.5|under",
+   "side": "under",
+   "start": 1797987600,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -139,9 +152,10 @@
    "action": "order",
    "at": "lock",
    "attempts": 1,
-   "avg_fee": 0.0075,
+   "avg_fee": 0.007481,
    "avg_px": 0.525,
    "ceiling_src": "fair",
+   "confirmed": true,
    "cost_usd": 5.0,
    "event_id": "01a290ff-237f-7e63-8983-8ea4ee3636fa",
    "fair_buffer": 0.01,
@@ -164,6 +178,7 @@
     "tif": "IOC"
    },
    "order_id": "01a2a05e-dbef-7843-a748-24d0447cb448",
+   "order_status": "FILLED",
    "outcome_id": "01a29bff-6de9-75c3-875f-eabd00530554",
    "p_ceiling": 0.5914,
    "p_logged": 0.5763,
@@ -181,8 +196,7 @@
    "side": "under",
    "start": 1797987600,
    "t": 1797986899,
-   "trigger": "preset7",
-   "unconfirmed": true
+   "trigger": "preset7"
   }
  },
  "skip_log": {
@@ -363,13 +377,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1797986905,
+  "at": 1797987148,
   "cash_usd": 95.0,
   "open_exposure_usd": 4.93,
   "open_positions": 1,
-  "positions_value_usd": 4.93,
+  "positions_value_usd": 4.88,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 99.93,
+  "total_equity_usd": 99.88,
   "wallet": "subaccount"
  }
 }
