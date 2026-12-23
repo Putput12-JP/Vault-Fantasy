@@ -14,7 +14,7 @@ date) and decides, per stored row:
                 closed_early / kickoff_conflict / no_game_start   the market cannot be trusted (postponement, wrong schedule match)
                 in_play_only      gst is late and the row's first fill is after the real cutoff: a pure in-play bet
                 regrade           gst is late and the row holds fills near the real cutoff: its holding must be rebuilt from the fills
-  requeue     every `regrade` pair is added to pending.json with fills None, so the next ledger run reads the fills again and writes the
+  requeue     every `regrade` pair is added to pending/ with fills None, so the next ledger run reads the fills again and writes the
               corrected row (new cutoff, new stake, new src) through the normal path. The old row stays in quarantine/ for the diff.
 
 Known gap: a wallet that held a position at the real cutoff but sold it before the old cutoff has no row today and gets none from a
@@ -25,6 +25,7 @@ usage: fix_pm_ledger_start.py --out DIR [--sports nba,nfl,cfb,cbb] [--espn-cache
 import argparse, glob, json, os, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pm_pending_store as PS  # noqa: E402
 import pm_start_guard as SG  # noqa: E402
 
 CUT = SG.CUTOFF_SEC
@@ -61,8 +62,7 @@ def classify(row, verdict):
 
 def run(root, sports, fetch, apply=False):
     stats = {"sports": {}, "requeued": 0}
-    pend_path = os.path.join(root, "pending.json")
-    pend = json.load(open(pend_path)) if os.path.exists(pend_path) else {}
+    pend = PS.load_pending(root)
     for sport in sports:
         mk_path = os.path.join(root, "markets", sport + ".json")
         if not os.path.exists(mk_path):
@@ -107,10 +107,7 @@ def run(root, sports, fetch, apply=False):
                 for r in sorted(quarantined, key=lambda r: (r["w"], r["cid"], r["oi"])):
                     f.write(json.dumps(r, separators=(",", ":"), sort_keys=True) + "\n")
     if apply and stats["requeued"]:
-        tmp = pend_path + ".tmp"
-        with open(tmp, "w") as f:
-            json.dump(pend, f, separators=(",", ":"), sort_keys=True)
-        os.replace(tmp, pend_path)
+        PS.save_pending(root, pend)
     return stats
 
 

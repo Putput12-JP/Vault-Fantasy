@@ -9,6 +9,7 @@ import build_side_cards as C  # noqa: E402
 import fix_pm_ledger_start as FIX  # noqa: E402
 import pm_clv_tiers as CT  # noqa: E402
 import pm_game_unit as GU  # noqa: E402
+import pm_pending_store as PS  # noqa: E402
 import pm_start_guard as SG  # noqa: E402
 
 GST = 1_800_000_000
@@ -175,7 +176,7 @@ class Repair(unittest.TestCase):
         self.assertEqual([r["cid"] for r in kept], ["c2"])
         quar = [json.loads(l) for l in open(root + "/quarantine/nba.jsonl")]
         self.assertEqual(sorted(r["q"] for r in quar), ["in_play_only", "regrade"])
-        self.assertEqual(json.load(open(root + "/pending.json")), {"0xw": {"c1": {"fills": None}}})
+        self.assertEqual(PS.load_pending(root), {"0xw": {"c1": {"fills": None}}})
 
 
 def mk_markets():
