@@ -12,10 +12,10 @@ function load(f) {
   assert.ok(a > 0 && b > a, 'table code present in ' + f);
   const ctx = { MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
     esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, smAb: String,
-    nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), NVL: { d: {} }, nvBought: () => BOUGHT,
-    nvStats: bs => { const s = bs.filter(b => b.status !== 'open'), w = s.filter(b => b.status === 'won').length, u = s.reduce((t, b) => t + b.units, 0), c = s.reduce((t, b) => t + b.cost, 0); return { n: s.length, w, l: s.length - w, u, roi: c ? u / c : null }; }, SMP: {}, $: () => null,
+    nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplDay: t => Math.floor(t / 86400), nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), NVL: { d: {} }, nvBought: () => BOUGHT,
+    nvStats: bs => { const s = bs.filter(b => b.status !== 'open'), w = s.filter(b => b.status === 'won').length, u = s.reduce((t, b) => t + b.units, 0), c = s.reduce((t, b) => t + b.cost, 0); return { n: s.length, w, l: s.length - w, u, roi: c ? u / c : null }; }, SMP: {}, $: () => null, document: { addEventListener() {} }, NPL_LBL: { reb: 'Reb', ast: 'Ast' }, etFmt: () => '8 PM',
     nplStats: rs => { const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((t, r) => t + r.units, 0); return { n: s.length, w, l: s.length - w, u, roi: s.length ? u / s.length : null }; } };
-  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPC,npcTable,npcEdge,npcFair,npcList}', ctx);
+  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,NPC,npcTable,npcEdge,npcFair,npcList}', ctx);
   return ctx.api;
 }
 const mk = (id, o) => ({ id, rule: 'nba-m6-edge', start: BEST + 9e4, status: 'won', units: 0.9, first: { m6Fair: .57, m6Grade: 'B+', price: { am: -115, p: .5349, book: 'bet365' } }, prop: { name: 'Player ' + id, team: 'DEN', side: 'under', line: 5.5 }, ...o });
@@ -43,6 +43,11 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     A.NPC.per = 'all'; A.NPC.q = '"><img src=x>'; h = A.npcTable(ALL, {}, {}); assert.doesNotMatch(h, /<img src=x>/, 'the search text is escaped'); assert.match(h, /No plays match/);
   });
 }
+test('open plays: a finished game waiting for its grade sits under the ones still to play', () => {
+  const A = load('projections.html'), o = (id, h) => mk(id, { status: 'open', start: NOW + h * 3600, prop: { name: id, team: 'DEN', side: 'under', line: 5.5, gid: id } });
+  A.NPV.g.done = { state: 'post', done: true, final: true, ath: {}, at: NOW };
+  assert.deepEqual([...A.npcList([o('done', -5), o('next', 1), o('live', -.5)]).rows.map(p => p.id)], ['live', 'next', 'done']);
+});
 test('the kit is credited and its license ships with the page', () => {
   assert.match(fs.readFileSync(new URL('../licenses/sales-crm-MIT.txt', import.meta.url), 'utf8'), /Copyright \(c\) 2026 Kargul Studio[^]*Permission is hereby granted/);
 });
