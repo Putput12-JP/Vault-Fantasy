@@ -41,6 +41,8 @@ class Match(unittest.TestCase):
     def test_names(self):
         self.assertEqual(match.norm_name('Jaren Jackson Jr.'), 'jaren jackson')
         self.assertEqual(match.norm_name('Nikola Jokić'), 'nikola jokic')
+        self.assertEqual(match.norm_name('P.J. Washington'), match.norm_name('PJ Washington'))
+        self.assertEqual(match.norm_name("D'Angelo Russell"), match.norm_name('DAngelo Russell'))
 
     def test_find_market(self):
         ms = [{'title': 'Jamal Murray 10+ points', 'sportsMarketType': 'basketball_player_points', 'status': 'MARKET_STATUS_OPEN'},

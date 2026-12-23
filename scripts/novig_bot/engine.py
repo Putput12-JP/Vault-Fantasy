@@ -68,13 +68,9 @@ class Catalog:
         return self._get('/markets/%s/book' % market_id)
 
 
-# Nights (Eastern, as night_of) where the bot takes every play at any price inside min_price/max_price, to prove live orders work end to end.
-# Owner's decision at 7:56 PM CT on Dec 21 2026, the first live night, after the price rule had bought nothing. Dec 21 only.
-ANY_PRICE_NIGHTS = {'2026-12-21'}
-# Nights where one bet goes in even when no qualifier is inside the price limit, because the bot has never had a real order filled (owner, Dec 22 2026: "tonight
-# needs to be a real order"). When a pick pass finds nothing inside the limit, the qualifier closest to fair is picked, up to FIRST_ORDER_OVER above fair. One at a
-# time, and none once a live bet has filled that night (at_lock.first_order_open).
-FIRST_ORDER_NIGHTS = {'2026-12-22'}
+# One-off execution test overrides (Dec 21 any-price, Dec 22 first-order) are retired now that live fills are verified.
+ANY_PRICE_NIGHTS = set()
+FIRST_ORDER_NIGHTS = set()
 FIRST_ORDER_OVER = 0.10
 FIRST_ORDER = 'first order (Dec 22 only)'
 

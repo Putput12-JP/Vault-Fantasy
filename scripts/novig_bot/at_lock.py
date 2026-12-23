@@ -221,6 +221,14 @@ def pick(plays_path, poll_t, data_root, workspace, out_path, run_fn=None, timeou
         if os.path.isfile(src):
             with open(src) as f:
                 cfg = json.load(f)
+        st_path = os.path.join(data_root, 'novig', 'settings.json')
+        if os.path.isfile(st_path):
+            try:
+                st = S.valid(json.load(open(st_path)))
+                if st and st.get('unit_usd'):
+                    cfg['bankroll_usd'] = round(st['unit_usd'] / float(cfg.get('unit_pct') or 0.01), 2)
+            except (OSError, ValueError):
+                pass
         cfg.update(kill_switch=False, pick='best_price', first_order=first_order_open(data_root, poll_t), caps_units=dict(cfg.get('caps_units') or {}, daily_loss_stop=1e6, open=1e6))
         path = os.path.join(tmp, 'config.json')
         with open(path, 'w') as f:

@@ -216,11 +216,9 @@ class Decide(unittest.TestCase):
         self.assertEqual(r3['action'], 'skip')
 
     def test_any_price_test_night(self):
-        # Dec 21 2026 is the only test night. On a test night Harris's book (ask 0.56 + fee over a 0.5426 fair) buys anyway; off it, it skips.
+        # Test-night override is retired (empty set by default). When enabled via ANY_PRICE_NIGHTS, it buys over fair; off it, it skips.
         from scripts.polymarket_bot.engine import night_of
-        self.assertEqual(engine.ANY_PRICE_NIGHTS, {'2026-12-21'})
-        self.assertIn(night_of(1797901200), engine.ANY_PRICE_NIGHTS)           # Dec 21 2026 7:00 PM Central
-        self.assertNotIn(night_of(1797901200 + 86400), engine.ANY_PRICE_NIGHTS)
+        self.assertEqual(engine.ANY_PRICE_NIGHTS, set())
         fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
         harris = play(p=0.5)
         harris['first']['m6Fair'] = 0.5426
@@ -235,50 +233,49 @@ class Decide(unittest.TestCase):
         finally:
             engine.ANY_PRICE_NIGHTS = old
         r2 = self._decide(harris, [market(fee=fee)], bk)
-        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask within 1 pt of the fair price'))
+        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask at or under the fair price'))
 
     def test_fair_price_rule(self):
-        # Dec 21 2026, 7:00 PM games: Novig asks were above the logged sportsbook price on all four plays. With the stored m6Fair as the ceiling,
-        # a play buys when ask + fee is at or under fair (Castle: logged 0.5122, fair 0.5565, ask 0.54 + fee = 0.5475) and still skips above it
-        # (Harris: logged 0.50, fair 0.5426, ask 0.56 + fee = 0.5674).
+        # With fair_buffer=0.0, a play buys when ask + fee is at or under fair (Castle: logged 0.5122, fair 0.5565, ask 0.54 + fee = 0.5475)
+        # and skips above it (Harris: logged 0.50, fair 0.5426, ask 0.56 + fee = 0.5674).
         fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
         castle = play(p=0.5122)
         castle['first']['m6Fair'] = 0.5565
         r = self._decide(castle, [market(fee=fee)], {'m1': book(under_bids=[('0.460', 5000)])})
-        self.assertEqual((r['action'], r['ceiling_src'], r['p_ceiling'], r['p_logged']), ('order', 'fair', 0.5665, 0.5122))
+        self.assertEqual((r['action'], r['ceiling_src'], r['p_ceiling'], r['p_logged']), ('order', 'fair', 0.5565, 0.5122))
         self.assertEqual(r['price'], '0.540')
         harris = play(p=0.5)
         harris['first']['m6Fair'] = 0.5426
         r2 = self._decide(harris, [market(fee=fee)], {'m1': book(under_bids=[('0.440', 5000)])})
-        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask within 1 pt of the fair price'))
+        self.assertEqual((r2['action'], r2['why']), ('skip', 'no ask at or under the fair price'))
         # the same Castle book with no stored fair falls back to the logged price, and skips
         r3 = self._decide(play(p=0.5122), [market(fee=fee)], {'m1': book(under_bids=[('0.460', 5000)])})
         self.assertEqual((r3['action'], r3['why'], r3['ceiling_src']), ('skip', 'no ask at or under the logged price', 'logged'))
-        # a fair below the logged price is the ceiling too, plus the buffer
+        # a fair below the logged price is the ceiling too
         low = play(p=0.6)
         low['first']['m6Fair'] = 0.55
         r4 = self._decide(low, [market()], {'m1': book(under_bids=[('0.420', 5000)])})
-        self.assertEqual((r4['action'], r4['why']), ('skip', 'no ask within 1 pt of the fair price'))
+        self.assertEqual((r4['action'], r4['why']), ('skip', 'no ask at or under the fair price'))
         r4 = self._decide(play(p=0.62), [market(fee=fee)], {'m1': book(under_bids=[('0.400', 5000)])})
         self.assertEqual(r4['action'], 'order')
         self.assertLessEqual(r4['avg_px'] + r4['avg_fee'], 0.62)
 
     def test_fair_buffer(self):
-        # fair 0.54, ask 0.54 + fee 0.0075 = 0.5475: 0.75 pt over fair. In with the 1 pt buffer, out with none, and out at 0.55 (1.74 pt over).
+        # fair 0.54, ask 0.54 + fee 0.0075 = 0.5475: 0.75 pt over fair. Out with default 0.0 buffer, in with 1 pt buffer, out at 0.55 (1.74 pt over).
         global CFG
         fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
         p = play(p=0.5)
         p['first']['fair'] = 0.54
         at = lambda bid: self._decide(p, [market(fee=fee)], {'m1': book(under_bids=[(bid, 5000)])})
-        r = at('0.460')
-        self.assertEqual((r['action'], r['ceiling_src'], r['p_ceiling'], r['fair_buffer']), ('order', 'fair', 0.55, 0.01))
-        self.assertAlmostEqual(r['net'], 0.54 - 0.54 - 0.03 * 0.54 * 0.46, places=4)      # measured from fair, not from fair + buffer
-        self.assertEqual(at('0.450')['action'], 'skip')
+        r0 = at('0.460')
+        self.assertEqual((r0['action'], r0['why'], r0['p_ceiling']), ('skip', 'no ask at or under the fair price', 0.54))
         keep = CFG
         try:
-            CFG = dict(keep, fair_buffer=0.0)
+            CFG = dict(keep, fair_buffer=0.01)
             r = at('0.460')
-            self.assertEqual((r['action'], r['why'], r['p_ceiling']), ('skip', 'no ask at or under the fair price', 0.54))
+            self.assertEqual((r['action'], r['ceiling_src'], r['p_ceiling'], r['fair_buffer']), ('order', 'fair', 0.55, 0.01))
+            self.assertAlmostEqual(r['net'], 0.54 - 0.54 - 0.03 * 0.54 * 0.46, places=4)      # measured from fair, not from fair + buffer
+            self.assertEqual(at('0.450')['action'], 'skip')
         finally:
             CFG = keep
         # no stored fair: the logged price stays the limit, with no buffer
@@ -286,7 +283,11 @@ class Decide(unittest.TestCase):
         self.assertEqual((r['action'], r['ceiling_src'], r['fair_buffer']), ('skip', 'logged', 0.0))
 
     def test_a_bad_buffer_means_none(self):
-        self.assertEqual(C.load(None, {})['fair_buffer'], 0.01)
+        self.assertEqual(C.load(None, {})['fair_buffer'], 0.0)
+        cfg = C.load('novig-bot/config.json', {})
+        self.assertEqual(cfg['fair_buffer'], 0.0)
+        self.assertEqual((cfg['caps_units']['per_night'], cfg['caps_units']['open']), (6.0, 6.0))
+        self.assertNotIn('ast', cfg['triggers']['m6_edge']['markets'])
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
             self.assertEqual(C.buffer_of(bad), 0.0, bad)
         self.assertEqual((C.buffer_of(0), C.buffer_of(0.03), C.buffer_of(0.05)), (0.0, 0.03, 0.05))

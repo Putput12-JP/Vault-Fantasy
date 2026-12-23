@@ -307,14 +307,14 @@ class BestPrice(unittest.TestCase):
 
     def test_never_past_the_buffer_and_the_fee_counts(self):
         with tempfile.TemporaryDirectory() as d:
-            got, skips, _ = self.go(d, [q('a', 'A A', 0.495), q('b', 'B B', 0.50)], {'a': .50, 'b': .50})     # cost 0.5075: 1.25 and 0.75 pt over fair
+            got, skips, _ = self.go(d, [q('a', 'A A', 0.50), q('b', 'B B', 0.51)], {'a': .50, 'b': .50})     # cost 0.5075: 0.75 pt over and 0.25 pt under fair
         self.assertEqual(got, ['b'])
-        self.assertEqual(skips['a'], 'no ask within 1 pt of the fair price')
+        self.assertEqual(skips['a'], 'no ask at or under the fair price')
 
     def test_first_order_night(self):
-        # Dec 22 2026 only: nothing inside the limit, so the one closest to fair goes in, once, and the live pass may pay for that play and no other
+        # Retired (empty set by default); when patched on for a night, nothing inside the limit picks the closest to fair once.
         from unittest import mock
-        self.assertEqual(at_lock.engine.FIRST_ORDER_NIGHTS, {'2026-12-22'})
+        self.assertEqual(at_lock.engine.FIRST_ORDER_NIGHTS, set())
         night = at_lock.engine.night_of(START)
         pool = [q('a', 'A A', 0.47), q('b', 'B B', 0.48), q('c', 'C C', 0.40)]         # cost 0.5075: 3.75, 2.75 and 10.75 pt over
         asks, now = {'a': .50, 'b': .50, 'c': .50}, START - 800
@@ -349,9 +349,25 @@ class BestPrice(unittest.TestCase):
     def test_a_play_under_fair_goes_before_one_inside_the_buffer(self):
         pool = [q('o', 'A A', 0.50), q('u1', 'B B', 0.55), q('u2', 'C C', 0.52)]
         with tempfile.TemporaryDirectory() as d:
-            got, skips, _ = self.go(d, pool, {'o': .50, 'u1': .50, 'u2': .50})
+            cfg = os.path.join(d, 'cfg.json')
+            json.dump({'fair_buffer': 0.01}, open(cfg, 'w'))
+            got, skips, _ = self.go(d, pool, {'o': .50, 'u1': .50, 'u2': .50}, config=cfg)
         self.assertEqual(sorted(got), ['u1', 'u2'])
         self.assertEqual(skips, {'o': '2 plays already bought in this game'})
+
+    def test_pick_uses_settings_unit_usd(self):
+        pool = [q('u1', 'P.J. Washington', 0.55)]
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            json.dump({'live': True, 'unit_usd': 5.0, 't': 100}, open(os.path.join(d, 'novig', 'settings.json'), 'w'))
+            src = write_plays(d)
+            json.dump({'t': int(START - 800), 'games': {'g1': {'start': START, 'plays': pool}}}, open(os.path.join(os.path.dirname(src), 'novig_pool.json'), 'w'))
+            out = os.path.join(d, 'picks.json')
+            fn = lambda pp, t, state, cfg, pool=None: at_lock.run(pp, t, state, cfg, fetch=books(pool, {'u1': .50}), now=t, pace=0, pool=pool)
+            at_lock.pick(src, START - 800, d, d, out, run_fn=fn)
+            rows = list(L.load(os.path.join(d, at_lock.LEDGER))['rows'].values())
+            self.assertEqual(len(rows), 1)
+            self.assertLessEqual(rows[0]['cost_usd'], 5.01)
 
     def test_one_per_player_across_rules_and_the_better_price_wins(self):
         pool = [q('m1', 'A A', 0.55), dict(q('p1', 'A A', 0.60, 'nba-7preset'))]
