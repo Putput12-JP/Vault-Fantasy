@@ -38,11 +38,13 @@ test('the changelog entry is present, newest first, and has no em dash', () => {
   const index = readFileSync(join(root, 'index.html'), 'utf8');
   const i = index.indexOf('const VAULT_CHANGELOG = [');
   assert.ok(i > 0);
-  const head = index.slice(i, i + 4000); // room for newer entries on top
-  assert.match(head, /ts:'2026-11-26T04:15'/);
-  assert.match(head, /college basketball plays show CBB instead of undefined/);
-  assert.match(head, /shows CBB and the game date, instead of the word undefined/);
-  assert.ok(head.indexOf("ts:'2026-11-26T04:15'") < head.indexOf("ts:'2026-11-25T22:10'"));
-  const newest = head.slice(0, head.indexOf("ts:'2026-11-25T22:10'"));
-  assert.doesNotMatch(newest, /\u2014|\u2013/);
+  const end = index.indexOf('];', i);
+  const log = index.slice(i, end > i ? end + 2 : i + 40000);
+  const a = log.indexOf("ts:'2026-11-26T04:15'");
+  const b = log.indexOf("ts:'2026-11-25T22:10'");
+  assert.ok(a > 0 && b > a, 'expected 2026-11-26T04:15 entry before 2026-11-25T22:10');
+  const entry = log.slice(a, b);
+  assert.match(entry, /college basketball plays show CBB instead of undefined/);
+  assert.match(entry, /shows CBB and the game date, instead of the word undefined/);
+  assert.doesNotMatch(entry, /\u2014|\u2013/);
 });

@@ -33,7 +33,19 @@ test('staleSummaryLine reads live data/stale_number_record.json without hardcode
   assert.match(nbaLine, /vs control/);
 
   const cbbLine = core.staleSummaryLine({ staleRec }, 'cbb');
-  assert.match(cbbLine, /Juice on CBB absorbs most of the line gap/);
+  const cbbC1 = core.staleCut({ staleRec }, 'cbb', 1.0);
+  assert.ok(cbbC1 && cbbC1.games > 0, 'real CBB stale_number_record has games');
+  assert.ok(cbbLine.includes(String(cbbC1.games) + ' games'), 'CBB line cites live game count');
+  const cbbReal = cbbC1.priced && cbbC1.priced.real && cbbC1.priced.real.mean;
+  if (cbbReal != null && cbbReal < 0) {
+    assert.match(cbbLine, /Juice on CBB absorbs most of the line gap/);
+  } else {
+    assert.doesNotMatch(cbbLine, /Juice on CBB absorbs most of the line gap/);
+  }
+  const cbbNegRec = structuredClone(staleRec);
+  const negCut = core.staleCut({ staleRec: cbbNegRec }, 'cbb', 1.0);
+  negCut.priced.real.mean = -0.025;
+  assert.match(core.staleSummaryLine({ staleRec: cbbNegRec }, 'cbb'), /Juice on CBB absorbs most of the line gap/);
 
   const emptyLine = core.staleSummaryLine({}, 'nba');
   assert.match(emptyLine, /Live replay record is loading/);
