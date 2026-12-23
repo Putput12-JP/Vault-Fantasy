@@ -446,7 +446,8 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         led['rows'][key] = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid)
         L.save(args.state, led)
         try:
-            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post, client_id=cid, tif=tif, ttl_ms=row.get('ttl_ms'))
+            extra_kw = {'tif': tif, 'ttl_ms': row.get('ttl_ms')} if tif != 'IOC' else {}
+            body, status, ans = exec_live.place(cl, host, row['outcome_id'], row['price'], row['qty'], post=post, client_id=cid, **extra_kw)
         except Exception as e:                       # sent or not, we cannot tell: block the prop until a person looks
             r = dict(row, attempts=prev_attempts + 1, unconfirmed=True, filled=row['qty'], client_id=cid, error=safe_error(e))
         else:
