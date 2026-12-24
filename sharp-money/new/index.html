@@ -196,8 +196,8 @@ a.btn{text-decoration:none}
 <script src="../control-room.js?v=1"></script>
 <script src="../v2/gates.js?v=rules6"></script>
 <script src="../v2-pages.js?v=20261223a"></script>
-<script src="../board-v3.js?v=1"></script>
-<script src="../game-v3.js?v=1"></script>
+<script src="../board-v3.js?v=2"></script>
+<script src="../game-v3.js?v=2"></script>
 <script src="../side-cards.js?v=64"></script>
 <script src="../following.js?v=15"></script>
 <script src="../sharps-v2/embed.js?v=36"></script>
@@ -283,30 +283,33 @@ function boardPlaysMap(){
 function gameCard(g,playsMap){
  const vb=window.VaultBoard,P=g.pin,O=g.open,sl=pinSp(g),b=bar(g,'sp');
  const plays=(playsMap&&playsMap[g.key])||[],beh=vb?vb.cleanBehind(g):(g.behind||[]),stl=g.stale||[];
+ const rlm=vb&&vb.rlmSummary?vb.rlmSummary(g):{hasRlm:false,topRlm:null};
  const mv=O&&O.sp&&P&&P.sp&&Math.abs(O.sp.line-P.sp.line)>=.5?`<span class="badge acc">${g.home.abbr} ${fl(O.sp.line)} to ${fl(P.sp.line)}</span>`:'';
  const tot=P&&P.tot?`<span class="badge">O/U ${P.tot.line}</span>`:'';
  const playTag=plays.length?`<span class="badge good">V2 PLAY ${vb?vb.fmtEv(plays[0].worst!=null?plays[0].worst:plays[0].best):''}${plays.length>1?' +'+ (plays.length-1):''}</span>`:'';
  const evTag=beh.length?`<span class="badge good">+EV ${esc(vb?vb.formatBehindQuote(g,beh[0]):beh[0].book)}</span>`:'';
  const stTag=stl.length?`<span class="badge gold" title="Untested rule, context only">Stale ${esc(vb?vb.formatStaleQuote(g,stl[0]):stl[0].book)}</span>`:'';
+ const rlmTag=rlm.hasRlm?`<span class="badge warn" title="Reverse line movement, context only">RLM ${esc(rlm.topRlm.shortTag)}</span>`:'';
  const flowBar=b.A+b.H>0?`<div class="fl"><div class="fll"><span>Sharp money on the spread</span><span class="badge">context</span></div>${b.html}</div>`:'';
  return `<div class="card tap" data-go="game/${esc(g.key)}"><div class="gtop"><span>${when(g.start)} ${live(g)?'<span class="badge live">LIVE</span>':''}</span><span>${SPORT[g.sport]}</span></div>
  <div class="tr">${logo(g.away,'',g.sport)}<div class="tn">${esc(g.away.short)}</div><div class="num cond">${sl==null?'-':fl(-sl)}</div></div>
  <div class="tr">${logo(g.home,'',g.sport)}<div class="tn">${esc(g.home.short)}</div><div class="num cond">${sl==null?'-':fl(sl)}</div></div>
  ${flowBar}
- <div class="tags">${playTag}${evTag}${stTag}${tot}${mv}${!P&&!Object.keys(vb?vb.cleanSoft(g):(g.soft||{})).length?'<span class="badge">Lines not posted yet</span>':''}</div></div>`;
+ <div class="tags">${playTag}${evTag}${stTag}${rlmTag}${tot}${mv}${!P&&!Object.keys(vb?vb.cleanSoft(g):(g.soft||{})).length?'<span class="badge">Lines not posted yet</span>':''}</div></div>`;
 }
 function board(){
  const vb=window.VaultBoard,up=upcoming(),cnt={all:up.length,nfl:0,cfb:0,nba:0,cbb:0};up.forEach(g=>cnt[g.sport]=(cnt[g.sport]||0)+1);
  const inSp=up.filter(g=>st.sport==='all'||g.sport===st.sport),pmap=boardPlaysMap();
  const cAct=vb?vb.filterGames(inSp,'actionable',pmap).length:0;
  const cPriced=vb?vb.filterGames(inSp,'priced',pmap).length:inSp.length;
+ const cRlm=vb?vb.filterGames(inSp,'rlm',pmap).length:0;
  const cMoved=vb?vb.filterGames(inSp,'moved',pmap).length:0;
  const cLive=vb?vb.filterGames(inSp,'live',pmap).length:0;
  const activeFilt=st.bfilt||(cPriced>0?'priced':'all');
  const L=vb?vb.sortGames(vb.filterGames(inSp,activeFilt,pmap),st.bsort||'edge',pmap):inSp;
  let h=head('Board','Active V2 plays, +EV US book quotes, and Pinnacle lines. '+snap())+
  chips(Object.keys(SPORT).map(k=>[k,SPORT[k],cnt[k]]),st.sport,'sport')+
- chips([['actionable','Actionable',cAct],['priced','Priced',cPriced],['all','All',inSp.length],['moved','Moved',cMoved]].concat(cLive>0?[['live','Live',cLive]]:[]),activeFilt,'bfilt')+
+ chips([['actionable','Actionable',cAct],['priced','Priced',cPriced],['rlm','RLM',cRlm],['moved','Moved',cMoved],['all','All',inSp.length]].concat(cLive>0?[['live','Live',cLive]]:[]),activeFilt,'bfilt')+
  chips([['edge','Best edge'],['kickoff','Kickoff'],['move','Line move']],st.bsort||'edge','bsort');
  h+=`<div class="sec"><span>The slate</span><span>${L.length} of ${inSp.length} games</span></div>`;
  let last='';
@@ -339,6 +342,7 @@ function gamePage(key){
  const cands=vg?vg.candidatesForGame(D,g,built):{plays:[],held:[]};
  const beh=vb?vb.cleanBehind(g):(g.behind||[]);
  const stl=g.stale||[];
+ const rlm=vb&&vb.rlmSummary?vb.rlmSummary(g):{moves:[],hasRlm:false};
  const mx=vb?vb.priceMatrix(g):null;
  const lagRows=vg?vg.bookLagRows(g,v2F.age,REF):[];
  const spLad=vg?vg.altLadderRows(g,'sp'):{rows:[]};
@@ -366,6 +370,16 @@ function gamePage(key){
    h+=`<details style="margin-top:8px;font-size:13px;color:var(--mut)"><summary style="cursor:pointer">${cands.held.length} held-back candidate${cands.held.length===1?'':'s'}</summary>${cands.held.slice(0,6).map(x=>`<div style="margin-top:5px"><b style="color:var(--ink)">${esc(x.title||x.side)}</b>: ${esc((x.reasons&&x.reasons[0])||x.tier)}</div>`).join('')}</details>`;
   }
   h+=`</div>`;
+ }
+
+ // Whole-market Line Movement & RLM (Context only)
+ if(rlm.moves.length){
+  h+=`<div class="platter"><div class="ph"><span>Market move &amp; RLM</span><span class="badge">context only</span></div>${rlm.moves.map(mRow=>{
+   const pubTxt=mRow.pubOnOther!=null?(mRow.isRlm?`Against ${mRow.pubOnOther}% US bets on ${mRow.otherSideLabel}`:`${mRow.moveBets}% US bets on ${mRow.moveSideLabel}`):'';
+   const sub=[`${mRow.refSrc}: ${mRow.moveText}`,pubTxt,mRow.limit?`limit ${money(mRow.limit)}`:''].filter(Boolean).join(' · ');
+   const exec=mRow.behindBooks.length?`<span class="badge good">Behind: ${esc(mRow.behindBooks[0].quote)}</span>`:`<span class="badge">Move priced in</span>`;
+   return `<div class="row"><div class="grow"><b>${mRow.isRlm?'<span class="badge warn">RLM</span> ':'<span class="badge">MOVE</span> '}${esc(mRow.label)} toward ${esc(mRow.moveSideLabel)}${mRow.isMoneyDiv?` <span class="badge">Money +${mRow.moneyGap} pts</span>`:''}</b><div class="m">${esc(sub)}</div><div style="margin-top:5px">${exec}</div></div></div>`;
+  }).join('')}<div class="foot">Whole-market Pinnacle moves vs US book splits. Context only: chasing after all US books adjust loses to the close.</div></div>`;
  }
 
  // Stale numbers (untested rule, context only)

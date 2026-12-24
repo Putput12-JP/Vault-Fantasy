@@ -172,17 +172,18 @@ test('Game V3 wiring, copy hygiene, deep-link hydration fix, and Board go prop f
   assert.equal(/\b(proven|elite|lock|best bet|guaranteed)\b/i.test(js), false, 'game-v3.js must not use banned hype words');
 
   const desk = fs.readFileSync('sharp-money/index.html', 'utf8');
-  assert.match(desk, /game-v3\.css\?v=1/);
-  assert.match(desk, /game-v3\.js\?v=1/);
+  assert.match(desk, /game-v3\.css\?v=\d+/);
+  assert.match(desk, /game-v3\.js\?v=\d+/);
   assert.match(desk, /window\.VaultGame\?\(0,a\.jsx\)\(window\.VaultGame\.Game/);
   assert.match(desk, /!dn\[k\.key\]&&\(!\(gg\.pinHist&&gg\.pinHist\.length\)\|\|gg\.accts==null\)/);
   assert.match(desk, /window\.VaultBoard\.Board,\{D:o,inSport:C,st:y,set:f,gm:u,openGame:L,go:O=>\{location\.hash=O\},narrow:!smBW\}/);
 
   const mob = fs.readFileSync('sharp-money/new/index.html', 'utf8');
-  assert.match(mob, /\.\.\/game-v3\.js\?v=1/);
+  assert.match(mob, /\.\.\/game-v3\.js\?v=\d+/);
   assert.match(mob, /vg\.candidatesForGame\(D,g,built\)/);
   assert.match(mob, /vg\.altLadderRows\(g,'sp'\)/);
   assert.match(mob, /vg\.nonZeroFlow\(g\)/);
+  assert.match(mob, /vb\.rlmSummary\(g\)/);
   assert.match(mob, /#\(plays\|signals\|vrecord\|board\|game\\\//);
 });
 
@@ -190,6 +191,7 @@ test('Game V3 React component renders cleanly in wide and narrow modes with zero
   const g = makeGame({
     start: Math.floor(Date.now() / 1000) + 7200,
     bets: 9400,
+    splits: { sp: { away: { t: 66, m: 42 }, home: { t: 34, m: 58 } } },
     model: { away: { pts: 109.2 }, home: { pts: 114.6 }, margin: 5.4, total: 223.8, homeWin: 0.64 }
   });
   const now = Math.floor(Date.now() / 1000);
@@ -214,6 +216,9 @@ test('Game V3 React component renders cleanly in wide and narrow modes with zero
     const wideTree = G.Game({ D, gameK: g.key, openGame: () => {}, go: () => {}, goBoard: () => {}, narrow: false });
     const wideText = JSON.stringify(wideTree);
     assert.match(wideText, /1\. Active Plays & \+EV Edges/);
+    assert.match(wideText, /Market Move & Reverse Line Movement/);
+    assert.match(wideText, /Against 66% of US bets on OKC/);
+    assert.match(wideText, /Book behind: FD MIN -4\.5 -118/);
     assert.match(wideText, /2\. Cross-Book Price Matrix/);
     assert.match(wideText, /3\. Alternate-Line Exchange Ladders/);
     assert.match(wideText, /Line Movement/);

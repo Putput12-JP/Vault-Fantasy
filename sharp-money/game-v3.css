@@ -191,6 +191,18 @@ html[data-theme="light"] .gv3-tag.is-play { color: #ffffff; }
 .gv3-alert-row:first-child { border-top: none; padding-top: 0; }
 .gv3-empty { padding: 18px 12px; text-align: center; font-size: 13px; color: var(--sm-fg3); }
 
+/* Market Move & RLM rows */
+.gv3-rlm-list { display: grid; gap: 8px; }
+.gv3-rlm-row {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 10px 14px; flex-wrap: wrap;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--sm-bd); background: var(--gv3-card);
+}
+.gv3-rlm-row.is-rlm { border-color: var(--gv3-warn-bd); background: var(--gv3-warn-bg); }
+.gv3-rlm-l { display: grid; gap: 4px; min-width: 0; }
+.gv3-rlm-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 13px; font-weight: 600; color: var(--sm-fg); }
+.gv3-rlm-sub { font-size: 12px; color: var(--sm-fg2); }
+.gv3-rlm-r { display: grid; gap: 4px; justify-items: end; text-align: right; font-size: 12px; }
+
 @media (prefers-reduced-motion: reduce) {
   .gv3-btn, .gv3-chip { transition: none; transform: none; }
 }

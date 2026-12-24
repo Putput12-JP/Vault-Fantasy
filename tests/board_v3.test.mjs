@@ -173,16 +173,57 @@ test('Board V3 wiring, copy hygiene (no em dashes or banned hype words), and mob
   assert.equal(/\b(proven|elite|lock|best bet|guaranteed)\b/i.test(js), false, 'board-v3.js must not use banned hype words');
 
   const desk = fs.readFileSync('sharp-money/index.html', 'utf8');
-  assert.match(desk, /board-v3\.css\?v=1/);
-  assert.match(desk, /board-v3\.js\?v=1/);
+  assert.match(desk, /board-v3\.css\?v=\d+/);
+  assert.match(desk, /board-v3\.js\?v=\d+/);
   assert.match(desk, /window\.VaultBoard\?\(0,a\.jsx\)\(window\.VaultBoard\.Board/);
 
   const mob = fs.readFileSync('sharp-money/new/index.html', 'utf8');
-  assert.match(mob, /\.\.\/board-v3\.js\?v=1/);
+  assert.match(mob, /\.\.\/board-v3\.js\?v=\d+/);
   assert.equal(mob.includes('Hot right now'), false, 'mobile board should not render Hot right now');
   assert.equal(mob.includes('<span>Sharp net</span>'), false, 'mobile board should not render Sharp net widget');
   assert.match(mob, /vb\.cleanBehind\(g\)/);
   assert.match(mob, /b\.A\+b\.H>0/);
+});
+
+test('marketMoves and rlmSummary detect RLM, money divergence, behind books vs priced-in, and filterGames(rlm)', () => {
+  const gRlm = makeGame({
+    key: 'nfl:hou-phi',
+    sport: 'nfl',
+    away: { name: 'Houston Texans', short: 'Texans', abbr: 'HOU' },
+    home: { name: 'Philadelphia Eagles', short: 'Eagles', abbr: 'PHI' },
+    bets: 83248,
+    open: { sp: { line: -5.5, away: -110, home: -110 }, tot: { line: 38.5, over: -110, under: -110 }, ml: { away: 200, home: -240 } },
+    pin: { sp: { line: -6.0, away: -108, home: -108 }, tot: { line: 36.0, over: -108, under: -108 }, ml: { away: 205, home: -245 }, lim: { sp: 20000, tot: 20000, ml: 10000 } },
+    soft: {
+      FanDuel: { sp: { line: -6.0, away: -110, home: -110 }, tot: { line: 36.5, over: -110, under: -110 }, ml: { away: 200, home: -240 } },
+      DraftKings: { sp: { line: -6.0, away: -110, home: -110 }, tot: { line: 36.0, over: -110, under: -110 }, ml: { away: 200, home: -240 } }
+    },
+    splits: {
+      sp: { away: { t: 45, m: 40 }, home: { t: 55, m: 60 } }, // public on PHI too -> NOT RLM
+      tot: { over: { t: 74, m: 57 }, under: { t: 26, m: 43 } } // 74% public on Over while Pinnacle moved Under -> RLM + money div +17
+    }
+  });
+  const gNoRlm = makeGame({ key: 'nba:quiet', open: { sp: { line: 3.0 }, tot: { line: 232.0 } }, splits: {} });
+
+  const sum = B.rlmSummary(gRlm);
+  assert.equal(sum.hasRlm, true);
+  assert.equal(sum.rlmMoves.length, 1);
+  assert.equal(sum.topRlm.m, 'tot');
+  assert.equal(sum.topRlm.moveSide, 'under');
+  assert.equal(sum.topRlm.isRlm, true);
+  assert.equal(sum.topRlm.pubOnOther, 74);
+  assert.equal(sum.topRlm.isMoneyDiv, true);
+  assert.equal(sum.topRlm.moneyGap, 17);
+  assert.equal(sum.topRlm.behindBooks.length, 1);
+  assert.equal(sum.topRlm.behindBooks[0].book, 'FanDuel');
+  assert.equal(sum.topRlm.behindBooks[0].gapPts, 0.5);
+  assert.equal(sum.topRlm.pricedIn, false);
+
+  const spMove = sum.moves.find(x => x.m === 'sp');
+  assert.equal(spMove.isRlm, false);
+  assert.equal(spMove.pricedIn, true);
+
+  assert.deepEqual(B.filterGames([gRlm, gNoRlm], 'rlm', {}).map(g => g.key), ['nfl:hou-phi']);
 });
 
 test('Board React component renders cleanly in wide and narrow modes with zero runtime errors', () => {

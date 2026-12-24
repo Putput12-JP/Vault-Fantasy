@@ -174,7 +174,7 @@
       .sort(function (a, b) { return (b.ev || 0) - (a.ev || 0); });
   }
 
-  /* ---------- line movement ---------- */
+  /* ---------- line movement & whole-market Reverse Line Movement (RLM) ---------- */
   function moveInfo(g) {
     var spOpen = g && g.open && g.open.sp ? g.open.sp.line : null;
     var spNow = g && g.pin && g.pin.sp ? g.pin.sp.line : (g && g.consensus && g.consensus.sp ? g.consensus.sp.line : null);
@@ -188,6 +188,214 @@
       totOpen: totOpen, totNow: totNow, totDelta: totDelta,
       moved: moved,
       moveMag: Math.abs(spDelta) + Math.abs(totDelta) * 0.5
+    };
+  }
+
+  /* Whole-market line moves & RLM (Context only, never a standalone bet signal).
+     Compares Pinnacle open -> current against US sportsbook ticket/money splits and checks
+     whether any cleaned US book still hangs a better number/price behind the move. */
+  function marketMoves(g) {
+    if (!g) return [];
+    var O = g.open || {}, P = g.pin || {}, C = g.consensus || {}, S = g.splits || {};
+    var cs = cleanSoft(g);
+    var awayAbbr = (g.away && (g.away.abbr || g.away.short)) || 'Away';
+    var homeAbbr = (g.home && (g.home.abbr || g.home.short)) || 'Home';
+    var out = [];
+
+    function attachSplits(m, moveSide, otherSide) {
+      var sp = S[m];
+      var ms = sp && sp[moveSide], os = sp && sp[otherSide];
+      var pubOnOther = os && os.t != null ? Number(os.t) : null;
+      var moveBets = ms && ms.t != null ? Number(ms.t) : null;
+      var moveMoney = ms && ms.m != null ? Number(ms.m) : null;
+      var moneyGap = moveMoney != null && moveBets != null ? +(moveMoney - moveBets).toFixed(0) : null;
+      return {
+        pubOnOther: pubOnOther,
+        moveBets: moveBets,
+        moveMoney: moveMoney,
+        moneyGap: moneyGap,
+        isRlm: pubOnOther != null && pubOnOther >= 60,
+        isMoneyDiv: moneyGap != null && moneyGap >= 10
+      };
+    }
+
+    /* 1. Spread */
+    var spNow = P.sp && P.sp.line != null ? Number(P.sp.line) : (C.sp && C.sp.line != null ? Number(C.sp.line) : null);
+    var spOpen = O.sp && O.sp.line != null ? Number(O.sp.line) : null;
+    if (spOpen != null && spNow != null) {
+      var spDelta = +(spNow - spOpen).toFixed(1);
+      if (Math.abs(spDelta) >= 0.5) {
+        var spSide = spDelta < 0 ? 'home' : 'away';
+        var spOther = spSide === 'home' ? 'away' : 'home';
+        var spBehind = [];
+        Object.keys(cs).forEach(function (bk) {
+          var b = cs[bk] && cs[bk].sp;
+          if (!b || b.line == null) return;
+          var gap = spSide === 'home' ? +(b.line - spNow).toFixed(1) : +(spNow - b.line).toFixed(1);
+          if (gap >= 0.5) {
+            var lnForSide = spSide === 'home' ? b.line : -b.line;
+            spBehind.push({
+              book: bk,
+              abbr: shortBook(bk),
+              line: lnForSide,
+              price: b[spSide],
+              gapPts: gap,
+              quote: shortBook(bk) + ' ' + (spSide === 'home' ? homeAbbr : awayAbbr) + ' ' + fmtNum(lnForSide) + (b[spSide] != null ? ' ' + am(b[spSide]) : '')
+            });
+          }
+        });
+        spBehind.sort(function (a, b) { return b.gapPts - a.gapPts || ((imp(a.price) || 1) - (imp(b.price) || 1)); });
+        var spSp = attachSplits('sp', spSide, spOther);
+        out.push({
+          m: 'sp',
+          label: 'Spread',
+          refSrc: P.sp ? 'Pinnacle' : 'Consensus',
+          moveSide: spSide,
+          otherSide: spOther,
+          moveSideLabel: (spSide === 'home' ? homeAbbr : awayAbbr) + ' ' + fmtNum(spSide === 'home' ? spNow : -spNow),
+          shortTag: (spSide === 'home' ? homeAbbr : awayAbbr) + ' ' + fmtNum(spSide === 'home' ? spNow : -spNow),
+          otherSideLabel: spOther === 'home' ? homeAbbr : awayAbbr,
+          moveText: homeAbbr + ' ' + fmtNum(spOpen) + ' to ' + fmtNum(spNow) + ' (' + fmtNum(spDelta) + ')',
+          mag: Math.abs(spDelta),
+          limit: P.lim ? P.lim.sp : null,
+          bets: g.bets || null,
+          pubOnOther: spSp.pubOnOther,
+          moveBets: spSp.moveBets,
+          moveMoney: spSp.moveMoney,
+          moneyGap: spSp.moneyGap,
+          isRlm: spSp.isRlm,
+          isMoneyDiv: spSp.isMoneyDiv,
+          behindBooks: spBehind,
+          pricedIn: spBehind.length === 0
+        });
+      }
+    }
+
+    /* 2. Total */
+    var totNow = P.tot && P.tot.line != null ? Number(P.tot.line) : (C.tot && C.tot.line != null ? Number(C.tot.line) : null);
+    var totOpen = O.tot && O.tot.line != null ? Number(O.tot.line) : null;
+    if (totOpen != null && totNow != null) {
+      var totDelta = +(totNow - totOpen).toFixed(1);
+      if (Math.abs(totDelta) >= 1.0) {
+        var totSide = totDelta > 0 ? 'over' : 'under';
+        var totOther = totSide === 'over' ? 'under' : 'over';
+        var totBehind = [];
+        Object.keys(cs).forEach(function (bk) {
+          var b = cs[bk] && cs[bk].tot;
+          if (!b || b.line == null) return;
+          var gap = totSide === 'over' ? +(totNow - b.line).toFixed(1) : +(b.line - totNow).toFixed(1);
+          if (gap >= 0.5) {
+            totBehind.push({
+              book: bk,
+              abbr: shortBook(bk),
+              line: b.line,
+              price: b[totSide],
+              gapPts: gap,
+              quote: shortBook(bk) + ' ' + (totSide === 'over' ? 'Over ' : 'Under ') + fmtTot(b.line) + (b[totSide] != null ? ' ' + am(b[totSide]) : '')
+            });
+          }
+        });
+        totBehind.sort(function (a, b) { return b.gapPts - a.gapPts || ((imp(a.price) || 1) - (imp(b.price) || 1)); });
+        var totSp = attachSplits('tot', totSide, totOther);
+        out.push({
+          m: 'tot',
+          label: 'Total',
+          refSrc: P.tot ? 'Pinnacle' : 'Consensus',
+          moveSide: totSide,
+          otherSide: totOther,
+          moveSideLabel: (totSide === 'over' ? 'Over ' : 'Under ') + fmtTot(totNow),
+          shortTag: (totSide === 'over' ? 'O ' : 'U ') + fmtTot(totNow),
+          otherSideLabel: totOther === 'over' ? 'Over' : 'Under',
+          moveText: fmtTot(totOpen) + ' to ' + fmtTot(totNow) + ' (' + fmtNum(totDelta) + ')',
+          mag: Math.abs(totDelta) * 0.5,
+          limit: P.lim ? P.lim.tot : null,
+          bets: g.bets || null,
+          pubOnOther: totSp.pubOnOther,
+          moveBets: totSp.moveBets,
+          moveMoney: totSp.moveMoney,
+          moneyGap: totSp.moneyGap,
+          isRlm: totSp.isRlm,
+          isMoneyDiv: totSp.isMoneyDiv,
+          behindBooks: totBehind,
+          pricedIn: totBehind.length === 0
+        });
+      }
+    }
+
+    /* 3. Moneyline (fair win-prob shift >= 3 percentage points) */
+    var mlNowObj = P.ml && P.ml.home != null && P.ml.away != null ? P.ml : (C.ml && C.ml.home != null && C.ml.away != null ? C.ml : null);
+    var mlOpenObj = O.ml && O.ml.home != null && O.ml.away != null ? O.ml : null;
+    if (mlOpenObj && mlNowObj) {
+      var oDv = devig(mlOpenObj.away, mlOpenObj.home);
+      var nDv = devig(mlNowObj.away, mlNowObj.home);
+      if (oDv && nDv) {
+        var homeShift = nDv[1] - oDv[1];
+        if (Math.abs(homeShift) >= 0.03) {
+          var mlSide = homeShift > 0 ? 'home' : 'away';
+          var mlOther = mlSide === 'home' ? 'away' : 'home';
+          var openP = mlSide === 'home' ? oDv[1] : oDv[0];
+          var nowP = mlSide === 'home' ? nDv[1] : nDv[0];
+          var mlBehind = [];
+          Object.keys(cs).forEach(function (bk) {
+            var b = cs[bk] && cs[bk].ml;
+            if (!b || b[mlSide] == null) return;
+            var ev = evPct(nowP, b[mlSide]);
+            if (ev != null && ev >= 0.005) {
+              mlBehind.push({
+                book: bk,
+                abbr: shortBook(bk),
+                price: b[mlSide],
+                ev: ev,
+                quote: shortBook(bk) + ' ' + (mlSide === 'home' ? homeAbbr : awayAbbr) + ' ML ' + am(b[mlSide]) + ' (' + fmtEv(ev) + ')'
+              });
+            }
+          });
+          mlBehind.sort(function (a, b) { return (b.ev || 0) - (a.ev || 0); });
+          var mlSp = attachSplits('ml', mlSide, mlOther);
+          out.push({
+            m: 'ml',
+            label: 'Moneyline',
+            refSrc: P.ml ? 'Pinnacle' : 'Consensus',
+            moveSide: mlSide,
+            otherSide: mlOther,
+            moveSideLabel: (mlSide === 'home' ? homeAbbr : awayAbbr) + ' ML',
+            shortTag: (mlSide === 'home' ? homeAbbr : awayAbbr) + ' ML',
+            otherSideLabel: mlOther === 'home' ? homeAbbr : awayAbbr,
+            moveText: (mlSide === 'home' ? homeAbbr : awayAbbr) + ' ' + Math.round(openP * 100) + '% to ' + Math.round(nowP * 100) + '% (+' + Math.abs(Math.round(homeShift * 100)) + ' pts)',
+            mag: Math.abs(homeShift) * 20,
+            limit: P.lim ? P.lim.ml : null,
+            bets: g.bets || null,
+            pubOnOther: mlSp.pubOnOther,
+            moveBets: mlSp.moveBets,
+            moveMoney: mlSp.moveMoney,
+            moneyGap: mlSp.moneyGap,
+            isRlm: mlSp.isRlm,
+            isMoneyDiv: mlSp.isMoneyDiv,
+            behindBooks: mlBehind,
+            pricedIn: mlBehind.length === 0
+          });
+        }
+      }
+    }
+
+    /* Sort RLM spots first, then behind-book availability, then move magnitude */
+    out.sort(function (a, b) {
+      if (a.isRlm !== b.isRlm) return a.isRlm ? -1 : 1;
+      var ba = a.behindBooks.length > 0 ? 1 : 0, bb = b.behindBooks.length > 0 ? 1 : 0;
+      if (ba !== bb) return bb - ba;
+      return b.mag - a.mag;
+    });
+    return out;
+  }
+
+  function rlmSummary(g) {
+    var moves = marketMoves(g);
+    var rlmMoves = moves.filter(function (x) { return x.isRlm; });
+    return {
+      moves: moves,
+      rlmMoves: rlmMoves,
+      hasRlm: rlmMoves.length > 0,
+      topRlm: rlmMoves[0] || null
     };
   }
 
@@ -265,6 +473,7 @@
     var behind = cleanBehind(g);
     var stale = Array.isArray(g.stale) ? g.stale : [];
     var move = moveInfo(g);
+    var rlm = rlmSummary(g);
     var priced = isPriced(g);
     var live = g.status === 'inprogress';
     var maxPlayEdge = plays.reduce(function (m, p) {
@@ -279,6 +488,7 @@
       behind: behind,
       stale: stale,
       move: move,
+      rlm: rlm,
       priced: priced,
       live: live,
       actionable: plays.length > 0 || behind.length > 0 || stale.length > 0,
@@ -292,6 +502,7 @@
       var s = scoreGame(g, playsMap);
       if (filter === 'actionable') return s.actionable;
       if (filter === 'priced') return s.priced;
+      if (filter === 'rlm') return s.rlm.hasRlm;
       if (filter === 'moved') return s.move.moved;
       if (filter === 'live') return s.live;
       return true;
@@ -599,17 +810,18 @@
 
     /* Counts for filter pills & KPI strip */
     var stats = U.useMemo(function () {
-      var actionable = 0, priced = 0, moved = 0, live = 0, playCount = 0, behindCount = 0;
+      var actionable = 0, priced = 0, moved = 0, rlm = 0, live = 0, playCount = 0, behindCount = 0;
       upcoming.forEach(function (g) {
         var s = scoreGame(g, playsMap);
         if (s.actionable) actionable++;
         if (s.priced) priced++;
         if (s.move.moved) moved++;
+        if (s.rlm.hasRlm) rlm++;
         if (s.live) live++;
         playCount += s.plays.length;
         behindCount += s.behind.length;
       });
-      return { total: upcoming.length, actionable: actionable, priced: priced, moved: moved, live: live, playCount: playCount, behindCount: behindCount };
+      return { total: upcoming.length, actionable: actionable, priced: priced, moved: moved, rlm: rlm, live: live, playCount: playCount, behindCount: behindCount };
     }, [upcoming, playsMap]);
 
     var filterState = U.useState(null);
@@ -691,7 +903,14 @@
       h('span', { className: 'bv3-kpi-sep', 'aria-hidden': 'true' }),
       h('button', {
         type: 'button',
-        className: 'bv3-kpi-item' + (stats.moved > 0 ? ' is-warn' : ''),
+        className: 'bv3-kpi-item' + (stats.rlm > 0 ? ' is-warn' : ''),
+        'data-click': '1',
+        onClick: function () { setUserFilter('rlm'); setSortKey('move'); }
+      }, h('b', { className: 'bv3-mono' }, String(stats.rlm)), h('span', null, 'RLM')),
+      h('span', { className: 'bv3-kpi-sep', 'aria-hidden': 'true' }),
+      h('button', {
+        type: 'button',
+        className: 'bv3-kpi-item',
         'data-click': '1',
         onClick: function () { setUserFilter('moved'); setSortKey('move'); }
       }, h('b', { className: 'bv3-mono' }, String(stats.moved)), h('span', null, 'moved')),
@@ -722,8 +941,9 @@
     var filterPills = [
       ['actionable', 'Actionable', stats.actionable],
       ['priced', 'Priced', stats.priced],
-      ['all', 'All', stats.total],
-      ['moved', 'Moved', stats.moved]
+      ['rlm', 'RLM', stats.rlm],
+      ['moved', 'Moved', stats.moved],
+      ['all', 'All', stats.total]
     ];
     if (stats.live > 0) filterPills.push(['live', 'Live', stats.live]);
 
@@ -776,6 +996,7 @@
             var topPlay = s.plays[0];
             var topBehind = s.behind[0];
             var topStale = s.stale[0];
+            var topRlm = s.rlm.topRlm;
 
             return h('button', {
               key: g.key,
@@ -803,6 +1024,9 @@
                 ) : null,
                 !topBehind && topStale ? h('span', { className: 'bv3-tag is-stale' },
                   'Stale ' + formatStaleQuote(g, topStale)
+                ) : null,
+                topRlm ? h('span', { className: 'bv3-tag is-stale', title: 'Reverse line movement (context only)' },
+                  'RLM ' + topRlm.shortTag
                 ) : null,
                 spTxt ? h('span', null, spTxt, spMvTxt ? h('span', { className: 'bv3-mv' }, spMvTxt) : null) : null,
                 totTxt ? h('span', null, totTxt, totMvTxt ? h('span', { className: 'bv3-mv' }, totMvTxt) : null) : null,
@@ -1054,6 +1278,31 @@
             h('h3', null, '3. Market Context')
           ),
           h('div', { className: 'bv3-ctx-grid' },
+            /* Whole-market Line Moves & RLM (Context only) */
+            curScore.rlm.moves.length > 0 ? h('div', { className: 'bv3-box' },
+              h('h4', null, 'Market Move & RLM', h('span', { className: 'bv3-tag is-ctx' }, 'Context only')),
+              curScore.rlm.moves.map(function (mvRow) {
+                return h('div', { key: mvRow.m, style: { display: 'grid', gap: 3, borderTop: '1px solid var(--sm-bd)', paddingTop: 6 } },
+                  h('div', { className: 'bv3-kv', style: { borderTop: 'none', padding: 0 } },
+                    h('strong', null, mvRow.label + ': ' + mvRow.moveSideLabel),
+                    h('span', { style: { display: 'inline-flex', gap: 4 } },
+                      mvRow.isRlm ? h('span', { className: 'bv3-tag is-stale' }, 'RLM') : null,
+                      mvRow.isMoneyDiv ? h('span', { className: 'bv3-tag is-ctx' }, 'Money +' + mvRow.moneyGap + ' pts') : null
+                    )
+                  ),
+                  h('div', { className: 'bv3-mono bv3-fg2', style: { fontSize: 11 } },
+                    mvRow.refSrc + ' ' + mvRow.moveText +
+                    (mvRow.pubOnOther != null ? ' · vs ' + mvRow.pubOnOther + '% ' + mvRow.otherSideLabel + ' bets' : '')
+                  ),
+                  mvRow.behindBooks.length > 0
+                    ? h('div', { className: 'bv3-mono', style: { fontSize: 11, color: 'var(--bv3-good)' } },
+                        'Book still behind: ' + mvRow.behindBooks[0].quote)
+                    : h('div', { className: 'bv3-mut', style: { fontSize: 11 } },
+                        'Move priced in across US books')
+                );
+              })
+            ) : null,
+
             /* Pinnacle line move sparklines */
             (spSpark || totSpark) ? h('div', { className: 'bv3-box' },
               h('h4', null, 'Pinnacle Line History', h('span', { className: 'bv3-tag is-ctx' }, (cur.pinHist || []).length + ' snaps')),
@@ -1239,6 +1488,8 @@
     cleanSoft: cleanSoft,
     cleanBehind: cleanBehind,
     moveInfo: moveInfo,
+    marketMoves: marketMoves,
+    rlmSummary: rlmSummary,
     playsByGame: playsByGame,
     isPriced: isPriced,
     scoreGame: scoreGame,
