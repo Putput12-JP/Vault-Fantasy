@@ -1,139 +1,53 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798073909,
+ "last_run": 1798076905,
  "last_skips": [
   {
    "action": "skip",
-   "line": 2.5,
+   "ceiling_src": "fair",
+   "event_id": "01a2965c-0067-7fa1-a220-9db0c9020f7f",
+   "fair_buffer": 0.02,
+   "fee_coef": 0.03,
+   "gid": "401910183",
+   "line": 5.5,
+   "market_id": "01a2a129-7045-7841-b653-fa9181c3b596",
    "mkt": "reb",
    "mode": "dry",
-   "name": "Jerami Grant",
-   "play_id": "p|1798074000|nba:2991070|reb|2.5|under",
+   "name": "Pascal Siakam",
+   "outcome_id": "01a2a129-7045-7841-b653-faba67e4d7b4",
+   "p_ceiling": 0.5783,
+   "p_logged": 0.5595,
+   "play_id": "p|1798077600|nba:3149673|reb|5.5|under",
+   "rule": "nba-7preset",
    "side": "under",
-   "start": 1798074000,
+   "start": 1798077600,
+   "t": 1798076905,
    "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "line": 1.5,
-   "mkt": "3pm",
-   "mode": "dry",
-   "name": "Cameron Boozer",
-   "play_id": "p|1798074000|nba:5041935|3pm|1.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 15.5,
-   "mkt": "pa",
-   "mode": "dry",
-   "name": "Cameron Boozer",
-   "play_id": "p|1798074000|nba:5041935|pa|15.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 21.5,
-   "mkt": "pra",
-   "mode": "dry",
-   "name": "Cameron Boozer",
-   "play_id": "p|1798074000|nba:5041935|pra|21.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 12.5,
-   "mkt": "pts",
-   "mode": "dry",
-   "name": "Cameron Boozer",
-   "play_id": "p|1798074000|nba:5041935|pts|12.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 10.5,
+   "ceiling_src": "fair",
+   "event_id": "01a2965c-0067-7fa1-a220-9db0c9020f7f",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "401910183",
+   "line": 5.5,
+   "market_id": "01a2a4d4-f317-7e93-9e90-29b29755fcee",
    "mkt": "ra",
    "mode": "dry",
-   "name": "Ryan Rollins",
-   "play_id": "p|1798074000|nba:4591725|ra|10.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "m6_edge",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 2.5,
-   "mkt": "3pm",
-   "mode": "dry",
-   "name": "Bones Hyland",
-   "play_id": "p|1798074000|nba:4592492|3pm|2.5|over",
+   "name": "Ryan Dunn",
+   "outcome_id": "01a2a4d4-f317-7e93-9e90-29c71f59040a",
+   "p_ceiling": 0.5593,
+   "p_logged": 0.5122,
+   "play_id": "p|1798077600|nba:4888725|ra|5.5|over",
+   "rule": "nba-m6-edge",
    "side": "over",
-   "start": 1798074000,
+   "start": 1798077600,
+   "t": 1798076905,
    "trigger": "m6_edge",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 1.5,
-   "mkt": "3pm",
-   "mode": "dry",
-   "name": "Ousmane Dieng",
-   "play_id": "p|1798074000|nba:4997526|3pm|1.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "preset7",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 9.5,
-   "mkt": "reb",
-   "mode": "dry",
-   "name": "Kel'el Ware",
-   "play_id": "p|1798074000|nba:5105623|reb|9.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "m6_edge",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 0.5,
-   "mkt": "3pm",
-   "mode": "dry",
-   "name": "Derik Queen",
-   "play_id": "p|1798074000|nba:4869780|3pm|0.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "m6_edge",
-   "why": "outside the time window (2 min to start)"
-  },
-  {
-   "action": "skip",
-   "line": 13.5,
-   "mkt": "pts",
-   "mode": "dry",
-   "name": "Derik Queen",
-   "play_id": "p|1798074000|nba:4869780|pts|13.5|under",
-   "side": "under",
-   "start": 1798074000,
-   "trigger": "m6_edge",
-   "why": "outside the time window (2 min to start)"
+   "why": "cap reached"
   }
  ],
  "rows": {
@@ -1245,6 +1159,36 @@
    "whys": [
     "cap reached",
     "outside the time window"
+   ]
+  },
+  "p|1798077600|nba:3149673|reb|5.5|under": {
+   "fair_buffer": 0.02,
+   "first_t": 1798076901,
+   "last_t": 1798076901,
+   "line": 5.5,
+   "mkt": "reb",
+   "name": "Pascal Siakam",
+   "p_ceiling": 0.5783,
+   "rule": "nba-7preset",
+   "side": "under",
+   "start": 1798077600,
+   "whys": [
+    "cap reached"
+   ]
+  },
+  "p|1798077600|nba:4888725|ra|5.5|over": {
+   "fair_buffer": 0.0,
+   "first_t": 1798076901,
+   "last_t": 1798076901,
+   "line": 5.5,
+   "mkt": "ra",
+   "name": "Ryan Dunn",
+   "p_ceiling": 0.5593,
+   "rule": "nba-m6-edge",
+   "side": "over",
+   "start": 1798077600,
+   "whys": [
+    "cap reached"
    ]
   }
  },
