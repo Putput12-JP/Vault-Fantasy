@@ -313,11 +313,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.53,
    "ceiling_src": "fair",
-   "cost_usd": 6.0,
+   "confirmed": true,
+   "cost_usd": 5.83,
    "event_id": "01a295ee-263a-7f42-99ef-906925201578",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1132,
+   "filled": 1100,
    "gid": "401910172",
    "http": 201,
    "limit": 0.53,
@@ -336,6 +337,7 @@
     "ttl": 667000
    },
    "order_id": "01a2a54d-370d-7143-8438-b6f04c022fb9",
+   "order_status": "CANCELED",
    "outcome_id": "01a2a104-dd2f-7a51-afa3-729f6f21dfdc",
    "p_ceiling": 0.5312,
    "p_logged": 0.5,
@@ -349,7 +351,6 @@
     "clientId": "65fbd884-fa77-4c37-9cf5-4c8772052786",
     "orderId": "01a2a54d-370d-7143-8438-b6f04c022fb9"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "under",
    "size_mult": 1.0,
@@ -357,8 +358,7 @@
    "t": 1798069612,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 667000,
-   "unconfirmed": true
+   "ttl_ms": 667000
   },
   "live|2026-12-23|ryan kalkbrenner|pra|16.5|under": {
    "action": "order",
@@ -367,11 +367,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.54,
    "ceiling_src": "fair",
-   "cost_usd": 6.0,
+   "confirmed": true,
+   "cost_usd": 5.94,
    "event_id": "01a295ee-26d7-73d0-afe7-977625c60c01",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1111,
+   "filled": 1100,
    "gid": "401910173",
    "http": 201,
    "limit": 0.54,
@@ -390,6 +391,7 @@
     "ttl": 667000
    },
    "order_id": "01a2a54d-309e-7521-bad0-cbf0f0d49789",
+   "order_status": "CANCELED",
    "outcome_id": "01a2a3d9-1999-7520-b4dc-1c4fd21d7662",
    "p_ceiling": 0.5432,
    "p_logged": 0.5192,
@@ -403,7 +405,6 @@
     "clientId": "26a2c77e-7081-4d6f-a2bb-7da18eebcd43",
     "orderId": "01a2a54d-309e-7521-bad0-cbf0f0d49789"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "under",
    "size_mult": 1.0,
@@ -411,8 +412,7 @@
    "t": 1798069612,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 667000,
-   "unconfirmed": true
+   "ttl_ms": 667000
   }
  },
  "skip_log": {
