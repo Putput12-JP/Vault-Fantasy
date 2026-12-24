@@ -65,7 +65,7 @@ def scale(cfg, unit_usd):
         return cfg
     k = unit_usd / cfg['unit_usd']
     cfg = dict(cfg, unit_usd=round(unit_usd, 2), bankroll_usd=round(cfg['bankroll_usd'] * k, 2))
-    cfg['caps'] = {n: round(v * k, 2) for n, v in cfg['caps'].items()}
+    cfg['caps'] = {n: (round(v * k, 2) if v is not None else None) for n, v in cfg['caps'].items()}
     return cfg
 
 
