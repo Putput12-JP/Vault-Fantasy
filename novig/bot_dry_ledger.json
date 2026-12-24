@@ -1,168 +1,91 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798082648,
+ "last_run": 1798082883,
  "last_skips": [
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 9.5,
-   "market_id": "01a2a173-8a2d-7631-b40c-a1fc704567e8",
    "mkt": "pts",
    "mode": "dry",
    "name": "Max Strus",
-   "outcome_id": "01a2a173-8a2d-7631-b40c-a2187cb24425",
-   "p_ceiling": 0.5371,
-   "p_logged": 0.5122,
    "play_id": "p|1798083000|nba:4065778|pts|9.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 4.5,
-   "market_id": "01a2a173-8a2e-7841-a9bb-37c0fff5fbe1",
    "mkt": "reb",
    "mode": "dry",
    "name": "Max Strus",
-   "outcome_id": "01a2a173-8a2e-7841-a9bb-37e3820a8989",
-   "p_ceiling": 0.5668,
-   "p_logged": 0.5455,
    "play_id": "p|1798083000|nba:4065778|reb|4.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 2.5,
-   "market_id": "01a2a162-40fa-7a00-835a-21acd6dc7ff2",
    "mkt": "3pm",
    "mode": "dry",
    "name": "Darius Garland",
-   "outcome_id": "01a2a162-40fa-7a00-835a-21c7f22cc251",
-   "p_ceiling": 0.5575,
-   "p_logged": 0.5349,
    "play_id": "p|1798083000|nba:4396907|3pm|2.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 1.5,
-   "market_id": "01a2a169-8a05-7200-b401-ac84d89aa4e4",
    "mkt": "3pm",
    "mode": "dry",
    "name": "Kobe Sanders",
-   "outcome_id": "01a2a169-8a05-7200-b401-aca775ee1aa0",
-   "p_ceiling": 0.6008,
-   "p_logged": 0.5455,
    "play_id": "p|1798083000|nba:4702352|3pm|1.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 11.5,
-   "market_id": "01a2a602-b6ec-7a60-9930-0487cfb1e72f",
    "mkt": "pra",
    "mode": "dry",
    "name": "Kobe Sanders",
-   "outcome_id": "01a2a602-b6ec-7a60-9930-04a68df08cd5",
-   "p_ceiling": 0.5453,
-   "p_logged": 0.5122,
    "play_id": "p|1798083000|nba:4702352|pra|11.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 2.5,
-   "market_id": "01a2a169-89d2-7da0-9ac9-114443c96d80",
    "mkt": "reb",
    "mode": "dry",
    "name": "Kobe Sanders",
-   "outcome_id": "01a2a169-89d2-7da0-9ac9-116680e81351",
-   "p_ceiling": 0.5495,
-   "p_logged": 0.5,
    "play_id": "p|1798083000|nba:4702352|reb|2.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   },
   {
    "action": "skip",
-   "ceiling_src": "fair",
-   "event_id": "01a296ae-64b2-7883-88eb-03ee3f2e110a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910186",
    "line": 13.5,
-   "market_id": "01a2a603-28d5-7372-8c7a-abdfc37244d7",
    "mkt": "pr",
    "mode": "dry",
    "name": "Baba Miller",
-   "outcome_id": "01a2a603-28d5-7372-8c7a-abea54aeb75f",
-   "p_ceiling": 0.5456,
-   "p_logged": 0.5122,
    "play_id": "p|1798083000|nba:5075626|pr|13.5|over",
-   "rule": "nba-m6-edge",
    "side": "over",
    "start": 1798083000,
-   "t": 1798082648,
    "trigger": "m6_edge",
-   "why": "cap reached"
+   "why": "outside the time window (2 min to start)"
   }
  ],
  "rows": {
@@ -1384,7 +1307,7 @@
   "p|1798083000|nba:4065778|pts|9.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 9.5,
    "mkt": "pts",
    "name": "Max Strus",
@@ -1393,13 +1316,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:4065778|reb|4.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 4.5,
    "mkt": "reb",
    "name": "Max Strus",
@@ -1408,13 +1332,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:4396907|3pm|2.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 2.5,
    "mkt": "3pm",
    "name": "Darius Garland",
@@ -1423,13 +1348,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:4702352|3pm|1.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Kobe Sanders",
@@ -1438,13 +1364,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:4702352|pra|11.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 11.5,
    "mkt": "pra",
    "name": "Kobe Sanders",
@@ -1453,13 +1380,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:4702352|reb|2.5|under": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 2.5,
    "mkt": "reb",
    "name": "Kobe Sanders",
@@ -1468,13 +1396,14 @@
    "side": "under",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   },
   "p|1798083000|nba:5075626|pr|13.5|over": {
    "fair_buffer": 0.0,
    "first_t": 1798082181,
-   "last_t": 1798082645,
+   "last_t": 1798082879,
    "line": 13.5,
    "mkt": "pr",
    "name": "Baba Miller",
@@ -1483,7 +1412,8 @@
    "side": "over",
    "start": 1798083000,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "outside the time window"
    ]
   }
  },
