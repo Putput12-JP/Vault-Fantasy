@@ -427,6 +427,7 @@
 
     var pinLim = cur.pin && cur.pin.lim;
     var mv = vb.moveInfo(cur);
+    var rlm = vb.rlmSummary ? vb.rlmSummary(cur) : { moves: [], rlmMoves: [], hasRlm: false, topRlm: null };
     var isLive = cur.status === 'inprogress';
     var hasAction = cands.plays.length > 0 || behind.length > 0 || stale.length > 0;
     var hasLineTape = /^(nfl|cfb|nba)$/.test(cur.sport || '');
@@ -442,7 +443,7 @@
       },
         upcoming.map(function (g) {
           var s = vb.scoreGame(g, v2Data.playsMap);
-          var prefix = s.plays.length ? '[PLAY] ' : s.behind.length ? '[+EV] ' : '';
+          var prefix = s.plays.length ? '[PLAY] ' : s.behind.length ? '[+EV] ' : s.rlm && s.rlm.hasRlm ? '[RLM] ' : '';
           return h('option', { key: g.key, value: g.key },
             prefix + (SPORT_LBL[g.sport] || String(g.sport || '').toUpperCase()) + ' · ' + (g.away.short || g.away.abbr) + ' @ ' + (g.home.short || g.home.abbr));
         })
@@ -474,6 +475,7 @@
           h('div', { className: 'gv3-meta bv3-mono gv3-mono' },
             h('span', { className: 'gv3-tag' }, SPORT_LBL[cur.sport] || String(cur.sport || '').toUpperCase()),
             isLive ? h('span', { className: 'gv3-tag is-live' }, 'LIVE') : null,
+            rlm.hasRlm ? h('span', { className: 'gv3-tag is-warn', title: 'Whole-market reverse line movement (context only)' }, 'RLM ' + rlm.topRlm.shortTag) : null,
             cur.final ? h('span', { className: 'gv3-tag' }, 'Final ' + cur.final.away + '-' + cur.final.home) : null,
             h('span', null, whenCT(cur.start)),
             pinLim ? h('span', null, 'Pinnacle limits: ML ' + fmtUsd(pinLim.ml) + ' · SP ' + fmtUsd(pinLim.sp) + ' · TOT ' + fmtUsd(pinLim.tot)) : null
@@ -987,11 +989,55 @@
       renderRailBody()
     );
 
+    /* ----- Whole-Market Move & Reverse Line Movement (Context only) ----- */
+    var secRlm = rlm.moves.length > 0 ? h('section', { className: 'gv3-card', 'aria-label': 'Whole-market line movement and reverse line movement' },
+      h('div', { className: 'gv3-sech' },
+        h('h3', null, 'Market Move & Reverse Line Movement'),
+        h('span', { className: 'gv3-tag is-ctx' }, 'Whole sportsbook market · Context only')
+      ),
+      h('div', { className: 'gv3-rlm-list' },
+        rlm.moves.map(function (mRow) {
+          var pubTxt = mRow.pubOnOther != null
+            ? (mRow.isRlm
+                ? 'Against ' + mRow.pubOnOther + '% of US bets on ' + mRow.otherSideLabel
+                : mRow.moveBets + '% of US bets on ' + mRow.moveSideLabel)
+            : '';
+          var limTxt = mRow.limit ? 'Pinnacle limit ' + fmtUsd(mRow.limit) : '';
+          var betTxt = mRow.bets ? mRow.bets.toLocaleString() + ' US bets' : '';
+          var detailLine = [mRow.refSrc + ': ' + mRow.moveText, pubTxt, limTxt, betTxt].filter(Boolean).join(' · ');
+
+          return h('div', { key: mRow.m, className: 'gv3-rlm-row' + (mRow.isRlm ? ' is-rlm' : '') },
+            h('div', { className: 'gv3-rlm-l' },
+              h('div', { className: 'gv3-rlm-top' },
+                mRow.isRlm ? h('span', { className: 'gv3-tag is-warn' }, 'RLM') : h('span', { className: 'gv3-tag' }, 'MOVE'),
+                h('span', null, mRow.label + ' toward ' + mRow.moveSideLabel),
+                mRow.isMoneyDiv ? h('span', { className: 'gv3-tag is-ctx' }, 'Money +' + mRow.moneyGap + ' pts over bets') : null
+              ),
+              h('div', { className: 'gv3-rlm-sub gv3-mono' }, detailLine)
+            ),
+            h('div', { className: 'gv3-rlm-r gv3-mono' },
+              mRow.behindBooks.length > 0
+                ? h('span', { className: 'gv3-tag is-ev' }, 'Book behind: ' + mRow.behindBooks[0].quote)
+                : h('span', { className: 'gv3-tag is-ctx' }, 'Move priced in'),
+              mRow.behindBooks.length > 0
+                ? h('span', { className: 'gv3-mut', style: { fontSize: 11 } },
+                    mRow.behindBooks[0].gapPts != null
+                      ? '+' + mRow.behindBooks[0].gapPts + ' pts better than ' + mRow.refSrc
+                      : 'Still +EV vs fair')
+                : h('span', { className: 'gv3-mut', style: { fontSize: 11 } }, 'US books already adjusted')
+            )
+          );
+        })
+      ),
+      h('div', { className: 'gv3-mut', style: { fontSize: 11 } },
+        'Tracks Pinnacle open-to-now moves against US sportsbook ticket and money splits. Context only: chasing a move after all US books adjust loses to the close on average; value exists only if a book is still behind.')
+    ) : null;
+
     return h('div', { className: 'gv3' },
       topBar,
       hero,
       h('div', { className: 'gv3-grid' + (narrow ? ' is-narrow' : '') },
-        h('div', { className: 'gv3-main' }, sec1, sec2, sec3, sec4),
+        h('div', { className: 'gv3-main' }, sec1, secRlm, sec2, sec3, sec4),
         rail
       )
     );
