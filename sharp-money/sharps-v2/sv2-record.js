@@ -1186,7 +1186,7 @@
     S.page.innerHTML = '<div class="sv2-rec">' + sportStrip() + freshLine() + secs.map(function (f) { return f(sport); }).join('') + '</div>';
     if (SV2.rail && SV2.rail.scan) SV2.rail.scan(S.page);
     var st = S.page.querySelector('.sv2-rec-sports .sv2-seg'); if (st) seg.bind(st, function (v) { S.sport = v; paint(); });
-    bindTier(); scrollToTier();
+    bindTier(); scrollToTarget();
   }
   function bindTier() {
     var b = S.page && S.page.querySelector('.sv2-rec-tsw .sv2-seg');
@@ -1211,17 +1211,19 @@
     var live = document.getElementById('sv2-live'); if (live) live.textContent = v === 'record' ? 'Record' : (pageNow() === 'following' ? 'Accounts' : 'Plays');
   }
 
-  /* the Sharps rail TIERS card links here: switch to the Record view and bring the tier table into view */
-  function scrollToTier() {
-    if (!S.toTier) return;
-    var h = document.getElementById('rec-h-tiers'); if (!h) return;   /* the record is still loading: paint() calls this again */
-    S.toTier = false;
+  /* the Sharps rail links here: switch to the Record view and bring the requested section into view (defaulting to Plays, or Move grade when asked) */
+  var REC_TARGETS = { mg: 'rec-h-mg', plays: 'rec-h-plays', tiers: 'rec-h-tiers', accts: 'rec-h-accts' };
+  function scrollToTarget() {
+    if (!S.toSec) return;
+    var h = document.getElementById(S.toSec) || document.getElementById('rec-h-plays');
+    if (!h) return;   /* the record is still loading: paint() calls this again */
+    S.toSec = null;
     try { h.scrollIntoView({ block: 'start' }); } catch (e) { /* ignore */ }
   }
-  rec.openRecord = function () {
+  rec.openRecord = function (which) {
     if (!S.main || !document.contains(S.main)) return;
-    paintSwitch(); S.toTier = true; setView('record'); paintSwitch();
-    scrollToTier();
+    paintSwitch(); S.toSec = REC_TARGETS[which] || 'rec-h-plays'; setView('record'); paintSwitch();
+    scrollToTarget();
     var b = S.sw && S.sw.querySelector('button[aria-pressed="true"]'); if (b) { try { b.focus({ preventScroll: true }); } catch (e2) { /* ignore */ } }
   };
 
@@ -1263,7 +1265,8 @@
         }
         var sn = t.closest('[data-sv2-tt-since]');
         if (sn && S.page && S.page.contains(sn)) { S.tSince = !S.tSince; paint(); var again = S.page.querySelector('[data-sv2-tt-since]'); if (again) { try { again.focus({ preventScroll: true }); } catch (er) { /* ignore */ } } return; }
-        if (t.closest('[data-sv2-open-record]')) { e.preventDefault(); rec.openRecord(); }
+        var or = t.closest('[data-sv2-open-record]');
+        if (or) { e.preventDefault(); rec.openRecord(or.getAttribute('data-sv2-open-record') || 'plays'); }
       });
     }
   };

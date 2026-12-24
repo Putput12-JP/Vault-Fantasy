@@ -244,6 +244,7 @@
   rules.shownUnits = function (game, g) {
     var m = mkt(game, g), sf = sfAll(m);
     if (!sf || !sf.side) return 0;
+    if (m && m.v2 && isNum(m.v2.shown_units)) return m.v2.shown_units > 0 ? m.v2.shown_units : 0;
     if (isNum(sf.shown_units)) return sf.shown_units > 0 ? sf.shown_units : 0;
     if (!PLAY_SPORTS[lc(game.sport)]) return 0;
     return isNum(sf.units) && sf.units > 0 ? 1 : 0;
@@ -925,16 +926,19 @@
       try { sk = await fetch(url + '/sitekey', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }); } catch (e) { sk = null; }
       if (sk && sk.sitekey) token = await turnstileToken(sk.sitekey);
       var r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(token ? { token: token } : {}) });
-      if (r.status === 429) { ok = true; }
-      else {
+      var was = store.cards && isNum(store.cards.built) ? store.cards.built : 0;
+      if (r.status === 429) {
+        var cur = await load.cards(true);
+        ok = !!(cur && isNum(cur.built) && cur.built > was);
+      } else {
         if (!r.ok) throw new Error(String(r.status));
-        var was = store.cards && isNum(store.cards.built) ? store.cards.built : 0;
+        var updated = false;
         for (var i = 0; i < 60; i++) {
           await sleep(i < 4 ? 15000 : 8000);
           var j = await load.cards(true);
-          if (j && isNum(j.built) && j.built > was) break;
+          if (j && isNum(j.built) && j.built > was) { updated = true; break; }
         }
-        ok = true;
+        ok = updated;
       }
       await Promise.all([load.cards(true), load.wallets(true), load.splits()]);
     } catch (e) { ok = false; }
@@ -1037,7 +1041,7 @@
       rail.scan(el);
     }
     var h1 = document.getElementById('sv2-title'); if (h1) h1.textContent = copy.title[r.page];
-    document.title = copy.title[r.page] + ' | Vault Fantasy';
+    if (EH == null) document.title = copy.title[r.page] + ' | Vault Fantasy';
     $$('#sv2-routes a, #sv2-tabs a').forEach(function (a) {
       var on = a.getAttribute('data-route') === r.page;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');

@@ -159,8 +159,9 @@
     return { text: pts === 0 ? '0' : fmt.line(pts, { signed: true }), tone: pts > 0 ? 'pos' : pts < 0 ? 'neg' : 'zero' };
   }
   function amerProb(o) { return isNum(o) && o !== 0 ? (o < 0 ? (-o) / (-o + 100) : 100 / (o + 100)) : null; }
+  var US_BEST_FRESH_MIN = 60;
   /* Executable cross-book / Novig price value against Pinnacle's no-vig fair (stored fields only, never invented).
-     Checks fresh Novig ask (<= 30 min, live card) and stored US best book on the same line; returns the better executable quote vs fair. */
+     Checks fresh Novig ask (<= 30 min, live card) and fresh US best book (<= 60 min when age is stored) on the same line; returns the better executable quote vs fair. */
   function bookValueCell(p) {
     var fair = vsFairOf(p);
     if (fair == null) return null;
@@ -170,7 +171,8 @@
       cands.push({ venue: 'Novig', px: nv.px, odds: fmt.american(nv.px), pts: Math.round((fair - nv.px) * 1000) / 10, preFee: true });
     }
     var ub = ex && isObj(ex.us_best) ? ex.us_best : null;
-    if (ub) {
+    var ubFresh = !ub || !isNum(ub.since_min) || ub.since_min <= US_BEST_FRESH_MIN;
+    if (ub && ubFresh) {
       var sameLine = p.g === 'ml' || !isNum(ub.line) || !isNum(vf && vf.line) || Math.abs(ub.line - vf.line) <= 0.01;
       var uPx = validP(ub.px) ? ub.px : amerProb(ub.odds);
       if (sameLine && validP(uPx) && isNum(ub.odds)) {
@@ -1112,10 +1114,17 @@
       '<span class="sv2-spinner xs" aria-hidden="true"></span><span class="sv2-wu-shl">Share</span></button><p class="sv2-wu-sharest" id="' + id + '-share-st" role="status" aria-live="polite"></p></div>';
   }
 
+  function recordHref(pathname) {
+    var p = typeof pathname === 'string' ? pathname : ((typeof window !== 'undefined' && window.location && window.location.pathname) || '');
+    if (/\/sharp-money\/(?:index\.html)?$/.test(p)) return 'new/#vrecord';
+    if (/\/sharp-money\/new\/(?:index\.html)?$/.test(p)) return '#vrecord';
+    return '../new/#vrecord';
+  }
+
   SV2.sharpsPage = {
     collectPlays: collectPlays, sortPlays: sortPlays, groupBands: groupBands, reasonOf: reasonOf, evidenceLines: evidenceLines,
     contextRows: contextRows, passes: passes, cleanFilters: cleanFilters, playTitle: playTitle, gameLabel: gameLabel, nextCut: nextCut,
-    execLines: execLines, fairLine: fairLine,
+    execLines: execLines, fairLine: fairLine, recordHref: recordHref,
     SORTS: SORTS, SORT_ORDER: SORT_ORDER, cleanSort: cleanSort, nextSort: nextSort, sortFlat: sortFlat, viewOf: viewOf, fairPts: fairPts, mgRank: mgRank,
     vsFairCell: vsFairCell, bookValueCell: bookValueCell, bookValueChipHtml: bookValueChipHtml, splitCell: splitCell, walletsCell: walletsCell, sizeCell: sizeCell, leadPick: leadPick,
     flagsOf: flagsOf, flagChips: flagChips, chipsHtml: chipsHtml, movesOf: movesOf, chartPoints: chartPoints, stepPath: stepPath, extremes: extremes, seriesOf: seriesOf,
@@ -1254,10 +1263,11 @@
     var when = [];
     if (isNum(gst)) when.push('Game starts ' + ct.day(gst) + ' ' + ct.time(gst, true));
     if (isNum(p.cut)) when.push('freezes ' + ct.time(p.cut, true));
-    var nv = novigOf(p), exSf = sf;
-    if (nv && !(sf.exec && sf.exec.novig)) exSf = Object.assign({}, sf, { exec: Object.assign({}, sf.exec || {}, { novig: nv.nv }) });   /* the Novig quote lives on v2.exec, the other price lines on sf */
-    var pa = pmAskOf(p);
-    if (pa && !(sf.exec && sf.exec.pm_ask)) exSf = Object.assign({}, exSf, { exec: Object.assign({}, exSf.exec || {}, { pm_ask: pa }) });   /* the ask lives on v2, the other price lines on sf */
+    var m = mktOf(p.game, p.g), v2ex = m && m.v2 && isObj(m.v2.exec) ? m.v2.exec : null;
+    var nv = novigOf(p), pa = pmAskOf(p), merged = Object.assign({}, v2ex || {}, sf.exec || {});
+    if (nv && !merged.novig) merged.novig = nv.nv;
+    if (pa && !merged.pm_ask) merged.pm_ask = pa;
+    var exSf = Object.keys(merged).length ? Object.assign({}, sf, { exec: merged }) : sf;
     var ex = execLines(exSf, vsFairOf(p), { fresh: !!(nv && nv.fresh), frozen: !!p.game.frozen });
     return line + (when.length ? '<p class="sv2-sp-note">' + esc(when.join(', ')) + '</p>' : '') +
       (ex.length ? '<ul class="sv2-sp-ex">' + ex.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' : '');
@@ -1444,7 +1454,10 @@
     initF.tier = 'all';   /* retired 2026-12-10: Evidence Tiers were inverted forward; never trap users in a saved tier filter */
     var st = { f: initF, showTotals: false, sort: cleanSort(null), wallet: null, open: {}, more: {}, why: {}, ctxOpen: null, ctxN: CTX_STEP, panel: false, deep: null, shell: false, sig: '', lastBands: '' };
     var refs = {}, model = null;
-    function on(name, fn) { SV2.on(name, function (a) { if (document.contains(el)) fn(a); }); }   /* a re-mounted tab leaves the old closures behind: they stay quiet */
+    function on(name, fn) {
+      var h = function (a) { if (document.contains(el)) fn(a); else SV2.off(name, h); };
+      SV2.on(name, h);
+    }
 
     function nowT() { return SV2.now(); }
 
@@ -1453,16 +1466,18 @@
     function compute() {
       var cards = store.cards, now = nowT(), all = collectPlays(cards, now);
       st.hasMoves = all.some(function (p) { var m = movesOf(p); return m.any; });
-      var same = rules.sameWallet(all.map(function (p) { return { game: p.game, g: p.g }; })), sameMap = {}, sameKeys = {};
+      var f = eff();
+      var sportAll = f.sport === 'all' ? all : all.filter(function (p) { return p.sport === f.sport; });
+      var same = rules.sameWallet(sportAll.map(function (p) { return { game: p.game, g: p.g }; })), sameMap = {}, sameKeys = {};
       same.forEach(function (r) { sameMap[r.w] = r; r.keys.forEach(function (k) { sameKeys[k] = 1; }); });
       if (st.wallet && !sameMap[st.wallet]) st.wallet = null;
-      var f = eff();
       var baseVis = all.filter(function (p) { return passes(p, f, null, st.wallet, sameMap); });
       var hideT = !st.showTotals && f.market !== 'total';
       var hiddenTotals = hideT ? baseVis.filter(function (p) { return p.g === 'total'; }).length : 0;
       var vis = hideT ? baseVis.filter(function (p) { return p.g !== 'total'; }) : baseVis;
-      var ctx = contextRows(cards, all, now);
-      return { now: now, all: all, same: same, sameMap: sameMap, sameKeys: sameKeys, vis: vis, hiddenTotals: hiddenTotals, ctx: ctx, next: nextCut(cards, now) };
+      var allCtx = contextRows(cards, all, now);
+      var ctx = f.sport === 'all' ? allCtx : allCtx.filter(function (r) { return r.sport === f.sport; });
+      return { now: now, all: all, sportAll: sportAll, same: same, sameMap: sameMap, sameKeys: sameKeys, vis: vis, hiddenTotals: hiddenTotals, ctx: ctx, next: nextCut(cards, now) };
     }
 
     /* ---- shell: built once, when the first data lands. One toolbar row: summary on the left, Filters on the right.
@@ -1586,15 +1601,16 @@
     }
 
     function railHtml(d) {
+      var list = d.sportAll || d.all;
       var mvToward = 0, mvAgainst = 0, bvCount = 0, totCount = 0;
-      d.all.forEach(function (p) {
+      list.forEach(function (p) {
         var g = mgOf(p), bv = bookValueCell(p);
         if (g && g.kind === 'letter') mvToward++;
         if (g && g.kind === 'against') mvAgainst++;
         if (bv && bv.state === 'value') bvCount++;
         if (p.g === 'total') totCount++;
       });
-      var nextP = sortPlays(d.all).sort(function (a, b) { return (a.cut || 0) - (b.cut || 0); })[0];
+      var nextP = sortPlays(list).sort(function (a, b) { return (a.cut || 0) - (b.cut || 0); })[0];
       var h = '';
       if (nextP) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Next to freeze</h2><p><b class="sv2-num" data-sp-cd data-cut="' + nextP.cut + '">' + esc(countdownText(nextP.cut, d.now) || '') + '</b> ' + esc(playTitle(nextP.game, nextP.g, nextP.sf)) + ' <span class="sv2-mut">' + esc(SV2.sportName(nextP.sport)) + '</span></p></section>';
       if (d.same.length) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Same wallet</h2>' + d.same.slice(0, 2).map(function (r) { return '<p><span class="sv2-num">' + esc(fmt.tail(r.w)) + '</span> on ' + r.n + ' plays</p>'; }).join('') + '</section>';
@@ -1608,11 +1624,11 @@
         h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sp-totals data-fid="totals-rail">' + (st.showTotals ? 'Hide totals (' + totCount + ')' : 'Show totals (' + totCount + ')') + '</button></p>';
       }
       var R = SV2.rec, sp = eff().sport;
-      h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sv2-open-record>See the move &amp; play record</button></p>';
+      h += '<p class="sv2-rec-railn"><button type="button" class="sv2-sp-lnk" data-sv2-open-record="mg">See the move &amp; play record</button></p>';
       h += '</section>';
       if (R && R.frozenBox) h += R.frozenBox(sp);   /* the Frozen plays box, from the record module (loads lazily, refreshes itself in place) */
       if (d.ctx.length) h += '<section class="sv2-box sv2-sp-rb"><h2 class="sv2-h2">Context</h2><p>' + esc(fmt.n(d.ctx.length)) + ' games with past-winner money on a side, no play <button type="button" class="sv2-sp-lnk" data-sp-ctxgo data-fid="ctxgo">show</button></p></section>';
-      h += '<p class="sv2-sp-rec"><a class="sv2-link" href="../new/#vrecord">Play record</a></p>';
+      h += '<p class="sv2-sp-rec"><a class="sv2-link" href="' + esc(recordHref()) + '">Play record</a></p>';
       return h;
     }
 
@@ -1638,11 +1654,12 @@
     }
 
     function summaryText(d) {
-      if (!d.all.length) {
-        return d.next != null ? 'No plays right now. Next card freezes ' + ct.time(d.next, true) + '.' : 'No plays right now.';
+      var list = d.sportAll || d.all;
+      if (!list.length) {
+        return d.next != null && eff().sport === 'all' ? 'No plays right now. Next card freezes ' + ct.time(d.next, true) + '.' : 'No plays right now.';
       }
-      var n = d.vis.length === d.all.length ? plural(d.all.length, 'play', 'plays') : d.vis.length + ' of ' + plural(d.all.length, 'play', 'plays');
-      var c = null; d.all.forEach(function (p) { if (isNum(p.cut) && p.cut > d.now && (c == null || p.cut < c)) c = p.cut; });
+      var n = d.vis.length === list.length ? plural(list.length, 'play', 'plays') : d.vis.length + ' of ' + plural(list.length, 'play', 'plays');
+      var c = null; list.forEach(function (p) { if (isNum(p.cut) && p.cut > d.now && (c == null || p.cut < c)) c = p.cut; });
       return n + (c != null ? ', next freezes in <span data-sp-cd data-cut="' + c + '">' + esc(countdownText(c, d.now)) + '</span>' : '');
     }
 

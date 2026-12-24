@@ -1107,7 +1107,7 @@ html[data-theme="light"] { --sv2-gold: #8A6400; --sv2-gold-rgb: 196 140 0; --sv2
 .sv2-rec-shr { color: var(--sv2-mut); font-size: 13px; }
 .sv2-rec-shtag { display: inline-block; flex: none; white-space: nowrap; padding: 0 6px; border: 1px solid var(--sv2-line); border-radius: 999px; font: 600 13px/1.5 var(--sv2-sans); font-style: normal; letter-spacing: .04em; text-transform: lowercase; color: var(--sv2-mut); }
 .sv2-rec-like { margin-top: 8px; }
-#rec-h-tiers { scroll-margin-top: 88px; }
+#rec-h-tiers, #rec-h-mg, #rec-h-plays { scroll-margin-top: 88px; }
 
 
 /* ===== 13. Plays table (sv2-tb-, 2026-11-23). Replaces the card list on the Sharps tab. One glass card (.sv2-card) holds a real table; every row has

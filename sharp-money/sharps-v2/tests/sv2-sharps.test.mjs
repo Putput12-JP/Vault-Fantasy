@@ -421,6 +421,34 @@ console.log('retool: cross-book value vs Pinnacle fair, move-grade ranking, and 
   ok('leadPick skips totals and moved-against plays, picks Move Grade A/B/C with book value', P.leadPick([tot, gone]) === null && P.leadPick([tot, gone, good]) === good);
   ok('movesOf detects toward (Move Grade A/B/C) and value (book/Novig >= fair)', P.movesOf(good).toward && P.movesOf(good).value && !P.movesOf(gone).toward);
   ok('mgRank orders A < B < C < D < against', P.mgRank(good) < P.mgRank(gone));
+
+  const staleUs = bvPlay({
+    vs_fair: { fair: 0.50, pts: 0.5, line: null },
+    exec: { us_best: { book: 'BetMGM', odds: 105, since_min: 180 } }
+  });
+  ok('bookValueCell ignores stale US book quotes older than 60 min', P.bookValueCell(staleUs) === null);
+
+  const freshUs = bvPlay({
+    vs_fair: { fair: 0.50, pts: 0.5, line: null },
+    exec: { us_best: { book: 'BetMGM', odds: 105, since_min: 25 } }
+  });
+  ok('bookValueCell keeps fresh US book quotes within 60 min', P.bookValueCell(freshUs)?.venue === 'BetMGM');
+
+  const withV2Exec = bvPlay({
+    vs_fair: { fair: 0.50, pts: 0.5, line: null },
+    exec: { us_best: { book: 'DraftKings', odds: -108, t: 1795278300, since_min: 10 }, kalshi: { px: 0.51, t: 1795278420, since_min: 10 } }
+  });
+  const ph = P.priceHtml(withV2Exec);
+  ok('priceHtml includes us_best and kalshi from v2.exec even when sf.exec is absent', /Best US book on this line: -108 at DraftKings/.test(ph) && /Kalshi 51c/.test(ph));
+
+  eq('recordHref resolves cleanly across desktop shell, phone shell, standalone, and NBA embed', [
+    P.recordHref('/sharp-money/index.html'),
+    P.recordHref('/sharp-money/'),
+    P.recordHref('/sharp-money/new/index.html'),
+    P.recordHref('/sharp-money/new/'),
+    P.recordHref('/sharp-money/sharps-v2/index.html'),
+    P.recordHref('/nba/projections.html')
+  ], ['new/#vrecord', 'new/#vrecord', '#vrecord', '#vrecord', '../new/#vrecord', '../new/#vrecord']);
 }
 
 console.log('plays table fit tiers (css)');
