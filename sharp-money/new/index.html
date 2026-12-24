@@ -197,6 +197,7 @@ a.btn{text-decoration:none}
 <script src="../v2/gates.js?v=rules6"></script>
 <script src="../v2-pages.js?v=20261223a"></script>
 <script src="../board-v3.js?v=1"></script>
+<script src="../game-v3.js?v=1"></script>
 <script src="../side-cards.js?v=64"></script>
 <script src="../following.js?v=15"></script>
 <script src="../sharps-v2/embed.js?v=36"></script>
@@ -323,67 +324,102 @@ function tline(g,m,s){const r=g.flowH&&g.flowH.rows[m+':'+s];if(!r)return '<div 
  return `<svg class="tl" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${s2}</svg><div class="legend"><span><i style="background:#b7aee9"></i>Sharp accounts</span><span><i style="background:#555a63"></i>Everyone else</span><span style="margin-left:auto">${new Date(g.flowH.t0*1000).toLocaleString('en-US',{...CT,weekday:'short'})} to ${new Date(g.flowH.t1*1000).toLocaleString('en-US',{...CT,weekday:'short',hour:'numeric'})}</span></div>`}
 function gamePage(key){
  const g=GM[key];if(!g)return head('Game','Not found');
- const c=g.consensus||{},o=g.open||{},p=g.pin||{},m=st.gm;
+ const vb=window.VaultBoard,vg=window.VaultGame,vc=window.VaultV2&&window.VaultV2.core,v2g=window.V2Gates;
+ const p=g.pin||{};
+ let v2F={},built={all:[]};
+ if(vc&&v2g&&D){
+  vc.ensure();
+  v2F=vc.STORE&&vc.STORE.files?vc.STORE.files:{};
+  try{
+   const cr=vc.cfbRebuild?vc.cfbRebuild(v2F):null;
+   const b=v2g.build({D,P:v2F.props,T:v2F.tape,E:v2F.edge,N:v2F.nba,L:v2F.plays,CR:cr,now:Date.now()/1000});
+   built={all:v2g.stance?v2g.stance(b.all):b.all};
+  }catch(_){}
+ }
+ const cands=vg?vg.candidatesForGame(D,g,built):{plays:[],held:[]};
+ const beh=vb?vb.cleanBehind(g):(g.behind||[]);
+ const stl=g.stale||[];
+ const mx=vb?vb.priceMatrix(g):null;
+ const lagRows=vg?vg.bookLagRows(g,v2F.age,REF):[];
+ const spLad=vg?vg.altLadderRows(g,'sp'):{rows:[]};
+ const totLad=vg?vg.altLadderRows(g,'tot'):{rows:[]};
+
  let h=`<div class="hero" style="--hg:linear-gradient(120deg,${g.away.color||'#333'} 0%,${g.away.color||'#333'} 38%,${g.home.color||'#333'} 62%,${g.home.color||'#333'} 100%)">
- <div class="back" data-back role="button" tabindex="0">&lsaquo; Sharp Money</div>
+ <div class="back" data-back role="button" tabindex="0">&lsaquo; Board</div>
  <div class="matchup"><div>${logo(g.away,'lg',g.sport)}<div class="tn">${esc(g.away.short)}</div></div><div class="cond" style="font-size:26px;font-weight:600">@</div><div>${logo(g.home,'lg',g.sport)}<div class="tn">${esc(g.home.short)}</div></div></div>
  <div class="when">${when(g.start)} ${live(g)?'<span class="badge live">LIVE</span>':''} ${g.final?'<span class="badge">Final</span>':''}</div></div>`;
- // lines
- const row=(l,a,b,cc)=>`<tr><td>${l}</td><td>${a}</td><td>${b}</td><td>${cc}</td></tr>`;
- h+=`<div class="platter"><div class="ph"><span>Lines</span><span>${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span></div><table class="tbl cond"><tr><th></th><th>Open</th><th>Consensus</th><th>Pinnacle</th></tr>
- ${row('Spread',o.sp?fl(-o.sp.line):'-',c.sp?fl(-c.sp.line):'-',p.sp?fl(-p.sp.line):'-')}
- ${row('Total',o.tot?o.tot.line:'-',c.tot?c.tot.line:'-',p.tot?p.tot.line:'-')}
- ${row('Money '+esc(g.away.abbr),o.ml?am(o.ml.away):'-',c.ml?am(c.ml.away):'-',p.ml?am(p.ml.away):'-')}
- ${row('Money '+esc(g.home.abbr),o.ml?am(o.ml.home):'-',c.ml?am(c.ml.home):'-',p.ml?am(p.ml.home):'-')}</table>
- ${p.lim?`<div class="foot">Pinnacle limits: money ${money(p.lim.ml)}, spread ${money(p.lim.sp)}, total ${money(p.lim.tot)}</div>`:''}</div>`;
- // stale number: the market moved a line and a book still hangs the old one (untested rule, context only)
- for(const x of g.stale||[]){
+
+ // 1. Active V2 Plays (game + props) & +EV US book quotes
+ if(cands.plays.length||beh.length||cands.held.length){
+  h+=`<div class="platter"><div class="ph"><span>Plays &amp; +EV prices</span>${cands.plays.length?'<a data-go="plays" style="color:var(--good);font-size:13px;font-weight:600;cursor:pointer">Open Plays &rsaquo;</a>':''}</div>`;
+  cands.plays.forEach(x=>{
+   const ed=x.worst!=null?x.worst:x.best;
+   h+=`<div class="row"><div class="grow"><b><span class="badge good">${x.kind==='prop'?'V2 PROP':'V2 PLAY'}</span> ${esc(x.title||x.side)}</b><div class="m">${x.price?esc(x.price.book)+' '+am(x.price.am):''}</div></div><div class="amt cond" style="color:var(--good)">${vb?vb.fmtEv(ed):''}</div></div>`;
+  });
+  beh.forEach(x=>{
+   h+=`<div class="row"><div class="grow"><b><span class="badge good">+EV BOOK</span> ${esc(vb?vb.formatBehindQuote(g,x):x.book)}</b><div class="m">Pinnacle fair ${vb?am(vb.probToAm(x.fair)):'-'} (${Math.round((x.fair||0)*100)}%)</div></div><div class="amt cond" style="color:var(--good)">${vb?vb.fmtEv(x.ev):''}</div></div>`;
+  });
+  if(!cands.plays.length&&!beh.length&&cands.held.length){
+   h+=`<div class="foot" style="margin-top:0">${cands.held.length} price${cands.held.length===1?'':'s'} evaluated and held back by gates.</div>`;
+  }
+  if(cands.held.length){
+   h+=`<details style="margin-top:8px;font-size:13px;color:var(--mut)"><summary style="cursor:pointer">${cands.held.length} held-back candidate${cands.held.length===1?'':'s'}</summary>${cands.held.slice(0,6).map(x=>`<div style="margin-top:5px"><b style="color:var(--ink)">${esc(x.title||x.side)}</b>: ${esc((x.reasons&&x.reasons[0])||x.tier)}</div>`).join('')}</details>`;
+  }
+  h+=`</div>`;
+ }
+
+ // Stale numbers (untested rule, context only)
+ for(const x of stl){
   const tm=x.m==='tot'?(x.side==='over'?'Over':'Under'):esc(g[x.side].short||g[x.side].abbr),num=x.m==='tot'?x.line:fl(x.line),pl=x.m==='sp'?g.home.abbr+' ':'',mk=x.m==='tot'?'Total':'Spread';
   h+=`<div class="platter gold"><div class="ph"><span>Stale number</span><span><span class="badge gold">untested rule</span> <span class="badge">context only</span></span></div>
   <div class="cond" style="font-size:20px;font-weight:600;margin:2px 0 8px">${esc(x.book)} ${tm} ${num} ${x.price==null?'':am(x.price)}</div>
   <div class="kv"><span>Pinnacle ${mk.toLowerCase()} moved</span><em class="cond">${pl}${x.m==='tot'?x.pin.from:fl(x.pin.from)} to ${x.m==='tot'?x.pin.to:fl(x.pin.to)}</em></div>
   <div class="kv"><span>Other US books that moved with it</span><em class="cond">${x.agree}</em></div>
   <div class="kv"><span>This number vs Pinnacle now</span><em class="cond">${x.gap} pts better</em></div>
-  <div class="kv"><span>Pinnacle limit</span><em class="cond">${x.limit.from==null?'-':money(x.limit.from)+' to '+money(x.limit.to)}${x.limit.up?' <span class="badge good">limit up</span>':''}</em></div>
   <div class="kv"><span>EV at this number</span><em class="cond">${x.ev==null?'n/a':(x.ev>0?'+':'')+(x.ev*100).toFixed(1)+'%'}</em></div>
-  <div class="foot">Seen ${ago(x.since)}. This number tends to close toward Pinnacle, but a stale line is not proven to beat the price you pay: in the replay (NBA 38 games, CFB 18) the rule did not pass its test. Not a bet signal; it is not in Top Reads and not in any agree total.</div></div>`;
+  <div class="foot">Seen ${ago(x.since)}. Context only, not a bet signal.</div></div>`;
  }
- // line movement, from the book tape (NFL, college football, NBA)
+
+ // 2. Unified Cross-Book Price Matrix
+ if(mx){
+  h+=`<div class="platter"><div class="ph"><span>Cross-book prices</span><span>${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span></div><table class="tbl cond"><tr><th>Market</th><th>Open</th><th>Pin Fair</th><th>Best US</th></tr>
+  ${mx.rows.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(r.openLine!=null?r.openLine:(r.openOdds!=null?am(r.openOdds):'-'))}</td><td>${r.fairAm!=null?am(r.fairAm):(r.pinOdds!=null?am(r.pinOdds):'-')}${r.fairProb!=null?`<small>${(r.fairProb*100).toFixed(0)}%</small>`:''}</td><td style="${r.bestUs&&r.bestUs.beatsFair?'color:var(--good);font-weight:600':''}">${r.bestUs?`${esc(r.bestUs.abbr)} ${am(r.bestUs.price)}${r.bestUs.ev!=null?`<small>${vb.fmtEv(r.bestUs.ev)}</small>`:''}`:'-'}</td></tr>`).join('')}</table>
+  ${p.lim?`<div class="foot">Pinnacle limits: ML ${money(p.lim.ml)}, spread ${money(p.lim.sp)}, total ${money(p.lim.tot)}</div>`:''}</div>`;
+ }
+
+ // US Books table (cleaned) + Book Lag from book_age.json
+ const books=Object.entries(vb?vb.cleanSoft(g):(g.soft||{}));
+ if(books.length)h+=`<div class="platter"><div class="ph"><span>Prices at US books</span><span>${books.length} books</span></div><table class="tbl cond"><tr><th></th><th>Spread</th><th>Total</th><th>Money</th></tr>${books.map(([bk,x])=>`<tr><td>${esc(bk)}</td><td>${x.sp?`${fl(-x.sp.line)}<small>${am(x.sp.away)}</small>`:'-'}</td><td>${x.tot?`${x.tot.line}<small>${am(x.tot.over)}</small>`:'-'}</td><td>${x.ml?`${am(x.ml.away)}<small>${am(x.ml.home)}</small>`:'-'}</td></tr>`).join('')}</table><div class="foot">Away side first. Small number is the price (spread, Over) or the home moneyline.</div></div>`;
+ if(lagRows.length){
+  h+=`<div class="platter"><div class="ph"><span>Book lag vs Pinnacle</span><span class="badge">book tape</span></div>${lagRows.map(lr=>`<div style="margin-top:8px"><div class="fll"><b style="color:var(--ink)">${esc(lr.label)}: Pinnacle ${esc(lr.pinVal)}</b><span>${lr.pinMovedAgo?'moved '+esc(lr.pinMovedAgo):''}</span></div><table class="tbl cond"><tr><th>Book</th><th>Now</th><th>Status</th></tr>${lr.books.map(b=>`<tr><td>${esc(b.book)}</td><td>${esc(b.val)}</td><td><span class="badge ${b.same?'good':b.behind?'warn':''}">${b.same?'Same':b.behind?'Behind':'Differs'}</span></td></tr>`).join('')}</table></div>`).join('')}</div>`;
+ }
+
+ // 3. Line movement (VaultLineChart)
  if(/^(nfl|cfb|nba)$/.test(g.sport))h+=`<div class="platter"><div class="ph"><span>Line movement</span><span class="badge">context only</span></div><div class="vlm-host" data-vlm-key="${esc(g.key)}"></div></div>`;
- // sharp money
- const sharpTot=['sp','ml','tot'].reduce((t,k)=>{const b=bar(g,k);return t+b.A+b.H},0);
- h+=`<div class="platter"><div class="ph"><span>Sharp money</span><span class="badge">context only</span></div>${sharpTot<1?'<div class="empty" style="padding:12px">No tracked sharp money on this game yet.</div>':(['sp','ml','tot']).map(k=>{const b=bar(g,k);return `<div class="mk"><b>${MK[k]}</b><div>${b.html}</div></div>`}).join('')}
- <div class="foot">${esc(g.away.abbr)} left, ${esc(g.home.abbr)} right. Total: Over left (gray), Under right (blue).</div></div>`;
- const oth=['sp','ml','tot'].some(k=>flow(g,k,sidesOf(k)[0],'dull')+flow(g,k,sidesOf(k)[1],'dull')>0);
- if(oth)h+=`<div class="platter"><div class="ph"><span>Everyone else on Polymarket</span><span class="badge">context only</span></div>${['sp','ml','tot'].map(k=>{const b=bar(g,k,'dull');return `<div class="mk"><b>${MK[k]}</b><div>${b.html}</div></div>`}).join('')}</div>`;
- // tickets vs money
+
+ // 4. Collapsible Alternate-Line Exchange Ladders (g.xref)
+ if(spLad.rows.length||totLad.rows.length){
+  const renderLad=(title,lad,isTot)=>!lad.rows.length?'':`<div style="margin-top:10px"><div class="fll"><b style="color:var(--ink)">${esc(title)}</b><span>${esc(lad.sideLabel)}</span></div><table class="tbl cond"><tr><th>Line</th><th>Kalshi</th><th>PM</th><th>Novig</th></tr>${lad.rows.map(r=>`<tr><td>${isTot?'O '+r.line:esc(g.home.abbr)+' '+fl(r.line)}</td><td>${r.kal?cents(r.kal.mid):'-'}</td><td>${r.pm?cents(r.pm.mid):'-'}</td><td>${r.nov?cents(r.nov.mid):'-'}</td></tr>`).join('')}</table></div>`;
+  h+=`<div class="platter"><details><summary style="cursor:pointer;font-weight:600;font-size:14px;display:flex;justify-content:space-between;align-items:center"><span>Alternate-line exchange ladders</span><span class="badge">${spLad.rows.length+totLad.rows.length} rungs</span></summary>${renderLad('Spread',spLad,false)}${renderLad('Total',totLad,true)}</details></div>`;
+ }
+
+ // 5. Market Context: Splits, Vault line, Prediction markets, Props, Alerts, Sharps (hide empty $0 flow)
  if(g.splits&&['sp','ml','tot'].some(k=>g.splits[k]&&g.splits[k][sidesOf(k)[0]]&&g.splits[k][sidesOf(k)[1]]))h+=`<div class="platter"><div class="ph"><span>Bets vs money at US books</span><span>${g.bets?g.bets.toLocaleString()+' bets':''}</span></div>${['sp','ml','tot'].map(k=>{const s=g.splits[k];if(!s)return '';const [a,b]=sidesOf(k),A=s[a],B=s[b];if(!A||!B)return '';const lab=k==='tot'?['Over','Under']:[g.away.abbr,g.home.abbr];
   return `<div class="mk"><b>${MK[k]}</b><div><div class="fll"><span>Bets ${A.t}% / ${B.t}%</span><span>${lab[0]} / ${lab[1]}</span></div><div class="fbar"><i style="width:${A.t}%;background:#8e8e93"></i><i style="width:${B.t}%;background:#5e5e63"></i></div><div class="fll" style="margin-top:6px"><span>Money ${A.m}% / ${B.m}%</span><span></span></div><div class="fbar"><i style="width:${A.m}%;background:#b7aee9"></i><i style="width:${B.m}%;background:#3c5fae"></i></div></div></div>`}).join('')}</div>`;
- // timeline
- h+=`<div class="platter"><div class="ph"><span>When the money came in</span><span class="badge">context only</span></div>${chips([['sp','Spread'],['ml','Money'],['tot','Total']],st.tlm,'tlm').replace('margin:0 16px 14px','')}
- <div class="chips" style="margin:0 0 10px">${(st.tlm==='tot'?[['over','Over'],['under','Under']]:[['away',g.away.abbr],['home',g.home.abbr]]).map(([v,l])=>`<button class="chip ${((st.tlm==='tot'&&['over','under'].includes(st.tls)||st.tlm!=='tot'&&['away','home'].includes(st.tls))?st.tls:(st.tlm==='tot'?'over':'home'))===v?'on':''}" data-set="tls" data-v="${v}">${esc(l)}</button>`).join('')}</div>
- ${tline(g,st.tlm,(st.tlm==='tot'&&['over','under'].includes(st.tls)||st.tlm!=='tot'&&['away','home'].includes(st.tls))?st.tls:(st.tlm==='tot'?'over':'home'))}</div>`;
- // books
- const books=Object.entries(window.VaultBoard?window.VaultBoard.cleanSoft(g):(g.soft||{}));
- if(books.length)h+=`<div class="platter"><div class="ph"><span>Prices at US books</span><span>${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span></div><table class="tbl cond"><tr><th></th><th>Spread</th><th>Total</th><th>Money</th></tr>${books.map(([bk,x])=>`<tr><td>${esc(bk)}</td><td>${x.sp?`${fl(-x.sp.line)}<small>${am(x.sp.away)}</small>`:'-'}</td><td>${x.tot?`${x.tot.line}<small>${am(x.tot.over)}</small>`:'-'}</td><td>${x.ml?`${am(x.ml.away)}<small>${am(x.ml.home)}</small>`:'-'}</td></tr>`).join('')}</table><div class="foot">Away side first. Small number is the price (spread, Over) or the home moneyline.</div></div>`;
- // prediction markets
+ if(g.model){const mo=g.model;h+=`<div class="platter"><div class="ph"><span>Vault line</span><span class="badge">context only</span></div><div class="kv"><span>${esc(g.home.abbr)} margin</span><em class="cond">${sgn(mo.margin)}</em></div><div class="kv"><span>Total</span><em class="cond">${mo.total}</em></div><div class="kv"><span>${esc(g.home.abbr)} win chance</span><em class="cond">${Math.round(mo.homeWin*100)}%</em></div><div class="foot">Our own number, shown beside the market. Context only.</div></div>`}
  const pm=g.pm&&g.pm.px,k=g.kal,nv=g.nov;
- if(pm||k||nv)h+=`<div class="platter"><div class="ph"><span>Prediction markets</span></div>
- ${k&&k.px?`<div class="kv"><span>Kalshi win price, ${esc(g.away.abbr)}</span><em class="cond">${cents(k.px.away)}</em></div><div class="kv"><span>Kalshi win price, ${esc(g.home.abbr)}</span><em class="cond">${cents(k.px.home)}</em></div><div class="kv"><span>Kalshi volume, total</span><em class="cond">${money(k.vol)}</em></div><div class="kv"><span>Kalshi volume, last 24h</span><em class="cond">${money(k.vol24)}</em></div>`:''}
- ${pm&&pm.ml?`<div class="kv"><span>Polymarket ${esc((pm.ml.outs||[])[0]||'')}</span><em class="cond">${cents((pm.ml.px||[])[0])}</em></div><div class="kv"><span>Polymarket ${esc((pm.ml.outs||[])[1]||'')}</span><em class="cond">${cents((pm.ml.px||[])[1])}</em></div><div class="kv"><span>Polymarket volume</span><em class="cond">${money(g.pm.vol)}</em></div>`:''}
- ${nv&&nv.ml?`<div class="kv"><span>Novig money, bid / ask</span><em class="cond">${cents(nv.ml.bid)} / ${cents(nv.ml.ask)}</em></div>${nv.ml.depth?`<div class="kv"><span>Novig depth, ${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span><em class="cond">${money(nv.ml.depth.away)} / ${money(nv.ml.depth.home)}</em></div>`:''}`:''}</div>`;
- // tickets
- if((g.tickets||[]).length)h+=`<div class="platter"><div class="ph"><span>Big tickets</span><span class="badge">context only</span></div>${g.tickets.slice(0,6).map(t=>`<div class="row"><div class="grow"><b>${esc(t.src||'')}</b><div class="m">${MK[t.m]||t.m}, ${t.side==='home'?esc(g.home.abbr):t.side==='away'?esc(g.away.abbr):esc(t.side)} at ${cents(t.px)}${t.line!=null?' ('+t.line+')':''} · ${ago(t.ts)}</div></div><div class="amt cond">${money(t.usd)}</div></div>`).join('')}</div>`;
- // accounts
- if((g.accts||[]).length)h+=`<div class="platter"><div class="ph"><span>Sharp accounts on this game</span><span class="badge">context only</span></div>${g.accts.slice(0,6).map(a=>`<div class="row"><div class="grow"><b>${esc(a.who)}</b><div class="m">${MK[a.m]||a.m}, ${a.side==='home'?esc(g.home.abbr):a.side==='away'?esc(g.away.abbr):esc(a.side)}${a.rec?` · t ${a.rec.t}, ${a.rec.n} bets`:''}</div></div><div class="amt cond">${money(a.usd)}<small>${a.cls||''}</small></div></div>`).join('')}</div>`;
- // props
+ if(pm||k||nv)h+=`<div class="platter"><div class="ph"><span>Prediction markets</span><span class="badge">context only</span></div>
+ ${k&&k.px?`<div class="kv"><span>Kalshi win price, ${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span><em class="cond">${cents(k.px.away)} / ${cents(k.px.home)}</em></div>`:''}
+ ${pm&&pm.ml?`<div class="kv"><span>Polymarket ${esc((pm.ml.outs||[]).join(' / '))}</span><em class="cond">${cents((pm.ml.px||[])[0])} / ${cents((pm.ml.px||[])[1])}</em></div>`:''}
+ ${nv&&nv.ml?`<div class="kv"><span>Novig money, bid / ask</span><em class="cond">${cents(nv.ml.bid)} / ${cents(nv.ml.ask)}</em></div>`:''}</div>`;
  if((g.props||[]).length)h+=`<div class="platter"><div class="ph"><span>Player props, Polymarket</span><span>${g.props.length}</span></div>${g.props.slice(0,6).map(r=>`<div class="pb"><div class="a" style="display:flex;align-items:center;gap:8px">${ini(r.player,'xs')}${esc(r.player)}</div><div class="b cond">${(r.px||[]).map(cents).join(' / ')}</div><div class="c">${esc(r.stat)}${r.line!=null?' '+r.line:''} · ${(r.outs||[]).join(' / ')} · ${(r.usd||[]).map(money).join(' / ')}</div></div>`).join('')}</div>`;
- if((g.kprops||[]).length)h+=`<div class="platter"><div class="ph"><span>Player props, Kalshi</span><span>${g.kprops.length}</span></div>${g.kprops.slice(0,5).map(r=>`<div class="pb"><div class="a" style="display:flex;align-items:center;gap:8px">${ini(r.player,'xs')}${esc(r.player)}</div><div class="b cond">${r.top?cents(r.top.px):'-'}</div><div class="c">${esc(r.stat)} · ${r.top?r.top.k+'+ at the busiest rung · ':''}${money(r.vol24)} traded in 24h · ${r.rungs} rungs</div></div>`).join('')}</div>`;
- // alerts
- const al=D.alerts.filter(a=>a.game===g.key).slice(0,6);
- if(al.length)h+=`<div class="platter"><div class="ph"><span>Alerts on this game</span><span>${D.alerts.filter(a=>a.game===g.key).length}</span></div>${al.map(a=>`<div class="row"><div class="grow"><b>${TYPES[a.type][0]}</b><div class="m">${esc(a.text)} · ${ago(a.ts)}</div></div>${a.usd?`<div class="amt cond">${money(a.usd)}</div>`:''}</div>`).join('')}</div>`;
- // vault
- if(g.model){const mo=g.model;h+=`<div class="platter"><div class="ph"><span>Vault line</span><span class="badge">context only</span></div><div class="kv"><span>${esc(g.home.abbr)} margin</span><em class="cond">${sgn(mo.margin)}</em></div><div class="kv"><span>Total</span><em class="cond">${mo.total}</em></div><div class="kv"><span>${esc(g.home.abbr)} win chance</span><em class="cond">${Math.round(mo.homeWin*100)}%</em></div><div class="foot">Our own number, shown beside the market. See the scoreboard on the Record tab for how it has done against Kalshi.</div></div>`}
+ if((g.kprops||[]).length)h+=`<div class="platter"><div class="ph"><span>Player props, Kalshi</span><span>${g.kprops.length}</span></div>${g.kprops.slice(0,5).map(r=>`<div class="pb"><div class="a" style="display:flex;align-items:center;gap:8px">${ini(r.player,'xs')}${esc(r.player)}</div><div class="b cond">${r.top?cents(r.top.px):'-'}</div><div class="c">${esc(r.stat)} · ${r.top?r.top.k+'+ rung · ':''}${money(r.vol24)} in 24h</div></div>`).join('')}</div>`;
+ const al=(vg?vg.gameAlerts(D,g,REF):D.alerts.filter(a=>a.game===g.key)).slice(0,8);
+ if(al.length)h+=`<div class="platter"><div class="ph"><span>Alerts on this game</span><span>${al.length}</span></div>${al.map(a=>`<div class="row"><div class="grow"><b>${(TYPES[a.type]||[a.type])[0]}</b><div class="m">${esc(a.text)} · ${ago(a.ts)}</div></div>${a.usd?`<div class="amt cond">${money(a.usd)}</div>`:''}</div>`).join('')}</div>`;
+ const nzFlow=vg?vg.nonZeroFlow(g):[];
+ if(nzFlow.length)h+=`<div class="platter"><div class="ph"><span>Polymarket sharp money</span><span class="badge">context only</span></div>${nzFlow.map(f=>{const b=bar(g,f.m);return `<div class="mk"><b>${MK[f.m]}</b><div>${b.html}</div></div>`}).join('')}<div class="foot">Held-out Polymarket sharp accounts went 113-122 (48.1%) vs close. Context only.</div></div>`;
+ if((g.accts||[]).length)h+=`<div class="platter"><div class="ph"><span>Sharp accounts on this game</span><span class="badge">context only</span></div>${g.accts.slice(0,6).map(a=>`<div class="row"><div class="grow"><b>${esc(a.who)}</b><div class="m">${MK[a.m]||a.m}, ${a.side==='home'?esc(g.home.abbr):a.side==='away'?esc(g.away.abbr):esc(a.side)}${a.rec?` · t ${a.rec.t}, ${a.rec.n} bets`:''}</div></div><div class="amt cond">${money(a.usd)}<small>${a.cls||''}</small></div></div>`).join('')}</div>`;
+ if((g.tickets||[]).length)h+=`<div class="platter"><div class="ph"><span>Big tickets</span><span class="badge">context only</span></div>${g.tickets.slice(0,6).map(t=>`<div class="row"><div class="grow"><b>${esc(t.src||'')}</b><div class="m">${MK[t.m]||t.m}, ${t.side==='home'?esc(g.home.abbr):t.side==='away'?esc(g.away.abbr):esc(t.side)} at ${cents(t.px)}${t.line!=null?' ('+t.line+')':''} · ${ago(t.ts)}</div></div><div class="amt cond">${money(t.usd)}</div></div>`).join('')}</div>`;
  return h;
 }
 function edge(){return head('Edge','Novig against Pinnacle, biggest +EV first. Context only.')+'<div style="padding:0 12px"><div data-edge-host></div></div>'}
@@ -1274,5 +1310,5 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-sel]');if
 document.addEventListener('input',e=>{if(e.target.matches('[data-q]')){st.mq=e.target.value;const sp=st.msp==='cfb'?'cfb':'nfl',el=document.getElementById('rlist');if(el&&MD[sp])el.innerHTML=ratingsList(mctx(sp,MD[sp]))}});
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 route();load();setInterval(load,120000);
-if(window.VaultV2)VaultV2.core.subscribe(()=>{if(D&&/^#(plays|signals|vrecord|board)/.test(location.hash||'#plays'))rerender()});
+if(window.VaultV2)VaultV2.core.subscribe(()=>{if(D&&/^#(plays|signals|vrecord|board|game\/)/.test(location.hash||'#plays'))rerender()});
 </script>
