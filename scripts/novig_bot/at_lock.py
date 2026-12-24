@@ -380,8 +380,15 @@ def start(plays_path, poll_t, data_root, workspace):
         nonlocal live
         try:
             note = ''
-            # the bot buys the Plays the lock just picked, and only those, so the page and the bot cannot disagree
+            # the bot buys the NBA Plays the lock just picked plus any enabled multi-sport plays (NFL props, CBB/NBA game lines) from v2_plays.json
             pool = [dict(p, first_order=True) if r.get('ceiling_src') == engine.FIRST_ORDER else p for p, r in picked(P.freeze(os.path.join(data_root, P.FILE), None, poll_t), os.path.join(data_root, LEDGER))]
+            try:
+                from . import config as C
+                with open(snap) as _sf:
+                    _sdoc = json.load(_sf)
+                pool += P.extra_plays(_sdoc, C.load(config if os.path.isfile(config) else None, os.environ), poll_t)
+            except Exception:
+                pass
             st = None
             if live:                                     # the owner's on/off and 1u, read fresh each pass (scripts/novig_bot/settings.py)
                 st = S.read_remote(data_root)

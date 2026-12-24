@@ -12,6 +12,8 @@ DEF = 'novig-bot/state/ledger.json'
 
 
 def prop_key(prop):
+    if prop.get('gk') or prop.get('kind') == 'book':
+        return 'game|%s|%s|%s' % (prop.get('gk') or norm_name(prop.get('name', '')), prop.get('mkt') or prop.get('m') or '', prop.get('side') or '')
     return '%s|%s|%s|%s' % (norm_name(prop['name']), prop['mkt'], float(prop['line']), prop['side'])
 
 

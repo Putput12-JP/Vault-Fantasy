@@ -75,23 +75,53 @@ def restore(path, ledger_dir, now, days=3):
     return len(lost)
 
 
+EXTRA_TRIGGERS = {('nfl', 'prop'): 'nfl_prop', ('cbb', 'book'): 'cbb_book', ('nba', 'book'): 'nba_book'}
+
+
+def trigger_of(p):
+    """Trigger name for a play dict: NBA prop rule trigger or multi-sport (sport, kind) trigger."""
+    trg = RULE_TRIGGER.get(p.get('rule'))
+    if trg in ('m6_edge', 'preset7'):
+        return trg
+    return EXTRA_TRIGGERS.get((p.get('sport'), p.get('kind')))
+
+
+def extra_plays(doc, cfg, now):
+    """Open multi-sport plays (NFL props, CBB/NBA game lines) from v2_plays.json whose triggers are enabled."""
+    out = []
+    for p in ((doc or {}).get('plays') or {}).values():
+        if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
+            continue
+        trg = EXTRA_TRIGGERS.get((p.get('sport'), p.get('kind')))
+        tc = (cfg.get('triggers') or {}).get(trg) or {}
+        if trg and tc.get('enabled'):
+            out.append(p)
+    return out
+
+
 def plays(rows, cfg):
     """[(play, trigger)] for the triggers that are on."""
     out = []
     for p in rows:
-        trg = RULE_TRIGGER.get(p.get('rule'))
-        tc = cfg['triggers'].get(trg) or {}
-        if trg in ('m6_edge', 'preset7') and tc.get('enabled') and (not tc.get('markets') or p['prop']['mkt'] in tc['markets']):
+        trg = trigger_of(p)
+        tc = (cfg.get('triggers') or {}).get(trg) or {}
+        if not (trg and tc.get('enabled')):
+            continue
+        mkt = (p.get('prop') or {}).get('mkt') if p.get('prop') else (p.get('game') or {}).get('m')
+        if not tc.get('markets') or mkt in tc['markets']:
             out.append((p, trg))
     return out
 
 
 def full(led, mode, play, event_id):
     """Why this play has no slot left, or None. A bet holds its slot once it is filled, or sent with no answer yet; a refused order does not."""
-    night, name, gid = night_of(play['start']), norm_name(play['prop']['name']), play['prop'].get('gid')
+    night = night_of(play['start'])
+    pr = play.get('prop') or {}
+    name = norm_name(pr['name']) if pr.get('name') else None
+    gid = pr.get('gid') or (play.get('game') or {}).get('gk')
     held = [r for r in led['rows'].values() if r.get('mode') == mode and r.get('start') and night_of(r['start']) == night
             and (mode == 'dry' or r.get('filled') or r.get('unconfirmed'))]
-    if any(norm_name(r['name']) == name for r in held):
+    if name and any(r.get('kind') != 'book' and norm_name(r.get('name', '')) == name for r in held):
         return 'already bought another prop on this player tonight'
     if sum(1 for r in held if (gid and r.get('gid') == gid) or (event_id and r.get('event_id') == event_id)) >= GAME_MAX:
         return '%d plays already bought in this game' % GAME_MAX

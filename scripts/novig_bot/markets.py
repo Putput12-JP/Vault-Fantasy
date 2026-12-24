@@ -8,10 +8,23 @@ from decimal import Decimal
 
 from scripts.polymarket_bot.match import norm_name
 
+LEAGUE = {'nba': 'NBA', 'nfl': 'NFL', 'cbb': 'NCAAB'}
 STAT_TYPE = {'pts': 'POINTS', 'reb': 'REBOUNDS', 'ast': 'ASSISTS', '3pm': 'THREE_POINTERS_MADE', 'pra': 'POINTS_REBOUNDS_ASSISTS',
              'pr': 'POINTS_REBOUNDS', 'pa': 'POINTS_ASSISTS', 'ra': 'REBOUNDS_ASSISTS', 'stl': 'STEALS', 'blk': 'BLOCKS'}
+NFL_STAT_TYPE = {
+    'pass_td': 'PASSING_TOUCHDOWNS', 'rec': 'RECEPTIONS', 'rec_yd': 'RECEIVING_YARDS', 'rush_yd': 'RUSHING_YARDS',
+    'pass_yd': 'PASSING_YARDS', 'rush_att': 'RUSHING_ATTEMPTS', 'pass_att': 'PASSING_ATTEMPTS',
+    'pass_cmp': 'PASSING_COMPLETIONS', 'rush_rec': 'RUSHING_AND_RECEIVING_YARDS',
+    'pass_rush': 'PASSING_AND_RUSHING_YARDS', 'td': 'TOUCHDOWNS',
+}
+GAME_TYPE = {'ml': 'MONEY', 'sp': 'SPREAD', 'tot': 'TOTAL'}
+SIDE_MAP = {'over': 'OVER', 'under': 'UNDER', 'home': 'HOME', 'away': 'AWAY'}
 ALIAS = {'alex sarr': 'alexandre sarr', 'nic claxton': 'nicolas claxton', 'herb jones': 'herbert jones', 'bub carrington': 'carlton carrington'}
 DESC = re.compile(r'^(?P<name>.+?)\s+(?P<k>-?[\d.]+)\s+[A-Z_]+$')
+
+
+def stat_type(stat, sport='nba'):
+    return NFL_STAT_TYPE.get(stat) if sport == 'nfl' else STAT_TYPE.get(stat)
 
 
 def _canon(name):
@@ -31,9 +44,9 @@ def pick_events(events, start, window=2 * 3600):
     return sorted(ok, key=lambda e: abs(e['startsTs'] / 1000 - start))
 
 
-def find_markets(markets, name, stat, line):
+def find_markets(markets, name, stat, line, sport='nba'):
     want = _canon(name)
-    mtype = STAT_TYPE.get(stat)
+    mtype = stat_type(stat, sport)
     hits = []
     for m in markets:
         if mtype is None or m.get('marketType') != mtype or m.get('status') != 'OPEN':
@@ -51,9 +64,57 @@ def find_markets(markets, name, stat, line):
     return hits
 
 
+def _event_matches_game(ev, markets, game):
+    """True when a Novig event matches a V2 game-line play ({away, home}) via home abbr on MONEY/SPREAD or team tokens in event description."""
+    away = (game.get('away') or '').strip().upper()
+    home = (game.get('home') or '').strip().upper()
+    if not away or not home:
+        return False
+    # Novig MONEY/SPREAD descriptions start with the home abbr (e.g. 'GB', 'GB +2.5', 'LAC'), and TOTAL is 'AWAY @ HOME t...'
+    for m in markets:
+        d = (m.get('description') or '').strip().upper()
+        mt = m.get('marketType')
+        if mt == 'TOTAL' and d.startswith('%s @ %s ' % (away, home)):
+            return True
+        if mt == 'MONEY' and d == home:
+            # Also verify away appears in either a TOTAL market or the event description
+            desc = (ev.get('description') or '').upper()
+            if '@' in desc:
+                return True
+    desc = (ev.get('description') or '').upper()
+    if '@' in desc:
+        a_part, _, h_part = desc.partition('@')
+        if away in a_part.split() and home in h_part.split():
+            return True
+    return False
+
+
+def find_game_markets(ev, markets, game):
+    """Match a V2 game-line play ({away, home, m, side, hline, line}) to OPEN Novig MONEY/SPREAD/TOTAL markets."""
+    mtype = GAME_TYPE.get(game.get('m'))
+    if not mtype or not _event_matches_game(ev, markets, game):
+        return []
+    want_sides = ['OVER', 'UNDER'] if mtype == 'TOTAL' else ['AWAY', 'HOME']
+    want_strike = game.get('line') if mtype == 'TOTAL' else game.get('hline') if mtype == 'SPREAD' else None
+    hits = []
+    for m in markets:
+        if m.get('marketType') != mtype or m.get('status') != 'OPEN':
+            continue
+        if sorted(o.get('side') for o in m.get('outcomes') or []) != want_sides:
+            continue
+        if want_strike is not None:
+            try:
+                if abs(float(m.get('strike')) - float(want_strike)) > 1e-9:
+                    continue
+            except (TypeError, ValueError):
+                continue
+        hits.append(m)
+    return hits
+
+
 def outcome_ids(mk, side):
     """(outcomeId to buy, outcomeId of the other side)."""
-    want = 'OVER' if side == 'over' else 'UNDER'
+    want = SIDE_MAP.get(str(side).lower(), 'UNDER')
     buy = next(o['outcomeId'] for o in mk['outcomes'] if o['side'] == want)
     other = next(o['outcomeId'] for o in mk['outcomes'] if o['side'] != want)
     return buy, other

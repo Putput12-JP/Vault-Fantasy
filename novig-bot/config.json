@@ -12,6 +12,9 @@
     "rule_c": {"enabled": false, "markets": ["pts", "pra"], "weight": 1},
     "m6_edge": {"enabled": true, "markets": ["pts", "reb", "3pm", "pra", "pr", "pa", "ra"], "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
     "reb_a": {"enabled": false, "weight": 1},
-    "preset7": {"enabled": true, "weight": 1, "fair_buffer": 0.02}
+    "preset7": {"enabled": true, "weight": 1, "fair_buffer": 0.02},
+    "nfl_prop": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "cbb_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "nba_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02}
   }
 }
