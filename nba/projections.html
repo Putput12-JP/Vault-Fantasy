@@ -15779,7 +15779,10 @@ async function smLoadPlays(){
       get(SM_RAW + 'main/data/v2_nba_kalshi_reads.json').catch(() => null)]);
     for (let i = 0; !window.V2Gates && i < 50; i++) await new Promise(r => setTimeout(r, 100));     // the deferred rules file
     if (window.V2Gates && window.V2Gates.setKalshiReads) window.V2Gates.setKalshiReads(k);
+    const allRaw = Object.values((j && j.plays) || {});
     const nba = L => Object.values((L && L.plays) || {}).filter(p => p.sport === 'nba');
+    const G = window.V2Gates;
+    SMP.other = allRaw.filter(p => (!G || !G.heldBack(p).length) && ((p.sport === 'nfl' && p.kind === 'prop') || ((p.sport === 'cbb' || p.sport === 'nba') && p.kind === 'book')));
     SMP.rows = nba(j); SMP.all = smPlaySet(SMP.rows, nba(q)); SMP.play = SMP.all.filter(smActive); SMP.at = Date.now() / 1000;   // SMP.all keeps every official row (archived rules too); SMP.play is the active set the page counts
     if (view === 'summary') renderSummary(); else if (view === 'plays') renderPlays(); else if (view === 'track') renderTrackFwd();
   } catch (e) { /* the page works without them */ }
@@ -15891,7 +15894,7 @@ function nvGrade(r, p){
   if (r.avg_px == null || r.avg_fee == null) return r;
   return Object.assign({}, r, {settled: true, result: p.status, pnl_usd: r.filled * ((p.status === 'won' ? 1 : 0) - r.avg_px - r.avg_fee) / 100});
 }
-const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all || []).concat(SMP.rows || []).forEach(p => { m[p.id] = p; }); return m; };
+const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all || []).concat(SMP.rows || []).concat(SMP.other || []).forEach(p => { m[p.id] = p; }); return m; };
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
 // paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
@@ -16249,8 +16252,15 @@ const nplMob = () => window.matchMedia('(max-width:820px)').matches;
 const nplBar = (u, mx) => `<span class="npl-bar"><i style="width:${u < 0 ? Math.abs(u) / mx * 100 : 0}%"></i><i style="width:${u > 0 ? u / mx * 100 : 0}%"></i></span>`;
 // ── Plays table and play detail. Layout adapted from the Sales CRM kit by Kargul Studio (MIT, licenses/sales-crm-MIT.txt), rebuilt without React.
 // Every number is one the ledger stored at the lock or at settling. A play with no stored fair chance says so; nothing is worked out in its place.
-const NPC_N = 25;   // rows shown before Show more
+const NPC_N = 15;   // rows shown
 const NPC = {tab: null, q: '', rule: 'all', per: 'all', sort: 'new', n: NPC_N, id: null, rows: []};
+try {
+  const sv = JSON.parse(localStorage.getItem('nba-plays-filters') || '{}');
+  if (['all', 'bot', 'new', 'old'].includes(sv.per)) NPC.per = sv.per;
+  if (NPL_RULES.some(r => r[0] === sv.rule)) NPC.rule = sv.rule;
+  if (['new', 'edge', 'fair', 'units', 'name'].includes(sv.sort)) NPC.sort = sv.sort;
+} catch (e) {}
+const npcSave = () => { try { localStorage.setItem('nba-plays-filters', JSON.stringify({per: NPC.per, rule: NPC.rule, sort: NPC.sort})); } catch (e) {} };
 const npcFair = p => !p.first ? null : p.first.fair != null ? p.first.fair : p.first.m6Fair != null ? p.first.m6Fair : null;   // fair: both rules, from Dec 22
 const npcCost = p => p.first && p.first.price && p.first.price.p || null;
 const npcEdge = p => { const f = npcFair(p), c = npcCost(p); return f == null || c == null ? null : f - c; };
@@ -16459,14 +16469,23 @@ function renderPlays(){
     kpi('Open', has ? st.open : DASH, 'bought, not settled', '', 'ok5');
   const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}${has ? `<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup>` : ''}</button>`).join('');
   // by rule
-  const extraRules = NV_EXTRA_RULES.filter(([k]) => BT.some(b => b.rule === k));
-  const rules = NPL_RULES.filter(r => r[0] !== 'all').concat(extraRules).map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
+  const rules = NPL_RULES.filter(r => r[0] !== 'all').concat(NV_EXTRA_RULES).map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
   const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;
-  // Reference & history drawers (collapsed by default so the record area stays focused on live Novig bets)
+  // Other sports (active bot streams: all Sharp Money model picks from v2_plays.json)
+  const oth = SMP.other || [];
+  const othStreams = [
+    ['NFL Props', oth.filter(p => p.sport === 'nfl' && p.kind === 'prop')],
+    ['CBB Lines', oth.filter(p => p.sport === 'cbb' && p.kind === 'book')],
+    ['NBA Lines', oth.filter(p => p.sport === 'nba' && p.kind === 'book')]
+  ];
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
   const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} ${s.n === 1 ? 'play' : 'plays'}</td></tr>`;
+  const othAll = nplStats(oth);
+  const othHtml = `<section class="npl-p" id="nploth"><div class="npl-ph"><h2>Other sports</h2><span>Active bot streams (all model picks, flat 1u). Bought bets count in Track record &amp; By rule above</span></div>
+    <table class="npl-t"><thead><tr><th>Stream</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${othStreams.map(([n, rs]) => oRow(n, nplStats(rs))).join('')}${oRow('All other streams', othAll, 1)}</tbody></table></section>`;
+  // Reference & history drawers (collapsed by default so the record area stays focused on live Novig bets)
   const cS = nplStats(cur), pon = !!NPL.opened.pick, oon = !!NPL.opened.old, aon = !!NPL.opened.arch;
   const sumTxt = s => s.n ? `${s.w}${MINUS}${s.l} · ${nplS(s.u, 1)}u · ${nplS(s.roi * 100, 1)}% ROI · ${s.n} ${s.n === 1 ? 'play' : 'plays'}` : '0 plays';
   const pickDrawer = `<div class="npl-day npl-arch${pon ? ' open' : ''}" data-d="pick"><button type="button" class="npl-dh" id="nplpick" aria-expanded="${pon}" aria-controls="nplpickb"><b>EVERY PICK SINCE DEC 22</b><span class="c">${sumTxt(cS)} · flat 1u, bought or not · Not your results</span>${chev}</button><div class="npl-db" id="nplpickb"><div>
@@ -16492,7 +16511,7 @@ function renderPlays(){
   el.innerHTML = `
     ${nvMonitor(true)}
     ${npcTable(all, BR, NV)}
-    <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Base unit auto-scales to 3% of live Novig wallet equity ($1 floor). Tiered 1.0x / 1.5x / 2.0x by edge, capped at 10u/night."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · 10u/night cap</span></span><div class="npl-ctl">${nvChip()}</div></div>
+    <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Base unit auto-scales to 3% of live Novig wallet equity ($1 floor). Tiered 1.0x / 1.5x / 2.0x by edge, capped at 10u/night (up to 15u when early games settle green)."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · 10u/night cap (15u on profit)</span></span><div class="npl-ctl">${nvChip()}</div></div>
     ${nplFills()}
     ${nvMonitor()}
     ${nvPanel()}
@@ -16503,6 +16522,7 @@ function renderPlays(){
     <section class="npl-p"><div class="npl-ph"><h2>By day</h2><span>Bets the bot bought</span></div>
       <table class="npl-t"><thead><tr><th>Day</th><th>Bets</th><th>W${MINUS}L</th><th>Bet</th><th>Profit</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
       ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section></div>
+    ${othHtml}
     ${refHtml}`;
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
@@ -16559,7 +16579,7 @@ $('v-plays').addEventListener('click', e => {
   if (r) npcOpen(r.dataset.p);
 });
 $('v-plays').addEventListener('input', e => { if (e.target.id === 'npcq'){ NPC.q = e.target.value; NPC.n = NPC_N; npcDraw(); } });
-$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = NPC_N; npcDraw(); } });
+$('v-plays').addEventListener('change', e => { const k = {npcsort: 'sort', npcrule: 'rule', npcper: 'per'}[e.target.id]; if (k){ NPC[k] = e.target.value; NPC.n = NPC_N; npcSave(); npcDraw(); } });
 $('npcsheet').addEventListener('click', e => { if (e.target === $('npcsheet') || e.target.closest('#npcclose')) $('npcsheet').close(); });
 $('npcsheet').addEventListener('close', () => { const id = NPC.id; NPC.id = null; document.querySelectorAll('.npc-t tr[data-p]').forEach(r => { r.removeAttribute('aria-selected'); if (r.dataset.p === id) r.querySelector('.npc-n').focus({preventScroll: true}); }); });
 $('v-plays').addEventListener('input', e => {
