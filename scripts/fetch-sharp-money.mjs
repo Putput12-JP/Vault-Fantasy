@@ -205,6 +205,36 @@ function loadWallets(file) {
   } catch (e) { return { sharp: new Set(), dull: new Set(), rec: {}, all: {}, n: 0, generated: null }; }
 }
 
+// Action Network sometimes hands one book (BetMGM, mostly) a different period's total, spread or moneyline, or a stale opener far off the live market.
+// Drop any soft book line that disagrees sharply with consensus or sits far outside a tight cluster of other US books so it never creates fake +EV.
+function dropBadBookLines(books) {
+  const ref = books[15] || books[30];
+  if (!ref) return;
+  const refP = ref.ml ? devig(ref.ml.home, ref.ml.away) : null;
+  const softMl = [];
+  for (const [bid, b] of Object.entries(books)) {
+    if (bid === '15' || bid === '30' || !b?.ml) continue;
+    const p = devig(b.ml.home, b.ml.away);
+    if (p != null) softMl.push([bid, p]);
+  }
+  for (const [bid, b] of Object.entries(books)) {
+    if (bid === '15' || bid === '30') continue;
+    if (b.tot && ref.tot && Math.abs(b.tot.line - ref.tot.line) > 0.15 * ref.tot.line) delete b.tot;
+    if (b.sp && ref.sp && Math.abs(b.sp.line - ref.sp.line) > 10) delete b.sp;
+    if (b.ml) {
+      const p = devig(b.ml.home, b.ml.away);
+      if (p == null) { delete b.ml; continue; }
+      if (refP != null && Math.abs(p - refP) > 0.08) { delete b.ml; continue; }
+      const others = softMl.filter(([id]) => id !== bid).map(([, v]) => v).sort((x, y) => x - y);
+      if (others.length >= 3) {
+        const span = others[others.length - 1] - others[0];
+        const med = others[Math.floor(others.length / 2)];
+        if (span <= 0.035 && Math.abs(p - med) > 0.04) delete b.ml;
+      }
+    }
+  }
+}
+
 // ── 1. Action Network: master game list, splits, open line, soft books ──
 async function actionGames(sk, cfg) {
   const t = now(), dates = [];
@@ -229,14 +259,7 @@ async function actionGames(sk, cfg) {
       if (to && tu) b.tot = { line: to.value, over: to.odds, under: tu.odds, bi: { over: to.bet_info, under: tu.bet_info } };
       books[bid] = b;
     }
-    // Action Network sometimes hands one book (BetMGM, mostly) a different period's total or spread, e.g. 115.5 for a 232 total. A line that far from
-    // the consensus line is another market, not a price: drop it so it never reaches the tape, the Behind Pinnacle check or the chart.
-    const ref = books[15] || books[30];
-    for (const [bid, b] of Object.entries(books)) {
-      if (bid === '15' || bid === '30' || !ref) continue;
-      if (b.tot && ref.tot && Math.abs(b.tot.line - ref.tot.line) > 0.15 * ref.tot.line) delete b.tot;
-      if (b.sp && ref.sp && Math.abs(b.sp.line - ref.sp.line) > 10) delete b.sp;
-    }
+    dropBadBookLines(books);
     const pct = bi => bi?.tickets?.percent ? { t: bi.tickets.percent, m: bi.money?.percent ?? null } : null;
     const c = books[15] || {};
     const splits = {
@@ -1731,6 +1754,30 @@ function selftestPicks() {
   S2.picks['nfl:1|sp|home'].ts = t0 - 7200; delete S2.picks['nfl:1|sp|home'].model;
   stampModel(S2, [e]);
   if (!S2.picks['nfl:1|sp|home'].model.backfill) throw new Error('old row must be flagged backfill');
+  // dropBadBookLines: drops flipped/wrong-period BetMGM moneylines while keeping real behind-Pinnacle prices
+  const nbaBooks = {
+    15: { ml: { home: -151, away: 126 } },
+    68: { ml: { home: -149, away: 126 } },
+    69: { ml: { home: -154, away: 130 } },
+    71: { ml: { home: -177, away: 140 } },
+    79: { ml: { home: -153, away: 128 } },
+    75: { ml: { home: -115, away: -105 } },
+  };
+  dropBadBookLines(nbaBooks);
+  if (nbaBooks[75].ml) throw new Error('outlier BetMGM -115/-105 should be dropped');
+  if (!nbaBooks[68].ml || !nbaBooks[69].ml) throw new Error('in-market US books should be kept');
+  const flipped = { 15: { ml: { home: -214, away: 185 } }, 75: { ml: { home: 135, away: -160 } } };
+  dropBadBookLines(flipped);
+  if (flipped[75].ml) throw new Error('flipped-favorite ML should be dropped even without other books');
+  const validBehind = {
+    15: { ml: { home: -165, away: 142 } },
+    68: { ml: { home: -148, away: 128 } },
+    69: { ml: { home: -166, away: 140 } },
+    75: { ml: { home: -160, away: 135 } },
+    79: { ml: { home: -165, away: 140 } },
+  };
+  dropBadBookLines(validBehind);
+  if (!validBehind[68].ml) throw new Error('valid +3% behind-Pinnacle DK ML must be kept');
   selftestGradedKept(t0);
   console.log('fetch-sharp-money pick selftest ok');
 }

@@ -196,6 +196,7 @@ a.btn{text-decoration:none}
 <script src="../control-room.js?v=1"></script>
 <script src="../v2/gates.js?v=rules6"></script>
 <script src="../v2-pages.js?v=20261223a"></script>
+<script src="../board-v3.js?v=1"></script>
 <script src="../side-cards.js?v=64"></script>
 <script src="../following.js?v=15"></script>
 <script src="../sharps-v2/embed.js?v=36"></script>
@@ -261,50 +262,58 @@ const pinSp=g=>g.pin&&g.pin.sp?g.pin.sp.line:(g.consensus&&g.consensus.sp?g.cons
 const heat=g=>D.alerts.filter(a=>a.game===g.key&&a.ts>REF-86400).length;
 const live=g=>g.status==='inprogress';
 const upcoming=()=>G.filter(g=>g.start>REF-4*3600).sort((a,b)=>a.start-b.start);
-const st={tsp:'all',texp:false,tsel:null,tsg:null,tsgt:'Live now',tpin:'Spreads',tpmf:'All',trsplit:false,trall:false,msp:'nfl',msub:'games',mview:'picks',mwk:'All weeks',msel:null,fsel:null,mq:'',mallR:false,sport:'all',netm:'ml',atype:'all',asport:'all',rsport:'all',gm:'sp',tlm:'sp',tls:'home',pr:'pm',slate:10,props:14,alertsN:30,ptier:'play',pprops:12};
+const st={tsp:'all',texp:false,tsel:null,tsg:null,tsgt:'Live now',tpin:'Spreads',tpmf:'All',trsplit:false,trall:false,msp:'nfl',msub:'games',mview:'picks',mwk:'All weeks',msel:null,fsel:null,mq:'',mallR:false,sport:'all',bfilt:null,bsort:'edge',netm:'ml',atype:'all',asport:'all',rsport:'all',gm:'sp',tlm:'sp',tls:'home',pr:'pm',slate:10,props:14,alertsN:30,ptier:'play',pprops:12};
 const ICON={plays:'<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/>',board:'<path d="M4 6h16M4 12h16M4 18h10"/>',props:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>',models:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',edge:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',reads:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.3 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>',alerts:'<path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0"/>',record:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',control:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>'};
 $('tabs').innerHTML=Object.keys(ICON).map(k=>`<button data-t="${k}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${({reads:'Reads'})[k]||k[0].toUpperCase()+k.slice(1)}</button>`).join('');
 const chips=(items,cur,key)=>`<div class="chips${key==='sport'?' tabs':''}">${items.map(([v,l,n])=>`<button class="chip ${cur===v?'on':''}" data-set="${key}" data-v="${v}">${l}${n!=null?`<small>${n}</small>`:''}</button>`).join('')}</div>`;
 const head=(t,s)=>`<div class="trow"><h1 class="title">${t}</h1><button class="rf" data-refresh aria-label="Refresh the data"${rfState==='busy'?' disabled':''}>${rfHtml()}</button></div>${s?`<p class="ctx">${s}</p>`:''}`;
 const snap=()=>{const a=REF-D.ts,k=a>3*3600?'bad':a>20*60?'warn':'good';return `<span class="badge dot ${k}">${a<90?'Updated just now':'Updated '+ago(D.ts).replace(' ago','')+' ago'}</span>`};
-
-function gameCard(g){
- const P=g.pin,O=g.open,sl=pinSp(g),n=heat(g),b=bar(g,'sp');
+function boardPlaysMap(){
+ const vb=window.VaultBoard,vc=window.VaultV2&&window.VaultV2.core,vg=window.V2Gates;
+ if(!vb||!vc||!vg||!D)return {};
+ vc.ensure();
+ try{
+  const F=vc.STORE&&vc.STORE.files?vc.STORE.files:{};
+  const cr=vc.cfbRebuild?vc.cfbRebuild(F):null;
+  const built=vg.build({D,P:F.props,T:F.tape,E:F.edge,N:F.nba,L:F.plays,CR:cr,now:Date.now()/1000});
+  return vb.playsByGame(D,{all:vg.stance?vg.stance(built.all):built.all});
+ }catch(_){return {}}
+}
+function gameCard(g,playsMap){
+ const vb=window.VaultBoard,P=g.pin,O=g.open,sl=pinSp(g),b=bar(g,'sp');
+ const plays=(playsMap&&playsMap[g.key])||[],beh=vb?vb.cleanBehind(g):(g.behind||[]),stl=g.stale||[];
  const mv=O&&O.sp&&P&&P.sp&&Math.abs(O.sp.line-P.sp.line)>=.5?`<span class="badge acc">${g.home.abbr} ${fl(O.sp.line)} to ${fl(P.sp.line)}</span>`:'';
  const tot=P&&P.tot?`<span class="badge">O/U ${P.tot.line}</span>`:'';
+ const playTag=plays.length?`<span class="badge good">V2 PLAY ${vb?vb.fmtEv(plays[0].worst!=null?plays[0].worst:plays[0].best):''}${plays.length>1?' +'+ (plays.length-1):''}</span>`:'';
+ const evTag=beh.length?`<span class="badge good">+EV ${esc(vb?vb.formatBehindQuote(g,beh[0]):beh[0].book)}</span>`:'';
+ const stTag=stl.length?`<span class="badge gold" title="Untested rule, context only">Stale ${esc(vb?vb.formatStaleQuote(g,stl[0]):stl[0].book)}</span>`:'';
+ const flowBar=b.A+b.H>0?`<div class="fl"><div class="fll"><span>Sharp money on the spread</span><span class="badge">context</span></div>${b.html}</div>`:'';
  return `<div class="card tap" data-go="game/${esc(g.key)}"><div class="gtop"><span>${when(g.start)} ${live(g)?'<span class="badge live">LIVE</span>':''}</span><span>${SPORT[g.sport]}</span></div>
  <div class="tr">${logo(g.away,'',g.sport)}<div class="tn">${esc(g.away.short)}</div><div class="num cond">${sl==null?'-':fl(-sl)}</div></div>
  <div class="tr">${logo(g.home,'',g.sport)}<div class="tn">${esc(g.home.short)}</div><div class="num cond">${sl==null?'-':fl(sl)}</div></div>
- <div class="fl"><div class="fll"><span>Sharp money on the spread</span><span class="badge">context</span></div>${b.html}</div>
- <div class="tags">${tot}${mv}${n?`<span class="badge">${n} alert${n>1?'s':''} today</span>`:''}${(g.stale||[]).length?`<span class="badge gold" title="Untested rule, context only">Stale number at ${esc(g.stale[0].book)}</span>`:''}${(g.behind||[]).length?`<span class="badge good">+EV at ${esc(g.behind[0].book)}</span>`:''}${!P?'<span class="badge">no Pinnacle line yet</span>':''}</div></div>`;
+ ${flowBar}
+ <div class="tags">${playTag}${evTag}${stTag}${tot}${mv}${!P&&!Object.keys(vb?vb.cleanSoft(g):(g.soft||{})).length?'<span class="badge">Lines not posted yet</span>':''}</div></div>`;
 }
 function board(){
- const up=upcoming(),cnt={all:up.length,nfl:0,cfb:0,nba:0,cbb:0};up.forEach(g=>cnt[g.sport]=(cnt[g.sport]||0)+1);
- const L=up.filter(g=>st.sport==='all'||g.sport===st.sport);
- let h=head('Sharp Money','Context only, not a bet signal. '+snap())+
- chips(Object.keys(SPORT).map(k=>[k,SPORT[k],cnt[k]]),st.sport,'sport');
- // hot
- const hot=L.slice().sort((a,b)=>heat(b)-heat(a)||Object.values(b.flow.sharp||{}).reduce((s,x)=>s+x,0)-Object.values(a.flow.sharp||{}).reduce((s,x)=>s+x,0)).slice(0,6);
- h+=`<div class="sec"><span>Hot right now</span><span class="badge">alerts in the last 24h</span></div><div class="hs">`+hot.map(g=>{const n=heat(g),b=bar(g,'ml'),z=b.A+b.H<1000,sl=pinSp(g);
-  return `<div class="card hc tap" data-go="game/${esc(g.key)}"><div class="gtop"><span>${when(g.start)}</span><span>${SPORT[g.sport]}</span></div>
-  <div class="tr">${logo(g.away,'sm',g.sport)}<div class="tn">${esc(g.away.abbr)}</div><span class="big cond">${z?(sl==null?"-":fl(-sl)):money(b.A)}</span></div>
-  <div class="tr">${logo(g.home,'sm',g.sport)}<div class="tn">${esc(g.home.abbr)}</div><span class="big cond">${z?(sl==null?"-":fl(sl)):money(b.H)}</span></div>
-  <div class="fl" style="margin-top:6px;padding-top:8px"><div class="fll"><span>${z?"Spread":"Sharp $ on the moneyline"}</span></div>${z?"":b.html.split('<div class="fnum')[0]}<div class="fll" style="margin:6px 0 0"><span>${n} alert${n===1?'':'s'}</span><span>context</span></div></div></div>`}).join('')+`</div>`;
- // sharp net: collapses to one line when there is nothing to show
- const anyNet=['ml','sp','tot'].some(k=>L.some(g=>{const b=bar(g,k);return b.A+b.H>=1000}));
- const has=k=>L.some(g=>{const b=bar(g,k);return b.A+b.H>=1000});
- if(!st.netTouched&&!has(st.netm)){const f=['ml','sp','tot'].find(has);if(f)st.netm=f}
- const net=L.map(g=>{const b=bar(g,st.netm);return {g,b,t:b.A+b.H}}).filter(x=>x.t>=1000).sort((a,b)=>b.t-a.t).slice(0,7);
- if(!anyNet)h+=`<div class="stline" style="margin-top:14px"><span class="dimr">No tracked sharp money on any market right now.</span></div>`;
- else{
-  h+=`<div class="sec"><span>Sharp net</span><span class="badge">Polymarket sharp accounts</span></div>`+chips([['ml','Money'],['sp','Spread'],['tot','Total']],st.netm,'netm');
-  h+=net.length?`<div class="card">`+net.map(({g,b})=>{const lab=st.netm==='tot'?['Over','Under']:[g.away.abbr,g.home.abbr];
-   return `<div class="tap" data-go="game/${esc(g.key)}" style="padding:8px 0;border-top:1px solid var(--line)"><div class="fll"><span class="lgrow">${tpair(g)}<b style="color:#fff">${esc(g.away.abbr)} @ ${esc(g.home.abbr)}</b> ${when(g.start)}</span><span>${lab[0]} / ${lab[1]}</span></div>${b.html}</div>`}).join('')+`</div>`:`<div class="stline"><span class="dimr">No tracked sharp money on this market yet.</span></div>`;
- }
- // slate
- h+=`<div class="sec"><span>The slate</span><span>${L.length} games</span></div>`;
- let last='';L.slice(0,st.slate).forEach(g=>{const dd=day(g.start);if(dd!==last){h+=`<div class="sec" style="margin-top:8px"><span>${dd}</span></div>`;last=dd}h+=gameCard(g)});
- if(!L.length)h+='<div class="empty">Nothing on the board for this league.</div>';
+ const vb=window.VaultBoard,up=upcoming(),cnt={all:up.length,nfl:0,cfb:0,nba:0,cbb:0};up.forEach(g=>cnt[g.sport]=(cnt[g.sport]||0)+1);
+ const inSp=up.filter(g=>st.sport==='all'||g.sport===st.sport),pmap=boardPlaysMap();
+ const cAct=vb?vb.filterGames(inSp,'actionable',pmap).length:0;
+ const cPriced=vb?vb.filterGames(inSp,'priced',pmap).length:inSp.length;
+ const cMoved=vb?vb.filterGames(inSp,'moved',pmap).length:0;
+ const cLive=vb?vb.filterGames(inSp,'live',pmap).length:0;
+ const activeFilt=st.bfilt||(cPriced>0?'priced':'all');
+ const L=vb?vb.sortGames(vb.filterGames(inSp,activeFilt,pmap),st.bsort||'edge',pmap):inSp;
+ let h=head('Board','Active V2 plays, +EV US book quotes, and Pinnacle lines. '+snap())+
+ chips(Object.keys(SPORT).map(k=>[k,SPORT[k],cnt[k]]),st.sport,'sport')+
+ chips([['actionable','Actionable',cAct],['priced','Priced',cPriced],['all','All',inSp.length],['moved','Moved',cMoved]].concat(cLive>0?[['live','Live',cLive]]:[]),activeFilt,'bfilt')+
+ chips([['edge','Best edge'],['kickoff','Kickoff'],['move','Line move']],st.bsort||'edge','bsort');
+ h+=`<div class="sec"><span>The slate</span><span>${L.length} of ${inSp.length} games</span></div>`;
+ let last='';
+ L.slice(0,st.slate).forEach(g=>{
+  if((st.bsort||'edge')==='kickoff'){const dd=day(g.start);if(dd!==last){h+=`<div class="sec" style="margin-top:8px"><span>${dd}</span></div>`;last=dd}}
+  h+=gameCard(g,pmap);
+ });
+ if(!L.length)h+=`<div class="empty">${activeFilt==='actionable'?'No games with an active V2 Play, +EV quote, or stale line right now.':'Nothing on the board for this filter.'}</div>`;
  if(L.length>st.slate)h+=`<button class="btn" data-more="slate">Show ${Math.min(10,L.length-st.slate)} more of ${L.length-st.slate} left</button>`;
  return h;
 }
@@ -355,7 +364,7 @@ function gamePage(key){
  <div class="chips" style="margin:0 0 10px">${(st.tlm==='tot'?[['over','Over'],['under','Under']]:[['away',g.away.abbr],['home',g.home.abbr]]).map(([v,l])=>`<button class="chip ${((st.tlm==='tot'&&['over','under'].includes(st.tls)||st.tlm!=='tot'&&['away','home'].includes(st.tls))?st.tls:(st.tlm==='tot'?'over':'home'))===v?'on':''}" data-set="tls" data-v="${v}">${esc(l)}</button>`).join('')}</div>
  ${tline(g,st.tlm,(st.tlm==='tot'&&['over','under'].includes(st.tls)||st.tlm!=='tot'&&['away','home'].includes(st.tls))?st.tls:(st.tlm==='tot'?'over':'home'))}</div>`;
  // books
- const books=Object.entries(g.soft||{});
+ const books=Object.entries(window.VaultBoard?window.VaultBoard.cleanSoft(g):(g.soft||{}));
  if(books.length)h+=`<div class="platter"><div class="ph"><span>Prices at US books</span><span>${esc(g.away.abbr)} / ${esc(g.home.abbr)}</span></div><table class="tbl cond"><tr><th></th><th>Spread</th><th>Total</th><th>Money</th></tr>${books.map(([bk,x])=>`<tr><td>${esc(bk)}</td><td>${x.sp?`${fl(-x.sp.line)}<small>${am(x.sp.away)}</small>`:'-'}</td><td>${x.tot?`${x.tot.line}<small>${am(x.tot.over)}</small>`:'-'}</td><td>${x.ml?`${am(x.ml.away)}<small>${am(x.ml.home)}</small>`:'-'}</td></tr>`).join('')}</table><div class="foot">Away side first. Small number is the price (spread, Over) or the home moneyline.</div></div>`;
  // prediction markets
  const pm=g.pm&&g.pm.px,k=g.kal,nv=g.nov;
@@ -1240,7 +1249,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('[data-retry]')){loadErr=false;load();route();return}
  const vn=e.target.closest('[data-v2nav]');if(vn){location.hash=vn.dataset.v2nav;window.scrollTo(0,0);return}
  const t=e.target.closest('[data-t]');if(t&&t.closest('#tabs')){location.hash=t.dataset.t;window.scrollTo(0,0);return}
- const s=e.target.closest('[data-set]');if(s){st[s.dataset.set]=s.dataset.v;if(s.dataset.set==='msp'){st.msub='games';st.mview='picks';st.mwk='All weeks';st.msel=null;st.fsel=null;st.mq='';st.mallR=false}if(s.dataset.set==='mview'){st.msel=null;st.fsel=null}if(s.dataset.set==='netm')st.netTouched=true;if(s.dataset.set==='pr')st.prTouched=true;if(s.dataset.set==='tsp')st.tsel=null;if(s.dataset.set==='tlm')st.tls=s.dataset.v==='tot'?'over':'home';if(['sport','netm','atype','asport','rsport','pr'].includes(s.dataset.set)){st.slate=10;st.props=14;st.alertsN=30}rerender();return}
+ const s=e.target.closest('[data-set]');if(s){st[s.dataset.set]=s.dataset.v;if(s.dataset.set==='msp'){st.msub='games';st.mview='picks';st.mwk='All weeks';st.msel=null;st.fsel=null;st.mq='';st.mallR=false}if(s.dataset.set==='mview'){st.msel=null;st.fsel=null}if(s.dataset.set==='netm')st.netTouched=true;if(s.dataset.set==='pr')st.prTouched=true;if(s.dataset.set==='tsp')st.tsel=null;if(s.dataset.set==='tlm')st.tls=s.dataset.v==='tot'?'over':'home';if(['sport','bfilt','bsort','netm','atype','asport','rsport','pr'].includes(s.dataset.set)){st.slate=10;st.props=14;st.alertsN=30}rerender();return}
  const m=e.target.closest('[data-more]');if(m){const k=m.dataset.more;st[k]+=k==='slate'?10:14;rerender();return}
  if(e.target.closest('[data-back]')){if(inApp)history.back();else location.hash='board';return}
  const g=e.target.closest('[data-go]');if(g){inApp=true;location.hash=g.dataset.go;window.scrollTo(0,0)}
@@ -1265,5 +1274,5 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-sel]');if
 document.addEventListener('input',e=>{if(e.target.matches('[data-q]')){st.mq=e.target.value;const sp=st.msp==='cfb'?'cfb':'nfl',el=document.getElementById('rlist');if(el&&MD[sp])el.innerHTML=ratingsList(mctx(sp,MD[sp]))}});
 addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
 route();load();setInterval(load,120000);
-if(window.VaultV2)VaultV2.core.subscribe(()=>{if(D&&/^#(plays|signals|vrecord)/.test(location.hash||'#plays'))rerender()});
+if(window.VaultV2)VaultV2.core.subscribe(()=>{if(D&&/^#(plays|signals|vrecord|board)/.test(location.hash||'#plays'))rerender()});
 </script>
