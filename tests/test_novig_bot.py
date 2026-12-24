@@ -321,23 +321,30 @@ class Decide(unittest.TestCase):
         try:
             CFG = C.load('novig-bot/config.json', {})
             self.assertTrue(CFG['maker']['enabled'])
+            self.assertEqual(CFG['triggers']['m6_edge']['min_edge'], 0.02)
+            self.assertEqual(CFG['maker']['max_over_ceiling'], 0.02)
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
-            bk = {'m1': book(under_bids=[('0.460', 100000)])}  # best ask 0.540
+            bk = {'m1': book(under_bids=[('0.460', 100000)])}  # best ask 0.540 (fee ~0.00745 -> taker cost 0.54745)
             now = START - 3600
-            # 1) Ask <= ceiling after taker fee -> immediate IOC
-            p = play(p=0.50); p['first']['fair'] = 0.55
+            # 1) M6 Edge with >= 2% net edge after taker fee (fair 0.57 -> ceiling 0.55 >= 0.54745) -> immediate IOC
+            p = play(p=0.50); p['first']['fair'] = 0.57
             r_ioc = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_ioc['action'], r_ioc['tif']), ('order', 'IOC'))
-            # 2) Ask 1.25 pt above fair (within 4c max_over_ceiling) -> Post-Only (PO) resting bid at fair, $0 fee, ttl = T-2m
-            p = play(p=0.50); p['first']['fair'] = 0.535
+            # 2) M6 Edge with fair 0.555 -> ceiling 0.535; ask 0.540 is within 2c of maker_cap -> PO resting bid at 0.535 (+2% net edge, $0 fee)
+            p = play(p=0.50); p['first']['fair'] = 0.555
             r_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_po['action'], r_po['tif'], r_po['price'], r_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
+            self.assertAlmostEqual(r_po['net'], 0.02, places=4)
             self.assertEqual(r_po['ttl_ms'], (p['start'] - 120 - now) * 1000)
-            # 3) Ask > ceiling + 4c -> skipped (too far above ceiling to rest)
-            p = play(p=0.50); p['first']['fair'] = 0.49
-            self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
-            # 4) Inside T-3m (ttl < min_ttl_s=60) -> skipped (no fresh resting order right before tip)
+            # 3) M6 Edge with thin fair 0.535 (ceiling 0.515, ask 0.540 is 2.5c > 2c max_over_ceiling) -> skipped
             p = play(p=0.50); p['first']['fair'] = 0.535
+            self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
+            # 4) Preset7 never rests a Maker PO bid above fair (fair 0.520, taker ceiling 0.540 fails due to fee, maker_cap=0.520, ask 0.540 within 2c -> PO at 0.520, not 0.535!)
+            p = play(p=0.50); p['first']['fair'] = 0.520
+            r_p7_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='preset7')
+            self.assertEqual((r_p7_po['action'], r_p7_po['tif'], r_p7_po['price'], r_p7_po['avg_fee']), ('order', 'PO', '0.520', 0.0))
+            # 5) Inside T-3m (ttl < min_ttl_s=60) -> skipped (no fresh resting order right before tip)
+            p = play(p=0.50); p['first']['fair'] = 0.555
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=START - 150, trg='m6_edge')['action'], 'skip')
         finally:
             CFG = keep
@@ -965,10 +972,11 @@ class LiveConfirm(unittest.TestCase):
         cfg['caps_units']['per_play'] = 2.0
         cfg['caps']['max_per_play_usd'] = 20.0
         p_both = play(rules=['nba-m6-edge', 'nba-7preset'], first={'price': {'p': 0.55}, 'fair': 0.55})
-        # Overlap with non-positive net edge (bought inside a buffer) stays 1.0x
+        # Overlap with non-positive or thin (<1.5%) net edge stays 1.0x; >=1.5% net edge bumps to 1.5x
         self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.56, 1000)], lambda _p: 0.0), 1.0)
         self.assertEqual(engine.edge_mult(cfg, p_both, 'logged', 0.55, [(0.50, 1000)], lambda _p: 0.0), 1.0)
-        self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.54, 1000)], lambda _p: 0.0), 1.5)
+        self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.54, 1000)], lambda _p: 0.0), 1.0)
+        self.assertEqual(engine.edge_mult(cfg, p_both, 'fair', 0.55, [(0.535, 1000)], lambda _p: 0.0), 1.5)
         # Thin top level (+6% edge for 10 contracts = $5) followed by huge level at +1% edge:
         # avg edge drops below 3%, so decide() downsizes from 2.0x to 1.0x (not $20 into thin edge)
         p_solo = play(rules=['nba-m6-edge'], first={'price': {'p': 0.55}, 'fair': 0.56})

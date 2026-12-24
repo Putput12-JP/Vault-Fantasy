@@ -111,17 +111,18 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
     f = play.get('first') or {}
     fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
-    ceiling, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
+    base_fair, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     tc = (cfg.get('triggers') or {}).get(trg) or {}
     raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)
     buf = C.buffer_of(raw_buf) if ceiling_src == 'fair' else 0.0
+    min_edge = C.buffer_of(tc.get('min_edge', 0.0)) if ceiling_src == 'fair' else 0.0
     if play.get('first_order') and ceiling_src == 'fair' and night_of(play['start']) in FIRST_ORDER_NIGHTS:
-        buf, ceiling_src = FIRST_ORDER_OVER, FIRST_ORDER
-    ceiling = min(ceiling + buf, 1.0)
+        buf, min_edge, ceiling_src = FIRST_ORDER_OVER, 0.0, FIRST_ORDER
+    ceiling = min(max(0.0, base_fair + buf - min_edge), 1.0)
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
-               ceiling_src=ceiling_src, fair_buffer=buf, fee_coef=coef, t=int(now), rule=play.get('rule'))
+               ceiling_src=ceiling_src, fair_buffer=buf, min_edge=min_edge, fee_coef=coef, t=int(now), rule=play.get('rule'))
     if pr.get('gid'):
         row['gid'] = pr['gid']
     if halted:
@@ -131,62 +132,66 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if not levels:
         return dict(row, action='skip', why='no ask (book empty or one-sided)')
     stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
-    mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, levels, fee_fn)
+    mult = edge_mult(cfg, play, ceiling_src, base_fair, levels, fee_fn)
     stake *= mult
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if not why and mult > 1.0 and ceiling_src == 'fair':
-        eff_mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, [(avg, qty)], lambda _p: fee)
+        eff_mult = edge_mult(cfg, play, ceiling_src, base_fair, [(avg, qty)], lambda _p: fee)
         if eff_mult < mult:
             mult = eff_mult
             stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult
             qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why:
-        mk_ord = plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now)
+        maker_cap = min(ceiling, base_fair) if ceiling_src == 'fair' else ceiling
+        mk_ord = plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now)
         if mk_ord:
             return dict(row, **mk_ord)
         if ceiling_src == 'fair':
-            why = 'no ask within %g pt of the fair price' % (buf * 100) if buf else 'no ask at or under the fair price'
+            if min_edge > 0:
+                why = 'no ask at least %g pt under fair' % (min_edge * 100)
+            else:
+                why = 'no ask within %g pt of the fair price' % (buf * 100) if buf else 'no ask at or under the fair price'
         return dict(row, action='skip', why=why, best_ask=float(levels[0][0]))
     px = M.snap_down(limit)
     # net = what the play is worth to us minus what it costs, so a play bought inside the buffer shows a small minus
-    return dict(row, action='order', tif='IOC', net=round(ceiling - buf - avg - fee, 4), size_mult=mult, qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
+    return dict(row, action='order', tif='IOC', net=round(base_fair - avg - fee, 4), size_mult=mult, qty=qty, limit=float(px), price=px, avg_px=round(avg, 4), avg_fee=round(fee, 4),
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
-def plan_maker(cfg, play, trg, ceiling, buf, ceiling_src, levels, room, now):
-    """Post-Only (PO) resting maker bid fallback when best ask sits slightly above ceiling. Zero taker fee, exchange-side ttl auto-expires at T-2m."""
+def plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now):
+    """Post-Only (PO) resting maker bid fallback when best ask sits slightly above maker_cap (never above base_fair). Zero taker fee, exchange-side ttl auto-expires at T-2m."""
     mc = cfg.get('maker') or {}
     if not mc.get('enabled') or not levels:
         return None
     best_ask = float(levels[0][0])
-    max_over = float(mc.get('max_over_ceiling', 0.04))
-    if best_ask > ceiling + max_over + 1e-9:
+    max_over = float(mc.get('max_over_ceiling', 0.02))
+    if best_ask > maker_cap + max_over + 1e-9:
         return None
     cancel_s = int(mc.get('cancel_before_start_s', 120))
     min_ttl_s = int(mc.get('min_ttl_s', 60))
     ttl_s = int(play['start'] - cancel_s - now)
     if ttl_s < min_ttl_s:
         return None
-    raw_bid = min(ceiling, best_ask - 0.005)
+    raw_bid = min(maker_cap, best_ask - 0.005)
     if raw_bid < cfg['min_price']:
         return None
     px = M.snap_down(min(raw_bid, cfg['max_price']))
     px_f = float(px)
     if not (cfg['min_price'] <= px_f <= cfg['max_price']) or px_f >= best_ask - 1e-9:
         return None
-    mult = edge_mult(cfg, play, ceiling_src, ceiling - buf, [(px_f, 1e9)], lambda _p: 0.0)
+    mult = edge_mult(cfg, play, ceiling_src, base_fair, [(px_f, 1e9)], lambda _p: 0.0)
     stake = min(cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult, room)
     qty = int(stake * 100 / px_f)
     cost = round(qty * px_f / 100, 2)
     if qty < 1 or cost < 1.0:
         return None
-    return {'action': 'order', 'tif': 'PO', 'ttl_ms': ttl_s * 1000, 'net': round(ceiling - buf - px_f, 4),
+    return {'action': 'order', 'tif': 'PO', 'ttl_ms': ttl_s * 1000, 'net': round(base_fair - px_f, 4),
             'size_mult': mult, 'qty': qty, 'limit': px_f, 'price': px, 'avg_px': round(px_f, 4), 'avg_fee': 0.0, 'cost_usd': cost}
 
 
 def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
-    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or positive-edge M6+7-Preset overlap; max_mult at t20+ net edge."""
+    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or M6+7-Preset overlap with >= overlap_min_edge; max_mult at t20+ net edge."""
     es = cfg.get('edge_sizing') or {}
     if not es.get('enabled'):
         return 1.0
@@ -201,7 +206,7 @@ def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
         elif net0 >= float(es.get('t15', 0.03)) - 1e-9:
             mult = max(mult, 1.5)
     rules = set(play.get('rules') or [])
-    if 'nba-m6-edge' in rules and 'nba-7preset' in rules and net0 is not None and net0 > 0:
+    if 'nba-m6-edge' in rules and 'nba-7preset' in rules and net0 is not None and net0 >= float(es.get('overlap_min_edge', 0.015)) - 1e-9:
         mult = max(mult, 1.5)
     return min(mult, max_m)
 

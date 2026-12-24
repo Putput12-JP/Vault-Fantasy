@@ -17,8 +17,8 @@ DEFAULTS = {
     'bankroll_usd': 1000.0,
     'unit_pct': 0.01,
     'equity_unit_pct': None,
-    'edge_sizing': {'enabled': False, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0},
-    'maker': {'enabled': False, 'max_over_ceiling': 0.04, 'cancel_before_start_s': 120, 'min_ttl_s': 60},
+    'edge_sizing': {'enabled': False, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0, 'overlap_min_edge': 0.015},
+    'maker': {'enabled': False, 'max_over_ceiling': 0.02, 'cancel_before_start_s': 120, 'min_ttl_s': 60},
     'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': float(NIGHT_PLAYS), 'open': float(NIGHT_PLAYS), 'daily_loss_stop': 3.0},
     # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but polymarket_bot.feed.RETIRED_TRIGGERS keeps them off even if a file says enabled.
     'triggers': {
@@ -85,8 +85,11 @@ def load(path, env=None):
     cfg = _merge(DEFAULTS, over)
     cfg['fair_buffer'] = buffer_of(cfg.get('fair_buffer'))
     for tc in (cfg.get('triggers') or {}).values():
-        if isinstance(tc, dict) and 'fair_buffer' in tc:
-            tc['fair_buffer'] = buffer_of(tc['fair_buffer'])
+        if isinstance(tc, dict):
+            if 'fair_buffer' in tc:
+                tc['fair_buffer'] = buffer_of(tc['fair_buffer'])
+            if 'min_edge' in tc:
+                tc['min_edge'] = buffer_of(tc['min_edge'])
     cfg['unit_usd'] = round(cfg['bankroll_usd'] * cfg['unit_pct'], 2)
     cu = cfg['caps_units']
     cfg['caps'] = {'max_per_play_usd': cu['per_play'] * cfg['unit_usd'], 'max_per_market_usd': cu['per_market'] * cfg['unit_usd'],
