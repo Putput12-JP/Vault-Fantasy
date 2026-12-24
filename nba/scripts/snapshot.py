@@ -1387,6 +1387,9 @@ def commit(root):
         mout = at_lock.maintain_live(root, config=os.path.join(ws, 'novig-bot', 'config.json'))
         if mout:
             print(mout, flush=True)
+        eout = at_lock.trade_extra(root, config=os.path.join(ws, 'novig-bot', 'config.json'))
+        if eout:
+            print(eout, flush=True)
         out = at_lock.wallet(root)
         if out:
             print(out, flush=True)

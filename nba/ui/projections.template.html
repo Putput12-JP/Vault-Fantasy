@@ -12657,10 +12657,10 @@ const NPL_ACTIVE = ['nba-m6-edge', 'nba-7preset'];
 const NPL_RULES = [['all', 'All plays'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']];
 const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus', 'A+'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
-const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk'};
+const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk', pass_td: 'Pass TD', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_yd: 'Pass Yds', rush_att: 'Rush Att', pass_att: 'Pass Att', pass_cmp: 'Pass Cmp', rush_rec: 'Rush + Rec Yds', pass_rush: 'Pass + Rush Yds', td: 'TD'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. How plays are picked: at each lock, 15 minutes before tip, every prop that qualifies under M6 Edge (excluding assists, at or under fair) or 7 Presets (up to 2 pts over fair) is priced on Novig. Fillable IOC asks rank first, then Post-Only (PO) resting maker bids ($0 fee, auto-cancel at T-2m) when the best ask sits within 4 pts of ceiling: 1u = 3% of live equity, sized 1.0x (under 3% edge), 1.5x (3% to 5% or positive-edge both rules), or 2.0x (5%+ edge), up to 10u a night, 2 a game, 1 per player. This is an untested rule.',
-  'nba-m6-edge': 'M6 Edge plays the bot bought (assists excluded forward-only, strictly at or under fair). A play that matches both rules is listed here.',
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. Active streams: NBA M6 Edge (ex-assists, 2+ pts under fair), NBA 7 Presets (up to 2 pts over fair on IOC), NFL Props (2+ pts under fair), and CBB/NBA Game Lines (2+ pts under fair). Fillable IOC asks rank first, then Post-Only (PO) resting maker bids ($0 fee, never above fair, within 2 pts of ask, auto-cancel at T-2m): 1u = 3% of live equity, sized 1.0x, 1.5x (3% to 5% or 1.5%+ overlap), or 2.0x (5%+ edge), up to 10u a night, 2 a game, 1 per player.',
+  'nba-m6-edge': 'M6 Edge plays the bot bought (assists excluded forward-only, 2+ pts under fair). A play that matches both rules is listed here.',
   'nba-7preset': '7 Presets plays the bot bought (up to 2 pts over fair after fees). The sportsbook price must be -233 or better to qualify.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
@@ -12734,7 +12734,8 @@ const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all |
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
 // paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
-const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset'};
+const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book'};
+const NV_EXTRA_RULES = [['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines']];
 function nvBought(){
   const P = nvPlays();
   return nvLiveRows().filter(r => r.filled > 0 && !r.failed && !r.unconfirmed).map(r => {
@@ -12779,7 +12780,10 @@ function nvMonitor(head){
   const bought = rows.filter(r => r.filled > 0 && !r.failed && !r.unconfirmed);
   const line = r => { const q = r.filled && !r.failed ? r.filled : 0, px = r.avg_px != null ? r.avg_px : r.limit, res = r.settled && !r.unconfirmed ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     const mult = r.size_mult && r.size_mult > 1 ? ` · ${+Number(r.size_mult).toFixed(2)}x` : '';
-    return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}${mult}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : res ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
+    const po = r.tif === 'PO' ? ' · PO' : '';
+    const isBook = r.kind === 'book' || r.mkt === 'ml' || r.mkt === 'sp' || r.mkt === 'tot';
+    const desc = isBook ? esc(r.name) : `${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}`;
+    return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${desc}<span class="dim"> · ${esc(r.trigger || '')}${po}${mult}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : res ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
   const openH = open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle') + (resting.length ? ' \u00b7 ' + resting.length + (resting.length === 1 ? ' resting bid' : ' resting bids') : '');
   if (head) return `<section class="npl-p" id="nvbal"><div class="npl-ph"><h2>Novig bot balance</h2><span>Cash in the bot\u2019s own wallet, not your main Novig balance.</span></div>
     <div class="npl-k" style="--n:4">${k('Balance', W.cash == null ? DASH : usd(W.cash), cashH)}${k('Open bets', usd(openUsd), openH)}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused' + (resting.length ? ' \u00b7 ' + resting.length + ' resting' : ''))}</div>${nvBar()}</section>`;
@@ -13294,7 +13298,8 @@ function renderPlays(){
     kpi('Open', has ? st.open : DASH, 'bought, not settled', '', 'ok5');
   const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}${has ? `<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup>` : ''}</button>`).join('');
   // by rule
-  const rules = NPL_RULES.filter(r => r[0] !== 'all').map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
+  const extraRules = NV_EXTRA_RULES.filter(([k]) => BT.some(b => b.rule === k));
+  const rules = NPL_RULES.filter(r => r[0] !== 'all').concat(extraRules).map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
   const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
     `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;

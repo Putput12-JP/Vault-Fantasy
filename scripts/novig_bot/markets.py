@@ -64,27 +64,43 @@ def find_markets(markets, name, stat, line, sport='nba'):
     return hits
 
 
+TEAM_ABBR_ALIAS = {
+    'GS': 'GSW', 'GSW': 'GS', 'SA': 'SAS', 'SAS': 'SA', 'NO': 'NOP', 'NOP': 'NO',
+    'NY': 'NYK', 'NYK': 'NY', 'UTAH': 'UTA', 'UTA': 'UTAH', 'WSH': 'WAS', 'WAS': 'WSH',
+    'PHX': 'PHO', 'PHO': 'PHX', 'BKN': 'BRK', 'BRK': 'BKN', 'JAX': 'JAC', 'JAC': 'JAX',
+    'LA': 'LAR', 'LAR': 'LA', 'LV': 'LVR', 'LVR': 'LV', 'BLT': 'BAL', 'BAL': 'BLT',
+    'CLV': 'CLE', 'CLE': 'CLV', 'HST': 'HOU', 'HOU': 'HST', 'ARZ': 'ARI', 'ARI': 'ARZ',
+}
+
+
+def _abbrs(code):
+    c = (code or '').strip().upper()
+    if not c:
+        return set()
+    alt = TEAM_ABBR_ALIAS.get(c)
+    return {c, alt} if alt else {c}
+
+
 def _event_matches_game(ev, markets, game):
     """True when a Novig event matches a V2 game-line play ({away, home}) via home abbr on MONEY/SPREAD or team tokens in event description."""
-    away = (game.get('away') or '').strip().upper()
-    home = (game.get('home') or '').strip().upper()
-    if not away or not home:
+    aways = _abbrs(game.get('away'))
+    homes = _abbrs(game.get('home'))
+    if not aways or not homes:
         return False
     # Novig MONEY/SPREAD descriptions start with the home abbr (e.g. 'GB', 'GB +2.5', 'LAC'), and TOTAL is 'AWAY @ HOME t...'
     for m in markets:
         d = (m.get('description') or '').strip().upper()
         mt = m.get('marketType')
-        if mt == 'TOTAL' and d.startswith('%s @ %s ' % (away, home)):
+        if mt == 'TOTAL' and any(d.startswith('%s @ %s ' % (a, h)) for a in aways for h in homes):
             return True
-        if mt == 'MONEY' and d == home:
-            # Also verify away appears in either a TOTAL market or the event description
+        if mt == 'MONEY' and d in homes:
             desc = (ev.get('description') or '').upper()
             if '@' in desc:
                 return True
     desc = (ev.get('description') or '').upper()
     if '@' in desc:
         a_part, _, h_part = desc.partition('@')
-        if away in a_part.split() and home in h_part.split():
+        if (aways & set(a_part.split())) and (homes & set(h_part.split())):
             return True
     return False
 
