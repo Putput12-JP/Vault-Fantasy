@@ -75,6 +75,18 @@ FIRST_ORDER_OVER = 0.10
 FIRST_ORDER = 'first order (Dec 22 only)'
 
 
+def night_cap_usd(cfg, led, mode, night):
+    """Effective nightly gross spend cap: base max_per_night_usd plus same-night settled net profit (never negative), capped at max_per_night_profit_usd."""
+    caps = cfg['caps']
+    base = caps['max_per_night_usd']
+    hi = caps.get('max_per_night_profit_usd')
+    if not hi or hi <= base:
+        return base
+    won_net = sum(r.get('pnl_usd', 0.0) for r in led['rows'].values()
+                  if r.get('mode') == mode and r.get('settled') and r.get('start') and night_of(r['start']) == night)
+    return min(hi, base + max(0.0, won_net))
+
+
 def _row_meta(play):
     """Extract normalized (is_book, name, mkt, line, side, gid_or_gk, key_obj) for a prop or game-line play."""
     if play.get('kind') == 'book' or (not play.get('prop') and play.get('game')):
@@ -135,7 +147,7 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     caps = cfg['caps']
     room = min(caps['max_per_play_usd'],
                caps['max_per_market_usd'] - L.spent(led, mode, lambda r: r.get('market_id') == mk['marketId']),
-               caps['max_per_night_usd'] - L.spent(led, mode, lambda r: night_of(r['start']) == night_of(play['start'])),
+               night_cap_usd(cfg, led, mode, night_of(play['start'])) - L.spent(led, mode, lambda r: night_of(r['start']) == night_of(play['start'])),
                caps['max_open_usd'] - L.spent(led, mode, lambda r: r.get('filled') and not r.get('settled')))
     # The most the bot pays (price + fee): the play's stored model fair plus cfg fair_buffer when it has one (owner's rules: Dec 21 2026, buy up to fair even
     # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
