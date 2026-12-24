@@ -26,6 +26,9 @@ DEFAULTS = {
         'm6_edge': {'enabled': True, 'markets': [], 'weight': 1.0},
         'reb_a': {'enabled': False, 'markets': [], 'weight': 1.0},
         'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
+        'nfl_prop': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
+        'cbb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
+        'nba_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
     },
     # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.
     'preset7_caps': {'nightly_cap': P7.PRESET7_NIGHTLY_CAP, 'max_per_player': P7.PRESET7_MAX_PER_PLAYER},

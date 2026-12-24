@@ -34,7 +34,7 @@ class Catalog:
     """Public catalog reads (keyless), paced, cached for the run."""
     def __init__(self, host, fetch=get_json, pace=0.3, sleep=time.sleep):
         self.host, self.fetch, self.pace, self.sleep = host, fetch, pace, sleep
-        self._events = None
+        self._events = {}
         self._markets = {}
         self.calls = 0
 
@@ -54,10 +54,10 @@ class Catalog:
                 break
         return out
 
-    def events(self):
-        if self._events is None:
-            self._events = self._pages('/events?league=NBA&limit=200')
-        return self._events
+    def events(self, league='NBA'):
+        if league not in self._events:
+            self._events[league] = self._pages('/events?league=%s&limit=200' % league)
+        return self._events[league]
 
     def markets(self, event_id):
         if event_id not in self._markets:
@@ -75,29 +75,59 @@ FIRST_ORDER_OVER = 0.10
 FIRST_ORDER = 'first order (Dec 22 only)'
 
 
+def _row_meta(play):
+    """Extract normalized (is_book, name, mkt, line, side, gid_or_gk, key_obj) for a prop or game-line play."""
+    if play.get('kind') == 'book' or (not play.get('prop') and play.get('game')):
+        gm = play.get('game') or {}
+        f = play.get('first') or {}
+        mkt = gm.get('m') or ''
+        line = gm.get('hline') if mkt == 'sp' else gm.get('line')
+        name = f.get('title') or ('%s @ %s %s %s' % (gm.get('away', ''), gm.get('home', ''), mkt, gm.get('side', '')))
+        key_obj = {'gk': gm.get('gk') or play.get('id'), 'mkt': mkt, 'side': gm.get('side'), 'line': None, 'name': name}
+        return True, name, mkt, line, gm.get('side'), gm.get('gk'), key_obj
+    pr = play['prop']
+    return False, pr['name'], pr['mkt'], pr['line'], pr['side'], pr.get('gid'), pr
+
+
 def decide(play, trg, cfg, led, cat, now, mode, halted):
     """Returns a row dict (with 'action': 'order' | 'skip') for one play."""
-    pid, pr = play['id'], play['prop']
-    row = {'play_id': pid, 'trigger': trg, 'mode': mode, 'name': pr['name'], 'mkt': pr['mkt'], 'line': pr['line'], 'side': pr['side'], 'start': play['start']}
-    prev = led['rows'].get(L.key(mode, pr, play['start']))
+    pid = play['id']
+    sport = play.get('sport') or 'nba'
+    is_book, name, mkt, line, side, gid, key_obj = _row_meta(play)
+    row = {'play_id': pid, 'trigger': trg, 'mode': mode, 'sport': sport, 'kind': 'book' if is_book else 'prop',
+           'name': name, 'mkt': mkt, 'line': line, 'side': side, 'start': play['start']}
+    if is_book and key_obj.get('gk'):
+        row['gk'] = key_obj['gk']
+    prev = led['rows'].get(L.key(mode, key_obj, play['start']))
     if prev and (mode == 'dry' or prev.get('unconfirmed') or prev.get('settled') or prev.get('filled')
                  or prev.get('attempts', 0) >= cfg['max_attempts_per_play']):
         return dict(row, action='skip', why='already handled')       # one order per (player, stat, line, side), that night, across runs
     mins = (play['start'] - now) / 60
     if mins < cfg['min_minutes_before_start'] or mins > cfg['max_hours_before_start'] * 60:
         return dict(row, action='skip', why='outside the time window (%.0f min to start)' % mins)
-    if pr['mkt'] not in M.STAT_TYPE:
-        return dict(row, action='skip', why='no Novig market type for %s' % pr['mkt'])
-    cands = []
-    for e in M.pick_events(cat.events(), play['start']):
-        cands += [(e, m) for m in M.find_markets(cat.markets(e['eventId']), pr['name'], pr['mkt'], pr['line'])]
+    league = M.LEAGUE.get(sport)
+    if not league:
+        return dict(row, action='skip', why='no Novig league for %s' % sport)
+    if is_book:
+        if mkt not in M.GAME_TYPE:
+            return dict(row, action='skip', why='no Novig game market type for %s' % mkt)
+        cands = []
+        gm = play.get('game') or {}
+        for e in M.pick_events(cat.events(league), play['start']):
+            cands += [(e, m) for m in M.find_game_markets(e, cat.markets(e['eventId']), gm)]
+    else:
+        if not M.stat_type(mkt, sport):
+            return dict(row, action='skip', why='no Novig market type for %s' % mkt)
+        cands = []
+        for e in M.pick_events(cat.events(league), play['start']):
+            cands += [(e, m) for m in M.find_markets(cat.markets(e['eventId']), name, mkt, line, sport=sport)]
     if len(cands) != 1:
         return dict(row, action='skip', why='%d matching markets' % len(cands))
     ev, mk = cands[0]
     p_logged = ((play.get('first') or {}).get('price') or {}).get('p')
     if not p_logged:
         return dict(row, action='skip', why='no logged price')
-    buy, other = M.outcome_ids(mk, pr['side'])
+    buy, other = M.outcome_ids(mk, side)
     coef = M.fee_coef(mk, cfg['fee'])
     rebate = float(cfg['fee']['taker_rebate'])
     fee_fn = lambda px: coef * px * (1 - px) * (1 - rebate)
@@ -110,7 +140,7 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # The most the bot pays (price + fee): the play's stored model fair plus cfg fair_buffer when it has one (owner's rules: Dec 21 2026, buy up to fair even
     # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
     f = play.get('first') or {}
-    fair = f['fair'] if f.get('fair') is not None else f.get('m6Fair')      # 'fair': the recorder's qualifier list, both rules (pool.py)
+    fair = f['fair'] if f.get('fair') is not None else (f['m6Fair'] if f.get('m6Fair') is not None else f.get('fairMean'))
     base_fair, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     tc = (cfg.get('triggers') or {}).get(trg) or {}
     raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)
@@ -123,8 +153,8 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
                ceiling_src=ceiling_src, fair_buffer=buf, min_edge=min_edge, fee_coef=coef, t=int(now), rule=play.get('rule'))
-    if pr.get('gid'):
-        row['gid'] = pr['gid']
+    if gid:
+        row['gid'] = gid
     if halted:
         return dict(row, action='skip', why=halted)
     if room < 1:
@@ -466,7 +496,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         out.append(row)
         if row['action'] != 'order':
             continue
-        key = L.key(mode, play['prop'], play['start'])
+        key = L.key(mode, row, play['start'])
         if mode == 'dry':
             led['rows'][key] = dict(row, filled=0, dry_qty=row['qty'], attempts=0)
             continue

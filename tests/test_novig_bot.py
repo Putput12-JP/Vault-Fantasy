@@ -349,6 +349,71 @@ class Decide(unittest.TestCase):
         finally:
             CFG = keep
 
+    def test_nfl_props_and_game_lines(self):
+        from scripts.novig_bot import pool as P
+        cfg = C.load('novig-bot/config.json', {})
+        self.assertTrue(cfg['triggers']['nfl_prop']['enabled'])
+        self.assertTrue(cfg['triggers']['cbb_book']['enabled'])
+        self.assertTrue(cfg['triggers']['nba_book']['enabled'])
+        fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+        now = START - 3600
+        # 1) NFL prop (pass_td) using fairMean + league=NFL
+        nfl_p = {'id': 'nfl-1', 'sport': 'nfl', 'kind': 'prop', 'start': START, 'status': 'open',
+                 'prop': {'name': 'Josh Allen', 'mkt': 'pass_td', 'line': 1.5, 'side': 'over'},
+                 'first': {'price': {'p': 0.54}, 'fairMean': 0.58}}
+        nfl_ev = {'eventId': 'ev-nfl', 'description': 'Buffalo Bills @ Miami Dolphins', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+        nfl_mk = {'marketId': 'm-nfl', 'marketType': 'PASSING_TOUCHDOWNS', 'status': 'OPEN', 'strike': 1.5,
+                  'description': 'Josh Allen 1.5 PASSING_TOUCHDOWNS', 'fee': fee,
+                  'outcomes': [{'outcomeId': 'o-ov', 'side': 'OVER'}, {'outcomeId': 'o-un', 'side': 'UNDER'}]}
+        nfl_bk = {'orders': {'o-un': [{'price': '0.460', 'qty': 100000}]}}   # ask 0.540 + fee 0.00745 = 0.54745 <= 0.56 (0.58 - 0.02)
+        # 2) CBB spread game line (sp) using fairMean + league=NCAAB
+        cbb_p = {'id': 'cbb-1', 'sport': 'cbb', 'kind': 'book', 'start': START, 'status': 'open',
+                 'game': {'gk': 'cbb:1', 'away': 'WCU', 'home': 'CHAR', 'm': 'sp', 'side': 'home', 'hline': -9.5, 'line': None},
+                 'first': {'title': 'Charlotte -9.5', 'price': {'p': 0.52}, 'fairMean': 0.58}}
+        cbb_ev = {'eventId': 'ev-cbb', 'description': 'Western Carolina @ Charlotte', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+        cbb_mk = {'marketId': 'm-cbb', 'marketType': 'SPREAD', 'status': 'OPEN', 'strike': -9.5,
+                  'description': 'CHAR -9.5', 'fee': fee,
+                  'outcomes': [{'outcomeId': 'o-h', 'side': 'HOME'}, {'outcomeId': 'o-a', 'side': 'AWAY'}]}
+        cbb_ml = {'marketId': 'm-cbb-ml', 'marketType': 'MONEY', 'status': 'OPEN', 'strike': 0,
+                  'description': 'CHAR', 'fee': fee,
+                  'outcomes': [{'outcomeId': 'o-h2', 'side': 'HOME'}, {'outcomeId': 'o-a2', 'side': 'AWAY'}]}
+        cbb_bk = {'orders': {'o-a': [{'price': '0.470', 'qty': 100000}]}}    # ask 0.530 + fee 0.00747 = 0.53747 <= 0.56
+        # 3) NBA moneyline game line (ml) using fairMean + league=NBA
+        nba_p = {'id': 'nba-1', 'sport': 'nba', 'kind': 'book', 'start': START, 'status': 'open',
+                 'game': {'gk': 'nba:1', 'away': 'OKC', 'home': 'SAS', 'm': 'ml', 'side': 'away', 'hline': None, 'line': None},
+                 'first': {'title': 'Thunder to win', 'price': {'p': 0.45}, 'fairMean': 0.52}}
+        nba_ev = {'eventId': 'ev-nba', 'description': 'Oklahoma City Thunder @ San Antonio Spurs', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+        nba_mk = {'marketId': 'm-nba', 'marketType': 'MONEY', 'status': 'OPEN', 'strike': 0,
+                  'description': 'SAS', 'fee': fee,
+                  'outcomes': [{'outcomeId': 'o-nh', 'side': 'HOME'}, {'outcomeId': 'o-na', 'side': 'AWAY'}]}
+        nba_bk = {'orders': {'o-nh': [{'price': '0.530', 'qty': 100000}]}}   # ask 0.470 + fee 0.00747 = 0.47747 <= 0.50
+
+        def multi_fetch(url):
+            if 'league=NFL' in url: return {'items': [nfl_ev]}
+            if 'league=NCAAB' in url: return {'items': [cbb_ev]}
+            if 'league=NBA' in url: return {'items': [nba_ev]}
+            if 'event=ev-nfl' in url: return {'items': [nfl_mk]}
+            if 'event=ev-cbb' in url: return {'items': [cbb_ml, cbb_mk]}
+            if 'event=ev-nba' in url: return {'items': [nba_mk]}
+            if 'm-nfl/book' in url: return nfl_bk
+            if 'm-cbb/book' in url: return cbb_bk
+            if 'm-nba/book' in url: return nba_bk
+            return {'items': []}
+
+        cat = engine.Catalog('https://api.paper.novig.com', multi_fetch, pace=0)
+        led = {'rows': {}}
+        r_nfl = engine.decide(nfl_p, 'nfl_prop', cfg, led, cat, now, 'dry', None)
+        self.assertEqual((r_nfl['action'], r_nfl['tif'], r_nfl['outcome_id']), ('order', 'IOC', 'o-ov'))
+        r_cbb = engine.decide(cbb_p, 'cbb_book', cfg, led, cat, now, 'dry', None)
+        self.assertEqual((r_cbb['action'], r_cbb['tif'], r_cbb['outcome_id']), ('order', 'IOC', 'o-h'))
+        r_nba = engine.decide(nba_p, 'nba_book', cfg, led, cat, now, 'dry', None)
+        self.assertEqual((r_nba['action'], r_nba['tif'], r_nba['outcome_id']), ('order', 'IOC', 'o-na'))
+        # pool.extra_plays selects NFL props + CBB/NBA game lines and skips NFL game lines
+        skip_nfl_book = {'id': 'nfl-b', 'sport': 'nfl', 'kind': 'book', 'start': START, 'status': 'open'}
+        ext = P.extra_plays({'plays': {'a': nfl_p, 'b': cbb_p, 'c': nba_p, 'd': skip_nfl_book}}, cfg, now)
+        self.assertEqual(sorted(p['id'] for p in ext), ['cbb-1', 'nba-1', 'nfl-1'])
+        self.assertIsNone(P.full(led, 'dry', cbb_p, 'ev-cbb'))
+
     def test_edge_tiered_sizing(self):
         global CFG
         keep = CFG
