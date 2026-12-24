@@ -56,13 +56,32 @@ test('the kit is credited and its license ships with the page', () => {
 });
 
 for (const f of ['ui/projections.template.html', 'projections.html']) {
-  test('Plays table: hard-capped at 25 rows: ' + f, () => {
+  test('Plays table: hard-capped at 15 rows: ' + f, () => {
     const A = load(f), many = Array.from({ length: 103 }, (_, i) => mk('p' + i)), n = h => (h.match(/<tr data-p/g) || []).length;
     A.NPC.tab = 'done'; let h = A.npcTable(many, {}, {});
-    assert.equal(n(h), 25); assert.match(h, /Showing latest 25 of 103 plays/);
+    assert.equal(n(h), 15); assert.match(h, /Showing latest 15 of 103 plays/);
     assert.doesNotMatch(h, /npcmore/, 'no expand-all button');
     A.NPC.n = Infinity; h = A.npcTable(many, {}, {});
-    assert.equal(n(h), 25, 'remains capped at 25');
-    assert.doesNotMatch(A.npcTable(many.slice(0, 25), {}, {}), /Showing latest 25/, 'no cap note when 25 or fewer');
+    assert.equal(n(h), 15, 'remains capped at 15');
+    assert.doesNotMatch(A.npcTable(many.slice(0, 15), {}, {}), /Showing latest 15/, 'no cap note when 15 or fewer');
+  });
+
+  test('Plays table: Show/Rule/Sort dropdowns persist in localStorage: ' + f, () => {
+    const store = {};
+    const ls = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
+    const loadWithLS = () => {
+      const h = src(f), a = h.indexOf('const NPC_N ='), b = h.indexOf('function renderPlays(){');
+      const ctx = { localStorage: ls, MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
+        esc: String, nplRule: p => p.rule, nplOld: () => false, nplS: String, nplC: () => '', nplAm: String, stAmOf: String, smAb: String,
+        nplTxt: () => '', nplFace: () => '', nplLbl: () => '', nplDay: () => 0, nplClk: () => '', nplBotCell: () => '', nvCell: () => '', nplUsd: String, NVL: { d: {} }, nvBought: () => [],
+        nvStats: () => ({ n: 0, w: 0, l: 0, u: 0, roi: null }), SMP: {}, $: () => null, document: { addEventListener() {} }, NPL_LBL: {}, etFmt: () => '', nplStats: () => ({ n: 0, w: 0, l: 0, u: 0, roi: null }) };
+      vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPC,npcSave}', ctx);
+      return ctx.api;
+    };
+    const A1 = loadWithLS();
+    assert.deepEqual([A1.NPC.per, A1.NPC.rule, A1.NPC.sort], ['all', 'all', 'new']);
+    A1.NPC.per = 'bot'; A1.NPC.rule = 'nba-m6-edge'; A1.NPC.sort = 'edge'; A1.npcSave();
+    const A2 = loadWithLS();
+    assert.deepEqual([A2.NPC.per, A2.NPC.rule, A2.NPC.sort], ['bot', 'nba-m6-edge', 'edge'], 'restored after refresh');
   });
 }
