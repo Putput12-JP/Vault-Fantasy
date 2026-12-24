@@ -5,8 +5,8 @@
    renders later. Hidden, not secured: the data behind the view is still a public file until Phase 3b. */
 (function () {
   'use strict';
-  var SEL = 'button,a,[role="tab"],[role="radio"],[role="option"],[role="menuitem"]';
-  var LABEL = /^(track )?record$/i;
+  var SEL = 'button,a,[role="tab"],[role="radio"],[role="option"],[role="menuitem"],[data-sv2-open-record]';
+  var LABEL = /^(track |play )?record$/i;
   var queued = false;
   function mark() {
     queued = false;
@@ -14,7 +14,7 @@
     for (var i = 0; i < els.length; i++) {
       var el = els[i];
       if (el.hasAttribute('data-admin-only')) continue;
-      if (LABEL.test((el.textContent || '').trim())) el.setAttribute('data-admin-only', '');
+      if (el.hasAttribute('data-sv2-open-record') || LABEL.test((el.textContent || '').trim())) el.setAttribute('data-admin-only', '');
     }
   }
   function queue() { if (!queued) { queued = true; Promise.resolve().then(mark); } }

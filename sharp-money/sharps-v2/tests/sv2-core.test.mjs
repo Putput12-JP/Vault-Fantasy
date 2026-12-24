@@ -123,6 +123,8 @@ eq('the old ladder (units 2) is never the size', rules.shownUnits(game('nba', { 
 eq('nothing on cfb', rules.shownUnits(game('cfb', { units: 2.5 }), 'ml'), 0);
 eq('shown_units wins when present', rules.shownUnits(game('nba', { shown: 1 }), 'ml'), 1);
 eq('shown_units 0 hides the size', rules.shownUnits(game('nba', { shown: 0 }), 'ml'), 0);
+eq('v2.shown_units wins over fallback when present', rules.shownUnits(game('nba', { v2: { shown_units: 0.5 } }), 'ml'), 0.5);
+eq('v2.shown_units 0 hides the size', rules.shownUnits(game('nba', { v2: { shown_units: 0 } }), 'ml'), 0);
 eq('no play side, no size', rules.shownUnits({ sport: 'nba', markets: { ml: { sf: { all: { side: null, units: 2 } } } } }, 'ml'), 0);
 
 console.log('facts');

@@ -96,6 +96,17 @@ class Plumbing(unittest.TestCase):
         self.assertIsNone(L.market_fact(dict(m, umaResolutionStatus="proposed"))["final"])
         self.assertIsNone(L.market_fact(dict(m, outcomePrices='["0.62","0.38"]'))["final"])
 
+    def test_market_fact_accepts_polymarket_v2_resolution_status(self):
+        m = {"slug": "nba-hou-mem-2026-12-18", "sportsMarketType": "moneyline",
+             "outcomes": '["Rockets","Grizzlies"]', "outcomePrices": '["1","0"]',
+             "gameStartTime": "2026-12-19 01:00:00+00", "closedTime": "2026-12-19 03:46:44.249758+00",
+             "closed": True, "version": "v2", "resolutionStatus": "resolved", "umaResolutionStatuses": "[]"}
+        f = L.market_fact(m)
+        self.assertEqual(f["final"], [1.0, 0.0])
+        self.assertEqual(f["closed_at"] - f["gst"], 10004)
+        self.assertIsNone(L.market_fact(dict(m, resolutionStatus="proposed"))["final"])
+        self.assertIsNone(L.market_fact(dict(m, closed=False))["final"])
+
 
 class Ordering(unittest.TestCase):
     def test_same_block_buy_then_sell_nets_flat(self):

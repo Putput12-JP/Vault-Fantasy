@@ -175,7 +175,8 @@ def market_fact(m):
             return []
     outs, prices = arr(m.get("outcomes")), arr(m.get("outcomePrices"))
     final = None
-    if m.get("closed") and (m.get("umaResolutionStatus") or "").lower() == "resolved":
+    res_status = (m.get("resolutionStatus") or m.get("umaResolutionStatus") or "").lower()
+    if m.get("closed") and res_status == "resolved":
         try:
             fp = [float(x) for x in prices]
             if len(fp) == len(outs) and all(x in (0.0, 0.5, 1.0) for x in fp):
