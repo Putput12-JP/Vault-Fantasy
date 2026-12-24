@@ -452,6 +452,56 @@ def maintain_live(data_root, config=None, now=None, environ=None, http=None, del
         _running.release()
 
 
+def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
+    """Between NBA locks: trade any open NFL props or CBB/NBA game lines from v2_plays.json when live is on.
+    Zero Novig API calls when no unhandled multi-sport plays exist in the active window."""
+    e = os.environ if environ is None else environ
+    if not data_root or not live_wanted(e):
+        return None
+    if not _running.acquire(blocking=False):
+        return None
+    tmp = tempfile.mkdtemp(prefix='novig-extra-')
+    try:
+        t = time.time() if now is None else now
+        from . import config as C
+        cfg_path = config if config and os.path.isfile(config) else None
+        cfg = C.load(cfg_path, e)
+        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nfl_prop', 'cbb_book', 'nba_book')):
+            return None
+        st = S.read_remote(data_root)
+        if st is None or not st['live']:
+            return None
+        doc = (fetch or engine.get_json)(engine.PLAYS_URL)
+        extra = P.extra_plays(doc, cfg, t)
+        if not extra:
+            return None
+        live_state = os.path.join(data_root, LIVE_LEDGER)
+        led = L.load(live_state) if os.path.isfile(live_state) else {'rows': {}}
+        todo = []
+        for p in extra:
+            mins = (p['start'] - t) / 60
+            if mins < cfg['min_minutes_before_start'] or mins > cfg['max_hours_before_start'] * 60:
+                continue
+            _, _, _, _, _, _, key_obj = engine._row_meta(p)
+            prev = led['rows'].get(L.key('live', key_obj, p['start']))
+            if prev and (prev.get('unconfirmed') or prev.get('settled') or prev.get('filled') or prev.get('attempts', 0) >= cfg['max_attempts_per_play']):
+                continue
+            todo.append(p)
+        if not todo:
+            return None
+        snap = os.path.join(tmp, 'v2_plays.json')
+        with open(snap, 'w') as f:
+            json.dump(doc, f, separators=(',', ':'))
+        config_live = live_config(cfg_path, tmp, S.unit_of(st, S.read_firestore()), data_root=data_root)
+        lenv = _live_env_for(e, _key_file(e['NOVIG_KEY_PEM'], tmp), st['t'])
+        return run(snap, t, live_state, config_live, live_env=lenv, pool=todo)
+    except BaseException as exc:
+        return 'novig extra skipped %s %s' % (type(exc).__name__, str(exc)[:160])
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+        _running.release()
+
+
 WALLET_FILE = os.path.join('novig', 'wallet.json')        # its own file: a balance read never touches the ledger the orders depend on
 WALLET_S = 15 * 60
 WALLET_JOIN_S = 20
