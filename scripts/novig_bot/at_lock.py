@@ -21,6 +21,7 @@ Each would-buy row in the ledger also carries:
     quote_t    when the bot finished pricing that play against Novig's book
     quote_s    quote_t - poll_t: how long after the lock poll a live order would have gone out
 """
+import json
 import os
 import shutil
 import tempfile

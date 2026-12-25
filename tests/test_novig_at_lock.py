@@ -641,3 +641,26 @@ class RestingMaintenance(unittest.TestCase):
             self.assertIsNotNone(out2)
             (r2,) = L.load(live_state)['rows'].values()
             self.assertEqual((r2['filled'], r2['avg_px'], r2['avg_fee'], r2.get('resting'), r2.get('unconfirmed')), (500, 0.53, 0.0, None, None))
+
+    def test_trade_extra_writes_snapshot_and_calls_run(self):
+        nfl_play = {'id': 'p|nfl-1', 'sport': 'nfl', 'kind': 'prop', 'status': 'open', 'start': START,
+                    'prop': {'name': 'Josh Allen', 'mkt': 'pass_td', 'line': 1.5, 'side': 'over'},
+                    'first': {'price': {'p': 0.56}, 'fairMean': 0.59}}
+        doc = {'plays': {'p|nfl-1': nfl_play}}
+        seen = {}
+        def fake_run(snap, t, state, cfg_live, live_env=None, pool=None):
+            with open(snap) as f:
+                seen['snap'] = json.load(f)
+            seen['pool'] = [p['id'] for p in (pool or [])]
+            return 'novig extra: ok'
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM\n', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}), \
+                 mock.patch.object(at_lock.S, 'read_firestore', return_value=None), \
+                 mock.patch.object(at_lock, 'run', side_effect=fake_run):
+                out = at_lock.trade_extra(d, config='novig-bot/config.json', now=START - 3600, environ=env, fetch=lambda _: doc)
+        self.assertEqual(out, 'novig extra: ok')
+        self.assertEqual(seen['pool'], ['p|nfl-1'])
+        self.assertIn('p|nfl-1', seen['snap']['plays'])
+
