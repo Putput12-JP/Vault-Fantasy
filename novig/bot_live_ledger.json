@@ -20,11 +20,11 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T04:51:33.431Z",
-  "read_at": 1798218501
+  "read_at": 1798218723
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798218501,
+ "last_run": 1798218723,
  "last_skips": [
   {
    "action": "skip",
@@ -48,7 +48,7 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798234260,
-   "t": 1798218501,
+   "t": 1798218723,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   },
@@ -74,7 +74,7 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798234260,
-   "t": 1798218501,
+   "t": 1798218723,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   },
@@ -100,7 +100,7 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798234260,
-   "t": 1798218501,
+   "t": 1798218723,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   }
@@ -857,6 +857,7 @@
    "avg_fee": 0.0,
    "avg_px": 0.6,
    "ceiling_src": "fair",
+   "confirmed": true,
    "cost_usd": 11.21,
    "event_id": "01a27b69-1e75-7413-a11c-9f5c10d1f3fb",
    "fair_buffer": 0.0,
@@ -881,6 +882,7 @@
     "ttl": 7617000
    },
    "order_id": "01a2ade6-f963-71c1-975f-5e137b30ef22",
+   "order_status": "FILLED",
    "outcome_id": "01a2960f-c94b-73b0-a27e-075ac3dea8bc",
    "p_ceiling": 0.609,
    "p_logged": 0.5833,
@@ -894,7 +896,6 @@
     "clientId": "431a2bdc-fb3a-4148-bdb3-bf121be56f8c",
     "orderId": "01a2ade6-f963-71c1-975f-5e137b30ef22"
    },
-   "resting": true,
    "rule": null,
    "side": "over",
    "size_mult": 1.0,
@@ -903,8 +904,7 @@
    "t": 1798213922,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 7617000,
-   "unconfirmed": true
+   "ttl_ms": 7617000
   }
  },
  "skip_log": {
@@ -1102,7 +1102,7 @@
    "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798217098,
-   "last_t": 1798218500,
+   "last_t": 1798218722,
    "line": 3.5,
    "mkt": "rec",
    "name": "RJ Harvey",
@@ -1117,7 +1117,7 @@
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798213918,
-   "last_t": 1798218500,
+   "last_t": 1798218722,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Josh Allen",
@@ -1132,7 +1132,7 @@
    "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798213918,
-   "last_t": 1798218500,
+   "last_t": 1798218722,
    "line": 2.5,
    "mkt": "rec",
    "name": "Courtland Sutton",
@@ -1146,12 +1146,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798218503,
-  "cash_usd": 362.55,
-  "open_exposure_usd": 11.05,
-  "open_positions": 1,
-  "positions_value_usd": 11.04,
-  "resting_orders_usd": 11.21,
+  "at": 1798218725,
+  "cash_usd": 351.34,
+  "open_exposure_usd": 22.25,
+  "open_positions": 2,
+  "positions_value_usd": 22.25,
+  "resting_orders_usd": 0.0,
   "total_equity_usd": 373.59,
   "wallet": "subaccount"
  }
