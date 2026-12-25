@@ -24,12 +24,41 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T20:34:26.774Z",
-  "read_at": 1798235290
+  "read_at": 1798235533
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798235290,
- "last_skips": [],
+ "last_run": 1798235533,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 13.5,
+   "mkt": "ra",
+   "mode": "live",
+   "name": "LeBron James",
+   "play_id": "p|1798236000|nba:1966|ra|13.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798236000,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 1.5,
+   "mkt": "3pm",
+   "mode": "live",
+   "name": "Collin Sexton",
+   "play_id": "p|1798236000|nba:4277811|3pm|1.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798236000,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1413,13 +1442,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798235296,
-  "cash_usd": 346.49,
+  "at": 1798235533,
+  "cash_usd": 329.24,
   "open_exposure_usd": 61.69,
   "open_positions": 5,
   "positions_value_usd": 53.77,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 400.26,
+  "total_equity_usd": 383.02,
   "wallet": "subaccount"
  }
 }
