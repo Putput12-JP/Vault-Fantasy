@@ -2,6 +2,7 @@
  "fills_checked": {
   "01a2960f-c94b-73b0-a27e-075ac3dea8bc": "51807792691",
   "01a29610-57e3-7a00-8c9d-ae21e055b606": "51807792691",
+  "01a29610-a60d-7990-9dc9-489ca65e47e8": "51807792691",
   "01a29700-94ff-7811-8fee-8e8797c498a4": "51807792691",
   "01a29bff-6de9-75c3-875f-eabd00530554": "51162320639",
   "01a29fc2-93e7-7791-9beb-e92902f81737": "51459723051",
@@ -18,11 +19,11 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T04:51:33.431Z",
-  "read_at": 1798216878
+  "read_at": 1798217119
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798216878,
+ "last_run": 1798217119,
  "last_skips": [
   {
    "action": "skip",
@@ -46,7 +47,7 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798234260,
-   "t": 1798216878,
+   "t": 1798217119,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   },
@@ -72,7 +73,7 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798234260,
-   "t": 1798216878,
+   "t": 1798217119,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   }
@@ -1015,11 +1016,26 @@
     "no ask at or under the fair price"
    ]
   },
+  "p|1798234260|12489|rec|3.5|over": {
+   "best_ask": 0.635,
+   "fair_buffer": 0.0,
+   "first_t": 1798217098,
+   "last_t": 1798217098,
+   "line": 3.5,
+   "mkt": "rec",
+   "name": "RJ Harvey",
+   "p_ceiling": 0.6043,
+   "side": "over",
+   "start": 1798234260,
+   "whys": [
+    "no ask at least 2 pt under fair"
+   ]
+  },
   "p|1798234260|4984|pass_td|1.5|over": {
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798213918,
-   "last_t": 1798216877,
+   "last_t": 1798217119,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Josh Allen",
@@ -1034,7 +1050,7 @@
    "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798213918,
-   "last_t": 1798216877,
+   "last_t": 1798217119,
    "line": 2.5,
    "mkt": "rec",
    "name": "Courtland Sutton",
@@ -1048,7 +1064,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798216879,
+  "at": 1798217121,
   "cash_usd": 373.76,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
