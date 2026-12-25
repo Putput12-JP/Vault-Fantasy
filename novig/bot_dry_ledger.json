@@ -1,7 +1,7 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798226374,
+ "last_run": 1798226611,
  "last_skips": [
   {
    "action": "skip",
@@ -19,7 +19,7 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.54,
+   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a0fde3-dfbd-7193-8788-a776b1540c5b",
    "fair_buffer": 0.02,
@@ -40,7 +40,7 @@
    "side": "under",
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "trigger": "preset7",
    "why": "no ask within 2 pt of the fair price"
   },
@@ -60,7 +60,7 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
+   "best_ask": 0.605,
    "ceiling_src": "fair",
    "event_id": "01a0fde3-dfbd-7193-8788-a776b1540c5b",
    "fair_buffer": 0.02,
@@ -81,7 +81,7 @@
    "side": "under",
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "trigger": "preset7",
    "why": "no ask within 2 pt of the fair price"
   },
@@ -115,7 +115,7 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.585,
+   "best_ask": 0.59,
    "ceiling_src": "fair",
    "event_id": "01a0fde3-dfbd-7193-8788-a776b1540c5b",
    "fair_buffer": 0.02,
@@ -136,7 +136,7 @@
    "side": "under",
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "trigger": "preset7",
    "why": "no ask within 2 pt of the fair price"
   },
@@ -160,7 +160,7 @@
    "avg_px": 0.525,
    "best_ask": "0.525",
    "ceiling_src": "fair",
-   "cost_usd": 5.32,
+   "cost_usd": 5.3,
    "event_id": "01a0fde3-dfbd-7193-8788-a776b1540c5b",
    "fair_buffer": 0.02,
    "fee_coef": 0.03,
@@ -179,13 +179,13 @@
    "p_logged": 0.5327,
    "play_id": "p|1798227000|nba:4065648|pts|28.5|under",
    "price": "0.525",
-   "qty": 1000,
+   "qty": 995,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "tif": "IOC",
    "trigger": "preset7",
    "why": "already bought another prop on this player tonight"
@@ -221,10 +221,10 @@
    "size_mult": 1.5,
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 505000,
+   "ttl_ms": 268000,
    "why": "2 plays already bought in this game"
   },
   {
@@ -258,10 +258,10 @@
    "size_mult": 1.0,
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 505000,
+   "ttl_ms": 268000,
    "why": "2 plays already bought in this game"
   },
   {
@@ -295,10 +295,10 @@
    "size_mult": 1.0,
    "sport": "nba",
    "start": 1798227000,
-   "t": 1798226374,
+   "t": 1798226611,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 505000,
+   "ttl_ms": 268000,
    "why": "2 plays already bought in this game"
   }
  ],
@@ -1818,10 +1818,10 @@
    ]
   },
   "p|1798227000|nba:4065648|pa|35.5|under": {
-   "best_ask": 0.54,
+   "best_ask": 0.555,
    "fair_buffer": 0.02,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 35.5,
    "mkt": "pa",
    "name": "Jayson Tatum",
@@ -1837,7 +1837,7 @@
    "best_ask": "0.525",
    "fair_buffer": 0.02,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 28.5,
    "mkt": "pts",
    "name": "Jayson Tatum",
@@ -1851,10 +1851,10 @@
    ]
   },
   "p|1798227000|nba:4065804|pr|8.5|under": {
-   "best_ask": 0.615,
+   "best_ask": 0.605,
    "fair_buffer": 0.02,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 8.5,
    "mkt": "pr",
    "name": "Sam Hauser",
@@ -1870,7 +1870,7 @@
    "best_ask": "0.515",
    "fair_buffer": 0.0,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 8.5,
    "mkt": "reb",
    "name": "Bam Adebayo",
@@ -1887,7 +1887,7 @@
    "best_ask": "0.535",
    "fair_buffer": 0.0,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 2.5,
    "mkt": "3pm",
    "name": "Payton Pritchard",
@@ -1902,7 +1902,7 @@
   },
   "p|1798227000|nba:4351852|pa|6.5|under": {
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 6.5,
    "mkt": "pa",
    "name": "Mitchell Robinson",
@@ -1914,7 +1914,7 @@
   },
   "p|1798227000|nba:4351852|pra|13.5|under": {
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 13.5,
    "mkt": "pra",
    "name": "Mitchell Robinson",
@@ -1925,10 +1925,10 @@
    ]
   },
   "p|1798227000|nba:4351852|reb|7.5|under": {
-   "best_ask": 0.585,
+   "best_ask": 0.59,
    "fair_buffer": 0.02,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 7.5,
    "mkt": "reb",
    "name": "Mitchell Robinson",
@@ -1942,7 +1942,7 @@
   },
   "p|1798227000|nba:4601025|3pm|1.5|under": {
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Pelle Larsson",
@@ -1956,7 +1956,7 @@
    "best_ask": "0.570",
    "fair_buffer": 0.0,
    "first_t": 1798226127,
-   "last_t": 1798226371,
+   "last_t": 1798226608,
    "line": 3.5,
    "mkt": "reb",
    "name": "Pelle Larsson",
