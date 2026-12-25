@@ -22,39 +22,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T20:34:26.774Z",
-  "read_at": 1798233036
+  "read_at": 1798234793
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798233036,
- "last_skips": [
-  {
-   "action": "skip",
-   "best_ask": 0.64,
-   "ceiling_src": "fair",
-   "event_id": "01a27b69-1efc-72e1-8a9e-e9a12544e86b",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "kind": "prop",
-   "line": 3.5,
-   "market_id": "01a29610-a60d-7990-9dc9-488e0bad0af8",
-   "min_edge": 0.02,
-   "mkt": "rec",
-   "mode": "live",
-   "name": "RJ Harvey",
-   "outcome_id": "01a29610-a60d-7990-9dc9-489ca65e47e8",
-   "p_ceiling": 0.6043,
-   "p_logged": 0.6109,
-   "play_id": "p|1798234260|12489|rec|3.5|over",
-   "rule": null,
-   "side": "over",
-   "sport": "nfl",
-   "start": 1798234260,
-   "t": 1798233036,
-   "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
-  }
- ],
+ "last_run": 1798234793,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -752,11 +725,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.615,
    "ceiling_src": "fair",
-   "cost_usd": 11.2,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a27b69-1efc-72e1-8a9e-e9a12544e86b",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1821,
+   "filled": 0,
    "http": 201,
    "kind": "prop",
    "limit": 0.615,
@@ -776,6 +750,7 @@
     "ttl": 12823000
    },
    "order_id": "01a2ae57-c886-7e82-b625-6916ace92f13",
+   "order_status": "CANCELED",
    "outcome_id": "01a29700-94ff-7811-8fee-8e8797c498a4",
    "p_ceiling": 0.6172,
    "p_logged": 0.6212,
@@ -789,7 +764,6 @@
     "clientId": "9de2eb05-c94e-4511-bb2c-1c647d809556",
     "orderId": "01a2ae57-c886-7e82-b625-6916ace92f13"
    },
-   "resting": true,
    "rule": null,
    "side": "under",
    "size_mult": 1.0,
@@ -798,8 +772,7 @@
    "t": 1798221316,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 12823000,
-   "unconfirmed": true
+   "ttl_ms": 12823000
   },
   "live|2026-12-25|dylan harper|pr|23.5|under": {
    "action": "order",
@@ -1063,6 +1036,7 @@
    "p_ceiling": 0.609,
    "p_logged": 0.5833,
    "play_id": "p|1798221660|12482|rec|2.5|over",
+   "pnl_usd": 7.472,
    "poll_t": 1798213918,
    "price": "0.600",
    "qty": 1868,
@@ -1072,7 +1046,10 @@
     "clientId": "431a2bdc-fb3a-4148-bdb3-bf121be56f8c",
     "orderId": "01a2ade6-f963-71c1-975f-5e137b30ef22"
    },
+   "result": "won",
    "rule": null,
+   "settled": true,
+   "settled_at": 1798234794,
    "side": "over",
    "size_mult": 1.0,
    "sport": "nfl",
@@ -1322,13 +1299,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798233037,
+  "at": 1798234794,
   "cash_usd": 357.99,
   "open_exposure_usd": 33.09,
   "open_positions": 3,
-  "positions_value_usd": 24.07,
-  "resting_orders_usd": 11.2,
-  "total_equity_usd": 382.06,
+  "positions_value_usd": 25.2,
+  "resting_orders_usd": 0.0,
+  "total_equity_usd": 383.18,
   "wallet": "subaccount"
  }
 }
