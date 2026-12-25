@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-25T17:38:14Z",
- "generated_ct": "Fri Dec 25, 11:38 AM CT",
+ "generated": "2026-12-25T18:08:24Z",
+ "generated_ct": "Fri Dec 25, 12:08 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 10888,
- "pending": 341,
+ "ledger_rows": 10890,
+ "pending": 343,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 857,
@@ -786,44 +786,6 @@
    "today": [
     {
      "rule": "nfl_prop_under_us_book",
-     "key": "nfl:3634|rec_yd|2026w16|under",
-     "game": "Kalif Raymond (CHI WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 26.5 Receiving yards",
-     "line": 26.5,
-     "book": "BetMGM",
-     "price": -111,
-     "fired_ct": "Wed Dec 23, 12:07 PM CT",
-     "fired_utc": "2026-12-23T18:07:56Z",
-     "hours_before": 47.87,
-     "expires_ct": "Fri Dec 25, 12:00 PM CT",
-     "start_utc": "2026-12-25T18:00:00Z",
-     "price_to_beat": 146
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:12534|rec_yd|2026w16|under",
-     "game": "Kyle Monangai (CHI RB)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 7.5 Receiving yards",
-     "line": 7.5,
-     "book": "DraftKings",
-     "price": -120,
-     "fired_ct": "Thu Dec 24, 2:36 PM CT",
-     "fired_utc": "2026-12-24T20:36:45Z",
-     "hours_before": 21.39,
-     "expires_ct": "Fri Dec 25, 12:00 PM CT",
-     "start_utc": "2026-12-25T18:00:00Z",
-     "price_to_beat": 146
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
      "key": "nfl:11637|rec|2026w15|under",
      "game": "Keon Coleman (BUF WR)",
      "sport": "nfl",
@@ -1175,9 +1137,9 @@
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
    "cbb": "Wed Dec 23, 6:38 PM CT",
-   "cfb": "Fri Dec 25, 11:37 AM CT",
-   "nba": "Fri Dec 25, 11:37 AM CT",
-   "nfl": "Fri Dec 25, 11:21 AM CT"
+   "cfb": "Fri Dec 25, 12:07 PM CT",
+   "nba": "Fri Dec 25, 12:07 PM CT",
+   "nfl": "Fri Dec 25, 12:01 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
