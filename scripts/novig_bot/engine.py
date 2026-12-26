@@ -153,6 +153,9 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
     f = play.get('first') or {}
     fair = f['fair'] if f.get('fair') is not None else (f['m6Fair'] if f.get('m6Fair') is not None else f.get('fairMean'))
+    sharp_fair = f.get('fairMean')
+    if isinstance(fair, (int, float)) and isinstance(sharp_fair, (int, float)) and 0 < sharp_fair < fair:
+        fair = sharp_fair
     base_fair, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     tc = (cfg.get('triggers') or {}).get(trg) or {}
     raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)

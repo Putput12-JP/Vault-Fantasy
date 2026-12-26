@@ -467,7 +467,7 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         from . import config as C
         cfg_path = config if config and os.path.isfile(config) else None
         cfg = C.load(cfg_path, e)
-        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nfl_prop', 'cbb_book', 'nba_book')):
+        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nfl_prop', 'cbb_book', 'nba_book', 'cfb_book')):
             return None
         st = S.read_remote(data_root)
         if st is None or not st['live']:

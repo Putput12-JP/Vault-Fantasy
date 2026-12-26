@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from scripts.polymarket_bot.match import norm_name
 
-LEAGUE = {'nba': 'NBA', 'nfl': 'NFL', 'cbb': 'NCAAB'}
+LEAGUE = {'nba': 'NBA', 'nfl': 'NFL', 'cbb': 'NCAAB', 'cfb': 'NCAAF'}
 STAT_TYPE = {'pts': 'POINTS', 'reb': 'REBOUNDS', 'ast': 'ASSISTS', '3pm': 'THREE_POINTERS_MADE', 'pra': 'POINTS_REBOUNDS_ASSISTS',
              'pr': 'POINTS_REBOUNDS', 'pa': 'POINTS_ASSISTS', 'ra': 'REBOUNDS_ASSISTS', 'stl': 'STEALS', 'blk': 'BLOCKS'}
 NFL_STAT_TYPE = {
