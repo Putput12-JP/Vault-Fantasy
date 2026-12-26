@@ -26,12 +26,27 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798255422
+  "read_at": 1798255661
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798255422,
- "last_skips": [],
+ "last_run": 1798255661,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 44.5,
+   "mkt": "pra",
+   "mode": "live",
+   "name": "Nikola Jokic",
+   "play_id": "p|1798255800|nba:3112335|pra|44.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798255800,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1547,13 +1562,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798255428,
+  "at": 1798255662,
   "cash_usd": 343.68,
   "open_exposure_usd": 26.3,
   "open_positions": 2,
-  "positions_value_usd": 26.3,
+  "positions_value_usd": 25.51,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 369.98,
+  "total_equity_usd": 369.18,
   "wallet": "subaccount"
  }
 }
