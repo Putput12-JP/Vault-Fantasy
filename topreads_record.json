@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-26T21:28:19Z",
- "generated_ct": "Sat Dec 26, 3:28 PM CT",
+ "generated": "2026-12-26T21:38:23Z",
+ "generated_ct": "Sat Dec 26, 3:38 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11001,
- "pending": 336,
+ "ledger_rows": 11002,
+ "pending": 337,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 868,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6872,
-  "markets": 3436,
+  "rows": 6874,
+  "markets": 3437,
   "record": {
    "n": 3243,
    "w": 1658,
@@ -786,44 +786,6 @@
    "today": [
     {
      "rule": "nfl_prop_under_us_book",
-     "key": "nfl:11762|rec|2026w16|under",
-     "game": "Anthony Gould (IND WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec",
-     "side": "under",
-     "side_label": "Under 2.5 Receptions",
-     "line": 2.5,
-     "book": "BetMGM",
-     "price": 105,
-     "fired_ct": "Wed Dec 23, 11:37 AM CT",
-     "fired_utc": "2026-12-23T17:37:59Z",
-     "hours_before": 75.87,
-     "expires_ct": "Sat Dec 26, 3:30 PM CT",
-     "start_utc": "2026-12-26T21:30:00Z",
-     "price_to_beat": 147
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:13333|rec_yd|2026w16|under",
-     "game": "Deion Burks (IND WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 5.5 Receiving yards",
-     "line": 5.5,
-     "book": "BetMGM",
-     "price": -115,
-     "fired_ct": "Fri Dec 25, 3:36 PM CT",
-     "fired_utc": "2026-12-25T21:36:55Z",
-     "hours_before": 23.88,
-     "expires_ct": "Sat Dec 26, 3:30 PM CT",
-     "start_utc": "2026-12-26T21:30:00Z",
-     "price_to_beat": 147
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
      "key": "nfl:2449|rec|2026w16|under",
      "game": "Stefon Diggs (WAS WR)",
      "sport": "nfl",
@@ -903,25 +865,6 @@
     "need_days": 8
    },
    "today": [
-    {
-     "rule": "behind_spread_24h",
-     "key": "nfl:291060|sp|home",
-     "game": "CIN @ IND",
-     "sport": "nfl",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "IND +7.5",
-     "line": 7.5,
-     "book": "BetRivers",
-     "price": -109,
-     "fired_ct": "Tue Dec 22, 8:05 PM CT",
-     "fired_utc": "2026-12-23T02:05:45Z",
-     "hours_before": 91.4,
-     "expires_ct": "Sat Dec 26, 3:30 PM CT",
-     "start_utc": "2026-12-26T21:30:00Z",
-     "price_to_beat": 102
-    },
     {
      "rule": "behind_spread_24h",
      "key": "nfl:291064|sp|away",
@@ -1081,8 +1024,8 @@
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
    "cbb": "Wed Dec 23, 6:38 PM CT",
-   "cfb": "Sat Dec 26, 3:27 PM CT",
-   "nba": "Sat Dec 26, 3:27 PM CT",
+   "cfb": "Sat Dec 26, 3:37 PM CT",
+   "nba": "Sat Dec 26, 3:37 PM CT",
    "nfl": "Sat Dec 26, 3:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
