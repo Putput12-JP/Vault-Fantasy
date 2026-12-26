@@ -20,6 +20,7 @@
   "01a2a240-a94f-7dd0-bda6-30c340bca5b5": "51459723051",
   "01a2a3d9-1999-7520-b4dc-1c4fd21d7662": "51459723051",
   "01a2a658-803a-7b83-8c30-ac1318731a57": "51849794149",
+  "01a2a80a-8502-7730-beb9-c3ac1bf69a7d": "51969097510",
   "01a2a9f3-80a4-7d83-a48a-b127e4e91671": "51807792691",
   "01a2aacb-40cb-7093-80e4-33167d59c421": "51849794149",
   "01a2b362-db35-7012-ad3d-951c84b1388a": "51969097510"
@@ -27,12 +28,39 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798316988
+  "read_at": 1798318300
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798316988,
- "last_skips": [],
+ "last_run": 1798318300,
+ "last_skips": [
+  {
+   "action": "skip",
+   "best_ask": 0.57,
+   "ceiling_src": "fair",
+   "event_id": "01a27b69-1fe4-79e3-bd7a-0c4a3401cbc2",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "kind": "prop",
+   "line": 0.5,
+   "market_id": "01a2a80a-8502-7730-beb9-c39737d83707",
+   "min_edge": 0.02,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Deion Burks",
+   "outcome_id": "01a2a80a-8502-7730-beb9-c3ac1bf69a7d",
+   "p_ceiling": 0.5426,
+   "p_logged": 0.5556,
+   "play_id": "p|1798320600|13333|rec|0.5|over",
+   "rule": null,
+   "side": "over",
+   "sport": "nfl",
+   "start": 1798320600,
+   "t": 1798318300,
+   "trigger": "nfl_prop",
+   "why": "no ask at least 2 pt under fair"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1609,17 +1637,32 @@
    "whys": [
     "no ask at least 2 pt under fair"
    ]
+  },
+  "p|1798320600|13333|rec|0.5|over": {
+   "best_ask": 0.57,
+   "fair_buffer": 0.0,
+   "first_t": 1798318300,
+   "last_t": 1798318300,
+   "line": 0.5,
+   "mkt": "rec",
+   "name": "Deion Burks",
+   "p_ceiling": 0.5426,
+   "side": "over",
+   "start": 1798320600,
+   "whys": [
+    "no ask at least 2 pt under fair"
+   ]
   }
  },
  "v": 1,
  "wallet": {
-  "at": 1798316989,
-  "cash_usd": 333.37,
-  "open_exposure_usd": 10.31,
-  "open_positions": 1,
-  "positions_value_usd": 10.31,
+  "at": 1798318302,
+  "cash_usd": 352.64,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 343.68,
+  "total_equity_usd": 352.64,
   "wallet": "subaccount"
  }
 }
