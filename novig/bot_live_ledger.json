@@ -26,27 +26,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798255661
+  "read_at": 1798306629
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798255661,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 44.5,
-   "mkt": "pra",
-   "mode": "live",
-   "name": "Nikola Jokic",
-   "play_id": "p|1798255800|nba:3112335|pra|44.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798255800,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  }
- ],
+ "last_run": 1798306629,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -775,6 +760,7 @@
    "p_ceiling": 0.512,
    "p_logged": 0.5122,
    "play_id": "p|1798246800|nba:4397002|pra|26.5|under",
+   "pnl_usd": -10.78,
    "poll_t": 1798246253,
    "price": "0.490",
    "qty": 2261,
@@ -784,7 +770,10 @@
     "clientId": "98671be0-d34c-4ef7-a744-d8dbed169e1a",
     "orderId": "01a2afd4-6116-7e90-b2bc-737f731b410e"
    },
+   "result": "lost",
    "rule": "nba-7preset",
+   "settled": true,
+   "settled_at": 1798306629,
    "side": "under",
    "size_mult": 1.0,
    "sport": "nba",
@@ -1185,6 +1174,7 @@
    "p_ceiling": 0.5238,
    "p_logged": 0.5192,
    "play_id": "p|1798255800|nba:3112335|pra|44.5|under",
+   "pnl_usd": -15.7557,
    "poll_t": 1798255414,
    "price": "0.490",
    "qty": 3167,
@@ -1194,7 +1184,10 @@
     "clientId": "18a0c914-c990-4edc-8dd0-8f72dccfd68d",
     "orderId": "01a2b060-32e5-7101-8595-367f0c42449e"
    },
+   "result": "lost",
    "rule": "nba-m6-edge",
+   "settled": true,
+   "settled_at": 1798306629,
    "side": "under",
    "size_mult": 1.5,
    "sport": "nba",
@@ -1562,13 +1555,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798255662,
+  "at": 1798306629,
   "cash_usd": 343.68,
-  "open_exposure_usd": 26.3,
-  "open_positions": 2,
-  "positions_value_usd": 25.51,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 369.18,
+  "total_equity_usd": 343.68,
   "wallet": "subaccount"
  }
 }
