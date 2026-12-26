@@ -17,8 +17,9 @@ DEFAULTS = {
     'bankroll_usd': 1000.0,
     'unit_pct': 0.01,
     'equity_unit_pct': None,
-    'edge_sizing': {'enabled': False, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0, 'overlap_min_edge': 0.015},
-    'maker': {'enabled': False, 'max_over_ceiling': 0.02, 'cancel_before_start_s': 120, 'min_ttl_s': 60},
+    'edge_sizing': {'enabled': False, 't15': 0.03, 't20': 0.05, 'max_mult': 2.0, 'overlap_min_edge': 0.015,
+                    'clv_gate_min_n': 0, 'clv_gate_min_clv': 0.015, 'require_sharp_confirm': False},
+    'maker': {'enabled': False, 'max_over_ceiling': 0.02, 'cancel_before_start_s': 120, 'min_ttl_s': 60, 'adverse_drop_tol': 0.005},
     'caps_units': {'per_play': 1.0, 'per_market': 1.0, 'per_night': float(NIGHT_PLAYS), 'per_night_profit_max': None, 'open': float(NIGHT_PLAYS), 'daily_loss_stop': 3.0},
     # Only m6_edge and preset7 trade. rule_c and reb_a were retired 2026-12-19: the keys stay so an old config loads, but polymarket_bot.feed.RETIRED_TRIGGERS keeps them off even if a file says enabled.
     'triggers': {

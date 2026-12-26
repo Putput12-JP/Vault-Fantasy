@@ -314,8 +314,37 @@ def _live_env_for(e, key_path, settings_t=0):
             'NOVIG_RUN_ID': e.get('GITHUB_RUN_ID', ''), 'NOVIG_SETTINGS_T': str(settings_t)}
 
 
-def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, delete=None, sleep=time.sleep):
-    """Cancel resting PO orders (when live is off or inside cancel_before_start_s) and reconcile unconfirmed live rows.
+def _adverse_resting_reasons(unconf, cfg, now, fetch=None):
+    """Check free public Novig book on open resting PO orders; flag any whose market midpoint dropped below our resting bid by > adverse_drop_tol."""
+    from . import markets as M
+    tol = float((cfg.get('maker') or {}).get('adverse_drop_tol', 0.005))
+    getter = fetch or get_json
+    reasons = {}
+    for r in unconf:
+        if r.get('tif') != 'PO' or not r.get('order_id') or not r.get('market_id') or not r.get('outcome_id'):
+            continue
+        our_bid = float(r.get('limit') or r.get('price') or 0)
+        if our_bid <= 0 or (r.get('start') or 0) <= now:
+            continue
+        try:
+            bk = getter('%s/v3/public/markets/%s/book' % (HOST, r['market_id']))
+            orders = (bk or {}).get('orders') or {}
+            buy_id = r['outcome_id']
+            other_ids = [oid for oid in orders.keys() if oid != buy_id]
+            asks = M.ask_levels(bk, other_ids[0]) if other_ids else []
+            bids = [float(o['price']) for o in (orders.get(buy_id) or []) if o.get('price') is not None]
+            best_ask = float(asks[0][0]) if asks else None
+            best_bid = max(bids) if bids else None
+            mid = (best_ask + best_bid) / 2.0 if (best_ask is not None and best_bid is not None) else best_ask
+            if mid is not None and (mid < our_bid - tol - 1e-9 or (best_ask is not None and best_ask < our_bid - 1e-9)):
+                reasons[r['order_id']] = 'adverse_price(mid=%.3f<bid=%.3f)' % (mid, our_bid)
+        except Exception:
+            continue
+    return reasons
+
+
+def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, delete=None, sleep=time.sleep, book_fetch=None):
+    """Cancel resting PO orders (when live is off, inside cancel_before_start_s, or adverse market move) and reconcile unconfirmed live rows.
     Caller must hold _running and own tmp. Returns (canceled, confirmed) or None when nothing needed a signed call."""
     live_state = os.path.join(data_root, LIVE_LEDGER)
     if not os.path.isfile(live_state):
@@ -328,7 +357,9 @@ def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, dele
     cfg = C.load(config if config and os.path.isfile(config) else None, e)
     cancel_s = int((cfg.get('maker') or {}).get('cancel_before_start_s', 120))
     live_off = bool(cfg.get('kill_switch')) or (st is not None and not st['live'])
-    need_cancel = [r for r in unconf if r.get('tif') == 'PO' and r.get('order_id') and (live_off or now >= (r.get('start') or 0) - cancel_s)]
+    adverse = _adverse_resting_reasons(unconf, cfg, now, fetch=book_fetch) if not live_off else {}
+    need_cancel = [r for r in unconf if r.get('tif') == 'PO' and r.get('order_id')
+                   and (live_off or now >= (r.get('start') or 0) - cancel_s or r['order_id'] in adverse)]
     need_rec = [r for r in unconf if (r.get('order_id') and (not r.get('resting') or now >= (r.get('start') or 0) - cancel_s))
                 or (not r.get('order_id') and now - (r.get('t') or now) >= engine.UNKNOWN_WAIT_S)]
     if not need_cancel and not need_rec:
@@ -342,7 +373,7 @@ def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, dele
     from . import exec_live
     reader = Reader(lenv, http)
     cl = exec_live.client(lenv)
-    nc = engine.cancel_resting(led, cl, HOST, reader, cfg, now, halted=live_off, delete=delete, sleep=sleep, state_path=live_state) if need_cancel else 0
+    nc = engine.cancel_resting(led, cl, HOST, reader, cfg, now, halted=live_off, delete=delete, sleep=sleep, state_path=live_state, force_reasons=adverse) if need_cancel else 0
     nr = engine.reconcile(led, reader, sleep=sleep, now=now) if not reader.blocked else 0
     if reader.blocked and not led.get('blocked'):
         led['blocked'] = {'code': reader.blocked, 'at': int(now), 'run': lenv.get('NOVIG_RUN_ID')}
@@ -422,9 +453,9 @@ def start(plays_path, poll_t, data_root, workspace):
     return th
 
 
-def maintain_live(data_root, config=None, now=None, environ=None, http=None, delete=None, sleep=time.sleep):
-    """Between locks (including after the last game tips or when live is turned off): cancel resting PO orders past T-2m or halted, and reconcile
-    unconfirmed live rows so last-wave fills don't stay stuck until the next evening. Zero Novig calls when nothing is unconfirmed."""
+def maintain_live(data_root, config=None, now=None, environ=None, http=None, delete=None, sleep=time.sleep, book_fetch=None):
+    """Between locks (including after the last game tips or when live is turned off): cancel resting PO orders past T-2m, halted, or on adverse price moves,
+    and reconcile unconfirmed live rows so last-wave fills don't stay stuck until the next evening. Zero Novig calls when nothing is unconfirmed."""
     e = os.environ if environ is None else environ
     now = time.time() if now is None else now
     if not data_root or not (e.get('NOVIG_KEY_ID') and (e.get('NOVIG_KEY_PEM') or '').strip()):
@@ -441,7 +472,7 @@ def maintain_live(data_root, config=None, now=None, environ=None, http=None, del
     try:
         st = S.read_remote(data_root)
         tmp = tempfile.mkdtemp(prefix='novig-maint-')
-        res = _maintain_resting_locked(data_root, config, now, e, st, tmp, http=http, delete=delete, sleep=sleep)
+        res = _maintain_resting_locked(data_root, config, now, e, st, tmp, http=http, delete=delete, sleep=sleep, book_fetch=book_fetch)
         if not res or (res[0] == 0 and res[1] == 0):
             return None
         return 'novig maintain: canceled %d resting, confirmed %d' % res

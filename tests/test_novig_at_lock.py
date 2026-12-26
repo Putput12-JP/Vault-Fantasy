@@ -681,4 +681,46 @@ class RestingMaintenance(unittest.TestCase):
             (r,) = L.load(live_state)['rows'].values()
             self.assertEqual((r['close_px'], r['close_src']), (0.55, 'novig_book'))
 
+    def test_maintain_live_cancels_on_adverse_price_drop(self):
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        pem = ed25519.Ed25519PrivateKey.generate().private_bytes(
+            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()).decode()
+        env = {'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': pem, 'NOVIG_ALLOW_PRODUCTION': '1', 'GITHUB_RUN_ID': 'r1'}
+        deleted = []
+        class Resp200:
+            status_code = 200
+            def json(self): return {'status': 'CANCELED'}
+        def fake_http(method, url, headers, data):
+            if '/v3/orders/o-adv' in url:
+                return 200, {'orderId': 'o-adv', 'status': 'CANCELED', 'qty': 500, 'remaining': 500}
+            return 200, {'items': []}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            live_state = os.path.join(d, at_lock.LIVE_LEDGER)
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|a a|pts|24.5|over': {
+                    'mode': 'live', 'play_id': 'p1', 'name': 'A A', 'mkt': 'pts', 'line': 24.5, 'side': 'over',
+                    'start': START, 'tif': 'PO', 'order_id': 'o-adv', 'market_id': 'm-adv', 'outcome_id': 'o-buy',
+                    'limit': 0.55, 'qty': 500, 'filled': 500, 'unconfirmed': True, 'resting': True
+                }
+            }})
+            # 1) Healthy book (mid 0.56 >= bid 0.55) far from tip -> NOT canceled
+            bk_ok = {'orders': {'o-buy': [{'price': '0.550', 'qty': 500}], 'o-other': [{'price': '0.430', 'qty': 500}]}}
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out0 = at_lock.maintain_live(d, now=START - 1800, environ=env, http=fake_http,
+                                             delete=lambda u, **k: deleted.append(u) or Resp200(), sleep=lambda _: None, book_fetch=lambda _u: bk_ok)
+            self.assertIsNone(out0)
+            self.assertEqual(len(deleted), 0)
+            # 2) Adverse book move (other bid 0.47 -> ask 0.53; our side bid 0.51 -> mid 0.52 < 0.55) -> CANCELED immediately!
+            bk_bad = {'orders': {'o-buy': [{'price': '0.510', 'qty': 500}], 'o-other': [{'price': '0.470', 'qty': 500}]}}
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out1 = at_lock.maintain_live(d, now=START - 1800, environ=env, http=fake_http,
+                                             delete=lambda u, **k: deleted.append(u) or Resp200(), sleep=lambda _: None, book_fetch=lambda _u: bk_bad)
+            self.assertIn('canceled 1 resting', out1)
+            self.assertEqual(len(deleted), 1)
+            (r1,) = L.load(live_state)['rows'].values()
+            self.assertIn('adverse_price', r1.get('cancel_reason', ''))
+
+
 

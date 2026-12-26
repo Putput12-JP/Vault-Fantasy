@@ -293,7 +293,8 @@ class Decide(unittest.TestCase):
         self.assertEqual((cfg['triggers']['preset7']['fair_buffer'], cfg['triggers']['preset7']['min_edge']), (0.0, 0.02))
         self.assertTrue(cfg['triggers']['cfb_book']['enabled'])
         self.assertEqual(cfg['equity_unit_pct'], 0.03)
-        self.assertFalse(cfg['edge_sizing']['enabled'])
+        self.assertTrue(cfg['edge_sizing']['enabled'])
+        self.assertEqual((cfg['edge_sizing']['clv_gate_min_n'], cfg['edge_sizing']['clv_gate_min_clv'], cfg['edge_sizing']['require_sharp_confirm']), (30, 0.015, True))
         self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 10.0, 10.0))
         self.assertNotIn('ast', cfg['triggers']['m6_edge']['markets'])
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
@@ -383,6 +384,25 @@ class Decide(unittest.TestCase):
             self.assertEqual(len(M.find_game_markets(ev_cbb, [mk_cbb], gm_cbb, title='North Carolina +3.5')), 1)
         finally:
             CFG = keep
+
+    def test_clv_gated_edge_sizing(self):
+        cfg = C.load('novig-bot/config.json', {})
+        p_sharp = play(p=0.50); p_sharp['first']['fair'] = 0.57; p_sharp['first']['fairMean'] = 0.58
+        p_nosharp = play(p=0.50); p_nosharp['first']['fair'] = 0.57
+        lvls = [(0.52, 100000)]   # +5% net edge (0.57 - 0.52) with 0 fee -> 2.0x when unlocked
+        # 1) Empty / <30 fills -> gate closed -> flat 1.0x
+        led_small = {'rows': {f'k{i}': {'mode': 'live', 'filled': 100, 'avg_px': 0.50, 'avg_fee': 0.0, 'close_px': 0.53} for i in range(29)}}
+        self.assertFalse(engine.clv_gate_open(cfg, led_small, 'live'))
+        self.assertEqual(engine.edge_mult(cfg, p_sharp, 'fair', 0.57, lvls, lambda _p: 0.0, led=led_small, mode='live'), 1.0)
+        # 2) 30 fills with +1.0% avg CLV (< 1.5%) -> gate stays closed -> 1.0x
+        led_low = {'rows': {f'k{i}': {'mode': 'live', 'filled': 100, 'avg_px': 0.50, 'avg_fee': 0.0, 'close_px': 0.505} for i in range(30)}}
+        self.assertFalse(engine.clv_gate_open(cfg, led_low, 'live'))
+        self.assertEqual(engine.edge_mult(cfg, p_sharp, 'fair', 0.57, lvls, lambda _p: 0.0, led=led_low, mode='live'), 1.0)
+        # 3) 30 fills with +2.0% avg CLV (>= 1.5%) -> gate OPENS: 2.0x on sharp-confirmed play, still 1.0x when fairMean absent!
+        led_ok = {'rows': {f'k{i}': {'mode': 'live', 'filled': 100, 'avg_px': 0.50, 'avg_fee': 0.0, 'close_px': 0.51} for i in range(30)}}
+        self.assertTrue(engine.clv_gate_open(cfg, led_ok, 'live'))
+        self.assertEqual(engine.edge_mult(cfg, p_sharp, 'fair', 0.57, lvls, lambda _p: 0.0, led=led_ok, mode='live'), 2.0)
+        self.assertEqual(engine.edge_mult(cfg, p_nosharp, 'fair', 0.57, lvls, lambda _p: 0.0, led=led_ok, mode='live'), 1.0)
 
 
     def test_profit_unlocked_night_cap(self):

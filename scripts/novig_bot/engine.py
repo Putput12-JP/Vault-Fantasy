@@ -178,19 +178,19 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     if not levels:
         return dict(row, action='skip', why='no ask (book empty or one-sided)')
     stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0))
-    mult = edge_mult(cfg, play, ceiling_src, base_fair, levels, fee_fn)
+    mult = edge_mult(cfg, play, ceiling_src, base_fair, levels, fee_fn, led=led, mode=mode)
     stake *= mult
     # plan_fill works in price units per $1 contract; a Novig contract pays 1 cent, so dollars x 100 in, and dollars = units / 100 out.
     qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if not why and mult > 1.0 and ceiling_src == 'fair':
-        eff_mult = edge_mult(cfg, play, ceiling_src, base_fair, [(avg, qty)], lambda _p: fee)
+        eff_mult = edge_mult(cfg, play, ceiling_src, base_fair, [(avg, qty)], lambda _p: fee, led=led, mode=mode)
         if eff_mult < mult:
             mult = eff_mult
             stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult
             qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why:
         maker_cap = min(ceiling, base_fair) if ceiling_src == 'fair' else ceiling
-        mk_ord = plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now)
+        mk_ord = plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now, led=led, mode=mode)
         if mk_ord:
             return dict(row, **mk_ord)
         if ceiling_src == 'fair':
@@ -205,7 +205,7 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
                 cost_usd=round(qty * (avg + fee) / 100, 2))
 
 
-def plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now):
+def plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now, led=None, mode='live'):
     """Post-Only (PO) resting maker bid fallback when best ask sits slightly above maker_cap (never above base_fair). Zero taker fee, exchange-side ttl auto-expires at T-2m."""
     mc = cfg.get('maker') or {}
     if not mc.get('enabled') or not levels:
@@ -226,7 +226,7 @@ def plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, 
     px_f = float(px)
     if not (cfg['min_price'] <= px_f <= cfg['max_price']) or px_f >= best_ask - 1e-9:
         return None
-    mult = edge_mult(cfg, play, ceiling_src, base_fair, [(px_f, 1e9)], lambda _p: 0.0)
+    mult = edge_mult(cfg, play, ceiling_src, base_fair, [(px_f, 1e9)], lambda _p: 0.0, led=led, mode=mode)
     stake = min(cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult, room)
     qty = int(stake * 100 / px_f)
     cost = round(qty * px_f / 100, 2)
@@ -236,10 +236,34 @@ def plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, 
             'size_mult': mult, 'qty': qty, 'limit': px_f, 'price': px, 'avg_px': round(px_f, 4), 'avg_fee': 0.0, 'cost_usd': cost}
 
 
-def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn):
-    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x). 1.5x at t15+ net edge or M6+7-Preset overlap with >= overlap_min_edge; max_mult at t20+ net edge."""
+def clv_gate_open(cfg, led, mode):
+    """True when realized CLV over live/mode filled rows meets clv_gate_min_n and clv_gate_min_clv (or gate is disabled via min_n <= 0)."""
+    es = cfg.get('edge_sizing') or {}
+    min_n = int(es.get('clv_gate_min_n') or 0)
+    if min_n <= 0:
+        return True
+    min_clv = float(es.get('clv_gate_min_clv', 0.015))
+    clvs = []
+    for r in ((led or {}).get('rows') or {}).values():
+        if r.get('mode') != mode or not (r.get('filled') or 0) or r.get('failed') or r.get('unconfirmed'):
+            continue
+        cpx = r.get('close_px')
+        apx, afee = r.get('avg_px'), r.get('avg_fee')
+        if isinstance(cpx, (int, float)) and isinstance(apx, (int, float)) and isinstance(afee, (int, float)):
+            paid = apx + afee
+            if 0 < cpx < 1 and paid > 0:
+                clvs.append(cpx / paid - 1.0)
+    return len(clvs) >= min_n and (sum(clvs) / len(clvs)) >= min_clv - 1e-9
+
+
+def edge_mult(cfg, play, ceiling_src, fair, levels, fee_fn, led=None, mode='live'):
+    """Capped edge-tiered size multiplier (1.0x / 1.5x / 2.0x), optionally gated by realized CLV and sharp fairMean confirmation."""
     es = cfg.get('edge_sizing') or {}
     if not es.get('enabled'):
+        return 1.0
+    if led is not None and not clv_gate_open(cfg, led, mode):
+        return 1.0
+    if es.get('require_sharp_confirm') and not isinstance((play.get('first') or {}).get('fairMean'), (int, float)):
         return 1.0
     max_m = max(1.0, float(es.get('max_mult', 2.0)))
     mult = 1.0
@@ -376,8 +400,8 @@ def refusal(status, code):
     return 'stop' if status in (401, 403, 429, 451, 503) or code in ('INSUFFICIENT_BALANCE',) or (status == 423 and code not in ONE_MARKET) else 'play'
 
 
-def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, sleep=time.sleep, state_path=None):
-    """Cancel resting Post-Only (PO) orders when halted or inside cancel_before_start_s of tip (belt-and-suspenders alongside exchange ttl).
+def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, sleep=time.sleep, state_path=None, force_reasons=None):
+    """Cancel resting Post-Only (PO) orders when halted, inside cancel_before_start_s of tip, or flagged in force_reasons (adverse move).
     Stops immediately on a 451/423 block so retries cannot lock the account, and persists confirmed cancels to state_path when given."""
     from . import exec_live
     from .account import block_code
@@ -387,7 +411,8 @@ def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, s
     for r in led['rows'].values():
         if r.get('mode') != 'live' or not r.get('unconfirmed') or r.get('tif') != 'PO' or not r.get('order_id'):
             continue
-        if not halted and now < (r.get('start') or 0) - cancel_s:
+        reason = (force_reasons or {}).get(r['order_id'])
+        if not halted and not reason and now < (r.get('start') or 0) - cancel_s:
             continue
         if reader and getattr(reader, 'blocked', None):
             break
@@ -402,6 +427,8 @@ def cancel_resting(led, cl, host, reader, cfg, now, halted=False, delete=None, s
             break
         if 200 <= status < 300:
             n += 1
+            if reason:
+                r['cancel_reason'] = reason
         elif status != 404:
             continue
         res = exec_live.confirm(reader, r['order_id'], r.get('qty') or r.get('filled') or 0, polls=2, sleep=sleep)
