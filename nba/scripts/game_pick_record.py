@@ -33,7 +33,7 @@ import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 
 LOCK_FALLBACK_MIN = 20                         # a game is picked when both fives are confirmed, or from this many minutes before tip if they are not (docs/game-pick-lock.md)
-LOCK_V2_FROM = '2026-12-10'                    # first ET tip day written under the updated Option 1 model + best-book shopping; earlier days are rebuilt in game_picks_backfill.json
+LOCK_V2_FROM = '2026-12-26'                    # first ET tip day written under V3 (market-anchored ratings + NBA-calibrated best-book shopping + BetMGM main-line fix); earlier days rebuilt in game_picks_backfill.json
 BOOK_ORDER = ['DraftKings', 'Pinnacle', 'FanDuel', 'BetMGM', 'bet365', 'Consensus']   # reference book order when no preferred side is supplied
 SHOP_BOOKS = ['DraftKings', 'FanDuel', 'BetMGM', 'BetRivers', 'bet365']               # US retail books shopped for the best spread and moneyline on the model's picked side
 DAY_KEYS = ('f', 'c')                          # clock: first sighting (the headline) and last before tip
@@ -48,6 +48,8 @@ def phi(x):
 MAIN_SP_MIN = -135
 MAIN_SP_MAX = 125
 MAX_SP_DEV = 4.0
+# NBA spread half-point worth ~1.4-1.5% win prob (sd_margin ~ 13.15): 0.5 / 0.0143 ~= 35.0 (~6-7 cents of juice, not 10 cents)
+NBA_JUICE_PTS = 35.0
 
 
 def _am_num(px):
@@ -93,7 +95,8 @@ def pick_line(g):
 
 def best_line(g, margin, p_home):
     """Shop across SHOP_BOOKS for the best available main spread and moneyline for the model's picked sides.
-    Uses pick_line(g) as the reference line to decide ATS side and as fallback when no SHOP_BOOKS row has valid main prices."""
+    Uses pick_line(g) as the reference line to decide ATS side (or checks both sides when the reference spread agrees exactly)
+    and as fallback when no SHOP_BOOKS row has valid main prices."""
     ref = pick_line(g)
     if not ref:
         return None
@@ -101,8 +104,8 @@ def best_line(g, margin, p_home):
     by = {r[0]: r for r in books}
     ats = ats_pick(margin, ref['spread'])
     best_sp = None
-    if ats:
-        side = ats[0]
+    sides = (ats[0],) if ats else ('H', 'A')
+    for side in sides:
         for b in SHOP_BOOKS:
             r = by.get(b)
             if not r or r[1] is None or not _is_main_spread(r[2], r[3]):
@@ -110,12 +113,18 @@ def best_line(g, margin, p_home):
             sp_val = float(r[1])
             if abs(sp_val - ref['spread']) > MAX_SP_DEV:
                 continue
+            if not ats:
+                # Only promote a zero-edge reference game if another shop book actually offers positive model edge on this side
+                ed = (margin + sp_val) if side == 'H' else -(margin + sp_val)
+                if ed <= 0:
+                    continue
             px = r[2] if side == 'H' else r[3]
             dec = _am_dec(px)
             if dec is None:
                 continue
-            # Prefer a better number for the picked side; ~0.5 pt ~= 10 cents of juice (-110 -> -120 = -0.50 pts)
-            score = (sp_val if side == 'H' else -sp_val) - (1.0 / dec - 110.0 / 210.0) * 23.0
+            # NBA half-point ~= 1.4-1.5% win prob -> NBA_JUICE_PTS = 35.0 (~6-7 cents of juice, not 10 cents)
+            eff = (margin + sp_val) if side == 'H' else -(margin + sp_val)
+            score = eff - (1.0 / dec - 110.0 / 210.0) * NBA_JUICE_PTS
             if best_sp is None or score > best_sp[0]:
                 best_sp = (score, r)
     mside = winner_pick(p_home)

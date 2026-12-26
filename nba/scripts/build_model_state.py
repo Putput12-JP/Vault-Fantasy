@@ -89,7 +89,8 @@ def game_state(box, seasons, cur, roster=None, names=None):
     current rosters (the Minutes Lab's ESPN rosters): at a season start players take their new team, the moves are
     exported (who joined and left each team, with the model's value), and with ROSTER_K they move team ratings."""
     gm = json.load(open(GM.OUT_JSON))
-    m, _ = GM.run(gm['params'], seasons, box, cur_roster=roster, cur_season=cur)
+    close_spreads = GM.load_game_ctx_spreads(DATA)
+    m, _ = GM.run(gm['params'], seasons, box, cur_roster=roster, cur_season=cur, close_spreads=close_spreads)
     if m.season is not None and cur != m.season:              # the season-start carry the backtest applies (pre-Game 1)
         m.new_season(cur, roster)
     rates = gm.get('status_play_rates') or {}
@@ -97,7 +98,7 @@ def game_state(box, seasons, cur, roster=None, names=None):
     keep_days = max(60, int(gm['params'].get('ROT_DAYS') or 21))
     lim = max(m.team_last.values()) - dt.timedelta(days=keep_days) if m.team_last else None
     p_export = {k: gm['params'][k] for k in ('C', 'CT', 'B2B', 'REP', 'ROT_MIN', 'ROT_DAYS')}
-    for k in ('B2B_H', 'B2B_A'):
+    for k in ('B2B_H', 'B2B_A', 'K', 'MKT_W'):
         if k in gm['params']:
             p_export[k] = gm['params'][k]
     return {'R': {t: round(v, 3) for t, v in m.R.items()}, 'O': {t: round(v, 3) for t, v in m.O.items()},
@@ -109,7 +110,8 @@ def game_state(box, seasons, cur, roster=None, names=None):
             'team_last': {t: int(v.timestamp()) for t, v in m.team_last.items()},
             'moves': {t: {k: [[(names or {}).get(a, str(a)), round(v, 2)] for a, v in sorted(mv[k], key=lambda x: -x[1]) if v > 0]
                           for k in ('in', 'out')} for t, mv in m.moves.items()},
-            'roster_k': gm['params'].get('ROSTER_K') or 0, 'tot_reset': bool(gm['params'].get('TOT_RESET')),
+            'roster_k': gm['params'].get('ROSTER_K') or 0, 'mkt_w': gm['params'].get('MKT_W') or 0,
+            'tot_reset': bool(gm['params'].get('TOT_RESET')),
             # first tip of the current season, once played (docs/season-start-results.md: totals run low for 4 weeks)
             'season_start': min((int(g['tip'].timestamp()) for g in C.games([cur]) if box.get(g['game_id'])), default=None)
                             if os.path.exists(os.path.join(C.RAW, 'hoopr', f'schedule_{cur}.csv')) else None,

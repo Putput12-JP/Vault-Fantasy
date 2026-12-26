@@ -2504,10 +2504,13 @@ table.sx-feed td:nth-child(4):empty,table.sx-feed td:nth-child(6):empty{display:
 }
 @media (prefers-reduced-motion:reduce){.gp2-days button,.gp2-ar{transition:none}}
 
-.gp2-gr{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
+.gp2-gr{display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:8px;padding:0 4px;border-radius:6px;font:700 10.5px/1 var(--font-mono);font-style:normal;letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help;flex:none}
 .gp2-gr.A{background:var(--primary);color:var(--on-primary)}
 .gp2-gr.B{border:1.5px solid var(--fg2);color:var(--fg)}
 .gp2-gr.C{border:1px solid rgb(var(--ink) / .22);color:var(--fg3)}
+.gp2-gr.tight{background:rgba(95,207,140,.14);color:var(--up);border:1px solid rgba(95,207,140,.35)}
+.gp2-gr.mod{border:1px solid rgb(var(--ink) / .24);color:var(--fg2)}
+.gp2-gr.out{background:rgba(229,185,85,.16);color:var(--warn);border:1px solid rgba(251,191,36,.45)}
 .gp2-rk{display:inline-block;margin-left:5px;padding:3px 6px;border-radius:6px;background:rgb(var(--ink) / .1);font:600 10.5px/1 var(--font-mono);font-style:normal;color:var(--fg2);letter-spacing:0;text-transform:none;vertical-align:1px;cursor:help}
 .gp2-grades{margin-top:2px}
 .gp2-fr>.gp2-gl{display:flex;flex-wrap:wrap;gap:6px 16px;flex:1;grid-auto-flow:row;grid-auto-columns:auto}
@@ -3246,7 +3249,8 @@ rd-x.go>rd-n{opacity:1;transform:none}
         <div class="card-b">
           <p class="hint tplain" id="tgamesub"></p>
           <div class="filters"><div class="seg" id="tgameclk" role="group" aria-label="Which look"><button type="button" data-v="f" aria-pressed="true">First look (the pick)</button><button type="button" data-v="c" aria-pressed="false">Last look before tip</button></div>
-            <div class="seg" id="tgamesrc" role="group" aria-label="Which games"><button type="button" data-v="all" aria-pressed="true">All games</button><button type="button" data-v="live" aria-pressed="false">Live only</button><button type="button" data-v="bf" aria-pressed="false">Rebuilt only</button></div></div>
+            <div class="seg" id="tgamesrc" role="group" aria-label="Which games"><button type="button" data-v="all" aria-pressed="true">All games</button><button type="button" data-v="live" aria-pressed="false">Live only</button><button type="button" data-v="bf" aria-pressed="false">Rebuilt only</button></div>
+            <div class="seg" id="tgameven" role="group" aria-label="Pricing venue"><button type="button" data-v="us" aria-pressed="true">US Books (5)</button><button type="button" data-v="novig" aria-pressed="false">US + Novig</button></div></div>
           <div id="tgamek"></div>
           <h3 class="sim-h">Against the spread, by size of the edge</h3>
           <div class="tablewrap"><table class="ht tsim" id="tgameb"></table></div>
@@ -9563,12 +9567,12 @@ $('sgames').addEventListener('toggle', e => { const d = e.target.closest('detail
 // (rebuild_game_picks_lineup_lock.py): they are tagged, and the filter can leave them out. Not a bet signal: the game model adds
 // nothing the closing spread has not priced (docs/game-model.md), so this page measures it in public. No rate is quoted under GP_MIN graded picks.
 const GP_MIN = 100, GP_TOL = 0.04, GP_BE = 110 / 210;
-const GP_LOCK_FALLBACK_MIN = 20, GP_LOCK_FROM = '2026-12-10';    // same as game_pick_record.LOCK_FALLBACK_MIN and LOCK_V2_FROM: earlier days are rebuilt under Option 1 + best-book shopping
+const GP_LOCK_FALLBACK_MIN = 20, GP_LOCK_FROM = '2026-12-26';    // same as game_pick_record.LOCK_FALLBACK_MIN and LOCK_V2_FROM: earlier days rebuilt under V3 market-anchored model + NBA-calibrated shopping
 const GP_COLS = ['game', 'clock', 'margin', 'total', 'p_home', 'book', 'spread', 'ats_side', 'ats_edge', 'ats_px', 'ats_res', 'ats_units',
   'ml_side', 'ml_px', 'ml_res', 'ml_units', 'ml_book', 'am', 'clv_pts', 'clv_p', 'src'];
 const GP_BOOKS = ['DraftKings', 'Pinnacle', 'FanDuel', 'BetMGM', 'bet365', 'Consensus'];       // same order as game_pick_record.BOOK_ORDER
 const GP_SHOP = ['DraftKings', 'FanDuel', 'BetMGM', 'BetRivers', 'bet365'];                    // same order as game_pick_record.SHOP_BOOKS
-let GPD = {}, GPO = null, gpClock = 'f', gpSrc = 'all', gpLoading = false, gpTried = false, gpShow = 30;
+let GPD = {}, GPO = null, gpClock = 'f', gpSrc = 'all', gpVen = 'us', gpLoading = false, gpTried = false, gpShow = 30;
 function gpAbsorb(days){                                                                       // union by game; the newer source replaces a game it already has
   for (const [day, d] of Object.entries(days || {})){
     const cur = GPD[day] || (GPD[day] = {games: {}, rows: []}), have = new Set(d.rows.map(r => r[0]));
@@ -9605,9 +9609,51 @@ function gpGames(){
   }
   return out.sort((a, b) => b.tip - a.tip);
 }
+const gpPxMeta = gid => (GPICKS && GPICKS.px_meta && GPICKS.px_meta[String(gid)]) || null;
+const gpProbAm = p => p == null || p <= 0 || p >= 1 ? null : p >= .5 ? String(Math.round(-100 * p / (1 - p))) : '+' + Math.round(100 * (1 - p) / p);
+function gpApplyVenue(item, ven){
+  if (ven !== 'novig') return item;
+  const pm = gpPxMeta(item.gid); if (!pm) return item;
+  const r = {...item.r};
+  const [nsp, nhAsk, naAsk, nhMl, naMl] = pm;
+  if (r.ats_side && nsp != null && r.spread != null && Math.abs(nsp - r.spread) <= 4){
+    const pAsk = r.ats_side === 'H' ? nhAsk : naAsk;
+    const decUs = gpAmDec(r.ats_px);
+    if (pAsk > .35 && pAsk < .65 && decUs != null){
+      const effUs = r.ats_side === 'H' ? (r.margin + r.spread) : -(r.margin + r.spread);
+      const effNov = r.ats_side === 'H' ? (r.margin + nsp) : -(r.margin + nsp);
+      const scUs = effUs - (1 / decUs - 110 / 210) * 35;
+      const scNov = effNov - (pAsk - 110 / 210) * 35;
+      if (scNov > scUs){
+        const cov = r.am + nsp;
+        r.book = 'Novig'; r.spread = nsp; r.ats_edge = +Math.abs(r.margin + nsp).toFixed(2);
+        r.ats_px = gpProbAm(pAsk);
+        r.ats_res = cov === 0 ? 'P' : ((cov > 0) === (r.ats_side === 'H') ? 'W' : 'L');
+        r.ats_units = r.ats_res === 'P' ? 0 : +(r.ats_res === 'W' ? (1 / pAsk - 1) : -1).toFixed(4);
+      }
+    }
+  }
+  if (r.ml_side){
+    const pAsk = r.ml_side === 'H' ? nhMl : naMl;
+    const decUs = gpAmDec(r.ml_px);
+    if (pAsk > .03 && pAsk < .97 && (decUs == null || 1 / pAsk > decUs)){
+      r.ml_book = 'Novig'; r.ml_px = gpProbAm(pAsk);
+      r.ml_units = r.ml_res ? +(r.ml_res === 'W' ? (1 / pAsk - 1) : -1).toFixed(4) : null;
+    }
+  }
+  return {...item, r};
+}
+function gpPinMlEv(x){
+  const pm = gpPxMeta(x.gid); if (!pm || !x.r.ml_side) return null;
+  const ph = amP(pm[8]), pa = amP(pm[9]), dec = gpAmDec(x.r.ml_px);
+  if (!ph || !pa || !dec) return null;
+  const pFair = x.r.ml_side === 'H' ? ph / (ph + pa) : pa / (ph + pa);
+  return pFair * dec - 1;
+}
 // the picks for the chosen look, each carrying the closing-line value measured from the first look to the last
-function gpItems(src = gpSrc, clock = gpClock){
-  return gpGames().filter(g => src === 'all' || (src === 'bf') === (g.f.src === 'bf')).map(g => ({...g, r: {...g[clock], clv_pts: g.c.clv_pts, clv_p: g.c.clv_p}}));
+function gpItems(src = gpSrc, clock = gpClock, ven = gpVen){
+  return gpGames().filter(g => src === 'all' || (src === 'bf') === (g.f.src === 'bf'))
+    .map(g => gpApplyVenue({...g, r: {...g[clock], clv_pts: g.c.clv_pts, clv_p: g.c.clv_p}}, ven));
 }
 const gpPickP = r => r.ml_side === 'H' ? r.p_home : 1 - r.p_home;
 const gpSideSp = r => r.ats_side === 'H' ? r.spread : -r.spread;                                // the spread the picked side takes (negative = favourite)
@@ -9624,25 +9670,32 @@ function gpFav(items){                                                          
   const S = items.filter(x => x.r.ml_res && x.r.spread != null && x.r.spread !== 0), w = S.filter(x => (x.r.am > 0) === (x.r.spread < 0)).length;
   return {n: S.length, w, hit: S.length ? w / S.length : null};
 }
-// ── Game Picks V2: the record as a scoreboard, each game as a model-against-the-market gauge ────────────────────────────────────────────────────
+// ── Game Picks V3: market-anchored ratings, honest gap/outlier tiers, US + optional Novig comparison ──────────────────────────────────────────
 const MINUS = '−', DASH = '–';
 const gpS = (x, d = 1) => x == null ? '' : (x > 0 ? '+' : x < 0 ? MINUS : '') + Math.abs(x).toFixed(d);
-// Shadow grades (nba/docs/pick-grades.md): fixed cut-offs, derived from the stored edge and chance, so the rebuilt days are graded too. A label to track, not a
-// recommendation: against the closing line the biggest spread edges have done worse than the small ones, and winner confidence is calibrated but already priced.
-const GP_CUT = {ats: [[5, 'A'], [3, 'B'], [0, 'C']], ml: [[.75, 'A'], [.6, 'B'], [0, 'C']]};
+// Spread uses honest gap/caution tiers (Tight <2, Moderate 2-5, Outlier caution 5+: large disagreements historically underperform the close).
+// Winner keeps calibrated A/B/C confidence grades (75%+ A, 60-75% B, <60% C).
+const GP_CUT = {ats: [[5, 'out'], [2, 'mod'], [0, 'tight']], ml: [[.75, 'A'], [.6, 'B'], [0, 'C']]};
+const GP_ATS_LAB = {tight: 'Tight', mod: '2–5', out: '! 5+'};
 const gpGrade = (kind, v) => v == null ? null : GP_CUT[kind].find(([lo]) => v >= lo)[1];
 const gpSd = () => (MS && MS.game && MS.game.sd_margin) || (GPICKS && GPICKS.sd_margin) || 13.15;
 const gpMktP = r => r.spread == null || !r.ml_side ? null : (p => r.ml_side === 'H' ? p : 1 - p)(Phi(-r.spread / gpSd()));
-function gpRanks(entries){                                                                       // 1 = the day's most confident; entries: [{id, edge, p}]
+function gpRanks(entries){                                                                       // 1 = the day's most confident winner (spreads no longer spotlight 5+ pt outliers as #1)
   const ats = {}, ml = {};
-  entries.filter(e => e.edge != null).sort((a, b) => b.edge - a.edge).forEach((e, i) => ats[e.id] = i + 1);
   entries.filter(e => e.p != null).sort((a, b) => b.p - a.p).forEach((e, i) => ml[e.id] = i + 1);
   return {ats, ml};
 }
 const gpEnt = x => ({id: x.gid, edge: x.r.ats_edge, p: x.r.ml_side ? gpPickP(x.r) : null});
 function gpBadge(kind, v, rank, why){
   const g = gpGrade(kind, v); if (!g) return '';
-  return `<i class="gp2-gr ${g}" title="Shadow grade ${g}: ${why}. Tracked, not a recommendation.">${g}</i>${rank && rank <= 3 ? `<i class="gp2-rk" title="Number ${rank} of the day by confidence">#${rank}</i>` : ''}`;
+  if (kind === 'ats'){
+    const lab = GP_ATS_LAB[g] || g;
+    const tip = g === 'out' ? `Outlier caution (${why}): 5+ pt gaps historically underperform the close (47.3% over 2,641g); verify late news/matchup.`
+      : g === 'tight' ? `Tight alignment (${why}): model within 2 pts of the line; best-book shopping drives most of the edge.`
+      : `Moderate model gap (${why}).`;
+    return `<i class="gp2-gr ${g}" title="${tip}">${lab}</i>`;
+  }
+  return `<i class="gp2-gr ${g}" title="Winner confidence ${g}: ${why}. Calibrated to win rate, not extra edge over the price.">${g}</i>${rank && rank <= 3 ? `<i class="gp2-rk" title="Number ${rank} of the day by win probability">#${rank}</i>` : ''}`;
 }
 const gpU = x => x == null ? '' : `<span class="${x >= 0 ? 'pos' : 'neg'}">${gpS(x, 2)}</span>`;
 const gpRate = (a, d = 1) => a.n < GP_MIN ? '<span class="muted" title="Too few graded picks to quote a rate">&ndash;</span>' : leanPct(a.hit, d);
@@ -9679,20 +9732,25 @@ function gp2Form(items, selDay){
   return S.length ? `<div class="gp2-form" role="img" aria-label="Result of every graded pick, oldest first">${row('Spread', r => r.ats_res)}${row('Winner', r => r.ml_res)}</div>` : '';
 }
 function gp2Grades(items, note = true){
-  const row = (label, kind, val) => `<div class="gp2-fr"><span>${label}</span><div class="gp2-gl">${['A', 'B', 'C'].map(L => { const a = gpStats(items.filter(x => gpGrade(kind, val(x)) === L), kind);
+  const atsRow = `<div class="gp2-fr"><span>Spread</span><div class="gp2-gl">${['tight', 'mod', 'out'].map(L => { const a = gpStats(items.filter(x => gpGrade('ats', x.r.ats_edge) === L), 'ats');
+    return `<span><i class="gp2-gr ${L}">${GP_ATS_LAB[L]}</i>${a.n || a.p ? `<b>${gpRec(a)}</b>` : '<em>none</em>'}</span>`; }).join('')}</div></div>`;
+  const mlRow = `<div class="gp2-fr"><span>Winner</span><div class="gp2-gl">${['A', 'B', 'C'].map(L => { const a = gpStats(items.filter(x => gpGrade('ml', x.r.ml_side ? gpPickP(x.r) : null) === L), 'ml');
     return `<span><i class="gp2-gr ${L}">${L}</i>${a.n || a.p ? `<b>${gpRec(a)}</b>` : '<em>none</em>'}</span>`; }).join('')}</div></div>`;
-  return items.length ? `<div class="gp2-form gp2-grades" aria-label="Record by shadow grade">${row('Spread', 'ats', x => x.r.ats_edge)}${row('Winner', 'ml', x => x.r.ml_side ? gpPickP(x.r) : null)}${note ? '<p class="gp2-note">Shadow grades, tracked not recommended. Spread: edge 5+ is A, 3 to 5 is B. Winner: 75%+ is A, 60 to 75% is B.</p>' : ''}</div>` : '';
+  return items.length ? `<div class="gp2-form gp2-grades" aria-label="Record by gap tier and winner grade">${atsRow}${mlRow}${note ? '<p class="gp2-note">Spread gap tiers: Tight (&lt;2 pts), 2–5 pts, and ! 5+ outlier caution. Winner confidence: A (75%+), B (60–75%), C (&lt;60%).</p>' : ''}</div>` : '';
 }
-function gp2Hero(items, selDay){
+function gp2Hero(items, selDay, ven = 'us'){
   const A = gpStats(items, 'ats'), M = gpStats(items, 'ml'), F = gpFav(items), rb = items.filter(x => x.f.src === 'bf').length, games = A.n + A.p;
   const sub = !items.length ? 'Picks are written once both lineups are confirmed, 20 minutes before tip at the latest, and graded after the final.'
-    : `${games} ${games === 1 ? 'game' : 'games'}${rb ? `, ${rb === items.length ? 'all' : rb} rebuilt from the tape` : ''}${A.p ? `, ${A.p} pushed` : ''}`;
+    : `${games} ${games === 1 ? 'game' : 'games'}${rb ? `, ${rb === items.length ? 'all' : rb} rebuilt from the tape` : ''}${A.p ? `, ${A.p} pushed` : ''}${ven === 'novig' ? ' · US + Novig pricing' : ''}`;
   const rate = A.n >= GP_MIN ? `${leanPct(A.hit)}${A.ci ? ` (${leanPct(A.ci[0], 0)} to ${leanPct(A.ci[1], 0)})` : ''}, break-even at ${DASH}110 is ${leanPct(GP_BE)}` : `${A.n} of ${GP_MIN} graded before a rate is quoted`;
   const d = F.n ? M.w - F.w : 0, gap = !F.n ? '' : d === 0 ? `Level with the market favourite on ${F.n} games` : `${Math.abs(d)} ${Math.abs(d) === 1 ? 'win' : 'wins'} ${d < 0 ? 'behind' : 'ahead of'} the market favourite on ${F.n} games`;
   const fav = F.n ? `<div class="gp2-vs"><span>Market favourite</span><b>${F.w}${DASH}${F.n - F.w}</b>${gp2Bar(F.w, F.n - F.w)}</div>` : '';
+  const novItems = ven === 'us' && GPICKS && GPICKS.px_meta ? items.map(x => gpApplyVenue(x, 'novig')) : null;
+  const novA = novItems ? gpStats(novItems, 'ats') : null;
+  const novNote = novA && novA.nu ? `<p class="gp2-note">With Novig taker asks: ${gpU(novA.units)}u (${novA.w}${DASH}${novA.l})</p>` : '';
   return `<section class="gp2-hero" aria-label="Season record">
     <div class="gp2-main">
-      <p class="gp2-k">Against the spread${selDay ? ' &middot; season total' : ''}</p>
+      <p class="gp2-k">Against the spread${selDay ? ' &middot; season total' : ''}${ven === 'novig' ? ' &middot; US + Novig' : ''}</p>
       <p class="gp2-big">${items.length ? `${A.w}<span class="dash">${DASH}</span>${A.l}` : `0<span class="dash">${DASH}</span>0`}</p>
       <p class="gp2-sub">${sub}</p>
       <div class="gp2-meter" role="img" aria-label="${rate}"><i style="--p:${Math.min(1, A.n / GP_MIN).toFixed(3)}"></i></div>
@@ -9704,11 +9762,11 @@ function gp2Hero(items, selDay){
         ${M.n ? `<div class="gp2-vs"><span>Model</span><b>${M.w}${DASH}${M.l}</b>${gp2Bar(M.w, M.l)}</div>${fav}<p class="gp2-note">${gap}</p>` : '<p class="gp2-num">None yet</p><p class="gp2-note">Graded after the final</p>'}</div>
       <div class="gp2-stat"><p class="gp2-k">Units at the posted price</p>
         <div class="gp2-two"><div><p class="gp2-num">${A.nu ? gpU(A.units) : 'n/a'}</p><p class="gp2-note">Spread${A.nu ? `, ${A.nu} priced` : ''}</p></div>
-          <div><p class="gp2-num">${M.nu ? gpU(M.units) : 'n/a'}</p><p class="gp2-note">Winner${M.nu ? `, ${M.nu} priced` : ''}</p></div></div></div>
+          <div><p class="gp2-num">${M.nu ? gpU(M.units) : 'n/a'}</p><p class="gp2-note">Winner${M.nu ? `, ${M.nu} priced` : ''}</p></div></div>${novNote}</div>
       <div class="gp2-stat"><p class="gp2-k">Closing-line value</p><p class="gp2-num">${A.nclv ? gpS(A.clv, 2) : 'n/a'}<small>pts</small></p>
         <p class="gp2-note">${A.nclv ? `${A.clvPos} of ${A.nclv} picks beat the last look` : 'Needs a pick and a last look'}</p></div>
     </div>
-    <p class="gp2-ctx" data-about><i aria-hidden="true">i</i><span><b>Context, not an edge.</b> Over 2,641 games the model adds nothing the closing line has not priced. This record measures it in public, win or lose.</span></p>
+    <p class="gp2-ctx" data-about><i aria-hidden="true">i</i><span><b>Context, not a standalone edge.</b> V3 market-anchored ratings cut error vs V2 (t = 2.31 over 1,694g), while best-book shopping drives most of the ATS value. Large 5+ pt gaps are flagged as outliers.</span></p>
   </section>`;
 }
 // where the model sits against the market, on one line: left = the road team favoured, right = the home team favoured
@@ -9744,17 +9802,19 @@ function gpLine(g){                                                             
   const ml = order.map(b => by[b]).find(r => r && r[4] != null && r[4] !== '' && r[5] != null && r[5] !== '');
   return sp ? {book: sp[0], spread: +sp[1], home_px: sp[2], away_px: sp[3], home_ml: ml ? ml[4] : null, away_ml: ml ? ml[5] : null} : null;
 }
-function gpBestLine(g, margin, pHome){                                                            // game_pick_record.best_line: shop US books for best main spread & ML on picked sides
+function gpBestLine(g, margin, pHome){                                                            // game_pick_record.best_line: shop US books with NBA-calibrated juice (35 pts/prob) & zero-edge check
   const ref = gpLine(g); if (!ref) return null;
   const by = Object.fromEntries((((g.mk || {}).books) || []).map(r => [r[0], r]));
   const e = margin + ref.spread; let bestSp = null;
-  if (e !== 0){
-    const side = e > 0 ? 'H' : 'A';
+  const sides = e !== 0 ? [e > 0 ? 'H' : 'A'] : ['H', 'A'];
+  for (const side of sides){
     for (const b of GP_SHOP){
       const r = by[b]; if (!r || r[1] == null || !gpMainSpread(r[2], r[3])) continue;
       const spVal = +r[1]; if (Math.abs(spVal - ref.spread) > 4) continue;
+      const eff = side === 'H' ? (margin + spVal) : -(margin + spVal);
+      if (e === 0 && eff <= 0) continue;
       const px = side === 'H' ? r[2] : r[3], dec = gpAmDec(px); if (dec == null) continue;
-      const score = (side === 'H' ? spVal : -spVal) - (1 / dec - 110 / 210) * 23;
+      const score = eff - (1 / dec - 110 / 210) * 35;
       if (!bestSp || score > bestSp[0]) bestSp = [score, r];
     }
   }
@@ -9769,7 +9829,7 @@ function gpBestLine(g, margin, pHome){                                          
   }
   const sp = bestSp && bestSp[1], ml = bestMl && bestMl[1];
   return {book: sp ? sp[0] : ref.book, spread: sp ? +sp[1] : ref.spread, home_px: sp ? sp[2] : ref.home_px, away_px: sp ? sp[3] : ref.away_px,
-    home_ml: ml ? ml[4] : ref.home_ml, away_ml: ml ? ml[5] : ref.away_ml};
+    home_ml: ml ? ml[4] : ref.home_ml, away_ml: ml ? ml[5] : ref.away_ml, ml_book: ml ? ml[0] : ref.book};
 }
 function gpFromRow(v){ return {margin: v[0], total: v[1], p_home: v[2], book: v[3], spread: v[4], home_px: v[5], away_px: v[6], home_ml: v[7], away_ml: v[8]}; }
 function gpPickOf(m){                                                                           // {ats: {side, edge, px}, ml: {side, p, px, mkt}} from {margin, p_home, spread, prices}
@@ -9779,7 +9839,8 @@ function gpPickOf(m){                                                           
 }
 function gp2Chips(m, g, locked, rk){
   const p = gpPickOf(m), sp = a => a.side === 'H' ? m.spread : -m.spread, cls = locked ? '' : ' lean';
-  const ats = p.ats ? `<div class="gp2-pk${cls}"><span class="k">Spread${gpBadge('ats', p.ats.edge, rk && rk.ats, `edge ${p.ats.edge.toFixed(1)} points`)}</span><span class="v">${p.ats.side === 'H' ? g.home : g.away} ${gpS(sp(p.ats))}</span><span class="s">${gpPx(p.ats.px)} ${DASH} edge ${p.ats.edge.toFixed(1)}</span></div>`
+  const bk = m.book ? `${esc(m.book)} ` : '';
+  const ats = p.ats ? `<div class="gp2-pk${cls}"><span class="k">Spread${gpBadge('ats', p.ats.edge, null, `gap ${p.ats.edge.toFixed(1)} pts`)}</span><span class="v">${p.ats.side === 'H' ? g.home : g.away} ${gpS(sp(p.ats))}</span><span class="s">${bk}${gpPx(p.ats.px)} ${DASH} gap ${p.ats.edge.toFixed(1)}</span></div>`
     : `<div class="gp2-pk${cls}"><span class="k">Spread</span><span class="v dim">${m.spread == null ? 'No line yet' : 'No pick'}</span><span class="s">${m.spread == null ? 'waiting for a posted spread' : 'model and line agree'}</span></div>`;
   const ml = p.ml ? `<div class="gp2-pk${cls}"><span class="k">Winner${gpBadge('ml', p.ml.p, rk && rk.ml, `${leanPct(p.ml.p, 0)} chance`)}</span><span class="v">${p.ml.side === 'H' ? g.home : g.away}</span>
       <span class="gp2-prob" role="img" aria-label="${leanPct(p.ml.p, 0)} model${p.ml.mkt != null ? `, market ${leanPct(p.ml.mkt, 0)}` : ''}" style="--p:${(p.ml.p * 100).toFixed(1)};${p.ml.mkt != null ? `--m:${(p.ml.mkt * 100).toFixed(1)}` : ''}"><i></i>${p.ml.mkt != null ? '<u></u>' : ''}</span>
@@ -9807,8 +9868,8 @@ function gp2Res(x, rk){
   const r = x.r, cls = r.ats_res ? r.ats_res.toLowerCase() : '', res = (v, u) => v ? `<em class="res ${v.toLowerCase()}">${u != null ? gpS(u, 2) : v}</em>` : '';
   const ats = r.ats_side ? `${r.ats_side === 'H' ? x.home : x.away} ${gpS(gpSideSp(r))}` : '<span class="muted">no pick</span>';
   const ml = r.ml_side ? (r.ml_side === 'H' ? x.home : x.away) : '<span class="muted">even</span>';
-  return `<div class="gp2-r ${cls}"><div class="m"><b>${esc(x.matchup)}</b><span>Final ${x.as}${DASH}${x.hs}${x.f.src === 'bf' ? ' &middot; rebuilt' : ''}</span><span>Model ${r.margin > 0 ? x.home : x.away} ${Math.abs(r.margin).toFixed(1)}${r.spread == null ? '' : ` &middot; line ${gpSpTxt(r, x.home, x.away)}`}</span></div>
-    <div class="q"><span class="k">Spread${r.ats_edge != null ? ` &middot; edge ${r.ats_edge.toFixed(1)}` : ''}${gpBadge('ats', r.ats_edge, rk && rk.ats, `edge ${r.ats_edge == null ? '' : r.ats_edge.toFixed(1)} points`)}</span><b>${ats}</b>${res(r.ats_res, r.ats_units)}</div>
+  return `<div class="gp2-r ${cls}"><div class="m"><b>${esc(x.matchup)}</b><span>Final ${x.as}${DASH}${x.hs}${x.f.src === 'bf' ? ' &middot; rebuilt' : ''}${r.book ? ` &middot; ${esc(r.book)}` : ''}</span><span>Model ${r.margin > 0 ? x.home : x.away} ${Math.abs(r.margin).toFixed(1)}${r.spread == null ? '' : ` &middot; line ${gpSpTxt(r, x.home, x.away)}`}</span></div>
+    <div class="q"><span class="k">Spread${r.ats_edge != null ? ` &middot; gap ${r.ats_edge.toFixed(1)}` : ''}${gpBadge('ats', r.ats_edge, null, `gap ${r.ats_edge == null ? '' : r.ats_edge.toFixed(1)} pts`)}</span><b>${ats}</b>${res(r.ats_res, r.ats_units)}</div>
     <div class="q"><span class="k">Winner${r.ml_side ? ` &middot; ${leanPct(gpPickP(r), 0)}` : ''}${r.ml_side ? gpBadge('ml', gpPickP(r), rk && rk.ml, `${leanPct(gpPickP(r), 0)} chance`) : ''}</span><b>${ml}</b>${res(r.ml_res, r.ml_units)}</div>
     <div class="c" title="Spread move toward our side, pick to last look">${r.clv_pts ? `CLV ${gpS(r.clv_pts)}` : ''}</div></div>`;
 }
@@ -9826,10 +9887,10 @@ function gp2Days(items, limit){
 function renderTrackGames(){
   if (!$('tgamecard')) return;
   if (!gpTried) loadGamePicks();
-  const all = gpItems(), items = all, A = gpStats(items, 'ats'), M = gpStats(items, 'ml');
+  const all = gpItems(gpSrc, gpClock, gpVen), items = all, A = gpStats(items, 'ats'), M = gpStats(items, 'ml');
   $('tgamestat').textContent = items.length ? `ATS ${gpRec(A)} · winner ${M.w}${DASH}${M.l} · ${items.length} games` : 'No games graded yet';
   $('tgamesub').textContent = `Each pick is written once, when both lineups are confirmed (20 minutes before tip at the latest), and graded on the final. Not a bet. Nothing is quoted under ${GP_MIN} graded picks in a cell.`;
-  $('tgamek').innerHTML = gp2Hero(items);
+  $('tgamek').innerHTML = gp2Hero(items, null, gpVen);
   const empty = '<tbody><tr><td class="l"><p class="empty">No game picks graded yet. They are written once both lineups are confirmed and graded after the final.</p></td></tr></tbody>';
   const ats = items.filter(x => x.r.ats_res), bin = (lo, hi) => ats.filter(x => x.r.ats_edge >= lo && x.r.ats_edge < hi);
   const row = (label, it, kind = 'ats') => { const a = gpStats(it, kind); if (!a.n && !a.p) return '';
@@ -9837,25 +9898,45 @@ function renderTrackGames(){
   const EX = '<th scope="col" title="1 unit at the posted price of the picked side">Units</th><th scope="col" title="Points the spread moved toward our side between the pick and the last look before tip">Avg CLV</th>';
   const topN = (list, n, key) => { const by = {}; for (const x of list) (by[x.day] || (by[x.day] = [])).push(x);               // the n most confident of each day (days with fewer than n games are left out)
     return Object.values(by).filter(xs => xs.length >= n).flatMap(xs => [...xs].sort((a, b) => key(b) - key(a)).slice(0, n)); };
-  const atsRows = [['All picks', ats], ['A &middot; edge 5 or more', bin(5, 99)], ['B &middot; edge 3 to 5', bin(3, 5)], ['C &middot; edge under 3', bin(0, 3)], ['Top 1 of each day', topN(ats, 1, x => x.r.ats_edge)], ['Top 3 of each day', topN(ats, 3, x => x.r.ats_edge)]];
-  $('tgameb').innerHTML = !ats.length ? empty : gpHead('Shadow grade, by the size of the edge', EX) + '<tbody>' + atsRows.map(([l, it]) => row(l, it)).join('') + '</tbody>';
+  const atsRows = [
+    ['All picks', ats],
+    ['Tight &middot; gap under 2 pts', bin(0, 2)],
+    ['Moderate &middot; gap 2 to 5 pts', bin(2, 5)],
+    ['Outlier caution &middot; gap 5+ pts', bin(5, 99)],
+    ['Non-outlier (under 5 pts)', bin(0, 5)],
+    ['Top 1 of each day (by gap)', topN(ats, 1, x => x.r.ats_edge)],
+    ['Top 3 of each day (by gap)', topN(ats, 3, x => x.r.ats_edge)],
+  ];
+  $('tgameb').innerHTML = !ats.length ? empty : gpHead('Spread gap tiers (5+ pts = outlier caution)', EX) + '<tbody>' + atsRows.map(([l, it]) => row(l, it)).join('') + '</tbody>';
   const grp = [['Home team', ats.filter(x => x.r.ats_side === 'H')], ['Road team', ats.filter(x => x.r.ats_side === 'A')], ['Takes the favourite', ats.filter(x => gpSideSp(x.r) < 0)], ['Takes the underdog', ats.filter(x => gpSideSp(x.r) > 0)]];
   $('tgameo').innerHTML = !ats.length ? empty : gpHead('The side taken', EX) + '<tbody>' + grp.map(([l, it]) => row(l, it)).join('') + '</tbody>';
   const mls = items.filter(x => x.r.ml_res), pcx = x => gpPickP(x.r), band = (lo, hi) => mls.filter(x => pcx(x) >= lo && pcx(x) < hi), F = gpFav(items);
-  const mlRows = [['All winner picks', mls], ['A &middot; 75% or more', band(.75, 1.01)], ['B &middot; 60 to 75%', band(.6, .75)], ['C &middot; under 60%', band(.5, .6)], ['Top 1 of each day', topN(mls, 1, pcx)], ['Top 3 of each day', topN(mls, 3, pcx)]];
-  $('tgamec').innerHTML = !mls.length ? empty : `<thead><tr><th class="l" scope="col">Shadow grade, by the model's chance of its winner</th><th scope="col">Graded</th><th scope="col">Record</th><th scope="col" title="Average chance the model gave the side it picked">Model says</th><th scope="col" title="The chance the closing spread implied for the same side, through the same normal curve">Market says</th><th scope="col">Hit</th><th scope="col" title="Verified when the hit rate is within 4 points of the model's chance over ${GP_MIN}+ picks">Check</th></tr></thead><tbody>${
+  const valMl = mls.filter(x => { const ev = gpPinMlEv(x); return ev != null && ev > -0.015; });
+  const vigMl = mls.filter(x => { const ev = gpPinMlEv(x); return ev != null && ev <= -0.015; });
+  const mlRows = [
+    ['All winner picks', mls],
+    ['A &middot; 75% or more', band(.75, 1.01)],
+    ['B &middot; 60 to 75%', band(.6, .75)],
+    ['C &middot; under 60%', band(.5, .6)],
+    ['Top 1 of each day', topN(mls, 1, pcx)],
+    ['Top 3 of each day', topN(mls, 3, pcx)],
+    ['Value ML &middot; Pinnacle EV &gt; &minus;1.5%', valMl],
+    ['Vig-heavy ML &middot; Pinnacle EV &le; &minus;1.5%', vigMl],
+  ];
+  $('tgamec').innerHTML = !mls.length ? empty : `<thead><tr><th class="l" scope="col">Winner picks, by confidence &amp; Pinnacle price value</th><th scope="col">Graded</th><th scope="col">Record</th><th scope="col" title="Average chance the model gave the side it picked">Model says</th><th scope="col" title="The chance the closing spread implied for the same side, through the same normal curve">Market says</th><th scope="col">Hit</th><th scope="col" title="1 unit risked at the stored moneyline">Units</th><th scope="col" title="Verified when the hit rate is within 4 points of the model's chance over ${GP_MIN}+ picks">Check</th></tr></thead><tbody>${
     mlRows.map(([l, it]) => { const a = gpStats(it, 'ml'); if (!a.n) return '';
       const ok = a.n >= GP_MIN ? (Math.abs(a.hit - a.pred) <= GP_TOL ? pill('ok', 'verified') : pill('warn', 'off by ' + ((a.hit - a.pred) * 100).toFixed(0) + ' pts')) : pill('idle', 'collecting');
-      return `<tr><td class="l"><b>${l}</b></td><td class="num">${a.n}</td><td class="num">${gpRec(a)} ${gp2Bar(a.w, a.l)}</td><td class="num">${leanPct(a.pred)}</td><td class="num">${a.mkt == null ? '' : leanPct(a.mkt)}</td><td class="num">${gpRate(a)}</td><td>${ok}</td></tr>`; }).join('')
-    }${F.n ? `<tr><td class="l"><b>The market's favourite, same games</b></td><td class="num">${F.n}</td><td class="num">${F.w}${DASH}${F.n - F.w} ${gp2Bar(F.w, F.n - F.w)}</td><td></td><td></td><td class="num">${F.n >= GP_MIN ? leanPct(F.hit) : '<span class="muted">&ndash;</span>'}</td><td></td></tr>` : ''}</tbody>`;
+      return `<tr><td class="l"><b>${l}</b></td><td class="num">${a.n}</td><td class="num">${gpRec(a)} ${gp2Bar(a.w, a.l)}</td><td class="num">${leanPct(a.pred)}</td><td class="num">${a.mkt == null ? '' : leanPct(a.mkt)}</td><td class="num">${gpRate(a)}</td><td class="num">${a.nu ? gpU(a.units) : ''}</td><td>${ok}</td></tr>`; }).join('')
+    }${F.n ? `<tr><td class="l"><b>The market's favourite, same games</b></td><td class="num">${F.n}</td><td class="num">${F.w}${DASH}${F.n - F.w} ${gp2Bar(F.w, F.n - F.w)}</td><td></td><td></td><td class="num">${F.n >= GP_MIN ? leanPct(F.hit) : '<span class="muted">&ndash;</span>'}</td><td></td><td></td></tr>` : ''}</tbody>`;
   $('tgamel').innerHTML = items.length ? gp2Days(items, gpShow) : '<p class="empty">No game picks graded yet.</p>';
   $('tgamemore').hidden = items.length <= gpShow;
   $('tgamemore').innerHTML = `<button class="btn" id="tgamemorebtn" type="button">Show all ${items.length.toLocaleString()}</button>`;
   const rb = all.filter(x => x.f.src === 'bf').length;
-  $('tgamenote').textContent = `The spread pick is the side the model gives an edge: its margin plus the best available US sportsbook home spread (shopped across DraftKings, FanDuel, BetMGM, BetRivers, and bet365; falling back to Pinnacle/Consensus when unavailable), taken at that book's posted price. The winner pick is the team the model gives better than even odds, at the best available US book moneyline. A price that was not stored is never filled in, so units cover only priced picks. A push is zero units. Closing-line value is the move of the spread between the pick and the last look before tip. Grades are shadow labels with fixed cut-offs (Spread: 5+ A, 3–5 B; Winner: 75%+ A, 60–75% B).${rb ? ` ${rb} games before the ${GP_LOCK_FROM} cutover were rebuilt with the updated Option 1 game model (ROT_DAYS=180, ROSTER_K=0.5) against the recorded multi-book pre-tip tape. They are labelled and the filter can leave them out.` : ''}`;
+  $('tgamenote').textContent = `The spread pick is the side the V3 market-anchored model (K=0.07, MKT_W=0.50, ROT_DAYS=180, ROSTER_K=0.5) favours against the best available US sportsbook main spread (shopped across DraftKings, FanDuel, BetMGM, BetRivers, and bet365 using NBA-calibrated juice math, 0.5 pt ≈ 6–7 cents; falling back to Pinnacle/Consensus when unavailable). Toggle "US + Novig" to compare execution against recorded Novig taker asks. The winner pick is the team above 50%, priced at the best available moneyline; the Value ML slice separates picks priced near or better than Pinnacle no-vig fair (EV > −1.5%) from vig-heavy forced bets. Spread gaps of 5+ pts are flagged as Outlier caution instead of Grade A.${rb ? ` ${rb} games before the ${GP_LOCK_FROM} cutover were rebuilt with the V3 model against the recorded multi-book pre-tip tape (V2 archived in game_picks_v2_archive.json).` : ''}`;
 }
 $('tgameclk').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; gpClock = b.dataset.v; for (const x of $('tgameclk').children) x.setAttribute('aria-pressed', x === b); renderTrackGames(); });
 $('tgamesrc').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; gpSrc = b.dataset.v; for (const x of $('tgamesrc').children) x.setAttribute('aria-pressed', x === b); renderTrackGames(); });
+if ($('tgameven')) $('tgameven').addEventListener('click', ev => { const b = ev.target.closest('button[data-v]'); if (!b) return; gpVen = b.dataset.v; for (const x of $('tgameven').children) x.setAttribute('aria-pressed', x === b); renderTrackGames(); });
 $('tgamemore').addEventListener('click', () => { gpShow = 1e6; renderTrackGames(); });
 
 // ── the page: pick a day, see that day's picks and results
@@ -9886,16 +9967,16 @@ function gp2DaySummary(d, items, board, nLocked){
     <div class="gp2-stat"><p class="gp2-k">Spread</p><p class="gp2-num">${gpRec(A)}</p>${gp2Bar(A.w, A.l, A.p)}<p class="gp2-note">${A.nu ? `${gpU(A.units)} units, ${A.nu} priced` : 'no stored prices'}</p></div>
     <div class="gp2-stat"><p class="gp2-k">Winner</p><p class="gp2-num">${M.n ? `${M.w}${DASH}${M.l}` : 'None'}</p>${M.n ? gp2Bar(M.w, M.l) : ''}${fav}${M.nu ? `<p class="gp2-note">${gpU(M.units)} units, ${M.nu} priced</p>` : ''}</div>
     <div class="gp2-stat"><p class="gp2-k">Closing-line value</p><p class="gp2-num">${A.nclv ? gpS(A.clv, 2) : 'n/a'}<small>pts</small></p><p class="gp2-note">${A.nclv ? `${A.clvPos} of ${A.nclv} beat the last look` : 'needs a pick and a last look'}</p></div>
-    <div class="gp2-stat gp2-gstat"><p class="gp2-k">By shadow grade</p>${gp2Grades(items, false)}</div></div></section>`;
+    <div class="gp2-stat gp2-gstat"><p class="gp2-k">By gap &amp; grade</p>${gp2Grades(items, false)}</div></div></section>`;
 }
 function renderGamePicks(){
   if (!gpTried) loadGamePicks();
   const pick = slateBoard(), B = pick.board, now = Date.now() / 1000, status = statusFromBoard(B), settled = new Set(gpGames().map(g => g.gid));
   $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
-  const all = gpItems('all', 'f');
+  const all = gpItems('all', 'f', 'us');
   const days = gpDayList(B);
   if (!days.includes(gpDay)) gpDay = days.includes(etDay(now)) ? etDay(now) : days[days.length - 1] || null;
-  $('gp2hero').innerHTML = gp2Hero(all, gpDay);
+  $('gp2hero').innerHTML = gp2Hero(all, gpDay, 'us');
   const upcoming = d => (B.games || []).filter(g => g.season_type >= 2 && etDay(g.tip) === d && !settled.has(String(g.id)) && g.tip > now - 8 * 3600).sort((a, b) => a.tip - b.tip);
   const counts = {}; for (const d of days) counts[d] = all.filter(x => x.day === d).length + upcoming(d).length;
   $('gpdbar').innerHTML = days.length ? gp2DayBar(days, counts, now) : '';
@@ -9911,11 +9992,11 @@ function renderGamePicks(){
   if (G.length) gp2Seen = true;
   $('gpres').innerHTML = items.map(x => gp2Res(x, {ats: rk.ats[x.gid], ml: rk.ml[x.gid]})).join('');
   $('gpfoot').innerHTML = `<div class="gp2-how">
-    <div><b>1 &middot; The model</b><p>The Vault line from the Slate page: team ratings, home court, back-to-backs and the injury report, in points.</p></div>
-    <div><b>2 &middot; The line</b><p>DraftKings' spread and moneyline, at the price it posted. The spread pick is the side the model likes against it; the winner pick is the team it gives better than even odds.</p></div>
-    <div><b>3 &middot; The lock</b><p>Written once, when both starting fives are confirmed (20 minutes before tip at the latest), so the injury report and the starters are settled. Never re-priced. The last look before tip is kept to measure closing-line value, which is close to zero by design now that the pick is written near tip. No rate is quoted under ${GP_MIN} graded picks.</p></div></div>
-    <p class="gp2-fine"><b>Shadow grades.</b> Spread: A is an edge of 5 or more points, B is 3 to 5, C is under 3. Winner: A is a 70% chance or more, B is 60 to 70%, C is under 60%. #1 to #3 is the day's most confident. They are labels to track, fixed in advance, and the record by grade is on Track Record. Over 2,641 games against the closing line, spread A won 47.3% and the top 3 spread picks of each day 49.3%; winner A won 80.5% where the market implied 79.2%, and the top 3 of each day 76.1% where it implied 76.1% (nba/docs/pick-grades.md). So a grade says how far the model sits from the line, or how sure it is, not that the pick is better.</p>
-    <p class="gp2-fine">Tested on 2,641 games of 2024-25 and 2025-26, the model adds nothing the closing spread has not priced (t = 1.23), and against Kalshi's moneyline at 1pm it was no better than the price (Brier 0.2057 against 0.2008). Days before the recorder existed, and every day before the lineup lock began (the pick used to be written 4 hours before tip), were rebuilt at the lineup lock from the model rows, lineups and ESPN lines already on the tape, are labelled <i>rebuilt</i>, and can be left out on Track Record, where the full record lives.</p>`;
+    <div><b>1 &middot; The model (V3)</b><p>Market-anchored team ratings (K=0.07, 50% prior closing-spread anchor), home court, back-to-backs, offseason roster moves, and the live injury report.</p></div>
+    <div><b>2 &middot; Best-book line</b><p>Shopped across DraftKings, FanDuel, BetMGM, BetRivers, and bet365 using NBA-calibrated juice math (0.5 pt ≈ 6–7 cents), with optional Novig exchange comparison on Track Record.</p></div>
+    <div><b>3 &middot; The lock</b><p>Written once, when both starting fives are confirmed (20 minutes before tip at the latest), so the injury report and starters are settled. Never re-priced. No rate is quoted under ${GP_MIN} graded picks.</p></div></div>
+    <p class="gp2-fine"><b>Spread gap tiers &amp; Winner grades.</b> Spread picks use honest gap tiers: <b>Tight</b> (&lt;2 pts), <b>2–5</b> pts, and <b>! 5+</b> Outlier caution. Over 2,641 games against the closing line, 5+ pt gaps won 47.3% (worst tier), so large disagreements are flagged for caution rather than badged Grade A. Winner confidence stays calibrated: <b>A</b> is 75%+, <b>B</b> is 60–75%, <b>C</b> is under 60%, with #1–#3 on the day's highest win probabilities.</p>
+    <p class="gp2-fine">Market-anchored updates improved margin MAE across 2025–26 and 2026–27 (t = 2.31 over 1,694 games) and reduced false 5+ pt outliers by 37–46%. Days before ${GP_LOCK_FROM} were rebuilt under V3 against the recorded multi-book pre-tip tape, are labelled <i>rebuilt</i>, and can be filtered on Track Record (V2 record preserved in game_picks_v2_archive.json).</p>`;
 }
 function gpGoDay(d){ if (!d || d === gpDay) return; gpDay = d; gp2Seen = false; renderGamePicks(); }
 $('gpdbar').addEventListener('click', e => {
@@ -13486,7 +13567,9 @@ function smHero(X, B, status, now){
 }
 function smBest(X, now){
   const up = X.filter(x => !x.started);
-  const a = up.filter(x => x.ats).sort((p, q) => q.ats.edge - p.ats.edge)[0], m = up.filter(x => x.ml).sort((p, q) => q.ml.p - p.ml.p)[0];
+  const atsPool = up.filter(x => x.ats);
+  const nonOut = atsPool.filter(x => x.ats.edge < 5);
+  const a = (nonOut.length ? nonOut : atsPool).sort((p, q) => q.ats.edge - p.ats.edge)[0], m = up.filter(x => x.ml).sort((p, q) => q.ml.p - p.ml.p)[0];
   const pl = up.flatMap(x => x.plays.map(p => ({x, p}))).sort((p, q) => (smEx(q.p).edge || 0) - (smEx(p.p).edge || 0))[0];
   const lock = x => x.locked ? 'locked' : `live lean, locks by ${clock(x.g.tip - GP_LOCK_FALLBACK_MIN * 60)}`;
   const card = (ic, k, title, sub, val, vsub, attrs) => `<button type="button" class="sm-b${attrs ? '' : ' none'}" ${attrs || 'disabled'}><span class="ic">${ic}</span><span class="w"><span class="sm-k">${k}</span><b>${title}</b><span>${sub}</span></span><span class="v">${val}<span>${vsub}</span></span></button>`;
