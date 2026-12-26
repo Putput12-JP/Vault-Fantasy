@@ -75,7 +75,7 @@ def restore(path, ledger_dir, now, days=3):
     return len(lost)
 
 
-EXTRA_TRIGGERS = {('nfl', 'prop'): 'nfl_prop', ('cbb', 'book'): 'cbb_book', ('nba', 'book'): 'nba_book'}
+EXTRA_TRIGGERS = {('nfl', 'prop'): 'nfl_prop', ('cbb', 'book'): 'cbb_book', ('nba', 'book'): 'nba_book', ('cfb', 'book'): 'cfb_book'}
 
 
 def trigger_of(p):

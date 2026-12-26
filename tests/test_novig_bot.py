@@ -289,9 +289,11 @@ class Decide(unittest.TestCase):
         cfg = C.load('novig-bot/config.json', {})
         self.assertEqual(cfg['fair_buffer'], 0.0)
         self.assertEqual(cfg['triggers']['m6_edge']['fair_buffer'], 0.0)
-        self.assertEqual(cfg['triggers']['preset7']['fair_buffer'], 0.02)
+        self.assertEqual(cfg['triggers']['m6_edge']['markets'], ['pts', 'reb', '3pm'])
+        self.assertEqual((cfg['triggers']['preset7']['fair_buffer'], cfg['triggers']['preset7']['min_edge']), (0.0, 0.02))
+        self.assertTrue(cfg['triggers']['cfb_book']['enabled'])
         self.assertEqual(cfg['equity_unit_pct'], 0.03)
-        self.assertTrue(cfg['edge_sizing']['enabled'])
+        self.assertFalse(cfg['edge_sizing']['enabled'])
         self.assertEqual((cfg['caps_units']['per_play'], cfg['caps_units']['per_market'], cfg['caps_units']['per_night'], cfg['caps_units']['open']), (2.0, 2.0, 10.0, 10.0))
         self.assertNotIn('ast', cfg['triggers']['m6_edge']['markets'])
         for bad in (2, 0.06, -0.01, '0.02', None, True, float('nan'), float('inf')):
@@ -302,10 +304,12 @@ class Decide(unittest.TestCase):
         global CFG
         keep = CFG
         try:
-            CFG = dict(C.load('novig-bot/config.json', {}), maker={'enabled': False})
+            base = C.load('novig-bot/config.json', {})
+            trgs = dict(base['triggers'], preset7={'enabled': True, 'weight': 1.0, 'fair_buffer': 0.02, 'min_edge': 0.0})
+            CFG = dict(base, maker={'enabled': False}, triggers=trgs)
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.460', 100000)])}  # ask 0.54, fee 0.00745 -> cost 0.54745
-            p = play(p=0.50); p['first']['fair'] = 0.535       # 1.25 pt over fair: rejected on m6_edge (0 pt), accepted on preset7 (2 pt)
+            p = play(p=0.50); p['first']['fair'] = 0.535       # 1.25 pt over fair: rejected on m6_edge (0 pt), accepted on preset7 (2 pt override)
             r_m6 = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
             self.assertEqual((r_m6['action'], r_m6['fair_buffer']), ('skip', 0.0))
             r_p7 = self._decide(p, [market(fee=fee)], bk, trg='preset7')
@@ -339,15 +343,41 @@ class Decide(unittest.TestCase):
             # 3) M6 Edge with thin fair 0.535 (ceiling 0.515, ask 0.540 is 2.5c > 2c max_over_ceiling) -> skipped
             p = play(p=0.50); p['first']['fair'] = 0.535
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
-            # 4) Preset7 never rests a Maker PO bid above fair (fair 0.520, taker ceiling 0.540 fails due to fee, maker_cap=0.520, ask 0.540 within 2c -> PO at 0.520, not 0.535!)
-            p = play(p=0.50); p['first']['fair'] = 0.520
+            # 4) Preset7 with min_edge=0.02 and fair 0.555 -> ceiling 0.535, ask 0.540 within 2c -> PO at 0.535 (never above fair!)
+            p = play(p=0.50); p['first']['fair'] = 0.555
             r_p7_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='preset7')
-            self.assertEqual((r_p7_po['action'], r_p7_po['tif'], r_p7_po['price'], r_p7_po['avg_fee']), ('order', 'PO', '0.520', 0.0))
+            self.assertEqual((r_p7_po['action'], r_p7_po['tif'], r_p7_po['price'], r_p7_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
             # 5) Inside T-3m (ttl < min_ttl_s=60) -> skipped (no fresh resting order right before tip)
             p = play(p=0.50); p['first']['fair'] = 0.555
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=START - 150, trg='m6_edge')['action'], 'skip')
         finally:
             CFG = keep
+
+    def test_sharp_consensus_fair_cap_and_cfb_book(self):
+        global CFG
+        keep = CFG
+        try:
+            CFG = C.load('novig-bot/config.json', {})
+            fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
+            bk = {'m1': book(under_bids=[('0.510', 100000)])}  # ask 0.490 + fee 0.0075 = 0.4975
+            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (ceiling 0.460) -> skipped!
+            p = play(p=0.50); p['first']['fair'] = 0.544; p['first']['fairMean'] = 0.480
+            r = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
+            self.assertEqual((r['action'], r['p_ceiling']), ('skip', 0.46))
+            # When sharp fairMean agrees (0.560 >= 0.544), model fair 0.544 stands -> IOC order!
+            p['first']['fairMean'] = 0.560
+            r_ok = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
+            self.assertEqual((r_ok['action'], r_ok['tif']), ('order', 'IOC'))
+            # CFB game line maps to NCAAF and executes cleanly
+            from scripts.novig_bot import pool as P
+            cfb_p = {'id': 'cfb-1', 'sport': 'cfb', 'kind': 'book', 'start': START, 'status': 'open',
+                     'game': {'gk': 'cfb:1', 'away': 'OSU', 'home': 'MICH', 'm': 'ml', 'side': 'home', 'hline': None, 'line': None},
+                     'first': {'title': 'Michigan to win', 'price': {'p': 0.52}, 'fairMean': 0.58}}
+            self.assertEqual(P.trigger_of(cfb_p), 'cfb_book')
+            self.assertEqual(M.LEAGUE['cfb'], 'NCAAF')
+        finally:
+            CFG = keep
+
 
     def test_profit_unlocked_night_cap(self):
         from scripts.novig_bot import settings as S
