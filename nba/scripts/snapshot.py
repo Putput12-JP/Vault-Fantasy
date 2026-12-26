@@ -340,6 +340,70 @@ def src_pinnacle(slate):
     return rows, meta
 
 
+def _an_prob(px):
+    if px in (None, ''):
+        return None
+    try:
+        p = float(px)
+    except (TypeError, ValueError):
+        return None
+    if p == 0:
+        return None
+    return (100.0 / (p + 100.0)) if p > 0 else (-p / (-p + 100.0))
+
+
+def _an_is_main(px):
+    if px in (None, ''):
+        return False
+    try:
+        p = float(px)
+    except (TypeError, ValueError):
+        return False
+    return p != 0 and -135 <= p <= 125
+
+
+def _an_select_main(mtype, outs):
+    """Keep only the single most-balanced main line for spread/total per book so unlabeled alt lines
+    (e.g. BetMGM +/-10 pt alt spreads at +290/-425) never overwrite the main line."""
+    valid = [o for o in (outs or []) if not o.get('is_live') and not o.get('is_alt_market')]
+    if mtype not in ('spread', 'total') or len(valid) <= 2:
+        return valid
+    # Pair outcomes on the same line: spread home=+v / away=-v; total over=v / under=v
+    by_line = {}
+    for o in valid:
+        v = o.get('value')
+        sd = o.get('side')
+        if v is None or sd not in ('home', 'away', 'over', 'under'):
+            continue
+        try:
+            fv = float(v)
+        except (TypeError, ValueError):
+            continue
+        key = (-fv if (mtype == 'spread' and sd == 'away') else fv)
+        by_line.setdefault(round(key, 3), {})[sd] = o
+    want = ('home', 'away') if mtype == 'spread' else ('over', 'under')
+    pairs = [p for p in by_line.values() if want[0] in p and want[1] in p]
+    if pairs:
+        def pair_key(p):
+            a, b = p[want[0]].get('odds'), p[want[1]].get('odds')
+            pa, pb = _an_prob(a), _an_prob(b)
+            main = _an_is_main(a) and _an_is_main(b)
+            bal = abs(pa - pb) if (pa is not None and pb is not None) else 9.0
+            return (0 if main else 1, bal)
+        best = min(pairs, key=pair_key)
+        return [best[want[0]], best[want[1]]]
+    # Fallback when only one side is posted: pick the most balanced main-priced outcome per side
+    by_side = {}
+    for o in valid:
+        sd = o.get('side')
+        px = o.get('odds')
+        pr = _an_prob(px)
+        score = (0 if _an_is_main(px) else 1, abs(pr - 0.5238) if pr is not None else 9.0)
+        if sd not in by_side or score < by_side[sd][0]:
+            by_side[sd] = (score, o)
+    return [x[1] for x in by_side.values()]
+
+
 def src_action(slate):
     rows, meta = {}, {}
     days = sorted({g['day'] for g in slate.games if g['pre']} | FAR_DAYS)
@@ -353,9 +417,7 @@ def src_action(slate):
             teams = {t['id']: t.get('abbr') for t in g.get('teams', [])}
             for book, per in (g.get('markets') or {}).items():
                 for mtype, outs in ((per or {}).get('event') or {}).items():
-                    for o in outs or []:
-                        if o.get('is_live') or o.get('is_alt_market'):
-                            continue
+                    for o in _an_select_main(mtype, outs):
                         side = o.get('side')
                         if mtype == 'team_total' or (side in ('home', 'away') and o.get('team_id')):
                             side = f"{side}:{teams.get(o.get('team_id'), o.get('team_id'))}"

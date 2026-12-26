@@ -337,3 +337,12 @@ Full report in `docs/nba-forward-reads-2026-12-23.md` (zero live model/UI change
 - **Favorite unders (`fav-unders.md`, `>= 2026-11-04`):** **NO-GO** (`107` team-games, `462` props, `+3.84% ± 8.81%`, `z=+0.85 < 2.0`, close EV **`-3.50%`**); removal from Summary pending separate PR.
 - **Novig prop steam (`p_nov`, `steam-chaser-prereg.md`):** **FAIL** (`814` CLV-graded alerts, mean CLV **`-0.95` pts**, `37.0%` positive).
 
+## 2026-12-26 NBA Game Picks V3 (Market-Anchored Ratings + Execution Fixes)
+
+Full writeup: `nba/docs/game-picks-v3.md`.
+- **Market-anchored rating updates (`K=0.07`, `MKT_W=0.50`):** Validated walk-forward across `1,694` regular-season games (2025–26 `n=1,236` MAE `11.057 -> 11.017`, `t=+1.70`; 2026–27 `n=458` MAE `11.204 -> 11.148`, `t=+1.81`; pooled **`t=+2.31`**, SU `68.0% -> 68.5%`, `5+` outliers `-46%` / `-22%`).
+- **Execution fixes:** BetMGM Action Network main-line filtering (`snapshot._an_select_main`), NBA-calibrated juice-to-points constant (`NBA_JUICE_PTS=35.0` vs old `23.0`), zero-edge shopping, honest Spread gap tiers (`Tight <2`, `2–5`, `! 5+` Outlier caution), US + Novig venue toggle, and Pinnacle-EV Value ML slice.
+- **Rebuilt 2026–27 comparison (`n=458`, V2 archived in `game_picks_v2_archive.json`):** US5 ATS `238-217 (-0.91u) -> 243-213 (+9.15u)`; US+Novig ATS `242-214 (+21.25u)`; Value ML (`Pin EV > -1.5%`, `n=54`) `34-20 (+5.34u)`.
+- **Forward rule:** Cutover `LOCK_V2_FROM = 2026-12-26` (`n=0` live V3). All improved slices flagged for close monitoring until `100+` live forward picks settle.
+
+

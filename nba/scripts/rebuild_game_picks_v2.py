@@ -96,6 +96,40 @@ def snapshot_books(rows, cutoff_t):
     return out
 
 
+def snapshot_px_meta(rows, cutoff_t):
+    """Latest pre-cutoff Novig taker asks and Pinnacle reference line from book_tape:
+    [nov_sp, nov_h_ask, nov_a_ask, nov_h_ml_ask, nov_a_ml_ask, pin_sp, pin_h_px, pin_a_px, pin_h_ml, pin_a_ml]."""
+    nsp = npx = pin_sp = pin_ml = None
+    for r in rows:
+        if r['t'] > cutoff_t:
+            break
+        if r.get('bf'):
+            continue
+        b = r.get('book')
+        if b == 'Novig':
+            q = r.get('nsp')
+            if q and len(q) >= 3 and q[0] is not None and 0.2 < q[1] < 0.8 and 0.2 < q[2] < 0.8:
+                nsp = (float(q[0]), round(float(q[2]), 4), round(1.0 - float(q[1]), 4))
+            px = r.get('px')
+            if px and len(px) >= 2 and 0.02 < px[0] < 0.98 and 0.02 < px[1] < 0.98:
+                npx = (round(float(px[1]), 4), round(1.0 - float(px[0]), 4))
+        elif b == 'Pinnacle':
+            if valid_sp(r.get('sp')):
+                sp = r['sp']
+                pin_sp = (float(sp[0]), fmt_px(sp[1]), fmt_px(sp[2]))
+            if valid_ml(r.get('ml')):
+                ml = r['ml']
+                pin_ml = (fmt_px(ml[1]), fmt_px(ml[0]))   # home_ml, away_ml
+    if not (nsp or npx or pin_sp or pin_ml):
+        return None
+    return [
+        nsp[0] if nsp else None, nsp[1] if nsp else None, nsp[2] if nsp else None,
+        npx[0] if npx else None, npx[1] if npx else None,
+        pin_sp[0] if pin_sp else None, pin_sp[1] if pin_sp else None, pin_sp[2] if pin_sp else None,
+        pin_ml[0] if pin_ml else None, pin_ml[1] if pin_ml else None,
+    ]
+
+
 def load_tape_index(games_27):
     """Map hoopR game_id (str) -> sorted list of pre-tip book_tape rows."""
     lookup = {}
@@ -127,23 +161,25 @@ def main():
     roster = {x['id']: t for t, T in proj['teams'].items() for x in T['players']}
     box = C.player_games(seasons)
     sd_margin = round(gm['tune_mae'][0] * math.sqrt(math.pi / 2), 2)
+    close_spreads = GM.load_game_ctx_spreads(DATA)
 
     # Archive fallback for any game missing a tape spread
-    arch_path = os.path.join(DATA, 'game_picks_v1_archive.json')
     arch_rows = {}
-    if os.path.exists(arch_path):
-        arch = json.load(open(arch_path))
-        ac = arch['cols']
-        ai = {c: idx for idx, c in enumerate(ac)}
-        for d in (arch.get('days') or {}).values():
-            for r in d['rows']:
-                arch_rows[(str(r[ai['game']]), r[ai['clock']])] = {c: r[ai[c]] for c in ac}
+    for arch_name in ('game_picks_v2_archive.json', 'game_picks_v1_archive.json'):
+        arch_path = os.path.join(DATA, arch_name)
+        if os.path.exists(arch_path):
+            arch = json.load(open(arch_path))
+            ac = arch['cols']
+            ai = {c: idx for idx, c in enumerate(ac)}
+            for d in (arch.get('days') or {}).values():
+                for r in d['rows']:
+                    arch_rows.setdefault((str(r[ai['game']]), r[ai['clock']]), {c: r[ai[c]] for c in ac})
 
     all_games = C.games(seasons)
     games_27 = [g for g in all_games if g['season'] == cur and g['tip_et'].strftime('%Y-%m-%d') < G.LOCK_V2_FROM]
     tape_by_gid = load_tape_index(games_27)
 
-    # Walk exact Option 1 model matching build_model_state.game_state
+    # Walk exact V3 market-anchored model matching build_model_state.game_state
     P = gm['params']
     m = GM.Model(P)
     first = GM.season_rosters(seasons, box)
@@ -152,6 +188,7 @@ def main():
     first[cur] = merged
 
     days = {}
+    px_meta = {}
     n_games = 0
     for g in all_games:
         rows = box.get(g['game_id'], [])
@@ -173,6 +210,7 @@ def main():
             trows = tape_by_gid.get(gid, [])
             lock_books = snapshot_books(trows, tip - G.LOCK_FALLBACK_MIN * 60)
             close_books = snapshot_books(trows, tip)
+            pm = snapshot_px_meta(trows, tip - G.LOCK_FALLBACK_MIN * 60)
 
             ln_f = G.best_line({'mk': {'books': lock_books}}, margin, p_home) if lock_books else None
             if not ln_f:
@@ -213,18 +251,23 @@ def main():
                     r = G.grade_row(v, am, clock, vf, book_profit)
                     r[G.COLS.index('ml_book') - 1] = ln.get('ml_book')
                     d['rows'].append([gid] + r + ['bf'])
+                if pm:
+                    px_meta[gid] = pm
                 n_games += 1
-        m.update(g, rows)
+        m.update(g, rows, close_spread=close_spreads.get((day, g['home'])))
 
     for d in days.values():
         d['rows'].sort(key=lambda r: (r[0], r[1]))
 
     out = {
         'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
-        'rule': 'option1_lineup_lock_best_book',
+        'rule': 'v3_market_anchored_lineup_lock_best_book',
         'cutover': G.LOCK_V2_FROM,
         'sd_margin': sd_margin,
         'cols': G.COLS,
+        'px_meta_cols': ['nov_sp', 'nov_h_ask', 'nov_a_ask', 'nov_h_ml_ask', 'nov_a_ml_ask',
+                         'pin_sp', 'pin_h_px', 'pin_a_px', 'pin_h_ml', 'pin_a_ml'],
+        'px_meta': px_meta,
         'days': dict(sorted(days.items())),
     }
     out_path = os.path.join(DATA, 'game_picks_backfill.json')

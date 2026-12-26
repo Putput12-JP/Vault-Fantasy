@@ -140,7 +140,7 @@ class Model:
         pa = self.base + self.O[g['away']] - self.D[g['home']] - hfa / 2 - P['CT'] * miss_a - b2b_a / 2 * ba
         return margin, ph + pa, ph, pa
 
-    def update(self, g, rows):
+    def update(self, g, rows, close_spread=None):
         P = self.P
         played = {r['athlete_id'] for r in rows if r['played']}
         oracle = {}
@@ -150,7 +150,12 @@ class Model:
                     oracle[a] = 1.0
         mh, ma = self.missing(g['home'], g['tip'], oracle), self.missing(g['away'], g['tip'], oracle)
         margin, total, ph, pa = self.predict(g, mh, ma)
-        err = (g['hs'] - g['as']) - margin
+        actual_margin = g['hs'] - g['as']
+        mkt_w = P.get('MKT_W') or 0.0
+        # Walk-forward market-anchored update: blend actual result with this finished game's closing spread
+        # (known post-game; used only to update R for FUTURE games) to dampen single-game shooting variance.
+        target = ((1.0 - mkt_w) * actual_margin + mkt_w * (-float(close_spread))) if (mkt_w > 0 and close_spread is not None and not g['playoff']) else actual_margin
+        err = target - margin
         self.R[g['home']] += P['K'] * err
         self.R[g['away']] -= P['K'] * err
         eh, ea = g['hs'] - ph, g['as'] - pa
@@ -165,7 +170,7 @@ class Model:
             self.pts[1] += 2
         if not g['neutral'] and not g['playoff']:
             self.hfa_n += 1
-            self.hfa += (g['hs'] - g['as'] - (margin - self.hfa) - self.hfa) / min(self.hfa_n, 1500)
+            self.hfa += (actual_margin - (margin - self.hfa) - self.hfa) / min(self.hfa_n, 1500)
         al = P['ALPHA']
         for r in rows:
             if not r['played']:
@@ -189,7 +194,39 @@ class Model:
                 self.status_counts[st][0 if a not in played else 1] += 1
 
 
-def run(P, seasons, box, lines=None, inj=None, record_from=None, cur_roster=None, cur_season=None):
+def load_game_ctx_spreads(data_dir=None):
+    """{(et_day_iso, home_team): home_spread} for finished games from data/game_ctx.json and data/game_picks.json."""
+    base = data_dir or os.path.join(C.HERE, '..', 'data')
+    out = {}
+    ctx_path = os.path.join(base, 'game_ctx.json')
+    if os.path.exists(ctx_path):
+        epoch = dt.date(1970, 1, 1)
+        gc = (json.load(open(ctx_path)).get('g')) or {}
+        for team, days in gc.items():
+            for dstr, vals in days.items():
+                if vals and len(vals) >= 3 and vals[2] is not None:
+                    day_iso = (epoch + dt.timedelta(days=int(dstr))).isoformat()
+                    out[(day_iso, team)] = float(vals[2])
+    gp_path = os.path.join(base, 'game_picks.json')
+    if os.path.exists(gp_path):
+        gp = json.load(open(gp_path))
+        cols = gp.get('cols') or []
+        if 'game' in cols and 'clock' in cols and 'spread' in cols:
+            ig, ic, isp = cols.index('game'), cols.index('clock'), cols.index('spread')
+            for day, d in (gp.get('days') or {}).items():
+                by_g = {}
+                for r in d.get('rows') or []:
+                    by_g.setdefault(r[ig], {})[r[ic]] = r
+                for gid, ginfo in (d.get('games') or {}).items():
+                    home = ginfo[3] if len(ginfo) > 3 else None
+                    rec = by_g.get(gid) or {}
+                    row = rec.get('c') or rec.get('f')
+                    if home and row and row[isp] is not None:
+                        out.setdefault((day, home), float(row[isp]))
+    return out
+
+
+def run(P, seasons, box, lines=None, inj=None, record_from=None, cur_roster=None, cur_season=None, close_spreads=None):
     """Walk forward over seasons. Returns per-game records for seasons >= record_from."""
     m = Model(P)
     recs = []
@@ -204,8 +241,8 @@ def run(P, seasons, box, lines=None, inj=None, record_from=None, cur_roster=None
         rows = box.get(g['game_id'], [])
         if not rows:
             continue
+        day = g['tip_et'].strftime('%Y-%m-%d')
         if record_from and g['season'] >= record_from:
-            day = g['tip_et'].strftime('%Y-%m-%d')
             rec = {'g': g, 'actual_margin': g['hs'] - g['as'], 'actual_total': g['hs'] + g['as']}
             played = {r['athlete_id'] for r in rows if r['played']}
             modes = {'none': ({}, {})}
@@ -226,7 +263,10 @@ def run(P, seasons, box, lines=None, inj=None, record_from=None, cur_roster=None
                 c = (g['tip_et'] - dt.timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M')
                 for t in (g['home'], g['away']):
                     m.learn_status(inj.status(day, t, c), played)
-        m.update(g, rows)
+        csp = close_spreads.get((day, g['home'])) if close_spreads is not None else None
+        if csp is None and lines:
+            csp = (lines.get(g['game_id']) or {}).get('spread_close')
+        m.update(g, rows, close_spread=csp)
     return m, recs
 
 
