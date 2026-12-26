@@ -1,34 +1,21 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798307703,
+ "last_run": 1798307978,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.6,
-   "ceiling_src": "fair",
-   "event_id": "01a2a417-e708-7282-9892-e964d1f9895d",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910187",
    "kind": "prop",
    "line": 2.5,
-   "market_id": "01a2b02c-71ff-7c81-a96c-013fca699db6",
-   "min_edge": 0.02,
    "mkt": "3pm",
    "mode": "dry",
    "name": "Trae Young",
-   "outcome_id": "01a2b02c-71ff-7c81-a96c-015103820d8b",
-   "p_ceiling": 0.5766,
-   "p_logged": 0.5652,
    "play_id": "p|1798308000|nba:4277905|3pm|2.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "sport": "nba",
    "start": 1798308000,
-   "t": 1798307703,
    "trigger": "m6_edge",
-   "why": "no ask at least 2 pt under fair"
+   "why": "outside the time window (0 min to start)"
   },
   {
    "action": "skip",
@@ -2098,7 +2085,7 @@
    "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798307151,
-   "last_t": 1798307699,
+   "last_t": 1798307975,
    "line": 2.5,
    "mkt": "3pm",
    "name": "Trae Young",
@@ -2107,7 +2094,8 @@
    "side": "under",
    "start": 1798308000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "outside the time window"
    ]
   }
  },
