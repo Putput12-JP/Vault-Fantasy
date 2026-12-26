@@ -24,41 +24,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T20:34:26.774Z",
-  "read_at": 1798235780
+  "read_at": 1798245510
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798235780,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 13.5,
-   "mkt": "ra",
-   "mode": "live",
-   "name": "LeBron James",
-   "play_id": "p|1798236000|nba:1966|ra|13.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798236000,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 1.5,
-   "mkt": "3pm",
-   "mode": "live",
-   "name": "Collin Sexton",
-   "play_id": "p|1798236000|nba:4277811|3pm|1.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798236000,
-   "trigger": "preset7",
-   "why": "already handled"
-  }
- ],
+ "last_run": 1798245510,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -956,6 +927,7 @@
    "p_ceiling": 0.6094,
    "p_logged": 0.6,
    "play_id": "p|1798227000|nba:4065648|3pm|3.5|under",
+   "pnl_usd": -11.1292,
    "poll_t": 1798226127,
    "price": "0.595",
    "qty": 1848,
@@ -965,7 +937,10 @@
     "clientId": "10bfa1e8-a3b7-4266-ac0c-14efc09af327",
     "orderId": "01a2aea1-5902-7642-923e-dec1d8caae35"
    },
+   "result": "lost",
    "rule": "nba-7preset",
+   "settled": true,
+   "settled_at": 1798245510,
    "side": "under",
    "size_mult": 1.0,
    "sport": "nba",
@@ -1124,6 +1099,7 @@
    "p_ceiling": 0.5314,
    "p_logged": 0.5392,
    "play_id": "p|1798227000|nba:4065804|3pm|1.5|under",
+   "pnl_usd": 9.97,
    "poll_t": 1798226127,
    "price": "0.520",
    "qty": 2110,
@@ -1133,7 +1109,10 @@
     "clientId": "15713fa2-3353-4da5-bab9-5bf385fb973b",
     "orderId": "01a2aea1-6b7f-7542-bbb0-5f14efeecdd6"
    },
+   "result": "won",
    "rule": "nba-7preset",
+   "settled": true,
+   "settled_at": 1798245510,
    "side": "under",
    "size_mult": 1.0,
    "sport": "nba",
@@ -1442,13 +1421,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798235780,
-  "cash_usd": 329.24,
-  "open_exposure_usd": 61.69,
-  "open_positions": 5,
-  "positions_value_usd": 53.85,
+  "at": 1798245510,
+  "cash_usd": 350.34,
+  "open_exposure_usd": 22.48,
+  "open_positions": 2,
+  "positions_value_usd": 30.23,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 383.1,
+  "total_equity_usd": 380.57,
   "wallet": "subaccount"
  }
 }
