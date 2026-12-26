@@ -1,34 +1,21 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798316688,
+ "last_run": 1798316985,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.545,
-   "ceiling_src": "fair",
-   "event_id": "01a2a4a0-fae7-7d50-9e47-75cb6bee70f5",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "401910188",
    "kind": "prop",
    "line": 9.5,
-   "market_id": "01a2b04f-787a-7e91-aa6e-9b243dda7749",
-   "min_edge": 0.02,
    "mkt": "ra",
    "mode": "dry",
    "name": "Kingston Flemings",
-   "outcome_id": "01a2b04f-787a-7e91-aa6e-9b409cbf0b1e",
-   "p_ceiling": 0.4871,
-   "p_logged": 0.4762,
    "play_id": "p|1798317000|nba:5149077|ra|9.5|under",
-   "rule": "nba-7preset",
    "side": "under",
    "sport": "nba",
    "start": 1798317000,
-   "t": 1798316688,
    "trigger": "preset7",
-   "why": "no ask at least 2 pt under fair"
+   "why": "outside the time window (0 min to start)"
   }
  ],
  "rows": {
@@ -2101,7 +2088,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798316390,
-   "last_t": 1798316684,
+   "last_t": 1798316982,
    "line": 9.5,
    "mkt": "ra",
    "name": "Kingston Flemings",
@@ -2110,7 +2097,8 @@
    "side": "under",
    "start": 1798317000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "outside the time window"
    ]
   }
  },
