@@ -1,32 +1,32 @@
 {
  "markets": {
   "pass_yd": {
-   "bias_fit": -0.17,
-   "bias_raw": -7.77,
-   "borrowed": false,
-   "k": 0.35,
-   "n": 402
-  },
-  "rec_yd": {
-   "bias_fit": 0.11,
-   "bias_raw": -3.46,
-   "borrowed": false,
-   "k": 0.5,
-   "n": 2855
-  },
-  "rush_yd": {
-   "bias_fit": -0.12,
-   "bias_raw": -5.31,
+   "bias_fit": 0.31,
+   "bias_raw": -7.93,
    "borrowed": false,
    "k": 0.3,
-   "n": 1137
+   "n": 404
+  },
+  "rec_yd": {
+   "bias_fit": 0.1,
+   "bias_raw": -3.47,
+   "borrowed": false,
+   "k": 0.5,
+   "n": 2870
+  },
+  "rush_yd": {
+   "bias_fit": -0.11,
+   "bias_raw": -5.29,
+   "borrowed": false,
+   "k": 0.3,
+   "n": 1143
   }
  },
  "meta": {
   "method": "variance scale k on prop_model log-normal so implied mean is unbiased vs actuals at the closing two-way fair",
   "min_n": 150,
   "pooled_k": 0.45,
-  "pooled_n": 4394,
+  "pooled_n": 4417,
   "weeks": [
    "2026w1",
    "2026w10",
