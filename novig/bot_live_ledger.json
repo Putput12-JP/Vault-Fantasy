@@ -18,17 +18,18 @@
   "01a2a134-780d-71c0-9f3b-bb99791411bd": "51459723051",
   "01a2a240-a94f-7dd0-bda6-30c340bca5b5": "51459723051",
   "01a2a3d9-1999-7520-b4dc-1c4fd21d7662": "51459723051",
+  "01a2a658-803a-7b83-8c30-ac1318731a57": "51849794149",
   "01a2a9f3-80a4-7d83-a48a-b127e4e91671": "51807792691",
   "01a2aacb-40cb-7093-80e4-33167d59c421": "51849794149"
  },
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T20:34:26.774Z",
-  "read_at": 1798246004
+  "read_at": 1798246259
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798246004,
+ "last_run": 1798246259,
  "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
@@ -719,6 +720,63 @@
    "t": 1798071655,
    "tif": "IOC",
    "trigger": "preset7"
+  },
+  "live|2026-12-25|ayo dosunmu|pra|26.5|under": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.49,
+   "ceiling_src": "fair",
+   "cost_usd": 11.08,
+   "event_id": "01a0fde3-e061-79b1-a6eb-ce05006fd747",
+   "fair_buffer": 0.02,
+   "fee_coef": 0.03,
+   "filled": 2261,
+   "gid": "401909100",
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.49,
+   "line": 26.5,
+   "market_id": "01a2a658-803a-7b83-8c30-abfb1e76f679",
+   "min_edge": 0.0,
+   "mkt": "pra",
+   "mode": "live",
+   "name": "Ayo Dosunmu",
+   "net": 0.002,
+   "order": {
+    "clientId": "98671be0-d34c-4ef7-a744-d8dbed169e1a",
+    "outcomeId": "01a2a658-803a-7b83-8c30-ac1318731a57",
+    "price": "0.490",
+    "qty": 2261,
+    "tif": "PO",
+    "ttl": 420000
+   },
+   "order_id": "01a2afd4-6116-7e90-b2bc-737f731b410e",
+   "outcome_id": "01a2a658-803a-7b83-8c30-ac1318731a57",
+   "p_ceiling": 0.512,
+   "p_logged": 0.5122,
+   "play_id": "p|1798246800|nba:4397002|pra|26.5|under",
+   "poll_t": 1798246253,
+   "price": "0.490",
+   "qty": 2261,
+   "quote_s": 7.7,
+   "quote_t": 1798246260.721,
+   "response": {
+    "clientId": "98671be0-d34c-4ef7-a744-d8dbed169e1a",
+    "orderId": "01a2afd4-6116-7e90-b2bc-737f731b410e"
+   },
+   "resting": true,
+   "rule": "nba-7preset",
+   "side": "under",
+   "size_mult": 1.0,
+   "sport": "nba",
+   "start": 1798246800,
+   "t": 1798246259,
+   "tif": "PO",
+   "trigger": "preset7",
+   "ttl_ms": 420000,
+   "unconfirmed": true
   },
   "live|2026-12-25|collin sexton|3pm|1.5|under": {
    "action": "order",
@@ -1421,12 +1479,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798246004,
+  "at": 1798246261,
   "cash_usd": 350.34,
   "open_exposure_usd": 11.13,
   "open_positions": 1,
   "positions_value_usd": 18.88,
-  "resting_orders_usd": 0.0,
+  "resting_orders_usd": 11.08,
   "total_equity_usd": 369.22,
   "wallet": "subaccount"
  }
