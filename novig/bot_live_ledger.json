@@ -27,12 +27,27 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798307160
+  "read_at": 1798307432
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798307160,
- "last_skips": [],
+ "last_run": 1798307432,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 4.5,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Bilal Coulibaly",
+   "play_id": "p|1798308000|nba:5104155|reb|4.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798308000,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1323,6 +1338,7 @@
    "avg_fee": 0.0,
    "avg_px": 0.535,
    "ceiling_src": "fair",
+   "confirmed": true,
    "cost_usd": 10.31,
    "event_id": "01a2a417-e708-7282-9892-e964d1f9895d",
    "fair_buffer": 0.0,
@@ -1348,6 +1364,7 @@
     "ttl": 719000
    },
    "order_id": "01a2b375-a8f3-7541-ab4b-5c11473d3a3a",
+   "order_status": "FILLED",
    "outcome_id": "01a2b362-db35-7012-ad3d-951c84b1388a",
    "p_ceiling": 0.538,
    "p_logged": 0.5,
@@ -1361,7 +1378,6 @@
     "clientId": "9da0a30a-4205-44fd-ac01-1a62c173f3f7",
     "orderId": "01a2b375-a8f3-7541-ab4b-5c11473d3a3a"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "under",
    "size_mult": 1.0,
@@ -1370,8 +1386,7 @@
    "t": 1798307160,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 719000,
-   "unconfirmed": true
+   "ttl_ms": 719000
   }
  },
  "skip_log": {
@@ -1613,13 +1628,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798307163,
-  "cash_usd": 343.68,
-  "open_exposure_usd": 10.16,
+  "at": 1798307434,
+  "cash_usd": 333.37,
+  "open_exposure_usd": 10.31,
   "open_positions": 1,
-  "positions_value_usd": 10.16,
-  "resting_orders_usd": 0.14,
-  "total_equity_usd": 353.84,
+  "positions_value_usd": 10.31,
+  "resting_orders_usd": 0.0,
+  "total_equity_usd": 343.68,
   "wallet": "subaccount"
  }
 }
