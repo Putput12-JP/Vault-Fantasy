@@ -25,12 +25,27 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-28T20:34:26.774Z",
-  "read_at": 1798246259
+  "read_at": 1798246511
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798246259,
- "last_skips": [],
+ "last_run": 1798246511,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 26.5,
+   "mkt": "pra",
+   "mode": "live",
+   "name": "Ayo Dosunmu",
+   "play_id": "p|1798246800|nba:4397002|pra|26.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798246800,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1479,13 +1494,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798246261,
-  "cash_usd": 350.34,
-  "open_exposure_usd": 11.13,
-  "open_positions": 1,
-  "positions_value_usd": 18.88,
+  "at": 1798246512,
+  "cash_usd": 370.21,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
   "resting_orders_usd": 11.08,
-  "total_equity_usd": 369.22,
+  "total_equity_usd": 370.21,
   "wallet": "subaccount"
  }
 }
