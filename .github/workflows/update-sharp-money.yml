@@ -268,6 +268,32 @@ jobs:
             LOCK=--lock-log=/tmp/v2_nba_locks.jsonl
           fi
           python3 scripts/publish_sharp_data.py --dir=sharp-out --repo="$REPO" $LOCK
+      - name: Dispatch Novig multi-sport trade pass
+        if: steps.publish.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NEED=$(python3 - <<'PY'
+          import json, time
+          try:
+              doc = json.load(open('sharp-out/v2_plays.json'))
+          except Exception:
+              print('0'); raise SystemExit(0)
+          now = time.time()
+          want = {('nfl', 'prop'), ('cbb', 'book'), ('nba', 'book'), ('cfb', 'book')}
+          hit = any(p.get('status') == 'open' and (p.get('sport'), p.get('kind')) in want
+                    and now + 120 <= (p.get('start') or 0) <= now + 86400
+                    for p in (doc.get('plays') or {}).values() if isinstance(p, dict))
+          print('1' if hit else '0')
+          PY
+          )
+          if [ "$NEED" = "1" ]; then
+            RUNS=$(gh run list -R "${{ github.repository }}" --workflow nba-snapshots.yml --status in_progress --limit 1 --json databaseId -q 'length' 2>/dev/null || echo 0)
+            if [ "${RUNS:-0}" = "0" ]; then
+              gh workflow run nba-snapshots.yml -R "${{ github.repository }}" || true
+            fi
+          fi
       - name: Fail the run if V2 plays were not logged
         if: steps.v2log.outcome == 'failure'
         run: |

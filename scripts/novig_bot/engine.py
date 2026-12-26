@@ -125,8 +125,9 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
             return dict(row, action='skip', why='no Novig game market type for %s' % mkt)
         cands = []
         gm = play.get('game') or {}
+        title = (play.get('first') or {}).get('title')
         for e in M.pick_events(cat.events(league), play['start']):
-            cands += [(e, m) for m in M.find_game_markets(e, cat.markets(e['eventId']), gm)]
+            cands += [(e, m) for m in M.find_game_markets(e, cat.markets(e['eventId']), gm, title=title)]
     else:
         if not M.stat_type(mkt, sport):
             return dict(row, action='skip', why='no Novig market type for %s' % mkt)

@@ -664,3 +664,21 @@ class RestingMaintenance(unittest.TestCase):
         self.assertEqual(seen['pool'], ['p|nfl-1'])
         self.assertIn('p|nfl-1', seen['snap']['plays'])
 
+    def test_capture_closes_records_midpoint(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            live_state = os.path.join(d, at_lock.LIVE_LEDGER)
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|a a|pts|24.5|over': {
+                    'mode': 'live', 'play_id': 'p1', 'name': 'A A', 'mkt': 'pts', 'line': 24.5, 'side': 'over',
+                    'start': START, 'market_id': 'm-close', 'outcome_id': 'o-buy', 'filled': 500, 'avg_px': 0.52, 'avg_fee': 0.0075
+                }
+            }})
+            # Other side best bid 0.44 -> our best ask 0.56; our best bid 0.54 -> midpoint 0.55
+            fake_bk = {'orders': {'o-buy': [{'price': '0.540', 'qty': 1000}], 'o-other': [{'price': '0.440', 'qty': 1000}]}}
+            out = at_lock.capture_closes(d, now=START - 120, fetch=lambda url: fake_bk)
+            self.assertEqual(out, 'novig closes: captured 1')
+            (r,) = L.load(live_state)['rows'].values()
+            self.assertEqual((r['close_px'], r['close_src']), (0.55, 'novig_book'))
+
+

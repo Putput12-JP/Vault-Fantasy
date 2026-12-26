@@ -15782,7 +15782,7 @@ async function smLoadPlays(){
     const allRaw = Object.values((j && j.plays) || {});
     const nba = L => Object.values((L && L.plays) || {}).filter(p => p.sport === 'nba');
     const G = window.V2Gates;
-    SMP.other = allRaw.filter(p => (!G || !G.heldBack(p).length) && ((p.sport === 'nfl' && p.kind === 'prop') || ((p.sport === 'cbb' || p.sport === 'nba') && p.kind === 'book')));
+    SMP.other = allRaw.filter(p => (!G || !G.heldBack(p).length) && ((p.sport === 'nfl' && p.kind === 'prop') || ((p.sport === 'cbb' || p.sport === 'nba' || p.sport === 'cfb') && p.kind === 'book')));
     SMP.rows = nba(j); SMP.all = smPlaySet(SMP.rows, nba(q)); SMP.play = SMP.all.filter(smActive); SMP.at = Date.now() / 1000;   // SMP.all keeps every official row (archived rules too); SMP.play is the active set the page counts
     if (view === 'summary') renderSummary(); else if (view === 'plays') renderPlays(); else if (view === 'track') renderTrackFwd();
   } catch (e) { /* the page works without them */ }
@@ -15823,9 +15823,9 @@ const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk', pass_td: 'Pass TD', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_yd: 'Pass Yds', rush_att: 'Rush Att', pass_att: 'Pass Att', pass_cmp: 'Pass Cmp', rush_rec: 'Rush + Rec Yds', pass_rush: 'Pass + Rush Yds', td: 'TD'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. Active streams: NBA M6 Edge (ex-assists, 2+ pts under fair), NBA 7 Presets (up to 2 pts over fair on IOC), NFL Props (2+ pts under fair), and CBB/NBA Game Lines (2+ pts under fair). Fillable IOC asks rank first, then Post-Only (PO) resting maker bids ($0 fee, never above fair, within 2 pts of ask, auto-cancel at T-2m): 1u = 3% of live equity, sized 1.0x, 1.5x (3% to 5% or 1.5%+ overlap), or 2.0x (5%+ edge), up to 10u a night, 2 a game, 1 per player.',
-  'nba-m6-edge': 'M6 Edge plays the bot bought (assists excluded forward-only, 2+ pts under fair). A play that matches both rules is listed here.',
-  'nba-7preset': '7 Presets plays the bot bought (up to 2 pts over fair after fees). The sportsbook price must be -233 or better to qualify.'
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. Active streams: NBA M6 Edge (core pts/reb/3pm, 2+ pts under fair), NBA 7 Presets (2+ pts under fair, 0 buffer), NFL Props (2+ pts under fair), and CBB/NBA/CFB Game Lines (2+ pts under fair). Every play is capped at sharp consensus (Pinnacle/Exchange fairMean) when available. Fillable IOC asks rank first, then Post-Only (PO) resting maker bids ($0 fee, never above fair, within 2 pts of ask, auto-cancel at T-2m): flat 1.0u = 3% of live equity, up to 10u a night (15u on same-night profit), 2 a game, 1 per player.',
+  'nba-m6-edge': 'M6 Edge plays the bot bought (core pts/reb/3pm, 2+ pts under fair and capped at sharp consensus). A play that matches both rules is listed here.',
+  'nba-7preset': '7 Presets plays the bot bought (2+ pts under fair and capped at sharp consensus). The sportsbook price must be -233 or better to qualify.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 // Dec 22 2026 (owner's decision): either rule, best Novig price first. The headline record starts there; nights before it are the old rule's (M6 Edge first).
@@ -15898,12 +15898,12 @@ const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all |
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
 // paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
-const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book'};
-const NV_EXTRA_RULES = [['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines']];
+const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book', cfb_book: 'cfb-book'};
+const NV_EXTRA_RULES = [['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines'], ['cfb-book', 'CFB Lines']];
 function nvBought(){
   const P = nvPlays();
   return nvLiveRows().filter(r => r.filled > 0 && !r.failed && !r.unconfirmed).map(r => {
-    const p = P[r.play_id], c = p && p.close && p.close.p, paid = r.avg_px != null && r.avg_fee != null ? r.avg_px + r.avg_fee : null;
+    const p = P[r.play_id], c = (p && p.close && p.close.p) || r.close_px, paid = r.avg_px != null && r.avg_fee != null ? r.avg_px + r.avg_fee : null;
     return {id: r.play_id, rule: r.rule || NV_TRG[r.trigger] || r.trigger, start: r.start, status: r.settled ? r.result : 'open', units: r.settled && r.result !== 'void' ? r.pnl_usd || 0 : 0, cost: r.cost_usd || 0,
       clv: c && paid ? c / paid - 1 : null, paid, px: r.avg_px, toWin: paid != null ? r.filled * (1 - paid) / 100 : null, prop: {name: r.name}};
   });
@@ -15938,7 +15938,12 @@ function nvMonitor(head){
   const k = (l, v, h, c) => `<div><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
   const skips = (L.last_skips || []).filter(s => !/^outside the time window/.test(s.why || '') && !/^already handled/.test(s.why || ''));
   const top = skips.length ? Object.entries(skips.reduce((m, s) => (m[s.why] = (m[s.why] || 0) + 1, m), {})).sort((a, c) => c[1] - a[1])[0][0] : '';
-  const g = L.geo || {}, geo = L.blocked ? 'Novig blocked the bot (' + esc(L.blocked.code) + '), so it has stopped calling Novig. Fix the cause, then turn live off and on' : g.code ? 'location check failing (' + esc(g.code) + '): no orders until it passes' : g.expiresAt ? 'location check good until ' + etFmt(Date.parse(g.expiresAt) / 1000, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
+  const g = L.geo || {}, geoExp = g.expiresAt ? Date.parse(g.expiresAt) / 1000 : null, geoLeftH = geoExp != null ? (geoExp - now) / 3600 : null;
+  const geoWhen = geoExp != null ? etFmt(geoExp, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) + ' ' + TZL : '';
+  const geo = L.blocked ? 'Novig blocked the bot (' + esc(L.blocked.code) + '), so it has stopped calling Novig. Fix the cause, then turn live off and on' : g.code ? 'location check failing (' + esc(g.code) + '): no orders until it passes' : geoWhen ? 'location check good until ' + geoWhen : '';
+  const geoWarn = L.blocked ? `<div class="npl-note" style="margin:0 12px 10px;padding:8px 12px;border:1px solid var(--dn);border-radius:6px;color:var(--fg)"><b>Novig bot blocked (${esc(L.blocked.code)}).</b> Orders are paused until fixed and live is toggled off/on.</div>`
+    : g.code ? `<div class="npl-note" style="margin:0 12px 10px;padding:8px 12px;border:1px solid var(--dn);border-radius:6px;color:var(--fg)"><b>Location check failing (${esc(g.code)}).</b> Open the Novig app in a permitted state to resume orders.</div>`
+    : (geoLeftH != null && geoLeftH < 24) ? `<div class="npl-note" style="margin:0 12px 10px;padding:8px 12px;border:1px solid #d97706;border-radius:6px;color:var(--fg)"><b>${geoLeftH <= 0 ? 'Novig location pass expired' : 'Novig location pass expires in ' + Math.max(1, Math.round(geoLeftH)) + 'h'} (${geoWhen}).</b> Open the Novig app in a permitted state to refresh for 72h.</div>` : '';
   const lab = r => r.status === 'refused' ? 'Refused' + (r.response && r.response.code ? ' (' + esc(String(r.response.code).slice(0, 30)) + ')' : r.http ? ' (HTTP ' + r.http + ')' : '')
     : r.status === 'resting' ? 'Resting (PO)' : r.status === 'order_sent' ? 'Sent, not confirmed' : r.status === 'filled' ? 'Filled' : r.status === 'won' ? 'Won' : r.status === 'lost' ? 'Lost' : r.status === 'no_fill' ? 'No fill' : esc(r.status);
   const bought = rows.filter(r => r.filled > 0 && !r.failed && !r.unconfirmed);
@@ -15949,7 +15954,7 @@ function nvMonitor(head){
     const desc = isBook ? esc(r.name) : `${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}`;
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${desc}<span class="dim"> · ${esc(r.trigger || '')}${po}${mult}</span></td><td class="hm">${lab(r)}</td><td class="hm">${q ? q + ' @ ' + (px * 100).toFixed(1) + '\u00a2' : (px != null ? 'limit ' + (px * 100).toFixed(1) + '\u00a2' : DASH)}</td><td>${usd(r.cost_usd || 0)}</td><td class="hm">${r.quote_s != null ? r.quote_s.toFixed(0) + ' s' : DASH}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">' + DASH + '</span>'}</td><td>${r.pnl_unknown ? 'not known' : res ? nplUsd(r.pnl_usd || 0) : '<span class="dim">' + DASH + '</span>'}</td></tr>`; };
   const openH = open.length + (open.length === 1 ? ' bet waiting to settle' : ' bets waiting to settle') + (resting.length ? ' \u00b7 ' + resting.length + (resting.length === 1 ? ' resting bid' : ' resting bids') : '');
-  if (head) return `<section class="npl-p" id="nvbal"><div class="npl-ph"><h2>Novig bot balance</h2><span>Cash in the bot\u2019s own wallet, not your main Novig balance.</span></div>
+  if (head) return `<section class="npl-p" id="nvbal"><div class="npl-ph"><h2>Novig bot balance</h2><span>Cash in the bot\u2019s own wallet, not your main Novig balance.</span></div>${geoWarn}
     <div class="npl-k" style="--n:4">${k('Balance', W.cash == null ? DASH : usd(W.cash), cashH)}${k('Open bets', usd(openUsd), openH)}${k('Record', done.length ? won + '\u2013' + lost : DASH, done.length ? nplUsd(pnl) + (staked ? ' \u00b7 ROI ' + nplS(pnl / staked * 100, 1) + '%' : '') + (done.length < 100 ? ' \u00b7 small sample, ' + done.length : '') + (voids ? ' \u00b7 ' + voids + ' void not counted' : '') : 'none settled yet', done.length ? nplC(pnl) : '')}${k('Last 24 h', day.length + (day.length === 1 ? ' order' : ' orders'), dayFill + ' filled \u00b7 ' + dayRef + ' refused' + (resting.length ? ' \u00b7 ' + resting.length + ' resting' : ''))}</div>${nvBar()}</section>`;
   const days = nvDays();
   return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot orders</h2><span>Bought plays from the recorder\u2019s live record${L.last_run ? ', last lock pass ' + hm(L.last_run) : ''}. Dollars, after Novig\u2019s fee.</span></div>
@@ -15999,7 +16004,7 @@ function nvBar(){
     const b = s.balances || {}, tk = s.trading_key;
     const bal = tk && tk.balance_usd != null ? tk.balance_usd : nvWallet().cash;
     const eqU = bal == null ? null : Math.max(1, Math.round(bal * 3) / 100);
-    const sz = '1u = 3% equity' + (eqU == null ? '' : ' (' + usd(eqU) + ')') + ', tiered 1.0x/1.5x/2.0x by edge (10u/night cap)';
+    const sz = '1u = 3% equity' + (eqU == null ? '' : ' (' + usd(eqU) + ')') + ', flat 1.0u (10u/night cap, 15u on profit)';
     return `<div class="nv-bar">${nvAct(s)}<p>${tk ? 'The bot bets only from this wallet (' + esc(tk.label) + ' \u00b7\u00b7\u00b7\u00b7' + esc(tk.key_tail) + '): ' + sz + '. Withdraw moves cash back to your main Novig balance' + (b.connected && b.cash_usd != null ? ', now ' + usd(b.cash_usd) : '') + '.' : 'Your computer\u2019s bot is running.'}</p></div>`;
   }
   const w = (NV_OFF.find(x => x[0] === NVB.ask) || [])[1];
@@ -16020,7 +16025,7 @@ function nvPanel(){
   const line = r => { const q = r.filled || r.dry_qty || r.qty || 0, res = r.settled ? (r.result === 'won' ? 'W' : r.result === 'lost' ? 'L' : 'P') : '';
     return `<tr><td>${nplLbl(r.start)}</td><td class="tdw" style="text-align:left;font-family:var(--font-sans)">${esc(r.name)} ${r.side === 'over' ? 'O' : 'U'}${r.line} ${esc(NPL_LBL[r.mkt] || r.mkt)}<span class="dim"> · ${esc(r.trigger || '')}</span></td><td class="hm">${esc(r.status.replace('_', ' '))}</td><td class="hm">${q} @ ${(r.avg_px != null ? r.avg_px : r.limit || 0).toFixed(2)}</td><td>$${(r.cost_usd || 0).toFixed(2)}</td><td>${res ? `<span class="npl-res ${res}">${res}</span>` : '<span class="dim">open</span>'}</td><td class="${nplC(r.pnl_usd)}">${r.settled ? nplUsd(r.pnl_usd) : DASH}</td></tr>`; };
   const pnl = b.daily_pnl_usd;
-  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = 3% equity, tiered 1.0x/1.5x/2.0x by edge (10u/night cap).</span>${top ? '' : nvAct(s)}</div>
+  return `<section class="npl-p"><div class="npl-ph"><h2>Novig bot</h2><span>${ok ? 'Balance read from your ' + esc(b.wallet) + ' (' + esc(s.host_kind) + '), dollars.' : 'Balance not connected' + (b.reason && b.reason !== 'not_configured' ? ' (' + esc(b.reason) + ')' : '. Set keys, then run python3 -m scripts.novig_bot check') + '.'} Plays from the bot record. 1u = 3% equity, flat 1.0u (10u/night cap, 15u on profit).</span>${top ? '' : nvAct(s)}</div>
     <div class="npl-k" style="--n:4">${k('Balance', ok ? usd(b.cash_usd) : DASH, ok ? 'cash' : 'not connected')}${k('Open exposure', ok ? usd(b.open_exposure_usd) : usd(s.ledger_open_usd), ok ? b.open_positions + ' positions' : 'from bot record')}${k('Daily P&amp;L', pnl == null ? DASH : nplUsd(pnl), 'settled, last 24 h', nplC(pnl))}${k('Equity', ok ? usd(b.total_equity_usd) : DASH, ok ? 'cash + positions' : 'not connected')}</div>
     ${s.host_kind === 'production' && s.key_configured ? (s.trading_key ? `<div class="npl-note">Bot wallet: ${esc(s.trading_key.label)} subaccount ····${esc(s.trading_key.key_tail)}${s.trading_key.balance_usd == null ? '' : ', ' + usd(s.trading_key.balance_usd)}. The recorder places orders from this wallet only. Withdraw moves cash back to your main Novig balance.</div>` : `<div class="npl-note">${s.live_armed ? '<b>Live is on, but no order can go through yet.</b> ' : ''}Novig’s Profile key can read your account but can never place an order. Press Create trading key: Novig opens a Vault bot subaccount with its own wallet, and the bot orders from that.</div>`) : ''}
     ${rows.length ? `<table class="npl-t"><thead><tr><th>Day</th><th style="text-align:left">Play</th><th class="hm">Status</th><th class="hm">Fill</th><th>Cost</th><th>Result</th><th>P&amp;L</th></tr></thead><tbody>${rows.map(line).join('')}</tbody></table>` : '<div class="npl-empty">No Novig plays yet. A dry run logs what it would buy.</div>'}
@@ -16478,7 +16483,8 @@ function renderPlays(){
   const othStreams = [
     ['NFL Props', oth.filter(p => p.sport === 'nfl' && p.kind === 'prop')],
     ['CBB Lines', oth.filter(p => p.sport === 'cbb' && p.kind === 'book')],
-    ['NBA Lines', oth.filter(p => p.sport === 'nba' && p.kind === 'book')]
+    ['NBA Lines', oth.filter(p => p.sport === 'nba' && p.kind === 'book')],
+    ['CFB Lines', oth.filter(p => p.sport === 'cfb' && p.kind === 'book')]
   ];
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
   const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} ${s.n === 1 ? 'play' : 'plays'}</td></tr>`;
@@ -16511,7 +16517,7 @@ function renderPlays(){
   el.innerHTML = `
     ${nvMonitor(true)}
     ${npcTable(all, BR, NV)}
-    <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Base unit auto-scales to 3% of live Novig wallet equity ($1 floor). Tiered 1.0x / 1.5x / 2.0x by edge, capped at 10u/night (up to 15u when early games settle green)."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · 10u/night cap (15u on profit)</span></span><div class="npl-ctl">${nvChip()}</div></div>
+    <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Flat 1.0u per bet, auto-scaled to 3% of live Novig wallet equity ($1 floor). Capped at 10u/night (up to 15u when early games settle green)."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · flat 1.0u · 10u/night cap (15u on profit)</span></span><div class="npl-ctl">${nvChip()}</div></div>
     ${nplFills()}
     ${nvMonitor()}
     ${nvPanel()}
