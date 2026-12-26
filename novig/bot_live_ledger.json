@@ -21,16 +21,17 @@
   "01a2a3d9-1999-7520-b4dc-1c4fd21d7662": "51459723051",
   "01a2a658-803a-7b83-8c30-ac1318731a57": "51849794149",
   "01a2a9f3-80a4-7d83-a48a-b127e4e91671": "51807792691",
-  "01a2aacb-40cb-7093-80e4-33167d59c421": "51849794149"
+  "01a2aacb-40cb-7093-80e4-33167d59c421": "51849794149",
+  "01a2b362-db35-7012-ad3d-951c84b1388a": "51969097510"
  },
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798306893
+  "read_at": 1798307160
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798306893,
+ "last_run": 1798307160,
  "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
@@ -1314,6 +1315,63 @@
    "tif": "PO",
    "trigger": "nfl_prop",
    "ttl_ms": 7617000
+  },
+  "live|2026-12-26|bilal coulibaly|reb|4.5|under": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.535,
+   "ceiling_src": "fair",
+   "cost_usd": 10.31,
+   "event_id": "01a2a417-e708-7282-9892-e964d1f9895d",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1927,
+   "gid": "401910187",
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.535,
+   "line": 4.5,
+   "market_id": "01a2b362-db35-7012-ad3d-94f18ce47359",
+   "min_edge": 0.02,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Bilal Coulibaly",
+   "net": 0.023,
+   "order": {
+    "clientId": "9da0a30a-4205-44fd-ac01-1a62c173f3f7",
+    "outcomeId": "01a2b362-db35-7012-ad3d-951c84b1388a",
+    "price": "0.535",
+    "qty": 1927,
+    "tif": "PO",
+    "ttl": 719000
+   },
+   "order_id": "01a2b375-a8f3-7541-ab4b-5c11473d3a3a",
+   "outcome_id": "01a2b362-db35-7012-ad3d-951c84b1388a",
+   "p_ceiling": 0.538,
+   "p_logged": 0.5,
+   "play_id": "p|1798308000|nba:5104155|reb|4.5|under",
+   "poll_t": 1798307151,
+   "price": "0.535",
+   "qty": 1927,
+   "quote_s": 10.9,
+   "quote_t": 1798307161.903,
+   "response": {
+    "clientId": "9da0a30a-4205-44fd-ac01-1a62c173f3f7",
+    "orderId": "01a2b375-a8f3-7541-ab4b-5c11473d3a3a"
+   },
+   "resting": true,
+   "rule": "nba-m6-edge",
+   "side": "under",
+   "size_mult": 1.0,
+   "sport": "nba",
+   "start": 1798308000,
+   "t": 1798307160,
+   "tif": "PO",
+   "trigger": "m6_edge",
+   "ttl_ms": 719000,
+   "unconfirmed": true
   }
  },
  "skip_log": {
@@ -1555,13 +1613,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798306894,
+  "at": 1798307163,
   "cash_usd": 343.68,
-  "open_exposure_usd": 0.0,
-  "open_positions": 0,
-  "positions_value_usd": 0.0,
-  "resting_orders_usd": 0.0,
-  "total_equity_usd": 343.68,
+  "open_exposure_usd": 10.16,
+  "open_positions": 1,
+  "positions_value_usd": 10.16,
+  "resting_orders_usd": 0.14,
+  "total_equity_usd": 353.84,
   "wallet": "subaccount"
  }
 }
