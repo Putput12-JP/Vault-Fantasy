@@ -28,11 +28,11 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798319086
+  "read_at": 1798319351
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798319086,
+ "last_run": 1798319351,
  "last_skips": [
   {
    "action": "skip",
@@ -56,7 +56,7 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798320600,
-   "t": 1798319086,
+   "t": 1798319351,
    "trigger": "nfl_prop",
    "why": "no ask at least 2 pt under fair"
   }
@@ -1382,6 +1382,7 @@
    "p_ceiling": 0.538,
    "p_logged": 0.5,
    "play_id": "p|1798308000|nba:5104155|reb|4.5|under",
+   "pnl_usd": 8.9605,
    "poll_t": 1798307151,
    "price": "0.535",
    "qty": 1927,
@@ -1391,7 +1392,10 @@
     "clientId": "9da0a30a-4205-44fd-ac01-1a62c173f3f7",
     "orderId": "01a2b375-a8f3-7541-ab4b-5c11473d3a3a"
    },
+   "result": "won",
    "rule": "nba-m6-edge",
+   "settled": true,
+   "settled_at": 1798319351,
    "side": "under",
    "size_mult": 1.0,
    "sport": "nba",
@@ -1642,7 +1646,7 @@
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798318300,
-   "last_t": 1798319085,
+   "last_t": 1798319351,
    "line": 0.5,
    "mkt": "rec",
    "name": "Deion Burks",
@@ -1656,7 +1660,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798319087,
+  "at": 1798319353,
   "cash_usd": 352.64,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
