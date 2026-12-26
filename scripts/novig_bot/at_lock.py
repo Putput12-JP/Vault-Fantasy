@@ -503,6 +503,60 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         _running.release()
 
 
+def capture_closes(data_root, now=None, fetch=None):
+    """Capture free public Novig book midpoint inside T-15m before tip/kickoff for filled live bets, giving 100% CLV coverage."""
+    if not data_root:
+        return None
+    live_state = os.path.join(data_root, LIVE_LEDGER)
+    if not os.path.isfile(live_state):
+        return None
+    t = time.time() if now is None else now
+    led = L.load(live_state)
+    due = [r for r in led['rows'].values()
+           if r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('failed')
+           and r.get('market_id') and r.get('outcome_id') and r.get('start')
+           and r['start'] - 900 <= t <= r['start'] + 120
+           and t - (r.get('close_t') or 0) >= 60]
+    if not due:
+        return None
+    if not _running.acquire(blocking=False):
+        return None
+    try:
+        from . import markets as M
+        led = L.load(live_state)
+        getter = fetch or get_json
+        hit = 0
+        for r in led['rows'].values():
+            if not (r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('failed')
+                    and r.get('market_id') and r.get('outcome_id') and r.get('start')
+                    and r['start'] - 900 <= t <= r['start'] + 120
+                    and t - (r.get('close_t') or 0) >= 60):
+                continue
+            try:
+                bk = getter('%s/v3/public/markets/%s/book' % (HOST, r['market_id']))
+                orders = (bk or {}).get('orders') or {}
+                buy_id = r['outcome_id']
+                other_ids = [oid for oid in orders.keys() if oid != buy_id]
+                asks = M.ask_levels(bk, other_ids[0]) if other_ids else []
+                bids = [float(o['price']) for o in (orders.get(buy_id) or []) if o.get('price') is not None]
+                best_ask = float(asks[0][0]) if asks else None
+                best_bid = max(bids) if bids else None
+                mid = (best_ask + best_bid) / 2.0 if (best_ask is not None and best_bid is not None) else (best_ask if best_ask is not None else best_bid)
+                if mid is not None and 0 < mid < 1:
+                    r['close_px'] = round(mid, 4)
+                    r['close_t'] = int(t)
+                    r['close_src'] = 'novig_book'
+                    hit += 1
+            except Exception:
+                continue
+        if hit:
+            L.save(live_state, led)
+            return 'novig closes: captured %d' % hit
+        return None
+    finally:
+        _running.release()
+
+
 WALLET_FILE = os.path.join('novig', 'wallet.json')        # its own file: a balance read never touches the ledger the orders depend on
 WALLET_S = 15 * 60
 WALLET_JOIN_S = 20

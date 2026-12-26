@@ -375,6 +375,12 @@ class Decide(unittest.TestCase):
                      'first': {'title': 'Michigan to win', 'price': {'p': 0.52}, 'fairMean': 0.58}}
             self.assertEqual(P.trigger_of(cfb_p), 'cfb_book')
             self.assertEqual(M.LEAGUE['cfb'], 'NCAAF')
+            # CBB/CFB school-name matching when ESPN abbr differs from Novig description
+            ev_cbb = {'eventId': 'e-unc', 'description': 'North Carolina Tar Heels @ Duke Blue Devils', 'status': 'OPEN_PREGAME', 'startsTs': START * 1000}
+            mk_cbb = {'marketId': 'm-unc', 'marketType': 'SPREAD', 'status': 'OPEN', 'strike': -3.5, 'description': 'DUKE -3.5',
+                      'outcomes': [{'outcomeId': 'o-h', 'side': 'HOME'}, {'outcomeId': 'o-a', 'side': 'AWAY'}]}
+            gm_cbb = {'away': 'UNC', 'home': 'DUKE', 'm': 'sp', 'side': 'away', 'hline': -3.5, 'line': None}
+            self.assertEqual(len(M.find_game_markets(ev_cbb, [mk_cbb], gm_cbb, title='North Carolina +3.5')), 1)
         finally:
             CFG = keep
 

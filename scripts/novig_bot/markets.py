@@ -81,8 +81,15 @@ def _abbrs(code):
     return {c, alt} if alt else {c}
 
 
-def _event_matches_game(ev, markets, game):
-    """True when a Novig event matches a V2 game-line play ({away, home}) via home abbr on MONEY/SPREAD or team tokens in event description."""
+def _name_tokens(text):
+    """Normalized alphabetic tokens (len >= 3) from a team/school title, dropping betting suffixes."""
+    drop = {'OVER', 'UNDER', 'WIN', 'TO', 'ML', 'THE', 'AT', 'VS', 'ST', 'STATE', 'UNIVERSITY'}
+    s = ''.join(ch if ch.isalnum() else ' ' for ch in (text or '').upper())
+    return {w for w in s.split() if len(w) >= 3 and w.isalpha() and w not in drop}
+
+
+def _event_matches_game(ev, markets, game, title=None):
+    """True when a Novig event matches a V2 game-line play ({away, home}) via home abbr on MONEY/SPREAD or team/school tokens in event description."""
     aways = _abbrs(game.get('away'))
     homes = _abbrs(game.get('home'))
     if not aways or not homes:
@@ -100,15 +107,24 @@ def _event_matches_game(ev, markets, game):
     desc = (ev.get('description') or '').upper()
     if '@' in desc:
         a_part, _, h_part = desc.partition('@')
+        a_toks, h_toks = _name_tokens(a_part), _name_tokens(h_part)
         if (aways & set(a_part.split())) and (homes & set(h_part.split())):
             return True
+        # CBB/CFB fallback: match school name tokens from play title (e.g. 'North Carolina -3.5' or 'Michigan to win') on the chosen side
+        side = str(game.get('side') or '').lower()
+        t_toks = _name_tokens(title)
+        if t_toks and side in ('home', 'away'):
+            target = h_toks if side == 'home' else a_toks
+            other = a_toks if side == 'home' else h_toks
+            if (t_toks & target) and not (t_toks & other):
+                return True
     return False
 
 
-def find_game_markets(ev, markets, game):
+def find_game_markets(ev, markets, game, title=None):
     """Match a V2 game-line play ({away, home, m, side, hline, line}) to OPEN Novig MONEY/SPREAD/TOTAL markets."""
     mtype = GAME_TYPE.get(game.get('m'))
-    if not mtype or not _event_matches_game(ev, markets, game):
+    if not mtype or not _event_matches_game(ev, markets, game, title=title):
         return []
     want_sides = ['OVER', 'UNDER'] if mtype == 'TOTAL' else ['AWAY', 'HOME']
     want_strike = game.get('line') if mtype == 'TOTAL' else game.get('hline') if mtype == 'SPREAD' else None
