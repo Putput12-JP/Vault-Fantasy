@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T19:11:08.986Z",
+ "generated": "2026-12-27T20:11:02.555Z",
  "note": "Teams whose established QB (game_model.json qb.established) is out or benched. The game model takes qb.margin / qb.total points off them.",
  "teams": {
   "ATL": {
@@ -31,6 +31,12 @@
    "reason": "out",
    "established": "Jaxson Dart",
    "starter": "J.J. McCarthy"
+  },
+  "NYJ": {
+   "backup": true,
+   "reason": "out",
+   "established": "Geno Smith",
+   "starter": null
   },
   "PHI": {
    "backup": true,
