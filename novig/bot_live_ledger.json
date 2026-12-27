@@ -16,6 +16,7 @@
   "01a2a061-d732-7ac1-b470-47874c1633d7": "51459723051",
   "01a2a0fb-1a86-7972-abfc-178c7c94d41b": "51459723051",
   "01a2a104-dd2f-7a51-afa3-729f6f21dfdc": "51459723051",
+  "01a2a120-4f48-73b3-b03f-c892feaf59a5": "52120446813",
   "01a2a134-780d-71c0-9f3b-bb99791411bd": "51459723051",
   "01a2a240-a94f-7dd0-bda6-30c340bca5b5": "51459723051",
   "01a2a3d9-1999-7520-b4dc-1c4fd21d7662": "51459723051",
@@ -28,11 +29,11 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-29T02:06:29.755Z",
-  "read_at": 1798340982
+  "read_at": 1798381827
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798340982,
+ "last_run": 1798381827,
  "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
@@ -1377,6 +1378,62 @@
    "tif": "PO",
    "trigger": "m6_edge",
    "ttl_ms": 719000
+  },
+  "live|2026-12-27|cade otton|rec|3.5|under": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.605,
+   "ceiling_src": "fair",
+   "cost_usd": 10.58,
+   "event_id": "01a27b69-21b8-7280-a642-a6fc3aed1ded",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1748,
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.605,
+   "line": 3.5,
+   "market_id": "01a2a120-4f48-73b3-b03f-c87f5d48284a",
+   "min_edge": 0.02,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Cade Otton",
+   "net": 0.0217,
+   "order": {
+    "clientId": "1162768a-6b33-40ab-85ee-0d6c889015df",
+    "outcomeId": "01a2a120-4f48-73b3-b03f-c892feaf59a5",
+    "price": "0.605",
+    "qty": 1748,
+    "tif": "PO",
+    "ttl": 12452000
+   },
+   "order_id": "01a2b7e9-05ac-7021-8683-c103c07771d5",
+   "outcome_id": "01a2a120-4f48-73b3-b03f-c892feaf59a5",
+   "p_ceiling": 0.6067,
+   "p_logged": 0.5968,
+   "play_id": "p|1798394400|8111|rec|3.5|under",
+   "poll_t": 1798381827,
+   "price": "0.605",
+   "qty": 1748,
+   "quote_s": 3.8,
+   "quote_t": 1798381831.206,
+   "response": {
+    "clientId": "1162768a-6b33-40ab-85ee-0d6c889015df",
+    "orderId": "01a2b7e9-05ac-7021-8683-c103c07771d5"
+   },
+   "resting": true,
+   "rule": null,
+   "side": "under",
+   "size_mult": 1.0,
+   "sport": "nfl",
+   "start": 1798394400,
+   "t": 1798381827,
+   "tif": "PO",
+   "trigger": "nfl_prop",
+   "ttl_ms": 12452000,
+   "unconfirmed": true
   }
  },
  "skip_log": {
@@ -1633,12 +1690,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798340982,
+  "at": 1798381832,
   "cash_usd": 352.64,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 0.0,
+  "resting_orders_usd": 10.58,
   "total_equity_usd": 352.64,
   "wallet": "subaccount"
  }
