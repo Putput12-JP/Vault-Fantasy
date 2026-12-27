@@ -327,7 +327,7 @@ class Decide(unittest.TestCase):
             CFG = C.load('novig-bot/config.json', {})
             self.assertTrue(CFG['maker']['enabled'])
             self.assertEqual(CFG['triggers']['m6_edge']['min_edge'], 0.02)
-            self.assertEqual(CFG['maker']['max_over_ceiling'], 0.02)
+            self.assertEqual(CFG['maker']['max_over_ceiling'], 0.04)
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.460', 100000)])}  # best ask 0.540 (fee ~0.00745 -> taker cost 0.54745)
             now = START - 3600
@@ -335,14 +335,14 @@ class Decide(unittest.TestCase):
             p = play(p=0.50); p['first']['fair'] = 0.57
             r_ioc = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_ioc['action'], r_ioc['tif']), ('order', 'IOC'))
-            # 2) M6 Edge with fair 0.555 -> ceiling 0.535; ask 0.540 is within 2c of maker_cap -> PO resting bid at 0.535 (+2% net edge, $0 fee)
+            # 2) M6 Edge with fair 0.555 -> ceiling 0.535; ask 0.540 is within 4c of maker_cap -> PO resting bid at 0.535 (+2% net edge, $0 fee)
             p = play(p=0.50); p['first']['fair'] = 0.555
             r_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_po['action'], r_po['tif'], r_po['price'], r_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
             self.assertAlmostEqual(r_po['net'], 0.02, places=4)
             self.assertEqual(r_po['ttl_ms'], (p['start'] - 120 - now) * 1000)
-            # 3) M6 Edge with thin fair 0.535 (ceiling 0.515, ask 0.540 is 2.5c > 2c max_over_ceiling) -> skipped
-            p = play(p=0.50); p['first']['fair'] = 0.535
+            # 3) M6 Edge with thin fair 0.515 (ceiling 0.495, ask 0.540 is 4.5c > 4c max_over_ceiling) -> skipped
+            p = play(p=0.50); p['first']['fair'] = 0.515
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
             # 4) Preset7 with min_edge=0.02 and fair 0.555 -> ceiling 0.535, ask 0.540 within 2c -> PO at 0.535 (never above fair!)
             p = play(p=0.50); p['first']['fair'] = 0.555
@@ -361,10 +361,10 @@ class Decide(unittest.TestCase):
             CFG = C.load('novig-bot/config.json', {})
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.510', 100000)])}  # ask 0.490 + fee 0.0075 = 0.4975
-            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (ceiling 0.460) -> skipped!
+            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (ceiling 0.460): refuses IOC at 0.4975, only rests PO at 0.460 (+2% under sharp!)
             p = play(p=0.50); p['first']['fair'] = 0.544; p['first']['fairMean'] = 0.480
             r = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
-            self.assertEqual((r['action'], r['p_ceiling']), ('skip', 0.46))
+            self.assertEqual((r['action'], r['tif'], r['price'], r['p_ceiling']), ('order', 'PO', '0.460', 0.46))
             # When sharp fairMean agrees (0.560 >= 0.544), model fair 0.544 stands -> IOC order!
             p['first']['fairMean'] = 0.560
             r_ok = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
