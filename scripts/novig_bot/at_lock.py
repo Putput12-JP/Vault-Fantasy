@@ -360,7 +360,7 @@ def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, dele
     adverse = _adverse_resting_reasons(unconf, cfg, now, fetch=book_fetch) if not live_off else {}
     need_cancel = [r for r in unconf if r.get('tif') == 'PO' and r.get('order_id')
                    and (live_off or now >= (r.get('start') or 0) - cancel_s or r['order_id'] in adverse)]
-    need_rec = [r for r in unconf if (r.get('order_id') and (not r.get('resting') or now >= (r.get('start') or 0) - cancel_s))
+    need_rec = [r for r in unconf if r.get('order_id')
                 or (not r.get('order_id') and now - (r.get('t') or now) >= engine.UNKNOWN_WAIT_S)]
     if not need_cancel and not need_rec:
         return None
@@ -373,8 +373,14 @@ def _maintain_resting_locked(data_root, config, now, e, st, tmp, http=None, dele
     from . import exec_live
     reader = Reader(lenv, http)
     cl = exec_live.client(lenv)
-    nc = engine.cancel_resting(led, cl, HOST, reader, cfg, now, halted=live_off, delete=delete, sleep=sleep, state_path=live_state, force_reasons=adverse) if need_cancel else 0
-    nr = engine.reconcile(led, reader, sleep=sleep, now=now) if not reader.blocked else 0
+    nr = 0
+    if not live_off and not reader.blocked:
+        nr = engine.reconcile(led, reader, sleep=sleep, now=now)
+    still_cancel = [r for r in led['rows'].values() if r.get('mode') == 'live' and r.get('unconfirmed') and r.get('tif') == 'PO' and r.get('order_id')
+                    and (live_off or now >= (r.get('start') or 0) - cancel_s or r['order_id'] in adverse)]
+    nc = engine.cancel_resting(led, cl, HOST, reader, cfg, now, halted=live_off, delete=delete, sleep=sleep, state_path=live_state, force_reasons=adverse) if still_cancel and not reader.blocked else 0
+    if live_off and not reader.blocked:
+        nr += engine.reconcile(led, reader, sleep=sleep, now=now)
     if reader.blocked and not led.get('blocked'):
         led['blocked'] = {'code': reader.blocked, 'at': int(now), 'run': lenv.get('NOVIG_RUN_ID')}
     if nc or nr or reader.blocked:

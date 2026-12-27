@@ -693,7 +693,12 @@ class RestingMaintenance(unittest.TestCase):
             def json(self): return {'status': 'CANCELED'}
         def fake_http(method, url, headers, data):
             if '/v3/orders/o-adv' in url:
-                return 200, {'orderId': 'o-adv', 'status': 'CANCELED', 'qty': 500, 'remaining': 500}
+                st = 'CANCELED' if deleted else 'OPEN'
+                return 200, {'orderId': 'o-adv', 'status': st, 'qty': 500, 'remaining': 500}
+            if '/v3/orders/o-filled-early' in url:
+                return 200, {'orderId': 'o-filled-early', 'status': 'FILLED', 'qty': 500, 'remaining': 0}
+            if '/v3/portfolio/fills' in url and 'order=o-filled-early' in url:
+                return 200, {'items': [{'orderId': 'o-filled-early', 'qty': 500, 'cost': '3.025', 'fee': '0.00'}]}
             return 200, {'items': []}
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, 'novig'))
@@ -705,7 +710,7 @@ class RestingMaintenance(unittest.TestCase):
                     'limit': 0.55, 'qty': 500, 'filled': 500, 'unconfirmed': True, 'resting': True
                 }
             }})
-            # 1) Healthy book (mid 0.56 >= bid 0.55) far from tip -> NOT canceled
+            # 1) Healthy book (mid 0.56 >= bid 0.55) far from tip -> still OPEN, NOT canceled
             bk_ok = {'orders': {'o-buy': [{'price': '0.550', 'qty': 500}], 'o-other': [{'price': '0.430', 'qty': 500}]}}
             with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
                 out0 = at_lock.maintain_live(d, now=START - 1800, environ=env, http=fake_http,
@@ -721,6 +726,20 @@ class RestingMaintenance(unittest.TestCase):
             self.assertEqual(len(deleted), 1)
             (r1,) = L.load(live_state)['rows'].values()
             self.assertIn('adverse_price', r1.get('cancel_reason', ''))
+            # 3) Resting PO order that gets FILLED 2 hours before kickoff -> confirmed immediately on next poll!
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|c c|rec|3.5|under': {
+                    'mode': 'live', 'play_id': 'p3', 'name': 'C C', 'mkt': 'rec', 'line': 3.5, 'side': 'under',
+                    'start': START, 'tif': 'PO', 'order_id': 'o-filled-early', 'market_id': 'm-fill', 'outcome_id': 'o-buy',
+                    'limit': 0.605, 'qty': 500, 'filled': 500, 'unconfirmed': True, 'resting': True
+                }
+            }})
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out2 = at_lock.maintain_live(d, now=START - 7200, environ=env, http=fake_http,
+                                             delete=lambda u, **k: Resp200(), sleep=lambda _: None, book_fetch=lambda _u: bk_ok)
+            self.assertIn('confirmed 1', out2)
+            (r2,) = L.load(live_state)['rows'].values()
+            self.assertEqual((r2['filled'], r2.get('resting'), r2.get('unconfirmed')), (500, None, None))
 
 
 
