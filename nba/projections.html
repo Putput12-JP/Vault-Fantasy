@@ -7051,7 +7051,7 @@ function proStreak(visits, today){ const v = new Set(visits); let n = 0, d = tod
 function proBest(visits){ const v = [...new Set(visits)].sort(); let best = 0, run = 0, prev = null; for (const d of v){ run = prev && proPrev(d) === prev ? run + 1 : 1; best = Math.max(best, run); prev = d; } return best; }
 PRO.best = Math.max(PRO.best || 0, proBest(PRO.visits)); proSave();
 const favBrand = () => PRO.team && PH && PH.logos && PH.logos[PRO.team] ? {logo: PH.logos[PRO.team], team: PRO.team, name: D.teams[PRO.team] ? D.teams[PRO.team].name : PRO.team} : null;
-function applyFav(){ const c = PRO.team ? teamWash(PRO.team) : ''; const r = document.documentElement; if (c) r.style.setProperty('--fav', c); else r.style.removeProperty('--fav'); }
+function applyFav(){ const c = PRO.team ? teamWash(PRO.team) : ''; const r = document.documentElement; if (c) r.style.setProperty('--fav', c); else r.style.removeProperty('--fav'); window.__vaultBrand = favBrand(); if (window.__vaultProductMenuSync) window.__vaultProductMenuSync(); }
 applyFav();
 const avSm = (pid, name) => `<span class="pp-av sm" data-ph="${pid}">${esc(initials(name || ''))}${phImg(pid)}</span>`;
 const lgImg = (t, s = 18) => PH && PH.logos && PH.logos[t] ? `<img class="lg" src="${PH.logos[t]}" alt="" width="${s}" height="${s}">` : '';
@@ -7296,6 +7296,7 @@ const NAV_HIDDEN = ['props', 'edges'];
 const navPages = () => (isAdminNow() ? navPagesAll() : navPagesAll().map(([g, items]) => [g, items.filter(x => x[3] !== 'track')]))
   .map(([g, items]) => [g, items.filter(x => !NAV_HIDDEN.includes(x[3]))]);
 function renderNav(){
+  applyFav();
   HK.mount($('hk-side'), 'Sidebar', {pages: navPages(), view: pageFam(view), season: `${D.season} · ${(PAGES.flatMap(g => g[1]).find(x => x[3] === pageFam(view)) || [''])[0]}`, onGo: navGo, collapsed: sideOn(), onToggle: toggleSide, brand: favBrand(), onBrand: () => navGo('profile')});
   const g = PAGES.find(gr => gr[1].some(x => x[3] === pageFam(view))); $('tcrumb').textContent = g ? g[0] : '';
   renderChip();
@@ -17177,4 +17178,4 @@ if (trackSnap){
 </script>
 <script>(function(){var F={"logs": "data/gamelogs.json", "state": "data/model_state_page.json", "health": "data/data_health.json"},L=window.__LZ={};Promise.all(Object.keys(F).map(function(k){return fetch(F[k],{signal:AbortSignal.timeout(8000)}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){L[k]=d})})).then(function(){var s=document.createElement("script");s.textContent=document.getElementById("vault-app-src").textContent;document.body.appendChild(s)})})()</script>
 
-<script src="../auth/vault-product-menu.js?v=12" defer></script>
+<script src="../auth/vault-product-menu.js?v=13" defer></script>

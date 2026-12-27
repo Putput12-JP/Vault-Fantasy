@@ -39,8 +39,10 @@
   '.vps-btn:hover{background:color-mix(in srgb,currentColor 9%,transparent)}' +
   '.vps-btn:active{transform:scale(var(--press-card,.975));transition:transform var(--dur-press,80ms) ease-out}' +
   '.vps-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
-  '.vps-tile{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:currentColor}' +
+  '.vps-tile{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:currentColor;box-sizing:border-box}' +
   '.vps-tile svg{color:var(--vps-on,#0b0c0e)}' +
+  '.vps-tile.vps-logo{background:color-mix(in srgb,var(--fav,currentColor) 16%,var(--vps-on,#16171c));border:1px solid color-mix(in srgb,var(--fav,currentColor) 38%,color-mix(in srgb,currentColor 14%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}' +
+  '.vps-tile.vps-logo img{width:22px;height:22px;object-fit:contain;display:block}' +
   '.vps-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}' +
   '.vps-txt b{font:600 14px/1.2 Geist,system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}' +
   '.vps-txt small{font:400 11.5px/1.2 Geist,system-ui,sans-serif;opacity:.62;white-space:nowrap}' +
@@ -169,6 +171,26 @@
   document.addEventListener('pointerdown', function(e){ if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.vps'))) close(); }, true);
   window.addEventListener('resize', function(){ close(); });
 
+  function syncTile(h, w){
+    var tile = w.querySelector('.vps-tile'); if (!tile) return;
+    var b = window.__vaultBrand, src = b && b.logo ? b.logo : '', alt = b && b.name ? b.name : '';
+    if (!src && h){
+      var img = h.querySelector(':scope > button > img[src]');
+      if (img){ src = img.getAttribute('src') || ''; alt = img.alt || ''; }
+    }
+    var cur = tile.getAttribute('data-logo') || '';
+    if (src === cur) return;
+    tile.setAttribute('data-logo', src);
+    if (src){
+      tile.classList.add('vps-logo');
+      var im = document.createElement('img');
+      im.src = src; im.alt = alt; im.width = 22; im.height = 22;
+      tile.textContent = ''; tile.appendChild(im);
+    } else {
+      tile.classList.remove('vps-logo');
+      tile.innerHTML = SV(IC[CUR.id], 18);
+    }
+  }
   function sync(){
     var h = headOf(), w = document.querySelector('.vps'); if (!h || !w) return;
     var side = sideOf(h), c = getComputedStyle(side);
@@ -176,8 +198,10 @@
     var bg = c.backgroundColor;
     w.style.setProperty('--vps-on', opaque(bg) ? bg : '#0b0c0e');
     w.classList.toggle('vps-c', side.getBoundingClientRect().width < 140);
+    syncTile(h, w);
     syncCap();
   }
+  window.__vaultProductMenuSync = sync;
   function syncCap(){
     var hd = document.querySelector('.app>.inset>header.bar, .sm-main>header.sm-bar');
     var cap = document.querySelector('.vrl-cap');
