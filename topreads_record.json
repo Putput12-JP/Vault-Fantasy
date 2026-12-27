@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-27T20:49:05Z",
- "generated_ct": "Sun Dec 27, 2:49 PM CT",
+ "generated": "2026-12-27T20:58:54Z",
+ "generated_ct": "Sun Dec 27, 2:58 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11148,
- "pending": 378,
+ "ledger_rows": 11151,
+ "pending": 381,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 875,
@@ -805,6 +805,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11604|rec|2026w16|under",
+     "game": "Brock Bowers (LV TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 6.5 Receptions",
+     "line": 6.5,
+     "book": "Fanatics",
+     "price": -105,
+     "fired_ct": "Sun Dec 27, 2:57 PM CT",
+     "fired_utc": "2026-12-27T20:57:45Z",
+     "hours_before": 0.12,
+     "expires_ct": "Sun Dec 27, 3:05 PM CT",
+     "start_utc": "2026-12-27T21:05:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:11631|rec_yd|2026w16|under",
      "game": "Brian Thomas Jr. (JAX WR)",
      "sport": "nfl",
@@ -1067,7 +1086,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3045,
+  "rows": 3046,
   "record": {
    "n": 1607,
    "w": 802,
@@ -1099,9 +1118,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 27, 1:28 PM CT",
-   "cfb": "Sun Dec 27, 2:48 PM CT",
-   "nba": "Sun Dec 27, 2:48 PM CT",
+   "cbb": "Sun Dec 27, 2:58 PM CT",
+   "cfb": "Sun Dec 27, 2:58 PM CT",
+   "nba": "Sun Dec 27, 2:58 PM CT",
    "nfl": "Sun Dec 27, 2:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
