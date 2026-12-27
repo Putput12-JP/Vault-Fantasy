@@ -61,9 +61,11 @@
   '.vps-menu a:hover,.vps-menu a:focus-visible{background:color-mix(in srgb,currentColor 8%,transparent)}' +
   '.vps-menu a:focus-visible{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 45%,transparent)}' +
   '.vps-menu a[aria-current=true]{background:color-mix(in srgb,currentColor 10%,transparent)}' +
-  '.vps-menu .vps-mt{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 10%,transparent)}' +
+  '.vps-menu .vps-mt{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,currentColor 10%,transparent);box-sizing:border-box}' +
   '.vps-menu a[aria-current=true] .vps-mt{background:currentColor}' +
   '.vps-menu a[aria-current=true] .vps-mt svg{color:var(--vps-on,#0b0c0e)}' +
+  '.vps-menu .vps-mt.vps-logo,.vps-menu a[aria-current=true] .vps-mt.vps-logo{background:color-mix(in srgb,var(--fav,currentColor) 16%,var(--vps-on,#16171c));border:1px solid color-mix(in srgb,var(--fav,currentColor) 38%,color-mix(in srgb,currentColor 14%,transparent));box-shadow:inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}' +
+  '.vps-menu .vps-mt.vps-logo img{width:20px;height:20px;object-fit:contain;display:block}' +
   '.vps-menu .vps-mx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}' +
   '.vps-menu .vps-mx b{font-weight:500;font-size:13.5px}' +
   '.vps-menu .vps-mx small{font-size:11.5px;opacity:.6}' +
@@ -157,6 +159,7 @@
   function open(){
     btnNow = document.querySelector('.vps-btn'); if (!btnNow) return;
     if (!menu) menu = buildMenu();
+    syncTile(headOf(), document.querySelector('.vps'));
     paint(); place();
     void menu.offsetWidth;
     menu.classList.add('open'); btnNow.setAttribute('aria-expanded', 'true'); btnNow.setAttribute('aria-controls', 'vps-menu');
@@ -171,25 +174,40 @@
   document.addEventListener('pointerdown', function(e){ if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.vps'))) close(); }, true);
   window.addEventListener('resize', function(){ close(); });
 
-  function syncTile(h, w){
-    var tile = w.querySelector('.vps-tile'); if (!tile) return;
-    var b = window.__vaultBrand, src = b && b.logo ? b.logo : '', alt = b && b.name ? b.name : '';
-    if (!src && h){
+  function nbaBrand(h){
+    var b = window.__vaultBrand;
+    if (b && b.logo) return {src: b.logo, alt: b.name || b.team || ''};
+    if (here === 'nba' && h){
       var img = h.querySelector(':scope > button > img[src]');
-      if (img){ src = img.getAttribute('src') || ''; alt = img.alt || ''; }
+      if (img && img.getAttribute('src')) return {src: img.getAttribute('src'), alt: img.alt || ''};
     }
-    var cur = tile.getAttribute('data-logo') || '';
-    if (src === cur) return;
-    tile.setAttribute('data-logo', src);
-    if (src){
-      tile.classList.add('vps-logo');
+    try {
+      var raw = localStorage.getItem('nba-profile');
+      var p = raw ? JSON.parse(raw) : null;
+      if (p && p.team && /^[A-Z]{2,4}$/.test(p.team)) return {src: root + 'nba/img/logos/' + p.team + '.png', alt: p.team};
+    } catch (e) {}
+    return {src: '', alt: ''};
+  }
+  function paintLogo(el, b, iconId, imgSize, svgSize){
+    if (!el) return;
+    var cur = el.getAttribute('data-logo') || '';
+    if (b.src === cur) return;
+    el.setAttribute('data-logo', b.src);
+    if (b.src){
+      el.classList.add('vps-logo');
       var im = document.createElement('img');
-      im.src = src; im.alt = alt; im.width = 22; im.height = 22;
-      tile.textContent = ''; tile.appendChild(im);
+      im.src = b.src; im.alt = b.alt; im.width = imgSize; im.height = imgSize;
+      im.onerror = function(){ el.setAttribute('data-logo', ''); el.classList.remove('vps-logo'); el.innerHTML = SV(IC[iconId], svgSize); };
+      el.textContent = ''; el.appendChild(im);
     } else {
-      tile.classList.remove('vps-logo');
-      tile.innerHTML = SV(IC[CUR.id], 18);
+      el.classList.remove('vps-logo');
+      el.innerHTML = SV(IC[iconId], svgSize);
     }
+  }
+  function syncTile(h, w){
+    var b = nbaBrand(h);
+    if (here === 'nba' && w) paintLogo(w.querySelector('.vps-tile'), b, CUR.id, 22, 18);
+    if (menu) paintLogo(menu.querySelector('a[data-vpt="nba"] .vps-mt'), b, 'nba', 20, 16);
   }
   function sync(){
     var h = headOf(), w = document.querySelector('.vps'); if (!h || !w) return;
