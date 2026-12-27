@@ -1386,6 +1386,7 @@
    "avg_fee": 0.0,
    "avg_px": 0.605,
    "ceiling_src": "fair",
+   "confirmed": true,
    "cost_usd": 10.58,
    "event_id": "01a27b69-21b8-7280-a642-a6fc3aed1ded",
    "fair_buffer": 0.0,
@@ -1410,6 +1411,7 @@
     "ttl": 12452000
    },
    "order_id": "01a2b7e9-05ac-7021-8683-c103c07771d5",
+   "order_status": "FILLED",
    "outcome_id": "01a2a120-4f48-73b3-b03f-c892feaf59a5",
    "p_ceiling": 0.6067,
    "p_logged": 0.5968,
@@ -1423,7 +1425,6 @@
     "clientId": "1162768a-6b33-40ab-85ee-0d6c889015df",
     "orderId": "01a2b7e9-05ac-7021-8683-c103c07771d5"
    },
-   "resting": true,
    "rule": null,
    "side": "under",
    "size_mult": 1.0,
@@ -1432,8 +1433,7 @@
    "t": 1798381827,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 12452000,
-   "unconfirmed": true
+   "ttl_ms": 12452000
   }
  },
  "skip_log": {
