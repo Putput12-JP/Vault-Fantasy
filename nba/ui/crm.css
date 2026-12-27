@@ -18,10 +18,11 @@ html[data-pbk] .sidebar{background:color-mix(in srgb,var(--fg) 1%,var(--bg));bor
 html[data-pbk] #hk-side,html[data-pbk] #hk-side > div{display:contents!important}
 html[data-pbk] .sb-foot{order:3;margin-top:auto!important}
 @media (min-width:821px){
-html[data-pbk] .bar{background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:0;box-shadow:none;min-height:60px;padding:8px 14px 4px}
-html[data-pbk] .bar-pill{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;height:48px;padding:0 10px 0 16px;border-radius:9999px;background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 3.5%,transparent) 0%,transparent 100%),var(--surface);border:1px solid var(--border2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),0 8px 24px -14px rgb(0 0 0 / .55)}
-html[data-pbk][data-theme=light] .bar-pill{background:linear-gradient(180deg,#fff 0%,var(--surface) 100%);box-shadow:inset 0 1px 0 #fff,0 6px 20px -12px rgb(20 22 30 / .16)}
-html[data-pbk][data-contrast=high] .bar-pill{border-color:var(--fg)}
+html[data-pbk] .bar,html[data-pbk].vr-on .app > .inset > header.bar{min-height:50px;height:50px;padding:0 10px 0 16px;border-radius:9999px;background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 3.5%,transparent) 0%,transparent 100%),var(--surface);-webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border:1px solid var(--border2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),0 8px 24px -14px rgb(0 0 0 / .55)}
+html[data-pbk]:not(.vr-on) .bar{margin:8px 12px 2px}
+html[data-pbk][data-theme=light] .bar,html[data-pbk][data-theme=light].vr-on .app > .inset > header.bar{background:linear-gradient(180deg,#fff 0%,var(--surface) 100%);box-shadow:inset 0 1px 0 #fff,0 6px 20px -12px rgb(20 22 30 / .16)}
+html[data-pbk][data-contrast=high] .bar,html[data-pbk][data-contrast=high].vr-on .app > .inset > header.bar{border-color:var(--fg)}
+html[data-pbk] .bar-pill{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:10px;height:100%;padding:0;border:0;background:none;box-shadow:none}
 html[data-pbk] .bar .title{flex:0 0 auto;max-width:250px}
 html[data-pbk] .bar .title h1{font-size:15.5px;font-weight:600;letter-spacing:-.015em}
 html[data-pbk] .bar .favchip{height:30px;padding:0 11px 0 7px;font-size:12px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent)}
@@ -50,7 +51,7 @@ html[data-pbk] .bar .search input{height:32px;border-radius:9999px}
 html[data-pbk][data-side="1"] .pbk-side{display:none}
 }
 /* Option A: Inset Live Game Ticker */
-.gtick{flex:1 1 0;min-width:110px;height:34px;display:flex;align-items:center;padding:0 4px;border-radius:9999px;background:color-mix(in srgb,var(--bg) 76%,#000);border:1px solid color-mix(in srgb,var(--border2) 65%,transparent);box-shadow:inset 0 1px 3px rgb(0 0 0 / .28);overflow:hidden}
+.gtick{flex:1 1 0;min-width:110px;height:34px;display:flex;align-items:center;padding:0 4px;border-radius:9999px;background:color-mix(in srgb,var(--bg) 76%,#000);border:1px solid color-mix(in srgb,var(--border) 85%,transparent);box-shadow:inset 0 1px 3px rgb(0 0 0 / .28);overflow:hidden}
 .gtick[hidden]{display:none}
 html[data-theme=light] .gtick{background:var(--surface2);border-color:var(--border);box-shadow:inset 0 1px 2px rgb(20 22 30 / .06)}
 .gtick-mask{flex:1 1 auto;min-width:0;overflow:hidden;position:relative;-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 22px,#000 calc(100% - 22px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 22px,#000 calc(100% - 22px),transparent 100%)}
