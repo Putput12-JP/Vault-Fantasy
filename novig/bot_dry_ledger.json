@@ -1,49 +1,34 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798329583,
+ "last_run": 1798332394,
  "last_skips": [
   {
    "action": "skip",
+   "best_ask": 0.69,
+   "ceiling_src": "fair",
+   "event_id": "01a2a598-5f86-7ad3-b32a-0033fc4e7b23",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "401910193",
    "kind": "prop",
    "line": 1.5,
+   "market_id": "01a2b1f4-0d2d-70c3-ba3f-8dc9a60b7ac9",
+   "min_edge": 0.02,
    "mkt": "3pm",
    "mode": "dry",
-   "name": "Jamal Shead",
-   "play_id": "p|1798329600|nba:4432241|3pm|1.5|under",
+   "name": "Santi Aldama",
+   "outcome_id": "01a2b1f4-0d2d-70c3-ba3f-8ded7f3b0ca0",
+   "p_ceiling": 0.639,
+   "p_logged": 0.6721,
+   "play_id": "p|1798333200|nba:4593125|3pm|1.5|under",
+   "rule": "nba-7preset",
    "side": "under",
    "sport": "nba",
-   "start": 1798329600,
-   "trigger": "m6_edge",
-   "why": "outside the time window (0 min to start)"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 16.5,
-   "mkt": "pra",
-   "mode": "dry",
-   "name": "Jamal Shead",
-   "play_id": "p|1798329600|nba:4432241|pra|16.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798329600,
+   "start": 1798333200,
+   "t": 1798332394,
    "trigger": "preset7",
-   "why": "outside the time window (0 min to start)"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "dry",
-   "name": "Allen Graves",
-   "play_id": "p|1798329600|nba:5149115|reb|5.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798329600,
-   "trigger": "preset7",
-   "why": "outside the time window (0 min to start)"
+   "why": "no ask at least 2 pt under fair"
   }
  ],
  "rows": {
@@ -2229,6 +2214,22 @@
    "whys": [
     "no ask at least 2 pt under fair",
     "outside the time window"
+   ]
+  },
+  "p|1798333200|nba:4593125|3pm|1.5|under": {
+   "best_ask": 0.69,
+   "fair_buffer": 0.0,
+   "first_t": 1798332391,
+   "last_t": 1798332391,
+   "line": 1.5,
+   "mkt": "3pm",
+   "name": "Santi Aldama",
+   "p_ceiling": 0.639,
+   "rule": "nba-7preset",
+   "side": "under",
+   "start": 1798333200,
+   "whys": [
+    "no ask at least 2 pt under fair"
    ]
   }
  },
