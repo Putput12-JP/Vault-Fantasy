@@ -29,28 +29,13 @@
  },
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-30T19:58:13.655Z",
-  "read_at": 1798403100
+  "expiresAt": "2026-12-30T22:00:14.343Z",
+  "read_at": 1798411114
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798403100,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Kenrich Williams",
-   "play_id": "p|1798403400|nba:3133626|reb|5.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798403400,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  }
- ],
+ "last_run": 1798411114,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1432,6 +1417,7 @@
    "p_ceiling": 0.6067,
    "p_logged": 0.5968,
    "play_id": "p|1798394400|8111|rec|3.5|under",
+   "pnl_usd": 6.9046,
    "poll_t": 1798381827,
    "price": "0.605",
    "qty": 1748,
@@ -1441,7 +1427,10 @@
     "clientId": "1162768a-6b33-40ab-85ee-0d6c889015df",
     "orderId": "01a2b7e9-05ac-7021-8683-c103c07771d5"
    },
+   "result": "won",
    "rule": null,
+   "settled": true,
+   "settled_at": 1798411114,
    "side": "under",
    "size_mult": 1.0,
    "sport": "nfl",
@@ -1763,13 +1752,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798403101,
-  "cash_usd": 342.06,
-  "open_exposure_usd": 10.58,
-  "open_positions": 1,
-  "positions_value_usd": 10.42,
-  "resting_orders_usd": 10.57,
-  "total_equity_usd": 352.48,
+  "at": 1798411114,
+  "cash_usd": 359.54,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
+  "resting_orders_usd": 0.0,
+  "total_equity_usd": 359.54,
   "wallet": "subaccount"
  }
 }
