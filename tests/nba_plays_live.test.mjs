@@ -19,10 +19,10 @@ function load(f, o = {}) {
   const h = src(f), a = h.indexOf('const NPV = {'), b = h.indexOf('function npcList(all){');
   assert.ok(a > 0 && b > a, 'live block present in ' + f);
   const seen = [], timers = [];
-  const ctx = { NPL_LBL: { pts: 'Pts', reb: 'Reb', ast: 'Ast', '3pm': '3PM' }, esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), etFmt: () => '8:20:05 PM', TZL: 'CT', view: 'plays', SMP: { play: o.plays || [] },
+  const ctx = { NPL_LBL: { pts: 'Pts', reb: 'Reb', ast: 'Ast', '3pm': '3PM', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_td: 'Pass TD' }, esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), etFmt: () => '8:20:05 PM', TZL: 'CT', view: 'plays', SMP: { play: o.plays || [] },
     npcAll: () => o.plays || [], $: () => null, document: { hidden: !!o.hidden, addEventListener() {}, querySelectorAll: () => [] }, AbortController, setTimeout: (fn, ms) => { timers.push(ms); return timers.length; }, clearTimeout() {},
-    fetch: async u => { seen.push(u); if (o.fail && (o.fail === true || u.endsWith(o.fail))) throw new Error('down'); return { ok: true, json: async () => o.box }; } };
-  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,npvParse,npvRead,npvCell,npvBig,npvTick,npvNote,npvOn,npvOver}', ctx);
+    fetch: async u => { seen.push(u); if (o.fail && (o.fail === true || u.endsWith(o.fail))) throw new Error('down'); const body = typeof o.route === 'function' ? o.route(u) : o.box; return { ok: body != null, json: async () => body }; } };
+  vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,npvParse,npvParseNfl,npvParseSb,npvRead,npvCell,npvBig,npvTick,npvNote,npvOn,npvOver}', ctx);
   return Object.assign(ctx.api, { seen, timers });
 }
 
@@ -73,5 +73,54 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     assert.equal(A.npvRead(play()).head, 'Final, stats loading'); assert.ok(A.timers.includes(15000)); o.box = box('final', JENKINS); await A.npvTick(); assert.equal(A.npvRead(play()).head, 'Looks won'); assert.equal(A.seen.length, 2);
     A = load(f, { plays: [play({ prop: { gid: '1&x=2' } })] }); await A.npvTick(); assert.equal(A.seen.length, 0, 'only a plain game id goes in the address');
     assert.equal(A.npvOn(play({ start: NOW - 6 * 3600 }), NOW), true, 'an ungraded play stays listed'); assert.equal(A.npvOn(play({ start: NOW - 19 * 3600 }), NOW), false);
+  });
+  test('tracks NFL props and CBB/CFB/NBA game lines live from ESPN: ' + f, async () => {
+    const start = NOW - 3600, iso = new Date(start * 1000).toISOString();
+    const nflPlay = { id: 'p|nfl|otton', sport: 'nfl', kind: 'prop', status: 'open', start, prop: { name: 'Cade Otton', team: 'TB', mkt: 'rec', line: 3.5, side: 'under' } };
+    const nflZero = { id: 'p|nfl|evans', sport: 'nfl', kind: 'prop', status: 'open', start, prop: { name: 'Mike Evans', team: 'TB', mkt: 'rec_yd', line: 55.5, side: 'over' } };
+    const cbbSp = { id: 'b|cbb|sp', sport: 'cbb', kind: 'book', status: 'open', start, game: { away: 'GAST', home: 'JMU', m: 'sp', side: 'away', hline: -9.5, line: null } };
+    const cbbMl = { id: 'b|cbb|ml', sport: 'cbb', kind: 'book', status: 'open', start, game: { away: 'GAST', home: 'JMU', m: 'ml', side: 'home', hline: null, line: null } };
+    const cfbTot = { id: 'b|cfb|tot', sport: 'cfb', kind: 'book', status: 'open', start, game: { away: 'NAVY', home: 'ARMY', m: 'tot', side: 'under', hline: null, line: 37.5 } };
+    const sbEv = (id, away, aSc, home, hSc, type) => ({ id, date: iso, competitions: [{ status: { type: TYPE[type] }, competitors: [
+      { homeAway: 'away', score: String(aSc), team: { abbreviation: away, location: away, displayName: away, shortDisplayName: away } },
+      { homeAway: 'home', score: String(hSc), team: { abbreviation: home, location: home, displayName: home, shortDisplayName: home } }
+    ] }] });
+    const nflBox = type => ({ header: { competitions: [{ status: { type: TYPE[type] } }] }, boxscore: { players: [{ statistics: [
+      { name: 'receiving', keys: ['receptions', 'receivingYards', 'receivingTouchdowns'], athletes: [{ athlete: { displayName: 'Cade Otton' }, stats: ['2', '26', '0'] }] }
+    ] }] } });
+    const A = load(f, {
+      plays: [nflPlay, nflZero, cbbSp, cbbMl, cfbTot],
+      route: u => {
+        if (u.includes('football/nfl/scoreboard')) return { events: [sbEv('401873146', 'ATL', 17, 'TB', 20, 'q4')] };
+        if (u.includes('football/nfl/summary?event=401873146')) return nflBox('q4');
+        if (u.includes('mens-college-basketball/scoreboard')) return { events: [sbEv('401999001', 'GAST', 50, 'JMU', 55, 'q4')] };
+        if (u.includes('college-football/scoreboard')) return { events: [sbEv('401999002', 'NAVY', 14, 'ARMY', 21, 'final')] };
+        return null;
+      }
+    });
+    await A.npvTick();
+    assert.ok(A.seen.some(u => u.includes('football/nfl/scoreboard')), 'fetches NFL scoreboard');
+    assert.ok(A.seen.some(u => u.includes('football/nfl/summary?event=401873146')), 'fetches NFL boxscore');
+    assert.ok(A.seen.some(u => u.includes('mens-college-basketball/scoreboard')), 'fetches CBB scoreboard');
+    assert.ok(A.seen.some(u => u.includes('college-football/scoreboard')), 'fetches CFB scoreboard');
+    // NFL prop (Cade Otton 2 of 3.5 under -> Room for 1 more)
+    const vNfl = A.npvRead(nflPlay);
+    assert.deepEqual([vNfl.cur, vNfl.line, vNfl.head, vNfl.sub, vNfl.k], [2, 3.5, 'Room for 1 more', '4th 8:02', 'blue']);
+    assert.match(A.npvCell(nflPlay), /<b>2<\/b> of 3\.5/);
+    // NFL player with 0 stats so far defaults to 0 instead of hiding the tracker
+    const vZero = A.npvRead(nflZero);
+    assert.deepEqual([vZero.cur, vZero.head], [0, 'Needs 56 more']);
+    // CBB Spread: GAST +9.5 (hline -9.5), trailing by 5 -> Covering by 4.5
+    const vSp = A.npvRead(cbbSp);
+    assert.deepEqual([vSp.score, vSp.head, vSp.k], ['GAST 50-55 JMU', 'Covering by 4.5', 'green']);
+    assert.match(A.npvCell(cbbSp), /GAST 50-55 JMU/);
+    // CBB Moneyline: JMU leading by 5
+    const vMl = A.npvRead(cbbMl);
+    assert.deepEqual([vMl.score, vMl.head, vMl.k], ['GAST 50-55 JMU', 'Leading by 5', 'green']);
+    // CFB Total: 14 + 21 = 35 under 37.5, final -> Looks won
+    const vTot = A.npvRead(cfbTot);
+    assert.deepEqual([vTot.cur, vTot.line, vTot.head, vTot.k], [35, 37.5, 'Looks won', 'green']);
+    assert.match(A.npvBig(cfbTot), /14 NAVY \+ 21 ARMY/);
+    assert.match(A.npvNote([nflPlay, cbbSp]), /Live stats from ESPN/);
   });
 }

@@ -16613,18 +16613,33 @@ const npcRules = p => { const k = npcRuleKey(p), col = k === 'nba-7preset' ? 'vi
 const npcSeg = (v, n, at) => `<span class="npc-seg" aria-hidden="true">${Array.from({length: n}, (_, i) => `<i${i < Math.round(v * n) ? ' class="on"' : ''}></i>`).join('')}${at == null ? '' : `<u style="--at:${(at * 100).toFixed(1)}%"></u>`}</span>`;
 const npcPct = (x, d = 1) => (x * 100).toFixed(d) + '%';
 const npcPts = x => nplS(x * 100, 1) + ' pts';
-// ── Live tracker for open plays: the player's stat so far against the line, from ESPN's public box score (it allows any site to read it). Read every 15 seconds
+// ── Live tracker for open plays: player stats (NBA & NFL props) and live scores (NBA/NFL/CBB/CFB game lines) from ESPN's public API. Read every 15 seconds
 // while a game with an open play is on and this tab is showing. It is only a display: the ledger's own grading decides won or lost.
-const NPV = {g: {}, tried: {}, timer: null, busy: false, ms: 15000};      // tried: games asked for at least once
+const NPV = {g: {}, sb: {}, tried: {}, timer: null, busy: false, ms: 15000};      // g: box scores (gid or nfl:eid); sb: scoreboards (sport:YYYYMMDD); tried: fetched at least once
 const NPV_PARTS = {pts: ['pts'], '3pm': ['3pm'], reb: ['reb'], ast: ['ast'], pra: ['pts', 'reb', 'ast'], pa: ['pts', 'ast'], ra: ['reb', 'ast'], pr: ['pts', 'reb'], stl: ['stl'], blk: ['blk']};
 const NPV_KEY = {pts: 'points', reb: 'rebounds', ast: 'assists', stl: 'steals', blk: 'blocks', '3pm': 'threePointFieldGoalsMade-threePointFieldGoalsAttempted'};
+const NPV_NFL_PARTS = {rec: ['rec'], rec_yd: ['rec_yd'], rush_yd: ['rush_yd'], pass_yd: ['pass_yd'], pass_td: ['pass_td'], rush_att: ['rush_att'], pass_att: ['pass_att'], pass_cmp: ['pass_cmp'], rush_rec: ['rush_yd', 'rec_yd'], pass_rush: ['pass_yd', 'rush_yd'], td: ['rush_td', 'rec_td']};
+const NPV_ESPN = {nba: {p: 'basketball/nba', q: ''}, nfl: {p: 'football/nfl', q: ''}, cbb: {p: 'basketball/mens-college-basketball', q: '&groups=50&limit=500'}, cfb: {p: 'football/college-football', q: '&groups=80&limit=200'}};
+const NPV_AB_ALT = {WSH: 'WAS', JAC: 'JAX', LAR: 'LA', GSW: 'GS', SAS: 'SA', NYK: 'NY', NOP: 'NO', PHX: 'PHO', UTAH: 'UTA', BKN: 'BRK'};
 const NPV_OPEN_S = 18 * 3600;   // an open play stays listed this long after tip: grading takes from 3 to 9 hours
 const NPV_STALE_S = 45, NPV_MIN = 300;   // seconds before a read is called old; and the player minutes a full box has (scripts/track-v2-plays.mjs MIN_BOX_MINUTES: ESPN can say final first)
 const npvOver = g => !!g && g.state === 'post' && (g.final || !g.done);     // nothing more to read: final with its box, or postponed
 const npvOld = g => !!g && !npvOver(g) && Date.now() / 1000 - g.at > NPV_STALE_S;
 const npvHm = t => etFmt(t, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL;
 const npvOn = (p, now) => p.status === 'open' && p.start > now - NPV_OPEN_S;
-function npvParse(d){            // one game: its state, and each player's stats by ESPN id
+const npvAb = s => { const x = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return NPV_AB_ALT[x] || x; };
+const npvNm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function npvYmd(t){
+  try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date(t * 1000)).replace(/-/g, ''); }
+  catch (e) { return new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10).replace(/-/g, ''); }
+}
+function npvMatchTeam(t, tok){
+  if (!t || !tok) return false;
+  if (npvAb(t.ab) === npvAb(tok)) return true;
+  const n = npvNm(tok);
+  return n.length >= 4 && [t.loc, t.sh, t.nm].some(x => { const y = npvNm(x); return y && (y === n || y.startsWith(n + ' ') || n.startsWith(y + ' ')); });
+}
+function npvParse(d){            // one NBA game: its state, and each player's stats by ESPN id
   const s = d.header.competitions[0].status, ath = {};
   (d.boxscore && d.boxscore.players || []).forEach(t => (t.statistics || []).forEach(b => (b.athletes || []).forEach(a => {
     const o = {out: !!a.didNotPlay || !(a.stats || []).length};
@@ -16637,38 +16652,132 @@ function npvParse(d){            // one game: its state, and each player's stats
   const done = s.type.state === 'post' && !!s.type.completed, mins = Object.values(ath).reduce((t, a) => t + (a.min || 0), 0);
   return {state: s.type.state, done, final: done && mins >= NPV_MIN, desc: s.type.description || '', clock: String(s.type.shortDetail || '').replace(/^(\S+) - (.+)$/, '$2 $1'), ath, at: Date.now() / 1000};
 }
-function npvRead(p){             // {k: colour, head, sub, cur, parts} for one open play; cur is null until there is a stat to show
-  const now = Date.now() / 1000;
-  if (!p.prop || !p.prop.gid || (p.sport && p.sport !== 'nba')) return {k: '', head: now < p.start ? 'Not started' : 'In progress', sub: '', cur: null};
-  const g = NPV.g[p.prop.gid], line = p.prop.line, over = p.prop.side === 'over';
-  if (!g || g.state === 'pre') return {k: '', head: now < p.start ? 'Not started' : !g && NPV.tried[p.prop.gid] || npvOld(g) ? 'No live stats' : 'Starting', sub: '', cur: null};
-  if (g.state === 'post' && !g.done) return {k: '', head: g.desc || 'Not played', sub: '', cur: null};
-  if (g.done && !g.final) return {k: '', head: 'Final, stats loading', sub: '', cur: null};
-  const a = g.ath[String(p.prop.espnId)], ps = NPV_PARTS[p.prop.mkt], when = g.final ? 'Final' : npvOld(g) ? 'as of ' + npvHm(g.at) : g.clock;
-  if (!a || a.out) return {k: '', head: g.final ? 'Did not play' : a ? 'Not in yet' : 'No stats yet', sub: when, cur: null};
-  if (!ps || ps.some(k => a[k] == null)) return {k: '', head: 'No live stat', sub: when, cur: null};
-  const parts = ps.map(k => [NPL_LBL[k] || k, a[k]]), cur = parts.reduce((t, x) => t + x[1], 0), past = cur > line, need = Math.floor(line) + 1 - cur, room = Math.ceil(line) - 1 - cur;
-  const out = {cur, parts, min: a.min, when, final: g.final};
+function npvParseNfl(d){         // one NFL game: its state, and each player's stats by normalized display name
+  const s = d.header.competitions[0].status, ath = {};
+  (d.boxscore && d.boxscore.players || []).forEach(t => (t.statistics || []).forEach(b => {
+    const cat = b.name, ks = b.keys || [];
+    (b.athletes || []).forEach(a => {
+      const nm = npvNm(a.athlete && a.athlete.displayName); if (!nm) return;
+      const o = ath[nm] || (ath[nm] = {}), st = a.stats || [];
+      const at = k => { const i = ks.indexOf(k), n = i < 0 ? NaN : parseInt(st[i], 10); return isNaN(n) ? null : n; };
+      if (cat === 'passing'){
+        const ci = ks.indexOf('completions/passingAttempts');
+        if (ci >= 0 && st[ci] && String(st[ci]).includes('/')){
+          const ps = String(st[ci]).split('/'), c0 = parseInt(ps[0], 10), a0 = parseInt(ps[1], 10);
+          if (!isNaN(c0)) o.pass_cmp = c0; if (!isNaN(a0)) o.pass_att = a0;
+        }
+        const py = at('passingYards'), pt = at('passingTouchdowns');
+        if (py != null) o.pass_yd = py; if (pt != null) o.pass_td = pt;
+      } else if (cat === 'rushing'){
+        const ra = at('rushingAttempts'), ry = at('rushingYards'), rt = at('rushingTouchdowns');
+        if (ra != null) o.rush_att = ra; if (ry != null) o.rush_yd = ry; if (rt != null) o.rush_td = rt;
+      } else if (cat === 'receiving'){
+        const rc = at('receptions'), ry = at('receivingYards'), rt = at('receivingTouchdowns');
+        if (rc != null) o.rec = rc; if (ry != null) o.rec_yd = ry; if (rt != null) o.rec_td = rt;
+      }
+    });
+  }));
+  const done = s.type.state === 'post' && !!s.type.completed;
+  return {state: s.type.state, done, final: done, desc: s.type.description || '', clock: String(s.type.shortDetail || '').replace(/^(\S+) - (.+)$/, '$2 $1'), ath, at: Date.now() / 1000};
+}
+function npvParseSb(d){          // ESPN scoreboard events for a sport/date
+  const at = Date.now() / 1000;
+  return (d && d.events || []).map(ev => {
+    const c = ev.competitions && ev.competitions[0] || {}, st = c.status && c.status.type || {}, cs = c.competitors || [];
+    const pick = side => { const t = cs.find(x => x.homeAway === side) || {}, tm = t.team || {}; return {ab: tm.abbreviation || '', loc: tm.location || '', nm: tm.displayName || '', sh: tm.shortDisplayName || '', score: parseInt(t.score, 10) || 0}; };
+    const done = st.state === 'post' && !!st.completed;
+    return {id: String(ev.id || ''), start: ev.date ? Date.parse(ev.date) / 1000 : 0, state: st.state || 'pre', done, final: done, desc: st.description || '', clock: String(st.shortDetail || '').replace(/^(\S+) - (.+)$/, '$2 $1'), away: pick('away'), home: pick('home'), at};
+  });
+}
+function npvSbEvent(p){          // find matching scoreboard event for an NFL prop or any game-line play
+  const sp = p.sport || 'nba', sb = NPV.sb[sp + ':' + npvYmd(p.start)];
+  if (!sb || !sb.length) return null;
+  if (p.prop) return sb.find(ev => (npvMatchTeam(ev.away, p.prop.team) || npvMatchTeam(ev.home, p.prop.team)) && (!ev.start || Math.abs(ev.start - p.start) < 12 * 3600)) || null;
+  if (!p.game) return null;
+  return sb.find(ev => npvMatchTeam(ev.away, p.game.away) && npvMatchTeam(ev.home, p.game.home) && (!ev.start || Math.abs(ev.start - p.start) < 12 * 3600))
+    || sb.find(ev => (npvMatchTeam(ev.away, p.game.away) || npvMatchTeam(ev.home, p.game.home)) && ev.start && Math.abs(ev.start - p.start) < 2 * 3600) || null;
+}
+function npvGameObj(p){          // the live game object currently backing play p (box score for props, scoreboard event for game lines)
+  const sp = p.sport || 'nba';
+  if (p.prop && p.prop.gid && sp === 'nba') return NPV.g[p.prop.gid] || null;
+  if (p.prop && sp === 'nfl'){ const ev = npvSbEvent(p); return ev ? (NPV.g['nfl:' + ev.id] || ev) : null; }
+  if (p.game) return npvSbEvent(p);
+  return null;
+}
+function npvReadLine(cur, line, over, parts, min, g){
+  const when = g.final ? 'Final' : npvOld(g) ? 'as of ' + npvHm(g.at) : g.clock, past = cur > line, need = Math.floor(line) + 1 - cur, room = Math.ceil(line) - 1 - cur;
+  const out = {cur, line, parts, min, when, final: g.final};
   if (g.final) return Object.assign(out, cur === line ? {k: 'grey', head: 'Push', sub: 'Final, not graded yet'} : past === over ? {k: 'green', head: 'Looks won', sub: 'Final, not graded yet'} : {k: 'red', head: 'Looks lost', sub: 'Final, not graded yet'});
   if (past) return Object.assign(out, over ? {k: 'green', head: 'Over the line', sub: when} : {k: 'red', head: 'Over the line', sub: when});
   return Object.assign(out, {k: over || room > 0 ? 'blue' : 'amber', head: over ? 'Needs ' + need + ' more' : cur === line ? 'At the line' : room ? 'Room for ' + room + ' more' : 'No room left', sub: when});
 }
+function npvRead(p){             // {k: colour, head, sub, cur, line, score, parts} for one open play; cur/score null until live data exists
+  const now = Date.now() / 1000, sp = p.sport || 'nba';
+  if (p.prop && p.prop.gid && sp === 'nba'){
+    const g = NPV.g[p.prop.gid], line = p.prop.line, over = p.prop.side === 'over';
+    if (!g || g.state === 'pre') return {k: '', head: now < p.start ? 'Not started' : !g && NPV.tried[p.prop.gid] || npvOld(g) ? 'No live stats' : 'Starting', sub: '', cur: null};
+    if (g.state === 'post' && !g.done) return {k: '', head: g.desc || 'Not played', sub: '', cur: null};
+    if (g.done && !g.final) return {k: '', head: 'Final, stats loading', sub: '', cur: null};
+    const a = g.ath[String(p.prop.espnId)], ps = NPV_PARTS[p.prop.mkt], when = g.final ? 'Final' : npvOld(g) ? 'as of ' + npvHm(g.at) : g.clock;
+    if (!a || a.out) return {k: '', head: g.final ? 'Did not play' : a ? 'Not in yet' : 'No stats yet', sub: when, cur: null};
+    if (!ps || ps.some(k => a[k] == null)) return {k: '', head: 'No live stat', sub: when, cur: null};
+    const parts = ps.map(k => [NPL_LBL[k] || k, a[k]]), cur = parts.reduce((t, x) => t + x[1], 0);
+    return npvReadLine(cur, line, over, parts, a.min, g);
+  }
+  if (p.prop && sp === 'nfl'){
+    const sbKey = 'sb:nfl:' + npvYmd(p.start), ev = npvSbEvent(p), gk = ev ? 'nfl:' + ev.id : null, g = gk ? NPV.g[gk] : null;
+    if (!ev || ev.state === 'pre') return {k: '', head: now < p.start ? 'Not started' : (!ev && NPV.tried[sbKey]) || npvOld(ev) ? 'No live stats' : 'Starting', sub: '', cur: null};
+    if (ev.state === 'post' && !ev.done) return {k: '', head: ev.desc || 'Not played', sub: '', cur: null};
+    if (!g) return {k: '', head: NPV.tried[gk] ? 'No live stats' : 'Starting', sub: ev.clock || '', cur: null};
+    const ps = NPV_NFL_PARTS[p.prop.mkt], when = g.final ? 'Final' : npvOld(g) ? 'as of ' + npvHm(g.at) : g.clock;
+    if (!ps) return {k: '', head: 'No live stat', sub: when, cur: null};
+    const a = g.ath[npvNm(p.prop.name)] || {};
+    const parts = ps.map(k => [NPL_LBL[k] || k, a[k] || 0]), cur = parts.reduce((t, x) => t + x[1], 0);
+    return npvReadLine(cur, p.prop.line, p.prop.side === 'over', parts, null, g);
+  }
+  if (p.game && NPV_ESPN[sp]){
+    const sbKey = 'sb:' + sp + ':' + npvYmd(p.start), g = npvSbEvent(p);
+    if (!g || g.state === 'pre') return {k: '', head: now < p.start ? 'Not started' : (!g && NPV.tried[sbKey]) || npvOld(g) ? 'No live stats' : 'Starting', sub: '', cur: null};
+    if (g.state === 'post' && !g.done) return {k: '', head: g.desc || 'Not played', sub: '', cur: null};
+    const when = g.final ? 'Final' : npvOld(g) ? 'as of ' + npvHm(g.at) : g.clock, score = `${g.away.ab} ${g.away.score}-${g.home.score} ${g.home.ab}`;
+    if (p.game.m === 'tot' && p.game.line != null) return npvReadLine(g.away.score + g.home.score, p.game.line, p.game.side === 'over', [[g.away.ab, g.away.score], [g.home.ab, g.home.score]], null, g);
+    const home = p.game.side === 'home', my = home ? g.home.score : g.away.score, opp = home ? g.away.score : g.home.score;
+    if (p.game.m === 'sp' && p.game.hline != null){
+      const myLine = home ? p.game.hline : -p.game.hline, m = +(my - opp + myLine).toFixed(1);
+      const head = g.final ? (m === 0 ? 'Push' : m > 0 ? 'Looks won' : 'Looks lost') : (m > 0 ? 'Covering by ' + m : m === 0 ? 'Push' : 'Behind by ' + Math.abs(m));
+      return {cur: null, score, k: m > 0 ? 'green' : m === 0 ? 'amber' : 'red', head, sub: g.final ? 'Final, not graded yet' : when, when, final: g.final};
+    }
+    const diff = my - opp, head = g.final ? (diff === 0 ? 'Push' : diff > 0 ? 'Looks won' : 'Looks lost') : (diff > 0 ? 'Leading by ' + diff : diff === 0 ? 'Tied' : 'Trailing by ' + Math.abs(diff));
+    return {cur: null, score, k: diff > 0 ? 'green' : diff === 0 ? 'amber' : 'red', head, sub: g.final ? 'Final, not graded yet' : when, when, final: g.final};
+  }
+  return {k: '', head: now < p.start ? 'Not started' : 'In progress', sub: '', cur: null};
+}
 function npvCell(p){
   const v = npvRead(p);
-  if (v.cur == null) return `<span class="npv"><span class="npv-h">${esc(v.head)}</span>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</span>`;
-  return `<span class="npv" data-c="${v.k}"><span class="npv-h"><b>${v.cur}</b> of ${p.prop.line}<i class="npv-b"><u style="width:${Math.min(100, v.cur / p.prop.line * 100).toFixed(0)}%"></u></i></span><small><em>${esc(v.head)}</em> \u00b7 ${esc(v.sub)}</small></span>`;
+  if (v.cur != null) return `<span class="npv" data-c="${v.k}"><span class="npv-h"><b>${v.cur}</b> of ${v.line}<i class="npv-b"><u style="width:${Math.min(100, v.cur / v.line * 100).toFixed(0)}%"></u></i></span><small><em>${esc(v.head)}</em> \u00b7 ${esc(v.sub)}</small></span>`;
+  if (v.score != null) return `<span class="npv" data-c="${v.k}"><span class="npv-h"><b>${esc(v.score)}</b></span><small><em>${esc(v.head)}</em> \u00b7 ${esc(v.sub)}</small></span>`;
+  return `<span class="npv"><span class="npv-h">${esc(v.head)}</span>${v.sub ? `<small>${esc(v.sub)}</small>` : ''}</span>`;
 }
 function npvBig(p){
   const v = npvRead(p);
-  if (v.cur == null) return `<p class="m" style="margin:0">${esc(v.head)}${v.sub ? ', ' + esc(v.sub) : ''}.</p>`;
-  return `<div class="npv big" data-c="${v.k}"><span class="npv-h"><b>${v.cur}</b> of ${p.prop.line}</span><i class="npv-b"><u style="width:${Math.min(100, v.cur / p.prop.line * 100).toFixed(0)}%"></u></i></div>
+  if (v.cur != null) return `<div class="npv big" data-c="${v.k}"><span class="npv-h"><b>${v.cur}</b> of ${v.line}</span><i class="npv-b"><u style="width:${Math.min(100, v.cur / v.line * 100).toFixed(0)}%"></u></i></div>
     <p class="m">${esc(v.head)}. ${esc(v.final ? 'Final, not graded yet' : v.when)}.${v.parts.length > 1 ? ' ' + v.parts.map(x => x[1] + ' ' + esc(x[0])).join(' + ') + '.' : ''}${v.min == null ? '' : ' ' + v.min + ' minutes played.'}</p>`;
+  if (v.score != null) return `<div class="npv big" data-c="${v.k}"><span class="npv-h"><b>${esc(v.score)}</b></span></div><p class="m">${esc(v.head)}. ${esc(v.final ? 'Final, not graded yet' : v.when)}.</p>`;
+  return `<p class="m" style="margin:0">${esc(v.head)}${v.sub ? ', ' + esc(v.sub) : ''}.</p>`;
 }
 function npvNote(all){           // the line beside the Plays heading
-  const now = Date.now() / 1000;
-  const on = [...new Set(all.filter(p => p.prop && p.prop.gid && npvOn(p, now) && p.start < now).map(p => p.prop.gid))].filter(g => !npvOver(NPV.g[g]));   // games still being read
+  const now = Date.now() / 1000, seen = new Map();
+  all.filter(p => npvOn(p, now) && p.start < now).forEach(p => {
+    const sp = p.sport || 'nba';
+    if (p.prop && p.prop.gid && sp === 'nba') seen.set(String(p.prop.gid), {g: NPV.g[p.prop.gid], tried: NPV.tried[p.prop.gid]});
+    else if ((p.prop && sp === 'nfl') || (p.game && NPV_ESPN[sp])){
+      const ev = npvSbEvent(p), key = ev ? (p.prop ? 'nfl:' + ev.id : sp + ':' + ev.id) : 'sb:' + sp + ':' + npvYmd(p.start);
+      seen.set(key, {g: p.prop && ev ? NPV.g['nfl:' + ev.id] : ev, tried: NPV.tried[p.prop && ev ? 'nfl:' + ev.id : 'sb:' + sp + ':' + npvYmd(p.start)]});
+    }
+  });
+  const on = [...seen.values()].filter(x => !npvOver(x.g));
   if (!on.length) return '';
-  const bad = on.filter(g => NPV.g[g] ? npvOld(NPV.g[g]) : NPV.tried[g]).length, got = on.map(g => NPV.g[g]).filter(Boolean);
+  const bad = on.filter(x => x.g ? npvOld(x.g) : x.tried).length, got = on.map(x => x.g).filter(Boolean);
   if (bad) return bad < on.length ? 'Live stats are not updating for ' + bad + (bad > 1 ? ' games.' : ' game.') : 'Live stats are not updating right now.';
   return got.length ? 'Live stats from ESPN, read ' + etFmt(Math.min(...got.map(g => g.at)), {hour: 'numeric', minute: '2-digit', second: '2-digit'}) + ' ' + TZL + '.' : 'Loading live stats.';
 }
@@ -16682,19 +16791,37 @@ function npvPaint(){             // only the live cells change, so the search bo
 async function npvTick(){
   clearTimeout(NPV.timer); NPV.timer = null;
   if (view !== 'plays' || !SMP.play || document.hidden || NPV.busy) return;       // a hidden tab stops; showing it again starts the reads (below)
-  const now = Date.now() / 1000, open = npcAll().filter(p => p.prop && p.prop.gid && (!p.sport || p.sport === 'nba') && npvOn(p, now)), over = g => npvOver(NPV.g[g]);
-  const gs = [...new Set(open.filter(p => p.start < now + 600).map(p => String(p.prop.gid)))].filter(g => /^\d+$/.test(g) && !over(g));
-  if (gs.length){
+  const now = Date.now() / 1000, open = npcAll().filter(p => npvOn(p, now) && ((p.prop && ((p.prop.gid && (!p.sport || p.sport === 'nba')) || p.sport === 'nfl')) || (p.game && NPV_ESPN[p.sport || 'nba'])));
+  const active = open.filter(p => p.start < now + 600 && !npvOver(npvGameObj(p)));
+  const nbaGs = [...new Set(active.filter(p => p.prop && p.prop.gid && (!p.sport || p.sport === 'nba')).map(p => String(p.prop.gid)))].filter(g => /^\d+$/.test(g));
+  const sbReqs = [...new Set(active.filter(p => (p.prop && p.sport === 'nfl') || p.game).map(p => (p.sport || 'nba') + ':' + npvYmd(p.start)))];
+  if (nbaGs.length || sbReqs.length){
     NPV.busy = true;
-    await Promise.all(gs.map(async g => {
-      const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
-      try { const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + g, {cache: 'no-store', credentials: 'omit', signal: ac.signal}); if (!r.ok) throw 0; NPV.g[g] = npvParse(await r.json()); }
-      catch (e) { /* the last good read stays, and its age shows */ } finally { clearTimeout(t); NPV.tried[g] = true; }
-    }));
+    await Promise.all([
+      ...nbaGs.map(async g => {
+        const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+        try { const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=' + g, {cache: 'no-store', credentials: 'omit', signal: ac.signal}); if (!r.ok) throw 0; NPV.g[g] = npvParse(await r.json()); }
+        catch (e) { /* the last good read stays, and its age shows */ } finally { clearTimeout(t); NPV.tried[g] = true; }
+      }),
+      ...sbReqs.map(async k => {
+        const [sp, ymd] = k.split(':'), cfg = NPV_ESPN[sp]; if (!cfg) return;
+        const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+        try { const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/' + cfg.p + '/scoreboard?dates=' + ymd + cfg.q, {cache: 'no-store', credentials: 'omit', signal: ac.signal}); if (!r.ok) throw 0; NPV.sb[k] = npvParseSb(await r.json()); }
+        catch (e) { /* keep last scoreboard */ } finally { clearTimeout(t); NPV.tried['sb:' + k] = true; }
+      })
+    ]);
+    const nflGs = [...new Set(active.filter(p => p.prop && p.sport === 'nfl').map(p => { const ev = npvSbEvent(p); return ev && ev.state !== 'pre' && !npvOver(NPV.g['nfl:' + ev.id]) ? ev.id : null; }).filter(Boolean))].filter(g => /^\d+$/.test(g));
+    if (nflGs.length){
+      await Promise.all(nflGs.map(async g => {
+        const ac = new AbortController(), t = setTimeout(() => ac.abort(), 8000);
+        try { const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=' + g, {cache: 'no-store', credentials: 'omit', signal: ac.signal}); if (!r.ok) throw 0; NPV.g['nfl:' + g] = npvParseNfl(await r.json()); }
+        catch (e) { /* keep last read */ } finally { clearTimeout(t); NPV.tried['nfl:' + g] = true; }
+      }));
+    }
     NPV.busy = false;
     if (view === 'plays' && SMP.play) npvPaint();
   }
-  if (open.some(p => !over(String(p.prop.gid)))) { clearTimeout(NPV.timer); NPV.timer = setTimeout(npvTick, gs.length ? NPV.ms : 60000); }
+  if (open.some(p => !npvOver(npvGameObj(p)))) { clearTimeout(NPV.timer); NPV.timer = setTimeout(npvTick, (nbaGs.length || sbReqs.length) ? NPV.ms : 60000); }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'plays') npvTick(); });
 function npcList(all){
@@ -16702,7 +16829,7 @@ function npcList(all){
   const tab = NPC.tab || (all.some(isOpen) ? 'open' : 'done'), got = new Set(nvBought().map(b => b.id));
   const base = all.filter(p => (NPC.sport === 'all' || (p.sport || 'nba') === NPC.sport) && (NPC.rule === 'all' || npcRuleKey(p) === NPC.rule) && (NPC.per === 'all' || (NPC.per === 'bot' ? got.has(p.id) : (NPC.per === 'old') === nplOld(p))) && (!q || (npcName(p) + ' ' + npcTeam(p) + ' ' + (p.sport || '')).toLowerCase().includes(q)));
   const by = {open: base.filter(isOpen), done: base.filter(npcDone)}, none = x => x == null ? -9 : x;
-  const fin = p => p.prop && p.prop.gid && npvOver(NPV.g[p.prop.gid]) ? 1 : 0;      // finished games waiting for a grade go under the ones still to play
+  const fin = p => npvOver(npvGameObj(p)) ? 1 : 0;      // finished games waiting for a grade go under the ones still to play
   const s = {new: tab === 'open' ? (a, b) => fin(a) - fin(b) || a.start - b.start : (a, b) => b.start - a.start, edge: (a, b) => none(npcEdge(b)) - none(npcEdge(a)), fair: (a, b) => none(npcFair(b)) - none(npcFair(a)),
     units: (a, b) => none(b.units) - none(a.units), name: (a, b) => npcName(a).localeCompare(npcName(b))}[NPC.sort];
   return {tab, by, rows: by[tab].slice().sort((a, b) => s(a, b) || b.start - a.start)};
