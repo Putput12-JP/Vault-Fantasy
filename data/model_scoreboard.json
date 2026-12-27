@@ -1,36 +1,36 @@
 {
- "generated": "2026-12-27T00:21:50.889336+00:00",
+ "generated": "2026-12-27T01:21:47.812102+00:00",
  "devig": "power",
  "props_half_line_check": {
   "all": {
-   "n": 1091,
+   "n": 1098,
    "market_p_over": 0.513,
-   "over_rate": 0.555,
-   "z": 2.83
+   "over_rate": 0.557,
+   "z": 2.96
   },
   "pass_int": {
-   "n": 440,
+   "n": 442,
    "market_p_over": 0.498,
    "over_rate": 0.523,
    "z": 1.05
   },
   "pass_td": {
-   "n": 73,
-   "market_p_over": 0.625,
-   "over_rate": 0.589,
-   "z": -0.64
+   "n": 74,
+   "market_p_over": 0.626,
+   "over_rate": 0.595,
+   "z": -0.56
   },
   "rec": {
-   "n": 412,
+   "n": 415,
    "market_p_over": 0.545,
-   "over_rate": 0.614,
-   "z": 2.82
+   "over_rate": 0.617,
+   "z": 2.95
   },
   "rec_yd": {
-   "n": 121,
+   "n": 122,
    "market_p_over": 0.399,
-   "over_rate": 0.479,
-   "z": 1.81
+   "over_rate": 0.484,
+   "z": 1.91
   },
   "rush_att": {
    "n": 7,
@@ -48,316 +48,316 @@
  "props": {
   "all": {
    "open": {
-    "n": 8656,
+    "n": 8703,
     "logloss_vault": 0.6991,
     "logloss_market": 0.6855,
     "brier_vault": 0.2526,
     "brier_market": 0.2462,
     "skill": -0.0199,
-    "z": -6.14
+    "z": -6.18
    },
    "close": {
-    "n": 9373,
+    "n": 9417,
     "logloss_vault": 0.7024,
     "logloss_market": 0.6856,
     "brier_vault": 0.2541,
     "brier_market": 0.2463,
-    "skill": -0.0245,
-    "z": -7.77
+    "skill": -0.0244,
+    "z": -7.75
    },
    "bets": {
-    "n_clv": 5850,
+    "n_clv": 5876,
     "clv_prob": 0.0015,
-    "n_beat": 7942,
-    "beat_close": 0.5771,
-    "n_open": 10237,
-    "win_open": 0.5292,
-    "units_open": -220.52,
-    "roi_open": -0.0215,
-    "n_close": 11262,
-    "win_close": 0.5161,
-    "units_close": -322.85,
-    "roi_close": -0.0287
+    "n_beat": 7982,
+    "beat_close": 0.5768,
+    "n_open": 10292,
+    "win_open": 0.5295,
+    "units_open": -214.46,
+    "roi_open": -0.0208,
+    "n_close": 11320,
+    "win_close": 0.5164,
+    "units_close": -315.28,
+    "roi_close": -0.0279
    },
    "verdict": "market better than Vault"
   },
   "pass_att": {
    "open": {
-    "n": 366,
-    "logloss_vault": 0.7046,
+    "n": 368,
+    "logloss_vault": 0.7042,
     "logloss_market": 0.6951,
-    "brier_vault": 0.2551,
+    "brier_vault": 0.2549,
     "brier_market": 0.251,
-    "skill": -0.0137,
-    "z": -0.93
+    "skill": -0.013,
+    "z": -0.89
    },
    "close": {
-    "n": 362,
-    "logloss_vault": 0.7049,
-    "logloss_market": 0.6906,
-    "brier_vault": 0.2554,
-    "brier_market": 0.2487,
-    "skill": -0.0207,
-    "z": -1.54
+    "n": 364,
+    "logloss_vault": 0.7046,
+    "logloss_market": 0.6907,
+    "brier_vault": 0.2553,
+    "brier_market": 0.2488,
+    "skill": -0.0201,
+    "z": -1.5
    },
    "bets": {
-    "n_clv": 200,
-    "clv_prob": 0.0026,
-    "n_beat": 293,
-    "beat_close": 0.6519,
-    "n_open": 367,
-    "win_open": 0.5477,
-    "units_open": 16.47,
-    "roi_open": 0.0449,
-    "n_close": 368,
-    "win_close": 0.5353,
-    "units_close": 7.88,
-    "roi_close": 0.0214
+    "n_clv": 201,
+    "clv_prob": 0.0029,
+    "n_beat": 295,
+    "beat_close": 0.6542,
+    "n_open": 369,
+    "win_open": 0.5501,
+    "units_open": 18.31,
+    "roi_open": 0.0496,
+    "n_close": 370,
+    "win_close": 0.5378,
+    "units_close": 9.84,
+    "roi_close": 0.0266
    },
    "verdict": "level with the market (within noise)"
   },
   "pass_cmp": {
    "open": {
-    "n": 376,
-    "logloss_vault": 0.7011,
+    "n": 378,
+    "logloss_vault": 0.7008,
     "logloss_market": 0.6875,
-    "brier_vault": 0.2537,
+    "brier_vault": 0.2535,
     "brier_market": 0.2472,
-    "skill": -0.0198,
-    "z": -1.47
+    "skill": -0.0193,
+    "z": -1.44
    },
    "close": {
-    "n": 380,
-    "logloss_vault": 0.7051,
-    "logloss_market": 0.691,
-    "brier_vault": 0.2557,
-    "brier_market": 0.2489,
-    "skill": -0.0204,
-    "z": -1.63
+    "n": 382,
+    "logloss_vault": 0.7048,
+    "logloss_market": 0.6908,
+    "brier_vault": 0.2555,
+    "brier_market": 0.2488,
+    "skill": -0.0203,
+    "z": -1.62
    },
    "bets": {
     "n_clv": 237,
     "clv_prob": 0.0008,
-    "n_beat": 297,
-    "beat_close": 0.5758,
-    "n_open": 384,
-    "win_open": 0.4688,
-    "units_open": -45.67,
-    "roi_open": -0.1189,
-    "n_close": 387,
-    "win_close": 0.4703,
-    "units_close": -40.0,
-    "roi_close": -0.1034
+    "n_beat": 299,
+    "beat_close": 0.5786,
+    "n_open": 386,
+    "win_open": 0.4689,
+    "units_open": -45.85,
+    "roi_open": -0.1188,
+    "n_close": 389,
+    "win_close": 0.4704,
+    "units_close": -40.12,
+    "roi_close": -0.1031
    },
    "verdict": "level with the market (within noise)"
   },
   "pass_td": {
    "open": {
-    "n": 426,
-    "logloss_vault": 0.6775,
-    "logloss_market": 0.6782,
-    "brier_vault": 0.242,
-    "brier_market": 0.2425,
-    "skill": 0.0011,
-    "z": 0.09
+    "n": 428,
+    "logloss_vault": 0.6771,
+    "logloss_market": 0.6772,
+    "brier_vault": 0.2418,
+    "brier_market": 0.242,
+    "skill": 0.0002,
+    "z": 0.02
    },
    "close": {
-    "n": 414,
-    "logloss_vault": 0.6726,
-    "logloss_market": 0.6752,
-    "brier_vault": 0.2397,
-    "brier_market": 0.241,
-    "skill": 0.0038,
-    "z": 0.3
+    "n": 415,
+    "logloss_vault": 0.6721,
+    "logloss_market": 0.6745,
+    "brier_vault": 0.2395,
+    "brier_market": 0.2406,
+    "skill": 0.0035,
+    "z": 0.28
    },
    "bets": {
     "n_clv": 395,
     "clv_prob": 0.0,
-    "n_beat": 325,
-    "beat_close": 0.4923,
-    "n_open": 432,
-    "win_open": 0.5625,
-    "units_open": -21.0,
-    "roi_open": -0.0486,
-    "n_close": 432,
-    "win_close": 0.5556,
-    "units_close": -15.97,
-    "roi_close": -0.037
+    "n_beat": 326,
+    "beat_close": 0.4939,
+    "n_open": 434,
+    "win_open": 0.5622,
+    "units_open": -21.58,
+    "roi_open": -0.0497,
+    "n_close": 434,
+    "win_close": 0.553,
+    "units_close": -17.97,
+    "roi_close": -0.0414
    },
    "verdict": "level with the market (within noise)"
   },
   "pass_yd": {
    "open": {
-    "n": 389,
-    "logloss_vault": 0.7146,
+    "n": 391,
+    "logloss_vault": 0.7143,
     "logloss_market": 0.6922,
-    "brier_vault": 0.26,
+    "brier_vault": 0.2598,
     "brier_market": 0.2495,
-    "skill": -0.0324,
-    "z": -2.27
+    "skill": -0.0319,
+    "z": -2.24
    },
    "close": {
-    "n": 395,
-    "logloss_vault": 0.7144,
+    "n": 397,
+    "logloss_vault": 0.714,
     "logloss_market": 0.6915,
-    "brier_vault": 0.2598,
+    "brier_vault": 0.2597,
     "brier_market": 0.2492,
-    "skill": -0.0331,
-    "z": -2.33
+    "skill": -0.0326,
+    "z": -2.3
    },
    "bets": {
-    "n_clv": 118,
+    "n_clv": 120,
     "clv_prob": 0.0011,
     "n_beat": 298,
     "beat_close": 0.5336,
-    "n_open": 391,
+    "n_open": 393,
     "win_open": 0.5013,
-    "units_open": -24.11,
-    "roi_open": -0.0617,
-    "n_close": 396,
+    "units_open": -24.21,
+    "roi_open": -0.0616,
+    "n_close": 398,
     "win_close": 0.5025,
-    "units_close": -22.5,
+    "units_close": -22.6,
     "roi_close": -0.0568
    },
    "verdict": "market better than Vault"
   },
   "rec": {
    "open": {
-    "n": 2822,
-    "logloss_vault": 0.6894,
+    "n": 2837,
+    "logloss_vault": 0.6895,
     "logloss_market": 0.6753,
     "brier_vault": 0.248,
-    "brier_market": 0.2412,
+    "brier_market": 0.2413,
     "skill": -0.0209,
     "z": -3.72
    },
    "close": {
-    "n": 2713,
-    "logloss_vault": 0.6905,
-    "logloss_market": 0.6722,
-    "brier_vault": 0.2485,
-    "brier_market": 0.2397,
-    "skill": -0.0272,
-    "z": -4.74
+    "n": 2723,
+    "logloss_vault": 0.6904,
+    "logloss_market": 0.6724,
+    "brier_vault": 0.2484,
+    "brier_market": 0.2398,
+    "skill": -0.0267,
+    "z": -4.67
    },
    "bets": {
-    "n_clv": 2155,
-    "clv_prob": 0.002,
-    "n_beat": 2241,
-    "beat_close": 0.5828,
-    "n_open": 2925,
-    "win_open": 0.5624,
-    "units_open": 15.92,
-    "roi_open": 0.0054,
-    "n_close": 2948,
-    "win_close": 0.5373,
-    "units_close": -10.92,
-    "roi_close": -0.0037
+    "n_clv": 2164,
+    "clv_prob": 0.0019,
+    "n_beat": 2250,
+    "beat_close": 0.5818,
+    "n_open": 2940,
+    "win_open": 0.5629,
+    "units_open": 19.67,
+    "roi_open": 0.0067,
+    "n_close": 2963,
+    "win_close": 0.538,
+    "units_close": -5.69,
+    "roi_close": -0.0019
    },
    "verdict": "market better than Vault"
   },
   "rec_yd": {
    "open": {
-    "n": 2224,
+    "n": 2237,
     "logloss_vault": 0.7004,
-    "logloss_market": 0.6908,
+    "logloss_market": 0.6909,
     "brier_vault": 0.2534,
     "brier_market": 0.2489,
-    "skill": -0.0139,
+    "skill": -0.0138,
     "z": -2.47
    },
    "close": {
-    "n": 2845,
-    "logloss_vault": 0.7022,
-    "logloss_market": 0.6915,
-    "brier_vault": 0.2543,
+    "n": 2860,
+    "logloss_vault": 0.702,
+    "logloss_market": 0.6916,
+    "brier_vault": 0.2542,
     "brier_market": 0.2492,
-    "skill": -0.0154,
-    "z": -2.95
+    "skill": -0.015,
+    "z": -2.87
    },
    "bets": {
-    "n_clv": 863,
+    "n_clv": 870,
     "clv_prob": -0.0003,
-    "n_beat": 1734,
-    "beat_close": 0.5606,
-    "n_open": 2250,
-    "win_open": 0.5142,
-    "units_open": -63.44,
-    "roi_open": -0.0282,
-    "n_close": 2887,
-    "win_close": 0.5144,
-    "units_close": -58.75,
-    "roi_close": -0.0204
+    "n_beat": 1745,
+    "beat_close": 0.561,
+    "n_open": 2263,
+    "win_open": 0.5144,
+    "units_open": -62.93,
+    "roi_open": -0.0278,
+    "n_close": 2902,
+    "win_close": 0.5148,
+    "units_close": -56.11,
+    "roi_close": -0.0193
    },
    "verdict": "market better than Vault"
   },
   "rush_att": {
    "open": {
-    "n": 1115,
-    "logloss_vault": 0.6941,
-    "logloss_market": 0.6897,
-    "brier_vault": 0.2501,
-    "brier_market": 0.2483,
-    "skill": -0.0063,
-    "z": -0.68
+    "n": 1120,
+    "logloss_vault": 0.6937,
+    "logloss_market": 0.6895,
+    "brier_vault": 0.2499,
+    "brier_market": 0.2482,
+    "skill": -0.0061,
+    "z": -0.67
    },
    "close": {
-    "n": 1143,
-    "logloss_vault": 0.7053,
-    "logloss_market": 0.6932,
+    "n": 1149,
+    "logloss_vault": 0.7054,
+    "logloss_market": 0.6929,
     "brier_vault": 0.2555,
-    "brier_market": 0.25,
-    "skill": -0.0175,
-    "z": -1.92
+    "brier_market": 0.2499,
+    "skill": -0.018,
+    "z": -1.98
    },
    "bets": {
-    "n_clv": 741,
+    "n_clv": 745,
     "clv_prob": 0.0037,
-    "n_beat": 939,
-    "beat_close": 0.5974,
-    "n_open": 1119,
-    "win_open": 0.5255,
-    "units_open": -9.64,
-    "roi_open": -0.0086,
-    "n_close": 1165,
-    "win_close": 0.5021,
-    "units_close": -41.92,
-    "roi_close": -0.036
+    "n_beat": 942,
+    "beat_close": 0.5977,
+    "n_open": 1124,
+    "win_open": 0.5258,
+    "units_open": -9.34,
+    "roi_open": -0.0083,
+    "n_close": 1171,
+    "win_close": 0.503,
+    "units_close": -40.54,
+    "roi_close": -0.0346
    },
    "verdict": "level with the market (within noise)"
   },
   "rush_yd": {
    "open": {
-    "n": 938,
-    "logloss_vault": 0.7318,
+    "n": 944,
+    "logloss_vault": 0.7326,
     "logloss_market": 0.6946,
-    "brier_vault": 0.2677,
+    "brier_vault": 0.2681,
     "brier_market": 0.2507,
-    "skill": -0.0535,
-    "z": -4.03
+    "skill": -0.0548,
+    "z": -4.13
    },
    "close": {
-    "n": 1121,
-    "logloss_vault": 0.7338,
+    "n": 1127,
+    "logloss_vault": 0.7345,
     "logloss_market": 0.6936,
-    "brier_vault": 0.2685,
-    "brier_market": 0.2503,
-    "skill": -0.058,
-    "z": -4.7
+    "brier_vault": 0.2688,
+    "brier_market": 0.2502,
+    "skill": -0.0591,
+    "z": -4.78
    },
    "bets": {
     "n_clv": 413,
     "clv_prob": 0.0007,
-    "n_beat": 722,
-    "beat_close": 0.5859,
-    "n_open": 945,
-    "win_open": 0.4889,
-    "units_open": -72.26,
-    "roi_open": -0.0765,
-    "n_close": 1147,
-    "win_close": 0.4786,
-    "units_close": -104.06,
-    "roi_close": -0.0907
+    "n_beat": 728,
+    "beat_close": 0.5838,
+    "n_open": 951,
+    "win_open": 0.489,
+    "units_open": -72.56,
+    "roi_open": -0.0763,
+    "n_close": 1153,
+    "win_close": 0.4779,
+    "units_close": -106.36,
+    "roi_close": -0.0922
    },
    "verdict": "market better than Vault"
   }
@@ -665,127 +665,127 @@
   },
   "16": {
    "open": {
-    "n": 179,
-    "logloss_vault": 0.701,
-    "logloss_market": 0.665,
+    "n": 226,
+    "logloss_vault": 0.7012,
+    "logloss_market": 0.6675,
     "brier_vault": 0.2534,
-    "brier_market": 0.2365,
-    "skill": -0.0542,
-    "z": -2.4
+    "brier_market": 0.2377,
+    "skill": -0.0505,
+    "z": -2.41
    },
    "close": {
-    "n": 181,
-    "logloss_vault": 0.721,
-    "logloss_market": 0.6785,
-    "brier_vault": 0.263,
-    "brier_market": 0.243,
-    "skill": -0.0627,
-    "z": -2.87
+    "n": 225,
+    "logloss_vault": 0.7158,
+    "logloss_market": 0.6811,
+    "brier_vault": 0.2603,
+    "brier_market": 0.2442,
+    "skill": -0.0509,
+    "z": -2.44
    }
   }
  },
  "games": {
   "games": {
    "close": {
-    "n": 634,
-    "logloss_vault": 0.6946,
-    "logloss_market": 0.6704,
-    "brier_vault": 0.2509,
-    "brier_market": 0.2393,
-    "skill": -0.0361,
-    "z": -3.73
+    "n": 637,
+    "logloss_vault": 0.6953,
+    "logloss_market": 0.6698,
+    "brier_vault": 0.2512,
+    "brier_market": 0.239,
+    "skill": -0.0381,
+    "z": -3.92
    },
    "bets": {
-    "n_clv": 190,
-    "clv_prob": -0.0044,
-    "n_beat": 634,
-    "beat_close": 0.3076,
+    "n_clv": 191,
+    "clv_prob": -0.0047,
+    "n_beat": 637,
+    "beat_close": 0.3061,
     "n_open": 0,
     "win_open": null,
     "units_open": null,
     "roi_open": null,
-    "n_close": 629,
-    "win_close": 0.4606,
-    "units_close": -52.28,
-    "roi_close": -0.0831
+    "n_close": 632,
+    "win_close": 0.4584,
+    "units_close": -55.28,
+    "roi_close": -0.0875
    },
    "verdict": "market better than Vault"
   },
   "ml": {
    "close": {
-    "n": 190,
-    "logloss_vault": 0.6283,
-    "logloss_market": 0.6174,
-    "brier_vault": 0.2194,
-    "brier_market": 0.2143,
-    "skill": -0.0177,
-    "z": -0.99
+    "n": 191,
+    "logloss_vault": 0.6276,
+    "logloss_market": 0.6154,
+    "brier_vault": 0.219,
+    "brier_market": 0.2134,
+    "skill": -0.0197,
+    "z": -1.1
    },
    "bets": {
-    "n_clv": 190,
-    "clv_prob": -0.0044,
-    "n_beat": 190,
-    "beat_close": 0.4684,
+    "n_clv": 191,
+    "clv_prob": -0.0047,
+    "n_beat": 191,
+    "beat_close": 0.466,
     "n_open": 0,
     "win_open": null,
     "units_open": null,
     "roi_open": null,
-    "n_close": 185,
-    "win_close": 0.4421,
-    "units_close": -5.37,
-    "roi_close": -0.029
+    "n_close": 186,
+    "win_close": 0.4398,
+    "units_close": -6.37,
+    "roi_close": -0.0342
    },
    "verdict": "level with the market (within noise)"
   },
   "spread": {
    "close": {
-    "n": 219,
-    "logloss_vault": 0.7233,
+    "n": 220,
+    "logloss_vault": 0.7252,
     "logloss_market": 0.6936,
-    "brier_vault": 0.2647,
+    "brier_vault": 0.2656,
     "brier_market": 0.2502,
-    "skill": -0.0428,
-    "z": -2.94
+    "skill": -0.0456,
+    "z": -3.09
    },
    "bets": {
     "n_clv": 0,
     "clv_prob": null,
-    "n_beat": 219,
-    "beat_close": 0.2648,
+    "n_beat": 220,
+    "beat_close": 0.2636,
     "n_open": 0,
     "win_open": null,
     "units_open": null,
     "roi_open": null,
-    "n_close": 219,
-    "win_close": 0.4521,
-    "units_close": -30.0,
-    "roi_close": -0.137
+    "n_close": 220,
+    "win_close": 0.45,
+    "units_close": -31.0,
+    "roi_close": -0.1409
    },
    "verdict": "market better than Vault"
   },
   "total": {
    "close": {
-    "n": 225,
-    "logloss_vault": 0.7225,
-    "logloss_market": 0.6925,
-    "brier_vault": 0.2641,
+    "n": 226,
+    "logloss_vault": 0.7235,
+    "logloss_market": 0.6926,
+    "brier_vault": 0.2645,
     "brier_market": 0.2497,
-    "skill": -0.0433,
-    "z": -2.45
+    "skill": -0.0445,
+    "z": -2.53
    },
    "bets": {
     "n_clv": 0,
     "clv_prob": null,
-    "n_beat": 225,
-    "beat_close": 0.2133,
+    "n_beat": 226,
+    "beat_close": 0.2124,
     "n_open": 0,
     "win_open": null,
     "units_open": null,
     "roi_open": null,
-    "n_close": 225,
-    "win_close": 0.4844,
-    "units_close": -16.91,
-    "roi_close": -0.0752
+    "n_close": 226,
+    "win_close": 0.4823,
+    "units_close": -17.91,
+    "roi_close": -0.0792
    },
    "verdict": "market better than Vault"
   }
@@ -958,13 +958,13 @@
   },
   "16": {
    "close": {
-    "n": 12,
-    "logloss_vault": 0.6543,
-    "logloss_market": 0.6028,
-    "brier_vault": 0.2322,
-    "brier_market": 0.2063,
-    "skill": -0.0854,
-    "z": -1.45
+    "n": 15,
+    "logloss_vault": 0.6942,
+    "logloss_market": 0.5919,
+    "brier_vault": 0.2511,
+    "brier_market": 0.2021,
+    "skill": -0.1728,
+    "z": -2.53
    }
   }
  },
@@ -984,82 +984,82 @@
    },
    "no news": {
     "open": {
-     "n": 3573,
-     "over_hit": 0.4867,
-     "market_said": 0.4929
+     "n": 3616,
+     "over_hit": 0.4876,
+     "market_said": 0.493
     },
     "close": {
-     "n": 3866,
-     "over_hit": 0.4925,
+     "n": 3904,
+     "over_hit": 0.4931,
      "market_said": 0.4937
     }
    },
    "usage down": {
     "open": {
-     "n": 1253,
-     "over_hit": 0.4804,
+     "n": 1257,
+     "over_hit": 0.4821,
      "market_said": 0.494
     },
     "close": {
-     "n": 1409,
-     "over_hit": 0.4911,
-     "market_said": 0.4919
+     "n": 1414,
+     "over_hit": 0.4929,
+     "market_said": 0.4918
     }
    },
    "usage up / teammate out": {
     "open": {
-     "n": 4917,
-     "over_hit": 0.4958,
+     "n": 4925,
+     "over_hit": 0.496,
      "market_said": 0.4967
     },
     "close": {
-     "n": 5240,
-     "over_hit": 0.4954,
+     "n": 5249,
+     "over_hit": 0.4957,
      "market_said": 0.4957
     }
    }
   },
   "big_disagreements": {
    "against the news": {
-    "n": 1397,
-    "vault_side_won": 694,
-    "win": 0.4968,
+    "n": 1400,
+    "vault_side_won": 697,
+    "win": 0.4979,
     "score": {
-     "n": 1397,
-     "logloss_vault": 0.7315,
-     "logloss_market": 0.6862,
-     "brier_vault": 0.2675,
+     "n": 1400,
+     "logloss_vault": 0.7311,
+     "logloss_market": 0.6863,
+     "brier_vault": 0.2674,
      "brier_market": 0.2467,
-     "skill": -0.066,
-     "z": -5.27
+     "skill": -0.0653,
+     "z": -5.22
     }
    },
    "agrees with the news": {
-    "n": 839,
-    "vault_side_won": 442,
-    "win": 0.5268,
+    "n": 842,
+    "vault_side_won": 444,
+    "win": 0.5273,
     "score": {
-     "n": 839,
-     "logloss_vault": 0.7136,
-     "logloss_market": 0.6953,
-     "brier_vault": 0.2594,
+     "n": 842,
+     "logloss_vault": 0.7132,
+     "logloss_market": 0.6952,
+     "brier_vault": 0.2592,
      "brier_market": 0.2507,
-     "skill": -0.0263,
-     "z": -1.71
+     "skill": -0.0259,
+     "z": -1.69
     }
    },
    "no news": {
-    "n": 1261,
-    "vault_side_won": 629,
+    "n": 1273,
+    "vault_side_won": 635,
     "win": 0.4988,
     "score": {
-     "n": 1261,
-     "logloss_vault": 0.7135,
-     "logloss_market": 0.6807,
-     "brier_vault": 0.2591,
-     "brier_market": 0.2439,
-     "skill": -0.0481,
-     "z": -3.69
+     "n": 1273,
+     "logloss_vault": 0.7146,
+     "logloss_market": 0.6811,
+     "brier_vault": 0.2596,
+     "brier_market": 0.2441,
+     "skill": -0.0492,
+     "z": -3.78
     }
    }
   }
@@ -1445,17 +1445,17 @@
     }
    },
    "16": {
-    "rows": 179,
+    "rows": 226,
     "live": {
      "open": {
-      "n": 39,
-      "W": 13,
-      "units": -12.33
+      "n": 56,
+      "W": 22,
+      "units": -10.85
      },
      "close": {
-      "n": 39,
-      "W": 14,
-      "units": -11.29
+      "n": 56,
+      "W": 23,
+      "units": -9.52
      }
     },
     "anchored": {
@@ -1473,17 +1473,17 @@
    }
   },
   "all": {
-   "rows": 8184,
+   "rows": 8231,
    "live": {
     "open": {
-     "n": 1724,
-     "W": 867,
-     "units": 11.13
+     "n": 1741,
+     "W": 876,
+     "units": 12.62
     },
     "close": {
-     "n": 1724,
-     "W": 874,
-     "units": -12.41
+     "n": 1741,
+     "W": 883,
+     "units": -10.64
     }
    },
    "anchored": {
@@ -1500,8 +1500,8 @@
    }
   },
   "ll_open": {
-   "n": 8184,
-   "market": 0.6851,
+   "n": 8231,
+   "market": 0.685,
    "live": 0.6978,
    "anchored": 0.6847
   }
@@ -1526,13 +1526,13 @@
    "n_clv": 44
   },
   "6-24 hours before": {
-   "n": 42,
+   "n": 43,
    "W": 20,
-   "units": -1.66,
-   "n_close": 42,
-   "units_close": -2.91,
+   "units": -2.66,
+   "n_close": 43,
+   "units_close": -3.91,
    "beat": 15,
-   "n_clv": 40
+   "n_clv": 41
   },
   "under 6 hours": {
    "n": 51,
@@ -1606,16 +1606,37 @@
  },
  "signals": {
   "kalshi_vs_books": {
-   "n": 76,
-   "won": 45,
-   "said": 37.71,
-   "verdict": "no edge yet (z +1.7)",
+   "n": 77,
+   "won": 46,
+   "said": 38.13,
+   "verdict": "no edge yet (z +1.8)",
    "all_lines": {
-    "n": 2918,
-    "logloss_kalshi": 0.6805,
-    "logloss_books": 0.6816
+    "n": 2938,
+    "logloss_kalshi": 0.6804,
+    "logloss_books": 0.6817
    },
    "rows": [
+    {
+     "name": "Samaje Perine",
+     "team": "CIN",
+     "opp": "IND",
+     "pos": "RB",
+     "market": "rec",
+     "line": 1.5,
+     "commence": "2026-12-26T21:30:00Z",
+     "pick": "Over",
+     "kalshi": 0.87,
+     "books": 0.424,
+     "vault": 0.438,
+     "nBooks": 6,
+     "price": 0.424,
+     "price_basis": "books",
+     "interp": false,
+     "first_ts": "2026-12-26T14:11:09.689Z",
+     "last_ts": "2026-12-26T21:11:07.443Z",
+     "actual": 3.0,
+     "won": 1
+    },
     {
      "name": "Chris Brooks",
      "team": "GB",
@@ -3215,11 +3236,32 @@
    ]
   },
   "vault_vs_kalshi": {
-   "n": 185,
-   "won": 86,
-   "said": 99.44,
+   "n": 186,
+   "won": 87,
+   "said": 100.31,
    "verdict": "no edge yet (z -2.0)",
    "rows": [
+    {
+     "name": "Samaje Perine",
+     "team": "CIN",
+     "opp": "IND",
+     "pos": "RB",
+     "market": "rec",
+     "line": 1.5,
+     "commence": "2026-12-26T21:30:00Z",
+     "pick": "Over",
+     "kalshi": 0.87,
+     "books": 0.424,
+     "vault": 0.438,
+     "nBooks": 6,
+     "price": 0.87,
+     "price_basis": "kalshi",
+     "interp": false,
+     "first_ts": "2026-12-26T14:11:09.689Z",
+     "last_ts": "2026-12-26T21:11:07.443Z",
+     "actual": 3.0,
+     "won": 1
+    },
     {
      "name": "Woody Marks",
      "team": "HOU",
@@ -7110,10 +7152,10 @@
   },
   "pm_sharp": {
    "all": {
-    "n": 39,
-    "won": 25,
-    "said": 18.59,
-    "verdict": "tracking (39 of 50)"
+    "n": 40,
+    "won": 26,
+    "said": 19.59,
+    "verdict": "tracking (40 of 50)"
    },
    "crowd_disagrees": {
     "n": 9,
@@ -7122,12 +7164,30 @@
     "verdict": "tracking (9 of 50)"
    },
    "crowd_agrees": {
-    "n": 18,
-    "won": 13,
-    "said": 9.64,
-    "verdict": "tracking (18 of 50)"
+    "n": 19,
+    "won": 14,
+    "said": 10.64,
+    "verdict": "tracking (19 of 50)"
    },
    "rows": [
+    {
+     "away": "CIN",
+     "home": "IND",
+     "commence": "2026-12-27T05:00:00.000Z",
+     "pick": "CIN",
+     "side": "away",
+     "sharp_usd": 29597,
+     "sharp_n": 13,
+     "crowd_usd": 299256,
+     "crowd": "agrees",
+     "price": 1.0,
+     "first_ts": "2026-12-18T10:41:20.268Z",
+     "first_price": 0.83,
+     "last_ts": "2026-12-27T00:41:06.695Z",
+     "score": "CIN 41, IND 23",
+     "won": 1,
+     "src": null
+    },
     {
      "away": "DET",
      "home": "MIN",
@@ -7833,9 +7893,9 @@
    ]
   },
   "withheld": {
-   "lines": 1768,
-   "lean_won": 922,
-   "overs_hit": 880,
+   "lines": 1778,
+   "lean_won": 928,
+   "overs_hit": 889,
    "would_be_plays": {
     "W": 13,
     "L": 17,

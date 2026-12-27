@@ -1,6 +1,6 @@
 # Game-market retro — week 16
 
-_12 game calls settled (12 in-season-rated, 0 preseason-rated)._
+_15 game calls settled (15 in-season-rated, 0 preseason-rated)._
 
 ## Read this differently from props
 
@@ -8,31 +8,31 @@ Vault's game model is built to **hug the market** (it lands within ~0.4pt of the
 
 ## Headline
 
-- **Record (all):** 5-7 (41.7%) · **CLV beat-rate** 16.7%
-- **In-season-rated only:** 5-7 (41.7%) · CLV 16.7%
+- **Record (all):** 5-10 (33.3%) · **CLV beat-rate** 13.3%
+- **In-season-rated only:** 5-10 (33.3%) · CLV 13.3%
 
 ## By market (in-season-rated)
 
 ```
-Spread     n=  4     1-3 25.0% | CLV  0.0% | projMAE   2.9 bias -0.5
-Total      n=  4     1-3 25.0% | CLV  0.0% | projMAE   8.3 bias +8.3
-Moneyline  n=  4     3-1 75.0% | CLV 50.0% | ll m0.416 x0.437
+Spread     n=  5     1-4 20.0% | CLV  0.0% | projMAE   5.2 bias +2.4
+Total      n=  5     1-4 20.0% | CLV  0.0% | projMAE   9.3 bias +4.0
+Moneyline  n=  5     3-2 60.0% | CLV 40.0% | ll m0.429 x0.397
 ```
 - projMAE/bias: how far Vault's spread/total number lands from the actual margin/total (bias +high = Vault's number ran high). ll m/x: model vs vig-free-market log-loss on moneyline.
 
 ## By side (in-season-rated)
 
 ```
-Home   n=  6     3-3 50.0% | CLV 33.3%
+Home   n=  8     3-5 37.5% | CLV 25.0%
 Away   n=  2     1-1 50.0% | CLV  0.0%
 Over   n=  3     0-3  0.0% | CLV  0.0%
-Under  n=  1     1-0 100.0% | CLV  0.0%
+Under  n=  2     1-1 50.0% | CLV  0.0%
 ```
 
 ## Sharpest / softest market (by CLV)
 
-- **Sharpest: Moneyline** — CLV 50.0%, 3-1 (75.0%)
-- **Softest: Total** — CLV  0.0%, 1-3 (25.0%)
+- **Sharpest: Moneyline** — CLV 40.0%, 3-2 (60.0%)
+- **Softest: Total** — CLV  0.0%, 1-4 (20.0%)
 
 ## Flags
 
