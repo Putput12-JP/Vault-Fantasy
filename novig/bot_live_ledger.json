@@ -1458,11 +1458,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.595,
    "ceiling_src": "fair",
-   "cost_usd": 10.57,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2a9d8-078f-7713-a2d4-df0982b33755",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1776,
+   "filled": 0,
    "gid": "401910195",
    "http": 201,
    "kind": "prop",
@@ -1483,6 +1484,7 @@
     "ttl": 529000
    },
    "order_id": "01a2b928-3dbd-7c40-b738-f462eb38a4f7",
+   "order_status": "CANCELED",
    "outcome_id": "01a2b4c9-8c24-7643-8490-12812a8e51f9",
    "p_ceiling": 0.5961,
    "p_logged": 0.5556,
@@ -1496,7 +1498,6 @@
     "clientId": "5a81982f-ba1e-43c9-9206-5c6c8cbeb8ab",
     "orderId": "01a2b928-3dbd-7c40-b738-f462eb38a4f7"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "under",
    "size_mult": 1.0,
@@ -1505,8 +1506,7 @@
    "t": 1798402750,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 529000,
-   "unconfirmed": true
+   "ttl_ms": 529000
   }
  },
  "skip_log": {
