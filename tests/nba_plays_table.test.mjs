@@ -79,9 +79,29 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
       return ctx.api;
     };
     const A1 = loadWithLS();
-    assert.deepEqual([A1.NPC.per, A1.NPC.rule, A1.NPC.sort], ['all', 'all', 'new']);
-    A1.NPC.per = 'bot'; A1.NPC.rule = 'nba-m6-edge'; A1.NPC.sort = 'edge'; A1.npcSave();
+    assert.deepEqual([A1.NPC.per, A1.NPC.sport, A1.NPC.rule, A1.NPC.sort], ['all', 'all', 'all', 'new']);
+    A1.NPC.per = 'bot'; A1.NPC.sport = 'nfl'; A1.NPC.rule = 'nba-m6-edge'; A1.NPC.sort = 'edge'; A1.npcSave();
     const A2 = loadWithLS();
-    assert.deepEqual([A2.NPC.per, A2.NPC.rule, A2.NPC.sort], ['bot', 'nba-m6-edge', 'edge'], 'restored after refresh');
+    assert.deepEqual([A2.NPC.per, A2.NPC.sport, A2.NPC.rule, A2.NPC.sort], ['bot', 'nfl', 'nba-m6-edge', 'edge'], 'restored after refresh');
+  });
+
+  test('Plays table: renders all sports (NBA/NFL/CBB/CFB) and filters by sport: ' + f, () => {
+    const A = load(f);
+    const rows = [
+      mk('nba1', { sport: 'nba', kind: 'prop' }),
+      { id: 'nfl1', sport: 'nfl', kind: 'prop', start: BEST + 9e4, status: 'won', units: 0.77, first: { price: { am: -130, p: 0.565, book: 'Novig' }, fairMean: 0.59 }, prop: { name: 'Josh Allen', team: 'BUF', side: 'over', line: 1.5, mkt: 'pass_td' } },
+      { id: 'cbb1', sport: 'cbb', kind: 'book', start: BEST + 9e4, status: 'won', units: 0.91, first: { title: 'Charlotte -9.5', market: 'Spread', price: { am: -110, p: 0.524, book: 'Novig' }, fairMean: 0.56 }, game: { away: 'WCU', home: 'CHAR', m: 'sp', side: 'home', hline: -9.5 } },
+      { id: 'cfb1', sport: 'cfb', kind: 'book', start: BEST + 9e4, status: 'lost', units: -1, first: { title: 'Michigan to win', market: 'Moneyline', price: { am: -120, p: 0.545, book: 'Novig' }, fairMean: 0.57 }, game: { away: 'OSU', home: 'MICH', m: 'ml', side: 'home' } },
+    ];
+    A.NPC.tab = 'done';
+    let h = A.npcTable(rows, {}, {});
+    assert.match(h, /id="npcsport"/);
+    assert.equal((h.match(/<tr data-p/g) || []).length, 4, 'all 4 sports shown by default');
+    assert.match(h, /Josh Allen/); assert.match(h, /Charlotte -9\.5/); assert.match(h, /Michigan to win/);
+    A.NPC.sport = 'nfl'; h = A.npcTable(rows, {}, {});
+    assert.equal((h.match(/<tr data-p/g) || []).length, 1); assert.match(h, /Josh Allen/); assert.doesNotMatch(h, /Charlotte/);
+    A.NPC.sport = 'cbb'; h = A.npcTable(rows, {}, {});
+    assert.equal((h.match(/<tr data-p/g) || []).length, 1); assert.match(h, /Charlotte -9\.5/);
+    A.NPC.sport = 'all';
   });
 }
