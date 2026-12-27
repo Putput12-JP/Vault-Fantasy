@@ -1,71 +1,74 @@
 # Player-prop retro — week 16
 
-_344 graded props (344 with a projection to score)._
+_554 graded props (554 with a projection to score)._
 
 ## Headline
 
-- **Record:** 177-167 (51.5%) vs 52.4% break-even → below break-even
-- **CLV beat-rate:** 56.4% — how often we land on the right side of the closing line
-- **Model vs market log-loss:** 0.7145 vs 0.6847 → **market prices probability better** by 0.0298
+- **Record:** 280-274 (50.5%) vs 52.4% break-even → below break-even
+- **CLV beat-rate:** 58.1% — how often we land on the right side of the closing line
+- **Model vs market log-loss:** 0.7219 vs 0.6869 → **market prices probability better** by 0.0349
 
 The closing line is the sharpest number the market posts, so it is our stand-in for "industry tools." Beating it on CLV = real side-selection edge; a worse log-loss = our confidence numbers are still less calibrated than consensus.
 
 ## By market
 
 ```
-rec_yd         n=  88    46-42 52.3% | CLV 53.4% | MAE  17.8 bias +2.14 | edge -0.022
-rec            n=  88    51-37 58.0% | CLV 58.0% | MAE   1.3 bias -0.34 | edge -0.025
-rush_yd        n=  36    12-24 33.3% | CLV 55.6% | MAE  22.9 bias -4.77 | edge -0.140
-rush_att       n=  36    18-18 50.0% | CLV 58.3% | MAE   3.4 bias -0.95 | edge -0.021
-rush_rec_yd    n=  24    10-14 41.7% | CLV 45.8% | MAE  28.2 bias -13.98 | edge   -  
-pass_td        n=  12      8-4 66.7% | CLV 66.7% | MAE   0.7 bias +0.09 | edge +0.049
-pass_rush_yd   n=  12      5-7 41.7% | CLV 41.7% | MAE  65.4 bias +40.43 | edge   -  
-pass_att       n=  12      9-3 75.0% | CLV 91.7% | MAE   6.4 bias +0.70 | edge +0.048
-pass_cmp       n=  12      6-6 50.0% | CLV 66.7% | MAE   4.2 bias +0.06 | edge -0.006
-pass_int       n=  12      6-6 50.0% | CLV 58.3% | MAE   0.9 bias -0.01 | edge   -  
-pass_yd        n=  12      6-6 50.0% | CLV 41.7% | MAE  61.7 bias +33.83 | edge +0.023
+rec_yd         n= 139    72-67 51.8% | CLV 56.1% | MAE  18.2 bias +0.11 | edge -0.018
+rec            n= 139    74-65 53.2% | CLV 62.6% | MAE   1.3 bias -0.33 | edge -0.028
+rush_yd        n=  57    26-31 45.6% | CLV 52.6% | MAE  22.3 bias -6.70 | edge -0.120
+rush_att       n=  57    27-30 47.4% | CLV 56.1% | MAE   4.0 bias -1.35 | edge -0.041
+rush_rec_yd    n=  42    19-23 45.2% | CLV 47.6% | MAE  27.9 bias -12.66 | edge   -  
+pass_td        n=  20     13-7 65.0% | CLV 60.0% | MAE   0.8 bias +0.28 | edge +0.009
+pass_rush_yd   n=  20     8-12 40.0% | CLV 55.0% | MAE  69.2 bias +46.49 | edge   -  
+pass_att       n=  20     13-7 65.0% | CLV 80.0% | MAE   6.5 bias +2.88 | edge +0.027
+pass_cmp       n=  20    10-10 50.0% | CLV 70.0% | MAE   4.6 bias +1.55 | edge -0.022
+pass_int       n=  20     9-11 45.0% | CLV 60.0% | MAE   0.9 bias +0.06 | edge   -  
+pass_yd        n=  20     9-11 45.0% | CLV 50.0% | MAE  67.2 bias +38.30 | edge -0.025
 ```
 
 ## By position
 
 ```
-RB     n= 120    65-55 54.2% | CLV 55.8% | MAE  14.0 bias -6.12 | edge -0.055
-QB     n=  96    47-49 49.0% | CLV 56.2% | MAE  19.5 bias +10.34 | edge -0.010
-WR     n=  84    40-44 47.6% | CLV 58.3% | MAE  13.7 bias +2.22 | edge -0.035
-TE     n=  44    25-19 56.8% | CLV 54.5% | MAE   6.4 bias +1.66 | edge +0.004
+RB     n= 198   101-97 51.0% | CLV 54.5% | MAE  14.2 bias -6.26 | edge -0.068
+QB     n= 152    76-76 50.0% | CLV 59.9% | MAE  21.3 bias +12.52 | edge -0.017
+WR     n= 134    63-71 47.0% | CLV 63.4% | MAE  13.5 bias +0.01 | edge -0.031
+TE     n=  70    40-30 57.1% | CLV 54.3% | MAE   7.4 bias +1.50 | edge +0.006
 ```
 
 ## Over vs under
 
 ```
-over   n= 196    97-99 49.5% | CLV 51.0% | MAE  16.6 bias +7.46 | edge -0.007
-under  n= 148    80-68 54.1% | CLV 63.5% | MAE  11.7 bias -6.38 | edge -0.059
+over   n= 319  158-161 49.5% | CLV 52.4% | MAE  17.2 bias +7.57 | edge -0.020
+under  n= 235  122-113 51.9% | CLV 66.0% | MAE  12.2 bias -7.00 | edge -0.055
 ```
 
 ## Calibration (model P(over) → realized)
 
 ```
       bucket    n   pred  actual
-0.50-0.55     94  0.526   0.564
-0.55-0.60     67  0.573   0.627
-0.60-0.65     51  0.622   0.412  << overconfident
-0.65-0.70     20  0.672   0.550  << overconfident
-0.70-0.80     15  0.731   0.400  << overconfident
+0.50-0.55    155  0.526   0.542
+0.55-0.60     99  0.573   0.566
+0.60-0.65     92  0.621   0.467  << overconfident
+0.65-0.70     35  0.673   0.486  << overconfident
+0.70-0.80     20  0.733   0.350  << overconfident
 ```
 
 ## Best category
 
 Ranked by demonstrated edge (sample-shrunk log-loss + CLV, collapsed when the two disagree), so a lucky small-sample market can't top it.
 
-- **Best market: pass_att** — 9-3 (75.0%), CLV 91.7%, log-loss edge +0.048, projection MAE 6.4.
-- **Best position: TE** — 25-19 (56.8%), CLV 54.5%, log-loss edge +0.004, projection MAE 6.4.
+- **Best market: pass_att** — 13-7 (65.0%), CLV 80.0%, log-loss edge +0.027, projection MAE 6.5.
+- **Best position: TE** — 40-30 (57.1%), CLV 54.3%, log-loss edge +0.006, projection MAE 7.4.
 
 ## Flags
 
-- **[vs-market]** rush_yd: market prices it better (log-loss +0.140 worse) — defer / blend toward the line
-- **[bias]** rush_rec_yd: UNDER-projects by 14.0 (24 props, MAE 28.2) — systematic, not noise
-- **[bias]** pass_rush_yd: OVER-projects by 40.4 (12 props, MAE 65.4) — systematic, not noise
-- **[bias]** pass_yd: OVER-projects by 33.8 (12 props, MAE 61.7) — systematic, not noise
+- **[vs-market]** rush_yd: market prices it better (log-loss +0.120 worse) — defer / blend toward the line
+- **[vs-market]** rush_att: market prices it better (log-loss +0.041 worse) — defer / blend toward the line
+- **[bias]** rush_rec_yd: UNDER-projects by 12.7 (42 props, MAE 27.9) — systematic, not noise
+- **[bias]** pass_td: OVER-projects by 0.3 (20 props, MAE 0.8) — systematic, not noise
+- **[bias]** pass_rush_yd: OVER-projects by 46.5 (20 props, MAE 69.2) — systematic, not noise
+- **[bias]** pass_att: OVER-projects by 2.9 (20 props, MAE 6.5) — systematic, not noise
+- **[bias]** pass_yd: OVER-projects by 38.3 (20 props, MAE 67.2) — systematic, not noise
 - **[grades]** grade ladder is non-monotonic vs win% — the letter grade is not separating winners from losers this slice
 
 ---
