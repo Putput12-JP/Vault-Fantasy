@@ -1809,6 +1809,7 @@ window.PBX = (() => {
     if (at.y) root.querySelector('.pbk-tw').scrollTop = at.y;
     if (back != null){ if (isWide()) root.querySelector('.pbk-tw').scrollTop = back; else setTimeout(() => window.scrollTo(0, back), 0); }
     if (foc){ const e = root.querySelector(foc); if (e) e.focus({preventScroll: true}); }
+    if (typeof window.__syncTicker === 'function') window.__syncTicker();
   }
 
   function rerender(){ renderProps(); }
@@ -2279,7 +2280,7 @@ html[data-pbk=list] .pbk-side{display:flex;order:2;flex-direction:column;gap:1px
 /* tabs, games, toolbar */
 .pbk-tabs{position:relative;display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;flex:none}.pbk-tabs::-webkit-scrollbar,.pbk-games::-webkit-scrollbar,.pbk-tool::-webkit-scrollbar{display:none}
 .pbk-tabs button{height:36px;padding:0;border:0;background:none;font-size:12.5px;color:var(--fg3);white-space:nowrap;flex:none;cursor:pointer;transition:color .15s}.pbk-tabs button:hover,.pbk-tabs button.on{color:var(--fg)}.pbk-tabs button.on{font-weight:500}.pbk .pbk-tabs button:focus-visible{outline-offset:-2px}
-.pbk-tabs .ul{position:absolute;bottom:0;height:2px;background:var(--fg);transition:left var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1)),width var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1))}
+.pbk-tabs .ul{position:absolute;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--k-focus),var(--fg));transition:left var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1)),width var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1))}
 .pbk-games{display:flex;gap:6px;padding:12px 16px 2px;overflow-x:auto;scrollbar-width:none;flex:none}
 .pbk-games button{display:flex;align-items:center;gap:9px;height:42px;padding:0 12px;border:0;border-radius:10px;flex:none;background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--fg3);font-size:12px;text-align:left;cursor:pointer}
 .pbk-games button:hover{background:var(--k-hover)}.pbk-games button.on{background:var(--raised);color:var(--fg2);box-shadow:var(--k-lift)}
@@ -2368,6 +2369,7 @@ html[data-pbk=list] #pbx-root{margin:0}
     shell,
     render(B){ if (!wired){ wire(); wired = true; } render(B); },
     setGame(gid){ S.game = gid ? String(gid) : 'all'; S.limit = 60; },
+    getGame(){ return S.game; },
     trackCard,
     gradeCard,
     presetCard,

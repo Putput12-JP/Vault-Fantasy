@@ -3112,26 +3112,34 @@ rd-x.go>rd-n{opacity:1;transform:none}
 </nav>
   <div class="inset">
     <header class="bar">
-      <button class="iconbtn" id="menu" type="button" aria-label="Show pages">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
-      <div class="title"><span id="tcrumb" class="crumb" aria-hidden="true"></span><h1 id="tname"></h1><p id="tsub"></p></div>
-      <div class="slicer" id="slicer">
-        <button type="button" id="slicebtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="teamlist">
-          <span class="ab" id="sab"></span><span class="nm" id="snm"></span>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+      <div class="bar-pill">
+        <button class="iconbtn" id="menu" type="button" aria-label="Show pages">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
-        <div class="list" id="teamlist" role="listbox" aria-label="Team" tabindex="-1" hidden></div>
-      </div>
-      <button class="favchip" id="favchip" type="button" hidden></button><span class="favmore" id="favmore"></span>
-      <div class="mode" id="mode" hidden></div>
-      <button class="iconbtn" id="aboutbtn" type="button" aria-label="About this page" title="About this page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-      <button class="iconbtn themebtn" id="themebtn" type="button" aria-label="Appearance" title="Appearance"></button>
-      <button class="btn" id="refresh" type="button" hidden title="Start the recorder now and reload the board when it lands">Refresh</button>
-      <div class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Search players" autocomplete="off" aria-label="Search players">
-        <div class="hits" id="hits" hidden></div>
+        <div class="title"><span id="tcrumb" class="crumb" aria-hidden="true"></span><h1 id="tname"></h1><p id="tsub"></p></div>
+        <div class="slicer" id="slicer">
+          <button type="button" id="slicebtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="teamlist">
+            <span class="ab" id="sab"></span><span class="nm" id="snm"></span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="list" id="teamlist" role="listbox" aria-label="Team" tabindex="-1" hidden></div>
+        </div>
+        <button class="favchip" id="favchip" type="button" hidden></button><span class="favmore" id="favmore"></span>
+        <span class="bar-div" id="bardiv" aria-hidden="true" hidden></span>
+        <div class="gtick" id="gameticker" hidden role="region" aria-label="NBA game ticker">
+          <div class="gtick-mask" id="tickmask">
+            <div class="gtick-track" id="ticktrack"></div>
+          </div>
+        </div>
+        <div class="mode" id="mode" hidden></div>
+        <button class="btn ref-btn" id="refresh" type="button" hidden title="Start the recorder now and reload the board when it lands" aria-label="Refresh board"><svg class="ref-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg></button>
+        <button class="iconbtn" id="aboutbtn" type="button" aria-label="About this page" title="About this page" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+        <button class="iconbtn themebtn" id="themebtn" type="button" aria-label="Appearance" title="Appearance"></button>
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="Search players" autocomplete="off" aria-label="Search players">
+          <div class="hits" id="hits" hidden></div>
+        </div>
       </div>
     </header>
 
@@ -4592,10 +4600,26 @@ function agoFrom(t, ref){
   if (s < 172800) return `${Math.round(s / 3600)} h ago`;
   return `${Math.round(s / 86400)} days ago`;
 }
+function agoShort(t, ref){
+  const s = Math.max(0, Math.round(ref - t));
+  if (s < 90) return 'now';
+  if (s < 5400) return `${Math.round(s / 60)}m`;
+  if (s < 172800) return `${Math.round(s / 3600)}h`;
+  return `${Math.round(s / 86400)}d`;
+}
 const median = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.floor(b.length / 2)]; };
 const pill = (cls, text) => `<span class="pill ${cls}">${text}</span>`;
 // A live board older than 75 minutes means the recorder is behind (the Worker starts it every 10 minutes); say so instead of showing Live.
 const livePill = () => { const t = PS.board && PS.board.t; return t && Date.now() / 1000 - t > 75 * 60 ? pill('warn', 'Board behind') : pill('ok', 'Live'); };
+const REF_SVG = '<svg class="ref-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>';
+const refBtn = (id, title = 'Refresh live board') => `<button class="btn ref-btn" id="${id}" type="button" title="${esc(title)}" aria-label="${esc(title)}">${REF_SVG}</button>`;
+const liveMode = (B, refId) => {
+  const t = B && B.t, now = Date.now() / 1000;
+  const exact = t ? `Board updated ${clock(t)} ${TZL} (${agoFrom(t, now)})` : 'Live board';
+  const age = t ? `<span class="tele-age" title="${esc(exact)}">· ${agoShort(t, now)}</span>` : '';
+  return `${livePill()}${age}${refId ? refBtn(refId) : ''}`;
+};
+function spinOnce(btn){ if (!btn) return; btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin'); }
 
 async function loadLive(){
   liveTried = true;
@@ -4649,12 +4673,12 @@ function renderHealth(){
   }
   const st = HS.status, ref = HS.live ? Date.now() / 1000 : HS.at;
   $('mode').innerHTML = HS.live
-    ? `${pill('ok', 'Live')}<span>Checked ${clock(HS.at)} ${TZL}</span><button class="btn" id="hrefresh" type="button">Refresh</button>`
+    ? `${pill('ok', 'Live')}<span class="tele-age" title="Checked ${clock(HS.at)} ${TZL}">· ${clock(HS.at)}</span>${refBtn('hrefresh', 'Refresh status')}`
     : `${pill('idle', 'Snapshot')}<span>Built ${stamp(HS.at)} ${TZL}</span>`;
   $('hbanner').innerHTML = HS.live
     ? `<b>Live.</b><span>Read from the recorder on GitHub every 5 minutes. GitHub can serve files up to 5 minutes old.</span>`
     : `<b>Snapshot from ${stamp(HS.at)} ${TZL}.</b><span>Statuses below are as of that time. The live version of this page: <a href="${LIVE_PAGE}" target="_blank" rel="noopener">vaultfantasy.com/nba/projections.html</a></span>`;
-  $('hrefresh')?.addEventListener('click', () => loadLive());
+  $('hrefresh')?.addEventListener('click', e => { spinOnce(e.currentTarget); loadLive(); });
   // What the recorder did not do that it should have (snapshot.write_flags): a failing shadow ledger, a game with no minutes or simulation rows,
   // rows skipped, and games whose edges are all held (said out loud so an empty Track Record is not read as a broken recorder).
   const FLAG = {bad: 'Needs attention', warn: 'Check', note: 'Note'};
@@ -5426,14 +5450,25 @@ function priceRow(e, cache){
 }
 
 async function refreshNow(btn){
-  const b = btn && btn.tagName ? btn : $('refresh'); b.disabled = true; b.textContent = 'Starting...';
+  const b = btn && btn.tagName ? btn : $('refresh');
+  const iconOnly = b.classList.contains('ref-btn');
+  const ageEl = $('mode')?.querySelector('.tele-age');
+  const origAge = ageEl ? ageEl.textContent : '';
+  const setLabel = msg => {
+    if (iconOnly){ b.title = msg; b.setAttribute('aria-label', msg); }
+    else b.textContent = msg;
+  };
+  b.disabled = true; b.classList.add('busy'); setLabel('Starting...');
+  if (ageEl) ageEl.textContent = '· syncing';
   try {
     const r = await fetch(`${NBA_WORKER}/`, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({what: 'prices'})});
     const j = await r.json();
-    b.textContent = j.ok ? 'Running, about 2 min' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
+    const msg = j.ok ? 'Running, about 2 min' : j.error === 'cooldown' ? 'Just refreshed' : 'Could not start';
+    setLabel(msg);
+    if (ageEl) ageEl.textContent = j.ok ? '· ~2m' : j.error === 'cooldown' ? '· fresh' : origAge;
     if (j.ok) { setTimeout(loadBoard, 90 * 1000); setTimeout(loadBoard, 150 * 1000); }
-  } catch (e) { b.textContent = 'Could not start'; }
-  setTimeout(() => { b.disabled = false; b.textContent = 'Refresh'; }, 60 * 1000);   // pages that re-render drop the button; the global one comes back here
+  } catch (e) { setLabel('Could not start'); if (ageEl) ageEl.textContent = origAge; }
+  setTimeout(() => { b.disabled = false; b.classList.remove('busy'); setLabel('Refresh live board'); if (ageEl && ageEl.textContent !== origAge && origAge) ageEl.textContent = origAge; }, 60 * 1000);   // pages that re-render drop the button; the global one comes back here
 }
 if (NBA_WORKER && onSite){ $('refresh').hidden = false; $('refresh').addEventListener('click', () => refreshNow()); }
 
@@ -5581,10 +5616,10 @@ function renderProps(){
   const nextGame = (live && live.games || []).filter(g => g.tip > Date.now()/1000).sort((a, b) => a.tip - b.tip)[0];
   const gname = g => `${g.away} @ ${g.home}`;
 
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now()/1000) : ''}</span><button class="btn" id="prefresh" type="button">Refresh</button>`
-    : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>`
-    : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pill('idle', 'No props yet');
-  $('prefresh')?.addEventListener('click', e => NBA_WORKER && onSite ? refreshNow(e.currentTarget) : loadBoard());
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B, 'prefresh')
+    : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>${stamp(B.t)} ${TZL}</span>`
+    : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season</span>` : pill('idle', 'No props yet');
+  $('prefresh')?.addEventListener('click', e => { if (NBA_WORKER && onSite) refreshNow(e.currentTarget); else { spinOnce(e.currentTarget); loadBoard(); } });
 
   const ex = B.games && B.games[0];
   if (pick.mode === 'example'){
@@ -7178,10 +7213,10 @@ function renderEdges(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
   const B = PS.board, live = pick.live || PS.live || (PB && PB.live);
   const liveN = live && live.props ? live.props.length : 0;
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now()/1000) : ''}</span><button class="btn" id="erefresh" type="button">Refresh</button>`
-    : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>`
-    : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pill('idle', 'No props yet');
-  $('erefresh')?.addEventListener('click', e => NBA_WORKER && onSite ? refreshNow(e.currentTarget) : loadBoard());
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B, 'erefresh')
+    : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>${stamp(B.t)} ${TZL}</span>`
+    : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season</span>` : pill('idle', 'No props yet');
+  $('erefresh')?.addEventListener('click', e => { if (NBA_WORKER && onSite) refreshNow(e.currentTarget); else { spinOnce(e.currentTarget); loadBoard(); } });
   const games = B.games || [];
   const every = edgePlays(B, false, true), all = every.filter(p => p.tier !== 'hidden'), hid = every.filter(p => p.tier === 'hidden');
 
@@ -7393,7 +7428,7 @@ function renderTonight(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
   renderPropNight();
   const B = PS.board, games = [...(B.games || [])].sort((a, b) => a.tip - b.tip);
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now()/1000) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>`
     : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's final game</span>` : pill('idle', 'No games yet');
   $('nbanner').hidden = pick.mode !== 'example' && games.length > 0;
@@ -7643,7 +7678,7 @@ function simChecks(res, T, withMarginals){
 function renderSim(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
   const B = PS.board, games = [...(B.games || [])].sort((a, b) => a.tip - b.tip);
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now() / 1000) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>`
     : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's final game</span>` : pill('idle', 'No games yet');
   $('gsbanner').hidden = games.length > 0;
@@ -7869,7 +7904,7 @@ const psSg = (x, d = 1) => (x >= 0 ? '+' : '') + x.toFixed(d);
 function renderPropSim(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
   const B = PS.board || {}, games = [...(B.games || [])].sort((a, b) => a.tip - b.tip);
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now() / 1000) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>`
     : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's final game</span>` : pill('idle', 'No games yet');
   $('psbanner').hidden = games.length > 0;
@@ -8145,32 +8180,159 @@ function propsStamp(){
 setInterval(propsStamp, 15000);
 function renderChip(){
   const el = $('favchip'); if (!el) return;
-  const T = PRO.team; if (!T){ el.hidden = true; return; }
+  const T = PRO.team; if (!T){ el.hidden = true; renderTicker(); return; }
   let g = null; try { g = proGame(T, pickBoard().board || {}); } catch (e) { /* board not ready */ }
   const now = Date.now() / 1000, L = lgImg(T, 20);
   el.hidden = false; el.dataset.g = g ? String(g.id) : '';
-  if (!g){ el.innerHTML = `${L}<b>${T}</b><span class="txt">no game soon</span>`; el.title = 'Open your profile'; return; }
+  if (!g){ el.innerHTML = `${L}<b>${T}</b><span class="txt">no game soon</span>`; el.title = 'Open your profile'; renderTicker(); return; }
   const opp = g.home === T ? g.away : g.home, when = g.tip < now ? `started ${clock(g.tip)}` : `${etDay(g.tip) === etDay(now) ? 'today' : etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)}`;
   el.innerHTML = `${L}<b>${T}</b><span class="txt">${g.home === T ? 'vs' : 'at'} ${opp} · ${when}</span>`;
   el.title = `${D.teams[T] ? D.teams[T].name : T} ${g.home === T ? 'vs' : 'at'} ${D.teams[opp] ? D.teams[opp].name : opp}, ${etFmt(g.tip, {weekday: 'long', month: 'short', day: 'numeric'})} ${clock(g.tip)} ${TZL}. Open it in Tonight.`;
+  renderTicker();
   favMore(T, g);
 }
-// The two games after it, when the header has room: each is dropped, last first, while the title or the bar would be squeezed.
+// Option A: Inset Live Game Ticker inside the command pill. Shows live scores (from ESPN's public scoreboard) during games and
+// tip time + spread/total + sharp opening-to-current moves before tip. Click filters Player Props or opens Tonight.
+var ESPN_ABBR = {GSW: 'GS', NYK: 'NY', SAS: 'SA', UTA: 'UTAH', WAS: 'WSH', NOP: 'NO'};
+var GTICK_SCORES = GTICK_SCORES || {};
+var tickSig = tickSig || '', tickTimer = tickTimer || null, tickResizeT = tickResizeT || null;
+function tickerGames(){
+  let B = {}; try { B = (PS.live && PS.live.games && PS.live.games.length ? PS.live : (PB && PB.live && PB.live.games && PB.live.games.length ? PB.live : (pickBoard().board || {}))); } catch (e) {}
+  const all = [...(B.games || [])].filter(g => g && g.away && g.home && g.tip);
+  if (!all.length) return [];
+  const now = Date.now() / 1000, today = etDay(now), scMap = GTICK_SCORES || {};
+  let gs = all.filter(g => etDay(g.tip) === today);
+  if (!gs.length){
+    const upcoming = all.filter(g => g.tip > now - 4 * 3600).sort((a, b) => a.tip - b.tip);
+    const nextDay = upcoming.length ? etDay(upcoming[0].tip) : etDay(all[0].tip);
+    gs = (upcoming.length ? upcoming : all).filter(g => etDay(g.tip) === nextDay);
+  }
+  const rank = g => {
+    const sc = scMap[String(g.id)] || scMap[g.away + '@' + g.home];
+    return sc && sc.state === 'in' ? 0 : sc && sc.state === 'post' ? 2 : 1;
+  };
+  return gs.sort((a, b) => rank(a) - rank(b) || a.tip - b.tip).slice(0, 15);
+}
+function tickerCapHtml(g, activeGid, isProps, dup){
+  const id = String(g.id), scMap = GTICK_SCORES || {}, sc = scMap[id] || scMap[g.away + '@' + g.home];
+  const isFav = !!(PRO.team && (g.away === PRO.team || g.home === PRO.team));
+  const on = !!(isProps && activeGid && activeGid !== 'all' && activeGid === id);
+  const actTxt = isProps ? (on ? 'Clear game filter' : `Filter Player Props to ${g.away} @ ${g.home}`) : `Open ${g.away} @ ${g.home} in Tonight`;
+  const cls = `gtick-cap${on ? ' on' : ''}${isFav ? ' favg' : ''}${dup ? ' gtick-dup' : ''}`;
+  const attrs = dup ? ' aria-hidden="true" tabindex="-1"' : ` aria-pressed="${on}"`;
+  if (sc && sc.state === 'in'){
+    const aN = +sc.aScore, hN = +sc.hScore;
+    const clk = (sc.detail || 'LIVE').replace(/Halftime/i, 'HALF').replace(/End of /i, 'END ').replace(/\s*-\s*/, ' ');
+    return `<button type="button" class="${cls}" data-g="${id}" title="${esc(actTxt)}"${attrs}><span class="gt-clk"><i></i>${esc(clk)}</span><span class="gt-tm">${lgImg(g.away, 14)}${g.away}</span><span class="gt-sc${aN > hN ? ' lead' : ''}">${esc(sc.aScore)}</span><span class="gt-sep">-</span><span class="gt-sc${hN > aN ? ' lead' : ''}">${esc(sc.hScore)}</span><span class="gt-tm">${g.home}${lgImg(g.home, 14)}</span></button>`;
+  }
+  if (sc && sc.state === 'post'){
+    const aN = +sc.aScore, hN = +sc.hScore;
+    return `<button type="button" class="${cls}" data-g="${id}" title="${esc(actTxt)}"${attrs}><span class="gt-fin">FINAL</span><span class="gt-tm">${lgImg(g.away, 14)}${g.away}</span><span class="gt-sc${aN > hN ? ' lead' : ''}">${esc(sc.aScore)}</span><span class="gt-sep">-</span><span class="gt-sc${hN > aN ? ' lead' : ''}">${esc(sc.hScore)}</span><span class="gt-tm">${g.home}${lgImg(g.home, 14)}</span></button>`;
+  }
+  const when = clock(g.tip).replace(/\s*([AP])M$/i, (_, a) => a.toLowerCase());
+  const sp = g.spread != null ? `${g.home} ${sgn(g.spread)}` : '';
+  const tot = g.total != null ? `${g.total}` : '';
+  const meta = [when, sp, tot].filter(Boolean).join(' · ');
+  const op = g.mk && g.mk.open;
+  const ds = op && op.spread != null && g.spread != null ? Math.abs(g.spread - op.spread) : 0;
+  const dt = op && op.total != null && g.total != null ? Math.abs(g.total - op.total) : 0;
+  const mvFmt = n => n.toFixed(1).replace(/\.0$/, '');
+  const mv = ds >= 1.5 ? `<span class="gt-mv" title="Spread moved ${mvFmt(ds)} pts from open">${mvFmt(ds)}pt ⚡</span>`
+    : dt >= 2 ? `<span class="gt-mv" title="Total moved ${mvFmt(dt)} pts from open">O/U ${mvFmt(dt)}⚡</span>` : '';
+  return `<button type="button" class="${cls}" data-g="${id}" title="${esc(actTxt)}"${attrs}><span class="gt-tm">${lgImg(g.away, 14)}${g.away}</span><span class="gt-at">@</span><span class="gt-tm">${g.home}${lgImg(g.home, 14)}</span><span class="gt-meta">${esc(meta)}</span>${mv}</button>`;
+}
+function fitTicker(){
+  const wrap = $('gameticker'), mask = $('tickmask'), track = $('ticktrack');
+  if (!wrap || wrap.hidden || !mask || !track) return;
+  track.querySelectorAll('.gtick-dup').forEach(n => n.remove());
+  wrap.classList.remove('anim', 'fit');
+  const singleW = track.scrollWidth, maskW = mask.clientWidth;
+  if (maskW > 0 && singleW > maskW + 6 && innerWidth > 820){
+    const clones = [...track.children].map(el => { const c = el.cloneNode(true); c.classList.add('gtick-dup'); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; return c; });
+    clones.forEach(c => track.appendChild(c));
+    wrap.style.setProperty('--tick-dur', `${Math.max(22, Math.round(singleW / 32))}s`);
+    wrap.classList.add('anim');
+  } else {
+    wrap.classList.add('fit');
+  }
+}
+function renderTicker(force){
+  const wrap = $('gameticker'), track = $('ticktrack'), div = $('bardiv');
+  if (!wrap || !track) return;
+  const hide = view === 'lab';
+  const gs = hide ? [] : tickerGames();
+  if (!gs.length){
+    wrap.hidden = true; if (div) div.hidden = true; tickSig = '';
+    return;
+  }
+  wrap.hidden = false; if (div) div.hidden = false;
+  const isProps = view === 'propboard', activeGid = isProps && window.PBX && PBX.getGame ? String(PBX.getGame()) : 'all', scMap = GTICK_SCORES || {};
+  const sig = JSON.stringify([isProps, activeGid, PRO.team || '', gs.map(g => {
+    const sc = scMap[String(g.id)] || scMap[g.away + '@' + g.home];
+    return [g.id, g.spread, g.total, sc && sc.state, sc && sc.detail, sc && sc.aScore, sc && sc.hScore];
+  })]);
+  if (!force && sig === tickSig) return;
+  tickSig = sig;
+  track.innerHTML = gs.map(g => tickerCapHtml(g, activeGid, isProps, false)).join('');
+  requestAnimationFrame(fitTicker);
+}
+window.__syncTicker = () => renderTicker(false);
+$('gameticker')?.addEventListener('click', e => {
+  const b = e.target.closest('.gtick-cap[data-g]'); if (!b) return;
+  const gid = b.dataset.g;
+  if (view === 'propboard' && window.PBX && PBX.setGame){
+    const curG = PBX.getGame ? String(PBX.getGame()) : 'all';
+    PBX.setGame(curG === gid ? 'all' : gid);
+    renderProps();
+  } else {
+    nt.game = gid; goView('tonight');
+  }
+});
+async function pollScores(){
+  if (!/^(vaultfantasy\.com|.*\.github\.io|localhost|127\.0\.0\.1)$/.test(location.hostname)) return;
+  let anyLive = false;
+  try {
+    const res = await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard', {cache: 'no-store', signal: AbortSignal.timeout(5000)});
+    if (res.ok){
+      const data = await res.json();
+      for (const ev of (data.events || [])){
+        const comp = ev.competitions && ev.competitions[0], st = ev.status && ev.status.type;
+        if (!comp || !st) continue;
+        const cs = comp.competitors || [];
+        const away = cs.find(c => c.homeAway === 'away'), home = cs.find(c => c.homeAway === 'home');
+        if (!away || !home) continue;
+        const aAb = ESPN_ABBR[away.team?.abbreviation] || away.team?.abbreviation || '';
+        const hAb = ESPN_ABBR[home.team?.abbreviation] || home.team?.abbreviation || '';
+        const rec = {state: st.state || 'pre', detail: st.shortDetail || st.description || '', aScore: away.score ?? '', hScore: home.score ?? ''};
+        if (rec.state === 'in') anyLive = true;
+        if (ev.id) GTICK_SCORES[String(ev.id)] = rec;
+        if (aAb && hAb) GTICK_SCORES[aAb + '@' + hAb] = rec;
+      }
+      renderTicker();
+    }
+  } catch (e) { /* offline or blocked: pre-tip board data stays shown */ }
+  const now = Date.now() / 1000, nearTip = tickerGames().some(g => g.tip <= now + 900 && g.tip >= now - 3.5 * 3600);
+  clearTimeout(tickTimer);
+  tickTimer = setTimeout(pollScores, (anyLive || nearTip ? 45 : 300) * 1000);
+}
+setTimeout(pollScores, 1200);
+// The two games after it, when the header has room (only shown when the center live ticker is not active).
 function favMore(T, first){
   const box = $('favmore'); if (!box) return;
+  if ($('gameticker') && !$('gameticker').hidden){ box.innerHTML = ''; return; }
   let B = {}; try { B = pickBoard().board || {}; } catch (e) { /* board not ready */ }
   const now = Date.now() / 1000, gs = [...(B.games || []), ...(B.opening || [])].filter(x => (x.home === T || x.away === T) && x.tip > now - 3 * 3600 && x !== first && (!first || x.id !== first.id)).sort((a, b) => a.tip - b.tip).slice(0, 2);
   box.innerHTML = gs.map(x => { const o = x.home === T ? x.away : x.home; return `<button class="favchip sm" type="button" data-g="${x.id}" title="${esc((D.teams[T] || {}).name || T)} ${x.home === T ? 'vs' : 'at'} ${esc((D.teams[o] || {}).name || o)}, ${etFmt(x.tip, {weekday: 'long', month: 'short', day: 'numeric'})} ${clock(x.tip)} ${TZL}. Open it in Tonight.">${lgImg(o, 16)}<span class="txt">${x.home === T ? 'vs' : 'at'} ${o} · ${etDay(x.tip) === etDay(now) ? 'today' : etFmt(x.tip, {weekday: 'short'})} ${clock(x.tip)}</span></button>`; }).join('');
   favFit();
 }
 function favFit(){
-  const box = $('favmore'), bar = document.querySelector('.bar'); if (!box || !bar) return;
+  const box = $('favmore'), bar = document.querySelector('.bar-pill') || document.querySelector('.bar'); if (!box || !bar) return;
   const kids = [...box.children]; kids.forEach(k => k.hidden = false);
   const tight = () => { const t = $('tsub'), h = $('tname'); return bar.scrollWidth > bar.clientWidth + 1 || (t && t.scrollWidth > t.clientWidth + 1) || (h && h.scrollWidth > h.clientWidth + 1); };
   for (let i = kids.length - 1; i >= 0 && tight(); i--) kids[i].hidden = true;
 }
 $('favmore').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b){ nt.game = b.dataset.g; goView('tonight'); } });
-addEventListener('resize', favFit);
+addEventListener('resize', () => { favFit(); clearTimeout(tickResizeT); tickResizeT = setTimeout(fitTicker, 120); });
 new MutationObserver(favFit).observe($('tsub'), {childList: true, characterData: true, subtree: true});
 $('favchip').addEventListener('click', () => { const id = $('favchip').dataset.g; if (id){ nt.game = id; goView('tonight'); } else goView('profile'); });
 setInterval(renderChip, 60000);
@@ -8227,7 +8389,7 @@ const WKIND = {inj: 'Injury report', inactive: 'Inactive', five: 'Starting five'
 function renderWire(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
   const B = PS.board, ev = (B.wire || []).filter(e => e[7]);
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, Date.now()/1000) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No live board');
   const now = B.t || Date.now() / 1000;
   // venue scoreboard over today's events
@@ -9454,7 +9616,7 @@ const sgn = x => `${x >= 0 ? '+' : ''}${fmt(x)}`;
 function renderSlate(){
   const pick = slateBoard(), B = pick.board, now = Date.now() / 1000, lines = view === 'lines';
   if (lines && !SML.tried) lvLoadSharpData();
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   // one-time opening pass (snapshot.py OPENER_PASS_END): games past the 3-day board with lines already posted, here only
   const games = [...(B.games || []), ...(B.opening || [])].sort((a, b) => a.tip - b.tip), days = [...new Set(games.map(g => etDay(g.tip)))];
@@ -9972,7 +10134,7 @@ function gp2DaySummary(d, items, board, nLocked){
 function renderGamePicks(){
   if (!gpTried) loadGamePicks();
   const pick = slateBoard(), B = pick.board, now = Date.now() / 1000, status = statusFromBoard(B), settled = new Set(gpGames().map(g => g.gid));
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B) : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   const all = gpItems('all', 'f', 'us');
   const days = gpDayList(B);
   if (!days.includes(gpDay)) gpDay = days.includes(etDay(now)) ? etDay(now) : days[days.length - 1] || null;
@@ -10144,7 +10306,7 @@ function xFeedCap(n){
 }
 function renderSharp(){
   const pick = slateBoard(), B = pick.board, SH = B.sharp, now = Date.now() / 1000;
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>`
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   const games = [...(B.games || [])].sort((a, b) => a.tip - b.tip), byId = Object.fromEntries(games.map(g => [String(g.id), g]));
   $('xbanner').hidden = !!(SH && games.length);
@@ -10219,7 +10381,7 @@ function fFollow(i){
 function renderFollow(){
   const {B, F} = fData(), now = Date.now() / 1000;
   const live = slateBoard();
-  $('mode').innerHTML = live.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : live.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
+  $('mode').innerHTML = live.mode === 'live' ? liveMode(B) : live.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   $('fbbanner').hidden = !!F;
   $('fbbanner').innerHTML = `<b>The Follow Board needs the recorder's new board.</b><span>It fills on the next poll after this build ships.</span>`;
   if (!F){ $('fbkpis').innerHTML = $('fbgames').innerHTML = $('fbfilters').innerHTML = ''; $('fbfoot').innerHTML = ''; return; }
@@ -10333,7 +10495,7 @@ function tlText(x, stat){
 }
 function renderTells(){
   const pick = slateBoard(), B = pick.board, SH = B.sharp, now = Date.now() / 1000, R = tlAgg();
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B) : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   const games = Object.fromEntries((B.games || []).map(g => [String(g.id), g])), props = SH && SH.props;
   $('tlbanner').hidden = !!(SH && props);
   $('tlbanner').innerHTML = `<b>Prop Tells need the recorder's board.</b><span>${(B.games || []).length ? 'It fills on the next poll after this build ships.' : 'No games on the board yet. ' + noGamesWhy()}</span>`;
@@ -10449,7 +10611,7 @@ function stCard(r){
 }
 function renderSteam(){
   const pick = slateBoard(), B = pick.board, SH = B.sharp, now = Date.now() / 1000;
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B) : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   $('stbanner').hidden = !!(SH && SH.props);
   $('stbanner').innerHTML = `<b>Steam Chaser needs the recorder's board.</b><span>${(B.games || []).length ? 'It fills on the next poll after this build ships.' : 'No games on the board yet. ' + noGamesWhy()}</span>`;
   const seg = (lab, id, cur, o) => `<div><label>${lab}</label>${fSeg(id, cur, o)}</div>`;
@@ -11781,7 +11943,7 @@ function ppSlips(){
 }
 function renderPairs(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${PS.board.t ? agoFrom(PS.board.t, Date.now() / 1000) : ''}</span>` : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(PS.board) : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
   const rows = pv.rows = pvRows().rows, S = ppSlips(), pay = ppPay(), need = Math.pow(1 / pay, 1 / pp.n);
   const seen = new Set(), singles = [...S.legs].sort((a, b) => b.p - a.p).filter(l => { const k = l.r.e.p; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 12);
   const seg = (key, opts, cur) => `<div class="seg" data-pk="${key}">${opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join('')}</div>`;
@@ -11958,7 +12120,7 @@ function plTeamTotal(g, team){ if (g.total == null || g.spread == null) return n
 
 function renderPlayer(modal = false){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
-  if (!modal) $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${PS.board.t ? agoFrom(PS.board.t, Date.now() / 1000) : ''}</span>` : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
+  if (!modal) $('mode').innerHTML = pick.mode === 'live' ? liveMode(PS.board) : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
   const root = modal ? $('pl-mroot') : $('pl-root'), B = PS.board, pid = pl.pid, X = PIDX[pid];
   const search = modal ? '' : `<div class="pl-search"><input id="pl-q" type="search" placeholder="Find a player" autocomplete="off" value="${esc(pl.q)}" aria-label="Find a player"><div id="pl-hits" class="pl-hits">${plSearchHtml()}</div></div>`;
   if (!X){
@@ -12401,7 +12563,7 @@ function ccRecordHtml(){
 }
 function renderCombo(){
   const pick = pickBoard(); PS.board = pick.board; PS.mode = pick.mode;
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${PS.board.t ? agoFrom(PS.board.t, Date.now() / 1000) : ''}</span>` : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(PS.board) : pick.mode === 'example' ? `${pill('warn', 'Example')}<span>Last season's prices</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(PS.board.t)} ${TZL}</span>` : pill('idle', 'No props yet');
   for (const k of Object.keys(ccCombos)) delete ccCombos[k];
   const n = ccRows().length, S = cc.sug || (cc.sug = ccSuggest()), nAll = ccAll().length, nBooks = new Set(ccAll().filter(l => !l.q.exch).map(l => l.q.key)).size,
     nKal = ccRows().filter(r => (r.e.kal || []).length > 1).length, nNov = Object.values((PS.board.novig && PS.board.novig.props) || {}).filter(x => (x.lad || []).length > 1).length;
@@ -13728,7 +13890,7 @@ function renderSummary(){
   const day = all.length ? etDay(all[0].tip) : null, games = all.filter(g => etDay(g.tip) === day);
   $('tname').textContent = 'Summary';
   $('tsub').textContent = games.length ? `${etFmt(games[0].tip, {weekday: 'long', month: 'short', day: 'numeric'}).toUpperCase()} · ${games.length} ${games.length === 1 ? 'GAME' : 'GAMES'} · FIRST TIP ${clock(games[0].tip)} ${TZL}` : 'TONIGHT ON ONE PAGE';
-  $('mode').innerHTML = pick.mode === 'live' ? `${livePill()}<span>Board ${B.t ? agoFrom(B.t, now) : ''}</span>` : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
+  $('mode').innerHTML = pick.mode === 'live' ? liveMode(B) : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   if (!games.length){ $('v-summary').innerHTML = `<section class="sm-mod sm-empty"><b>No games on the board yet.</b><p>${noGamesWhy()}</p></section>`; $('smfoot').innerHTML = ''; return; }
   const X = games.map(g => smGame(g, B, status, now));
   // the favorite team's game may be tomorrow: the hero looks across everything on the board, the tiles show tonight
