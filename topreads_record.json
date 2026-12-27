@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-27T18:38:47Z",
- "generated_ct": "Sun Dec 27, 12:38 PM CT",
+ "generated": "2026-12-27T19:09:25Z",
+ "generated_ct": "Sun Dec 27, 1:09 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11129,
- "pending": 359,
+ "ledger_rows": 11130,
+ "pending": 360,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 875,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6944,
-  "markets": 3472,
+  "rows": 6946,
+  "markets": 3473,
   "record": {
    "n": 3272,
    "w": 1673,
@@ -952,7 +952,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3031,
+  "rows": 3033,
   "record": {
    "n": 1607,
    "w": 802,
@@ -984,10 +984,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 27, 11:18 AM CT",
-   "cfb": "Sun Dec 27, 12:38 PM CT",
-   "nba": "Sun Dec 27, 12:38 PM CT",
-   "nfl": "Sun Dec 27, 12:20 PM CT"
+   "cbb": "Sun Dec 27, 12:58 PM CT",
+   "cfb": "Sun Dec 27, 1:08 PM CT",
+   "nba": "Sun Dec 27, 1:08 PM CT",
+   "nfl": "Sun Dec 27, 12:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
