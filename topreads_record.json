@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-27T19:09:25Z",
- "generated_ct": "Sun Dec 27, 1:09 PM CT",
+ "generated": "2026-12-27T19:18:50Z",
+ "generated_ct": "Sun Dec 27, 1:18 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11130,
- "pending": 360,
+ "ledger_rows": 11132,
+ "pending": 362,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 875,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6946,
-  "markets": 3473,
+  "rows": 6948,
+  "markets": 3474,
   "record": {
    "n": 3272,
    "w": 1673,
@@ -783,7 +783,27 @@
     "game_days": 23,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11631|rec_yd|2026w16|under",
+     "game": "Brian Thomas Jr. (JAX WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 15.5 Receiving yards",
+     "line": 15.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Sun Dec 27, 1:17 PM CT",
+     "fired_utc": "2026-12-27T19:17:19Z",
+     "hours_before": 6.04,
+     "expires_ct": "Sun Dec 27, 7:20 PM CT",
+     "start_utc": "2026-12-28T01:20:00Z",
+     "price_to_beat": 148
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -984,10 +1004,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sun Dec 27, 12:58 PM CT",
-   "cfb": "Sun Dec 27, 1:08 PM CT",
-   "nba": "Sun Dec 27, 1:08 PM CT",
-   "nfl": "Sun Dec 27, 12:40 PM CT"
+   "cbb": "Sun Dec 27, 1:17 PM CT",
+   "cfb": "Sun Dec 27, 1:17 PM CT",
+   "nba": "Sun Dec 27, 1:17 PM CT",
+   "nfl": "Sun Dec 27, 1:10 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
