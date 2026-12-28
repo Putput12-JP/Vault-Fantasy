@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-28T15:06:26Z",
- "generated_ct": "Mon Dec 28, 9:06 AM CT",
+ "generated": "2026-12-28T15:36:16Z",
+ "generated_ct": "Mon Dec 28, 9:36 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11184,
- "pending": 173,
+ "ledger_rows": 11185,
+ "pending": 174,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 893,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6998,
-  "markets": 3499,
+  "rows": 7000,
+  "markets": 3500,
   "record": {
    "n": 3349,
    "w": 1710,
@@ -901,6 +901,25 @@
      "expires_ct": "Sat Jan 2, 2:30 PM CT",
      "start_utc": "2027-01-02T20:30:00Z",
      "price_to_beat": 102
+    },
+    {
+     "rule": "behind_spread_24h",
+     "key": "cfb:310359|sp|home",
+     "game": "MEM @ LT",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "LT +10.5",
+     "line": 10.5,
+     "book": "BetMGM",
+     "price": -112,
+     "fired_ct": "Mon Dec 28, 9:32 AM CT",
+     "fired_utc": "2026-12-28T15:32:51Z",
+     "hours_before": 124.95,
+     "expires_ct": "Sat Jan 2, 2:30 PM CT",
+     "start_utc": "2027-01-02T20:30:00Z",
+     "price_to_beat": 102
     }
    ]
   },
@@ -1020,6 +1039,25 @@
      "expires_ct": "Sat Jan 2, 2:30 PM CT",
      "start_utc": "2027-01-02T20:30:00Z",
      "price_to_beat": null
+    },
+    {
+     "rule": "cfb_behind_spread_24h",
+     "key": "cfb:310359|sp|home",
+     "game": "MEM @ LT",
+     "sport": "cfb",
+     "market": "sp",
+     "prop": null,
+     "side": "home",
+     "side_label": "LT +10.5",
+     "line": 10.5,
+     "book": "BetMGM",
+     "price": -112,
+     "fired_ct": "Mon Dec 28, 9:32 AM CT",
+     "fired_utc": "2026-12-28T15:32:51Z",
+     "hours_before": 124.95,
+     "expires_ct": "Sat Jan 2, 2:30 PM CT",
+     "start_utc": "2027-01-02T20:30:00Z",
+     "price_to_beat": null
     }
    ]
   }
@@ -1060,10 +1098,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 28, 9:05 AM CT",
-   "cfb": "Mon Dec 28, 9:05 AM CT",
-   "nba": "Mon Dec 28, 9:05 AM CT",
-   "nfl": "Mon Dec 28, 9:01 AM CT"
+   "cbb": "Mon Dec 28, 9:35 AM CT",
+   "cfb": "Mon Dec 28, 9:35 AM CT",
+   "nba": "Mon Dec 28, 9:35 AM CT",
+   "nfl": "Mon Dec 28, 9:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
