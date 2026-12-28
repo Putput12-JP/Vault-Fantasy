@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-28T01:13:34Z",
- "generated_ct": "Sun Dec 27, 7:13 PM CT",
+ "generated": "2026-12-28T01:23:49Z",
+ "generated_ct": "Sun Dec 27, 7:23 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11168,
- "pending": 236,
+ "ledger_rows": 11169,
+ "pending": 237,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 884,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 6990,
-  "markets": 3495,
+  "rows": 6992,
+  "markets": 3496,
   "record": {
    "n": 3310,
    "w": 1693,
@@ -783,27 +783,7 @@
     "game_days": 24,
     "need_days": 8
    },
-   "today": [
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:11631|rec_yd|2026w16|under",
-     "game": "Brian Thomas Jr. (JAX WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 15.5 Receiving yards",
-     "line": 15.5,
-     "book": "BetMGM",
-     "price": -115,
-     "fired_ct": "Sun Dec 27, 1:17 PM CT",
-     "fired_utc": "2026-12-27T19:17:19Z",
-     "hours_before": 6.04,
-     "expires_ct": "Sun Dec 27, 7:20 PM CT",
-     "start_utc": "2026-12-28T01:20:00Z",
-     "price_to_beat": 154
-    }
-   ]
+   "today": []
   },
   {
    "id": "behind_spread_24h",
