@@ -3482,7 +3482,7 @@ html[data-pbk=page] #v-wire .wr-g{background:none;border-radius:10px}
 html[data-pbk=page] #v-wire .wr-p{min-height:36px;border-top:1px solid var(--border)}
 html[data-pbk=page] #v-wire :is(.wr-gh b,.wr-th b){font-weight:500}
 
-/* ── Game Lines: one table with hairline rows, the open game keeps its detail ── */
+/* ── Game Lines: Player Props (.pbk-*) table layout & clean 2-tier tabbed dropdown ── */
 html[data-pbk=page] .lw-list{gap:0}
 html[data-pbk=page] .lw-hd{font-size:12px;font-weight:400;color:var(--fg3);padding:9px 16px;border-block:1px solid var(--border)}
 html[data-pbk=page] .lw,html[data-pbk=page] .lw-list>.lw:first-child{background:none;border:0;border-bottom:1px solid var(--border);border-radius:0}
@@ -3496,6 +3496,147 @@ html[data-pbk=page] .lw :is(.lw-tile,.lw-sh,.lw-key,.lv-chart,.lw-note){backgrou
 html[data-pbk=page] .lw :is(.lw-tile h4,.lw-bl,.lw-kh span,.lw-ctxdiv){font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--fg3)}
 html[data-pbk=page] .lw .lw-bar{background:var(--k-track);height:8px;border-radius:4px}
 @media (min-width:821px){html[data-pbk=page] #v-lines .lw-list,html[data-pbk=page] #v-lines .lw-hd{margin-inline:-16px}}
+/* #v-slate.glk-mode mirrors Player Props (#v-props / .pbk-*) flush edge-to-edge table layout */
+html[data-pbk=page] #v-slate.glk-mode{padding:0;gap:0}
+html[data-pbk=page] #v-slate.glk-mode #sbanner:not([hidden]){margin:12px 16px 0}
+html[data-pbk=page] #v-slate.glk-mode > .card.tbar{margin:0;padding:0;background:var(--bg);border:0;border-radius:0}
+html[data-pbk=page] #v-slate.glk-mode .tfilters{display:block;width:100%;padding:0;margin:0;gap:0}
+html[data-pbk=page] #v-slate.glk-mode #sratings:not([hidden]){margin:16px}
+html[data-pbk=page] #v-slate.glk-mode #sratings :is(table,td){color:var(--fg)}
+.glk-tabs{position:relative;display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.glk-tabs::-webkit-scrollbar,.glk-games::-webkit-scrollbar,.glk-tool::-webkit-scrollbar{display:none}
+.glk-tabs button{height:36px;padding:0;border:0;background:none;font-size:12.5px;color:var(--fg3);white-space:nowrap;flex:none;cursor:pointer;transition:color .15s}
+.glk-tabs button:hover,.glk-tabs button.on,.glk-tabs button[aria-pressed="true"]{color:var(--fg)}
+.glk-tabs button.on,.glk-tabs button[aria-pressed="true"]{font-weight:500}
+.glk-tabs .ul{position:absolute;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--k-focus),var(--fg));transition:left var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1)),width var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1))}
+.glk-games{display:flex;align-items:center;gap:6px;padding:12px 16px 2px;overflow-x:auto;scrollbar-width:none}
+.glk-games .glk-ggrp{display:contents}
+.glk-games button{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border:0;border-radius:10px;flex:none;background:none;box-shadow:inset 0 0 0 1px var(--border);color:var(--fg3);font-size:12px;text-align:left;cursor:pointer;transition:background-color .15s,color .15s,transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1))}
+.glk-games button:active{transform:scale(.975);transition:transform var(--dur-press,80ms) ease-out}
+.glk-games button:hover{background:var(--k-hover);color:var(--fg2)}
+.glk-games button[aria-pressed="true"],.glk-games button.on{background:var(--raised);color:var(--fg2);box-shadow:var(--k-lift)}
+.glk-games button b{display:block;font-weight:500;color:var(--fg);line-height:1.2}
+.glk-games button small{display:block;font-size:11px;color:var(--fg3);line-height:1.25}
+.glk-games button i{font-style:normal;font-size:11px;padding:2px 6px;border-radius:99px;background:var(--tnb);border:1px solid var(--tnl);color:var(--tn)}
+.glk-games .glk-sep{width:1px;height:20px;background:var(--border2);margin:0 4px;flex:none}
+.glk-tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 16px}
+.glk-tool > div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.glk-tool .glk-sort{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:99px;box-shadow:var(--k-lift);background:none}
+.glk-tool .glk-sort button{border:0;background:none;height:28px;padding:0 11px;border-radius:99px;font-size:12px;font-weight:400;color:var(--fg3);cursor:pointer;white-space:nowrap}
+.glk-tool .glk-sort button:hover{color:var(--fg)}
+.glk-tool .glk-sort button[aria-pressed="true"]{background:var(--raised);color:var(--fg);font-weight:500;box-shadow:var(--k-lift)}
+.glk-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 12px}
+.glk-chips button{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:3px 10px;border-radius:99px;font-size:12px;border:1px solid var(--tbl);background:var(--tbb);color:var(--tb);cursor:pointer}
+.glk-chips button.clr{background:none;border-color:transparent;color:var(--fg2)}
+/* table wrapper, sticky header & rows */
+.glk-tw{border-top:1px solid var(--border);overflow-x:auto;container-type:inline-size;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
+.glk-tb{min-width:1092px}
+.glk-th,.glk-tr{display:grid;grid-template-columns:32px 212px minmax(76px,.72fr) minmax(94px,.86fr) minmax(92px,.82fr) minmax(168px,1.38fr) minmax(142px,1.18fr) minmax(76px,.72fr) minmax(54px,.48fr) minmax(88px,.8fr) minmax(54px,.48fr) 4px;align-items:center}
+.glk-th{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--border);height:36px;font-size:12px;color:var(--fg3)}
+.glk-th > *{display:flex;align-items:center;gap:4px;height:35px;padding:0 5px;border:0;background:var(--bg);color:inherit;font:inherit;white-space:nowrap}
+.glk-th button{cursor:pointer}.glk-th button:hover,.glk-th button.on{color:var(--fg)}.glk-th button.v{color:var(--k-model)}
+.glk-th .r{justify-content:flex-end}.glk-th .m{justify-content:center}.glk-th i{font-style:normal;font-size:8px}
+.glk-row{border-bottom:1px solid var(--border);scroll-margin:36px 0 0}
+.glk-tr{height:58px;cursor:pointer;font-size:13px;line-height:1.18;transition:background-color .14s}
+.glk-tr > *{padding:0 5px;min-width:0}.glk-tr .r{text-align:right}.glk-tr .m{display:flex;justify-content:center;align-items:center}
+.glk-row .stk0,.glk-th .stk0{position:sticky;left:0;z-index:2}.glk-row .stk1,.glk-th .stk1{position:sticky;left:32px;z-index:2}
+.glk-th .stk0,.glk-th .stk1{z-index:6}
+.glk-tr .stk0,.glk-tr .stk1{height:58px;display:flex;align-items:center;background:var(--bg);border:0;color:var(--fg);transition:background-color .14s}
+.glk-tr .stk0{padding:0;justify-content:center}
+.glk-tr:hover,.glk-tr:hover :is(.stk0,.stk1){background:color-mix(in srgb,var(--fg) 3%,var(--bg))}
+.glk-row.open > .glk-tr,.glk-row.open > .glk-tr :is(.stk0,.stk1){background:var(--surface)}
+.glk-star{width:28px;height:40px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--fg3);cursor:pointer}
+.glk-star svg{width:15px;height:15px;opacity:.6}.glk-star:hover svg{opacity:1}.glk-star[aria-pressed="true"]{color:var(--k-gold)}.glk-star[aria-pressed="true"] svg{opacity:1}.glk-star[aria-pressed="true"] path{fill:currentColor}
+.glk-gm{display:flex;align-items:center;gap:6px;width:100%;padding:0 3px 0 3px;text-align:left;cursor:pointer;font:inherit}
+.glk-logos{position:relative;width:32px;height:29px;flex:none}
+.glk-logos img.lg{position:absolute;width:20px;height:20px;object-fit:contain;border-radius:99px;background:var(--bg);box-shadow:0 0 0 1.5px var(--border)}
+.glk-row.open .glk-logos img.lg{background:var(--surface)}
+.glk-logos img.lg:first-child{top:0;left:0;z-index:1}.glk-logos img.lg:last-child{bottom:0;right:0;z-index:2}
+.glk-gnm{flex:1;min-width:0}.glk-gnm b{display:flex;align-items:center;gap:4px;font-weight:500;font-size:13.5px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.glk-gnm b em{font-style:normal;color:var(--fg3);font-weight:400;font-size:12px}
+.glk-gnm small{display:block;font-size:11px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glk-cv{display:grid;flex:none}.glk-cv svg{width:14px;height:14px;color:var(--fg3);transition:transform .38s var(--ease-out,cubic-bezier(.22,1,.36,1))}.glk-row.open .glk-cv svg{transform:rotate(180deg);color:var(--fg)}
+.glk-sub{display:block;font-size:11px;color:var(--fg3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glk-sub.good{color:var(--up)}.glk-sub.warn{color:var(--ta)}.glk-sub.bad{color:var(--down)}.glk-sub.mod{color:var(--k-model)}
+.glk-bk{display:inline-grid;place-items:center;min-width:26px;height:20px;padding:0 4px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:-.01em;flex:none;box-shadow:inset 0 1px 0 rgb(255 255 255 / .24),0 0 0 1px rgb(0 0 0 / .16)}
+.glk-od{display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden}.glk-od span{font-weight:500;overflow:hidden;text-overflow:ellipsis}.glk-od small{font-size:11px;color:var(--fg3);flex:none}
+.glk-fr{display:flex;align-items:center;justify-content:flex-end;gap:5px}.glk-fr i{width:38px;height:10px;border-radius:1px;flex:none;background:linear-gradient(90deg,var(--bar-c,var(--k-model)) var(--p),var(--k-track) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 2.5px,transparent 2.5px 4px);mask:repeating-linear-gradient(90deg,#000 0 2.5px,transparent 2.5px 4px)}
+.glk-opp{display:flex;align-items:center;gap:5px;min-width:0}.glk-opp > span:last-child{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glk-mv{display:flex;flex-direction:column;align-items:center;gap:2px}.glk-mv small{font-size:10.5px;color:var(--fg3);line-height:1.1}
+.glk-sig{display:flex;align-items:center;gap:5px}.glk-sig > span:last-child{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glk-pp{display:inline-flex;gap:2px;flex:none}.glk-pp i{width:5px;height:12px;border-radius:2px;background:var(--k-track)}.glk-pp.lean .f{background:var(--k-hit)}.glk-pp.mild .f{background:#4f94ea}.glk-pp.mix .f{background:var(--k-gold)}.glk-pp.mix .o{background:var(--down)}
+.glk-hc{display:inline-grid;place-items:center;min-width:44px;height:24px;border-radius:6px;font-size:12.5px;font-weight:500;color:var(--fg2);background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.glk-hc.h2{color:var(--tg);background:color-mix(in srgb,var(--k-hit) 24%,transparent)}.glk-hc.h1{color:var(--tg);background:color-mix(in srgb,var(--k-hit) 14%,transparent)}
+.glk-hc.l2{color:var(--tr);background:color-mix(in srgb,var(--down) 20%,transparent)}.glk-hc.l1{color:var(--tr);background:color-mix(in srgb,var(--down) 11%,transparent)}
+.glk-hc.na{color:var(--fg3);background:none}
+.glk-crd{display:none}
+/* Clean 2-tier row dropdown (.glk-xp, held to visible width while table scrolls sideways) */
+.glk-xp{position:sticky;left:0;width:var(--tw,100cqw);background:var(--surface2);border-top:1px solid var(--border);line-height:1.45;color:var(--fg)}
+html[data-pbk][data-theme=light] .glk-xp{background:#f3f4f7}
+.glk-xpin{display:flex;flex-direction:column;gap:12px;padding:12px 16px 16px}
+.glk-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.glk-smt{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.glk-smth{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:var(--fg3)}
+.glk-smtb{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:18px;font-weight:500;letter-spacing:-.02em;line-height:1.15;color:var(--fg)}
+.glk-smtb span{font-size:12px;font-weight:400;color:var(--fg2);letter-spacing:0}
+.glk-smtf{font-size:11.5px;color:var(--fg3);line-height:1.35;margin-top:auto;padding-top:2px}.glk-smtf b{color:var(--fg2);font-weight:500}
+.glk-pbar{position:relative;height:6px;margin:6px 0 3px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.glk-pbar .fl{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--k-model) 32%,transparent);border-radius:3px}
+.glk-pbar .ln{position:absolute;width:2px;top:-3px;bottom:-3px;background:var(--fg2);border-radius:1px}
+.glk-pbar .mu{position:absolute;width:10px;height:10px;top:-2px;margin-left:-5px;border-radius:50%;background:var(--k-model);box-shadow:0 0 0 3px color-mix(in srgb,var(--k-model) 22%,transparent)}
+.glk-hr{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px 14px;color:var(--fg)}
+.glk-xtabs{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:color-mix(in srgb,var(--fg) 5%,transparent)}
+.glk-xtabs .glk-xpill{position:absolute;top:4px;bottom:4px;width:calc((100% - 20px) / 4);left:calc(4px + var(--i,0) * ((100% - 20px) / 4 + 4px));border-radius:8px;background:var(--bg);box-shadow:0 1px 3px rgb(0 0 0 / .16),inset 0 0 0 1px var(--border2);transition:left var(--dur-rail,400ms) var(--ease-rail,cubic-bezier(.65,0,.35,1))}
+.glk-xtabs button{position:relative;z-index:1;border:0;background:none;border-radius:8px;padding:6px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;color:var(--fg2);font:inherit;min-width:0}
+.glk-xtabs button.on{color:var(--fg)}.glk-xtabs button small{font-size:11px;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.glk-xtabs button b{font-size:12.5px;font-weight:500;white-space:nowrap}
+.glk-xbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:10px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.glk-xnote{margin:0;font-size:12px;color:var(--fg3)}.glk-xhint{margin:0 0 0 auto;font-size:11.5px;color:var(--fg3)}
+.glk-xhint kbd{font:600 10.5px var(--font-sans);border:1px solid var(--border2);border-bottom-width:2px;border-radius:5px;padding:0 5px;margin:0 2px;color:var(--fg2)}
+.glk-xacts{display:flex;gap:8px;align-items:center}
+.glk-xw{height:30px;padding:0 11px;border-radius:9px;border:1px solid var(--border2);background:none;color:var(--fg);font:500 12px var(--font-sans);cursor:pointer}
+.glk-xw:hover{background:var(--raised)}.glk-xw.on{color:var(--k-gold);border-color:color-mix(in srgb,var(--k-gold) 45%,transparent)}
+.glk-xgo{height:30px;padding:0 12px;border-radius:9px;border:0;display:inline-flex;align-items:center;gap:6px;background:var(--k-hit);color:#fff;font:600 12px var(--font-sans);cursor:pointer;transition:transform var(--dur-release,500ms) var(--ease-spring,cubic-bezier(.34,1.56,.64,1)),filter .12s}
+.glk-xgo:hover{filter:brightness(1.08)}.glk-xgo:active{transform:scale(.94);transition:transform var(--dur-press,80ms) ease-out}
+.glk-xgo em{font-style:normal;background:rgb(0 0 0 / .22);border-radius:99px;padding:1px 6px;font-size:11px}
+/* inner Book Board & Alt Ladder */
+.glk-bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.glk-bh p{margin:0;font-size:12px;color:var(--fg3)}
+.glk-bh .seg{flex-wrap:wrap;max-width:100%}
+.glk-xp .nt-tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.glk-bkt{width:100%;min-width:0;border-collapse:collapse;font-size:13px;color:var(--fg)}.glk-bkt th{text-align:right;font-size:11.5px;font-weight:400;color:var(--fg3);padding:6px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+.glk-bkt th:first-child,.glk-bkt td:first-child{text-align:left;padding-left:4px}.glk-bkt td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap;color:var(--fg)}
+.glk-bkt tr:last-child td{border-bottom:0}.glk-bkt tr.lv-pin td{color:var(--fg2);background:color-mix(in srgb,var(--fg) 2%,transparent)}.glk-bkt tr.glk-main td{background:color-mix(in srgb,var(--k-model) 8%,transparent)}
+.glk-best{display:inline-flex;align-items:baseline;gap:5px;padding:3px 8px;border-radius:7px;background:var(--tgb);border:1px solid var(--tgl);color:var(--tg);font-weight:500}.glk-best small{color:var(--tg);opacity:.85}
+/* inner Signals, Injuries, Tempo & Flow */
+.glk-sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.glk-inj{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:12px;color:var(--fg3)}
+.glk-mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.glk-tmc{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--fg)}
+.glk-tmch{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:13px}
+.glk-tmst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.glk-tmst > div{display:flex;flex-direction:column;gap:2px}.glk-tmst small{font-size:11px;color:var(--fg3)}.glk-tmst b{font-size:13px;font-weight:500;color:var(--fg)}
+.glk-exg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.glk-exb{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--bg);color:var(--fg)}.glk-exb h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--fg3)}
+.glk-exr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--fg)}.glk-exr:first-of-type{border-top:0}
+.glk-ft{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-size:12.5px;background:var(--bg)}
+.glk-ft div{padding:11px 14px;border-right:1px solid var(--border);color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.glk-ft div:last-child{border:0}.glk-ft b{font-weight:500;color:var(--fg);margin-right:7px}
+.glk-none{position:sticky;left:0;width:var(--tw,100cqw);padding:48px 16px;text-align:center;color:var(--fg2);font-size:13.5px}
+.glk-none .pbk-btn{margin-top:12px}
+@media (max-width:1050px){.glk-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.glk-sgrid,.glk-exg,.glk-mgrid{grid-template-columns:minmax(0,1fr)}.glk-xhint{display:none}}
+@media (max-width:820px){
+  .glk-tb{min-width:0}.glk-th,.glk-tr,.glk-ft{display:none}.glk-tw{overflow:visible}
+  .glk-tabs{position:sticky;top:0;z-index:9;background:var(--bg)}.glk-tabs button{height:44px;font-size:14px}
+  .glk-games button{height:44px}
+  .glk-tool{flex-wrap:nowrap;overflow-x:auto;padding:10px 16px}.glk-tool > div{flex-wrap:nowrap;flex:none}
+  .glk-crd{display:block;width:100%;text-align:left;padding:13px 16px;border:0;background:none;color:var(--fg);font:400 14px/1.25 var(--font-sans);cursor:pointer}
+  .glk-row.open .glk-crd{background:var(--surface)}
+  .glk-crd .c1,.glk-crd .c2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .glk-crd .c2{margin-top:10px}.glk-crd .c3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+  .glk-crd .c3 > span{display:flex;flex-direction:column;gap:3px;min-width:0}.glk-crd .c3 small{font-size:11px;color:var(--fg3)}
+  .glk-xp{position:static;width:100%}.glk-xpin{padding:10px 12px 14px}
+  .glk-xtabs{grid-template-columns:repeat(2,minmax(0,1fr))}.glk-xtabs .glk-xpill{display:none}.glk-xtabs button.on{background:var(--bg);box-shadow:inset 0 0 0 1px var(--border2)}
+  .glk-bh .seg{border-radius:12px;gap:2px}.glk-bh .seg button{height:28px;padding:0 9px;font-size:12px}
+  .glk-bkt{font-size:12px}.glk-bkt th,.glk-bkt td{padding:6px 6px}
+}
+@media (prefers-reduced-motion:reduce){.glk-tabs .ul,.glk-xtabs .glk-xpill,.glk-cv svg,.glk-games button,.glk-xgo{transition:none!important;transform:none!important}}
 /* leftovers: no all-caps labels, lines that show inside a card */
 html[data-pbk=page] .bar .title p{font-family:var(--font-sans);font-size:12.5px;letter-spacing:0;text-transform:none}
 html[data-pbk=page] #v-slate :is(.sv-dh,.sv-h,h4,h5){letter-spacing:0;text-transform:none;font-weight:500}
@@ -11722,7 +11863,7 @@ $('wevents').addEventListener('click', e => { if (e.target.closest('[data-wedges
 // the injury report through each player's value above replacement, and back-to-backs, the same arithmetic the
 // backtest walked. It does not beat the closing line (docs/game-model.md), so a gap is a reason to look, never a bet.
 // "Game Lines" is the same page with every book's lines open.
-let sv = {day: null, open: {}, mk: {}, all: {}, sd: {}, bk: {}, ro: {}, sort: 'time', bm: 's', lf: 'all', roInit: false, dv: (() => { try { return localStorage.getItem('nba-slate-dv') === 'now' ? 'now' : 'blend'; } catch (e) { return 'blend'; } })()};
+let sv = {day: null, open: {}, mk: {}, all: {}, sd: {}, bk: {}, ro: {}, xtab: {}, bview: {}, sort: 'time', dir: 1, bm: 's', lf: 'all', q: '', watchOnly: false, watch: (() => { try { const a = JSON.parse(localStorage.getItem('nba-lines-watch') || '[]'); return new Set(Array.isArray(a) ? a.map(String) : []); } catch (e) { return new Set(); } })(), roInit: false, dv: (() => { try { return localStorage.getItem('nba-slate-dv') === 'now' ? 'now' : 'blend'; } catch (e) { return 'blend'; } })()};
 const SL_BOOKS = ['Pinnacle', 'Consensus', 'DraftKings', 'FanDuel', 'BetMGM', 'ESPN BET', 'bet365', 'BetRivers'];
 function slateBoard(){
   const live = PS.live || (PB && PB.live);
@@ -12230,6 +12371,99 @@ function gpBigGapStats(minPts = 2.0){
   _gpBigGapCache = {key, val};
   return val;
 }
+// ── Game Lines Player-Props table helpers (book chips, hold %, alt-line ladder, team tempo/form, watch list, sliding tab underline)
+const GLK_BK = {DraftKings: ['DK', '#53d337', '#0a1f05'], FanDuel: ['FD', '#1493ff', '#fff'], BetMGM: ['MGM', '#b39256', '#fff'], bet365: ['365', '#127a4b', '#fff'], BetRivers: ['BR', '#1b3d6d', '#fff'],
+  Fanatics: ['FN', '#e11d2b', '#fff'], Caesars: ['CZR', '#0f3b33', '#e8c770'], 'ESPN BET': ['ESPN', '#25b864', '#062012'], Pinnacle: ['PIN', '#f26b21', '#fff'], Kalshi: ['K', '#00b386', '#fff'], Polymarket: ['PM', '#2e5bff', '#fff'], Novig: ['NV', '#7b3fe4', '#fff']};
+const GLK_IC = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+  find: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+};
+const glkBkChip = n => { const b = GLK_BK[n] || [lvAbbr(n).slice(0, 3), '#555', '#fff']; return `<span class="glk-bk" style="background:${b[1]};color:${b[2]}" title="${esc(n)}">${esc(b[0])}</span>`; };
+const glkSaveWatch = () => { try { localStorage.setItem('nba-lines-watch', JSON.stringify([...sv.watch])); } catch (e) {} };
+const glkHold = (a, b) => { const p1 = amP(a), p2 = amP(b); return p1 != null && p2 != null ? ((p1 + p2 - 1) * 100).toFixed(1) + '%' : ''; };
+const GLK_CTX = {d: null, loading: false};
+function glkLoadCtx(){
+  if (GLK_CTX.d || GLK_CTX.loading) return;
+  GLK_CTX.loading = true;
+  const raw = `https://raw.githubusercontent.com/${typeof H0 !== 'undefined' && H0 && H0.repo ? H0.repo : 'Putput12-JP/Vault-Fantasy'}/main/nba/data/game_ctx.json`;
+  fetch('data/game_ctx.json', {cache: 'no-store'}).then(r => r.ok ? r.json() : Promise.reject()).catch(() => fetch(raw, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null))
+    .then(d => { GLK_CTX.loading = false; if (d && d.g){ GLK_CTX.d = d; if (view === 'lines') renderSlate(); } });
+}
+function glkTeamTempo(team){
+  const tr = (typeof TRANKS0 !== 'undefined' && TRANKS0 && TRANKS0.teams && TRANKS0.teams[team]) || null;
+  const r10 = (tr && tr.L10) || {}, rall = (tr && tr.all) || {};
+  const ctxRows = GLK_CTX.d && GLK_CTX.d.g && GLK_CTX.d.g[team] ? Object.entries(GLK_CTX.d.g[team]).sort((a, b) => (+b[0]) - (+a[0])).slice(0, 10) : [];
+  let rec = null, ppg = null, opp = null, avgTot = null;
+  if (ctxRows.length){
+    const valid = ctxRows.filter(([, v]) => v && v[0] != null && v[1] != null);
+    if (valid.length){
+      const w = valid.filter(([, v]) => v[0] > v[1]).length;
+      rec = `${w}-${valid.length - w}`;
+      ppg = +(valid.reduce((s, [, v]) => s + v[0], 0) / valid.length).toFixed(1);
+      opp = +(valid.reduce((s, [, v]) => s + v[1], 0) / valid.length).toFixed(1);
+      avgTot = +(ppg + opp).toFixed(1);
+    }
+  }
+  return {paceRk: r10.pace ? r10.pace[0] : (rall.pace ? rall.pace[0] : null), paceVal: r10.pace ? r10.pace[1] : (rall.pace ? rall.pace[1] : null),
+    defRk: r10.defrtg ? r10.defrtg[0] : (rall.defrtg ? rall.defrtg[0] : null), defVal: r10.defrtg ? r10.defrtg[1] : (rall.defrtg ? rall.defrtg[1] : null),
+    sznDefRk: rall.defrtg ? rall.defrtg[0] : null, rec, ppg, opp, avgTot};
+}
+let _glkUlAt = null;
+function glkGeo(){
+  const tw = document.querySelector('#v-slate .glk-tw');
+  if (tw && tw.offsetWidth) tw.style.setProperty('--tw', tw.clientWidth + 'px');
+  const tabs = document.querySelector('#v-slate .glk-tabs');
+  if (!tabs || !tabs.offsetWidth) return;
+  const on = tabs.querySelector('[aria-pressed="true"], .on'), u = tabs.querySelector('.ul');
+  if (!on || !u) return;
+  const to = [on.offsetLeft, on.offsetWidth], put = z => { u.style.left = z[0] + 'px'; u.style.width = z[1] + 'px'; };
+  if (_glkUlAt && (_glkUlAt[0] !== to[0] || _glkUlAt[1] !== to[1])){ u.style.transition = 'none'; put(_glkUlAt); void u.offsetWidth; u.style.transition = ''; }
+  put(to); _glkUlAt = to;
+}
+function glkAltLadder(g, o, NV, kind, mainLine){
+  const isSp = kind === 'sp', lad = o && o.lad && o.lad[isSp ? 'sp' : 'tot'];
+  const entries = lad ? Object.entries(lad).map(([k, px]) => ({k: parseFloat(k), px})).filter(x => !isNaN(x.k) && Array.isArray(x.px)).sort((a, b) => a.k - b.k) : [];
+  if (!entries.length) return `<p class="muted" style="margin:6px 0;font-size:12.5px">No Pinnacle alt-${isSp ? 'spread' : 'total'} ladder recorded for this game yet.</p>`;
+  const nvMap = {};
+  if (NV){
+    const list = isSp ? (NV.spreads || []) : (NV.totals || []);
+    for (const x of list){
+      if (x && x.bid && x.ask){
+        if (isSp){
+          const nl = nvLine(g, x);
+          if (nl && nl.line != null) nvMap[nl.line.toFixed(1)] = nl;
+        } else if (x.k != null) {
+          nvMap[Number(x.k).toFixed(1)] = {bid: x.bid[0], ask: x.ask[0], abid: x.bid[1], aask: x.ask[1], depth: x.depth};
+        }
+      }
+    }
+    if (isSp && NV.main_spread){ const nl = nvLine(g, NV.main_spread); if (nl && nl.line != null && !nvMap[nl.line.toFixed(1)]) nvMap[nl.line.toFixed(1)] = nl; }
+    if (!isSp && NV.main_total && NV.main_total.k != null && NV.main_total.bid && NV.main_total.ask && !nvMap[Number(NV.main_total.k).toFixed(1)]){
+      const t = NV.main_total; nvMap[Number(t.k).toFixed(1)] = {bid: t.bid[0], ask: t.ask[0], abid: t.bid[1], aask: t.ask[1], depth: t.depth};
+    }
+  }
+  const rows = entries.map(r => {
+    const f0 = ladFair(o.lad, isSp ? 'sp' : 'tot', isSp ? 'home' : 'over', r.k), f1 = f0 != null ? 1 - f0 : null;
+    const isMain = mainLine != null && Math.abs(r.k - mainLine) < 1e-6;
+    const nv = nvMap[r.k.toFixed(1)];
+    let nvCell = '<span class="muted">-</span>', diffCell = '<span class="muted">-</span>', depCell = '<span class="muted">-</span>';
+    if (nv && nv.bid != null && nv.ask != null){
+      nvCell = `<b>${Math.round(nv.bid * 100)}¢ / ${Math.round(nv.ask * 100)}¢</b>`;
+      depCell = nv.depth != null ? usdK(nv.depth) : '-';
+      if (f0 != null && f1 != null){
+        const d0 = (f0 - nv.ask) * 100, d1 = nv.aask != null ? (f1 - nv.aask) * 100 : -99;
+        const bestD = Math.max(d0, d1), sideLbl = d0 >= d1 ? (isSp ? g.home : 'Over') : (isSp ? g.away : 'Under');
+        diffCell = bestD >= 0.4 ? `<span class="pbk-tag g s">+${bestD.toFixed(1)}% ${esc(sideLbl)}</span>` : `<span class="muted">mid ${Math.round(((nv.bid + nv.ask) / 2) * 100)}%</span>`;
+      }
+    }
+    return `<tr class="${isMain ? 'glk-main' : ''}"><td><b>${isSp ? `${esc(g.home)} ${lvF1(r.k)}` : r.k.toFixed(1)}</b>${isMain ? ' <span class="pbk-tag b s" style="margin-left:5px">main</span>' : ''}</td>
+      <td>${lvPx(r.px[0])} <span class="muted">/</span> ${lvPx(r.px[1])}</td>
+      <td style="color:var(--k-model);font-weight:500">${f0 != null ? `${(f0 * 100).toFixed(1)}% <span class="muted">/</span> ${(f1 * 100).toFixed(1)}%` : '-'}</td>
+      <td>${nvCell}</td><td>${diffCell}</td><td>${depCell}</td></tr>`;
+  }).join('');
+  return `<div class="nt-tw"><table class="glk-bkt"><thead><tr><th>${isSp ? `${esc(g.home)} line` : 'Total'}</th><th>Pinnacle (${isSp ? `${esc(g.home)} / ${esc(g.away)}` : 'O / U'})</th><th>Pin no-vig fair</th><th>Novig bid / ask</th><th>vs Pin fair</th><th>Novig depth</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
 function lineCard(g, B, status){
   const slate = view !== 'lines', SP = slate ? slateGame(g, B, status, false, true) : null;
   const gid = String(g.id), mk = g.mk || {}, V = vaultLine(g, B, status), M = marketLine(g.mk), K = mk.kalshi || {}, PM = mk.poly || {}, o = B.sharp && B.sharp.games && B.sharp.games[gid];
@@ -12241,7 +12475,7 @@ function lineCard(g, B, status){
     const T = D.teams[x[1]], pl = T && T.players && T.players.find(p => p.id === +x[0]);
     const nm = (pl && pl.name) || ((B.players || {})[x[0]] || [])[0] || '';
     const hm = pl ? hMin(pl) : 0;
-    return {nm, team: x[1], hm};
+    return {nm, team: x[1], hm, st: x[2] || 'Out'};
   }).filter(x => x.nm && x.hm >= 15).sort((a, b) => b.hm - a.hm);
   const badges = [g.opening ? '<span class="badge" title="Posted early. Props and edges start when the game is 3 days out">Early lines</span>' : '', pre ? '<span class="badge warn">Preseason: no Vault line</span>' : '',
     V && V.ba ? `<span class="badge warn" title="Played within 30 hours">${g.away} B2B</span>` : '', V && V.bh ? `<span class="badge warn" title="Played within 30 hours">${g.home} B2B</span>` : '',
@@ -12330,17 +12564,15 @@ function lineCard(g, B, status){
     <div class="lv-pt"><span class="lv-tm">${lgImg(g.away, 28)}<b>${g.away}</b><small>${esc(tn(g.away))}</small></span><span class="n">${spC(hsP == null ? null : -hsP)}</span><span class="n">${ttP != null ? 'O ' + fmt(ttP) : '-'}</span><span class="n w">${hwP != null ? pc(1 - hwP) : '-'}</span></div>
     <div class="lv-pt"><span class="lv-tm">${lgImg(g.home, 28)}<b>${g.home}</b><small>${esc(tn(g.home))}</small></span><span class="n">${spC(hsP)}</span><span class="n">${ttP != null ? 'U ' + fmt(ttP) : '-'}</span><span class="n w">${hwP != null ? pc(hwP) : '-'}</span></div></div>` : '';
   if (!slate){
-    // ── the scan-list row: one slim row per game; open it for the tiles, Market Lean, Signal Board, chart and book board
-    const ac = muTeamCol(g.away), hcl = muTeamCol(g.home), ro = !!sv.ro[gid], bm = sv.bm || 's';
+    // ── Player-Props-style Game Lines row + clean 2-tier tabbed dropdown (.glk-row / .glk-xp)
+    const ac = muTeamCol(g.away), hcl = muTeamCol(g.home), ro = !!sv.ro[gid], bm = sv.bm || 's', watched = sv.watch.has(gid);
     const hs = c ? c[1] : M && M.spread != null ? M.spread : null, tt = c && c[3] != null ? c[3] : M && M.total != null ? M.total : null, hw = c && c[5] != null ? c[5] : M && M.win != null ? M.win : null;
-    // Match each move delta to the exact same open source shown in its subtitle (Pinnacle open p0 when c is Pinnacle, else books open op)
     const op = mk.open || {};
     const spUsePin = !!(c && p0 && p0[1] != null), spOpen = spUsePin ? p0[1] : op.spread;
     const toUsePin = !!(c && c[3] != null && p0 && p0[3] != null), toOpen = toUsePin ? p0[3] : op.total;
     const mvS = hs != null && spOpen != null ? +(hs - spOpen).toFixed(2) : 0;
     const mvT = tt != null && toOpen != null ? +(tt - toOpen).toFixed(2) : 0;
     const inMkt = (b, k) => k === 's' ? b.s : k === 't' ? b.t : (b.m.h != null || b.m.a != null);
-    // Best US bettable book (never Pinnacle, never dead-feed behind books)
     const top = (k, s) => {
       let p = books.filter(b => !lvIsRef(b) && !behind.includes(b) && inMkt(b, k));
       if (!p.length) p = books.filter(b => !lvIsRef(b) && inMkt(b, k));
@@ -12348,91 +12580,286 @@ function lineCard(g, B, status){
       return p.length ? p.reduce((a, b) => lvScore(b, k, s) > lvScore(a, k, s) ? b : a) : null;
     };
     const bSa = top('s', 1), bSh = top('s', 0), bTo = top('t', 0), bTu = top('t', 1), bMa = top('m', 1), bMh = top('m', 0);
-    const bp = (tag, val, px, bk) => `<div class="lw-bp"><span>${esc(tag)}</span><b>${val}<i>${px}</i></b><em>${esc(lvAbbr(bk))}</em></div>`;
-    const mvTxt = (v, hi, lo) => v ? `<b class="lw-mv">${Math.abs(v).toFixed(1)} toward ${v > 0 ? hi : lo}</b>` : 'unmoved';
-    const mgPill = x => x && x.letter && x.letter !== 'D' ? `<span class="lw-mg g-${x.letter}" title="Move grade ${x.letter} (mg-1): 24h Pinnacle move${x.limUp ? ' · limit up' : ''}">${x.letter}</span>` : '';
-    const tS = `<div class="lw-tile"><h4><span>Spread</span><span>${esc(from)} ${mgPill(mg.sp)}</span></h4><div class="lw-big">${spVal}</div><div class="lw-sub">${spOpen != null ? `${spUsePin ? 'Pinnacle started at' : 'Opened'} <b>${esc(spTxt(g, spOpen))}</b>, ${mvTxt(mvS, g.away, g.home)}` : esc(opened)}</div>
-      ${bSa && bSh ? `<div class="lw-bl">Best US book</div>${bp(g.away, lvF1(-bSa.s.l), lvPx(bSa.s.a), bSa.n)}${bp(g.home, lvF1(bSh.s.l), lvPx(bSh.s.h), bSh.n)}` : ''}
-      <div class="lw-ex">${pill('Kalshi', K.spread != null ? spTxt(g, K.spread) : '')}${pill('Novig', nvS && nvS.line != null ? `${g.home} ${lvF1(nvS.line)}` : '')}${pill('Books', M && M.spread != null ? spTxt(g, M.spread) : '')}</div></div>`;
-    const tT = `<div class="lw-tile"><h4><span>Total</span><span>${esc(from)} ${mgPill(mg.tot)}</span></h4><div class="lw-big">${toVal}</div><div class="lw-sub">${toOpen != null ? `${toUsePin ? 'Pinnacle started at' : 'Books opened'} <b>${toOpen.toFixed(1)}</b>, ${mvT ? `<b class="lw-mv">${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved'}` : ''}</div>
-      ${bTo && bTu ? `<div class="lw-bl">Best US book</div>${bp('O', bTo.t.l.toFixed(1), lvPx(bTo.t.o), bTo.n)}${bp('U', bTu.t.l.toFixed(1), lvPx(bTu.t.u), bTu.n)}` : ''}
-      <div class="lw-ex">${pill('Kalshi', K.total != null ? fmt(K.total) : '')}${pill('Novig', nvT ? String(nvT.k) : '')}${pill('Polymarket', PM.total != null ? fmt(PM.total) : '')}${pill('Over', PM.over != null ? pc(PM.over) : '')}</div></div>`;
-    const tW = `<div class="lw-tile"><h4><span>${esc(g.home)} win</span><span>${c ? 'no vig' : ''} ${mgPill(mg.ml)}</span></h4><div class="lw-big">${wnVal}</div><div class="lw-sub">${hw != null ? `${esc(g.away)} ${pc(1 - hw, 1)}` : ''}${p0 && c && p0[5] != null ? `, started the day at <b>${pc(p0[5], 1)}</b>` : ''}</div>
-      ${hw != null ? `<div class="lw-split"><i style="width:${(1 - hw) * 100}%;background:${ac}"></i><i style="width:${hw * 100}%;background:${hcl}"></i></div>` : ''}
-      ${bMa && bMh ? `<div class="lw-bl">Best US price</div>${bp(g.away, lvPx(bMa.m.a), '', bMa.n)}${bp(g.home, lvPx(bMh.m.h), '', bMh.n)}` : ''}
-      <div class="lw-ex">${pill('Kalshi', K.win != null ? pc(K.win) : '')}${pill('Novig', nvM ? pc(nvM.win) : '')}${pill('Polymarket', PM.win != null ? pc(PM.win) : '')}</div></div>`;
-    // Tiered Opportunity cell for the scan row
+    const usCnt = k => books.filter(b => !lvIsRef(b) && inMkt(b, k)).length;
+    const nProps = (B.props || []).filter(p => String(p.g) === gid).length;
+    const tempoA = glkTeamTempo(g.away), tempoH = glkTeamTempo(g.home);
+    const lims = c && Array.isArray(c[6]) ? c[6] : null;
+    const limSp = lims && lims[1] > 0 ? lims[1] : null, limTot = lims && lims[2] > 0 ? lims[2] : null, limMl = lims && lims[0] > 0 ? lims[0] : null;
+    const limCur = bm === 't' ? limTot : bm === 'm' ? limMl : limSp;
+    const mgTop = bm === 't' ? (mg.tot || mg.sp) : bm === 'm' ? (mg.ml || mg.sp) : (mg.sp || mg.top);
+    const mgLet = (mgTop && mgTop.letter) || 'D';
+    const mgTagCls = mgLet === 'A' ? 'g' : mgLet === 'B' ? 'b' : mgLet === 'C' ? 'a' : '';
+    const mgPill = x => x && x.letter && x.letter !== 'D' ? `<span class="pbk-tag s ${x.letter === 'A' ? 'g' : x.letter === 'B' ? 'b' : 'a'}" title="Move grade ${x.letter} (mg-1): 24h Pinnacle move${x.limUp ? ' · limit up' : ''}">${x.letter}</span>` : '';
     const oppPx = x => x.price == null ? '' : x.isCents ? `${Math.round(x.price * 100)}¢` : lvPx(x.price);
     const oppShort = x => x.m === 'tot' ? `${x.side === 'over' ? 'O' : 'U'} ${fmt(x.line)}` : x.m === 'ml' ? `${x.side === 'home' ? g.home : g.away} ML` : xSide(x, g);
-    let sumOpp = `<span class="muted">${o ? 'No edge' : '-'}</span>`;
+
+    // Compact row badges (injury impact / B2B / Lineups ✓)
+    const keyOutNames = rotOuts.slice(0, 2).map(x => `${last(x.nm)} (${x.team})`).join(', ');
+    const rowTag = rotOuts.length ? `<span class="pbk-tag x s" title="Rotation outs (15+ min): ${esc(rotOuts.map(x => `${x.nm} (${x.team})`).join(', '))}">${rotOuts.length} out</span>`
+      : (V && (V.ba || V.bh)) ? `<span class="pbk-tag a s" title="Played within 30 hours">${V.ba && V.bh ? 'Both B2B' : `${V.ba ? g.away : g.home} B2B`}</span>`
+      : lineupsConfirmed ? '<span class="pbk-tag g s" title="Both starting fives confirmed on NBA.com">Lineups ✓</span>'
+      : g.opening ? '<span class="pbk-tag s">Early</span>' : '';
+
+    // Cell: Best US (matches Player Props Best odds cell)
+    const bestPair = bm === 't' ? [bTo, bTu, bTo && `O ${bTo.t.l.toFixed(1)} ${lvPx(bTo.t.o)}`, bTu && `${lvAbbr(bTu.n)} U ${bTu.t.l.toFixed(1)} ${lvPx(bTu.t.u)}`, usCnt('t')]
+      : bm === 'm' ? [bMa, bMh, bMa && `${g.away} ${lvPx(bMa.m.a)}`, bMh && `${lvAbbr(bMh.n)} ${g.home} ${lvPx(bMh.m.h)}`, usCnt('m')]
+      : [bSh, bSa, bSh && `${g.home} ${lvF1(bSh.s.l)} ${lvPx(bSh.s.h)}`, bSa && `${lvAbbr(bSa.n)} ${g.away} ${lvF1(-bSa.s.l)} ${lvPx(bSa.s.a)}`, usCnt('s')];
+    const bestCell = bestPair[0] ? `<div class="glk-od">${glkBkChip(bestPair[0].n)}<span>${esc(bestPair[2])}</span>${bestPair[4] > 1 ? `<small>+${bestPair[4] - 1}</small>` : ''}</div>${bestPair[3] ? `<span class="glk-sub">${esc(bestPair[3])}</span>` : ''}` : '<span class="muted">No US book</span>';
+
+    // Cell: Opportunity (tiered tag + short line + sub)
+    let oppCell = `<span class="muted">${o ? 'No edge' : '-'}</span>`, oppTagHtml = `<span class="pbk-tag s">Quiet</span>`, oppTitleTxt = 'No sharp price edge', oppSubTxt = 'No stale line, 2-ref +EV, or exchange lag.';
     if (opp.top){
       const x = opp.top, sideTxt = xSide(x, g), shortTxt = oppShort(x);
       if (x.tier === 'stale' || x.tier === 'stale1'){
-        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.gapPts.toFixed(1)} pts better than Pinnacle after a ${x.pinFrom} → ${x.pinTo} move (${x.agree} books followed). Untested rule (context only) — check live on book${x.ageMin != null ? ` (unchanged ${x.ageMin}m)` : ''}.`;
-        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${x.gapPts.toFixed(1)}pt</span><span class="lw-oppl">${esc(lvAbbr(x.venue))} ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>${x.ageMin != null ? `Verify live · ${x.ageMin}m` : 'Verify live on book'}</small>`;
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.gapPts.toFixed(1)} pts better than Pinnacle after a ${x.pinFrom} → ${x.pinTo} move (${x.agree} books followed). Untested rule (context only) — verify live on book.`;
+        oppTagHtml = `<span class="pbk-tag a s" title="${esc(tip)}">${esc(x.tag)}</span>`;
+        oppTitleTxt = `${lvAbbr(x.venue)} ${shortTxt} ${oppPx(x)}`;
+        oppSubTxt = `+${x.gapPts.toFixed(1)}pt${x.ageMin != null ? ` · ${x.ageMin}m old` : ' · verify live'}`;
+        oppCell = `<div class="glk-opp">${oppTagHtml}<span>${esc(oppTitleTxt)}</span></div><span class="glk-sub warn">${esc(oppSubTxt)}</span>`;
       } else if (x.tier === 'dual'){
-        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: beats both ${x.refs.join(' & ')} by +${(x.ev * 100).toFixed(1)}% (references agree within 4 pts).${x.aboveFloor ? '' : ' Under 55% game floor (monitor).'}`;
-        const refShort = x.refs.length > 2 ? `Pin + ${x.refs.length - 1} exch` : x.refs.map(r => r === 'Pinnacle' ? 'Pin' : r === 'Polymarket' ? 'PM' : r).join(' + ');
-        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${(x.ev * 100).toFixed(1)}%</span><span class="lw-oppl">${esc(lvAbbr(x.venue))} ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>${esc(refShort)}${x.aboveFloor ? '' : ' · <55%'}</small>`;
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: beats both ${x.refs.join(' & ')} by +${(x.ev * 100).toFixed(1)}% (references agree within 4 pts).`;
+        oppTagHtml = `<span class="pbk-tag g s" title="${esc(tip)}">${esc(x.tag)}</span>`;
+        oppTitleTxt = `${lvAbbr(x.venue)} ${shortTxt} ${oppPx(x)}`;
+        oppSubTxt = `+${(x.ev * 100).toFixed(1)}% · ${x.refs.map(r => r === 'Pinnacle' ? 'Pin' : r === 'Polymarket' ? 'PM' : r).join('+')}`;
+        oppCell = `<div class="glk-opp">${oppTagHtml}<span>${esc(oppTitleTxt)}</span></div><span class="glk-sub good">${esc(oppSubTxt)}</span>`;
       } else if (x.tier === 'lag'){
-        const tip = `Novig ${sideTxt} at ${oppPx(x)}: Pinnacle fair moved +${(x.pMove * 100).toFixed(1)} pts in 4h while Novig lagged (+${(x.ev * 100).toFixed(1)}% net EV after est. taker fee, ${usdK(x.depth)} deep). Monitor · context only.`;
-        sumOpp = `<span class="lw-opp ${x.cls}" title="${esc(tip)}">${esc(x.tag)} · +${(x.ev * 100).toFixed(1)}%</span><span class="lw-oppl">NOV ${esc(shortTxt)} ${esc(oppPx(x))}</span><small>Net taker · ${usdK(x.depth)}</small>`;
+        const tip = `Novig ${sideTxt} at ${oppPx(x)}: Pinnacle fair moved +${(x.pMove * 100).toFixed(1)} pts in 4h while Novig lagged (+${(x.ev * 100).toFixed(1)}% net EV after taker fee, ${usdK(x.depth)} deep).`;
+        oppTagHtml = `<span class="pbk-tag b s" title="${esc(tip)}">${esc(x.tag)}</span>`;
+        oppTitleTxt = `NOV ${shortTxt} ${oppPx(x)}`;
+        oppSubTxt = `+${(x.ev * 100).toFixed(1)}% net · ${usdK(x.depth)}`;
+        oppCell = `<div class="glk-opp">${oppTagHtml}<span>${esc(oppTitleTxt)}</span></div><span class="glk-sub">${esc(oppSubTxt)}</span>`;
       } else {
-        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.ev >= 0 ? pc(x.ev, 1) + ' over' : pc(-x.ev, 1) + ' under'} Pinnacle fair alone (single reference — no confirmed stale line or dual-ref edge).`;
-        sumOpp = `<b class="lw-ev${x.ev < .02 ? ' sm' : ''}" title="${esc(tip)}">${x.ev >= 0 ? '+' : ''}${(x.ev * 100).toFixed(1)}%</b><small>${esc(lvAbbr(x.venue))} ${esc(shortTxt)}${x.ev >= .02 ? ' · 1-ref' : ''}</small>`;
+        const isPos = x.ev >= .02;
+        const tip = `${x.venue} ${sideTxt} ${oppPx(x)}: ${x.ev >= 0 ? pc(x.ev, 1) + ' over' : pc(-x.ev, 1) + ' under'} Pinnacle fair alone (single reference).`;
+        oppTagHtml = `<span class="pbk-tag ${isPos ? 'b ' : ''}s" title="${esc(tip)}">${isPos ? '1-REF' : 'SHOP'}</span>`;
+        oppTitleTxt = `${lvAbbr(x.venue)} ${shortTxt}`;
+        oppSubTxt = `${x.ev >= 0 ? '+' : ''}${(x.ev * 100).toFixed(1)}% vs Pin`;
+        oppCell = `<div class="glk-opp">${oppTagHtml}<span>${esc(oppTitleTxt)}</span></div><span class="glk-sub${isPos ? ' good' : ''}">${esc(oppSubTxt)}</span>`;
       }
+    } else if (pinUnder){
+      oppTagHtml = `<span class="pbk-tag a s" title="Pinnacle total dropped ${pinUnder.drop.toFixed(1)} pts (shadow · context only)">PIN U</span>`;
+      oppTitleTxt = pinUnder.best ? `${lvAbbr(pinUnder.best.venue)} U ${pinUnder.best.line.toFixed(1)} ${lvPx(pinUnder.best.price)}` : `Total -${pinUnder.drop.toFixed(1)}`;
+      oppSubTxt = `Pin -${pinUnder.drop.toFixed(1)} pts · shadow`;
+      oppCell = `<div class="glk-opp">${oppTagHtml}<span>${esc(oppTitleTxt)}</span></div><span class="glk-sub warn">${esc(oppSubTxt)}</span>`;
     }
-    const barRow = x => { const w = Math.min(50, Math.abs(x.v) * 50); return `<div class="lw-sg" title="${esc(x.tip)}"><span>${esc(x.k)}</span><div class="lw-bar"><i style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${w}%;background:${x.v < 0 ? ac : hcl}"></i></div><span class="num">${esc(x.tiny)}</span></div>`; };
-    const voteBars = VOTE.map(barRow).join('');
-    const ctxBars = CTX.length ? `<div class="lw-ctxdiv">Wallet context (not counted in lean)</div>${CTX.map(barRow).join('')}` : '';
-    const totSub = totLean ? ` · Total: ${totLean.side} (${totLean.items.map(i => i.k).join(', ')})` : '';
-    const sh = SIG.length ? `<section class="lw-sh"><div class="lw-vh"><span class="lw-vd ${vcls}" title="Context only. Voting signals must clear noise floors; Polymarket wallets are shown separately and never counted.">Market lean: ${esc(verdict)} ${mgPill(mg.sp)}</span><small>${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}${oppN ? ' (3-to-1 majority)' : ''}${esc(totSub)}. Context, not a bet.</small></div>
-      <div class="lw-dvh"><span></span><span><span style="color:${ac}">← ${esc(g.away)}</span><span style="color:${hcl}">${esc(g.home)} →</span></span><span></span></div>${voteBars}${ctxBars}
-      ${o || NV ? `<button class="linkbtn lv-tog" type="button" data-lsd="${gid}" aria-expanded="${sdOpen}">Details<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}${sdOpen && o ? drawer() : ''}${sdOpen && NV && nf ? nvDrawer() : ''}</section>` : '';
-    // Signal board: Opportunity first, then Move Grades (Spread & Total), Pin Total-Under shadow (context only), Market Lean, Model caution, and stale-feed Avoids.
-    const kr = (cls, tag, title, sub, dots) => `<div class="lw-kr"><span class="lw-tag ${cls}">${tag}</span><div class="lw-kb"><b>${title}</b><small>${sub}</small></div>${dots || ''}</div>`;
-    const kdots = VOTE.length ? `<span class="lw-kd" title="${agreeN} of ${VOTE.length} voting signals agree">${VOTE.map(x => `<i class="${dir && x.vote === dir ? 'on' : ''}"></i>`).join('')}</span>` : '';
-    const keyRows = [];
-    if (opp.top && (opp.top.tier === 'stale' || opp.top.tier === 'stale1')){
-      const s = opp.top;
-      keyRows.push(kr('t-stale', s.tag, `${esc(s.venue)} ${esc(xSide(s, g))} ${esc(oppPx(s))} (${s.gapPts.toFixed(1)} pts behind)`, `Pinnacle moved ${s.pinFrom} → ${s.pinTo} and ${s.agree} books followed. Untested rule (context only) — verify live on book${s.ageMin != null ? ` (unchanged ${s.ageMin}m)` : ''}.`));
-    } else if (opp.top && opp.top.tier === 'dual'){
-      const d = opp.top;
-      keyRows.push(kr('t-watch', '2-REF +EV', `${esc(d.venue)} ${esc(xSide(d, g))} ${esc(oppPx(d))} (+${(d.ev * 100).toFixed(1)}%)`, `Beats both ${esc(d.refs.join(' and '))} (within 4 pts of each other).${d.aboveFloor ? ' Clears 55% game floor.' : ' Under 55% game price floor — monitor.'}`));
-    } else if (opp.top && opp.top.tier === 'lag'){
-      const l = opp.top;
-      keyRows.push(kr('t-shop', 'EXCH LAG', `Novig ${esc(xSide(l, g))} at ${esc(oppPx(l))} (+${(l.ev * 100).toFixed(1)}% net)`, `Pinnacle fair moved +${(l.pMove * 100).toFixed(1)} pts in 4h while Novig stayed flat (${usdK(l.depth)} deep, after est. taker fee). Monitor · context only.`));
-    } else if (opp.shop && opp.shop.ev >= .02){
-      keyRows.push(kr('t-shop', '1-REF', `${esc(lvAbbr(opp.shop.venue))} beats Pinnacle by ${pc(opp.shop.ev, 1)}`, `${esc(xSide(opp.shop, g))} against Pinnacle fair alone (no second exchange confirmation). Context, not a pick.`));
+
+    // Cell: Signals (4-pip bar meter matching Player Props .pp)
+    const sigPips = VOTE.length ? `<span class="glk-pp ${vcls}" title="${esc(verdict)}: ${nA} ${g.away}, ${nH} ${g.home}">${[0, 1, 2, 3].map(idx => {
+      const s = VOTE[idx];
+      if (!s || !s.vote) return '<i></i>';
+      return `<i class="${vcls === 'mix' ? (s.vote > 0 ? 'f' : 'o') : (s.vote === dir ? 'f' : 'o')}"></i>`;
+    }).join('')}</span>` : '';
+    const sigSub = totLean ? `Tot: ${totLean.side}` : pinUnder ? `Pin U -${pinUnder.drop.toFixed(1)}` : (VOTE.length ? `${nA} ${g.away} · ${nH} ${g.home}` : 'Too early');
+
+    // Cell: Bets / $ split heat tile (.glk-hc)
+    const spSplit = mk.splits && mk.splits.spread && (mk.splits.spread[0] || mk.splits.spread[1]) ? mk.splits.spread : null;
+    const spDiff = spSplit ? spSplit[1] - spSplit[0] : null;
+    const hcCls = spDiff == null ? 'na' : spDiff >= 15 ? 'h2' : spDiff >= 6 ? 'h1' : spDiff <= -15 ? 'l2' : spDiff <= -6 ? 'l1' : '';
+    const hcTitle = spSplit ? `${g.home} spread: ${spSplit[0]}% of bets vs ${spSplit[1]}% of money (${spDiff >= 0 ? '+' : ''}${spDiff} pts)` : 'Splits post closer to tip';
+
+    // Cell: Total + Pace subline
+    const paceSub = tempoA.paceRk && tempoH.paceRk ? `Pace #${tempoA.paceRk} / #${tempoH.paceRk}` : (toOpen != null ? (mvT ? `${mvT > 0 ? '▲' : '▼'} ${Math.abs(mvT).toFixed(1)}` : 'unmoved') : '');
+
+    // Build clean 2-tier dropdown ONLY when row is open
+    let xpHtml = '';
+    if (ro){
+      const xtab = sv.xtab[gid] || 'books';
+      const bview = sv.bview[gid] || bm;
+      const xtabs = [
+        ['books', 'Book board & alts', `${books.filter(b => !b.pin).length} books${o && o.lad ? ' + ladder' : ''}`],
+        ['chart', 'Line movement', limSp ? `Limit ${usdK(limSp)}` : 'Every book'],
+        ['signals', 'Signals & injuries', `${rotOuts.length ? rotOuts.length + ' out · ' : ''}${verdict}`],
+        ['flow', 'Tempo & flow', tempoA.paceRk && tempoH.paceRk ? `Pace #${tempoA.paceRk} / #${tempoH.paceRk}` : 'Exchanges']
+      ];
+      const xIdx = Math.max(0, xtabs.findIndex(t => t[0] === xtab));
+
+      // Band 1: 5-tile Summary Strip
+      const vLo = V && hs != null ? Math.min(hs, V.spread) - 2 : -10, vHi = V && hs != null ? Math.max(hs, V.spread) + 2 : 10;
+      const vPct = v => Math.max(6, Math.min(94, ((v - vLo) / Math.max(1, vHi - vLo)) * 100)).toFixed(1);
+      const pM = hs != null ? +vPct(hs) : 50, pV = V ? +vPct(V.spread) : 50;
+      const sumStripHtml = `<div class="glk-sum">
+        <div class="glk-smt"><div class="glk-smth"><span>Spread</span><span>${esc(from)}${limSp ? ` · ${usdK(limSp)}` : ''} ${mgPill(mg.sp)}</span></div>
+          <div class="glk-smtb">${esc(spVal)}<span>${spOpen != null ? (mvS ? `${Math.abs(mvS).toFixed(1)} to ${mvS > 0 ? g.away : g.home}` : 'unmoved') : ''}</span></div>
+          <div class="glk-smtf">${bSh && bSa ? `Best US: <b>${g.home} ${lvF1(bSh.s.l)} ${lvPx(bSh.s.h)}</b> (${esc(lvAbbr(bSh.n))}) · <b>${g.away} ${lvF1(-bSa.s.l)} ${lvPx(bSa.s.a)}</b> (${esc(lvAbbr(bSa.n))})` : esc(opened || 'Books pending')}</div></div>
+        <div class="glk-smt"><div class="glk-smth"><span>Total &amp; tempo</span><span>${tempoA.paceRk && tempoH.paceRk ? `L10 Pace #${tempoA.paceRk} / #${tempoH.paceRk}` : esc(from)} ${mgPill(mg.tot)}</span></div>
+          <div class="glk-smtb">${esc(toVal)}<span>${toOpen != null ? (mvT ? `${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}` : `open ${toOpen.toFixed(1)}`) : ''}</span></div>
+          <div class="glk-smtf">${bTo && bTu ? `Best US: <b>O ${bTo.t.l.toFixed(1)} ${lvPx(bTo.t.o)}</b> (${esc(lvAbbr(bTo.n))}) · <b>U ${bTu.t.l.toFixed(1)} ${lvPx(bTu.t.u)}</b> (${esc(lvAbbr(bTu.n))})` : (tempoA.avgTot && tempoH.avgTot ? `L10 avg total: <b>${tempoA.avgTot}</b> / <b>${tempoH.avgTot}</b>` : 'Books pending')}</div></div>
+        <div class="glk-smt"><div class="glk-smth"><span>Win chance</span><span>${c ? 'No-vig' : 'Books'} ${mgPill(mg.ml)}</span></div>
+          <div class="glk-smtb">${esc(wnVal)}<span>${hw != null ? `${esc(g.home)} · ${esc(g.away)} ${pc(1 - hw, 1)}` : ''}</span></div>
+          ${hw != null ? `<div class="lw-split" style="margin:4px 0 2px"><i style="width:${(1 - hw) * 100}%;background:${ac}"></i><i style="width:${hw * 100}%;background:${hcl}"></i></div>` : ''}
+          <div class="glk-smtf">${[K.win != null ? `Kalshi <b>${pc(K.win)}</b>` : '', nvM ? `Novig <b>${pc(nvM.win)}</b>` : '', PM.win != null ? `Poly <b>${pc(PM.win)}</b>` : ''].filter(Boolean).join(' · ') || (bMa && bMh ? `Best US: <b>${g.away} ${lvPx(bMa.m.a)}</b> · <b>${g.home} ${lvPx(bMh.m.h)}</b>` : 'Exchanges pending')}</div></div>
+        <div class="glk-smt"><div class="glk-smth"><span style="color:var(--k-model)">Vault model</span><span>Context only</span></div>
+          ${V ? `<div class="glk-smtb" style="color:var(--k-model)">${esc(spTxt(g, V.spread))}<span>${dS != null ? `${Math.abs(dS) < .25 ? 'matches mkt' : `${fmt(Math.abs(dS))} pt gap`}` : ''}</span></div>
+            <div class="glk-pbar" aria-hidden="true"><i class="fl" style="left:${Math.min(pM, pV).toFixed(1)}%;width:${Math.abs(pV - pM).toFixed(1)}%"></i><i class="ln" style="left:${pM}%"></i><i class="mu" style="left:${pV}%"></i></div>
+            <div class="glk-smtf">${keyOutNames ? `Key outs: <b style="color:var(--tr)">${esc(keyOutNames)}</b>` : `${noT ? 'Total later' : `Total <b>${fmt(V.total)}</b>`} · ${g.home} <b>${pc(V.win)}</b>`}</div>`
+            : `<div class="glk-smtb muted">-</div><div class="glk-smtf">${pre ? 'No Vault line in preseason' : 'Needs game model state'}</div>`}</div>
+        <div class="glk-smt"><div class="glk-smth"><span>Opportunity</span>${oppTagHtml}</div>
+          <div class="glk-smtb" style="font-size:15px">${esc(oppTitleTxt)}</div>
+          <div class="glk-smtf">${esc(oppSubTxt)}</div></div>
+      </div>`;
+
+      // Band 2: Active Tab Body
+      let tabBody = '';
+      if (xtab === 'books'){
+        const bvTop = `<div class="glk-bh"><p>${bview.startsWith('alt-') ? 'Pinnacle half-point no-vig ladder vs. Novig resting liquidity.' : 'Best US bettable price highlighted in green (Pinnacle is reference-only). Includes two-way Hold % and quote age.'}</p>
+          <div class="seg" role="group" aria-label="Book board market">${[['s', 'Spread'], ['t', 'Total'], ['m', 'Moneyline'], ['alt-sp', 'Alt spread'], ['alt-tot', 'Alt total']].map(([k, l]) => `<button type="button" data-glbview="${k}" data-g="${gid}" aria-pressed="${bview === k}">${l}</button>`).join('')}</div></div>`;
+        if (bview === 'alt-sp' || bview === 'alt-tot'){
+          tabBody = bvTop + glkAltLadder(g, o, NV, bview === 'alt-sp' ? 'sp' : 'tot', bview === 'alt-sp' ? hs : tt);
+        } else {
+          const bkM = bview;
+          const bRows = books.filter(b => !b.pin && (bkM === 'm' ? (b.m.h != null || b.m.a != null) : bkM === 's' ? b.s : b.t));
+          const uRows = bRows.filter(b => !lvIsRef(b)), fUs = uRows.filter(b => !behind.includes(b)), bPool = fUs.length ? fUs : uRows.length ? uRows : bRows;
+          const bTop = [0, 1].map(s => bPool.length ? Math.max(...bPool.map(b => lvScore(b, bkM, s))) : -1e9);
+          const bSorted = [...bRows].sort((a, b) => ((a.n === 'Pinnacle') - (b.n === 'Pinnacle')) || (behind.includes(a) - behind.includes(b)) || (lvScore(b, bkM, 0) + lvScore(b, bkM, 1)) - (lvScore(a, bkM, 0) + lvScore(a, bkM, 1)));
+          const newestTs = Math.max(0, ...books.map(b => b.ts || 0));
+          const mkCell = (b, s, pin) => {
+            let inner;
+            if (bkM === 'm'){ const v = s ? b.m.a : b.m.h; inner = v == null ? '<span class="muted">-</span>' : `<b>${lvPx(v)}</b>`; }
+            else if (bkM === 's'){ if (!b.s) inner = '<span class="muted">-</span>'; else { const l = s ? -b.s.l : b.s.l; inner = `<b>${s ? g.away : g.home} ${lvF1(l)}</b> <small class="muted">${lvPx(s ? b.s.a : b.s.h)}</small>`; } }
+            else { if (!b.t) inner = '<span class="muted">-</span>'; else inner = `<b>${s ? 'U' : 'O'} ${b.t.l}</b> <small class="muted">${lvPx(s ? b.t.u : b.t.o)}</small>`; }
+            const isBest = !pin && !lvIsRef(b) && !behind.includes(b) && lvScore(b, bkM, s) === bTop[s] && bPool.length > 1;
+            return `<td>${isBest ? `<span class="glk-best">${inner}</span>` : inner}</td>`;
+          };
+          const mkTr = (b, pin) => {
+            let vs = '';
+            if (bkM !== 'm' && !pin && cons){ const d = bkM === 's' ? (b.s && cons.s ? b.s.l - cons.s.l : null) : (b.t && cons.t ? b.t.l - cons.t.l : null); if (d != null) vs = d === 0 ? '<span class="muted">in line</span>' : `<span class="${Math.abs(d) >= 1 ? 'bad' : ''}">${d > 0 ? '+' : ''}${d.toFixed(1)}</span>`; }
+            const hold = bkM === 'm' ? glkHold(b.m.h, b.m.a) : bkM === 's' ? (b.s ? glkHold(b.s.h, b.s.a) : '') : (b.t ? glkHold(b.t.o, b.t.u) : '');
+            const ageMin = b.ts && newestTs ? Math.max(0, Math.round((newestTs - b.ts) / 60)) : null;
+            const ageHtml = pin && b.n === 'Open' ? (ageMin != null ? `${Math.round(ageMin / 60)}h` : '-') : ageMin == null ? '-' : ageMin <= 1 ? '<span style="color:var(--up)">live</span>' : `<span style="color:${ageMin >= 25 ? 'var(--ta)' : 'var(--fg3)'}">${ageMin}m</span>`;
+            const tag = b.n === 'Pinnacle' ? ' <span class="pbk-tag s">ref</span>' : (opp.staleBooks.has(b.n + '|' + (bkM === 's' ? 'sp' : 'tot')) ? ' <span class="pbk-tag a s">stale opp</span>' : behind.includes(b) ? ' <span class="pbk-tag x s">behind</span>' : '');
+            return `<tr class="${pin ? 'lv-pin' : ''}"><td><span style="display:inline-flex;align-items:center;gap:7px">${!pin ? glkBkChip(b.n) : ''}<span>${esc(b.n)}</span>${tag}</span></td>${mkCell(b, 0, pin)}${mkCell(b, 1, pin)}${bkM === 'm' ? '' : `<td>${vs}</td>`}<td style="color:${b.n === 'Pinnacle' ? 'var(--up)' : 'var(--fg3)'}">${hold || '-'}</td><td>${ageHtml}</td></tr>`;
+          };
+          const exTrs = [];
+          if (bkM === 'm'){
+            if (nvM) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Novig')}<span>Novig</span><span class="pbk-tag s">exch</span></span></td><td><b>${pc(nvM.win, 1)}</b></td><td><b>${pc(1 - nvM.win, 1)}</b></td><td class="muted">${usdK(nvM.depth)}</td><td class="muted">exch</td></tr>`);
+            if (K.win != null) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Kalshi')}<span>Kalshi</span><span class="pbk-tag s">exch</span></span></td><td><b>${pc(K.win, 1)}</b></td><td><b>${pc(1 - K.win, 1)}</b></td><td class="muted">mid</td><td class="muted">exch</td></tr>`);
+            if (PM.win != null) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Polymarket')}<span>Polymarket</span><span class="pbk-tag s">exch</span></span></td><td><b>${pc(PM.win, 1)}</b></td><td><b>${pc(1 - PM.win, 1)}</b></td><td class="muted">mid</td><td class="muted">exch</td></tr>`);
+          } else if (bkM === 's'){
+            if (nvS && nvS.line != null) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Novig')}<span>Novig</span><span class="pbk-tag s">exch</span></span></td><td><b>${esc(g.home)} ${lvF1(nvS.line)}</b> <small class="muted">${Math.round(nvS.bid * 100)}¢/${Math.round(nvS.ask * 100)}¢</small></td><td><b>${esc(g.away)} ${lvF1(-nvS.line)}</b></td><td class="muted">${usdK(nvS.depth)}</td><td class="muted">-</td><td class="muted">exch</td></tr>`);
+            if (K.spread != null) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Kalshi')}<span>Kalshi</span><span class="pbk-tag s">exch</span></span></td><td><b>${esc(spTxt(g, K.spread))}</b></td><td class="muted">ladder</td><td class="muted">-</td><td class="muted">-</td><td class="muted">exch</td></tr>`);
+          } else {
+            if (nvT) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Novig')}<span>Novig</span><span class="pbk-tag s">exch</span></span></td><td><b>O ${nvT.k}</b> <small class="muted">${Math.round(nvT.bid[0] * 100)}¢/${Math.round(nvT.ask[0] * 100)}¢</small></td><td><b>U ${nvT.k}</b></td><td class="muted">${usdK(nvT.depth)}</td><td class="muted">-</td><td class="muted">exch</td></tr>`);
+            if (PM.total != null) exTrs.push(`<tr><td><span style="display:inline-flex;align-items:center;gap:7px">${glkBkChip('Polymarket')}<span>Polymarket</span><span class="pbk-tag s">exch</span></span></td><td><b>O ${fmt(PM.total)}</b>${PM.over != null ? ` <small class="muted">${pc(PM.over)}</small>` : ''}</td><td><b>U ${fmt(PM.total)}</b></td><td class="muted">mid</td><td class="muted">-</td><td class="muted">exch</td></tr>`);
+          }
+          const bHd = bkM === 'm' ? [g.home, g.away, 'Hold', 'Age'] : bkM === 's' ? [`${g.home} spread`, `${g.away} spread`, 'vs cons', 'Hold', 'Age'] : ['Over', 'Under', 'vs cons', 'Hold', 'Age'];
+          tabBody = bvTop + (books.length ? `<div class="nt-tw"><table class="glk-bkt"><thead><tr><th>Book</th>${bHd.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${books.filter(b => b.pin).map(b => mkTr(b, true)).join('')}${bSorted.map(b => mkTr(b, false)).join('')}${exTrs.join('')}</tbody></table></div>` : '<p class="muted">No book has posted yet.</p>');
+        }
+      } else if (xtab === 'chart'){
+        const limBadges = lims ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center"><span style="font-size:12px;color:var(--fg3)">Pinnacle limits:</span>${limSp ? `<span class="pbk-tag s">Spread ${usdK(limSp)}${mg.sp && mg.sp.limUp ? ' ↑' : ''}</span>` : ''}${limTot ? `<span class="pbk-tag s">Total ${usdK(limTot)}${mg.tot && mg.tot.limUp ? ' ↑' : ''}</span>` : ''}${limMl ? `<span class="pbk-tag s">ML ${usdK(limMl)}${mg.ml && mg.ml.limUp ? ' ↑' : ''}</span>` : ''}</div>` : '';
+        const gNews = (B.news || []).filter(n => n && (n[3] === g.away || n[3] === g.home)).slice(0, 6);
+        const newsStrip = gNews.length ? `<div class="glk-inj"><span>Wire events:</span>${gNews.map(n => `<span class="pbk-tag s"><b>${clock(n[0])}</b> · ${esc(n[3])} ${esc(n[2])} ${esc(n[5] || '')}</span>`).join('')}</div>` : '';
+        tabBody = limBadges + lvChartHost(gid) + newsStrip;
+      } else if (xtab === 'signals'){
+        const barRow = x => { const w = Math.min(50, Math.abs(x.v) * 50); return `<div class="lw-sg" title="${esc(x.tip)}"><span>${esc(x.k)}</span><div class="lw-bar"><i style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${w}%;background:${x.v < 0 ? ac : hcl}"></i></div><span class="num">${esc(x.tiny)}</span></div>`; };
+        const voteBars = VOTE.map(barRow).join('');
+        const ctxBars = CTX.length ? `<div class="lw-ctxdiv">Wallet context (not counted in lean)</div>${CTX.map(barRow).join('')}` : '';
+        const totSub = totLean ? ` · Total: ${totLean.side} (${totLean.items.map(i => i.k).join(', ')})` : '';
+        const sh = SIG.length ? `<section class="lw-sh"><div class="lw-vh"><span class="lw-vd ${vcls}" title="Context only. Voting signals must clear noise floors; Polymarket wallets are shown separately and never counted.">Market lean: ${esc(verdict)} ${mgPill(mg.sp)}</span><small>${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}${oppN ? ' (3-to-1 majority)' : ''}${esc(totSub)}. Context, not a bet.</small></div>
+          <div class="lw-dvh"><span></span><span><span style="color:${ac}">← ${esc(g.away)}</span><span style="color:${hcl}">${esc(g.home)} →</span></span><span></span></div>${voteBars}${ctxBars}</section>` : '<section class="lw-sh"><p class="muted" style="margin:0">No market lean signals posted yet.</p></section>';
+        const kr = (cls, tag, title, sub, dots) => `<div class="lw-kr"><span class="lw-tag ${cls}">${tag}</span><div class="lw-kb"><b>${title}</b><small>${sub}</small></div>${dots || ''}</div>`;
+        const kdots = VOTE.length ? `<span class="lw-kd" title="${agreeN} of ${VOTE.length} voting signals agree">${VOTE.map(x => `<i class="${dir && x.vote === dir ? 'on' : ''}"></i>`).join('')}</span>` : '';
+        const keyRows = [];
+        if (opp.top && (opp.top.tier === 'stale' || opp.top.tier === 'stale1')){
+          const s = opp.top;
+          keyRows.push(kr('t-stale', s.tag, `${esc(s.venue)} ${esc(xSide(s, g))} ${esc(oppPx(s))} (${s.gapPts.toFixed(1)} pts behind)`, `Pinnacle moved ${s.pinFrom} → ${s.pinTo} and ${s.agree} books followed. Untested rule (context only) — verify live on book${s.ageMin != null ? ` (unchanged ${s.ageMin}m)` : ''}.`));
+        } else if (opp.top && opp.top.tier === 'dual'){
+          const d = opp.top;
+          keyRows.push(kr('t-watch', '2-REF +EV', `${esc(d.venue)} ${esc(xSide(d, g))} ${esc(oppPx(d))} (+${(d.ev * 100).toFixed(1)}%)`, `Beats both ${esc(d.refs.join(' and '))} (within 4 pts of each other).${d.aboveFloor ? ' Clears 55% game floor.' : ' Under 55% game price floor — monitor.'}`));
+        } else if (opp.top && opp.top.tier === 'lag'){
+          const l = opp.top;
+          keyRows.push(kr('t-shop', 'EXCH LAG', `Novig ${esc(xSide(l, g))} at ${esc(oppPx(l))} (+${(l.ev * 100).toFixed(1)}% net)`, `Pinnacle fair moved +${(l.pMove * 100).toFixed(1)} pts in 4h while Novig stayed flat (${usdK(l.depth)} deep, after est. taker fee). Monitor · context only.`));
+        } else if (opp.shop && opp.shop.ev >= .02){
+          keyRows.push(kr('t-shop', '1-REF', `${esc(lvAbbr(opp.shop.venue))} beats Pinnacle by ${pc(opp.shop.ev, 1)}`, `${esc(xSide(opp.shop, g))} against Pinnacle fair alone (no second exchange confirmation). Context, not a pick.`));
+        }
+        if (mg.sp && mg.sp.letter !== 'D') keyRows.push(kr(mg.sp.letter === 'A' || mg.sp.letter === 'B' ? 't-watch' : 't-lean', `MOVE ${mg.sp.letter}`, `Spread moved ${mg.sp.cPts ? Math.abs(mg.sp.cPts).toFixed(1) + ' pts' : Math.abs(mg.sp.pts).toFixed(1) + '%'} to ${esc(mg.sp.team)}`, `24h Pinnacle move (${lvF1(mg.sp.from)} → ${lvF1(mg.sp.to)})${mg.sp.limUp ? ' · limit raised' : ''}.`));
+        if (mg.tot && mg.tot.letter !== 'D') keyRows.push(kr(mg.tot.letter === 'A' || mg.tot.letter === 'B' ? 't-watch' : 't-lean', `TOT ${mg.tot.letter}`, `Total moved ${mg.tot.cPts ? Math.abs(mg.tot.cPts).toFixed(1) + ' pts' : Math.abs(mg.tot.pts).toFixed(1) + '%'} ${esc(mg.tot.label)}`, `24h Pinnacle move (${mg.tot.from.toFixed(1)} → ${mg.tot.to.toFixed(1)})${mg.tot.limUp ? ' · limit raised' : ''}.`));
+        if (pinUnder) keyRows.push(kr('t-shadow', 'PIN U', `Pinnacle total dropped ${pinUnder.drop.toFixed(1)} pts (${pinUnder.openT.toFixed(1)} → ${pinUnder.curT.toFixed(1)})`, pinUnder.best ? `Best US under: ${esc(pinUnder.best.venue)} U ${pinUnder.best.line.toFixed(1)} (${lvPx(pinUnder.best.price)}). Shadow forward test — context only, not a bet.` : 'No US book currently at -115 or better on the current total. Shadow forward test — context only.'));
+        if (VOTE.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two market signals have posted.'));
+        else if (verdict === 'Mixed') keyRows.push(kr('t-wait', 'WAIT', 'Signals disagree', `${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. A split is no lean.`, kdots));
+        else if (agreeN >= 2) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${VOTE.length} signals point to ${esc(ln.team)}`, `${oppN ? 'One opposing signal. ' : ''}Pinnacle, Kalshi big tickets, Novig and money splits (6+ pts). Wallets stay context only.`, kdots));
+        else if (agreeN === 1) keyRows.push(kr('t-quiet', 'MILD', `1 signal points to ${esc(ln.team)}`, 'Only one signal cleared its threshold; wait for a second confirmation.', kdots));
+        else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has cleared its noise threshold.'));
+        if (totLean) keyRows.push(kr('t-lean', 'TOTAL', `Total leans ${esc(totLean.side)}`, totLean.items.map(i => `${i.k}: ${i.txt}`).join(' · ')));
+        if (bigGap) keyRows.push(kr('t-avoid', 'MODEL', `Vault spread differs by ${fmt(Math.abs(dS))} pts (context only)`, esc(bgCopy) + '.'));
+        if (behind.length) keyRows.push(kr('t-avoid', 'AVOID', `${behind.map(b => esc(lvAbbr(b.n))).join(', ')} ${behind.length === 1 ? 'is' : 'are'} stale`, 'Off-market on the wrong side or feed lag. Dashed lines on the chart.'));
+        const keyBox = `<section class="lw-key"><div class="lw-kh"><span>Signal board</span><small>opportunity &amp; market read</small></div>${keyRows.join('')}<p class="lw-kf">Price dislocation beats chasing moved lines. Stale line, Exch lag &amp; Pin U are shadow/untested rules (context only); copying wallets lost money in our tests.</p></section>`;
+        // Injury chips combining Vault point-impact players + rotation outs
+        const vInj = V ? [g.away, g.home].flatMap(t => (V.inj[t].who || []).map(x => {
+          const nm = nameOf(B, x.pid), isOut = /^(Out|Inactive|Doubtful)/.test(x.st);
+          const ptsTxt = x.inRot && x.pts >= .05 ? ` · ${fmt(x.pts)} pts` : '';
+          return `<span class="pbk-tag s ${isOut ? 'x' : 'a'}" title="${esc(t)} ${esc(nm)}: ${esc(x.st)}${ptsTxt}">${esc(t)} ${esc(last(nm))} · ${esc(x.st)}${ptsTxt}</span>`;
+        })) : rotOuts.map(x => `<span class="pbk-tag s x">${esc(x.team)} ${esc(x.nm)} · ${esc(x.st)}</span>`);
+        const injStrip = `<div class="glk-inj"><span>Reported injuries:</span>${vInj.length ? vInj.join('') : '<span class="pbk-tag g s">No rotation players listed Out/Q</span>'}</div>`;
+        tabBody = `<div class="glk-sgrid">${sh}${keyBox}</div>${injStrip}${spot}${vaultMoves}`;
+      } else {
+        // Tempo & Form cards + 3-column Exchange & Flow
+        const tmCard = (abbr, t) => `<div class="glk-tmc"><div class="glk-tmch"><span style="display:inline-flex;align-items:center;gap:7px">${lgImg(abbr, 20)}<b>${esc(abbr)} · ${esc(tn(abbr))}</b></span>${t.rec ? `<span class="pbk-tag s">L10: ${esc(t.rec)}</span>` : ''}</div>
+          <div class="glk-tmst"><div><small>L10 Pace</small><b>${t.paceRk ? `#${t.paceRk}` : '-'}${t.paceVal ? ` <span class="muted" style="font-weight:400;font-size:11px">${t.paceVal.toFixed(1)}</span>` : ''}</b></div>
+            <div><small>L10 Def Rtg</small><b style="color:${t.defRk && t.defRk <= 6 ? 'var(--up)' : t.defRk && t.defRk >= 25 ? 'var(--down)' : 'var(--fg)'}">${t.defRk ? `#${t.defRk}` : '-'}${t.defVal ? ` <span class="muted" style="font-weight:400;font-size:11px">${t.defVal.toFixed(1)}</span>` : ''}</b></div>
+            <div><small>L10 PPG / Opp</small><b>${t.ppg != null ? `${t.ppg} / ${t.opp}` : '-'}</b></div>
+            <div><small>L10 Avg Total</small><b>${t.avgTot != null ? t.avgTot : (t.sznDefRk ? `Szn Def #${t.sznDefRk}` : '-')}</b></div></div></div>`;
+        const F = (o && o.flow) || {};
+        const spl = Object.entries(mk.splits || {}).filter(([, v]) => v && (v[0] || v[1])), SPK = {spread: `${g.home} spread`, total: 'Over', moneyline: `${g.home} ML`};
+        const nvBox = `<div class="glk-exb"><h4>Novig book (bid / ask &amp; depth)</h4>
+          ${nvM ? `<div class="glk-exr"><span>${esc(g.home)} ML</span><span><b>${Math.round(nvM.bid * 100)}¢ / ${Math.round(nvM.ask * 100)}¢</b> · ${usdK(nvM.depth)}</span></div>` : ''}
+          ${nvS && nvS.line != null ? `<div class="glk-exr"><span>${esc(g.home)} ${lvF1(nvS.line)}</span><span><b>${Math.round(nvS.bid * 100)}¢ / ${Math.round(nvS.ask * 100)}¢</b> · ${usdK(nvS.depth)}</span></div>` : ''}
+          ${nvT ? `<div class="glk-exr"><span>Total ${nvT.k}</span><span><b>${Math.round(nvT.bid[0] * 100)}¢ / ${Math.round(nvT.ask[0] * 100)}¢</b> · ${usdK(nvT.depth)}</span></div>` : ''}
+          ${NV ? `<div class="glk-exr muted"><span>Resting orders (${NV.n} mkts)</span><span>${usdK(NV.rest)}</span></div>` : '<p class="muted" style="margin:4px 0;font-size:12px">No Novig quotes posted yet.</p>'}</div>`;
+        const flowBox = `<div class="glk-exb"><h4>24h flow &amp; public splits</h4>
+          ${F.kalVol ? `<div class="glk-exr"><span>Kalshi big ($500+)</span><span><b>${usdK(F.kal || 0)}</b> <span class="muted">(${usdK(F.kalVol)} vol)</span></span></div>` : ''}
+          ${F.sharp != null ? `<div class="glk-exr"><span>Polymarket past winners</span><span><b>${usdK(F.sharp)} ${F.sharp < 0 ? g.away : g.home}</b> <span class="muted">ctx</span></span></div>` : ''}
+          ${spl.length ? spl.map(([k, [b, m]]) => `<div class="glk-exr"><span>${esc(SPK[k] || k)}</span><span><b>${b}%</b> bets · <b>${m}%</b> $</span></div>`).join('') : '<p class="muted" style="margin:4px 0;font-size:12px">Splits post closer to tip.</p>'}</div>`;
+        const allTk = [
+          ...((o && o.tickets) || []).map(x => ({t: x[0], ven: x[1], desc: `${x[7] ? x[7] + ' ' : ''}${xSide({m: x[2], side: x[3], line: x[8]}, g)} at ${Math.round(x[5] * 100)}¢`, usd: x[4]})),
+          ...((nf && nf.T) || []).map(x => ({t: x.t, ven: 'Novig', desc: `${x.on} at ${Math.round(x.px * 100)}¢`, usd: x.usd}))
+        ].sort((a, b) => b.t - a.t).slice(0, 5);
+        const tkBox = `<div class="glk-exb"><h4>Largest recent tickets</h4>${allTk.length ? allTk.map(x => `<div class="glk-exr"><span class="muted">${clock(x.t)}</span><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(x.ven)}</b> ${esc(x.desc)}</span><b>${usdK(x.usd)}</b></div>`).join('') : '<p class="muted" style="margin:4px 0;font-size:12px">No large tickets logged yet.</p>'}
+          <p class="muted" style="margin:8px 0 0;font-size:11.5px">Context only — team form and wallet flow never feed bet gates.</p></div>`;
+        tabBody = `<div class="glk-mgrid">${tmCard(g.away, tempoA)}${tmCard(g.home, tempoH)}</div><div class="glk-exg">${nvBox}${flowBox}${tkBox}</div>`;
+      }
+
+      const limNote = lims ? ` · Pinnacle limits: Spread ${usdK(limSp || 0)} · Total ${usdK(limTot || 0)}` : '';
+      xpHtml = `<div class="glk-xp" role="region" aria-label="${esc(g.away)} at ${esc(g.home)} details"><div class="glk-xpin">
+        ${sumStripHtml}
+        <section class="glk-hr">
+          <div class="glk-xtabs" role="tablist" style="--i:${xIdx}"><span class="glk-xpill" aria-hidden="true"></span>
+            ${xtabs.map(([k, l, sub]) => `<button type="button" role="tab" data-glxtab="${k}" data-g="${gid}" aria-selected="${xtab === k}" class="${xtab === k ? 'on' : ''}"><small>${esc(sub)}</small><b>${esc(l)}</b></button>`).join('')}
+          </div>
+          <div class="glk-xbar"><p class="glk-xnote">${esc(asof || 'Pinnacle benchmark')}${esc(limNote)}</p><p class="glk-xhint"><kbd>J</kbd><kbd>K</kbd> next or previous &nbsp;<kbd>Esc</kbd> close</p>
+            <div class="glk-xacts"><button type="button" class="glk-xw${watched ? ' on' : ''}" data-glstar="${gid}" aria-pressed="${watched}">${watched ? '★ Watching' : '☆ Watch'}</button>
+              <button type="button" class="glk-xgo" data-goprops="${gid}">Player props${nProps ? ` <em>${nProps}</em>` : ''} →</button></div></div>
+          <div>${tabBody}</div>
+        </section></div></div>`;
     }
-    if (mg.sp && mg.sp.letter !== 'D') keyRows.push(kr(mg.sp.letter === 'A' || mg.sp.letter === 'B' ? 't-watch' : 't-lean', `MOVE ${mg.sp.letter}`, `Spread moved ${mg.sp.cPts ? Math.abs(mg.sp.cPts).toFixed(1) + ' pts' : Math.abs(mg.sp.pts).toFixed(1) + '%'} to ${esc(mg.sp.team)}`, `24h Pinnacle move (${lvF1(mg.sp.from)} → ${lvF1(mg.sp.to)})${mg.sp.limUp ? ' · limit raised' : ''}.`));
-    if (mg.tot && mg.tot.letter !== 'D') keyRows.push(kr(mg.tot.letter === 'A' || mg.tot.letter === 'B' ? 't-watch' : 't-lean', `TOT ${mg.tot.letter}`, `Total moved ${mg.tot.cPts ? Math.abs(mg.tot.cPts).toFixed(1) + ' pts' : Math.abs(mg.tot.pts).toFixed(1) + '%'} ${esc(mg.tot.label)}`, `24h Pinnacle move (${mg.tot.from.toFixed(1)} → ${mg.tot.to.toFixed(1)})${mg.tot.limUp ? ' · limit raised' : ''}.`));
-    if (pinUnder) keyRows.push(kr('t-shadow', 'PIN U', `Pinnacle total dropped ${pinUnder.drop.toFixed(1)} pts (${pinUnder.openT.toFixed(1)} → ${pinUnder.curT.toFixed(1)})`, pinUnder.best ? `Best US under: ${esc(pinUnder.best.venue)} U ${pinUnder.best.line.toFixed(1)} (${lvPx(pinUnder.best.price)}). Shadow forward test — context only, not a bet.` : 'No US book currently at -115 or better on the current total. Shadow forward test — context only.'));
-    if (VOTE.length < 2) keyRows.push(kr('t-wait', 'EARLY', 'Too soon to read', 'Fewer than two market signals have posted.'));
-    else if (verdict === 'Mixed') keyRows.push(kr('t-wait', 'WAIT', 'Signals disagree', `${nA} toward ${esc(g.away)}, ${nH} toward ${esc(g.home)}. A split is no lean.`, kdots));
-    else if (agreeN >= 2) keyRows.push(kr(agreeN >= 3 ? 't-watch' : 't-lean', agreeN >= 3 ? 'WATCH' : 'LEAN', `${agreeN} of ${VOTE.length} signals point to ${esc(ln.team)}`, `${oppN ? 'One opposing signal. ' : ''}Pinnacle, Kalshi big tickets, Novig and money splits (6+ pts). Wallets stay context only.`, kdots));
-    else if (agreeN === 1) keyRows.push(kr('t-quiet', 'MILD', `1 signal points to ${esc(ln.team)}`, 'Only one signal cleared its threshold; wait for a second confirmation.', kdots));
-    else keyRows.push(kr('t-quiet', 'QUIET', 'Nothing is moving', 'No signal has cleared its noise threshold.'));
-    if (totLean) keyRows.push(kr('t-lean', 'TOTAL', `Total leans ${esc(totLean.side)}`, totLean.items.map(i => `${i.k}: ${i.txt}`).join(' · ')));
-    if (bigGap) keyRows.push(kr('t-avoid', 'MODEL', `Vault spread differs by ${fmt(Math.abs(dS))} pts (context only)`, esc(bgCopy) + '.'));
-    if (behind.length) keyRows.push(kr('t-avoid', 'AVOID', `${behind.map(b => esc(lvAbbr(b.n))).join(', ')} ${behind.length === 1 ? 'is' : 'are'} stale`, 'Off-market on the wrong side or feed lag. Dashed lines on the chart.'));
-    const keyBox = `<section class="lw-key"><div class="lw-kh"><span>Signal board</span><small>opportunity &amp; market read</small></div>${keyRows.join('')}<p class="lw-kf">Price dislocation beats chasing moved lines. Stale line, Exch lag &amp; Pin U are shadow/untested rules (context only); copying wallets lost money in our tests.</p></section>`;
-    const sumSpread = hs != null ? `${esc(spTxt(g, hs))}<small>${spOpen != null ? (mvS ? `<b>${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}</b>` : 'unmoved') : ''}</small>` : '<span class="muted">n/a</span>';
-    const sumTotal = tt != null ? `${fmt(tt)}<small>${toOpen != null ? (mvT ? `<b>${mvT > 0 ? 'up' : 'down'} ${Math.abs(mvT).toFixed(1)}</b>` : 'unmoved') : ''}</small>` : '<span class="muted">n/a</span>';
-    const sumWin = hw != null ? `<div class="lw-split"><i style="width:${(1 - hw) * 100}%;background:${ac}"></i><i style="width:${hw * 100}%;background:${hcl}"></i></div><div class="lw-wl"><span>${esc(g.away)} ${Math.round((1 - hw) * 100)}</span><span>${Math.round(hw * 100)} ${esc(g.home)}</span></div>` : '<span class="muted">n/a</span>';
-    const sumBest = bm === 't'
-      ? (bTo && bTu ? `<span>O ${bTo.t.l.toFixed(1)} ${lvPx(bTo.t.o)}<em>${esc(lvAbbr(bTo.n))}</em></span><span>U ${bTu.t.l.toFixed(1)} ${lvPx(bTu.t.u)}<em>${esc(lvAbbr(bTu.n))}</em></span>` : '<span class="muted">No US total</span>')
-      : bm === 'm'
-      ? (bMa && bMh ? `<span>${esc(g.away)} ${lvPx(bMa.m.a)}<em>${esc(lvAbbr(bMa.n))}</em></span><span>${esc(g.home)} ${lvPx(bMh.m.h)}<em>${esc(lvAbbr(bMh.n))}</em></span>` : '<span class="muted">No US ML</span>')
-      : (bSa && bSh ? `<span>${esc(g.away)} ${lvF1(-bSa.s.l)} ${lvPx(bSa.s.a)}<em>${esc(lvAbbr(bSa.n))}</em></span><span>${esc(g.home)} ${lvF1(bSh.s.l)} ${lvPx(bSh.s.h)}<em>${esc(lvAbbr(bSh.n))}</em></span>` : '<span class="muted">No US book</span>');
-    const pips = VOTE.map(x => `<i title="${esc(x.k)}: ${esc(x.tiny)}${x.vote ? '' : ' (below vote floor)'}"><b style="${x.v < 0 ? 'right:50%' : 'left:50%'};width:${Math.min(50, Math.abs(x.v) * 50)}%;background:${x.v < 0 ? ac : hcl};opacity:${x.vote ? 1 : .4}"></b></i>`).join('');
-    const totTag = totLean ? `<span class="lw-totl" title="Total market lean: ${esc(totLean.items.map(i => i.k + ' ' + i.txt).join(', '))}">Tot: ${esc(totLean.side)}${mg.tot && mg.tot.letter !== 'D' ? ' ' + mg.tot.letter : ''}${pinUnder ? ' · Pin U' : ''}</span>` : (pinUnder ? `<span class="lw-totl" title="Pinnacle total dropped ${pinUnder.drop.toFixed(1)} pts (shadow · context only)">Pin U -${pinUnder.drop.toFixed(1)}</span>` : '');
-    return `<article class="lw${ro ? ' open' : ''}" id="sg-${gid}" style="--a:${ac};--h:${hcl}"><button class="lw-b" type="button" data-lrow="${gid}" aria-expanded="${ro}">
-      <div class="lw-t">${clock(g.tip)}<small>${etFmt(g.tip, {weekday: 'short'})} ${TZL}</small></div><div class="lw-m"><div class="lw-mt">${lgImg(g.away, 28)}<b>${esc(g.away)}</b><i>@</i>${lgImg(g.home, 28)}<b>${esc(g.home)}</b></div>${badges ? `<div class="lw-bd">${badges}</div>` : ''}</div>
-      <div class="lw-v">${sumSpread}</div><div class="lw-v">${sumTotal}</div><div class="lw-wn">${sumWin}</div><div class="lw-bs">${sumBest}</div><div class="lw-evc">${sumOpp}</div>
-      <div class="lw-sk">${VOTE.length ? `<span class="lw-vd ${vcls}">${esc(verdict)}${mgPill(mg.sp)}</span><span class="lw-pips">${pips}</span>${totTag}` : '<span class="muted">Early</span>'}</div><span class="lw-chv"></span></button>
-      <div class="lw-dt"><div class="lw-meta">${vaultRow}<span class="lw-meta-r">${asof ? `<span class="lw-asof">${asof}</span>` : ''}<button type="button" class="linkbtn lw-props-go" data-goprops="${gid}">Player props →</button></span></div>${M || c ? `<div class="lw-tiles">${tS}${tT}${tW}</div>` : '<p class="muted lv-none">No book has posted yet.</p>'}
-        <div class="lw-two"><div class="lw-vl">${sh}${keyBox}${spot}${vaultMoves}</div><div class="lw-vl">${ro ? lvChartHost(gid) : ''}</div></div>${board}</div></article>`;
+
+    // Desktop table row (.glk-tr) + mobile card (.glk-crd)
+    const winPctInt = hw != null ? Math.round(hw * 100) : null;
+    const vaultCell = V ? `<div style="font-weight:500;color:var(--k-model)">${esc(spTxt(g, V.spread))}</div><span class="glk-sub${bigGap ? ' warn' : ''}" title="${bigGap ? esc(bgCopy) : 'Context, not a bet'}">${dS != null ? `${Math.abs(dS) < .25 ? 'same' : `${fmt(Math.abs(dS))} vs mkt`}` : 'context'}</span>` : '<span class="muted">-</span>';
+    return `<article class="lw glk-row${ro ? ' open' : ''}" id="sg-${gid}" data-gid="${gid}" style="--a:${ac};--h:${hcl}">
+      <div class="glk-tr">
+        <span class="stk0"><button type="button" class="glk-star pbk-press" data-glstar="${gid}" aria-pressed="${watched}" aria-label="Watch ${esc(g.away)} at ${esc(g.home)}" title="${watched ? 'Watching' : 'Watch game'}">${GLK_IC.star}</button></span>
+        <button type="button" class="stk1 glk-gm" data-lrow="${gid}" aria-expanded="${ro}">
+          <span class="glk-logos">${lgImg(g.away, 22)}${lgImg(g.home, 22)}</span>
+          <span class="glk-gnm"><b>${esc(g.away)}<em>@</em>${esc(g.home)}${rowTag}</b><small>${clock(g.tip)} ${etFmt(g.tip, {weekday: 'short'})}${nProps ? ` · ${nProps} props` : ''}</small></span>
+          <span class="glk-cv">${GLK_IC.chev}</span>
+        </button>
+        <span class="r"><div style="font-weight:500">${hs != null ? esc(spTxt(g, hs)) : '<span class="muted">n/a</span>'}</div><span class="glk-sub${mvS ? ' warn' : ''}">${spOpen != null ? (mvS ? `${mvS > 0 ? '▲' : '▼'} ${Math.abs(mvS).toFixed(1)} to ${esc(mvS > 0 ? g.away : g.home)}` : 'unmoved') : ''}</span></span>
+        <span class="r"><div style="font-weight:500">${tt != null ? fmt(tt) : '<span class="muted">n/a</span>'}</div><span class="glk-sub${mvT && !(tempoA.paceRk && tempoH.paceRk) ? ' warn' : ''}" title="${tempoA.paceRk && tempoH.paceRk ? `L10 Pace ranks: ${g.away} #${tempoA.paceRk}, ${g.home} #${tempoH.paceRk}` : ''}">${esc(paceSub)}</span></span>
+        <span class="r">${winPctInt != null ? `<div class="glk-fr"><i style="--p:${winPctInt}%;--bar-c:${hcl}"></i><span style="font-weight:500">${winPctInt}%</span></div><span class="glk-sub">${esc(g.home)}${K.win != null ? ` · Kal ${Math.round(K.win * 100)}%` : ''}</span>` : '<span class="muted">n/a</span>'}</span>
+        <span>${bestCell}</span>
+        <span>${oppCell}</span>
+        <span class="r">${vaultCell}</span>
+        <span class="m"><div class="glk-mv"><span class="pbk-tag s ${mgTagCls}" title="24h Pinnacle Move Grade ${mgLet}">${mgLet}</span>${limCur ? `<small>${usdK(limCur)}${mgTop && mgTop.limUp ? ' ↑' : ''}</small>` : ''}</div></span>
+        <span><div class="glk-sig">${sigPips}<span>${esc(ln.team || verdict)}</span></div><span class="glk-sub">${esc(sigSub)}</span></span>
+        <span class="m"><span class="glk-hc ${hcCls}" title="${esc(hcTitle)}">${spDiff != null ? `${spDiff >= 0 ? '+' : ''}${spDiff}%` : '-'}</span></span>
+        <span></span>
+      </div>
+      <button type="button" class="glk-crd" data-lrow="${gid}" aria-expanded="${ro}">
+        <span class="c1"><span style="display:flex;align-items:center;gap:9px;min-width:0"><span class="glk-logos">${lgImg(g.away, 22)}${lgImg(g.home, 22)}</span><span class="glk-gnm"><b>${esc(g.away)}<em>@</em>${esc(g.home)}${rowTag}</b><small>${clock(g.tip)} ${etFmt(g.tip, {weekday: 'short'})}${nProps ? ` · ${nProps} props` : ''}</small></span></span>${oppTagHtml}</span>
+        <span class="c2">${bestCell}<span class="glk-cv">${GLK_IC.chev}</span></span>
+        <span class="c3"><span><small>Spread</small><b>${hs != null ? esc(spTxt(g, hs)) : '-'}</b></span><span><small>Total</small><b>${tt != null ? fmt(tt) : '-'}</b></span><span><small>Win</small><b>${winPctInt != null ? `${g.home} ${winPctInt}%` : '-'}</b></span><span><small>Lean</small><b>${esc(ln.team || verdict)}</b></span></span>
+      </button>
+      ${xpHtml}</article>`;
   }
   return `<article class="card sl-card lv-card${sv.bk[gid] ? ' bk' : ''}" id="sg-${gid}"><header class="sl-h"><div class="sl-teams">${lgImg(g.away, 24)}<b>${g.away}</b><small>${esc(tn(g.away))}</small><span>@</span>${lgImg(g.home, 24)}<b>${g.home}</b><small>${esc(tn(g.home))}</small></div>
     <div class="sl-meta">${badges}<span>${etFmt(g.tip, {weekday: 'short'})} ${clock(g.tip)} ${TZL}</span>${asof ? `<span class="lv-asof">${asof}</span>` : ''}</div></header>
@@ -12441,30 +12868,68 @@ function lineCard(g, B, status){
 function lwMetric(g, B, how){                                   // sort keys for the Game Lines list
   const mk = g.mk || {}, o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], P = o && (o.pin || []).filter(p => p[1] != null), p0 = P && P.length ? P[0] : null, c = P && P.length ? P[P.length - 1] : null, M = marketLine(mk), op = mk.open || {};
   const NV = B.novig && B.novig.games && B.novig.games[String(g.id)], nf = NV ? nvFlow(g, B) : null;
+  if (how === 'time') return g.tip || 0;
+  if (how === 'spread'){ const hs = c ? c[1] : M && M.spread; return hs != null ? Math.abs(hs) : -1; }
+  if (how === 'total'){ const tt = c && c[3] != null ? c[3] : M && M.total; return tt != null ? tt : -1; }
+  if (how === 'win'){ const hw = c && c[5] != null ? c[5] : M && M.win; return hw != null ? hw : -1; }
+  if (how === 'vault'){ const V = vaultLine(g, B, statusFromBoard(B)); return V && M && M.spread != null ? Math.abs(V.spread - M.spread) : -1; }
+  if (how === 'split'){ const s = mk.splits && mk.splits.spread; return s && (s[0] || s[1]) ? Math.abs(s[1] - s[0]) : -1; }
   if (how === 'opp'){
     const books = lvBooks(mk), opp = lvOpportunity(g, books, o, NV, lvSharpGame(g), Date.now() / 1000).top;
     if (!opp) return -1e9;
     return opp.rank * 1000 + (opp.gapPts || 0) * 20 + (opp.ev || 0) * 100;
   }
   if (how === 'move'){
+    const mg = lvMoveGrade(g, o), ord = {A: 4, B: 3, C: 2, D: 1};
     const hs = c ? c[1] : M && M.spread, tt = c && c[3] != null ? c[3] : M && M.total;
     const spO = c && p0 && p0[1] != null ? p0[1] : op.spread, toO = c && c[3] != null && p0 && p0[3] != null ? p0[3] : op.total;
-    return (hs != null && spO != null ? Math.abs(hs - spO) : 0) + (tt != null && toO != null ? Math.abs(tt - toO) / 4 : 0);
+    return ((mg.top ? ord[mg.top.letter] || 0 : 0) * 10) + (hs != null && spO != null ? Math.abs(hs - spO) : 0) + (tt != null && toO != null ? Math.abs(tt - toO) / 4 : 0);
   }
   const ln = lvLean(g, mk, o, nf, lvMoveGrade(g, o));
   return ln.agreeN * 10 + ln.str + (ln.totLean ? ln.totLean.n * 2 : 0);
 }
-const lwHead = (bm = 's') => `<div class="lw-hd"><span>Tip</span><span>Game</span><span>Spread</span><span>Total</span><span>Win chance</span><span>${bm === 't' ? 'Best US total' : bm === 'm' ? 'Best US ML' : 'Best US spread'}</span><span>Opportunity</span><span>Market lean</span><span></span></div>`;
-function lvRefresh(gid){ const pick = slateBoard(), B = pick.board, g = [...(B.games || []), ...(B.opening || [])].find(x => String(x.id) === gid), el = $('sg-' + gid); if (g && el){ el.outerHTML = lineCard(g, B, statusFromBoard(B)); lvCharts(); } }
+const lwHead = (bm = 's') => {
+  const cols = [['time', 'Game', 'stk1'], ['spread', 'Spread', 'r'], ['total', 'Total', 'r'], ['win', 'Win prob', 'r'],
+    ['', bm === 't' ? 'Best US total' : bm === 'm' ? 'Best US ML' : 'Best US spread', ''], ['opp', 'Opportunity', ''],
+    ['vault', 'Vault', 'r v'], ['move', 'Move', 'm'], ['lean', 'Signals', ''], ['split', 'Bets / $', 'm']];
+  return `<div class="glk-th"><span class="stk0"></span>${cols.map(([k, l, c]) => k
+    ? `<button type="button" class="${c}${sv.sort === k ? ' on' : ''}" data-lsortcol="${k}">${esc(l)}${sv.sort === k ? `<i aria-hidden="true">${sv.dir > 0 ? '▲' : '▼'}</i>` : ''}</button>`
+    : `<span class="${c}">${esc(l)}</span>`).join('')}<span></span></div>`;
+};
+function lvRefresh(gid){ const pick = slateBoard(), B = pick.board, g = [...(B.games || []), ...(B.opening || [])].find(x => String(x.id) === gid), el = $('sg-' + gid); if (g && el){ el.outerHTML = lineCard(g, B, statusFromBoard(B)); lvCharts(); glkGeo(); } }
 $('sgames').addEventListener('click', e => {
   if (e.target.closest('[data-golines]')){ goView('lines'); return; }
   const gp = e.target.closest('[data-goprops]'); if (gp){ if (window.PBX && PBX.setGame) PBX.setGame(gp.dataset.goprops); goView('propboard'); return; }
+  const st = e.target.closest('[data-glstar]'); if (st){ e.stopPropagation(); const id = st.dataset.glstar; sv.watch.has(id) ? sv.watch.delete(id) : sv.watch.add(id); glkSaveWatch(); renderSlate(); return; }
+  const xt = e.target.closest('[data-glxtab]'); if (xt){ sv.xtab[xt.dataset.g] = xt.dataset.glxtab; lvRefresh(xt.dataset.g); return; }
+  const bv = e.target.closest('[data-glbview]'); if (bv){ sv.bview[bv.dataset.g] = bv.dataset.glbview; lvRefresh(bv.dataset.g); return; }
+  const sc = e.target.closest('[data-lsortcol]'); if (sc){ const k = sc.dataset.lsortcol; if (sv.sort === k) sv.dir = -sv.dir; else { sv.sort = k; sv.dir = k === 'time' ? 1 : -1; } renderSlate(); return; }
+  if (e.target.closest('[data-lreset]')){ sv.lf = 'all'; sv.watchOnly = false; sv.q = ''; renderSlate(); return; }
   const rw = e.target.closest('[data-lrow]'); if (rw){ sv.ro[rw.dataset.lrow] = !sv.ro[rw.dataset.lrow]; lvRefresh(rw.dataset.lrow); return; }
+  const tr = e.target.closest('.glk-tr'); if (tr && !e.target.closest('button,a,input')){ const id = tr.closest('.glk-row').dataset.gid; sv.ro[id] = !sv.ro[id]; lvRefresh(id); return; }
   const m = e.target.closest('[data-lm]'), a = e.target.closest('[data-lall]'), d = e.target.closest('[data-lsd]'), k = e.target.closest('[data-lbk]');
   if (k){ sv.bk[k.dataset.lbk] = !sv.bk[k.dataset.lbk]; lvRefresh(k.dataset.lbk); return; }
   if (m){ sv.mk[m.dataset.g] = m.dataset.lm; lvRefresh(m.dataset.g); }
   else if (a){ sv.all[a.dataset.lall] = !sv.all[a.dataset.lall]; lvRefresh(a.dataset.lall); }
   else if (d){ sv.sd[d.dataset.lsd] = !sv.sd[d.dataset.lsd]; lvRefresh(d.dataset.lsd); } });
+addEventListener('resize', () => { if (view === 'lines') glkGeo(); });
+addEventListener('keydown', e => {
+  if (view !== 'lines' || e.metaKey || e.ctrlKey || e.altKey) return;
+  const tg = e.target; if (tg && /^(input|textarea|select)$/i.test(tg.tagName)) return;
+  if (e.key === '/'){ const q = $('glk-q'); if (q){ e.preventDefault(); q.focus(); } return; }
+  const rows = [...document.querySelectorAll('#sgames .glk-row')]; if (!rows.length) return;
+  const openIds = rows.filter(r => r.classList.contains('open')).map(r => r.dataset.gid);
+  if (e.key === 'Escape' && openIds.length){ for (const id of openIds) sv.ro[id] = false; renderSlate(); }
+  else if (e.key === 'j' || e.key === 'J' || e.key === 'k' || e.key === 'K'){
+    e.preventDefault();
+    const cur = openIds.length ? rows.findIndex(r => r.dataset.gid === openIds[0]) : -1;
+    const step = (e.key === 'j' || e.key === 'J') ? 1 : -1;
+    const next = cur < 0 ? 0 : (cur + step + rows.length) % rows.length;
+    rows.forEach(r => { sv.ro[r.dataset.gid] = false; });
+    const nid = rows[next].dataset.gid; sv.ro[nid] = true; renderSlate();
+    const el = $('sg-' + nid); if (el && el.scrollIntoView) el.scrollIntoView({block: 'nearest'});
+  }
+});
 
 // ── Slate V2 card: who starts, who is out, and how each defense treats the position the starter plays (build_matchups.py: blended, or this season only).
 const ordn = n => { const v = n % 100, a = ['th', 'st', 'nd', 'rd']; return n + (a[(v - 20) % 10] || a[v] || a[0]); };
@@ -12861,6 +13326,8 @@ const sgn = x => `${x >= 0 ? '+' : ''}${fmt(x)}`;
 function renderSlate(){
   const pick = slateBoard(), B = pick.board, now = Date.now() / 1000, lines = view === 'lines';
   if (lines && !SML.tried) lvLoadSharpData();
+  if (lines) glkLoadCtx();
+  $('v-slate').classList.toggle('glk-mode', lines);
   $('mode').innerHTML = pick.mode === 'live' ? liveMode(B)
     : pick.mode === 'snapshot' ? `${pill('idle', 'Snapshot')}<span>Board from ${stamp(B.t)} ${TZL}</span>` : pill('idle', 'No games yet');
   // one-time opening pass (snapshot.py OPENER_PASS_END): games past the 3-day board with lines already posted, here only
@@ -12869,7 +13336,7 @@ function renderSlate(){
   const G = games.filter(g => etDay(g.tip) === sv.day), status = statusFromBoard(B);
   $('sbanner').hidden = !!games.length;
   $('sbanner').innerHTML = `<b>No games on the board yet.</b><span>The recorder lists games within 3 days of tip. ${noGamesWhy()}</span>`;
-  const oppIds = new Set(), moveIds = new Set(), b2bIds = new Set();
+  const oppIds = new Set(), moveIds = new Set(), b2bIds = new Set(), injIds = new Set();
   if (lines){
     for (const g of G){
       const gid = String(g.id), o = B.sharp && B.sharp.games && B.sharp.games[gid], NV = B.novig && B.novig.games && B.novig.games[gid];
@@ -12879,34 +13346,49 @@ function renderSlate(){
       if (mg && mg.top && (mg.top.letter === 'A' || mg.top.letter === 'B')) moveIds.add(gid);
       const V = vaultLine(g, B, status);
       if (V && (V.ba || V.bh)) b2bIds.add(gid);
+      const hasRotOut = (B.outs || []).some(x => (x[1] === g.away || x[1] === g.home) && (() => { const T = D.teams[x[1]], pl = T && T.players && T.players.find(p => p.id === +x[0]); return pl && hMin(pl) >= 15; })());
+      if (hasRotOut) injIds.add(gid);
     }
   }
-  const fChips = lines ? `<div class="lw-filt" id="lfilt" role="group" aria-label="Filter games">${[
-    ['all', 'All', G.length],
-    ['opp', 'Has opportunity', oppIds.size],
-    ['move', 'Moved A/B', moveIds.size],
-    ['b2b', 'B2B', b2bIds.size]
-  ].map(([k, l, n]) => `<button type="button" data-lf="${k}" aria-pressed="${sv.lf === k}">${l}<i>${n}</i></button>`).join('')}</div>` : '';
-  $('sdays').innerHTML = days.length ? `<div class="seg" id="sday">${days.map(d => { const n = games.filter(g => etDay(g.tip) === d).length;
-    return `<button type="button" data-d="${d}" aria-pressed="${d === sv.day}">${slDay(games.find(g => etDay(g.tip) === d).tip)} · ${n}</button>`; }).join('')}</div>${lines ? `<div class="seg" id="lmkt" role="group" aria-label="Best US column market">${[['s', 'Spread'], ['t', 'Total'], ['m', 'ML']].map(([k, l]) => `<button type="button" data-lbm="${k}" aria-pressed="${(sv.bm || 's') === k}">${l}</button>`).join('')}</div><div class="seg" id="lsort" role="group" aria-label="Sort">${[['time', 'By time'], ['opp', 'Best opportunity'], ['move', 'Biggest move'], ['lean', 'Market lean']].map(([k, l]) => `<button type="button" data-ls="${k}" aria-pressed="${sv.sort === k}">${l}</button>`).join('')}</div>${fChips}` : MU && MU.now ? `<div class="seg" id="sdv" role="group" aria-label="Defense by position">${[['blend', 'Blended', `${MU.season}: each team's weight on this season is its games played out of games + ${MU.anchor}`], ['now', 'This season', `${MU.now.season} games only (${MU.now.games[0]} to ${MU.now.games[1]} a team so far). Noisier this early`]].map(([k, l, tip]) => `<button type="button" data-dv="${k}" aria-pressed="${sv.dv === k}" title="${esc(tip)}">${l}</button>`).join('')}</div>` : ''}` : '';
+  const qFocused = document.activeElement && document.activeElement.id === 'glk-q';
+  const qSel = qFocused ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
+  if (lines && days.length){
+    const nWatchDay = G.filter(g => sv.watch.has(String(g.id))).length;
+    const anyOpen = G.some(g => sv.ro[String(g.id)]);
+    const fLabels = {opp: 'Has opportunity', move: 'Moved A/B', inj: 'Key outs', b2b: 'B2B'};
+    const actChips = [];
+    if (sv.lf !== 'all') actChips.push(['lf', fLabels[sv.lf] || sv.lf]);
+    if (sv.watchOnly) actChips.push(['watch', 'Watching only']);
+    if (sv.q.trim()) actChips.push(['q', `Team: "${sv.q.trim()}"`]);
+    $('sdays').innerHTML = `
+      <div class="glk-tabs" id="lmkt" role="group" aria-label="Best US column market">${[['s', 'Spread'], ['t', 'Total'], ['m', 'Moneyline']].map(([k, l]) => `<button type="button" data-lbm="${k}" class="${(sv.bm || 's') === k ? 'on' : ''}" aria-pressed="${(sv.bm || 's') === k}">${l}</button>`).join('')}<i class="ul" aria-hidden="true"></i></div>
+      <div class="glk-games">
+        <div class="glk-ggrp" id="sday" role="group" aria-label="Slate day">${days.map(d => { const dg = games.filter(g => etDay(g.tip) === d), np = dg.reduce((s, g) => s + (B.props || []).filter(p => String(p.g) === String(g.id)).length, 0);
+          return `<button type="button" data-d="${d}" aria-pressed="${d === sv.day}"><div><b>${slDay(dg[0].tip)}</b><small>${dg.length} ${dg.length === 1 ? 'game' : 'games'}${np ? ` · ${np} props` : ''}</small></div></button>`; }).join('')}</div>
+        <span class="glk-sep" aria-hidden="true"></span>
+        <div class="glk-ggrp" id="lfilt" role="group" aria-label="Filter games">${[['all', 'All', G.length], ['opp', 'Has opportunity', oppIds.size], ['move', 'Moved A/B', moveIds.size], ['inj', 'Key outs', injIds.size], ['b2b', 'B2B', b2bIds.size]].map(([k, l, n]) => `<button type="button" data-lf="${k}" aria-pressed="${sv.lf === k}"><span>${l}</span><i>${n}</i></button>`).join('')}</div>
+      </div>
+      <div class="glk-tool">
+        <div>
+          <div class="glk-sort" id="lsort" role="group" aria-label="Sort">${[['time', 'By time'], ['opp', 'Best opportunity'], ['move', 'Biggest move'], ['lean', 'Market lean'], ['vault', 'Vault gap']].map(([k, l]) => `<button type="button" data-ls="${k}" aria-pressed="${sv.sort === k}">${l}</button>`).join('')}</div>
+          <label class="pbk-btn pbk-find">${GLK_IC.find}<input id="glk-q" type="search" placeholder="Find a team" autocomplete="off" value="${esc(sv.q)}" aria-label="Find a team"><kbd aria-hidden="true">/</kbd></label>
+        </div>
+        <div>
+          <button type="button" class="pbk-btn wt pbk-press" data-lwatch="1" aria-pressed="${sv.watchOnly}" title="Show only watched games">${GLK_IC.star}Watching${nWatchDay ? ` ${nWatchDay}` : ''}</button>
+          <button type="button" class="pbk-btn pri pbk-press" data-lexpand="1">${anyOpen ? 'Collapse open' : 'Expand first'}</button>
+        </div>
+      </div>
+      ${actChips.length ? `<div class="glk-chips">${actChips.map(([k, l]) => `<button type="button" data-lclr="${k}">${esc(l)} <span aria-hidden="true">✕</span></button>`).join('')}${actChips.length > 1 ? '<button type="button" class="clr" data-lreset="1">Clear all</button>' : ''}</div>` : ''}`;
+  } else {
+    $('sdays').innerHTML = days.length ? `<div class="seg" id="sday">${days.map(d => { const n = games.filter(g => etDay(g.tip) === d).length;
+      return `<button type="button" data-d="${d}" aria-pressed="${d === sv.day}">${slDay(games.find(g => etDay(g.tip) === d).tip)} · ${n}</button>`; }).join('')}</div>${MU && MU.now ? `<div class="seg" id="sdv" role="group" aria-label="Defense by position">${[['blend', 'Blended', `${MU.season}: each team's weight on this season is its games played out of games + ${MU.anchor}`], ['now', 'This season', `${MU.now.season} games only (${MU.now.games[0]} to ${MU.now.games[1]} a team so far). Noisier this early`]].map(([k, l, tip]) => `<button type="button" data-dv="${k}" aria-pressed="${sv.dv === k}" title="${esc(tip)}">${l}</button>`).join('')}</div>` : ''}` : '';
+  }
   $('sdays').parentElement.hidden = !days.length;
-  // KPIs over the chosen day
+  // KPIs over the chosen day (shown on Slate; Game Lines uses the compact 5-cell bottom footer bar matching Player Props)
   const kpi = (label, icon, val, hint) => `<section class="card kpi"><div class="card-h"><h2>${label}</h2>${icon}</div><div class="card-b"><p class="val">${val}</p><p class="hint">${hint}</p></div></section>`;
   const vs = G.map(g => ({g, V: vaultLine(g, B, status), M: marketLine(g.mk)}));
-  const gaps = vs.filter(x => x.V && x.M && x.M.spread != null).map(x => ({...x, d: x.V.spread - x.M.spread})).sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
   const b2b = vs.flatMap(x => x.V ? [x.V.ba ? x.g.away : null, x.V.bh ? x.g.home : null].filter(Boolean) : []);
-  const reg = G.filter(g => g.season_type >= 2).length, top = gaps[0];
-  const lean = G.map(g => {
-    const o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], NV = B.novig && B.novig.games && B.novig.games[String(g.id)], nf = NV ? nvFlow(g, B) : null;
-    const mg = lvMoveGrade(g, o), ln = lvLean(g, g.mk || {}, o, nf, mg);
-    if (ln.agreeN < 2) return null;
-    return {g, team: ln.team, n: ln.agreeN, of: ln.VOTE.length, oppN: ln.oppN, names: ln.VOTE.filter(x => x.vote === ln.dir).map(x => x.k), str: ln.str, mg: mg.sp && mg.sp.letter !== 'D' ? mg.sp.letter : null};
-  }).filter(Boolean).sort((a, b) => b.n - a.n || (a.oppN - b.oppN) || b.str - a.str)[0];
-  const topOpp = lines ? G.map(g => {
-    const o = B.sharp && B.sharp.games && B.sharp.games[String(g.id)], NV = B.novig && B.novig.games && B.novig.games[String(g.id)];
-    const x = lvOpportunity(g, lvBooks(g.mk || {}), o, NV, lvSharpGame(g), now).top;
-    return x && x.rank >= 2 ? {g, x} : null;
-  }).filter(Boolean).sort((a, b) => (b.x.rank - a.x.rank) || ((b.x.gapPts || 0) - (a.x.gapPts || 0)) || ((b.x.ev || 0) - (a.x.ev || 0)))[0] : null;
+  const reg = G.filter(g => g.season_type >= 2).length;
   const svk = () => {
     const sides = G.flatMap(g => [g.away, g.home].map(t => svSide(t, t === g.away ? g.home : g.away, g, B, status)));
     const out = sides.flatMap(x => (x.hurt || []).filter(h => /^(Out|Inactive)/.test(h.v) && h.m >= 15)), best = sides.flatMap(x => x.notes).filter(n => n.soft).sort((a, b) => a.x - b.x || hMin(b.p) - hMin(a.p))[0];
@@ -12916,23 +13398,45 @@ function renderSlate(){
       kpi('Softest matchup', ICON.pts, best ? esc(last(best.p.name)) : 'None stands out', best ? `${best.slot} vs ${best.opp}: ${esc(muWords(best.opp, best.slot, best.s, best.r))}. Context, not a bet` : 'No starter faces a top-5 soft spot') +
       kpi('Back-to-backs', ICON.edit, `${b2b.length}`, b2b.length ? `${b2b.join(', ')} · ${MS.game.P.B2B} pts each in the Vault line` : 'Nobody on the second night');
   };
-  const oppKpiVal = topOpp ? `${esc(topOpp.x.tag)}` : 'No sharp edge';
-  const oppKpiHint = topOpp ? `${esc(lvAbbr(topOpp.x.venue))} ${esc(xSide(topOpp.x, topOpp.g))} (${topOpp.g.away} @ ${topOpp.g.home})${topOpp.x.gapPts ? ` · +${topOpp.x.gapPts.toFixed(1)} pts behind move` : ` · +${(topOpp.x.ev * 100).toFixed(1)}% EV`}. ${topOpp.x.untested ? 'Untested rule · context only.' : 'Confirmed by two references.'}` : 'No US book has a stale line, 2-ref +EV, or exchange lag right now.';
-  $('skpis').innerHTML = !G.length ? '' : !lines ? svk() :
-    kpi('Games', ICON.clock, `${G.length}`, `${reg ? `${reg} regular season` : ''}${reg && G.length - reg ? ' · ' : ''}${G.length - reg ? `${G.length - reg} preseason` : ''}${b2b.length ? ` · ${b2b.length} B2B (${b2b.join(', ')})` : ''}`) +
-    kpi('Top opportunity', ICON.star, oppKpiVal, oppKpiHint) +
-    kpi('Strongest market lean', ICON.edit, lean ? `${lean.team}${lean.mg ? ` (${lean.mg})` : ''}` : 'No clear lean', lean ? `${lean.n} of ${lean.of} voting signals point to ${lean.team} in ${lean.g.away} @ ${lean.g.home}: ${lean.names.join(', ')}.${lean.oppN ? ' 1 disagrees.' : ''} Context, not a bet.` : 'Needs two signals above their noise floor to agree (Pinnacle, Kalshi big, Novig, or 6+ pt money split).') +
-    kpi('Biggest Vault gap', ICON.pts, top ? `${fmt(Math.abs(top.d))} pts` : 'n/a', top ? `${top.g.away} @ ${top.g.home}: Vault leans ${top.d < 0 ? top.g.home : top.g.away}. Context, not a bet` : reg ? 'Needs a posted spread' : 'No Vault line in preseason');
+  $('skpis').hidden = lines || !G.length;
+  $('skpis').innerHTML = !G.length || lines ? '' : svk();
   $('sgames').classList.add('lv');
   for (const k in svMin) delete svMin[k];
   $('sgames').classList.toggle('lw-list', lines);
-  if (lines && !sv.roInit && G.length){ sv.roInit = true; if (innerWidth >= 1000) sv.ro[G[0].id] = true; }   // the first game opens on a wide screen; the rest stay slim
-  const GF = !lines || sv.lf === 'all' ? G : G.filter(g => { const gid = String(g.id); return sv.lf === 'opp' ? oppIds.has(gid) : sv.lf === 'move' ? moveIds.has(gid) : sv.lf === 'b2b' ? b2bIds.has(gid) : true; });
-  const GL = lines && sv.sort !== 'time' ? [...GF].sort((a, b) => lwMetric(b, B, sv.sort) - lwMetric(a, B, sv.sort)) : GF;
-  const sharpNote = lines && !(B.sharp && B.sharp.games) ? '<p class="muted lw-note">Sharp data is not on the board right now, so the market lean shows only Novig and the money split: Pinnacle moves, Polymarket accounts, Kalshi tickets and price gaps are missing. The recorder retries every poll.</p>' : '';
-  const emptyFilt = lines && G.length && !GL.length ? '<section class="card" style="padding:18px"><p class="muted" style="margin:0">No games match this filter right now. Switch back to <b>All</b> to see the full slate.</p></section>' : '';
-  $('sgames').innerHTML = sharpNote + (lines && GL.length ? lwHead(sv.bm || 's') : '') + (emptyFilt || GL.map(g => lines ? lineCard(g, B, status) : slateCard(g, B, status)).join(''));
-  if (lines) lvCharts();
+  if (lines && !sv.roInit && G.length){ sv.roInit = true; if (innerWidth >= 1000) sv.ro[G[0].id] = true; }
+  const qStr = lines ? sv.q.trim().toLowerCase() : '';
+  const GF = !lines ? G : G.filter(g => {
+    const gid = String(g.id);
+    if (sv.watchOnly && !sv.watch.has(gid)) return false;
+    if (qStr){
+      const an = ((D.teams[g.away] && D.teams[g.away].name) || '').toLowerCase(), hn = ((D.teams[g.home] && D.teams[g.home].name) || '').toLowerCase();
+      if (!(g.away.toLowerCase().includes(qStr) || g.home.toLowerCase().includes(qStr) || an.includes(qStr) || hn.includes(qStr))) return false;
+    }
+    if (sv.lf === 'opp') return oppIds.has(gid);
+    if (sv.lf === 'move') return moveIds.has(gid);
+    if (sv.lf === 'inj') return injIds.has(gid);
+    if (sv.lf === 'b2b') return b2bIds.has(gid);
+    return true;
+  });
+  const GL = lines ? [...GF].sort((a, b) => (lwMetric(a, B, sv.sort) - lwMetric(b, B, sv.sort)) * sv.dir) : GF;
+  const sharpNote = lines && !(B.sharp && B.sharp.games) ? '<p class="muted lw-note" style="margin:10px 16px">Sharp data is not on the board right now, so the market lean shows only Novig and the money split: Pinnacle moves, Polymarket accounts, Kalshi tickets and price gaps are missing. The recorder retries every poll.</p>' : '';
+  if (lines){
+    const emptyFilt = G.length && !GL.length ? `<div class="glk-none">No games match these filters right now.<br><button type="button" class="pbk-btn pbk-press" data-lreset="1">Clear filters</button></div>` : '';
+    const totProps = GL.reduce((s, g) => s + (B.props || []).filter(p => String(p.g) === String(g.id)).length, 0);
+    const glFoot = G.length ? `<div class="glk-ft">${[
+      [GL.length, `of ${G.length} ${G.length === 1 ? 'game' : 'games'} in view`],
+      [GL.filter(g => oppIds.has(String(g.id))).length, 'with sharp opportunity'],
+      [GL.filter(g => moveIds.has(String(g.id))).length, 'moved grade A/B'],
+      [totProps.toLocaleString(), 'player props across slate'],
+      [G.filter(g => sv.watch.has(String(g.id))).length, 'watching']
+    ].map(([n, l]) => `<div><b class="num">${n}</b>${l}</div>`).join('')}</div>` : '';
+    $('sgames').innerHTML = sharpNote + (G.length ? `<div class="glk-tw"><div class="glk-tb">${lwHead(sv.bm || 's')}${emptyFilt || GL.map(g => lineCard(g, B, status)).join('')}</div></div>${glFoot}` : '');
+    lvCharts();
+    glkGeo();
+    if (qFocused){ const qi = $('glk-q'); if (qi){ qi.focus({preventScroll: true}); if (qSel) qi.setSelectionRange(qSel[0], qSel[1]); } }
+  } else {
+    $('sgames').innerHTML = GL.map(g => slateCard(g, B, status)).join('');
+  }
   renderSlateRatings();
   if (!lines){
     const per = MU && MU.persistence || {};
@@ -12960,11 +13464,32 @@ function renderSlateRatings(){
   $('srat').innerHTML = `<thead><tr><th class="l">#</th><th class="l">Team</th><th title="Points better than an average team on a neutral floor">Rating</th><th title="Points scored above the league base">Offense</th><th title="Points held below the league base">Defense</th></tr></thead><tbody>
     ${ts.map((t, i) => `<tr><td class="l muted">${i + 1}</td><td class="l"><b>${t}</b><small>${esc((D.teams[t] && D.teams[t].name) || t)}</small></td><td class="${G.R[t] >= 0 ? 'pos' : 'neg'}">${sgn(G.R[t])}</td><td>${sgn(G.O[t] || 0)} <span class="muted">${rk(G.O, t)}</span></td><td>${sgn(G.D[t] || 0)} <span class="muted">${rk(G.D, t)}</span></td></tr>`).join('')}</tbody>`;
 }
-$('sdays').addEventListener('click', e => { const b = e.target.closest('button[data-d]'), s2 = e.target.closest('button[data-ls]'), s3 = e.target.closest('button[data-dv]'), s4 = e.target.closest('button[data-lbm]'), s5 = e.target.closest('button[data-lf]');
-  if (b){ sv.day = b.dataset.d; renderSlate(); } else if (s2){ sv.sort = s2.dataset.ls; renderSlate(); }
-  else if (s4){ sv.bm = s4.dataset.lbm; sv.mk = {}; renderSlate(); }
+$('sdays').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'), s2 = e.target.closest('button[data-ls]'), s3 = e.target.closest('button[data-dv]'), s4 = e.target.closest('button[data-lbm]'), s5 = e.target.closest('button[data-lf]');
+  const lw = e.target.closest('button[data-lwatch]'), lx = e.target.closest('button[data-lexpand]'), lc = e.target.closest('button[data-lclr]'), lr = e.target.closest('button[data-lreset]');
+  if (b){ sv.day = b.dataset.d; renderSlate(); }
+  else if (s2){ const k = s2.dataset.ls; sv.sort = k; sv.dir = k === 'time' ? 1 : -1; renderSlate(); }
+  else if (s4){ sv.bm = s4.dataset.lbm; sv.mk = {}; sv.bview = {}; renderSlate(); }
   else if (s5){ sv.lf = s5.dataset.lf; renderSlate(); }
-  else if (s3){ sv.dv = s3.dataset.dv; try { localStorage.setItem('nba-slate-dv', sv.dv); } catch (e2) {} renderSlate(); } });
+  else if (lw){ sv.watchOnly = !sv.watchOnly; renderSlate(); }
+  else if (lx){
+    const rows = [...document.querySelectorAll('#sgames .glk-row')];
+    const anyOpen = rows.some(r => r.classList.contains('open'));
+    rows.forEach(r => { sv.ro[r.dataset.gid] = false; });
+    if (!anyOpen && rows[0]) sv.ro[rows[0].dataset.gid] = true;
+    renderSlate();
+  }
+  else if (lc){
+    const k = lc.dataset.lclr;
+    if (k === 'lf') sv.lf = 'all';
+    else if (k === 'watch') sv.watchOnly = false;
+    else if (k === 'q') sv.q = '';
+    renderSlate();
+  }
+  else if (lr){ sv.lf = 'all'; sv.watchOnly = false; sv.q = ''; renderSlate(); }
+  else if (s3){ sv.dv = s3.dataset.dv; try { localStorage.setItem('nba-slate-dv', sv.dv); } catch (e2) {} renderSlate(); }
+});
+$('sdays').addEventListener('input', e => { if (e.target && e.target.id === 'glk-q'){ sv.q = e.target.value; renderSlate(); } });
 $('sgames').addEventListener('toggle', e => { const d = e.target.closest('details[data-g]'); if (d) sv.open[d.dataset.g] = d.open; }, true);
 
 // ── Game Picks (game_pick_record.py → nba-data gpicks/<day>.json + open.json; rules: docs/game-picks.md) ─────────────────────────────────────────
