@@ -105,7 +105,14 @@
   var parentsOn={};
   SUBS.forEach(function(d){
    if(!d.el) return;
-   if(d.hideUnlessSrc){ var s=document.querySelector(d.src); d.el.style.display=(s&&s.style.display!=='none')?'':'none'; }
+   if(d.hideUnlessSrc){
+    var s=document.querySelector(d.src);
+    var show=(d.id==='matchup' && typeof window._ovCanMatchup==='function')
+      ? !!window._ovCanMatchup()
+      : !!(s&&s.style.display!=='none');
+    if(s && d.id==='matchup') s.style.display=show?'':'none';
+    d.el.style.display=show?'':'none';
+   }
    var on=subOn(d); d.el.classList.toggle('on',on); if(on) parentsOn[d.after]=1;
   });
   if(Object.keys(parentsOn).length) $$('.sb-a[data-page]').forEach(function(p){p.classList.remove('on')});
@@ -114,6 +121,10 @@
  $$('.sb-a[data-page]').forEach(function(b){
   b.addEventListener('click',function(){
    var p=b.getAttribute('data-page'), v=b.getAttribute('data-view');
+   if(p==='overview'){
+    try{ localStorage.setItem('vault-ov-dynview','dynasty'); }catch(e){}
+    window._rdvForceMatchup=false;
+   }
    if(typeof showPage==='function') showPage(p);
    if(v){ curView=v; var tries=0; (function go(){var t=document.querySelector('.lc-mt-item[data-view="'+v+'"]'); if(t){t.click()} else if(tries++<20) setTimeout(go,150)})(); }
    setActive(); if(innerWidth<=900) close();
@@ -130,9 +141,16 @@
  });
  var navEl=$('#header-nav'); if(navEl) new MutationObserver(setActive).observe(navEl,{subtree:true,attributes:true,attributeFilter:['class']});
  var src=$('#header-league-select'), dst=$('#sb-lsel');
- function mirror(){ if(!src) return; dst.innerHTML=src.innerHTML; dst.value=src.value; }
+ function mirror(){ if(!src) return; dst.innerHTML=src.innerHTML; dst.value=src.value; setActive(); }
  if(src){ mirror(); new MutationObserver(mirror).observe(src,{childList:true,subtree:true}); src.addEventListener('change',mirror);
-  dst.addEventListener('change',function(){src.value=dst.value; src.dispatchEvent(new Event('change',{bubbles:true})); try{switchGlobalLeague(dst.value)}catch(e){}}); }
+  dst.addEventListener('change',function(){
+   src.value=dst.value;
+   if(typeof src.onchange==='function' || src.getAttribute('onchange')){
+    src.dispatchEvent(new Event('change',{bubbles:true}));
+   } else {
+    try{switchGlobalLeague(dst.value)}catch(e){}
+   }
+  }); }
  function nm(){var n=$('#user-display-name'); if(n&&n.textContent.trim()){ $('#sb-me .sb-l').textContent=n.textContent.trim() }}
  nm(); var un=$('#user-display-name'); if(un) new MutationObserver(nm).observe(un,{childList:true,characterData:true,subtree:true});
  var sl=$('#slbl'); function sy(){ var t=sl?sl.textContent.trim():''; $('#sb-sync .sb-l').textContent='Resync'+(t?' · '+t.toLowerCase():''); }
