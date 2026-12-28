@@ -4,6 +4,7 @@
   "01a29610-57e3-7a00-8c9d-ae21e055b606": "51807792691",
   "01a29610-a60d-7990-9dc9-489ca65e47e8": "51807792691",
   "01a29700-94ff-7811-8fee-8e8797c498a4": "51807792691",
+  "01a29b3b-3c64-7812-bfb5-c4ad35819dc2": "52186625004",
   "01a29bff-6de9-75c3-875f-eabd00530554": "51162320639",
   "01a29c5e-0f45-7fe2-98bf-7ba787e4dc89": "51807792691",
   "01a29c65-f12d-7291-b4ff-83cc69e35a1f": "51807792691",
@@ -37,41 +38,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T00:06:59.550Z",
-  "read_at": 1798416005
+  "read_at": 1798417715
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798416005,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Stephon Castle",
-   "play_id": "p|1798416000|nba:4845367|reb|5.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798416000,
-   "trigger": "preset7",
-   "why": "outside the time window (-0 min to start)"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Dylan Harper",
-   "play_id": "p|1798416000|nba:5037871|reb|5.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798416000,
-   "trigger": "preset7",
-   "why": "outside the time window (-0 min to start)"
-  }
- ],
+ "last_run": 1798417715,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -1528,6 +1500,62 @@
    "tif": "IOC",
    "trigger": "preset7"
   },
+  "live|2026-12-27|brenton strange|rec|2.5|over": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.545,
+   "ceiling_src": "fair",
+   "cost_usd": 10.77,
+   "event_id": "01a27f7c-d357-79f2-a3a4-8f3924651098",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1977,
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.545,
+   "line": 2.5,
+   "market_id": "01a29b3b-3c64-7812-bfb5-c49cb644e6f7",
+   "min_edge": 0.02,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Brenton Strange",
+   "net": 0.022,
+   "order": {
+    "clientId": "4fea57b0-de55-4651-b739-dc8344412ced",
+    "outcomeId": "01a29b3b-3c64-7812-bfb5-c4ad35819dc2",
+    "price": "0.545",
+    "qty": 1977,
+    "tif": "PO",
+    "ttl": 2964000
+   },
+   "order_id": "01a2ba0c-96a7-7930-921f-4718f3362f41",
+   "outcome_id": "01a29b3b-3c64-7812-bfb5-c4ad35819dc2",
+   "p_ceiling": 0.547,
+   "p_logged": 0.5536,
+   "play_id": "p|1798420800|9480|rec|2.5|over",
+   "poll_t": 1798417714,
+   "price": "0.545",
+   "qty": 1977,
+   "quote_s": 2.2,
+   "quote_t": 1798417716.61,
+   "response": {
+    "clientId": "4fea57b0-de55-4651-b739-dc8344412ced",
+    "orderId": "01a2ba0c-96a7-7930-921f-4718f3362f41"
+   },
+   "resting": true,
+   "rule": null,
+   "side": "over",
+   "size_mult": 1.0,
+   "sport": "nfl",
+   "start": 1798420800,
+   "t": 1798417715,
+   "tif": "PO",
+   "trigger": "nfl_prop",
+   "ttl_ms": 2964000,
+   "unconfirmed": true
+  },
   "live|2026-12-27|cade otton|rec|3.5|under": {
    "action": "order",
    "at": "lock",
@@ -2209,12 +2237,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798416008,
+  "at": 1798417718,
   "cash_usd": 348.76,
   "open_exposure_usd": 10.62,
   "open_positions": 1,
   "positions_value_usd": 10.62,
-  "resting_orders_usd": 0.0,
+  "resting_orders_usd": 10.77,
   "total_equity_usd": 359.37,
   "wallet": "subaccount"
  }
