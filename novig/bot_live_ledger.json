@@ -40,12 +40,41 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T01:21:53.664Z",
-  "read_at": 1798422453
+  "read_at": 1798422656
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798422453,
- "last_skips": [],
+ "last_run": 1798422656,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 21.5,
+   "mkt": "pr",
+   "mode": "live",
+   "name": "Quentin Grimes",
+   "play_id": "p|1798423200|nba:4397014|pr|21.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798423200,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 5.5,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Cameron Boozer",
+   "play_id": "p|1798423200|nba:5041935|reb|5.5|over",
+   "side": "over",
+   "sport": "nba",
+   "start": 1798423200,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2365,7 +2394,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798422459,
+  "at": 1798422657,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
