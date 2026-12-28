@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-28T21:37:39Z",
- "generated_ct": "Mon Dec 28, 3:37 PM CT",
+ "generated": "2026-12-28T22:07:43Z",
+ "generated_ct": "Mon Dec 28, 4:07 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11201,
- "pending": 189,
+ "ledger_rows": 11202,
+ "pending": 190,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 893,
@@ -867,25 +867,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:310354|sp|home",
-     "game": "DUKE @ ARI",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "ARI -7.5",
-     "line": -7.5,
-     "book": "DraftKings",
-     "price": -112,
-     "fired_ct": "Sun Dec 27, 1:46 PM CT",
-     "fired_utc": "2026-12-27T19:46:06Z",
-     "hours_before": 26.23,
-     "expires_ct": "Mon Dec 28, 4:00 PM CT",
-     "start_utc": "2026-12-28T22:00:00Z",
-     "price_to_beat": 102
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:310356|sp|home",
      "game": "SMU @ UCLA",
      "sport": "cfb",
@@ -1005,25 +986,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:310354|sp|home",
-     "game": "DUKE @ ARI",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "ARI -7.5",
-     "line": -7.5,
-     "book": "DraftKings",
-     "price": -112,
-     "fired_ct": "Sun Dec 27, 1:46 PM CT",
-     "fired_utc": "2026-12-27T19:46:06Z",
-     "hours_before": 26.23,
-     "expires_ct": "Mon Dec 28, 4:00 PM CT",
-     "start_utc": "2026-12-28T22:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310356|sp|home",
      "game": "SMU @ UCLA",
      "sport": "cfb",
@@ -1118,10 +1080,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 28, 3:36 PM CT",
-   "cfb": "Mon Dec 28, 3:36 PM CT",
-   "nba": "Mon Dec 28, 3:36 PM CT",
-   "nfl": "Mon Dec 28, 3:20 PM CT"
+   "cbb": "Mon Dec 28, 4:06 PM CT",
+   "cfb": "Mon Dec 28, 4:06 PM CT",
+   "nba": "Mon Dec 28, 4:06 PM CT",
+   "nfl": "Mon Dec 28, 4:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
