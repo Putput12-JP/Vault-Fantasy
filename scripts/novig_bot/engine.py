@@ -189,10 +189,16 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
             stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult
             qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
     if why:
-        maker_cap = min(ceiling, base_fair) if ceiling_src == 'fair' else ceiling
+        mc = cfg.get('maker') or {}
+        if ceiling_src == 'fair' and mc.get('min_edge') is not None:
+            maker_min_edge = C.buffer_of(mc['min_edge'])
+            maker_cap = min(max(0.0, base_fair + buf - maker_min_edge), base_fair, 1.0)
+        else:
+            maker_min_edge = min_edge
+            maker_cap = min(ceiling, base_fair) if ceiling_src == 'fair' else ceiling
         mk_ord = plan_maker(cfg, play, trg, maker_cap, base_fair, ceiling_src, levels, room, now, led=led, mode=mode)
         if mk_ord:
-            return dict(row, **mk_ord)
+            return dict(row, p_ceiling=round(maker_cap, 4), min_edge=maker_min_edge, **mk_ord)
         if ceiling_src == 'fair':
             if min_edge > 0:
                 why = 'no ask at least %g pt under fair' % (min_edge * 100)
