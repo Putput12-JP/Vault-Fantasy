@@ -327,7 +327,7 @@ def _adverse_resting_reasons(unconf, cfg, now, fetch=None):
         if our_bid <= 0 or (r.get('start') or 0) <= now:
             continue
         try:
-            bk = getter('%s/v3/public/markets/%s/book' % (HOST, r['market_id']))
+            bk = getter('%s%s/markets/%s/book' % (HOST, engine.PUBLIC, r['market_id']))
             orders = (bk or {}).get('orders') or {}
             buy_id = r['outcome_id']
             other_ids = [oid for oid in orders.keys() if oid != buy_id]
@@ -510,11 +510,16 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         if st is None or not st['live']:
             return None
         doc = (fetch or engine.get_json)(engine.PLAYS_URL)
-        extra = P.extra_plays(doc, cfg, t)
-        if not extra:
-            return None
         live_state = os.path.join(data_root, LIVE_LEDGER)
         led = L.load(live_state) if os.path.isfile(live_state) else {'rows': {}}
+        settled = 0
+        if os.path.isfile(live_state) and any(r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('settled') and not r.get('failed') for r in led['rows'].values()):
+            settled = L.settle(led, doc, 'live')
+            if settled:
+                L.save(live_state, led)
+        extra = P.extra_plays(doc, cfg, t)
+        if not extra:
+            return ('novig settle: %d settled' % settled) if settled else None
         todo = []
         for p in extra:
             mins = (p['start'] - t) / 60
@@ -526,7 +531,7 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
                 continue
             todo.append(p)
         if not todo:
-            return None
+            return ('novig settle: %d settled' % settled) if settled else None
         snap = os.path.join(tmp, 'v2_plays.json')
         with open(snap, 'w') as f:
             json.dump(doc, f, separators=(',', ':'))
@@ -570,7 +575,7 @@ def capture_closes(data_root, now=None, fetch=None):
                     and t - (r.get('close_t') or 0) >= 60):
                 continue
             try:
-                bk = getter('%s/v3/public/markets/%s/book' % (HOST, r['market_id']))
+                bk = getter('%s%s/markets/%s/book' % (HOST, engine.PUBLIC, r['market_id']))
                 orders = (bk or {}).get('orders') or {}
                 buy_id = r['outcome_id']
                 other_ids = [oid for oid in orders.keys() if oid != buy_id]
