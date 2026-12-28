@@ -99,8 +99,10 @@
  function subOn(d){
   if(d.page){ var pg=document.getElementById('page-'+d.page); return !!(pg&&pg.classList.contains('on')); }
   var par=document.getElementById('page-'+d.par), src=document.querySelector(d.src);
+  if(d.id==='matchup') return !!(par&&par.classList.contains('on')&&window._rdvForceMatchup);
   return !!(par&&par.classList.contains('on')&&src&&src.classList.contains('active'));
  }
+ window._sbSetActive=setActive;
  function syncSubs(){
   var parentsOn={};
   SUBS.forEach(function(d){
