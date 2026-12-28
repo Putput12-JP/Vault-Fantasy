@@ -38,12 +38,27 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T00:06:59.550Z",
-  "read_at": 1798417715
+  "read_at": 1798418210
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798417715,
- "last_skips": [],
+ "last_run": 1798418210,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 2.5,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Brenton Strange",
+   "play_id": "p|1798420800|9480|rec|2.5|over",
+   "side": "over",
+   "sport": "nfl",
+   "start": 1798420800,
+   "trigger": "nfl_prop",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2237,7 +2252,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798417718,
+  "at": 1798418211,
   "cash_usd": 348.76,
   "open_exposure_usd": 10.62,
   "open_positions": 1,
