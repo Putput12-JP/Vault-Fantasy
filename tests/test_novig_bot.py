@@ -328,6 +328,7 @@ class Decide(unittest.TestCase):
             self.assertTrue(CFG['maker']['enabled'])
             self.assertEqual(CFG['triggers']['m6_edge']['min_edge'], 0.02)
             self.assertEqual(CFG['maker']['max_over_ceiling'], 0.04)
+            self.assertEqual(CFG['maker']['min_edge'], 0.01)
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.460', 100000)])}  # best ask 0.540 (fee ~0.00745 -> taker cost 0.54745)
             now = START - 3600
@@ -335,16 +336,16 @@ class Decide(unittest.TestCase):
             p = play(p=0.50); p['first']['fair'] = 0.57
             r_ioc = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_ioc['action'], r_ioc['tif']), ('order', 'IOC'))
-            # 2) M6 Edge with fair 0.555 -> ceiling 0.535; ask 0.540 is within 4c of maker_cap -> PO resting bid at 0.535 (+2% net edge, $0 fee)
+            # 2) M6 Edge with fair 0.555 -> IOC ceiling 0.535, PO maker_cap 0.545; capped 1 tick under ask 0.540 -> PO resting bid at 0.535 ($0 fee)
             p = play(p=0.50); p['first']['fair'] = 0.555
             r_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')
             self.assertEqual((r_po['action'], r_po['tif'], r_po['price'], r_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
             self.assertAlmostEqual(r_po['net'], 0.02, places=4)
             self.assertEqual(r_po['ttl_ms'], (p['start'] - 120 - now) * 1000)
-            # 3) M6 Edge with thin fair 0.515 (ceiling 0.495, ask 0.540 is 4.5c > 4c max_over_ceiling) -> skipped
-            p = play(p=0.50); p['first']['fair'] = 0.515
+            # 3) M6 Edge with thin fair 0.505 (maker_cap 0.495, ask 0.540 is 4.5c > 4c max_over_ceiling) -> skipped
+            p = play(p=0.50); p['first']['fair'] = 0.505
             self.assertEqual(self._decide(p, [market(fee=fee)], bk, now=now, trg='m6_edge')['action'], 'skip')
-            # 4) Preset7 with min_edge=0.02 and fair 0.555 -> ceiling 0.535, ask 0.540 within 2c -> PO at 0.535 (never above fair!)
+            # 4) Preset7 with min_edge=0.02, maker.min_edge=0.01 and fair 0.555 -> PO at 0.535 (1 tick under ask, never above fair!)
             p = play(p=0.50); p['first']['fair'] = 0.555
             r_p7_po = self._decide(p, [market(fee=fee)], bk, now=now, trg='preset7')
             self.assertEqual((r_p7_po['action'], r_p7_po['tif'], r_p7_po['price'], r_p7_po['avg_fee']), ('order', 'PO', '0.535', 0.0))
@@ -361,10 +362,10 @@ class Decide(unittest.TestCase):
             CFG = C.load('novig-bot/config.json', {})
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.510', 100000)])}  # ask 0.490 + fee 0.0075 = 0.4975
-            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (ceiling 0.460): refuses IOC at 0.4975, only rests PO at 0.460 (+2% under sharp!)
+            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (IOC ceiling 0.460, PO maker_cap 0.470): refuses IOC at 0.4975, rests PO at 0.470 (+1% zero-fee under sharp!)
             p = play(p=0.50); p['first']['fair'] = 0.544; p['first']['fairMean'] = 0.480
             r = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
-            self.assertEqual((r['action'], r['tif'], r['price'], r['p_ceiling']), ('order', 'PO', '0.460', 0.46))
+            self.assertEqual((r['action'], r['tif'], r['price'], r['p_ceiling']), ('order', 'PO', '0.470', 0.47))
             # When sharp fairMean agrees (0.560 >= 0.544), model fair 0.544 stands -> IOC order!
             p['first']['fairMean'] = 0.560
             r_ok = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
@@ -1134,6 +1135,27 @@ class LiveConfirm(unittest.TestCase):
             (row,) = led['rows'].values()
             self.assertEqual(row['size_mult'], 1.0)
             self.assertLessEqual(row['cost_usd'], 10.05)
+
+    def test_maker_min_edge_separates_po_from_ioc(self):
+        # Fair = 0.60, trigger min_edge = 0.02 (IOC ceiling = 0.58), maker min_edge = 0.01 (PO ceiling = 0.59).
+        # Best ask = 0.595: too expensive for IOC (0.595 + fee > 0.58), so it falls back to PO bidding 0.590 (1 tick under ask, +1.0% zero-fee edge).
+        p = play(p=0.58, rules=['nba-m6-edge'])
+        p['first']['fair'] = 0.60
+        p['first']['fairMean'] = 0.60
+        mks = [market()]
+        bks = {'m1': book(under_bids=[('0.405', 10000)])}     # best ask = 1 - 0.405 = 0.595
+        with tempfile.TemporaryDirectory() as t:
+            _, led = _run(t, [p], fetcher(mks, bks), cfg={
+                'triggers': {'m6_edge': {'enabled': True, 'markets': ['pts'], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02}},
+                'maker': {'enabled': True, 'max_over_ceiling': 0.04, 'cancel_before_start_s': 120, 'min_ttl_s': 60, 'min_edge': 0.01},
+            })
+            (row,) = led['rows'].values()
+            self.assertEqual(row['tif'], 'PO')
+            self.assertAlmostEqual(row['limit'], 0.59, places=4)
+            self.assertAlmostEqual(row['p_ceiling'], 0.59, places=4)
+            self.assertAlmostEqual(row['min_edge'], 0.01, places=4)
+            self.assertAlmostEqual(row['net'], 0.01, places=4)
+            self.assertEqual(row['avg_fee'], 0.0)
 
 
 class Settle(unittest.TestCase):
