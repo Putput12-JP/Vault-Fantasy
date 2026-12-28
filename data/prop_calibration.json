@@ -1,12 +1,12 @@
 {
   "season": "2026",
-  "generated": "2026-12-28T04:26:30.461177+00:00",
+  "generated": "2026-12-28T05:21:38.837745+00:00",
   "line_basis": "close",
   "latest_week": 16,
-  "skipped": 1754,
+  "skipped": 1761,
   "cumulative": {
     "overall": {
-      "n": 10229,
+      "n": 10271,
       "pred_avg": 55.2,
       "actual_avg": 51.9,
       "brier": 0.2538,
@@ -15,45 +15,45 @@
       "reliability": [
         {
           "bucket": "< 50%",
-          "n": 2596,
+          "n": 2605,
           "pred": 44.6,
           "actual": 49.4,
-          "gap": 4.9
+          "gap": 4.8
         },
         {
           "bucket": "50\u201355%",
-          "n": 2768,
+          "n": 2785,
           "pred": 52.5,
-          "actual": 50.3,
-          "gap": -2.2
+          "actual": 50.4,
+          "gap": -2.1
         },
         {
           "bucket": "55\u201360%",
-          "n": 2164,
+          "n": 2170,
           "pred": 57.5,
           "actual": 54.1,
-          "gap": -3.4
+          "gap": -3.3
         },
         {
           "bucket": "60\u201365%",
-          "n": 1509,
-          "pred": 62.3,
-          "actual": 52.7,
+          "n": 1517,
+          "pred": 62.4,
+          "actual": 52.6,
           "gap": -9.7
         },
         {
           "bucket": "65\u201370%",
-          "n": 571,
+          "n": 572,
           "pred": 67.2,
-          "actual": 56.0,
-          "gap": -11.2
+          "actual": 56.1,
+          "gap": -11.1
         },
         {
           "bucket": "70\u201375%",
-          "n": 391,
+          "n": 392,
           "pred": 72.3,
-          "actual": 52.4,
-          "gap": -19.9
+          "actual": 52.3,
+          "gap": -20.0
         },
         {
           "bucket": "75\u201380%",
@@ -73,33 +73,33 @@
     },
     "by_market": {
       "rec": {
-        "n": 3082,
+        "n": 3094,
         "pred_avg": 55.4,
-        "actual_avg": 54.0,
-        "brier": 0.2491,
-        "logloss": 0.6919,
-        "ece": 3.6,
+        "actual_avg": 53.9,
+        "brier": 0.249,
+        "logloss": 0.6918,
+        "ece": 3.5,
         "reliability": [
           {
             "bucket": "< 50%",
-            "n": 633,
+            "n": 637,
             "pred": 44.3,
-            "actual": 47.4,
-            "gap": 3.1
+            "actual": 47.3,
+            "gap": 3.0
           },
           {
             "bucket": "50\u201355%",
-            "n": 1030,
+            "n": 1034,
             "pred": 52.4,
-            "actual": 53.6,
-            "gap": 1.2
+            "actual": 53.5,
+            "gap": 1.1
           },
           {
             "bucket": "55\u201360%",
-            "n": 650,
+            "n": 652,
             "pred": 57.3,
-            "actual": 56.9,
-            "gap": -0.4
+            "actual": 57.1,
+            "gap": -0.2
           },
           {
             "bucket": "60\u201365%",
@@ -110,17 +110,17 @@
           },
           {
             "bucket": "65\u201370%",
-            "n": 180,
+            "n": 181,
             "pred": 67.1,
-            "actual": 55.6,
-            "gap": -11.5
+            "actual": 55.8,
+            "gap": -11.3
           },
           {
             "bucket": "70\u201375%",
-            "n": 165,
+            "n": 166,
             "pred": 72.1,
-            "actual": 59.4,
-            "gap": -12.7
+            "actual": 59.0,
+            "gap": -13.1
           },
           {
             "bucket": "75\u201380%",
@@ -139,37 +139,37 @@
         ]
       },
       "rec_yd": {
-        "n": 3021,
+        "n": 3033,
         "pred_avg": 53.7,
-        "actual_avg": 51.7,
-        "brier": 0.2545,
-        "logloss": 0.7027,
-        "ece": 6.7,
+        "actual_avg": 51.8,
+        "brier": 0.2544,
+        "logloss": 0.7026,
+        "ece": 6.6,
         "reliability": [
           {
             "bucket": "< 50%",
-            "n": 873,
+            "n": 875,
             "pred": 44.3,
             "actual": 52.6,
             "gap": 8.2
           },
           {
             "bucket": "50\u201355%",
-            "n": 892,
+            "n": 899,
             "pred": 52.5,
-            "actual": 50.3,
-            "gap": -2.1
+            "actual": 50.5,
+            "gap": -2.0
           },
           {
             "bucket": "55\u201360%",
-            "n": 642,
+            "n": 643,
             "pred": 57.7,
             "actual": 51.9,
-            "gap": -5.8
+            "gap": -5.7
           },
           {
             "bucket": "60\u201365%",
-            "n": 452,
+            "n": 454,
             "pred": 62.2,
             "actual": 50.0,
             "gap": -12.2
@@ -205,40 +205,40 @@
         ]
       },
       "rush_att": {
-        "n": 1223,
+        "n": 1228,
         "pred_avg": 55.5,
         "actual_avg": 50.4,
-        "brier": 0.2556,
-        "logloss": 0.7054,
-        "ece": 5.5,
+        "brier": 0.2557,
+        "logloss": 0.7058,
+        "ece": 5.6,
         "reliability": [
           {
             "bucket": "< 50%",
-            "n": 382,
+            "n": 383,
             "pred": 45.4,
-            "actual": 45.8,
-            "gap": 0.4
+            "actual": 46.0,
+            "gap": 0.6
           },
           {
             "bucket": "50\u201355%",
-            "n": 175,
+            "n": 176,
             "pred": 52.7,
-            "actual": 48.0,
-            "gap": -4.7
+            "actual": 48.3,
+            "gap": -4.4
           },
           {
             "bucket": "55\u201360%",
-            "n": 268,
+            "n": 269,
             "pred": 57.6,
-            "actual": 57.8,
-            "gap": 0.2
+            "actual": 58.0,
+            "gap": 0.4
           },
           {
             "bucket": "60\u201365%",
-            "n": 246,
+            "n": 248,
             "pred": 62.2,
-            "actual": 51.2,
-            "gap": -11.0
+            "actual": 50.8,
+            "gap": -11.4
           },
           {
             "bucket": "65\u201370%",
@@ -264,26 +264,26 @@
         ]
       },
       "rush_yd": {
-        "n": 1205,
+        "n": 1210,
         "pred_avg": 55.9,
-        "actual_avg": 48.2,
-        "brier": 0.2662,
-        "logloss": 0.7289,
+        "actual_avg": 48.3,
+        "brier": 0.2661,
+        "logloss": 0.7288,
         "ece": 12.3,
         "reliability": [
           {
             "bucket": "< 50%",
-            "n": 392,
+            "n": 394,
             "pred": 43.1,
             "actual": 50.3,
             "gap": 7.2
           },
           {
             "bucket": "50\u201355%",
-            "n": 204,
+            "n": 205,
             "pred": 52.5,
-            "actual": 40.2,
-            "gap": -12.3
+            "actual": 40.5,
+            "gap": -12.0
           },
           {
             "bucket": "55\u201360%",
@@ -294,10 +294,10 @@
           },
           {
             "bucket": "60\u201365%",
-            "n": 166,
+            "n": 168,
             "pred": 63.1,
             "actual": 54.8,
-            "gap": -8.2
+            "gap": -8.3
           },
           {
             "bucket": "65\u201370%",
@@ -330,12 +330,12 @@
         ]
       },
       "pass_td": {
-        "n": 452,
+        "n": 454,
         "pred_avg": 58.6,
-        "actual_avg": 55.5,
-        "brier": 0.2383,
-        "logloss": 0.6696,
-        "ece": 5.0,
+        "actual_avg": 55.7,
+        "brier": 0.2381,
+        "logloss": 0.6691,
+        "ece": 4.8,
         "reliability": [
           {
             "bucket": "< 50%",
@@ -346,10 +346,10 @@
           },
           {
             "bucket": "50\u201355%",
-            "n": 95,
-            "pred": 52.3,
-            "actual": 49.5,
-            "gap": -2.9
+            "n": 96,
+            "pred": 52.4,
+            "actual": 50.0,
+            "gap": -2.4
           },
           {
             "bucket": "55\u201360%",
@@ -360,10 +360,10 @@
           },
           {
             "bucket": "60\u201365%",
-            "n": 110,
+            "n": 111,
             "pred": 62.2,
-            "actual": 55.5,
-            "gap": -6.8
+            "actual": 55.9,
+            "gap": -6.4
           },
           {
             "bucket": "65\u201370%",
@@ -396,11 +396,11 @@
         ]
       },
       "pass_yd": {
-        "n": 416,
+        "n": 418,
         "pred_avg": 56.0,
         "actual_avg": 50.0,
-        "brier": 0.2593,
-        "logloss": 0.7133,
+        "brier": 0.2595,
+        "logloss": 0.7136,
         "ece": 7.3,
         "reliability": [
           {
@@ -412,10 +412,10 @@
           },
           {
             "bucket": "50\u201355%",
-            "n": 119,
+            "n": 120,
             "pred": 52.5,
-            "actual": 46.2,
-            "gap": -6.3
+            "actual": 46.7,
+            "gap": -5.8
           },
           {
             "bucket": "55\u201360%",
@@ -426,10 +426,10 @@
           },
           {
             "bucket": "60\u201365%",
-            "n": 75,
+            "n": 76,
             "pred": 62.1,
-            "actual": 57.3,
-            "gap": -4.8
+            "actual": 56.6,
+            "gap": -5.5
           },
           {
             "bucket": "65\u201370%",
@@ -455,11 +455,11 @@
         ]
       },
       "pass_cmp": {
-        "n": 407,
+        "n": 409,
         "pred_avg": 55.3,
         "actual_avg": 46.9,
-        "brier": 0.2558,
-        "logloss": 0.7053,
+        "brier": 0.2559,
+        "logloss": 0.7055,
         "ece": 8.4,
         "reliability": [
           {
@@ -471,17 +471,17 @@
           },
           {
             "bucket": "50\u201355%",
-            "n": 141,
-            "pred": 53.0,
-            "actual": 44.7,
-            "gap": -8.3
+            "n": 142,
+            "pred": 52.9,
+            "actual": 45.1,
+            "gap": -7.9
           },
           {
             "bucket": "55\u201360%",
-            "n": 92,
+            "n": 93,
             "pred": 57.3,
-            "actual": 47.8,
-            "gap": -9.5
+            "actual": 47.3,
+            "gap": -10.0
           },
           {
             "bucket": "60\u201365%",
@@ -507,12 +507,12 @@
         ]
       },
       "pass_att": {
-        "n": 388,
+        "n": 390,
         "pred_avg": 55.3,
         "actual_avg": 53.6,
-        "brier": 0.2559,
-        "logloss": 0.706,
-        "ece": 5.9,
+        "brier": 0.2558,
+        "logloss": 0.7058,
+        "ece": 5.8,
         "reliability": [
           {
             "bucket": "< 50%",
@@ -523,17 +523,17 @@
           },
           {
             "bucket": "50\u201355%",
-            "n": 109,
+            "n": 110,
             "pred": 52.5,
-            "actual": 53.2,
-            "gap": 0.7
+            "actual": 52.7,
+            "gap": 0.3
           },
           {
             "bucket": "55\u201360%",
-            "n": 112,
+            "n": 113,
             "pred": 57.5,
-            "actual": 58.0,
-            "gap": 0.6
+            "actual": 58.4,
+            "gap": 0.9
           },
           {
             "bucket": "60\u201365%",
@@ -1018,58 +1018,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 21,
-          "pred_avg": 57.2,
-          "actual_avg": 38.1,
-          "brier": 0.2636,
-          "logloss": 0.721,
-          "ece": 33.1,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 2,
-              "pred": 48.2,
-              "actual": 0.0,
-              "gap": -48.2
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 54.5,
-              "actual": 22.2,
-              "gap": -32.3
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 5,
-              "pred": 56.0,
-              "actual": 80.0,
-              "gap": 24.0
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 2,
-              "pred": 63.1,
-              "actual": 50.0,
-              "gap": -13.1
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 2,
-              "pred": 67.3,
-              "actual": 0.0,
-              "gap": -67.3
-            },
-            {
-              "bucket": "70\u201375%",
-              "n": 1,
-              "pred": 73.1,
-              "actual": 100.0,
-              "gap": 26.9
-            }
-          ]
-        },
         "pass_att": {
           "n": 21,
           "pred_avg": 58.0,
@@ -1119,6 +1067,58 @@
               "pred": 76.1,
               "actual": 100.0,
               "gap": 23.9
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 21,
+          "pred_avg": 57.2,
+          "actual_avg": 38.1,
+          "brier": 0.2636,
+          "logloss": 0.721,
+          "ece": 33.1,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 2,
+              "pred": 48.2,
+              "actual": 0.0,
+              "gap": -48.2
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 9,
+              "pred": 54.5,
+              "actual": 22.2,
+              "gap": -32.3
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 5,
+              "pred": 56.0,
+              "actual": 80.0,
+              "gap": 24.0
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 2,
+              "pred": 63.1,
+              "actual": 50.0,
+              "gap": -13.1
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 2,
+              "pred": 67.3,
+              "actual": 0.0,
+              "gap": -67.3
+            },
+            {
+              "bucket": "70\u201375%",
+              "n": 1,
+              "pred": 73.1,
+              "actual": 100.0,
+              "gap": 26.9
             }
           ]
         },
@@ -3135,51 +3135,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 25,
-          "pred_avg": 57.1,
-          "actual_avg": 32.0,
-          "brier": 0.2804,
-          "logloss": 0.7555,
-          "ece": 25.1,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 2,
-              "pred": 46.6,
-              "actual": 0.0,
-              "gap": -46.6
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 4,
-              "pred": 53.1,
-              "actual": 0.0,
-              "gap": -53.1
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 13,
-              "pred": 57.3,
-              "actual": 53.8,
-              "gap": -3.5
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 5,
-              "pred": 62.5,
-              "actual": 20.0,
-              "gap": -42.5
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 1,
-              "pred": 65.3,
-              "actual": 0.0,
-              "gap": -65.3
-            }
-          ]
-        },
         "pass_att": {
           "n": 25,
           "pred_avg": 57.8,
@@ -3222,6 +3177,51 @@
               "pred": 66.9,
               "actual": 60.0,
               "gap": -6.9
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 25,
+          "pred_avg": 57.1,
+          "actual_avg": 32.0,
+          "brier": 0.2804,
+          "logloss": 0.7555,
+          "ece": 25.1,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 2,
+              "pred": 46.6,
+              "actual": 0.0,
+              "gap": -46.6
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 4,
+              "pred": 53.1,
+              "actual": 0.0,
+              "gap": -53.1
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 13,
+              "pred": 57.3,
+              "actual": 53.8,
+              "gap": -3.5
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 5,
+              "pred": 62.5,
+              "actual": 20.0,
+              "gap": -42.5
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 1,
+              "pred": 65.3,
+              "actual": 0.0,
+              "gap": -65.3
             }
           ]
         },
@@ -3562,58 +3562,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 27,
-          "pred_avg": 56.4,
-          "actual_avg": 51.9,
-          "brier": 0.2706,
-          "logloss": 0.7368,
-          "ece": 24.3,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 5,
-              "pred": 47.9,
-              "actual": 60.0,
-              "gap": 12.1
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 7,
-              "pred": 51.9,
-              "actual": 71.4,
-              "gap": 19.6
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 8,
-              "pred": 57.4,
-              "actual": 37.5,
-              "gap": -19.9
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 4,
-              "pred": 64.0,
-              "actual": 25.0,
-              "gap": -39.0
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 2,
-              "pred": 65.6,
-              "actual": 100.0,
-              "gap": 34.4
-            },
-            {
-              "bucket": "70\u201375%",
-              "n": 1,
-              "pred": 73.5,
-              "actual": 0.0,
-              "gap": -73.5
-            }
-          ]
-        },
         "pass_yd": {
           "n": 27,
           "pred_avg": 59.1,
@@ -3670,6 +3618,58 @@
               "pred": 76.9,
               "actual": 100.0,
               "gap": 23.1
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 27,
+          "pred_avg": 56.4,
+          "actual_avg": 51.9,
+          "brier": 0.2706,
+          "logloss": 0.7368,
+          "ece": 24.3,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 5,
+              "pred": 47.9,
+              "actual": 60.0,
+              "gap": 12.1
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 7,
+              "pred": 51.9,
+              "actual": 71.4,
+              "gap": 19.6
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 8,
+              "pred": 57.4,
+              "actual": 37.5,
+              "gap": -19.9
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 4,
+              "pred": 64.0,
+              "actual": 25.0,
+              "gap": -39.0
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 2,
+              "pred": 65.6,
+              "actual": 100.0,
+              "gap": 34.4
+            },
+            {
+              "bucket": "70\u201375%",
+              "n": 1,
+              "pred": 73.5,
+              "actual": 0.0,
+              "gap": -73.5
             }
           ]
         },
@@ -4159,51 +4159,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 25,
-          "pred_avg": 57.9,
-          "actual_avg": 56.0,
-          "brier": 0.2411,
-          "logloss": 0.6762,
-          "ece": 15.1,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 2,
-              "pred": 48.6,
-              "actual": 50.0,
-              "gap": 1.4
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 7,
-              "pred": 52.6,
-              "actual": 28.6,
-              "gap": -24.1
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 8,
-              "pred": 58.2,
-              "actual": 75.0,
-              "gap": 16.8
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 6,
-              "pred": 62.1,
-              "actual": 66.7,
-              "gap": 4.5
-            },
-            {
-              "bucket": "70\u201375%",
-              "n": 2,
-              "pred": 72.2,
-              "actual": 50.0,
-              "gap": -22.2
-            }
-          ]
-        },
         "pass_yd": {
           "n": 25,
           "pred_avg": 58.0,
@@ -4253,6 +4208,51 @@
               "pred": 74.6,
               "actual": 0.0,
               "gap": -74.6
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 25,
+          "pred_avg": 57.9,
+          "actual_avg": 56.0,
+          "brier": 0.2411,
+          "logloss": 0.6762,
+          "ece": 15.1,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 2,
+              "pred": 48.6,
+              "actual": 50.0,
+              "gap": 1.4
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 7,
+              "pred": 52.6,
+              "actual": 28.6,
+              "gap": -24.1
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 8,
+              "pred": 58.2,
+              "actual": 75.0,
+              "gap": 16.8
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 6,
+              "pred": 62.1,
+              "actual": 66.7,
+              "gap": 4.5
+            },
+            {
+              "bucket": "70\u201375%",
+              "n": 2,
+              "pred": 72.2,
+              "actual": 50.0,
+              "gap": -22.2
             }
           ]
         },
@@ -5197,6 +5197,89 @@
             }
           ]
         },
+        "pass_att": {
+          "n": 29,
+          "pred_avg": 53.5,
+          "actual_avg": 48.3,
+          "brier": 0.2563,
+          "logloss": 0.7061,
+          "ece": 6.1,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 8,
+              "pred": 48.3,
+              "actual": 50.0,
+              "gap": 1.7
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 10,
+              "pred": 52.9,
+              "actual": 50.0,
+              "gap": -2.9
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 9,
+              "pred": 57.0,
+              "actual": 44.4,
+              "gap": -12.5
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 2,
+              "pred": 61.4,
+              "actual": 50.0,
+              "gap": -11.4
+            }
+          ]
+        },
+        "pass_yd": {
+          "n": 29,
+          "pred_avg": 55.5,
+          "actual_avg": 24.1,
+          "brier": 0.3039,
+          "logloss": 0.8036,
+          "ece": 31.4,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 8,
+              "pred": 47.5,
+              "actual": 37.5,
+              "gap": -10.0
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 4,
+              "pred": 53.3,
+              "actual": 50.0,
+              "gap": -3.3
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 11,
+              "pred": 57.4,
+              "actual": 18.2,
+              "gap": -39.3
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 4,
+              "pred": 62.8,
+              "actual": 0.0,
+              "gap": -62.8
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 2,
+              "pred": 67.0,
+              "actual": 0.0,
+              "gap": -67.0
+            }
+          ]
+        },
         "pass_td": {
           "n": 29,
           "pred_avg": 59.7,
@@ -5246,89 +5329,6 @@
               "pred": 72.0,
               "actual": 100.0,
               "gap": 28.0
-            }
-          ]
-        },
-        "pass_yd": {
-          "n": 29,
-          "pred_avg": 55.5,
-          "actual_avg": 24.1,
-          "brier": 0.3039,
-          "logloss": 0.8036,
-          "ece": 31.4,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 8,
-              "pred": 47.5,
-              "actual": 37.5,
-              "gap": -10.0
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 4,
-              "pred": 53.3,
-              "actual": 50.0,
-              "gap": -3.3
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 11,
-              "pred": 57.4,
-              "actual": 18.2,
-              "gap": -39.3
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 4,
-              "pred": 62.8,
-              "actual": 0.0,
-              "gap": -62.8
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 2,
-              "pred": 67.0,
-              "actual": 0.0,
-              "gap": -67.0
-            }
-          ]
-        },
-        "pass_att": {
-          "n": 29,
-          "pred_avg": 53.5,
-          "actual_avg": 48.3,
-          "brier": 0.2563,
-          "logloss": 0.7061,
-          "ece": 6.1,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 8,
-              "pred": 48.3,
-              "actual": 50.0,
-              "gap": 1.7
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 10,
-              "pred": 52.9,
-              "actual": 50.0,
-              "gap": -2.9
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 9,
-              "pred": 57.0,
-              "actual": 44.4,
-              "gap": -12.5
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 2,
-              "pred": 61.4,
-              "actual": 50.0,
-              "gap": -11.4
             }
           ]
         },
@@ -5759,6 +5759,44 @@
             }
           ]
         },
+        "pass_att": {
+          "n": 28,
+          "pred_avg": 54.0,
+          "actual_avg": 42.9,
+          "brier": 0.2704,
+          "logloss": 0.7346,
+          "ece": 16.5,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 5,
+              "pred": 49.1,
+              "actual": 40.0,
+              "gap": -9.1
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 12,
+              "pred": 52.1,
+              "actual": 58.3,
+              "gap": 6.3
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 9,
+              "pred": 57.6,
+              "actual": 33.3,
+              "gap": -24.3
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 2,
+              "pred": 61.4,
+              "actual": 0.0,
+              "gap": -61.4
+            }
+          ]
+        },
         "pass_td": {
           "n": 28,
           "pred_avg": 56.8,
@@ -5801,44 +5839,6 @@
               "pred": 67.5,
               "actual": 100.0,
               "gap": 32.5
-            }
-          ]
-        },
-        "pass_att": {
-          "n": 28,
-          "pred_avg": 54.0,
-          "actual_avg": 42.9,
-          "brier": 0.2704,
-          "logloss": 0.7346,
-          "ece": 16.5,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 5,
-              "pred": 49.1,
-              "actual": 40.0,
-              "gap": -9.1
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 12,
-              "pred": 52.1,
-              "actual": 58.3,
-              "gap": 6.3
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 9,
-              "pred": 57.6,
-              "actual": 33.3,
-              "gap": -24.3
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 2,
-              "pred": 61.4,
-              "actual": 0.0,
-              "gap": -61.4
             }
           ]
         },
@@ -6307,51 +6307,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 24,
-          "pred_avg": 55.1,
-          "actual_avg": 45.8,
-          "brier": 0.2523,
-          "logloss": 0.697,
-          "ece": 33.0,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 4,
-              "pred": 48.1,
-              "actual": 100.0,
-              "gap": 51.9
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 12,
-              "pred": 52.8,
-              "actual": 16.7,
-              "gap": -36.1
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 3,
-              "pred": 58.2,
-              "actual": 33.3,
-              "gap": -24.9
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 3,
-              "pred": 63.4,
-              "actual": 66.7,
-              "gap": 3.2
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 2,
-              "pred": 66.3,
-              "actual": 100.0,
-              "gap": 33.7
-            }
-          ]
-        },
         "pass_att": {
           "n": 24,
           "pred_avg": 55.3,
@@ -6394,6 +6349,51 @@
               "pred": 65.1,
               "actual": 0.0,
               "gap": -65.1
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 24,
+          "pred_avg": 55.1,
+          "actual_avg": 45.8,
+          "brier": 0.2523,
+          "logloss": 0.697,
+          "ece": 33.0,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 4,
+              "pred": 48.1,
+              "actual": 100.0,
+              "gap": 51.9
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 12,
+              "pred": 52.8,
+              "actual": 16.7,
+              "gap": -36.1
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 3,
+              "pred": 58.2,
+              "actual": 33.3,
+              "gap": -24.9
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 3,
+              "pred": 63.4,
+              "actual": 66.7,
+              "gap": 3.2
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 2,
+              "pred": 66.3,
+              "actual": 100.0,
+              "gap": 33.7
             }
           ]
         },
@@ -6727,51 +6727,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 28,
-          "pred_avg": 55.1,
-          "actual_avg": 53.6,
-          "brier": 0.2467,
-          "logloss": 0.6865,
-          "ece": 9.2,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 9,
-              "pred": 48.2,
-              "actual": 44.4,
-              "gap": -3.8
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 53.1,
-              "actual": 55.6,
-              "gap": 2.5
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 2,
-              "pred": 57.3,
-              "actual": 100.0,
-              "gap": 42.7
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 5,
-              "pred": 63.0,
-              "actual": 40.0,
-              "gap": -23.0
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 3,
-              "pred": 67.3,
-              "actual": 66.7,
-              "gap": -0.6
-            }
-          ]
-        },
         "pass_yd": {
           "n": 28,
           "pred_avg": 55.8,
@@ -6814,6 +6769,51 @@
               "pred": 68.3,
               "actual": 100.0,
               "gap": 31.7
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 28,
+          "pred_avg": 55.1,
+          "actual_avg": 53.6,
+          "brier": 0.2467,
+          "logloss": 0.6865,
+          "ece": 9.2,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 9,
+              "pred": 48.2,
+              "actual": 44.4,
+              "gap": -3.8
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 9,
+              "pred": 53.1,
+              "actual": 55.6,
+              "gap": 2.5
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 2,
+              "pred": 57.3,
+              "actual": 100.0,
+              "gap": 42.7
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 5,
+              "pred": 63.0,
+              "actual": 40.0,
+              "gap": -23.0
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 3,
+              "pred": 67.3,
+              "actual": 66.7,
+              "gap": -0.6
             }
           ]
         },
@@ -7223,58 +7223,6 @@
             }
           ]
         },
-        "pass_cmp": {
-          "n": 26,
-          "pred_avg": 55.2,
-          "actual_avg": 42.3,
-          "brier": 0.2657,
-          "logloss": 0.7257,
-          "ece": 12.9,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 7,
-              "pred": 47.0,
-              "actual": 42.9,
-              "gap": -4.1
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 52.8,
-              "actual": 44.4,
-              "gap": -8.3
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 3,
-              "pred": 56.8,
-              "actual": 33.3,
-              "gap": -23.5
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 3,
-              "pred": 61.6,
-              "actual": 33.3,
-              "gap": -28.3
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 2,
-              "pred": 67.6,
-              "actual": 50.0,
-              "gap": -17.6
-            },
-            {
-              "bucket": "70\u201375%",
-              "n": 2,
-              "pred": 70.2,
-              "actual": 50.0,
-              "gap": -20.2
-            }
-          ]
-        },
         "pass_yd": {
           "n": 26,
           "pred_avg": 55.9,
@@ -7327,6 +7275,96 @@
             }
           ]
         },
+        "pass_att": {
+          "n": 26,
+          "pred_avg": 52.8,
+          "actual_avg": 42.3,
+          "brier": 0.2575,
+          "logloss": 0.7083,
+          "ece": 11.7,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 10,
+              "pred": 47.6,
+              "actual": 40.0,
+              "gap": -7.6
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 7,
+              "pred": 52.0,
+              "actual": 28.6,
+              "gap": -23.4
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 5,
+              "pred": 56.9,
+              "actual": 60.0,
+              "gap": 3.1
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 4,
+              "pred": 62.1,
+              "actual": 50.0,
+              "gap": -12.1
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 26,
+          "pred_avg": 55.2,
+          "actual_avg": 42.3,
+          "brier": 0.2657,
+          "logloss": 0.7257,
+          "ece": 12.9,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 7,
+              "pred": 47.0,
+              "actual": 42.9,
+              "gap": -4.1
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 9,
+              "pred": 52.8,
+              "actual": 44.4,
+              "gap": -8.3
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 3,
+              "pred": 56.8,
+              "actual": 33.3,
+              "gap": -23.5
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 3,
+              "pred": 61.6,
+              "actual": 33.3,
+              "gap": -28.3
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 2,
+              "pred": 67.6,
+              "actual": 50.0,
+              "gap": -17.6
+            },
+            {
+              "bucket": "70\u201375%",
+              "n": 2,
+              "pred": 70.2,
+              "actual": 50.0,
+              "gap": -20.2
+            }
+          ]
+        },
         "pass_td": {
           "n": 26,
           "pred_avg": 57.1,
@@ -7376,44 +7414,6 @@
               "pred": 70.6,
               "actual": 0.0,
               "gap": -70.6
-            }
-          ]
-        },
-        "pass_att": {
-          "n": 26,
-          "pred_avg": 52.8,
-          "actual_avg": 42.3,
-          "brier": 0.2575,
-          "logloss": 0.7083,
-          "ece": 11.7,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 10,
-              "pred": 47.6,
-              "actual": 40.0,
-              "gap": -7.6
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 7,
-              "pred": 52.0,
-              "actual": 28.6,
-              "gap": -23.4
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 5,
-              "pred": 56.9,
-              "actual": 60.0,
-              "gap": 3.1
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 4,
-              "pred": 62.1,
-              "actual": 50.0,
-              "gap": -12.1
             }
           ]
         }
@@ -7768,6 +7768,44 @@
             }
           ]
         },
+        "pass_att": {
+          "n": 28,
+          "pred_avg": 55.3,
+          "actual_avg": 75.0,
+          "brier": 0.2254,
+          "logloss": 0.6435,
+          "ece": 20.7,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 3,
+              "pred": 47.4,
+              "actual": 66.7,
+              "gap": 19.3
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 11,
+              "pred": 52.7,
+              "actual": 72.7,
+              "gap": 20.0
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 9,
+              "pred": 57.1,
+              "actual": 88.9,
+              "gap": 31.8
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 5,
+              "pred": 62.8,
+              "actual": 60.0,
+              "gap": -2.8
+            }
+          ]
+        },
         "pass_cmp": {
           "n": 28,
           "pred_avg": 54.5,
@@ -7862,44 +7900,6 @@
               "pred": 72.1,
               "actual": 0.0,
               "gap": -72.1
-            }
-          ]
-        },
-        "pass_att": {
-          "n": 28,
-          "pred_avg": 55.3,
-          "actual_avg": 75.0,
-          "brier": 0.2254,
-          "logloss": 0.6435,
-          "ece": 20.7,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 3,
-              "pred": 47.4,
-              "actual": 66.7,
-              "gap": 19.3
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 11,
-              "pred": 52.7,
-              "actual": 72.7,
-              "gap": 20.0
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 9,
-              "pred": 57.1,
-              "actual": 88.9,
-              "gap": 31.8
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 5,
-              "pred": 62.8,
-              "actual": 60.0,
-              "gap": -2.8
             }
           ]
         }
@@ -8195,48 +8195,48 @@
             }
           ]
         },
-        "pass_cmp": {
+        "pass_att": {
           "n": 28,
-          "pred_avg": 55.2,
+          "pred_avg": 55.4,
           "actual_avg": 50.0,
-          "brier": 0.24,
-          "logloss": 0.672,
-          "ece": 16.1,
+          "brier": 0.2577,
+          "logloss": 0.7094,
+          "ece": 6.6,
           "reliability": [
             {
               "bucket": "< 50%",
-              "n": 7,
-              "pred": 46.7,
-              "actual": 42.9,
-              "gap": -3.8
+              "n": 8,
+              "pred": 47.9,
+              "actual": 50.0,
+              "gap": 2.1
             },
             {
               "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 53.3,
-              "actual": 44.4,
-              "gap": -8.8
+              "n": 7,
+              "pred": 52.6,
+              "actual": 42.9,
+              "gap": -9.8
             },
             {
               "bucket": "55\u201360%",
-              "n": 5,
-              "pred": 58.4,
-              "actual": 20.0,
-              "gap": -38.4
+              "n": 7,
+              "pred": 58.1,
+              "actual": 57.1,
+              "gap": -1.0
             },
             {
               "bucket": "60\u201365%",
-              "n": 6,
-              "pred": 62.7,
-              "actual": 83.3,
-              "gap": 20.7
+              "n": 2,
+              "pred": 62.9,
+              "actual": 50.0,
+              "gap": -12.9
             },
             {
-              "bucket": "70\u201375%",
-              "n": 1,
-              "pred": 71.5,
-              "actual": 100.0,
-              "gap": 28.5
+              "bucket": "65\u201370%",
+              "n": 4,
+              "pred": 66.5,
+              "actual": 50.0,
+              "gap": -16.5
             }
           ]
         },
@@ -8282,6 +8282,51 @@
               "pred": 67.8,
               "actual": 33.3,
               "gap": -34.5
+            }
+          ]
+        },
+        "pass_cmp": {
+          "n": 28,
+          "pred_avg": 55.2,
+          "actual_avg": 50.0,
+          "brier": 0.24,
+          "logloss": 0.672,
+          "ece": 16.1,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 7,
+              "pred": 46.7,
+              "actual": 42.9,
+              "gap": -3.8
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 9,
+              "pred": 53.3,
+              "actual": 44.4,
+              "gap": -8.8
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 5,
+              "pred": 58.4,
+              "actual": 20.0,
+              "gap": -38.4
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 6,
+              "pred": 62.7,
+              "actual": 83.3,
+              "gap": 20.7
+            },
+            {
+              "bucket": "70\u201375%",
+              "n": 1,
+              "pred": 71.5,
+              "actual": 100.0,
+              "gap": 28.5
             }
           ]
         },
@@ -8336,104 +8381,59 @@
               "gap": 22.5
             }
           ]
-        },
-        "pass_att": {
-          "n": 28,
-          "pred_avg": 55.4,
-          "actual_avg": 50.0,
-          "brier": 0.2577,
-          "logloss": 0.7094,
-          "ece": 6.6,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 8,
-              "pred": 47.9,
-              "actual": 50.0,
-              "gap": 2.1
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 7,
-              "pred": 52.6,
-              "actual": 42.9,
-              "gap": -9.8
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 7,
-              "pred": 58.1,
-              "actual": 57.1,
-              "gap": -1.0
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 2,
-              "pred": 62.9,
-              "actual": 50.0,
-              "gap": -12.9
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 4,
-              "pred": 66.5,
-              "actual": 50.0,
-              "gap": -16.5
-            }
-          ]
         }
       }
     },
     "16": {
       "overall": {
-        "n": 658,
+        "n": 700,
         "pred_avg": 55.3,
-        "actual_avg": 54.9,
-        "brier": 0.2522,
-        "logloss": 0.6984,
-        "ece": 5.1,
+        "actual_avg": 55.0,
+        "brier": 0.2521,
+        "logloss": 0.6981,
+        "ece": 5.0,
         "reliability": [
           {
             "bucket": "< 50%",
-            "n": 138,
+            "n": 147,
             "pred": 45.4,
-            "actual": 56.5,
-            "gap": 11.1
+            "actual": 55.8,
+            "gap": 10.3
           },
           {
             "bucket": "50\u201355%",
-            "n": 197,
-            "pred": 52.5,
-            "actual": 51.3,
-            "gap": -1.2
+            "n": 214,
+            "pred": 52.6,
+            "actual": 52.3,
+            "gap": -0.2
           },
           {
             "bucket": "55\u201360%",
-            "n": 142,
+            "n": 148,
             "pred": 57.3,
-            "actual": 57.0,
-            "gap": -0.3
+            "actual": 58.1,
+            "gap": 0.8
           },
           {
             "bucket": "60\u201365%",
-            "n": 125,
+            "n": 133,
             "pred": 62.1,
-            "actual": 55.2,
-            "gap": -6.9
+            "actual": 54.1,
+            "gap": -8.0
           },
           {
             "bucket": "65\u201370%",
-            "n": 34,
-            "pred": 67.4,
-            "actual": 55.9,
-            "gap": -11.5
+            "n": 35,
+            "pred": 67.5,
+            "actual": 57.1,
+            "gap": -10.3
           },
           {
             "bucket": "70\u201375%",
-            "n": 17,
+            "n": 18,
             "pred": 71.3,
-            "actual": 70.6,
-            "gap": -0.7
+            "actual": 66.7,
+            "gap": -4.6
           },
           {
             "bucket": "75\u201380%",
@@ -8446,33 +8446,33 @@
       },
       "by_market": {
         "rec": {
-          "n": 192,
-          "pred_avg": 56.3,
-          "actual_avg": 57.3,
-          "brier": 0.2473,
-          "logloss": 0.6878,
-          "ece": 6.3,
+          "n": 204,
+          "pred_avg": 56.2,
+          "actual_avg": 56.4,
+          "brier": 0.2466,
+          "logloss": 0.6865,
+          "ece": 5.6,
           "reliability": [
             {
               "bucket": "< 50%",
-              "n": 21,
-              "pred": 46.6,
-              "actual": 57.1,
-              "gap": 10.6
+              "n": 25,
+              "pred": 46.2,
+              "actual": 52.0,
+              "gap": 5.8
             },
             {
               "bucket": "50\u201355%",
-              "n": 77,
-              "pred": 52.4,
-              "actual": 55.8,
-              "gap": 3.4
+              "n": 81,
+              "pred": 52.5,
+              "actual": 54.3,
+              "gap": 1.9
             },
             {
               "bucket": "55\u201360%",
-              "n": 42,
+              "n": 44,
               "pred": 57.3,
-              "actual": 61.9,
-              "gap": 4.6
+              "actual": 63.6,
+              "gap": 6.3
             },
             {
               "bucket": "60\u201365%",
@@ -8483,17 +8483,17 @@
             },
             {
               "bucket": "65\u201370%",
-              "n": 11,
-              "pred": 67.5,
-              "actual": 63.6,
-              "gap": -3.9
+              "n": 12,
+              "pred": 67.6,
+              "actual": 66.7,
+              "gap": -1.0
             },
             {
               "bucket": "70\u201375%",
-              "n": 9,
-              "pred": 70.7,
-              "actual": 66.7,
-              "gap": -4.0
+              "n": 10,
+              "pred": 70.8,
+              "actual": 60.0,
+              "gap": -10.8
             },
             {
               "bucket": "75\u201380%",
@@ -8505,40 +8505,40 @@
           ]
         },
         "rec_yd": {
-          "n": 192,
+          "n": 204,
           "pred_avg": 54.5,
-          "actual_avg": 55.7,
-          "brier": 0.2521,
-          "logloss": 0.6972,
-          "ece": 8.3,
+          "actual_avg": 56.4,
+          "brier": 0.2517,
+          "logloss": 0.6965,
+          "ece": 7.5,
           "reliability": [
             {
               "bucket": "< 50%",
-              "n": 46,
-              "pred": 45.8,
-              "actual": 63.0,
-              "gap": 17.2
+              "n": 48,
+              "pred": 45.9,
+              "actual": 62.5,
+              "gap": 16.6
             },
             {
               "bucket": "50\u201355%",
-              "n": 56,
-              "pred": 52.7,
-              "actual": 50.0,
-              "gap": -2.7
+              "n": 63,
+              "pred": 52.8,
+              "actual": 52.4,
+              "gap": -0.4
             },
             {
               "bucket": "55\u201360%",
-              "n": 42,
+              "n": 43,
               "pred": 57.3,
-              "actual": 57.1,
-              "gap": -0.1
+              "actual": 58.1,
+              "gap": 0.9
             },
             {
               "bucket": "60\u201365%",
-              "n": 44,
-              "pred": 61.8,
+              "n": 46,
+              "pred": 61.9,
               "actual": 50.0,
-              "gap": -11.8
+              "gap": -11.9
             },
             {
               "bucket": "65\u201370%",
@@ -8556,72 +8556,27 @@
             }
           ]
         },
-        "rush_att": {
-          "n": 81,
-          "pred_avg": 55.2,
-          "actual_avg": 53.1,
-          "brier": 0.2569,
-          "logloss": 0.7081,
-          "ece": 7.9,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 18,
-              "pred": 43.0,
-              "actual": 50.0,
-              "gap": 7.0
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 17,
-              "pred": 52.6,
-              "actual": 58.8,
-              "gap": 6.2
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 19,
-              "pred": 57.4,
-              "actual": 52.6,
-              "gap": -4.8
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 19,
-              "pred": 61.5,
-              "actual": 57.9,
-              "gap": -3.6
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 8,
-              "pred": 68.4,
-              "actual": 37.5,
-              "gap": -30.9
-            }
-          ]
-        },
         "rush_yd": {
-          "n": 81,
-          "pred_avg": 56.2,
-          "actual_avg": 48.1,
-          "brier": 0.2718,
-          "logloss": 0.7423,
-          "ece": 14.2,
+          "n": 86,
+          "pred_avg": 56.0,
+          "actual_avg": 48.8,
+          "brier": 0.2707,
+          "logloss": 0.7399,
+          "ece": 12.6,
           "reliability": [
             {
               "bucket": "< 50%",
-              "n": 24,
+              "n": 26,
               "pred": 44.2,
               "actual": 50.0,
               "gap": 5.8
             },
             {
               "bucket": "50\u201355%",
-              "n": 15,
-              "pred": 52.1,
-              "actual": 40.0,
-              "gap": -12.1
+              "n": 16,
+              "pred": 52.2,
+              "actual": 43.8,
+              "gap": -8.5
             },
             {
               "bucket": "55\u201360%",
@@ -8632,10 +8587,10 @@
             },
             {
               "bucket": "60\u201365%",
-              "n": 11,
-              "pred": 62.8,
-              "actual": 72.7,
-              "gap": 9.9
+              "n": 13,
+              "pred": 62.9,
+              "actual": 69.2,
+              "gap": 6.4
             },
             {
               "bucket": "65\u201370%",
@@ -8660,13 +8615,134 @@
             }
           ]
         },
+        "rush_att": {
+          "n": 86,
+          "pred_avg": 55.3,
+          "actual_avg": 53.5,
+          "brier": 0.2593,
+          "logloss": 0.713,
+          "ece": 9.6,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 19,
+              "pred": 43.2,
+              "actual": 52.6,
+              "gap": 9.4
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 18,
+              "pred": 52.6,
+              "actual": 61.1,
+              "gap": 8.5
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 20,
+              "pred": 57.4,
+              "actual": 55.0,
+              "gap": -2.4
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 21,
+              "pred": 61.7,
+              "actual": 52.4,
+              "gap": -9.3
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 8,
+              "pred": 68.4,
+              "actual": 37.5,
+              "gap": -30.9
+            }
+          ]
+        },
+        "pass_att": {
+          "n": 30,
+          "pred_avg": 52.9,
+          "actual_avg": 63.3,
+          "brier": 0.2497,
+          "logloss": 0.6927,
+          "ece": 16.4,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 10,
+              "pred": 46.7,
+              "actual": 70.0,
+              "gap": 23.3
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 9,
+              "pred": 52.6,
+              "actual": 55.6,
+              "gap": 3.0
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 8,
+              "pred": 57.4,
+              "actual": 75.0,
+              "gap": 17.6
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 3,
+              "pred": 63.1,
+              "actual": 33.3,
+              "gap": -29.8
+            }
+          ]
+        },
+        "pass_yd": {
+          "n": 30,
+          "pred_avg": 56.4,
+          "actual_avg": 43.3,
+          "brier": 0.2539,
+          "logloss": 0.7008,
+          "ece": 22.5,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 2,
+              "pred": 49.3,
+              "actual": 100.0,
+              "gap": 50.7
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 10,
+              "pred": 51.9,
+              "actual": 20.0,
+              "gap": -31.9
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 9,
+              "pred": 57.2,
+              "actual": 33.3,
+              "gap": -23.9
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 9,
+              "pred": 62.2,
+              "actual": 66.7,
+              "gap": 4.5
+            }
+          ]
+        },
         "pass_cmp": {
-          "n": 28,
+          "n": 30,
           "pred_avg": 53.8,
           "actual_avg": 50.0,
-          "brier": 0.2601,
-          "logloss": 0.7141,
-          "ece": 7.1,
+          "brier": 0.2609,
+          "logloss": 0.7157,
+          "ece": 10.1,
           "reliability": [
             {
               "bucket": "< 50%",
@@ -8677,17 +8753,17 @@
             },
             {
               "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 53.1,
-              "actual": 55.6,
-              "gap": 2.5
+              "n": 10,
+              "pred": 52.9,
+              "actual": 60.0,
+              "gap": 7.1
             },
             {
               "bucket": "55\u201360%",
-              "n": 5,
-              "pred": 57.7,
-              "actual": 40.0,
-              "gap": -17.7
+              "n": 6,
+              "pred": 57.4,
+              "actual": 33.3,
+              "gap": -24.0
             },
             {
               "bucket": "60\u201365%",
@@ -8705,51 +8781,13 @@
             }
           ]
         },
-        "pass_yd": {
-          "n": 28,
-          "pred_avg": 56.3,
-          "actual_avg": 42.9,
-          "brier": 0.2512,
-          "logloss": 0.6952,
-          "ece": 27.9,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 2,
-              "pred": 49.3,
-              "actual": 100.0,
-              "gap": 50.7
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 9,
-              "pred": 51.6,
-              "actual": 11.1,
-              "gap": -40.5
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 9,
-              "pred": 57.2,
-              "actual": 33.3,
-              "gap": -23.9
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 8,
-              "pred": 62.3,
-              "actual": 75.0,
-              "gap": 12.7
-            }
-          ]
-        },
         "pass_td": {
-          "n": 28,
-          "pred_avg": 55.2,
-          "actual_avg": 64.3,
-          "brier": 0.2117,
-          "logloss": 0.6152,
-          "ece": 18.0,
+          "n": 30,
+          "pred_avg": 55.4,
+          "actual_avg": 66.7,
+          "brier": 0.2098,
+          "logloss": 0.6113,
+          "ece": 18.6,
           "reliability": [
             {
               "bucket": "< 50%",
@@ -8760,10 +8798,10 @@
             },
             {
               "bucket": "50\u201355%",
-              "n": 6,
-              "pred": 52.5,
-              "actual": 50.0,
-              "gap": -2.5
+              "n": 7,
+              "pred": 52.7,
+              "actual": 57.1,
+              "gap": 4.5
             },
             {
               "bucket": "55\u201360%",
@@ -8774,10 +8812,10 @@
             },
             {
               "bucket": "60\u201365%",
-              "n": 7,
-              "pred": 61.9,
-              "actual": 71.4,
-              "gap": 9.5
+              "n": 8,
+              "pred": 61.8,
+              "actual": 75.0,
+              "gap": 13.2
             },
             {
               "bucket": "65\u201370%",
@@ -8785,44 +8823,6 @@
               "pred": 66.3,
               "actual": 100.0,
               "gap": 33.7
-            }
-          ]
-        },
-        "pass_att": {
-          "n": 28,
-          "pred_avg": 52.9,
-          "actual_avg": 64.3,
-          "brier": 0.251,
-          "logloss": 0.6953,
-          "ece": 17.8,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 10,
-              "pred": 46.7,
-              "actual": 70.0,
-              "gap": 23.3
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 8,
-              "pred": 52.6,
-              "actual": 62.5,
-              "gap": 9.9
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 7,
-              "pred": 57.6,
-              "actual": 71.4,
-              "gap": 13.9
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 3,
-              "pred": 63.1,
-              "actual": 33.3,
-              "gap": -29.8
             }
           ]
         }
