@@ -10,6 +10,7 @@
   "01a29c65-f12d-7291-b4ff-83cc69e35a1f": "51807792691",
   "01a29c6d-4363-7fd0-a46f-208fb487f049": "51849794149",
   "01a29c95-1b8e-7db1-b712-59cf8bb564b2": "51887825562",
+  "01a29dc2-fe1b-7512-a970-f6e08e8c6f74": "52307107933",
   "01a29fc2-93e7-7791-9beb-e92902f81737": "51459723051",
   "01a29ff9-8b79-7c23-8cd7-b0ae72442613": "51459723051",
   "01a2a02c-b544-7310-9655-96bb01859b25": "51459723051",
@@ -39,42 +40,13 @@
  },
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-31T01:21:53.664Z",
-  "read_at": 1798423062
+  "expiresAt": "2026-12-31T13:49:15.272Z",
+  "read_at": 1798472981
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798423062,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 21.5,
-   "mkt": "pr",
-   "mode": "live",
-   "name": "Quentin Grimes",
-   "play_id": "p|1798423200|nba:4397014|pr|21.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798423200,
-   "trigger": "preset7",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Cameron Boozer",
-   "play_id": "p|1798423200|nba:5041935|reb|5.5|over",
-   "side": "over",
-   "sport": "nba",
-   "start": 1798423200,
-   "trigger": "m6_edge",
-   "why": "already handled"
-  }
- ],
+ "last_run": 1798472981,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2106,6 +2078,62 @@
    "tif": "PO",
    "trigger": "preset7",
    "ttl_ms": 474000
+  },
+  "live|2026-12-28|malik nabers|rec|5.5|over": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.565,
+   "ceiling_src": "fair",
+   "cost_usd": 11.15,
+   "event_id": "01a27f7c-d473-7a20-8def-f242ab10a69a",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1973,
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.565,
+   "line": 5.5,
+   "market_id": "01a29dc2-fe1b-7512-a970-f6d5c038807d",
+   "min_edge": 0.01,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Malik Nabers",
+   "net": 0.0128,
+   "order": {
+    "clientId": "ad4ba5fe-149b-415d-9fe7-21f5eb71a725",
+    "outcomeId": "01a29dc2-fe1b-7512-a970-f6e08e8c6f74",
+    "price": "0.565",
+    "qty": 1973,
+    "tif": "PO",
+    "ttl": 33798000
+   },
+   "order_id": "01a2bd57-e480-7501-9a23-efc394f96e92",
+   "outcome_id": "01a29dc2-fe1b-7512-a970-f6e08e8c6f74",
+   "p_ceiling": 0.5678,
+   "p_logged": 0.5556,
+   "play_id": "p|1798506900|11632|rec|5.5|over",
+   "poll_t": 1798472981,
+   "price": "0.565",
+   "qty": 1973,
+   "quote_s": 2.2,
+   "quote_t": 1798472983.404,
+   "response": {
+    "clientId": "ad4ba5fe-149b-415d-9fe7-21f5eb71a725",
+    "orderId": "01a2bd57-e480-7501-9a23-efc394f96e92"
+   },
+   "resting": true,
+   "rule": null,
+   "side": "over",
+   "size_mult": 1.0,
+   "sport": "nfl",
+   "start": 1798506900,
+   "t": 1798472981,
+   "tif": "PO",
+   "trigger": "nfl_prop",
+   "ttl_ms": 33798000,
+   "unconfirmed": true
   }
  },
  "skip_log": {
@@ -2398,12 +2426,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798423063,
+  "at": 1798472984,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 21.56,
+  "resting_orders_usd": 11.15,
   "total_equity_usd": 371.59,
   "wallet": "subaccount"
  }
