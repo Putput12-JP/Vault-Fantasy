@@ -1654,11 +1654,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.54,
    "ceiling_src": "fair",
-   "cost_usd": 10.78,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2ab06-25d5-7f41-89f6-b1c32ff34670",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1996,
+   "filled": 0,
    "gid": "401910206",
    "http": 201,
    "kind": "prop",
@@ -1679,6 +1680,7 @@
     "ttl": 626000
    },
    "order_id": "01a2ba54-eb24-7700-9b1b-5057da20ebce",
+   "order_status": "CANCELED",
    "outcome_id": "01a2b5f7-a494-7b31-9017-fa3fac363ff2",
    "p_ceiling": 0.5444,
    "p_logged": 0.5745,
@@ -1692,7 +1694,6 @@
     "clientId": "3061ccda-1df5-4b18-aef1-f140d1283ffc",
     "orderId": "01a2ba54-eb24-7700-9b1b-5057da20ebce"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "over",
    "size_mult": 1.0,
@@ -1701,8 +1702,7 @@
    "t": 1798422453,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 626000,
-   "unconfirmed": true
+   "ttl_ms": 626000
   },
   "live|2026-12-27|caris levert|reb|2.5|under": {
    "action": "order",
@@ -1939,11 +1939,12 @@
    "avg_fee": 0.0,
    "avg_px": 0.505,
    "ceiling_src": "fair",
-   "cost_usd": 10.78,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2ab06-25d5-7f41-89f6-b1c32ff34670",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2134,
+   "filled": 0,
    "gid": "401910206",
    "http": 201,
    "kind": "prop",
@@ -1964,6 +1965,7 @@
     "ttl": 626000
    },
    "order_id": "01a2ba54-f0c5-7932-a511-132edb1c7f42",
+   "order_status": "CANCELED",
    "outcome_id": "01a2b5f5-ceb3-72e1-b8fb-5ca95add2b15",
    "p_ceiling": 0.5085,
    "p_logged": 0.5146,
@@ -1977,7 +1979,6 @@
     "clientId": "9173410f-f6ef-4a7e-aba8-81f561c2eff4",
     "orderId": "01a2ba54-f0c5-7932-a511-132edb1c7f42"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -1986,8 +1987,7 @@
    "t": 1798422453,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 626000,
-   "unconfirmed": true
+   "ttl_ms": 626000
   },
   "live|2026-12-27|stephon castle|reb|5.5|under": {
    "action": "order",
