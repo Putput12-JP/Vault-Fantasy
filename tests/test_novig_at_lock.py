@@ -676,10 +676,33 @@ class RestingMaintenance(unittest.TestCase):
             }})
             # Other side best bid 0.44 -> our best ask 0.56; our best bid 0.54 -> midpoint 0.55
             fake_bk = {'orders': {'o-buy': [{'price': '0.540', 'qty': 1000}], 'o-other': [{'price': '0.440', 'qty': 1000}]}}
-            out = at_lock.capture_closes(d, now=START - 120, fetch=lambda url: fake_bk)
+            urls = []
+            def fake_fetch(url):
+                urls.append(url)
+                return fake_bk
+            out = at_lock.capture_closes(d, now=START - 120, fetch=fake_fetch)
             self.assertEqual(out, 'novig closes: captured 1')
+            self.assertEqual(urls, ['https://api.novig.com/v3/public/catalog/markets/m-close/book'])
             (r,) = L.load(live_state)['rows'].values()
             self.assertEqual((r['close_px'], r['close_src']), (0.55, 'novig_book'))
+
+    def test_trade_extra_settles_graded_live_rows_between_locks(self):
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM\n', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        doc = {'plays': {'p|nba-won': {'id': 'p|nba-won', 'sport': 'nba', 'kind': 'prop', 'status': 'won', 'start': START - 7200}}}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            live_state = os.path.join(d, at_lock.LIVE_LEDGER)
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|a a|pra|21.5|under': {
+                    'mode': 'live', 'play_id': 'p|nba-won', 'name': 'A A', 'mkt': 'pra', 'line': 21.5, 'side': 'under',
+                    'start': START - 7200, 'filled': 2000, 'avg_px': 0.5, 'avg_fee': 0.0, 'cost_usd': 10.0, 'trigger': 'preset7'
+                }
+            }})
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out = at_lock.trade_extra(d, config='novig-bot/config.json', now=START, environ=env, fetch=lambda _: doc)
+            self.assertEqual(out, 'novig settle: 1 settled')
+            (r,) = L.load(live_state)['rows'].values()
+            self.assertEqual((r['settled'], r['result'], r['pnl_usd']), (True, 'won', 10.0))
 
     def test_maintain_live_cancels_on_adverse_price_drop(self):
         from cryptography.hazmat.primitives import serialization
@@ -712,11 +735,14 @@ class RestingMaintenance(unittest.TestCase):
             }})
             # 1) Healthy book (mid 0.56 >= bid 0.55) far from tip -> still OPEN, NOT canceled
             bk_ok = {'orders': {'o-buy': [{'price': '0.550', 'qty': 500}], 'o-other': [{'price': '0.430', 'qty': 500}]}}
+            bk_urls = []
             with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
                 out0 = at_lock.maintain_live(d, now=START - 1800, environ=env, http=fake_http,
-                                             delete=lambda u, **k: deleted.append(u) or Resp200(), sleep=lambda _: None, book_fetch=lambda _u: bk_ok)
+                                             delete=lambda u, **k: deleted.append(u) or Resp200(), sleep=lambda _: None,
+                                             book_fetch=lambda u: bk_urls.append(u) or bk_ok)
             self.assertIsNone(out0)
             self.assertEqual(len(deleted), 0)
+            self.assertEqual(bk_urls, ['https://api.novig.com/v3/public/catalog/markets/m-adv/book'])
             # 2) Adverse book move (other bid 0.47 -> ask 0.53; our side bid 0.51 -> mid 0.52 < 0.55) -> CANCELED immediately!
             bk_bad = {'orders': {'o-buy': [{'price': '0.510', 'qty': 500}], 'o-other': [{'price': '0.470', 'qty': 500}]}}
             with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
