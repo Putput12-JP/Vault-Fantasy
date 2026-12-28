@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-28T19:07:10Z",
- "generated_ct": "Mon Dec 28, 1:07 PM CT",
+ "generated": "2026-12-28T19:37:41Z",
+ "generated_ct": "Mon Dec 28, 1:37 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11193,
- "pending": 181,
+ "ledger_rows": 11195,
+ "pending": 183,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 893,
@@ -783,7 +783,27 @@
     "game_days": 24,
     "need_days": 8
    },
-   "today": []
+   "today": [
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:9497|rec_yd|2026w16|under",
+     "game": "Jalin Hyatt (NYG WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 5.5 Receiving yards",
+     "line": 5.5,
+     "book": "BetMGM",
+     "price": -115,
+     "fired_ct": "Mon Dec 28, 1:36 PM CT",
+     "fired_utc": "2026-12-28T19:36:30Z",
+     "hours_before": 5.64,
+     "expires_ct": "Mon Dec 28, 7:15 PM CT",
+     "start_utc": "2026-12-29T01:15:00Z",
+     "price_to_beat": 156
+    }
+   ]
   },
   {
    "id": "behind_spread_24h",
@@ -1066,7 +1086,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3096,
+  "rows": 3097,
   "record": {
    "n": 1698,
    "w": 845,
@@ -1098,9 +1118,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 28, 1:06 PM CT",
-   "cfb": "Mon Dec 28, 1:06 PM CT",
-   "nba": "Mon Dec 28, 1:06 PM CT",
+   "cbb": "Mon Dec 28, 1:36 PM CT",
+   "cfb": "Mon Dec 28, 1:36 PM CT",
+   "nba": "Mon Dec 28, 1:36 PM CT",
    "nfl": "Mon Dec 28, 1:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
