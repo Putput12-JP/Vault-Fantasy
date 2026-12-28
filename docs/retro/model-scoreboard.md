@@ -6,15 +6,15 @@ _Week 1 of the model-upgrade plan. Every number compares Vault's probability wit
 
 ```
 market        at the CLOSE                                        at the OPEN                                         verdict (close)
-all           n=9736  LL 0.7023 vs 0.6859  skill -0.024 z -7.8    n=8996  LL 0.6992 vs 0.6855  skill -0.020 z -6.3    market better than Vault
-pass_att      n= 377  LL 0.7052 vs 0.6908  skill -0.021 z -1.6    n= 382  LL 0.7040 vs 0.6948  skill -0.013 z -0.9    level with the market (within noise)
-pass_cmp      n= 396  LL 0.7060 vs 0.6908  skill -0.022 z -1.8    n= 392  LL 0.7026 vs 0.6877  skill -0.022 z -1.6    level with the market (within noise)
-pass_td       n= 429  LL 0.6689 vs 0.6706  skill +0.003 z +0.2    n= 442  LL 0.6755 vs 0.6746  skill -0.001 z -0.1    level with the market (within noise)
-pass_yd       n= 411  LL 0.7138 vs 0.6915  skill -0.032 z -2.3    n= 404  LL 0.7132 vs 0.6923  skill -0.030 z -2.1    market better than Vault
-rec           n=2813  LL 0.6905 vs 0.6731  skill -0.026 z -4.6    n=2930  LL 0.6895 vs 0.6757  skill -0.021 z -3.7    market better than Vault
-rec_yd        n=2952  LL 0.7019 vs 0.6920  skill -0.014 z -2.8    n=2313  LL 0.7002 vs 0.6913  skill -0.013 z -2.3    market better than Vault
-rush_att      n=1190  LL 0.7061 vs 0.6935  skill -0.018 z -2.0    n=1155  LL 0.6948 vs 0.6890  skill -0.008 z -0.9    market better than Vault
-rush_yd       n=1168  LL 0.7337 vs 0.6936  skill -0.058 z -4.8    n= 978  LL 0.7324 vs 0.6945  skill -0.055 z -4.2    market better than Vault
+all           n=9775  LL 0.7019 vs 0.6859  skill -0.023 z -7.6    n=9031  LL 0.6988 vs 0.6855  skill -0.019 z -6.1    market better than Vault
+pass_att      n= 378  LL 0.7054 vs 0.6907  skill -0.021 z -1.6    n= 384  LL 0.7041 vs 0.6949  skill -0.013 z -0.9    level with the market (within noise)
+pass_cmp      n= 398  LL 0.7060 vs 0.6911  skill -0.022 z -1.8    n= 394  LL 0.7024 vs 0.6879  skill -0.021 z -1.6    level with the market (within noise)
+pass_td       n= 431  LL 0.6686 vs 0.6713  skill +0.004 z +0.3    n= 444  LL 0.6752 vs 0.6751  skill -0.000 z -0.0    level with the market (within noise)
+pass_yd       n= 413  LL 0.7132 vs 0.6915  skill -0.031 z -2.3    n= 406  LL 0.7124 vs 0.6923  skill -0.029 z -2.1    market better than Vault
+rec           n=2823  LL 0.6901 vs 0.6731  skill -0.025 z -4.5    n=2942  LL 0.6891 vs 0.6758  skill -0.020 z -3.6    market better than Vault
+rec_yd        n=2964  LL 0.7016 vs 0.6920  skill -0.014 z -2.7    n=2319  LL 0.7000 vs 0.6913  skill -0.013 z -2.3    market better than Vault
+rush_att      n=1195  LL 0.7055 vs 0.6934  skill -0.018 z -2.0    n=1160  LL 0.6942 vs 0.6890  skill -0.008 z -0.8    level with the market (within noise)
+rush_yd       n=1173  LL 0.7331 vs 0.6936  skill -0.057 z -4.7    n= 982  LL 0.7320 vs 0.6945  skill -0.054 z -4.2    market better than Vault
 ```
 
 ### 0.5 lines: market vs. result (capture watch)
@@ -23,11 +23,11 @@ _0.5 lines were excluded until the price capture was fixed; this checks they sta
 
 ```
 market            n  market P(over)  over rate      z
-all            1138             51%        56%   +3.2
-pass_int        455             50%        52%   +0.9
+all            1142             51%        56%   +3.2
+pass_int        457             50%        52%   +0.9
 pass_td          76             63%        59%   -0.6
-rec             431             55%        62%   +3.2
-rec_yd          130             40%        51%   +2.5
+rec             432             55%        62%   +3.3
+rec_yd          131             40%        50%   +2.4
 rush_att          7             64%        86%   +1.2
 rush_yd          39             46%        44%   -0.3
 ```
@@ -36,24 +36,24 @@ rush_yd          39             46%        44%   -0.3
 
 ```
 market         beat close  avg CLV    open: win   units    close: win   units
-all                   58%   +0.2pp        53%   -200.7u         52%   -315.8u
-pass_att              66%   +0.3pp        55%    +21.2u         53%     +7.4u
-pass_cmp              59%   +0.1pp        46%    -50.3u         47%    -44.6u
-pass_td               50%   +0.0pp        57%    -19.7u         56%    -16.2u
-pass_yd               54%   +0.1pp        50%    -23.9u         50%    -23.4u
-rec                   59%   +0.2pp        56%    +21.2u         54%     -4.7u
-rec_yd                56%   -0.0pp        52%    -53.6u         52%    -49.0u
-rush_att              59%   +0.3pp        53%     -9.3u         50%    -43.9u
-rush_yd               58%   +0.1pp        49%    -69.1u         48%   -102.4u
+all                   58%   +0.2pp        53%   -176.6u         52%   -290.2u
+pass_att              66%   +0.3pp        56%    +23.1u         54%     +9.1u
+pass_cmp              59%   +0.1pp        47%    -50.3u         47%    -44.6u
+pass_td               50%   +0.0pp        57%    -19.5u         56%    -15.9u
+pass_yd               54%   +0.1pp        50%    -24.0u         50%    -23.7u
+rec                   59%   +0.2pp        56%    +29.0u         54%     +2.5u
+rec_yd                57%   -0.0pp        52%    -50.2u         52%    -42.1u
+rush_att              59%   +0.3pp        53%     -4.8u         50%    -39.7u
+rush_yd               58%   +0.1pp        49%    -65.6u         48%    -99.8u
 ```
 
 ## Game markets (at the close)
 
 ```
-games   n= 657  LL 0.6973 vs 0.6698  skill -0.041 z -4.3    market better than Vault                 beat close   30%  units  -64.0u
-ml      n= 197  LL 0.6303 vs 0.6157  skill -0.024 z -1.3    level with the market (within noise)     beat close   45%  units   -8.7u
-spread  n= 227  LL 0.7281 vs 0.6932  skill -0.050 z -3.4    market better than Vault                 beat close   26%  units  -36.1u
-total   n= 233  LL 0.7238 vs 0.6928  skill -0.045 z -2.6    market better than Vault                 beat close   21%  units  -19.2u
+games   n= 660  LL 0.6971 vs 0.6697  skill -0.041 z -4.3    market better than Vault                 beat close   30%  units  -65.1u
+ml      n= 198  LL 0.6303 vs 0.6154  skill -0.024 z -1.4    level with the market (within noise)     beat close   45%  units   -9.7u
+spread  n= 228  LL 0.7283 vs 0.6930  skill -0.051 z -3.5    market better than Vault                 beat close   25%  units  -37.1u
+total   n= 234  LL 0.7232 vs 0.6929  skill -0.044 z -2.5    market better than Vault                 beat close   21%  units  -18.3u
 ```
 
 ## News triggers (plan Week 3)
@@ -63,14 +63,14 @@ _Does fresh role news beat what the market already priced? Pre-game info only: a
 ```
 trigger                   OPEN: over hit vs market said     CLOSE: over hit vs market said
 mixed                     n= 465  48.6% vs  49.1%           n= 521  50.1% vs  49.1%
-no news                   n=3762  48.8% vs  49.3%           n=4067  49.2% vs  49.4%
-usage down                n=1319  48.6% vs  49.4%           n=1483  49.7% vs  49.1%
-usage up / teammate out   n=5061  49.6% vs  49.7%           n=5393  49.5% vs  49.6%
+no news                   n=3784  48.8% vs  49.3%           n=4091  49.2% vs  49.4%
+usage down                n=1320  48.6% vs  49.4%           n=1485  49.6% vs  49.1%
+usage up / teammate out   n=5080  49.6% vs  49.7%           n=5413  49.5% vs  49.6%
 
 Vault vs market disagreements of 8+ pts (close):
-  against the news         n=1437  Vault's side won 713-724  skill -0.067 z -5.4
-  agrees with the news     n= 858  Vault's side won 452-406  skill -0.024 z -1.6
-  no news                  n=1320  Vault's side won 664-656  skill -0.043 z -3.4
+  against the news         n=1444  Vault's side won 719-725  skill -0.066 z -5.3
+  agrees with the news     n= 860  Vault's side won 454-406  skill -0.023 z -1.5
+  no news                  n=1327  Vault's side won 669-658  skill -0.042 z -3.3
 ```
 
 ## Sharp-book lead: does Pinnacle move first?
@@ -96,12 +96,12 @@ _Logged live before kickoff, graded here. Context only until a row says GO (50+ 
 
 ```
 Kalshi vs books (5+ pts apart)     n= 78  side won  47, price said   38.6  -> no edge yet (z +1.9)
-  all Kalshi-priced lines: n=3037  log-loss Kalshi 0.6806  books 0.6817
-Vault vs Kalshi (10+ pts, Kalshi)  n=186  side won  87, price said  100.3  -> no edge yet (z -2.0)
+  all Kalshi-priced lines: n=3059  log-loss Kalshi 0.6809  books 0.6819
+Vault vs Kalshi (10+ pts, Kalshi)  n=187  side won  88, price said  100.8  -> no edge yet (z -1.9)
 PM sharp $25k+ (all)               n= 40  side won  26, price said   19.6  -> tracking (40 of 50)
 PM sharp vs crowd disagree         n=  9  side won   5, price said    3.6  -> tracking (9 of 50)
 PM sharp with crowd                n= 19  side won  14, price said   10.6  -> tracking (19 of 50)
-Withheld props (teammate out)      lines=1983  model lean won 1036  overs hit 987  | would-be plays 13-17 -4.3u
+Withheld props (teammate out)      lines=1989  model lean won 1042  overs hit 989  | would-be plays 13-17 -4.3u
 ```
 
 ## Anchored shadow: live grades vs market-anchored grades (Week 4 retro)
@@ -124,9 +124,9 @@ Wk 12    639      79-59 +18.8u    80-58 +18.0u         4-3 +0.5u       4-3 +0.1u
 Wk 13    542       61-55 +5.2u     65-51 +9.7u         2-9 -7.0u       2-9 -7.3u
 Wk 14    627      64-90 -28.8u    67-87 -23.9u         5-5 -0.0u       5-5 -0.6u
 Wk 15    681       72-85 -9.4u    74-83 -11.7u         3-5 +0.7u       3-5 +0.3u
-Wk 16    519       55-65 -5.8u     57-63 -3.7u         3-1 +2.6u       3-1 +2.1u
-all     8524    909-896 +17.7u   917-888 -4.8u       87-88 +4.2u     87-88 -0.5u
-log-loss at the open, same 8524 props: market 0.6851  live model 0.6979  anchored 0.6848
+Wk 16    554       64-66 +2.4u     66-64 +3.6u         3-1 +2.6u       3-1 +2.1u
+all     8559    918-897 +25.9u   926-889 +2.5u       87-88 +4.2u     87-88 -0.5u
+log-loss at the open, same 8559 props: market 0.6852  live model 0.6975  anchored 0.6848
 ```
 
 ## Timing: Best Bets by how early they posted (plan Weeks 3-4)
@@ -138,7 +138,7 @@ posted                 record  units posted  units at close  beat close
 3+ days before          24-16         +7.5u           +6.0u       18/37
 1-3 days before         27-18        +11.0u          +10.3u       13/44
 6-24 hours before       20-23         -2.7u           -3.9u       15/41
-under 6 hours           34-17        +14.9u          +10.9u       13/44
+under 6 hours           35-17        +16.1u          +12.0u       13/45
 ```
 
 - Spread/total market = no-vig closing price at the number where banked (from Sep 28), else 50/50; Vault's cover chance uses its line and the fitted sd. ML = no-vig closing moneyline.
@@ -161,7 +161,7 @@ Wk 12  props n= 670  LL 0.6882 vs 0.6823  skill -0.009 z -0.8     games n=  45  
 Wk 13  props n= 596  LL 0.7144 vs 0.6942  skill -0.029 z -2.5     games n=  39  LL 0.7501 vs 0.7035  skill -0.066 z -1.5
 Wk 14  props n= 678  LL 0.7073 vs 0.6752  skill -0.048 z -4.0     games n=  45  LL 0.6466 vs 0.6353  skill -0.018 z -0.7
 Wk 15  props n= 710  LL 0.7047 vs 0.6837  skill -0.031 z -2.7     games n=  46  LL 0.7161 vs 0.7008  skill -0.022 z -0.7
-Wk 16  props n= 544  LL 0.7064 vs 0.6882  skill -0.026 z -2.1     games n=  35  LL 0.7313 vs 0.6368  skill -0.148 z -3.5
+Wk 16  props n= 583  LL 0.7001 vs 0.6880  skill -0.018 z -1.5     games n=  38  LL 0.7260 vs 0.6366  skill -0.140 z -3.5
 ```
 
 ## How to read this
