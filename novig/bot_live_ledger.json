@@ -36,16 +36,17 @@
   "01a2b735-e0b1-7182-8459-730f6aff5680": "52145507578",
   "01a2b741-3192-7973-af0c-c9f232b04f9a": "52145507578",
   "01a2b778-1a22-70c3-92e8-41b587e1fa26": "52145507578",
-  "01a2b912-9d68-71a3-a505-3a222ae74d39": "52145507578"
+  "01a2b912-9d68-71a3-a505-3a222ae74d39": "52145507578",
+  "01a2bc14-e114-7af1-b514-6ba24e0d38ab": "52367280324"
  },
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-31T13:49:15.272Z",
-  "read_at": 1798472981
+  "expiresAt": "2026-12-31T23:47:40.116Z",
+  "read_at": 1798500549
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798472981,
+ "last_run": 1798500549,
  "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
@@ -2134,6 +2135,62 @@
    "trigger": "nfl_prop",
    "ttl_ms": 33798000,
    "unconfirmed": true
+  },
+  "live|2026-12-28|sam laporta|rec|4.5|under": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.565,
+   "ceiling_src": "fair",
+   "cost_usd": 11.15,
+   "event_id": "01a27f7c-d473-7a20-8def-f242ab10a69a",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1973,
+   "http": 201,
+   "kind": "prop",
+   "limit": 0.565,
+   "line": 4.5,
+   "market_id": "01a2bc14-e114-7af1-b514-6b88494b73d8",
+   "min_edge": 0.01,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Sam LaPorta",
+   "net": 0.0109,
+   "order": {
+    "clientId": "a4711c10-462a-4f09-b442-271ec1da99d5",
+    "outcomeId": "01a2bc14-e114-7af1-b514-6ba24e0d38ab",
+    "price": "0.565",
+    "qty": 1973,
+    "tif": "PO",
+    "ttl": 6230000
+   },
+   "order_id": "01a2befc-8887-75b2-8366-e8fa7e79e202",
+   "outcome_id": "01a2bc14-e114-7af1-b514-6ba24e0d38ab",
+   "p_ceiling": 0.5659,
+   "p_logged": 0.5556,
+   "play_id": "p|1798506900|10859|rec|4.5|under",
+   "poll_t": 1798500548,
+   "price": "0.565",
+   "qty": 1973,
+   "quote_s": 2.1,
+   "quote_t": 1798500550.535,
+   "response": {
+    "clientId": "a4711c10-462a-4f09-b442-271ec1da99d5",
+    "orderId": "01a2befc-8887-75b2-8366-e8fa7e79e202"
+   },
+   "resting": true,
+   "rule": null,
+   "side": "under",
+   "size_mult": 1.0,
+   "sport": "nfl",
+   "start": 1798506900,
+   "t": 1798500549,
+   "tif": "PO",
+   "trigger": "nfl_prop",
+   "ttl_ms": 6230000,
+   "unconfirmed": true
   }
  },
  "skip_log": {
@@ -2426,12 +2483,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798472984,
+  "at": 1798500551,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 11.15,
+  "resting_orders_usd": 22.29,
   "total_equity_usd": 371.59,
   "wallet": "subaccount"
  }
