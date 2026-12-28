@@ -1,6 +1,6 @@
 {
   "season": "2026",
-  "generated": "2026-12-28T09:21:57.076144+00:00",
+  "generated": "2026-12-28T10:21:46.846629+00:00",
   "line_basis": "close",
   "latest_week": 16,
   "skipped": 1761,
@@ -8556,6 +8556,51 @@
             }
           ]
         },
+        "rush_att": {
+          "n": 86,
+          "pred_avg": 55.3,
+          "actual_avg": 53.5,
+          "brier": 0.2593,
+          "logloss": 0.713,
+          "ece": 9.6,
+          "reliability": [
+            {
+              "bucket": "< 50%",
+              "n": 19,
+              "pred": 43.2,
+              "actual": 52.6,
+              "gap": 9.4
+            },
+            {
+              "bucket": "50\u201355%",
+              "n": 18,
+              "pred": 52.6,
+              "actual": 61.1,
+              "gap": 8.5
+            },
+            {
+              "bucket": "55\u201360%",
+              "n": 20,
+              "pred": 57.4,
+              "actual": 55.0,
+              "gap": -2.4
+            },
+            {
+              "bucket": "60\u201365%",
+              "n": 21,
+              "pred": 61.7,
+              "actual": 52.4,
+              "gap": -9.3
+            },
+            {
+              "bucket": "65\u201370%",
+              "n": 8,
+              "pred": 68.4,
+              "actual": 37.5,
+              "gap": -30.9
+            }
+          ]
+        },
         "rush_yd": {
           "n": 86,
           "pred_avg": 56.0,
@@ -8612,51 +8657,6 @@
               "pred": 77.9,
               "actual": 0.0,
               "gap": -77.9
-            }
-          ]
-        },
-        "rush_att": {
-          "n": 86,
-          "pred_avg": 55.3,
-          "actual_avg": 53.5,
-          "brier": 0.2593,
-          "logloss": 0.713,
-          "ece": 9.6,
-          "reliability": [
-            {
-              "bucket": "< 50%",
-              "n": 19,
-              "pred": 43.2,
-              "actual": 52.6,
-              "gap": 9.4
-            },
-            {
-              "bucket": "50\u201355%",
-              "n": 18,
-              "pred": 52.6,
-              "actual": 61.1,
-              "gap": 8.5
-            },
-            {
-              "bucket": "55\u201360%",
-              "n": 20,
-              "pred": 57.4,
-              "actual": 55.0,
-              "gap": -2.4
-            },
-            {
-              "bucket": "60\u201365%",
-              "n": 21,
-              "pred": 61.7,
-              "actual": 52.4,
-              "gap": -9.3
-            },
-            {
-              "bucket": "65\u201370%",
-              "n": 8,
-              "pred": 68.4,
-              "actual": 37.5,
-              "gap": -30.9
             }
           ]
         },
