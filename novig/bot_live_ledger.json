@@ -50,13 +50,42 @@
  },
  "geo": {
   "code": null,
-  "expiresAt": "2026-12-31T23:47:40.116Z",
-  "read_at": 1798514345
+  "expiresAt": "2027-01-01T03:52:47.769Z",
+  "read_at": 1798514604
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798514345,
- "last_skips": [],
+ "last_run": 1798514604,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 25.5,
+   "mkt": "pts",
+   "mode": "live",
+   "name": "Nikola Jokic",
+   "play_id": "p|1798515000|nba:3112335|pts|25.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798515000,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 10.5,
+   "mkt": "pts",
+   "mode": "live",
+   "name": "Donte DiVincenzo",
+   "play_id": "p|1798515000|nba:3934673|pts|10.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798515000,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2218,7 +2247,7 @@
    "ceiling_src": "fair",
    "close_px": 0.535,
    "close_src": "novig_book",
-   "close_t": 1798514362,
+   "close_t": 1798514617,
    "cost_usd": 11.15,
    "event_id": "01a2b07e-e182-7af3-b4ab-c718dcb94f73",
    "fair_buffer": 0.0,
@@ -2455,9 +2484,9 @@
    "avg_fee": 0.007487,
    "avg_px": 0.525,
    "ceiling_src": "fair",
-   "close_px": 0.525,
+   "close_px": 0.5225,
    "close_src": "novig_book",
-   "close_t": 1798514362,
+   "close_t": 1798514617,
    "confirmed": true,
    "cost_usd": 0.21,
    "event_id": "01a2b07e-e182-7af3-b4ab-c718dcb94f73",
@@ -3040,7 +3069,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798514352,
+  "at": 1798514605,
   "cash_usd": 371.38,
   "open_exposure_usd": 0.2,
   "open_positions": 1,
