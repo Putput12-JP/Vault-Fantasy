@@ -2252,11 +2252,12 @@
    "close_px": 0.5825,
    "close_src": "novig_book",
    "close_t": 1798506592,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a27f7c-d473-7a20-8def-f242ab10a69a",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1973,
+   "filled": 0,
    "http": 201,
    "kind": "prop",
    "limit": 0.565,
@@ -2276,6 +2277,7 @@
     "ttl": 33798000
    },
    "order_id": "01a2bd57-e480-7501-9a23-efc394f96e92",
+   "order_status": "CANCELED",
    "outcome_id": "01a29dc2-fe1b-7512-a970-f6e08e8c6f74",
    "p_ceiling": 0.5678,
    "p_logged": 0.5556,
@@ -2289,7 +2291,6 @@
     "clientId": "ad4ba5fe-149b-415d-9fe7-21f5eb71a725",
     "orderId": "01a2bd57-e480-7501-9a23-efc394f96e92"
    },
-   "resting": true,
    "rule": null,
    "side": "over",
    "size_mult": 1.0,
@@ -2298,8 +2299,7 @@
    "t": 1798472981,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 33798000,
-   "unconfirmed": true
+   "ttl_ms": 33798000
   },
   "live|2026-12-28|paul george|reb|4.5|under": {
    "action": "order",
@@ -2371,11 +2371,12 @@
    "close_px": 0.6125,
    "close_src": "novig_book",
    "close_t": 1798506592,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a27f7c-d473-7a20-8def-f242ab10a69a",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 1973,
+   "filled": 0,
    "http": 201,
    "kind": "prop",
    "limit": 0.565,
@@ -2395,6 +2396,7 @@
     "ttl": 6230000
    },
    "order_id": "01a2befc-8887-75b2-8366-e8fa7e79e202",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bc14-e114-7af1-b514-6ba24e0d38ab",
    "p_ceiling": 0.5659,
    "p_logged": 0.5556,
@@ -2408,7 +2410,6 @@
     "clientId": "a4711c10-462a-4f09-b442-271ec1da99d5",
     "orderId": "01a2befc-8887-75b2-8366-e8fa7e79e202"
    },
-   "resting": true,
    "rule": null,
    "side": "under",
    "size_mult": 1.0,
@@ -2417,8 +2418,7 @@
    "t": 1798500549,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 6230000,
-   "unconfirmed": true
+   "ttl_ms": 6230000
   },
   "live|2026-12-28|sam merrill|3pm|2.5|under": {
    "action": "order",
