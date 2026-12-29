@@ -246,7 +246,9 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
       .sort(function (a, b) { return (b.week - a.week) || (a.grade < b.grade ? -1 : 1); }).slice(0, 25);
     $('t-recent').innerHTML = recent.length ? recent.map(function (p) {
       var px = p.side === 'over' ? p.close_over : p.close_under;
-      return '<div class="row"><div class="nm"><b><span class="g ' + p.grade.toLowerCase() + '">' + p.grade + '</span> ' + esc(p.name) + '</b><span class="meta">' + (p.side === 'over' ? 'Over' : 'Under') + ' ' + p.line_close + ' ' + esc(MK[p.market] || p.market) + (px != null ? ' at ' + fmtOdds(px) : '') + (p.team ? ' · ' + esc(p.team) + (p.opp ? ' vs ' + esc(p.opp) : '') : '') + ' · Week ' + p.week + ' · finished ' + p.actual + '</span></div><span class="res ' + (p.won_close ? 'w' : 'l') + '">' + (p.won_close ? 'WON' : 'LOST') + '</span></div>';
+      var lnTxt = p.line_close != null ? ' ' + p.line_close : '';
+      var actTxt = p.actual != null ? ' · finished ' + p.actual : '';
+      return '<div class="row"><div class="nm"><b><span class="g ' + p.grade.toLowerCase() + '">' + p.grade + '</span> ' + esc(p.name) + '</b><span class="meta">' + (p.side === 'over' ? 'Over' : 'Under') + lnTxt + ' ' + esc(MK[p.market] || p.market) + (px != null ? ' at ' + fmtOdds(px) : '') + (p.team ? ' · ' + esc(p.team) + (p.opp ? ' vs ' + esc(p.opp) : '') : '') + ' · Week ' + p.week + actTxt + '</span></div><span class="res ' + (p.won_close ? 'w' : 'l') + '">' + (p.won_close ? 'WON' : 'LOST') + '</span></div>';
     }).join('') : '<div class="err">No A or B grades settled yet.</div>';
   }).catch(function () {
     $('upd').textContent = 'Could not load the ledger right now. Try again in a minute.';
@@ -256,8 +258,20 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
 </script>
 <script>
 /* Embedded in Vault's Betting tab: report height so the frame never scrolls on
-   its own, and turn links to the sister page into a Betting view switch. */
+   its own, sync live theme switches, and turn links to the sister page into a
+   Betting view switch. */
 (function () {
+  function applyEmbeddedTheme(t) {
+    if (!t) return;
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? '' : t);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'snapdraft-theme' && e.newValue) applyEmbeddedTheme(e.newValue);
+  });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.vaultTheme) applyEmbeddedTheme(e.data.vaultTheme);
+  });
   if (!document.documentElement.classList.contains('embed') || window.parent === window) return;
   var last = 0;
   function post() { var h = document.documentElement.scrollHeight; if (h !== last) { last = h; window.parent.postMessage({ vaultEmbedH: h }, location.origin); } }

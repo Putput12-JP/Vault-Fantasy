@@ -124,19 +124,38 @@ def main():
     # env to the current-week slate; a team with no current-week game left (played
     # or bye) simply isn't in the map and its players are skipped below.
     env_by_team = {}
-    for g in feed.get('vegas_games', []):
-        if week is not None and g.get('week') != week: continue
+    games_all = feed.get('vegas_games', []) or []
+    now_ts = datetime.now(timezone.utc).timestamp()
+    def _is_future(iso):
+        if not iso: return True
+        try:
+            dt = datetime.fromisoformat(str(iso).replace('Z', '+00:00'))
+            return dt.timestamp() > now_ts
+        except Exception:
+            return True
+    # If feed.week lags behind the live slate (zero upcoming games match feed.week),
+    # align to the earliest upcoming week present in vegas_games so Prop Outlook
+    # never publishes an empty 0-grade file on Tuesday/Wednesday rollover.
+    wk_games = [g for g in games_all if week is None or g.get('week') == week]
+    if week is not None and not wk_games:
+        fut_wks = sorted({g.get('week') for g in games_all if g.get('week') is not None and _is_future(g.get('commence'))})
+        if fut_wks:
+            week = fut_wks[0]
+            wk_games = [g for g in games_all if g.get('week') == week]
+    for g in wk_games:
         away, home = g.get('away'), g.get('home')
         imp = g.get('implied', {}) or {}
         tot = (g.get('total', {}) or {}).get('cons')
-        if away: env_by_team[away] = dict(opp=home, implied=imp.get('away'), total=tot, home=False)
-        if home: env_by_team[home] = dict(opp=away, implied=imp.get('home'), total=tot, home=True)
+        if away: env_by_team[away] = dict(opp=home, implied=imp.get('away'), total=tot, home=False, commence=g.get('commence'))
+        if home: env_by_team[home] = dict(opp=away, implied=imp.get('home'), total=tot, home=True, commence=g.get('commence'))
 
     implied_pool = [e['implied'] for e in env_by_team.values() if e.get('implied') is not None]
 
     # ── pass 1: gather raw signals per (player, market) ─────────────────────
     raw = []
     for pid, p in props.items():
+        if p.get('commence') and not _is_future(p.get('commence')):
+            continue
         pos, team = p.get('pos'), p.get('team')
         env = env_by_team.get(team)
         if env is None:

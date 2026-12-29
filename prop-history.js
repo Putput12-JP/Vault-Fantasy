@@ -24,11 +24,15 @@ window.VaultPropHistory = (function () {
         ? 'https://putput12-jp.github.io/Vault-Fantasy/data' : '/data');
 
   // Vault market key → nflverse weekly field. Only counting-stat markets have a
-  // per-game actual; "longest" and prob markets (anytime_td) are handled apart.
+  // per-game actual; "longest" markets are handled apart.
   const FIELD = {
     pass_yd: 'pyds', pass_td: 'ptds', pass_int: 'ints', pass_cmp: 'cmp', pass_att: 'att',
+    pass_rush_yd: ['pyds', 'ryds'],
     rush_yd: 'ryds', rush_td: 'rtds', rush_att: 'car',
     rec_yd: 'recyds', rec: 'rec', rec_td: 'rectds',
+    rush_rec_yd: ['ryds', 'recyds'],
+    rush_rec_td: ['rtds', 'rectds'],
+    anytime_td: ['rtds', 'rectds'],
   };
 
   const nkey = s => (typeof window !== 'undefined' && typeof window.vaultNameKey === 'function')
@@ -70,22 +74,29 @@ window.VaultPropHistory = (function () {
     const seasons = opts.seasons || (function(){var c=(typeof window!=='undefined'&&window.vaultNflSeason)?Number(window.vaultNflSeason()):new Date().getUTCFullYear();return c>=2025?[c-1,c]:[2024,2025];})(); // [prev, cur], chronological/newest last — rolls over via vaultNflSeason once new-season logs land
     const key = nkey(name);
     const out = [];
+    const valOf = w => Array.isArray(field)
+      ? (field.some(f => w[f] != null) ? field.reduce((a, f) => a + (w[f] || 0), 0) : null)
+      : w[field];
     for (const s of seasons) {
       const idx = await index(s);
       const p = idx && idx[key];
       if (!p || !p.weeks) continue;
-      for (const w of p.weeks) if (w[field] != null) out.push({ season: s, wk: w.wk, val: w[field], opp: w.opp || null });
+      const wks = p.weeks.slice().sort((a, b) => (Number(a.wk) || 0) - (Number(b.wk) || 0));
+      for (const w of wks) { const val = valOf(w); if (val != null) out.push({ season: s, wk: w.wk, val, opp: w.opp || null }); }
     }
     return out;
   }
 
-  // Hit-rate buckets vs a line for a side. over = actual >= line (push counts as
-  // a clear on the over, matching how books grade a whole-number-adjacent line;
-  // fine for the .5 lines props actually use). SZN = the most recent season only.
+  // Hit-rate buckets vs a line for a side. Exact pushes (val === line) are
+  // excluded from the win-rate denominator. SZN = the most recent season only.
   function hitRates(gl, line, side) {
     if (!gl || !gl.length) return { L5: null, L10: null, L20: null, SZN: null };
     const over = side !== 'under';
-    const pct = arr => arr.length ? Math.round(arr.filter(g => over ? g.val >= line : g.val < line).length / arr.length * 100) : null;
+    const pct = arr => {
+      const settled = arr.filter(g => g.val !== line);
+      if (!settled.length) return null;
+      return Math.round(settled.filter(g => over ? g.val > line : g.val < line).length / settled.length * 100);
+    };
     const last = n => gl.slice(-n);
     const latest = gl[gl.length - 1].season;
     return {
@@ -100,7 +111,8 @@ window.VaultPropHistory = (function () {
     const glAll = await gameLog(name, marketKey, opts);
     if (!glAll || !glAll.length) return null;
     const gl = opts.limit ? glAll.slice(-opts.limit) : glAll;
-    return { gl, glAll, heat: hitRates(glAll, Number(line), side), field: FIELD[marketKey], line: Number(line), side };
+    const effLine = marketKey === 'anytime_td' && (line == null || isNaN(Number(line))) ? 0.5 : Number(line);
+    return { gl, glAll, heat: hitRates(glAll, effLine, side), field: FIELD[marketKey], line: effLine, side };
   }
 
   return { load, index, gameLog, hitRates, forProp, FIELD, BASE, _nkey: nkey };

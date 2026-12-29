@@ -10,7 +10,11 @@ has any regular-season data — it falls back to the last COMPLETE season as
 Also pulls Next Gen Stats (passing / rushing / receiving) and surfaces the
 richer per-week fields the older version discarded.
 """
-import requests, csv, json, os, io, gzip
+import csv, json, os, io, gzip, urllib.request
+try:
+    import requests
+except ImportError:
+    requests = None
 from datetime import datetime, timezone
 from collections import defaultdict
 
@@ -21,6 +25,8 @@ CURRENT_SEASON = None
 ARCHIVE_SEASON = None
 
 STATS_BASE = "https://github.com/nflverse/nflverse-data/releases/download/stats_player"
+TEAM_BASE  = "https://github.com/nflverse/nflverse-data/releases/download/stats_team"
+ROSTER_BASE = "https://github.com/nflverse/nflverse-data/releases/download/rosters"
 OLD_BASE   = "https://github.com/nflverse/nflverse-data/releases/download"
 NGS_BASE   = "https://github.com/nflverse/nflverse-data/releases/download/nextgen_stats"
 PFR_BASE   = "https://github.com/nflverse/nflverse-data/releases/download/pfr_advstats"
@@ -37,6 +43,16 @@ POSITIONS = {"QB", "RB", "WR", "TE", "FB"}
 ARCHIVE_DEPTH = 3
 
 
+def _http_get_bytes(url, timeout=90):
+    if requests is not None:
+        r = requests.get(url, headers=HEADERS, allow_redirects=True, timeout=timeout)
+        r.raise_for_status()
+        return r.content
+    req = urllib.request.Request(url, headers=HEADERS)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
 def detect_season():
     """Return (detected_year, season_type, display_week) from Sleeper.
 
@@ -46,9 +62,7 @@ def detect_season():
     season's playoffs.
     """
     try:
-        r = requests.get(SLEEPER_STATE, headers=HEADERS, timeout=30)
-        r.raise_for_status()
-        s = r.json()
+        s = json.loads(_http_get_bytes(SLEEPER_STATE, timeout=30).decode("utf-8"))
         season = int(s.get("season"))
         stype = s.get("season_type", "regular")
         week = si(s.get("display_week") or s.get("week") or s.get("leg")) or 0
@@ -63,9 +77,8 @@ def detect_season():
 
 def fetch_csv(url, label):
     print(f"  Fetching {label}...")
-    r = requests.get(url, headers=HEADERS, allow_redirects=True, timeout=90)
-    r.raise_for_status()
-    rows = list(csv.DictReader(io.StringIO(r.text)))
+    text = _http_get_bytes(url, timeout=90).decode("utf-8", "replace")
+    rows = list(csv.DictReader(io.StringIO(text)))
     print(f"    -> {len(rows):,} rows")
     return rows
 
@@ -84,9 +97,8 @@ def try_fetch_csv_gz(url, label):
     on any failure or if the asset is empty/placeholder."""
     try:
         print(f"  Fetching {label}...")
-        r = requests.get(url, headers=HEADERS, allow_redirects=True, timeout=90)
-        r.raise_for_status()
-        text = gzip.decompress(r.content).decode("utf-8", "replace")
+        raw = _http_get_bytes(url, timeout=90)
+        text = gzip.decompress(raw).decode("utf-8", "replace")
         rows = list(csv.DictReader(io.StringIO(text)))
         print(f"    -> {len(rows):,} rows")
         return rows
@@ -295,10 +307,15 @@ NGS_FIELDS = {
 }
 
 
-def process_ngs(kind, rows):
+_NGS_ALL_CACHE = {}
+
+
+def process_ngs(kind, rows, season=None):
     out = {}
     specs = NGS_FIELDS[kind]
     for row in rows:
+        if season is not None and row.get("season") is not None and si(row.get("season"), -1) != season:
+            continue
         if si(row.get("week"), -1) != 0:  # 0 == season summary
             continue
         if row.get("season_type", "REG") not in ("REG", "regular"):
@@ -321,14 +338,23 @@ def merge_ngs(target, src):
 
 
 def fetch_ngs(season):
-    """Return {normName: {…ngs fields}} for a season, or {} if unavailable."""
+    """Return {normName: {…ngs fields}} for a season, or {} if unavailable.
+    nflverse consolidated per-year NGS files into single multi-season archives
+    (ngs_passing.csv.gz, ngs_rushing.csv.gz, ngs_receiving.csv.gz); cache each
+    once per run and fall back to per-season files only if needed."""
     if season < NGS_FIRST_YEAR:
         return {}
     merged = {}
     for kind in ("passing", "rushing", "receiving"):
-        rows = try_fetch_csv_gz(f"{NGS_BASE}/ngs_{season}_{kind}.csv.gz", f"ngs_{season}_{kind}")
+        if kind not in _NGS_ALL_CACHE:
+            _NGS_ALL_CACHE[kind] = try_fetch_csv_gz(f"{NGS_BASE}/ngs_{kind}.csv.gz", f"ngs_{kind} (consolidated)")
+        rows = _NGS_ALL_CACHE[kind]
         if rows:
-            merge_ngs(merged, process_ngs(kind, rows))
+            merge_ngs(merged, process_ngs(kind, rows, season=season))
+        else:
+            yr_rows = try_fetch_csv_gz(f"{NGS_BASE}/ngs_{season}_{kind}.csv.gz", f"ngs_{season}_{kind}")
+            if yr_rows:
+                merge_ngs(merged, process_ngs(kind, yr_rows, season=season))
     return merged
 
 
@@ -457,8 +483,102 @@ def process_injuries(rows):
     return {n:{k:v for k,v in d.items() if not k.startswith("_")} for n,d in players.items()}
 
 
+TEAM_NORM = {"LA": "LAR", "WSH": "WAS", "JAC": "JAX", "LVR": "LV"}
+
+
+def _norm_team(t):
+    t = (t or "").strip().upper()
+    return TEAM_NORM.get(t, t)
+
+
+def process_team_defense(rows):
+    """Aggregate stats_team_week_{season}.csv by opponent_team to build accurate
+    per-market defense-allowed averages and 1-32 ranks (1 = toughest / allows
+    fewest; 32 = softest / allows most). For pass_int, 1 = fewest INTs thrown
+    against them (toughest for INT over) and 32 = most INTs generated."""
+    acc = {}
+    for row in rows:
+        stype = (row.get("season_type") or "REG").upper()
+        if stype not in ("REG", "REGULAR", "REGULAR SEASON"):
+            continue
+        opp = _norm_team(row.get("opponent_team"))
+        if not opp:
+            continue
+        a = acc.setdefault(opp, defaultdict(float))
+        a["games"] += 1
+        py = sf(row.get("passing_yards"), 0) or 0
+        ry = sf(row.get("rushing_yards"), 0) or 0
+        recy = sf(row.get("receiving_yards"), 0) or 0
+        ptd = sf(row.get("passing_tds"), 0) or 0
+        rtd = sf(row.get("rushing_tds"), 0) or 0
+        rectd = sf(row.get("receiving_tds"), 0) or 0
+        a["pass_yd"] += py
+        a["pass_td"] += ptd
+        a["pass_cmp"] += sf(row.get("completions"), 0) or 0
+        a["pass_att"] += sf(row.get("attempts"), 0) or 0
+        a["pass_int"] += sf(row.get("passing_interceptions") or row.get("interceptions"), 0) or 0
+        a["rush_yd"] += ry
+        a["rush_td"] += rtd
+        a["rush_att"] += sf(row.get("carries"), 0) or 0
+        a["rec_yd"] += recy
+        a["rec"] += sf(row.get("receptions"), 0) or 0
+        a["rec_td"] += rectd
+        a["pass_rush_yd"] += py + ry
+        a["rush_rec_yd"] += ry + recy
+        a["anytime_td"] += rtd + rectd
+        a["plays"] += (sf(row.get("attempts"), 0) or 0) + (sf(row.get("carries"), 0) or 0) + (sf(row.get("sacks_suffered"), 0) or 0)
+        a["pass_epa"] += sf(row.get("passing_epa"), 0) or 0
+        a["rush_epa"] += sf(row.get("rushing_epa"), 0) or 0
+
+    if not acc:
+        return {}
+    metrics = ("pass_yd", "pass_td", "pass_cmp", "pass_att", "pass_int",
+               "rush_yd", "rush_td", "rush_att", "rec_yd", "rec", "rec_td",
+               "pass_rush_yd", "rush_rec_yd", "anytime_td")
+    out = {}
+    for tm, a in acc.items():
+        g = max(1.0, a["games"])
+        rec = {"games": int(a["games"]),
+               "plays_pg": round(a["plays"] / g, 1),
+               "pass_epa_pg": round(a["pass_epa"] / g, 2),
+               "rush_epa_pg": round(a["rush_epa"] / g, 2),
+               "pg": {}, "rank": {}}
+        for m in metrics:
+            rec["pg"][m] = round(a[m] / g, 2)
+        out[tm] = rec
+    for m in metrics:
+        ordered = sorted(out.keys(), key=lambda t: (out[t]["pg"][m], t))
+        for idx, tm in enumerate(ordered, start=1):
+            out[tm]["rank"][m] = idx
+    return out
+
+
+def backfill_headshots(stats, season):
+    """Fill missing headshot URLs in stats from nflverse rosters/roster_{season}.csv."""
+    if not stats:
+        return
+    rows = try_fetch_csv(f"{ROSTER_BASE}/roster_{season}.csv", f"roster_{season}")
+    if not rows:
+        return
+    by_name = {}
+    for r in rows:
+        hs = (r.get("headshot_url") or "").strip()
+        nm = (r.get("full_name") or "").strip()
+        if hs and nm:
+            by_name[norm_name(nm)] = hs
+    filled = 0
+    for nm, rec in stats.items():
+        if not rec.get("headshot"):
+            hs = by_name.get(norm_name(nm))
+            if hs:
+                rec["headshot"] = hs
+                filled += 1
+    if filled:
+        print(f"    -> backfilled {filled} roster headshots")
+
+
 def run_season(season, with_injuries=False):
-    stats, snaps, inj, ngs = {}, {}, {}, {}
+    stats, snaps, inj, ngs, tdef = {}, {}, {}, {}, {}
     # Try new stats_player release first, then fall back to old player_stats release
     for url, label in [
         (f"{STATS_BASE}/stats_player_week_{season}.csv", f"stats_player_week_{season} (new)"),
@@ -474,9 +594,8 @@ def run_season(season, with_injuries=False):
 
     snaps = process_snaps(try_fetch_csv(f"{OLD_BASE}/snap_counts/snap_counts_{season}.csv",
                                         f"snap_counts_{season}"))
-    # NGS + PFR live in the same "advanced tracking" file. NGS is the deep
-    # 2016-2023 record; PFR fills the 2024+ gap with pressure / contact /
-    # broken-tackle data nflverse currently hasn't republished for NGS.
+    # NGS + PFR live in the same "advanced tracking" file. Consolidated NGS
+    # covers 2016-present; PFR adds pressure / contact / broken-tackle detail.
     ngs = fetch_ngs(season)
     pfr = fetch_pfr(season)
     for k, rec in pfr.items():
@@ -485,8 +604,11 @@ def run_season(season, with_injuries=False):
     if with_injuries:
         inj = process_injuries(try_fetch_csv(f"{OLD_BASE}/injuries/injuries_{season}.csv",
                                              f"injuries_{season}"))
+        tdef = process_team_defense(try_fetch_csv(f"{TEAM_BASE}/stats_team_week_{season}.csv",
+                                                  f"stats_team_week_{season}"))
+        backfill_headshots(stats, season)
 
-    return stats, snaps, inj, ngs
+    return stats, snaps, inj, ngs, tdef
 
 
 def write(data, filename):
@@ -505,18 +627,19 @@ def main():
     # Build the detected season first. If it has no regular-season data yet
     # (offseason / preseason), fall back to the previous season as "current".
     print(f"\n--- Detected season {detected} ({stype}) ---")
-    det_stats, det_snaps, det_inj, det_ngs = run_season(detected, with_injuries=True)
+    det_stats, det_snaps, det_inj, det_ngs, det_tdef = run_season(detected, with_injuries=True)
     det_has_data = len(det_stats) > 0
 
     if det_has_data:
         CURRENT_SEASON = detected
-        cur_stats, cur_snaps, cur_inj, cur_ngs = det_stats, det_snaps, det_inj, det_ngs
-        data_through_week = disp_week
+        cur_stats, cur_snaps, cur_inj, cur_ngs, cur_tdef = det_stats, det_snaps, det_inj, det_ngs, det_tdef
+        max_wk = max((w.get("wk", 0) for p in cur_stats.values() for w in p.get("weeks", [])), default=0)
+        data_through_week = max_wk or disp_week
     else:
         CURRENT_SEASON = detected - 1
         print(f"\n  No {detected} data yet -> current season falls back to {CURRENT_SEASON}")
         print(f"\n--- Season {CURRENT_SEASON} (current, fallback) ---")
-        cur_stats, cur_snaps, cur_inj, cur_ngs = run_season(CURRENT_SEASON, with_injuries=True)
+        cur_stats, cur_snaps, cur_inj, cur_ngs, cur_tdef = run_season(CURRENT_SEASON, with_injuries=True)
         data_through_week = 0  # detected season hasn't started
 
     ARCHIVE_SEASON = CURRENT_SEASON - 1
@@ -526,7 +649,7 @@ def main():
     archives = {}
     for yr in range(CURRENT_SEASON - 1, CURRENT_SEASON - ARCHIVE_DEPTH, -1):
         print(f"\n--- Season {yr} (archive) ---")
-        a_stats, a_snaps, _a_inj, a_ngs = run_season(yr)
+        a_stats, a_snaps, _a_inj, a_ngs, _a_tdef = run_season(yr)
         archives[yr] = (a_stats, a_snaps, a_ngs)
         archive_years.append(yr)
 
@@ -537,6 +660,9 @@ def main():
     write(cur_snaps, "nflverse_snaps.json")
     write(cur_inj,   "nflverse_injuries.json")
     write(cur_ngs,   "nflverse_ngs.json")
+    if cur_tdef:
+        write(cur_tdef, "nflverse_team_defense.json")
+        write(cur_tdef, f"nflverse_team_defense_{CURRENT_SEASON}.json")
     write(cur_stats, f"nflverse_stats_{CURRENT_SEASON}.json")
     write(cur_snaps, f"nflverse_snaps_{CURRENT_SEASON}.json")
     write(cur_ngs,   f"nflverse_ngs_{CURRENT_SEASON}.json")
@@ -556,6 +682,7 @@ def main():
             "archive_years": archive_years,
             "data_through_week": data_through_week,
             "ngs_available": bool(cur_ngs),
+            "team_defense_available": bool(cur_tdef),
             "player_count": len(cur_stats),
             "snap_count": len(cur_snaps),
             "archive_player_count": arc_player_count}
@@ -564,7 +691,7 @@ def main():
     print(f"  nflverse_meta.json")
     print(f"\nDone  current {CURRENT_SEASON}: {len(cur_stats)} players | "
           f"archive {ARCHIVE_SEASON}: {arc_player_count} players | "
-          f"ngs: {len(cur_ngs)} | detected {detected}/{stype}")
+          f"ngs: {len(cur_ngs)} | team_def: {len(cur_tdef)} | detected {detected}/{stype}")
 
 
 if __name__ == "__main__":
