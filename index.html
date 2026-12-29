@@ -5672,52 +5672,36 @@ function pgsOpen(name, pos, team){
 <div class="page z1" id="page-portfolio" style="overflow-y:auto;padding:24px 20px 40px">
   <div style="max-width:1100px;margin:0 auto">
     <!-- Header -->
-    <div id="pf-pagehdr" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+    <div id="pf-pagehdr" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px">
       <div>
         <h1 id="pf-viewdd-title" style="font-size:28px;font-weight:800;color:var(--text);letter-spacing:-0.03em;margin:0 0 4px;font-family:var(--font-sans)">My Portfolio</h1>
         <p id="pf-viewdd-sub" style="font-size:13px;color:var(--muted);margin:0">All your leagues · dynasty values · buy-ins &amp; payouts</p>
       </div>
-      <div id="pf-header-actions" style="display:flex;gap:8px;flex-wrap:nowrap;align-items:center">
-        <button onclick="openPortfolioLeaguePicker()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:var(--accent);border:1px solid var(--accent);color:#fff;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-sans);letter-spacing:-.01em">
-          <span data-reicon="folder" data-rsize="15"></span>Manage Leagues
-        </button>
-        <button onclick="renderPortfolio()" style="display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text2);font-size:12px;font-weight:600;cursor:pointer;font-family:var(--font-sans)">
-          ↻ Refresh
-        </button>
-      </div>
     </div>
+    <!-- Unified Portfolio Command Bar (Overview | Lineup | Trades | Waivers | Taxi + Values + Manage + Sync) -->
+    <div id="pf-cmd-bar"></div>
 
-    <!-- Classic view (now hidden, kept in DOM only so renderPortfolio() can write to its elements without errors) -->
-    <div id="portfolio-classic" style="display:none">
-      <!-- Summary KPI strip -->
-      <div id="portfolio-kpis" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-bottom:24px"></div>
-      <!-- League cards grid -->
-      <div id="portfolio-leagues" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:28px"></div>
-      <!-- Cross-league insights row -->
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div id="portfolio-owned" style="background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:18px"></div>
-        <div id="portfolio-signals" style="background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:18px"></div>
-      </div>
-    </div>
-    <!-- StatChasers v2 view (now the only view) -->
+    <!-- StatChasers v2 view (active Portfolio overview) -->
     <div id="portfolio-v2">
       <div id="pf-v2-strip" class="pf-v2-strip"></div>
+      <!-- Collapsible Positional Breakdown card (QB / RB / WR / TE / PK) -->
+      <div id="pf-v2-pos-card" class="pf-v2-section pf-pos-card" style="display:none;margin-bottom:24px"></div>
       <div id="pf-v2-section-table" class="pf-v2-section" style="margin-bottom:32px">
         <div class="pf-v2-section-head">
           <span class="pf-v2-section-title">League Breakdown</span>
-          <span class="pf-v2-section-hint">Click row → league overview · Click chevron → position breakdown</span>
+          <span class="pf-v2-section-hint">Click row → My Team · Click chevron → buy-in &amp; roster mix</span>
         </div>
-        <div id="pf-v2-table-wrap"></div>
+        <div id="pf-v2-table-wrap" class="pf-v2-table-scroll"></div>
       </div>
-      <!-- My Players — full width, split into Dynasty / Redraft columns -->
+      <!-- My Players — full-width Player Exposure table -->
       <div class="pf-v2-bottom-grid">
         <div class="pf-v2-section">
-          <div class="pf-v2-section-head pf-own-head"><span class="pf-v2-section-title">My Players</span><div class="pf-own-controls" id="pf-owned-controls"></div></div>
+          <div class="pf-v2-section-head pf-own-head"><span class="pf-v2-section-title">Player Exposure</span><div class="pf-own-controls" id="pf-owned-controls"></div></div>
           <div id="pf-v2-owned" class="pf-v2-section-body"></div>
         </div>
       </div>
     </div>
-    <!-- Lineup Command — its own Portfolio view (toggled by the header dropdown) -->
+    <!-- Lineup Command — its own Portfolio view -->
     <div id="pf-view-lineup" style="display:none">
       <div id="pf-lineup-command"></div>
     </div>
@@ -13516,6 +13500,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-28T23:00', tag:'Improved', title:'Portfolio refresh: command bar, positional breakdown, player exposure & fixes', items:['Added a top command bar across Portfolio with one-tap Overview, Lineup, Trades, Waivers, and Taxi tabs, a live valuation switcher (Market, RosterAudit, or your own rankings), Manage Leagues, and Sync.','Added Average Rank, Percentile, and Contender / Fringe / Rebuilder tags across your leagues, plus a collapsible Positional Breakdown card showing your value share and average league rank for QB, RB, WR, TE, and Draft Capital (PK).','Upgraded Player Exposure with proportional share bars, exposure percentages, positional rank badges, Shares vs. Value sorting, SF / 1QB and position filters, and an inline Trade button on every row.','Brought mobile Portfolio to full parity with Manage Leagues, Sync, sub-view tabs, positional strength, searchable exposure, and clean menu button spacing.','Fixed the My Team roster search bar styling in Onyx theme, league row navigation, real future draft pick pricing across dynasty leagues, Waiver free-agent ID matching, Trade Center 3-team totals and counter pre-fill, Taxi squad starter warnings, and finance preset rounding.'] },
   { ts:'2026-12-28T21:30', tag:'Improved', title:'My Team refresh: command bar, full roster view, pick values & fixes', items:['Added a top command bar across My Team with one-tap Overview, Roster, Matchup, and Compare tabs, a valuation source switcher (Market, RosterAudit, or your own rankings), quick jumps to All Leagues and League, and a Sync button.','Built a full searchable Roster view with Lineup and By Position modes, positional rank badges (like WR12), IR/Taxi/injury tags, K and DEF groups, and inline Trade and Compare buttons on every player row.','Dynasty leagues now price every team’s future rookie picks, rank your draft capital against the league, include pick value in your overall rank and snapshot, and add Player Status, Trade Angles, Recent League Trades, and a phone-friendly Overview / Matchup / Roster layout.','Fixed Matchup missing from the sidebar, switching back from Matchup to Overview, two-letter defenses (KC, SF, GB) and Taxi players dropping from rosters, cross-league signals bleeding into My Team, ESPN/Yahoo reliability, and replaced placeholder charts with real schedule and win-pace readouts.'] },
   { ts:'2026-12-28T14:30', tag:'Improved', title:'NBA Game Lines: Player Props table layout and cleaner dropdown', items:['Game Lines now matches the Player Props board: underlined market tabs (Spread, Total, Moneyline), day and filter tiles, a sticky table with team search and watch stars, and a live summary footer bar.','Opening a game now shows a 5-tile snapshot strip and four clean tabs: Book board & alts (with book hold %, quote age, and alternate spread/total prices vs. Novig), Line movement, Signals & injuries (including key outs and point impact), and Tempo & flow (last-10 pace, defense, scoring, and public splits).','Filter by Key outs or Watching, click any column header to sort, or use / to search and J/K to step through games.'] },
   { ts:'2026-12-27T13:45', tag:'Improved', title:'Vault NBA sidebar: favorite team logo badge', items:['The Vault NBA switcher at the top of the sidebar now shows your favorite team\'s logo inside a subtle team-tinted tile instead of the default basketball icon.','Switch or clear your favorite team in Profile and the badge updates right away (falling back to the basketball icon when none is selected).'] },
@@ -26614,6 +26599,49 @@ try { window.txRemove = txRemove; } catch(e){}
 
 // ── Portfolio view switcher: Overview ↔ Lineup Command ↔ Trade Center ──
 window._pfView = window._pfView || 'overview';
+function _pfRenderCommandBar(){
+  const host = document.getElementById('pf-cmd-bar');
+  if(!host) return;
+  const v = window._pfView || 'overview';
+  const curSrc = (typeof valueSource !== 'undefined') ? valueSource : 'fc';
+  const profs = (window.MyRankings && MyRankings.list) ? MyRankings.list() : [];
+  const actId = (window.MyRankings && MyRankings.activeId) ? MyRankings.activeId() : null;
+  const mine = curSrc === 'my';
+  const actProf = mine ? profs.find(p => p.id === actId) : null;
+  const curLabel = mine ? (actProf ? actProf.name : 'Mine') : (curSrc === 'ra' ? 'RosterAudit' : 'Market');
+  let opts = `<button class="ovc-opt${curSrc==='fc'?' on':''}" role="option" onclick="lrPickSrc('fc')"><b>Market</b><small>FantasyCalc consensus</small></button>`
+    + `<button class="ovc-opt${curSrc==='ra'?' on':''}" role="option" onclick="lrPickSrc('ra')"><b>RosterAudit</b><small>RA dynasty values</small></button>`;
+  profs.forEach((p, i) => {
+    const on = mine && p.id === actId;
+    opts += `<button class="ovc-opt${on?' on':''}" role="option" onclick="lrPickSrc('my','${_pfEsc(p.id)}')"><b>${_pfEsc(p.name)}</b><small>${i===0?'Your rankings board':'Imported rankings'}</small></button>`;
+  });
+  const tabs = [
+    ['overview', 'Overview'],
+    ['lineup',   'Lineup'],
+    ['trades',   'Trades'],
+    ['waivers',  'Waivers'],
+    ['taxi',     'Taxi'],
+  ];
+  host.innerHTML = `<div class="pf-bar">
+    <div class="pf-bar-left">
+      <div class="vseg sm pf-tabs" role="tablist" aria-label="Portfolio views">
+        ${tabs.map(([id, lbl]) => `<button class="${v===id?'on':''}" role="tab" aria-selected="${v===id}" onclick="pfSetView('${id}')">${lbl}</button>`).join('')}
+      </div>
+    </div>
+    <div class="pf-bar-right">
+      <div class="ovc-dd${mine?' mine':''}">
+        <button class="ovc-ddbtn press press-chip" onclick="_ovcToggle(this)" aria-haspopup="listbox" aria-expanded="false" title="Switch valuation source across all leagues">
+          <span class="ovc-dot"></span><span class="lbl">Values</span><b>${_pfEsc(curLabel)}</b><span class="ovc-chev">&#9662;</span>
+        </button>
+        <div class="ovc-menu" role="listbox">${opts}</div>
+      </div>
+      <button class="pf-qbtn press press-chip" onclick="openPortfolioLeaguePicker()" title="Choose which leagues to track">Manage Leagues</button>
+      <button class="pf-qbtn press press-chip" onclick="pfRefreshData()" title="Resync all league data">&#8635; Sync</button>
+    </div>
+  </div>`;
+}
+try { window._pfRenderCommandBar = _pfRenderCommandBar; } catch(e){}
+
 function pfSetView(v){
   window._pfView = v;
   const views = {
@@ -26625,9 +26653,6 @@ function pfSetView(v){
   };
   if(!views[v]) v = 'overview';
   window._pfView = v;
-  // Persist the active sub-view so a page refresh returns here instead of the
-  // overview. The command views all share the /portfolio URL, so the router
-  // can't tell them apart — this is what makes refresh land on the right one.
   try { sessionStorage.setItem('vault-pf-view', v); } catch(e){}
   Object.entries(views).forEach(([key, cfg]) => {
     const el = document.getElementById(cfg.el);
@@ -26637,31 +26662,21 @@ function pfSetView(v){
   const sub = document.getElementById('pf-viewdd-sub');
   if(title) title.textContent = views[v].title;
   if(sub) sub.textContent = views[v].sub;
-  // Command views carry their own action row + connection pill, so hide the
-  // portfolio-overview header buttons (Manage Leagues / Refresh) to avoid a
-  // duplicate Refresh and a redundant subtitle.
-  const hdrActions = document.getElementById('pf-header-actions');
-  // Set 'flex' (not '') on show: clearing to '' deletes the inline display:flex,
-  // dropping the row to display:block so the two flex buttons stack vertically.
-  if(hdrActions) hdrActions.style.display = (v==='overview') ? 'flex' : 'none';
   document.querySelectorAll('#pf-nav-menu .lc-mt-item').forEach(it => {
     it.classList.toggle('active', it.dataset.pfview === v);
   });
+  const pfPage = document.getElementById('page-portfolio');
+  if(pfPage) pfPage.classList.toggle('pf-subview', v !== 'overview');
+  _pfRenderCommandBar();
+  try { if(typeof window._sbSetActive === 'function') window._sbSetActive(); } catch(e){}
   pfRenderView(v);
 }
-// Paint whichever command view is showing. Kept separate from pfSetView so the
-// same dispatch can run a second time when _pfLeagueData finally lands —
-// navigating in before the fetch resolves used to leave the view parked on its
-// wait state forever, because nothing re-invoked the renderer.
 window._pfViewRun = window._pfViewRun || {};
 function pfRenderView(v){
   v = v || window._pfView;
   const fn = { lineup:renderLineupCommand, trades:renderTradeCenter,
                waivers:renderWaiverCommand, taxi:renderTaxiCommand }[v];
   if(typeof fn !== 'function') return;
-  // Each renderer writes innerHTML at several points across its awaits, so two
-  // overlapping runs interleave and the slower one paints last. Queue rather
-  // than race: an in-flight run re-dispatches itself once when it settles.
   const st = window._pfViewRun;
   if(st[v]){ st[v+':again'] = true; return; }
   st[v] = true;
@@ -26672,13 +26687,11 @@ function pfRenderView(v){
 }
 try { window.pfSetView = pfSetView; window.pfRenderView = pfRenderView; } catch(e){}
 
-// Turn the top-nav "Portfolio" pill into a dropdown (My Portfolio ▾ / Lineup
-// Command), matching the existing My Team / Research nav dropdowns exactly.
 (function initPfNavDropdown(){
   function build(){
     const navBtn = document.getElementById('nb-portfolio');
     if(!navBtn) return false;
-    if(navBtn.closest('.lc-mt-wrap')) return true;               // already wrapped
+    if(navBtn.closest('.lc-mt-wrap')) return true;
     if(typeof pfSetView !== 'function') return false;
     const icon = n => { try { return (typeof reIcon==='function') ? reIcon(n,{size:17}) : ''; } catch(e){ return ''; } };
     const wrap = document.createElement('div'); wrap.className = 'lc-mt-wrap';
@@ -26719,29 +26732,58 @@ function _pfActiveSeasons(){
   return s;
 }
 
+window._pfV2QbFmt = window._pfV2QbFmt || 'all';
+window._pfOwnedSort = window._pfOwnedSort || 'shares';
+function pfV2SetQbFmt(q){ window._pfV2QbFmt = q || 'all'; renderPortfolioV2(); }
+function pfV2SetOwnedSort(s){ window._pfOwnedSort = s || 'shares'; renderPortfolioV2(); }
+function pfV2TogglePosGraphs(){
+  const cur = (localStorage.getItem('vault-pf-posgraphs') !== '0');
+  try { localStorage.setItem('vault-pf-posgraphs', cur ? '0' : '1'); } catch(e){}
+  renderPortfolioV2();
+}
+try {
+  window.pfV2SetQbFmt = pfV2SetQbFmt;
+  window.pfV2SetOwnedSort = pfV2SetOwnedSort;
+  window.pfV2TogglePosGraphs = pfV2TogglePosGraphs;
+} catch(e){}
+
 function renderPortfolioV2(){
+  _pfRenderCommandBar();
   const stripEl = document.getElementById('pf-v2-strip');
+  const posCardEl = document.getElementById('pf-v2-pos-card');
   const tableWrap = document.getElementById('pf-v2-table-wrap');
   if (!stripEl || !tableWrap) return;
-  stripEl.classList.remove('pfhig-root'); // cleared each render; the mobile branch re-adds it
+  stripEl.classList.remove('pfhig-root');
   const data = window._pfLeagueData;
   if (!Array.isArray(data) || !data.length){
     stripEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);font-size:13px">Loading leagues...</div>';
+    if (posCardEl) posCardEl.style.display = 'none';
     tableWrap.innerHTML = '';
     return;
   }
 
-  // ── Format filter (All / Dynasty / Redraft) ─────────────────────────
+  // ── Format filters (All / Dynasty / Redraft AND All / SF / 1QB) ─────────
   const hasDyn = data.some(d => d.isDynasty);
   const hasRd  = data.some(d => !d.isDynasty);
   const canFilter = hasDyn && hasRd;
   let fmt = canFilter ? (window._pfV2Fmt || 'all') : 'all';
   if (!canFilter) window._pfV2Fmt = 'all';
-  const scoped = fmt==='dyn' ? data.filter(d=>d.isDynasty)
-               : fmt==='rd'  ? data.filter(d=>!d.isDynasty)
-               : data;
 
-  // ── Top stat strip, money-aware (buy-ins are entered by the manager, stored per Sleeper account) ──
+  const fmtScoped = fmt==='dyn' ? data.filter(d=>d.isDynasty)
+                  : fmt==='rd'  ? data.filter(d=>!d.isDynasty)
+                  : data;
+
+  const hasSF = fmtScoped.some(d => d.isSF);
+  const has1QB = fmtScoped.some(d => !d.isSF);
+  const canQbFilter = hasSF && has1QB;
+  let qbFmt = canQbFilter ? (window._pfV2QbFmt || 'all') : 'all';
+  if (!canQbFilter) window._pfV2QbFmt = 'all';
+
+  const scoped = qbFmt==='sf'  ? fmtScoped.filter(d=>d.isSF)
+               : qbFmt==='1qb' ? fmtScoped.filter(d=>!d.isSF)
+               : fmtScoped;
+
+  // ── Aggregate Portfolio Stats ──
   const totalLeagues = scoped.length;
   const totalValue = scoped.reduce((s,d)=>s+(d.myValue||0),0);
   let totalBuyIn=0, projCash=0, inMoney=0, financeCount=0;
@@ -26755,7 +26797,58 @@ function renderPortfolioV2(){
   const net = projCash - totalBuyIn;
   const roi = totalBuyIn>0 ? Math.round(net/totalBuyIn*100) : 0;
 
-  // ── Personalized hero, the memorable, Sleeper-identity data point ──
+  // Avg Rank, Top-X% Percentile, and Contender / Fringe / Rebuilder counts
+  const rankedLgs = scoped.filter(d => typeof d.myRank === 'number' && d.myRank > 0 && Number(d.totalTeams) > 0);
+  const avgRank = rankedLgs.length
+    ? rankedLgs.reduce((s,d)=>s+d.myRank, 0) / rankedLgs.length
+    : null;
+  // Percentile: #1 of 12 → Top 8%, #12 of 12 → Top 100% (or bottom). Show "Avg Top X%" or "Xth pct"
+  const avgPctile = rankedLgs.length
+    ? Math.round(rankedLgs.reduce((s,d)=>{
+        const tt = Number(d.totalTeams);
+        return s + (tt > 1 ? ((tt - d.myRank) / (tt - 1)) * 100 : 100);
+      }, 0) / rankedLgs.length)
+    : null;
+  const tierCounts = { Contender:0, Fringe:0, Rebuilder:0 };
+  scoped.forEach(d => { if(d.contenderTier && tierCounts.hasOwnProperty(d.contenderTier)) tierCounts[d.contenderTier]++; });
+  const tierSummaryParts = [];
+  if(tierCounts.Contender) tierSummaryParts.push(`<span class="pf-tier-txt c">${tierCounts.Contender} Contender</span>`);
+  if(tierCounts.Fringe)    tierSummaryParts.push(`<span class="pf-tier-txt f">${tierCounts.Fringe} Fringe</span>`);
+  if(tierCounts.Rebuilder) tierSummaryParts.push(`<span class="pf-tier-txt r">${tierCounts.Rebuilder} Rebuilder</span>`);
+
+  // Aggregate Positional Breakdown across scoped leagues (QB / RB / WR / TE / PK)
+  const hasAnyPicks = scoped.some(d => d.isDynasty && ((d.posVals && d.posVals.PK > 0) || (d.posRanks && d.posRanks.PK != null)));
+  const posList = hasAnyPicks ? ['QB','RB','WR','TE','PK'] : ['QB','RB','WR','TE'];
+  const posMeta = {
+    QB: { lbl:'QB', sub:'Quarterbacks', col:'var(--qb)' },
+    RB: { lbl:'RB', sub:'Running Backs', col:'var(--rb)' },
+    WR: { lbl:'WR', sub:'Wide Receivers', col:'var(--wr)' },
+    TE: { lbl:'TE', sub:'Tight Ends', col:'var(--te)' },
+    PK: { lbl:'PK', sub:'Draft Capital', col:'var(--accent2)' },
+  };
+  const posAgg = {};
+  let posGrandTotal = 0;
+  posList.forEach(p => {
+    let sumVal = 0, rkSum = 0, rkCnt = 0, ttSum = 0;
+    scoped.forEach(d => {
+      sumVal += (d.posVals && d.posVals[p]) || 0;
+      if(d.posRanks && typeof d.posRanks[p] === 'number' && Number(d.totalTeams) > 0){
+        rkSum += d.posRanks[p];
+        ttSum += Number(d.totalTeams);
+        rkCnt++;
+      }
+    });
+    posGrandTotal += sumVal;
+    posAgg[p] = {
+      val: sumVal,
+      avgRank: rkCnt ? (rkSum / rkCnt) : null,
+      avgTeams: rkCnt ? (ttSum / rkCnt) : null,
+      cnt: rkCnt
+    };
+  });
+  posGrandTotal = Math.max(posGrandTotal, 1);
+
+  // ── Personalized identity ──
   const _pfName = (typeof mySleeperUser!=='undefined' && mySleeperUser)
     ? (mySleeperUser.display_name || mySleeperUser.username || 'Your Vault')
     : (localStorage.getItem(SK+'-username') || 'Your Vault');
@@ -26766,9 +26859,10 @@ function renderPortfolioV2(){
   // ═══════════ MOBILE · HIG layout ═══════════
   const _pfMobHIG = (()=>{ try{ return window.matchMedia('(max-width:700px)').matches; }catch(e){ return false; } })();
   if (_pfMobHIG) {
+    if (posCardEl) posCardEl.style.display = 'none';
     const _e = _pfEsc;
     const _init = n => String(n||'').trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase() || 'YV';
-    const _posC = {QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)'};
+    const _posC = {QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)',PK:'var(--accent2)'};
     const _valOfN = n => {
       if (typeof valueSource!=='undefined' && valueSource==='my' && window.MyRankings){
         const mv = MyRankings.getValue(n, fmt==='rd'?'redraft':'dynasty'); if(mv) return mv;
@@ -26783,44 +26877,68 @@ function renderPortfolioV2(){
     const _avA = _pfAv
       ? `<img class="pfhig-acct" src="${_pfAv}" alt="" onerror="this.outerHTML='<div class=\\'pfhig-acct\\'>${_pfInit}</div>'">`
       : `<div class="pfhig-acct">${_pfInit}</div>`;
+    const _curView = window._pfView || 'overview';
+    const _viewSeg = `<div class="vseg sm pf-tabs pfhig-seg" role="tablist" aria-label="Portfolio views">`
+      + [['overview','Overview'],['lineup','Lineup'],['trades','Trades'],['waivers','Waivers'],['taxi','Taxi']]
+          .map(([id,lbl])=>`<button class="${_curView===id?'on':''}" onclick="pfSetView('${id}')">${lbl}</button>`).join('')
+      + `</div>`;
     const _seg = canFilter ? `<div class="vseg sm pf-fmtseg pfhig-seg" role="tablist" aria-label="Filter by format">`
       + `<button class="${fmt==='all'?'on':''}" onclick="pfV2SetFmt('all')">All</button>`
       + `<button class="${fmt==='dyn'?'on':''}" onclick="pfV2SetFmt('dyn')">Dynasty</button>`
       + `<button class="${fmt==='rd'?'on':''}" onclick="pfV2SetFmt('rd')">Redraft</button></div>` : '';
+    const _mobActions = `<div class="pfhig-acts">
+      <button class="pfhig-actbtn" onclick="openPortfolioLeaguePicker()">Manage Leagues</button>
+      <button class="pfhig-actbtn" onclick="pfRefreshData()">&#8635; Sync</button>
+    </div>`;
     const _nav = `<div class="pfhig-nav"><div class="pfhig-navtop"><div class="pfhig-navid">`
       + `<div class="pfhig-title">Portfolio</div>`
-      + `<div class="pfhig-sub">${_e(_pfName)}'s Vault · ${totalLeagues} ${totalLeagues===1?'league':'leagues'}</div></div>`
-      + _avA + `</div>${_seg}</div>`;
+      + `<div class="pfhig-sub">${_e(_pfName)}'s Vault · ${totalLeagues} ${totalLeagues===1?'league':'leagues'}${avgRank!=null?` · Avg #${avgRank.toFixed(1)}`:''}</div></div>`
+      + _avA + `</div>${_mobActions}${_viewSeg}${_seg}</div>`;
 
-    const _staked = hasStake ? `<span class="pfhig-chip">${stakeCount} OF ${totalLeagues} STAKED</span>` : '';
+    const _staked = hasStake ? `<span class="pfhig-chip">${stakeCount} OF ${totalLeagues} STAKED</span>`
+      : (avgPctile!=null ? `<span class="pfhig-chip">${avgPctile}TH PCT</span>` : '');
     const _netCls = net>=0?'up':'dn';
     const _onLine = `<div class="pfhig-card"><div class="pfhig-cardhd"><span class="pfhig-cardt">On the Line</span>${_staked}</div>`
       + `<div class="pfhig-3">`
       + `<div class="pfhig-st"><span class="k">Total Value</span><span class="v gold">${(totalValue/1000).toFixed(1)}<small>k</small></span></div>`
-      + `<div class="pfhig-st"><span class="k">Buy-in</span><span class="v">${hasStake?_pfMoney(totalBuyIn):'—'}</span></div>`
-      + `<div class="pfhig-st"><span class="k">Projected</span><span class="v proj">${financeCount?_pfMoney(projCash):'—'}</span></div></div>`
+      + `<div class="pfhig-st"><span class="k">${hasStake?'Buy-in':'Avg Rank'}</span><span class="v">${hasStake?_pfMoney(totalBuyIn):(avgRank!=null?'#'+avgRank.toFixed(1):'—')}</span></div>`
+      + `<div class="pfhig-st"><span class="k">${hasStake?'Projected':'Contenders'}</span><span class="v proj">${hasStake?(financeCount?_pfMoney(projCash):'—'):tierCounts.Contender}</span></div></div>`
       + (hasStake?`<div class="pfhig-pl"><span class="k">Net P / L · if ranks hold</span><span class="val"><span class="net ${_netCls}">${net>=0?'+':'−'}${_pfMoney(Math.abs(net))}</span><span class="roi ${_netCls}">${roi>=0?'+':''}${roi}% ROI</span></span></div>`:'')
       + `</div>`;
 
+    // Compact Positional Breakdown strip on mobile
+    const _mobPos = `<div class="pfhig-ghead">Positional Strength <span class="acc">· Avg rank</span></div><div class="pfhig-posgrid">`
+      + posList.map(p => {
+          const a = posAgg[p], m = posMeta[p];
+          const share = Math.round((a.val / posGrandTotal) * 100);
+          return `<div class="pfhig-poscell"><span class="pfhig-poslbl" style="color:${m.col}">${m.lbl}</span><span class="pfhig-posrk">${a.avgRank!=null?'#'+a.avgRank.toFixed(1):'—'}</span><span class="pfhig-pospct">${share}%</span></div>`;
+        }).join('') + `</div>`;
+
+    // MOST ROSTERED · cross-league exposure (searchable)
     const _liveLgs = scoped.filter(d => (d.myNames||[]).length>0 && (d.lg?.status!=='complete'));
     const _actLgs = _liveLgs.length ? _liveLgs : scoped.filter(d => (d.myNames||[]).length>0);
     const _tActive = _actLgs.length || 1;
     const _pc = {}; _actLgs.forEach(d => (d.myNames||[]).forEach(n => { _pc[n] = (_pc[n]||0)+1; }));
-    const _top = Object.entries(_pc).sort((a,b)=>(b[1]-a[1])||(_valOfN(b[0])-_valOfN(a[0]))).slice(0,6);
-    const _mostRost = _top.length ? `<div class="pfhig-ghead">Most Rostered <span class="acc">· Your exposure</span></div><div class="pfhig-list">`
-      + _top.map(([name,cnt])=>{ const pos=_posOfN(name)||''; const col=_posC[pos]||'var(--muted)'; const v=_valOfN(name); const pct=Math.max(6,Math.round(cnt/_tActive*100));
+    const _mq = (window._pfOwnedSearch || '').trim().toLowerCase();
+    let _topEnts = Object.entries(_pc).sort((a,b)=>(b[1]-a[1])||(_valOfN(b[0])-_valOfN(a[0])));
+    if (_mq) _topEnts = _topEnts.filter(([n]) => n.toLowerCase().includes(_mq));
+    const _top = _topEnts.slice(0, _mq ? 20 : 8);
+    const _mobSearch = `<div class="pf-own-search-wrap pfhig-search"><input class="pf-own-search" type="search" placeholder="Search exposure…" value="${_e(window._pfOwnedSearch||'')}" oninput="window._pfOwnedSearch=this.value;renderPortfolioV2()" aria-label="Search rostered players"></div>`;
+    const _mostRost = Object.keys(_pc).length ? `<div class="pfhig-ghead">Player Exposure <span class="acc">· ${_tActive} ${_tActive===1?'league':'leagues'}</span></div>${_mobSearch}<div class="pfhig-list">`
+      + (_top.length ? _top.map(([name,cnt])=>{ const pos=_posOfN(name)||''; const col=_posC[pos]||'var(--muted)'; const v=_valOfN(name); const pct=Math.max(4,Math.round(cnt/_tActive*100));
           const sid=(typeof vaultPidFor==='function' && vaultPidFor(name)) || '';
           return `<div class="pfhig-xrow" onclick="openPlayerProfile('${ppArg(name)}','${sid}','${pos}','')"><div class="pfhig-xav" style="background:color-mix(in srgb,${col} 16%,transparent);color:${col}">${_init(name)}</div>`
-            + `<div class="pfhig-xid"><div class="pfhig-xn">${_e(name)}</div><div class="pfhig-xexp"><span class="pfhig-xtrack"><i style="width:${pct}%;background:${col}"></i></span><span class="pfhig-xct">${cnt} of ${_tActive} leagues</span></div></div>`
+            + `<div class="pfhig-xid"><div class="pfhig-xn">${_e(name)}</div><div class="pfhig-xexp"><span class="pfhig-xtrack"><i style="width:${pct}%;background:${col}"></i></span><span class="pfhig-xct">${pct}% · ${cnt}/${_tActive}</span></div></div>`
             + `<span class="pfhig-xval" style="color:${col}">${v?(v/1000).toFixed(1)+'k':'—'}</span></div>`;
-        }).join('') + `</div>` : '';
+        }).join('') : `<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px">No matching players.</div>`) + `</div>` : '';
 
     const _rkCol = d => (typeof d.myRank==='number' && d.totalTeams) ? (d.myRank<=3?'var(--rb)':d.myRank<=Math.floor(d.totalTeams/2)?'var(--gold)':'var(--qb)') : 'var(--muted)';
     const _sorted = scoped.slice().sort((a,b)=>(b.myValue||0)-(a.myValue||0));
     const _leagues = `<div class="pfhig-ghead">Your Leagues <span class="acc">· ${scoped.length}</span></div><div class="pfhig-list">`
       + _sorted.map(d=>{ const lg=d.lg||{}; const lgId=lg.league_id||'';
+          const tierTag = d.contenderTier ? `<span class="pfhig-tag tier-${d.contenderTier.toLowerCase()}">${d.contenderTier.toUpperCase()}</span>` : '';
           const tags = (d.isDynasty?'<span class="pfhig-tag dyn">DYNASTY</span>':'<span class="pfhig-tag rd">REDRAFT</span>')
-            + (d.isSF?'<span class="pfhig-tag sf">SF</span>':'') + `<span class="pfhig-tag tm">${d.totalTeams||'?'}T</span>`;
+            + (d.isSF?'<span class="pfhig-tag sf">SF</span>':'') + `<span class="pfhig-tag tm">${d.totalTeams||'?'}T</span>` + tierTag;
           const val = d.myValue?(d.myValue/1000).toFixed(1)+'k':'—';
           const rk = (typeof d.myRank==='number' && d.myRank>0)?('#'+d.myRank):'—';
           const fin=getPfFinance(lgId); const proj=fin?_pfProj(d):null; const nt=(fin && proj!=null)?(proj-(fin.buyIn||0)):null;
@@ -26830,47 +26948,63 @@ function renderPortfolioV2(){
         }).join('') + `</div>`;
 
     stripEl.classList.add('pfhig-root');
-    stripEl.innerHTML = _nav + _onLine + _mostRost + _leagues;
+    stripEl.innerHTML = _nav + _onLine + _mobPos + _mostRost + _leagues;
     tableWrap.innerHTML = '';
     if(!window._pfMqBound){ window._pfMqBound=1; try{ window.matchMedia('(max-width:700px)').addEventListener('change',()=>{ const p=document.getElementById('page-portfolio'); if(window._pfLeagueData&&p&&p.classList.contains('on')) renderPortfolioV2(); }); }catch(e){} }
     return;
   }
 
+  // ── Desktop Hero + Aggregate Summary Strip ──
   const _pfFmtSeg = canFilter ? `<div class="vseg sm pf-fmtseg" role="tablist" aria-label="Filter by format">
       <button class="${fmt==='all'?'on':''}" onclick="pfV2SetFmt('all')">All</button>
       <button class="${fmt==='dyn'?'on':''}" onclick="pfV2SetFmt('dyn')">Dynasty</button>
       <button class="${fmt==='rd'?'on':''}"  onclick="pfV2SetFmt('rd')">Redraft</button>
     </div>` : '';
+  const _pfQbSeg = canQbFilter ? `<div class="vseg sm pf-qbseg" role="tablist" aria-label="Filter by QB format">
+      <button class="${qbFmt==='all'?'on':''}" onclick="pfV2SetQbFmt('all')">All QB</button>
+      <button class="${qbFmt==='sf'?'on':''}"  onclick="pfV2SetQbFmt('sf')">SF</button>
+      <button class="${qbFmt==='1qb'?'on':''}" onclick="pfV2SetQbFmt('1qb')">1QB</button>
+    </div>` : '';
+  const _heroFilters = (_pfFmtSeg || _pfQbSeg) ? `<div class="pf-hero-filters">${_pfFmtSeg}${_pfQbSeg}</div>` : '';
   const _pfHeroHtml = `
-    <div class="pf-hero${canFilter?' pf-hero--filter':''}">
+    <div class="pf-hero${(canFilter||canQbFilter)?' pf-hero--filter':''}">
       ${_pfAv
         ? `<img class="pf-hero-av" src="${_pfAv}" alt="" onerror="this.outerHTML='<div class=\\'pf-hero-av pf-hero-av-init\\'>${_pfInit}</div>'">`
         : `<div class="pf-hero-av pf-hero-av-init">${_pfInit}</div>`}
       <div class="pf-hero-copy">
         <div class="pf-hero-eyebrow">${_pfEsc(_pfName)}'s Vault</div>
         <div class="pf-hero-headline">${hasStake?`<b>${_pfMoney(totalBuyIn)}</b> on the line`:`<b>${(totalValue/1000).toFixed(1)}k</b> in assets`}</div>
-        <div class="pf-hero-sub">${totalLeagues} ${totalLeagues===1?'league':'leagues'}${hasStake?` · ${(totalValue/1000).toFixed(1)}k in assets`:''}${has&&projCash>0?` · ${_pfMoney(projCash)} projected back`:''}</div>
+        <div class="pf-hero-sub">${totalLeagues} ${totalLeagues===1?'league':'leagues'}${hasStake?` · ${(totalValue/1000).toFixed(1)}k in assets`:''}${has&&projCash>0?` · ${_pfMoney(projCash)} projected back`:''}${tierSummaryParts.length?` · ${tierSummaryParts.join(' · ')}`:''}</div>
       </div>
-      ${_pfFmtSeg}
+      ${_heroFilters}
     </div>`;
-  stripEl.innerHTML = `${_pfHeroHtml}<div class="pf-v2-tiles">
+
+  const avgRankColor = avgPctile == null ? 'var(--muted)' : avgPctile >= 65 ? 'var(--rb)' : avgPctile >= 40 ? 'var(--gold)' : 'var(--qb)';
+  stripEl.innerHTML = `${_pfHeroHtml}<div class="pf-v2-tiles pf-v2-tiles-6">
     <div class="pf-v2-stat">
       <div class="pf-v2-stat-num">${totalLeagues}</div>
       <div class="pf-v2-stat-lbl">Leagues</div>
+      ${tierCounts.Contender ? `<div class="pf-v2-stat-foot">${tierCounts.Contender} contender${tierCounts.Contender>1?'s':''}${tierCounts.Rebuilder?` · ${tierCounts.Rebuilder} rebuild`:''}</div>` : ''}
+    </div>
+    <div class="pf-v2-stat" title="Average roster-value rank and percentile across your tracked leagues">
+      <div class="pf-v2-stat-num" style="color:${avgRankColor}">${avgRank!=null?`#${avgRank.toFixed(1)}`:'—'}</div>
+      <div class="pf-v2-stat-lbl">Avg. Rank</div>
+      ${avgPctile!=null?`<div class="pf-v2-stat-foot">${avgPctile}th percentile avg</div>`:''}
     </div>
     <div class="pf-v2-stat">
       <div class="pf-v2-stat-num" style="color:var(--gold)">${(totalValue/1000).toFixed(1)}<span style="font-size:18px;opacity:.65;font-weight:600">k</span></div>
       <div class="pf-v2-stat-lbl">Total Value</div>
+      <div class="pf-v2-stat-foot">${totalLeagues?((totalValue/totalLeagues/1000).toFixed(1)+'k avg / league'):''}</div>
     </div>
     <div class="pf-v2-stat">
       <div class="pf-v2-stat-num">${hasStake?_pfMoney(totalBuyIn):'<span style="color:var(--muted)">—</span>'}</div>
       <div class="pf-v2-stat-lbl">Total Buy-in</div>
-      ${hasStake?`<div class="pf-v2-stat-foot">${stakeCount} of ${totalLeagues} ${totalLeagues===1?'league':'leagues'}</div>`:'<div class="pf-v2-stat-foot">expand a league to set</div>'}
+      ${hasStake?`<div class="pf-v2-stat-foot">${stakeCount} of ${totalLeagues} staked</div>`:'<div class="pf-v2-stat-foot">expand a league to set</div>'}
     </div>
     <div class="pf-v2-stat" title="If value ranks hold: your current roster-value rank in each league, looked up against the payout places you entered — no playoff-odds modeling.">
       <div class="pf-v2-stat-num" style="color:${has?'var(--wr)':'var(--muted)'}">${has?_pfMoney(projCash):'—'}</div>
       <div class="pf-v2-stat-lbl">Projected Cash</div>
-      ${has?`<div class="pf-v2-stat-foot">${inMoney} of ${financeCount} in the money · value rank × your payouts</div>`:''}
+      ${has?`<div class="pf-v2-stat-foot">${inMoney} of ${financeCount} in the money · if ranks hold</div>`:''}
     </div>
     <div class="pf-v2-stat">
       <div class="pf-v2-stat-num" style="color:${!has?'var(--muted)':net>=0?'var(--rb)':'var(--qb)'}">${has?((net>=0?'+':'−')+_pfMoney(Math.abs(net))):'—'}</div>
@@ -26878,7 +27012,38 @@ function renderPortfolioV2(){
       ${has?`<div class="pf-v2-stat-foot">${roi>=0?'+':''}${roi}% ROI</div>`:''}
     </div></div>`;
 
-  // ── Sortable table ──
+  // ── Collapsible Positional Breakdown Card (QB / RB / WR / TE / PK) ──
+  if (posCardEl) {
+    const showGraphs = (localStorage.getItem('vault-pf-posgraphs') !== '0');
+    posCardEl.style.display = '';
+    const cardsHtml = showGraphs ? `<div class="pf-pos-grid pf-pos-grid-${posList.length}">`
+      + posList.map(p => {
+          const a = posAgg[p], m = posMeta[p];
+          const share = Math.round((a.val / posGrandTotal) * 100);
+          const rkCls = (a.avgRank != null && a.avgTeams)
+            ? (a.avgRank <= a.avgTeams / 3 ? 'good' : a.avgRank <= a.avgTeams * 2 / 3 ? 'mid' : 'low')
+            : '';
+          const barW = Math.max(4, Math.min(100, share * 2.2));
+          return `<div class="pf-pos-tile">
+            <div class="pf-pos-top">
+              <span class="pf-pos-badge" style="background:color-mix(in srgb,${m.col} 16%,transparent);color:${m.col}">${m.lbl}</span>
+              <span class="pf-pos-rk ${rkCls}" title="Average league rank for ${m.sub} across ${a.cnt} league${a.cnt===1?'':'s'}">${a.avgRank!=null?`Avg #${a.avgRank.toFixed(1)}`:'—'}</span>
+            </div>
+            <div class="pf-pos-val">${a.val>0?(a.val/1000).toFixed(1)+'k':'—'}</div>
+            <div class="pf-pos-bar"><i style="width:${barW}%;background:${m.col}"></i></div>
+            <div class="pf-pos-foot"><span>${m.sub}</span><span>${share}%</span></div>
+          </div>`;
+        }).join('') + `</div>` : '';
+    posCardEl.innerHTML = `<div class="pf-v2-section-head pf-pos-head">
+        <div>
+          <span class="pf-v2-section-title">Positional Breakdown</span>
+          <span class="pf-v2-section-hint" style="margin-left:10px">Portfolio share &amp; avg league rank</span>
+        </div>
+        <button class="pf-qbtn press press-chip" onclick="pfV2TogglePosGraphs()">${showGraphs?'Hide graphs':'Show graphs'}</button>
+      </div>${cardsHtml}`;
+  }
+
+  // ── Sortable League Breakdown Table ──
   const sort = window._pfV2Sort || {col:'dyn',dir:'asc'};
   const _gradeOrd = {'A+':1,'A':2,'A-':3,'B+':4,'B':5,'B-':6,'C+':7,'C':8,'C-':9,'D':10,'F':11};
   const sorted = [...scoped].sort((a,b)=>{
@@ -26906,12 +27071,16 @@ function renderPortfolioV2(){
     const lg = d.lg || {};
     const lgId = lg.league_id || '';
     const isExpanded = expandedSet.has(lgId);
+    const platLbl = (d.caps && d.caps.label) ? d.caps.label.toUpperCase() : '';
+    const tierCls = d.contenderTier ? `pf-v2-tag-tier-${d.contenderTier.toLowerCase()}` : '';
     const tags = [
+      platLbl ? `<span class="pf-v2-tag pf-v2-tag-plat">${_pfEsc(platLbl)}</span>` : '',
       d.isDynasty
         ? '<span class="pf-v2-tag pf-v2-tag-dyn">DYNASTY</span>'
         : '<span class="pf-v2-tag pf-v2-tag-rd">REDRAFT</span>',
-      d.isSF      ? '<span class="pf-v2-tag pf-v2-tag-sf">SF</span>' : '',
+      d.isSF ? '<span class="pf-v2-tag pf-v2-tag-sf">SF</span>' : '',
       `<span class="pf-v2-tag pf-v2-tag-teams">${d.totalTeams||'?'}T</span>`,
+      d.contenderTier ? `<span class="pf-v2-tag ${tierCls}">${d.contenderTier.toUpperCase()}</span>` : '',
     ].filter(Boolean).join('');
     const valStr = d.myValue ? (d.myValue/1000).toFixed(1)+'k' : '<span class="pf-v2-na">—</span>';
     const rankStr = (typeof d.myRank==='number' && d.myRank>0) ? `#${d.myRank}` : '<span class="pf-v2-na">—</span>';
@@ -26946,7 +27115,7 @@ function renderPortfolioV2(){
       const mixLeg = mixKeys.map(pos => {
         const v = posVals[pos] || 0;
         const pr = d.posRanks && d.posRanks[pos];
-        return `<span class="pf-mix-leg"><span class="pf-mix-dot" style="background:${posColor[pos]}"></span>${pos} <b>${v>0?(v/1000).toFixed(1)+'k':'—'}</b>${pr?` <span style="opacity:.65;font-size:10px">#${pr}</span>`:''}</span>`;
+        return `<span class="pf-mix-leg"><span class="pf-mix-dot" style="background:${posColor[pos]}"></span>${pos} <b>${v>0?(v/1000).toFixed(1)+'k':'—'}</b>${pr?` <span style="opacity:.65;font-size:10px">#${pr}/${d.totalTeams||''}</span>`:''}</span>`;
       }).join('');
       let financeBlock;
       if (window._pfFinanceEditing.has(lgId)) financeBlock = _pfRenderEditor(lgId, d);
@@ -26967,7 +27136,7 @@ function renderPortfolioV2(){
     }
 
     const detailRow = isExpanded ? `<tr class="pf-v2-detail-row"><td colspan="10">${detailInner}</td></tr>` : '';
-    return `<tr class="pf-v2-row ${isExpanded ? 'pf-v2-row-expanded' : ''}" onclick="pfV2OpenLeague('${lgId}',event)" title="Click for league overview">
+    return `<tr class="pf-v2-row ${isExpanded ? 'pf-v2-row-expanded' : ''}" onclick="pfV2OpenLeague('${lgId}',event)" title="Click for My Team overview">
       <td class="pf-v2-td-chev" onclick="pfV2ToggleRow('${lgId}',event)" title="Toggle buy-in, payouts &amp; position breakdown">
         <span class="pf-v2-chev ${isExpanded ? 'open' : ''}">▸</span>
       </td>
@@ -27027,9 +27196,10 @@ function renderPortfolioV2(){
 
   if(!window._pfMqBound){ window._pfMqBound=1; try{ window.matchMedia('(max-width:700px)').addEventListener('change',()=>{ if(window._pfLeagueData && document.getElementById('page-portfolio') && document.getElementById('page-portfolio').classList.contains('on')) renderPortfolioV2(); }); }catch(e){} }
 
-  // Populate Rostered Players ("My Players") card at the bottom
+  // ── Flock-Grade Player Exposure ("Player Exposure") ──
   try {
     const ownPos = window._pfOwnedPos || 'all';
+    const ownSort = window._pfOwnedSort || 'shares';
     const _posOf = (name) => (typeof _pfLcPos==='function' && _pfLcPos(name)) || (typeof getFCValue==='function' && getFCValue(name)?.pos) || '';
     const _valOf = (name, fmtMode) => {
       if (typeof valueSource!=='undefined' && valueSource==='my' && window.MyRankings){
@@ -27052,10 +27222,13 @@ function renderPortfolioV2(){
     const countIn = (lgs, fmtMode) => {
       const pc = {};
       lgs.forEach(d => (d.myNames||[]).forEach(n => { pc[n] = (pc[n]||0) + 1; }));
-      let ents = Object.entries(pc);
-      if (ownPos !== 'all') ents = ents.filter(([n]) => _posOf(n) === ownPos);
-      return ents.sort((a,b)=> (b[1]-a[1]) || (_valOf(b[0],fmtMode) - _valOf(a[0],fmtMode)));
+      let ents = Object.entries(pc).map(([n, c]) => ({ name: n, count: c, val: Math.round(_valOf(n, fmtMode)), pos: _posOf(n) }));
+      if (ownPos !== 'all') ents = ents.filter(e => e.pos === ownPos);
+      if (ownSort === 'value') ents.sort((a,b) => (b.val - a.val) || (b.count - a.count));
+      else ents.sort((a,b) => (b.count - a.count) || (b.val - a.val));
+      return ents;
     };
+
     const _ownSearch = window._pfOwnedSearch || '';
     const _searchIc = (typeof reIcon==='function') ? reIcon('search',{size:14}) : '';
     const _pfOwnedControls =
@@ -27063,33 +27236,41 @@ function renderPortfolioV2(){
           ${['all','QB','RB','WR','TE'].map(p =>
             `<button class="${ownPos===p?'on':''}" onclick="pfV2SetOwnedPos('${p}')">${p==='all'?'All':p}</button>`).join('')}
         </div>
+        <div class="vseg sm pf-expsort" role="tablist" aria-label="Sort player exposure">
+          <button class="${ownSort==='shares'?'on':''}" onclick="pfV2SetOwnedSort('shares')">Shares</button>
+          <button class="${ownSort==='value'?'on':''}"  onclick="pfV2SetOwnedSort('value')">Value</button>
+        </div>
         <div class="pf-own-search-wrap">
           <span class="pf-own-search-ic">${_searchIc}</span>
           <input class="pf-own-search" type="search" placeholder="Search player" value="${_pfEsc(_ownSearch)}" oninput="pfOwnedSearch(this.value)" aria-label="Search rostered players">
         </div>`;
     const controlsEl = document.getElementById('pf-owned-controls');
     if (controlsEl) controlsEl.innerHTML = _pfOwnedControls;
+
     const dynData = scoped.filter(d => d.isDynasty && _eligLg(d));
     const rdData  = scoped.filter(d => !d.isDynasty && _eligLg(d));
     const bothFmt = dynData.length > 0 && rdData.length > 0;
     const ownedEl = document.getElementById('pf-v2-owned');
     if (ownedEl && typeof _buildPortfolioOwnedHtml === 'function') {
+      const dynRanks = (dynData.length && typeof _ovBuildPosRanks === 'function') ? _ovBuildPosRanks(true) : {};
+      const rdRanks  = (rdData.length  && typeof _ovBuildPosRanks === 'function') ? _ovBuildPosRanks(false) : {};
       if (bothFmt) {
         ownedEl.innerHTML =
           `<div class="pf-own-cols">
              <div class="pf-own-group">
                <div class="pf-own-grouphdr dyn"><span class="pf-v2-grouphdr-lbl">Dynasty</span><span class="pf-v2-grouphdr-count">${dynData.length} ${dynData.length===1?'league':'leagues'}</span></div>
-               <div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(dynData,'dynasty'), dynData.length)}</div>
+               <div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(dynData,'dynasty'), dynData.length, dynRanks)}</div>
              </div>
              <div class="pf-own-group">
                <div class="pf-own-grouphdr rd"><span class="pf-v2-grouphdr-lbl">Redraft</span><span class="pf-v2-grouphdr-count">${rdData.length} ${rdData.length===1?'league':'leagues'}</span></div>
-               <div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(rdData,'redraft'), rdData.length)}</div>
+               <div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(rdData,'redraft'), rdData.length, rdRanks)}</div>
              </div>
            </div>`;
       } else {
         const only = dynData.length ? dynData : rdData;
         const fmtMode = dynData.length ? 'dynasty' : 'redraft';
-        ownedEl.innerHTML = `<div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(only, fmtMode), only.length)}</div>`;
+        const rks = dynData.length ? dynRanks : rdRanks;
+        ownedEl.innerHTML = `<div class="pf-own-list">${_buildPortfolioOwnedHtml(countIn(only, fmtMode), only.length, rks)}</div>`;
       }
       if (typeof pfOwnedApplySearch === 'function') pfOwnedApplySearch();
     }
@@ -27098,7 +27279,9 @@ function renderPortfolioV2(){
 
 async function renderPortfolio() {
   const gen = (window._pfRenderGen = (window._pfRenderGen || 0) + 1);
+  _pfRenderCommandBar();
   const stripEl = document.getElementById('pf-v2-strip');
+  const posCardEl = document.getElementById('pf-v2-pos-card');
   const tableEl = document.getElementById('pf-v2-table-wrap');
   const ownedV2 = document.getElementById('pf-v2-owned');
 
@@ -27111,6 +27294,7 @@ async function renderPortfolio() {
       <button onclick="openPortfolioLeaguePicker()" class="pf-empty-cta">Connect a league for free →</button>
     </div>`;
     if (stripEl) stripEl.innerHTML = emptyHtml;
+    if (posCardEl) posCardEl.style.display = 'none';
     if (tableEl) tableEl.innerHTML = '';
     if (ownedV2) ownedV2.innerHTML = '';
     try { pfRenderView(); } catch(e) {}
@@ -27137,6 +27321,7 @@ async function renderPortfolio() {
         <div class="pf-empty-sub">Choose which leagues to track in your portfolio.</div>
         <button onclick="openPortfolioLeaguePicker()" class="pf-empty-cta">Manage Leagues →</button>
       </div>`;
+    if (posCardEl) posCardEl.style.display = 'none';
     if (tableEl) tableEl.innerHTML = '';
     if (ownedV2) ownedV2.innerHTML = '';
     try { pfRenderView(); } catch(e) {}
@@ -27335,24 +27520,38 @@ function _isDynastyLeague(lg){
   return (lg?.settings?.max_keepers||0) > 5 || (lg?.name||'').toLowerCase().includes('dynasty');
 }
 
-function _buildPortfolioOwnedHtml(topOwned, leagueCount){
+function _buildPortfolioOwnedHtml(topOwned, leagueCount, posRanks){
   if(!topOwned || !topOwned.length) return '<div style="color:var(--muted);font-size:13px;padding:14px 0;font-family:var(--font-sans)">No players to show.</div>';
-  const posColor = {QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)'};
-  return topOwned.map(([name, count]) => {
-    const pos = (typeof _pfLcPos === 'function' && _pfLcPos(name)) || (typeof getFCValue === 'function' && getFCValue(name)?.pos) || '';
+  const posColor = {QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)',K:'var(--muted)',DEF:'var(--muted)'};
+  const denom = Math.max(leagueCount || 1, 1);
+  const rks = posRanks || {};
+  return topOwned.map(entry => {
+    const name = Array.isArray(entry) ? entry[0] : entry.name;
+    const count = Array.isArray(entry) ? entry[1] : entry.count;
+    const pos = (!Array.isArray(entry) && entry.pos) || (typeof _pfLcPos === 'function' && _pfLcPos(name)) || (typeof getFCValue === 'function' && getFCValue(name)?.pos) || '';
+    const val = (!Array.isArray(entry) && typeof entry.val === 'number') ? entry.val : Math.round((typeof getFCValue === 'function' && getFCValue(name)?.value) || 0);
     const pc = posColor[pos] || 'var(--muted)';
-    const dots = Array.from({length:Math.min(leagueCount, 12)},(_,i)=>`<span class="pf-own-dot${i<count?' on':''}"></span>`).join('');
+    const pct = Math.min(100, Math.round((count / denom) * 100));
+    const barW = Math.max(6, pct);
     const sid = (typeof vaultPidFor === 'function' && vaultPidFor(name)) || sleeperPlayerMap?.[normName(name)]?.player_id || '';
     const photo = (typeof vaultHeadshot === 'function') ? vaultHeadshot(name, sid, 30) : '';
-    const initials = name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+    const initials = String(name||'').split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
     const nmAttr = _pfEsc(name);
-    return `<div class="pf-own-row" onclick="openPlayerProfile('${ppArg(name)}','${sid}','${pos}','')">
+    const nn = (typeof normName === 'function') ? normName(name) : String(name||'').toLowerCase();
+    const prLbl = rks[nn] || '';
+    const valStr = val > 0 ? (val >= 1000 ? (val/1000).toFixed(1)+'k' : String(val)) : '—';
+    return `<div class="pf-own-row pf-exp-row" onclick="openPlayerProfile('${ppArg(name)}','${sid}','${pos}','')">
       ${photo ? `<img class="pf-own-shot" src="${photo}" data-vh-n="${nmAttr}" data-vh-sid="${sid}" data-vh-px="30" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">` : ''}
       <span class="pf-own-shot-fb" style="display:${photo?'none':'flex'};background:${pc}22;color:${pc}">${initials}</span>
-      <span class="pf-own-pos" style="background:${pc}22;color:${pc}">${pos||'—'}</span>
+      <span class="pf-own-pos" style="background:${pc}22;color:${pc}">${prLbl || pos || '—'}</span>
       <span class="pf-own-name">${_pfEsc(name)}</span>
-      <span class="pf-own-dots">${dots}</span>
-      <span class="pf-own-count">${count}×</span>
+      <span class="pf-exp-barwrap" title="${count} of ${denom} leagues (${pct}%)">
+        <span class="pf-exp-track"><i style="width:${barW}%;background:${pc}"></i></span>
+        <span class="pf-exp-pct">${pct}%</span>
+        <span class="pf-exp-sh">${count}/${denom}</span>
+      </span>
+      <span class="pf-exp-val">${valStr}</span>
+      <button class="pf-exp-act press press-chip" onclick="event.stopPropagation();if(typeof _ovQuickTrade==='function')_ovQuickTrade('${ppArg(name)}')" title="Open ${nmAttr} in Trade Calculator">Trade</button>
     </div>`;
   }).join('');
 }
@@ -56211,6 +56410,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     { sel:'.rh-seg, .rh-modeseg, .res-seg, .dvc-seg, .adp-seg, .bt-seg,'
        + ' .tc-seg, .tc-eng-tabs, .lc-fmt, .lc-subnav, .pp-seg, .rdv-seg,'
        + ' #vp-chips, .mr-profseg, .pf-fmtseg, .pf-ownposseg,'
+       + ' .pf-tabs, .pf-qbseg, .pf-expsort,'
        + ' .mth-tabs, .mth-rseg, .mthx-seg',
       skin:'fill', inset:'3px', radius:'7px' },
     { sel:'.bottom-tab-bar',  skin:'soft', on:'.tab-btn.on', inset:'6px', radius:'14px' },
@@ -57577,6 +57777,89 @@ function vpLpSkip(){
 
 /* Picks chip value sub-label */
 .mth-pick-chip small{opacity:.68;font-weight:500;margin-left:3px;font-size:9.5px}
+</style>
+<style id="pf-refresh-styles">
+/* ── Portfolio Refresh: Command Bar, Positional Breakdown, Player Exposure, Mobile HIG ── */
+.pf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:10px 14px;background:var(--s1);border:1px solid var(--border2);border-radius:14px}
+.pf-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.pf-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pf-qbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-sans);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
+.pf-qbtn:hover{background:var(--s3);color:var(--text);border-color:var(--border3)}
+.pf-bar .ovc-dd{position:relative}
+
+/* Hero filter group & tier labels */
+.pf-hero-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pf-tier-txt{font-weight:600}
+.pf-tier-txt.c{color:var(--rb)}
+.pf-tier-txt.f{color:var(--gold)}
+.pf-tier-txt.r{color:var(--qb)}
+
+/* 6-tile aggregate summary strip */
+.pf-v2-tiles-6{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+@media(max-width:1020px){.pf-v2-tiles-6{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:620px){.pf-v2-tiles-6{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Collapsible Positional Breakdown card (QB / RB / WR / TE / PK) */
+.pf-pos-head{padding:14px 20px!important;flex-wrap:wrap;gap:10px}
+.pf-pos-grid{display:grid;gap:12px;padding:16px 20px 18px}
+.pf-pos-grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pf-pos-grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:920px){.pf-pos-grid-4,.pf-pos-grid-5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pf-pos-tile{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.pf-pos-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pf-pos-badge{font-family:var(--font-mono);font-size:11px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:6px}
+.pf-pos-rk{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--text2);padding:2px 6px;border-radius:5px;background:var(--s3)}
+.pf-pos-rk.good{color:var(--rb);background:color-mix(in srgb,var(--rb) 14%,transparent)}
+.pf-pos-rk.mid{color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.pf-pos-rk.low{color:var(--qb);background:color-mix(in srgb,var(--qb) 14%,transparent)}
+.pf-pos-val{font-family:var(--font-mono);font-size:20px;font-weight:800;color:var(--text);letter-spacing:-.02em;line-height:1}
+.pf-pos-bar{height:5px;border-radius:999px;background:var(--s3);overflow:hidden}
+.pf-pos-bar i{display:block;height:100%;border-radius:999px;transition:width 300ms var(--ease-out)}
+.pf-pos-foot{display:flex;align-items:center;justify-content:space-between;font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+
+/* League Breakdown responsive horizontal scroll & status/platform tags */
+.pf-v2-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pf-v2-tag-plat{background:var(--s2);color:var(--text2);border:1px solid var(--border2)}
+.pf-v2-tag-tier-contender{background:color-mix(in srgb,var(--rb) 14%,transparent);color:var(--rb)}
+.pf-v2-tag-tier-fringe{background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold)}
+.pf-v2-tag-tier-rebuilder{background:color-mix(in srgb,var(--qb) 14%,transparent);color:var(--qb)}
+
+/* Flock-grade Player Exposure rows */
+.pf-exp-row{gap:10px}
+.pf-exp-row .pf-own-pos{min-width:40px;text-align:center;flex-shrink:0}
+.pf-exp-barwrap{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;min-width:136px;justify-content:flex-end}
+.pf-exp-track{width:54px;height:6px;border-radius:999px;background:var(--s3);overflow:hidden;flex-shrink:0}
+.pf-exp-track i{display:block;height:100%;border-radius:999px}
+.pf-exp-pct{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--text);width:34px;text-align:right;font-variant-numeric:tabular-nums}
+.pf-exp-sh{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);width:32px;text-align:right;font-variant-numeric:tabular-nums}
+.pf-exp-val{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--gold);min-width:44px;text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
+.pf-exp-act{border:1px solid var(--border2);background:var(--s2);color:var(--text2);border-radius:6px;padding:3px 8px;font-family:var(--font-mono);font-size:10px;font-weight:700;cursor:pointer;flex-shrink:0;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
+.pf-exp-act:hover{background:var(--s3);color:var(--text);border-color:var(--border3)}
+@media(max-width:860px){
+  .pf-exp-track{display:none}
+  .pf-exp-barwrap{min-width:74px}
+}
+
+/* Mobile HIG parity + hamburger clearance + subview bar */
+@media(max-width:700px){
+  #page-portfolio:not(.pf-subview) #pf-cmd-bar{display:none!important}
+  #page-portfolio.pf-subview #pf-cmd-bar{display:block!important;margin-bottom:12px}
+  #page-portfolio.pf-subview .pf-bar{padding:8px 10px 8px 46px;gap:8px;margin-bottom:12px}
+  #page-portfolio .pfhig-navtop{padding-left:48px}
+  .pfhig-acts{display:flex;gap:8px;margin-top:10px}
+  .pfhig-actbtn{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-sans);font-size:12px;font-weight:650;cursor:pointer;text-align:center}
+  .pfhig-posgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+  .pfhig-poscell{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .pfhig-poslbl{font-family:var(--font-mono);font-size:10px;font-weight:800;letter-spacing:.05em}
+  .pfhig-posrk{font-family:var(--font-mono);font-size:13px;font-weight:800;color:var(--text)}
+  .pfhig-pospct{font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+  .pfhig-search{max-width:none!important;width:100%;margin-bottom:8px}
+  .pfhig-search input.pf-own-search{padding-left:12px!important}
+  .pfhig-xrow{cursor:pointer}
+  .pfhig-tag.tier-contender{color:var(--rb);background:color-mix(in srgb,var(--rb) 15%,transparent)}
+  .pfhig-tag.tier-fringe{color:var(--gold);background:color-mix(in srgb,var(--gold) 15%,transparent)}
+  .pfhig-tag.tier-rebuilder{color:var(--qb);background:color-mix(in srgb,var(--qb) 15%,transparent)}
+}
 </style>
 <style id="vault-ios-nozoom">
 /* Zoom is allowed now (accessibility). iOS Safari zooms the whole page when a field under 16px takes focus,
