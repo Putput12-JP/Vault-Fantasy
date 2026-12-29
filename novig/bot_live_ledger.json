@@ -42,12 +42,41 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T23:47:40.116Z",
-  "read_at": 1798500549
+  "read_at": 1798502866
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798500549,
- "last_skips": [],
+ "last_run": 1798502866,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 5.5,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Malik Nabers",
+   "play_id": "p|1798506900|11632|rec|5.5|over",
+   "side": "over",
+   "sport": "nfl",
+   "start": 1798506900,
+   "trigger": "nfl_prop",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 4.5,
+   "mkt": "rec",
+   "mode": "live",
+   "name": "Sam LaPorta",
+   "play_id": "p|1798506900|10859|rec|4.5|under",
+   "side": "under",
+   "sport": "nfl",
+   "start": 1798506900,
+   "trigger": "nfl_prop",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2483,7 +2512,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798500551,
+  "at": 1798502868,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
