@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2026-12-29T01:08:13Z",
- "generated_ct": "Mon Dec 28, 7:08 PM CT",
+ "generated": "2026-12-29T01:18:15Z",
+ "generated_ct": "Mon Dec 28, 7:18 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 11213,
  "pending": 195,
@@ -783,65 +783,7 @@
     "game_days": 24,
     "need_days": 8
    },
-   "today": [
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:9497|rec_yd|2026w16|under",
-     "game": "Jalin Hyatt (NYG WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 5.5 Receiving yards",
-     "line": 5.5,
-     "book": "BetMGM",
-     "price": -115,
-     "fired_ct": "Mon Dec 28, 1:36 PM CT",
-     "fired_utc": "2026-12-28T19:36:30Z",
-     "hours_before": 5.64,
-     "expires_ct": "Mon Dec 28, 7:15 PM CT",
-     "start_utc": "2026-12-29T01:15:00Z",
-     "price_to_beat": 156
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:8148|rec|2026w16|under",
-     "game": "Jameson Williams (DET WR)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec",
-     "side": "under",
-     "side_label": "Under 4.5 Receptions",
-     "line": 4.5,
-     "book": "Caesars",
-     "price": -112,
-     "fired_ct": "Mon Dec 28, 5:26 PM CT",
-     "fired_utc": "2026-12-28T23:26:43Z",
-     "hours_before": 1.8,
-     "expires_ct": "Mon Dec 28, 7:15 PM CT",
-     "start_utc": "2026-12-29T01:15:00Z",
-     "price_to_beat": 156
-    },
-    {
-     "rule": "nfl_prop_under_us_book",
-     "key": "nfl:10859|rec_yd|2026w16|under",
-     "game": "Sam LaPorta (DET TE)",
-     "sport": "nfl",
-     "market": "prop",
-     "prop": "rec_yd",
-     "side": "under",
-     "side_label": "Under 45.5 Receiving yards",
-     "line": 45.5,
-     "book": "Fanatics",
-     "price": -110,
-     "fired_ct": "Mon Dec 28, 5:38 PM CT",
-     "fired_utc": "2026-12-28T23:38:57Z",
-     "hours_before": 1.6,
-     "expires_ct": "Mon Dec 28, 7:15 PM CT",
-     "start_utc": "2026-12-29T01:15:00Z",
-     "price_to_beat": 156
-    }
-   ]
+   "today": []
   },
   {
    "id": "behind_spread_24h",
@@ -1118,9 +1060,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Mon Dec 28, 7:07 PM CT",
-   "cfb": "Mon Dec 28, 7:07 PM CT",
-   "nba": "Mon Dec 28, 7:07 PM CT",
+   "cbb": "Mon Dec 28, 7:17 PM CT",
+   "cfb": "Mon Dec 28, 7:17 PM CT",
+   "nba": "Mon Dec 28, 7:17 PM CT",
    "nfl": "Mon Dec 28, 7:00 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
