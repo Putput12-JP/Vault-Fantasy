@@ -9640,7 +9640,7 @@ function pfPlatformCaps(lg){
   const plat = (typeof vpPlat==='function') ? vpPlat(lg) : ((lg && lg.platform) || 'sleeper');
   if(plat === 'espn') return {
     platform:'espn', label:'ESPN', badge:'E',
-    read:true, write:false, faab:false, waiverPriority:false, taxi:false, trade:false, liveDraft:'poll'
+    read:true, write:false, faab:true, waiverPriority:false, taxi:false, trade:false, liveDraft:'poll'
   };
   if(plat === 'yahoo') return {
     // Backend is built and deployed; writes stay OFF until Yahoo grants this
@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T17:15', tag:'New', title:'Lineup Command & Waiver Command refresh: exact optimizer, injury triage, cross-league targets & fixes', items:['Lineup Command now uses an exact lineup optimizer across all flex and IDP slots, locks players whose games already kicked off, flags injured (OUT / IR / Doubtful / Questionable), bye-week, and empty starter slots in a top Starter Alerts Triage bar, and adds Sleeper / Market / Consensus projection toggles, filter pills, a Full Optimal Lineup drawer with Vegas matchup tags, a Cross-League Start/Sit Exposure view, and a one-click Sunday Checklist copy button.','Waiver Command adds a Top Targets Across Portfolio tab showing which free agents are available across multiple leagues alongside live 24-hour Sleeper trending adds, smart Plug & Play / Dynasty Stash / Streamer tags, position and format filters, search, sorting, K/DEF streamer pools, one-click FAAB bid presets, net value impact previews, a Copy Plan button, and phone-friendly cards.','Fixed desktop sidebar routing so clicking Lineup Command opens the full multi-league Lineup Command view, fixed Light theme contrast across all Command views, stopped Waiver Command from suggesting your sole starting K or DEF as a drop, fixed ESPN/Yahoo scoring and false IR block flags, and fixed Re-scan and valuation switcher cache refreshes.'] },
   { ts:'2026-12-29T16:15', tag:'Improved', title:'League Overview header cards: bigger typography, dynamic Playoff Status & Scoring card', items:['Refreshed the right-side stat cards on the League Overview header with larger, easier-to-read typography, balanced 3-column spacing, and fixed padding alignment.','Replaced the generic Window card with a dynamic Scoring & Efficiency card during the season (Points For, league PF rank, point differential, and Lineup Efficiency % vs. Max PF) or Lineup Edge in the offseason (Starters rank plus your strongest and weakest position rooms).','The Playoff card now adapts automatically to the season phase — showing Title Odds or your live Playoff Status (Champion, In Finals, Alive, Eliminated, or Missed) once playoffs start, instead of a static 100% playoff chance.'] },
   { ts:'2026-12-29T15:30', tag:'New', title:'League Analyzer refresh: Compare tab, Power Standings, Window Map & fixes', items:['Added a new Compare tab inside League Analyzer to put any two teams side by side with a Tale of the Tape breakdown, Starting Lineup head-to-head comparison, and automatic Complementary Trade Fit callouts.','Upgraded Power Rankings with clickable top-3 podium cards, an interactive Value by Position stacked bar chart (filter by QB, RB, WR, TE, Picks, or Starters vs. Bench), and a clickable 2×2 League Window Map (or Roster Depth Map in redraft leagues).','Upgraded Standings with weekly All-Play records, Expected Wins (xW), Luck tags (Lucky / Robbed), Max PF, Lineup Efficiency %, live playoff status badges, and a Dynasty Rookie Pick Order tracker (1.01–1.12) showing who owns traded 1st-round picks.','Overview now shows automated League Storylines (overperforming/underperforming teams, scoring leader, youngest roster, draft capital, deepest bench), custom league scoring pills (Superflex, TEP, 6pt Pass TD, League Median), and live 1,000-trial Playoff Odds synced across tabs.','Playoff Odds adds top callout cards (Best Scoring Team, Easiest/Hardest Remaining Schedule, or Title Favorite during playoffs) and pins the Team column on phones.','Transactions now shows only completed trades, waivers, and pickups in chronological order with real draft pick and FAAB pricing, and catches offseason Week 1 trades.','Fixed Light mode dropdown and badge contrast, added RosterAudit to the valuation switcher, included Taxi and K/DEF players on rosters, improved Yahoo & co-owner detection, and hid Dynasty-only metrics (age, future picks) on Redraft leagues.'] },
   { ts:'2026-12-29T14:25', tag:'Improved', title:'Device-adaptive full-width layouts with no side-to-side scrolling', items:['All Vault Football pages (My Team, Portfolio, League Analyzer, Lineup Command, Trade Calculator, Draft Vault, Research, Betting, Blueprints, Season Sim, and Rankings) now scale dynamically to your screen size — from phones and tablets up to 1760px on wide monitors.','Tightened Portfolio League Breakdown and Playoff Odds column spacing and kept headers on one line so all 11 columns fit cleanly on laptops and desktops without horizontal scrolling.'] },
@@ -20195,6 +20196,7 @@ function setLeagueSource(src){ setSrcPref(src); setValueSource(src); }
 function setLeagueSrc(src){
   setSrcPref(src);
   _syncSrcUI(src);
+  window._wcCache = {};
   setValueSource(src);                 // sets valueSource + re-renders teams/list
   try{ if(document.getElementById('page-overview')?.classList.contains('on')) renderOverview(); }catch(e){}
   try{ if(document.getElementById('page-portfolio')?.classList.contains('on') && typeof renderPortfolio==='function') renderPortfolio(); }catch(e){}
@@ -21271,7 +21273,9 @@ async function fetchRosterAudit() {
     fetchLiveRankings(); 
     const count = Object.keys(raValues).length;
     if (statusEl) statusEl.textContent = `✓ RosterAudit · ${count} players`;
+    window._wcCache = {};
     renderTeams();
+    try{ if(document.getElementById('page-portfolio')?.classList.contains('on') && typeof renderPortfolio==='function') renderPortfolio(); }catch(e){}
   } catch(e) {
     raLoading = false;
     console.error('RosterAudit error:', e);
@@ -24572,8 +24576,93 @@ async function _pfEnsureProjections(force){
   return window._pfProjMap;
 }
 try { window._pfEnsureProjections = _pfEnsureProjections; } catch(e){}
-function _pfProjFnFor(d){
-  const scoring = (d && d.lg && d.lg.scoring_settings) || null;
+function _pfScoringFor(d){
+  const ss = d && d.lg && d.lg.scoring_settings;
+  if(ss && typeof ss === 'object' && Object.keys(ss).length) return ss;
+  const sc = String((d && d.lg && d.lg.settings && d.lg.settings.scoring) || '').toLowerCase();
+  if(/half|0\.5/.test(sc)) return 0.5;
+  if(/std|standard|non[- ]?ppr/.test(sc)) return 0;
+  return 1; // Default ESPN/Yahoo leagues to PPR instead of 0-PPR Standard
+}
+function _lcInjOf(pid){
+  const meta = window._pfRosterMeta;
+  const dsg = meta && meta.inj && meta.inj[String(pid)];
+  if(!dsg) return null;
+  const st = String(dsg[0] || ''), inj = String(dsg[1] || '');
+  const u = (inj || st).toUpperCase();
+  if(!u || u === 'ACTIVE') return null;
+  if(u === 'OUT' || u === 'O') return { code:'OUT', severe:true };
+  if(u === 'IR' || u === 'INJURED RESERVE') return { code:'IR', severe:true };
+  if(u === 'PUP') return { code:'PUP', severe:true };
+  if(u === 'SUS' || u === 'SUSPENDED') return { code:'SUS', severe:true };
+  if(u === 'DOUBTFUL' || u === 'D') return { code:'D', severe:true };
+  if(u === 'NA' || u === 'NFI' || u === 'COV' || u === 'INACTIVE') return { code:u.slice(0,3), severe:true };
+  if(u === 'QUESTIONABLE' || u === 'Q') return { code:'Q', severe:false };
+  return null;
+}
+try { window._lcInjOf = _lcInjOf; } catch(e){}
+
+async function _lcEnsureFeed(force){
+  if(!force && window._lcFeedCache && (Date.now() - window._lcFeedCache.at) < 5 * 60 * 1000) return window._lcFeedCache.data;
+  try {
+    const res = await fetch('data/lineup-feed.json', { cache:'no-store' });
+    if(res && res.ok){
+      const data = await res.json();
+      window._lcFeedCache = { data, at: Date.now() };
+      return data;
+    }
+  } catch(e){}
+  return (window._lcFeedCache && window._lcFeedCache.data) || null;
+}
+function _lcLockedTeamSet(){
+  const feed = window._lcFeedCache && window._lcFeedCache.data;
+  const games = (feed && Array.isArray(feed.vegas_games)) ? feed.vegas_games : [];
+  const locked = new Set();
+  const now = Date.now();
+  const feedWk = feed && (feed.week || (window.VaultMarketProj && VaultMarketProj.week && VaultMarketProj.week()));
+  if(feedWk && window._pfNflWeek && String(feedWk) !== String(window._pfNflWeek)) return locked;
+  games.forEach(g => {
+    const t = g.commence_time || g.kickoff || g.start_time || g.date;
+    if(!t) return;
+    const ms = Date.parse(t);
+    if(Number.isFinite(ms) && ms <= now && (now - ms < 72 * 3600 * 1000)){
+      if(g.home) locked.add(String(g.home).toUpperCase());
+      if(g.away) locked.add(String(g.away).toUpperCase());
+    }
+  });
+  return locked;
+}
+function _lcTeamOfPid(pid, nm){
+  const pm = window._pfProjMap && window._pfProjMap[String(pid)];
+  if(pm && pm.team) return String(pm.team).toUpperCase();
+  if(/^[A-Z]{2,3}$/.test(String(pid))) return String(pid).toUpperCase();
+  if(typeof _tcTeamOf === 'function'){ const t = _tcTeamOf(nm, pid); if(t) return String(t).toUpperCase(); }
+  return '';
+}
+function _lcMatchupInfo(pid, nm, pos){
+  const tm = _lcTeamOfPid(pid, nm);
+  const feed = window._lcFeedCache && window._lcFeedCache.data;
+  if(!tm || !feed) return { team: tm, opp:'', itt:null, dvp:null };
+  const vt = (feed.vegas_teams && feed.vegas_teams[tm]) || null;
+  let opp = '', ha = '';
+  const games = Array.isArray(feed.vegas_games) ? feed.vegas_games : [];
+  const gm = games.find(g => String(g.home||'').toUpperCase() === tm || String(g.away||'').toUpperCase() === tm);
+  if(gm){
+    const isH = String(gm.home||'').toUpperCase() === tm;
+    opp = String(isH ? gm.away : gm.home || '').toUpperCase();
+    ha = isH ? 'vs' : '@';
+  }
+  const itt = (vt && Number.isFinite(Number(vt.implied || vt.itt || vt.total))) ? Number(vt.implied || vt.itt || vt.total) : null;
+  let dvp = null;
+  if(opp && pos && feed.dvp && feed.dvp[opp] && feed.dvp[opp][pos] != null){
+    dvp = Number(feed.dvp[opp][pos]);
+  }
+  return { team: tm, opp: opp ? (ha + ' ' + opp) : '', itt, dvp };
+}
+
+function _pfProjFnFor(d, optMode){
+  const scoring = _pfScoringFor(d);
+  const mode = optMode || window._lcOptSource || 'sleeper';
   return function(name, pos, pid){
     const projMap = window._pfProjMap;
     const live = projMap && Object.keys(projMap).length > 0;
@@ -24581,8 +24670,17 @@ function _pfProjFnFor(d){
       if(pid){
         const pm = projMap[String(pid)];
         if(pm && pm.stats && typeof _rdvProjPts === 'function'){
-          const v = _rdvProjPts(pm.stats, scoring);
-          if(v != null) return { pts: Math.max(0, v), basis:'sleeper' };
+          const slPts = _rdvProjPts(pm.stats, scoring);
+          if(slPts != null){
+            if(mode === 'market' || mode === 'consensus'){
+              const mk = _lcMarketFor(d, pid);
+              if(mk && Number.isFinite(mk.pts)){
+                const pts = mode === 'market' ? mk.pts : ((slPts + mk.pts) / 2);
+                return { pts, basis: mode };
+              }
+            }
+            return { pts: slPts, basis:'sleeper' };
+          }
         }
       }
       return { pts: 0, basis:'sleeper' };
@@ -24601,36 +24699,100 @@ function _lcMarketFor(d, pid){
   try { return MP.project(pid, pm.stats, (d && d.lg && d.lg.scoring_settings) || null); } catch(e){ return null; }
 }
 try { window._lcMarketFor = _lcMarketFor; } catch(e){}
-function pfComputeLineup(d){
+function pfComputeLineup(d, optMode){
   if(!d || !Array.isArray(d.rosterPositions) || !d.rosterPositions.length) return null;
   if(typeof window.optimalStartersFor !== 'function') return null;
-  const projFn = _pfProjFnFor(d);
+  const mode = optMode || window._lcOptSource || 'sleeper';
+  const projFn = _pfProjFnFor(d, mode);
   const pidToName = (typeof globalPidToName!=='undefined' && globalPidToName) ? globalPidToName : {};
+  const lockedTeams = _lcLockedTeamSet();
+  const lockedPids = new Set();
+  const outPids = new Set();
+  const allStartable = [...new Set([...(d.myStartable||[]), ...(d.myStarters||[])].map(String).filter(p => p && p !== '0'))];
+  allStartable.forEach(pid => {
+    const nm = pidToName[pid] || ((window._pfProjMap||{})[pid]?.name) || '';
+    const tm = _lcTeamOfPid(pid, nm);
+    if(tm && lockedTeams.has(tm)) lockedPids.add(pid);
+    const inj = _lcInjOf(pid);
+    if(inj && inj.severe) outPids.add(pid);
+  });
+
   const projOf = (pid) => {
+    if(outPids.has(String(pid))) return 0;
     const nm = pidToName[pid] || ((window._pfProjMap||{})[String(pid)]?.name) || null;
     const pos = _pfLcPos(nm, pid);
     if(!nm && !pos) return 0;
-    return (projFn(nm, pos, pid).pts) || 0;
+    const v = projFn(nm, pos, pid).pts;
+    return Number.isFinite(v) ? v : 0;
   };
-  const starterIds = (d.myStarters||[]).filter(s => s && s !== '0');
+  const rawStarters = (d.myStarters||[]).map(String);
+  const startSlots = d.rosterPositions.filter(s => s !== 'BN' && s !== 'IR' && s !== 'TAXI');
+  const starterIds = rawStarters.filter(s => s && s !== '0');
+  const emptySlotCount = Math.max(0, startSlots.length - starterIds.length);
   const currentPts = starterIds.reduce((s,pid) => s + projOf(pid), 0);
-  const opt = window.optimalStartersFor(d.myStartable||[], d.rosterPositions,
-    { posFn:_pfLcPos, projFn:projFn, pidToName, currentStarters: d.myStarters||[] });
+
+  const opt = window.optimalStartersFor(d.myStartable||[], d.rosterPositions, {
+    posFn:_pfLcPos, projFn:projFn, pidToName, currentStarters: rawStarters,
+    lockedPids, outPids
+  });
   const gain = Math.max(0, opt.total - currentPts);
   const optIds = opt.starters.filter(x => x !== '0');
   const optSet = JSON.stringify([...optIds].sort());
   const curSet = JSON.stringify([...starterIds].sort());
-  // Proposed swaps: who moves INTO the lineup (bench→start) and OUT (start→bench)
+
+  // Identify urgent alerts on CURRENT starters (OUT/IR/Doubtful/Questionable/BYE/Empty Slot)
+  const alerts = [];
+  if(emptySlotCount > 0) alerts.push({ type:'EMPTY', severe:true, pid:'0', name:`${emptySlotCount} empty starter slot${emptySlotCount>1?'s':''}`, pos:'' });
+  starterIds.forEach(pid => {
+    const nm = pidToName[pid] || ((window._pfProjMap||{})[pid]?.name) || pid;
+    const pos = _pfLcPos(nm, pid) || '';
+    const inj = _lcInjOf(pid);
+    const pr = projOf(pid);
+    const isLocked = lockedPids.has(pid);
+    if(inj) alerts.push({ type:inj.code, severe:inj.severe, pid, name:nm, pos, locked:isLocked });
+    else if(window._pfProjMap && Object.keys(window._pfProjMap).length > 0 && pr === 0 && !isLocked && ['QB','RB','WR','TE','K','DEF'].includes(pos)) {
+      alerts.push({ type:'BYE/0', severe:true, pid, name:nm, pos, locked:false });
+    }
+  });
+
   const curSetIds = new Set(starterIds), optSetIds = new Set(optIds);
-  const mkP = pid => { const nm = pidToName[pid] || ((window._pfProjMap||{})[String(pid)]?.name) || pid; const pos = _pfLcPos(nm, pid); const mk = _lcMarketFor(d, pid); return { pid, name: nm, pos, proj: Math.round((projFn(nm,pos,pid).pts||0)*100)/100, mkt: mk ? Math.round(mk.pts*100)/100 : null }; };
+  const mkP = pid => {
+    const nm = pidToName[pid] || ((window._pfProjMap||{})[String(pid)]?.name) || pid;
+    const pos = _pfLcPos(nm, pid);
+    const mk = _lcMarketFor(d, pid);
+    const inj = _lcInjOf(pid);
+    const mi = _lcMatchupInfo(pid, nm, pos);
+    return {
+      pid, name: nm, pos,
+      proj: Math.round((projOf(pid))*100)/100,
+      mkt: mk ? Math.round(mk.pts*100)/100 : null,
+      inj, locked: lockedPids.has(String(pid)),
+      team: mi.team, opp: mi.opp, itt: mi.itt, dvp: mi.dvp
+    };
+  };
   const swapIn = optIds.filter(p => !curSetIds.has(p)).map(mkP).sort((a,b)=>b.proj-a.proj);
   const swapOut = starterIds.filter(p => !optSetIds.has(p)).map(mkP).sort((a,b)=>b.proj-a.proj);
+  const fillsEmpty = optIds.length > starterIds.length;
+  const fixesSevereOut = swapOut.some(p => p.inj && p.inj.severe);
+  const actionableChange = optSet !== curSet && (gain > 0.1 || fillsEmpty || fixesSevereOut);
+
+  const enrichedSlots = (opt.slots || []).map(sl => {
+    if(!sl || !sl.pid) return { slot: sl ? sl.slot : '', pid: null, name: 'Empty', pos: '', proj: 0 };
+    const m = mkP(sl.pid);
+    return Object.assign({}, m, { slot: sl.slot, isNew: !curSetIds.has(String(sl.pid)) });
+  });
+
   return {
     currentPts, optimalPts: opt.total, gain,
     optimalStarters: opt.starters,
+    slots: enrichedSlots,
     changed: optSet !== curSet,
+    actionableChange,
     ok: opt.starters.length > 0,
-    swaps: { in: swapIn, out: swapOut }
+    swaps: { in: swapIn, out: swapOut },
+    alerts,
+    lockedCount: starterIds.filter(p => lockedPids.has(p)).length,
+    mode
   };
 }
 try { window.pfComputeLineup = pfComputeLineup; } catch(e){}
@@ -24646,50 +24808,62 @@ function pfFetchRosters(lid, forceBust){
 }
 try { window.pfMarkRosterDirty = pfMarkRosterDirty; window.pfFetchRosters = pfFetchRosters; } catch(e){}
 
-// Rebuild league data from platforms (busting session & injury caches), then repaint active view cleanly.
+// Rebuild league data from platforms (busting session, projection & injury caches), then repaint active view cleanly.
 async function pfRefreshData(){
   try {
     if (typeof _espnRawCache !== 'undefined') _espnRawCache = {};
     if (typeof _yahooCtxCache !== 'undefined') _yahooCtxCache = {};
+    window._pfForceRefresh = true;
     window._pfNflWeek = null;
     window._pfProjMap = null;
     window._pfProjMapKey = null;
-    window._pfRosterMeta = undefined;
-    try { localStorage.removeItem('vault-roster-meta-v1'); } catch(e){}
+    window._lcFeedCache = null;
+    try { localStorage.removeItem('vault-roster-meta-v2'); localStorage.removeItem('vault-roster-meta-v1'); } catch(e){}
     window._tcCache = {};
     window._wcCache = {};
     window._wcProjCache = {};
     window._wcUpcomingMemo = null;
+    window._wcTrendingCache = null;
     (window._pfLeagueData || []).forEach(d => { if (d?.lg?.league_id) pfMarkRosterDirty(d.lg.league_id); });
   } catch(e){}
+  // Force-refresh injury/eligibility meta in parallel with portfolio reload while keeping
+  // the last good meta visible until the fresh payload lands (prevents Alerts/Blocked flashing to 0).
+  const metaRefresh = _pfEnsureRosterMeta(true).catch(() => null);
   try { await renderPortfolio(); } catch(e){}
+  metaRefresh.then(m => {
+    if (m && typeof pfRenderView === 'function' && (window._pfView === 'lineup' || window._pfView === 'waivers' || window._pfView === 'taxi')) {
+      pfRenderView(window._pfView);
+    }
+  });
 }
 try { window.pfRefreshData = pfRefreshData; } catch(e){}
 
 // ── Roster-validity guardrails (mirror Sleeper's own write blocks) ──
 async function _pfEnsureRosterMeta(force){
-  if(!force && window._pfRosterMeta !== undefined) return window._pfRosterMeta;
+  if(!force && window._pfRosterMeta && typeof window._pfRosterMeta === 'object') return window._pfRosterMeta;
   if(window._pfRosterMetaPromise) return window._pfRosterMetaPromise;
-  const KEY='vault-roster-meta-v1';
+  const KEY='vault-roster-meta-v2';
   if(!force){
     try{
       const c=JSON.parse(localStorage.getItem(KEY)||'null');
-      if(c && Date.now()-c.t < 15*60*1000){ return (window._pfRosterMeta=c.m); }
+      if(c && c.m && Date.now()-c.t < 15*60*1000){ return (window._pfRosterMeta=c.m); }
     }catch(e){}
   }
   window._pfRosterMetaPromise = (async () => {
     try{
       const data = await fetch('https://api.sleeper.app/v1/players/nfl', { cache:'no-store' }).then(r=>r.json());
-      const POS = new Set(['QB','RB','WR','TE','K','DEF','DL','LB','DB']);
+      const POS = new Set(['QB','RB','WR','TE','K','DEF','DL','LB','DB','DE','DT','CB','S','SS','FS','OLB','ILB','FB']);
       const m = { inj:{}, yrs:{} };
       Object.entries(data).forEach(([pid,p])=>{
-        if(!POS.has(p.position)) return;
+        if(!p) return;
+        const fp = Array.isArray(p.fantasy_positions) ? p.fantasy_positions : [];
+        if(!POS.has(p.position) && !fp.some(x => POS.has(x))) return;
         if(typeof p.years_exp==='number') m.yrs[pid]=p.years_exp;
         if((p.status && p.status!=='Active') || p.injury_status) m.inj[pid]=[p.status||'', p.injury_status||''];
       });
       try{ localStorage.setItem(KEY, JSON.stringify({t:Date.now(), m})); }catch(e){}
       return (window._pfRosterMeta=m);
-    }catch(e){ return (window._pfRosterMeta=null); }
+    }catch(e){ if(!window._pfRosterMeta) window._pfRosterMeta = undefined; return window._pfRosterMeta || null; }
     finally { window._pfRosterMetaPromise = null; }
   })();
   return window._pfRosterMetaPromise;
@@ -24699,9 +24873,9 @@ try { window._pfEnsureRosterMeta = _pfEnsureRosterMeta; } catch(e){}
 // Is this player allowed to sit in an IR slot under this league's settings?
 function _pfIrOk(pid, meta, st){
   const dsg = meta && meta.inj && meta.inj[pid];
-  if(!dsg) return false;                        // Active, no designation
+  if(!dsg) return false;
   const status = dsg[0], inj = dsg[1];
-  if(status && status !== 'Active') return true; // NFL IR / PUP / NFI / etc.
+  if(status && status !== 'Active') return true;
   if(inj === 'IR' || inj === 'PUP' || inj === 'NFI') return true;
   if(inj === 'Out') return !!(st && st.reserve_allow_out);
   if(inj === 'Doubtful') return !!(st && st.reserve_allow_doubtful);
@@ -24709,12 +24883,14 @@ function _pfIrOk(pid, meta, st){
   if(inj === 'COV') return !!(st && st.reserve_allow_cov);
   if(inj === 'NA') return !!(st && st.reserve_allow_na);
   if(inj === 'DNR') return !!(st && st.reserve_allow_dnr);
-  return false;                                  // Questionable etc.
+  return false;
 }
 
 // All roster issues that would make Sleeper reject a lineup write for this league.
 function pfRosterIssues(d, meta){
   const issues = [];
+  const plat = !d.lg ? 'sleeper' : (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper'));
+  if(plat !== 'sleeper') return issues; // ESPN/Yahoo don't expose reserve_slots/taxi_slots
   const st = (d.lg && d.lg.settings) || {};
   const nm = p => _pfEsc((typeof globalPidToName!=='undefined' && globalPidToName[p]) || ('#'+p));
   const resv = d.myReserve||[], taxi = d.myTaxi||[];
@@ -24723,8 +24899,7 @@ function pfRosterIssues(d, meta){
   if(taxi.length > taxiSlots) issues.push(`Taxi holds ${taxi.length} player${taxi.length!==1?'s':''} but this league allows ${taxiSlots} — remove ${taxi.length-taxiSlots}`);
   const cap = (d.rosterPositions||[]).length;
   const active = (d.myPlayersCount||0) - resv.length - taxi.length;
-  const _capIsFullRoster = !d.lg || (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper')) === 'sleeper';
-  if(_capIsFullRoster && cap && active > cap){
+  if(cap && active > cap){
     const over = active - cap;
     const taxiOpen = Math.max(0, taxiSlots - taxi.length);
     const stashable = Math.min(over, taxiOpen);
@@ -24750,6 +24925,8 @@ try { window.pfRosterIssues = pfRosterIssues; } catch(e){}
 
 function _pfIrFixPlan(d, meta){
   if(!meta) return null;
+  const plat = !d.lg ? 'sleeper' : (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper'));
+  if(plat !== 'sleeper') return null;
   const st = (d.lg && d.lg.settings) || {};
   const resv = (d.myReserve||[]).map(String);
   const taxi = (d.myTaxi||[]).map(String);
@@ -24765,8 +24942,7 @@ function _pfIrFixPlan(d, meta){
   let newReserve = keep.slice(0, irSlots);
   const movedOff = resv.filter(pid => newReserve.indexOf(pid) === -1);
   if(!movedOff.length) return null;
-  const _capIsFullRoster = !d.lg || (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper')) === 'sleeper';
-  const cap = _capIsFullRoster ? (d.rosterPositions||[]).length : 0;
+  const cap = (d.rosterPositions||[]).length;
   const activeNow = (d.myPlayersCount||0) - resv.length - taxi.length;
   const activeAfter = activeNow + movedOff.length;
   const needsDrop = !!(cap && activeAfter > cap);
@@ -24810,10 +24986,11 @@ function pfFixIr(leagueId, onDone){
 try { window.pfFixIr = pfFixIr; } catch(e){}
 
 function _lcStashPlan(d, meta){
+  const plat = !d.lg ? 'sleeper' : (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper'));
+  if(plat !== 'sleeper') return null;
   const st = (d.lg && d.lg.settings) || {};
   const taxiSlots = st.taxi_slots || 0;
-  const _capIsFullRoster = !d.lg || (typeof vpPlat==='function' ? vpPlat(d.lg) : (d.lg.platform||'sleeper')) === 'sleeper';
-  const cap = _capIsFullRoster ? (d.rosterPositions||[]).length : 0;
+  const cap = (d.rosterPositions||[]).length;
   if(!taxiSlots || !cap) return null;
   const resv = (d.myReserve||[]).map(String), taxi = (d.myTaxi||[]).map(String);
   const need = (d.myPlayersCount||0) - resv.length - taxi.length - cap;
@@ -24828,6 +25005,7 @@ function _lcStashPlan(d, meta){
     }
   }
   const v = _txLeagueView(d, meta);
+  if(v.deadlinePassed) return null;
   return {
     leagueId: d.lg.league_id, rosterId: d.myRosterId,
     need, open: v.open, slots: v.slots, used: v.used,
@@ -25053,91 +25231,93 @@ function _cxEnsureStyles(){
   .cx-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
   .cx-strip.c5{grid-template-columns:repeat(5,1fr)}
   .cx-strip.c4{grid-template-columns:repeat(4,1fr)}
-  .cx-stat{position:relative;border-radius:14px;overflow:hidden;padding:1px;background:linear-gradient(150deg,rgba(143,180,224,.28),var(--border),rgba(0,0,0,0))}
+  .cx-stat{position:relative;border-radius:14px;overflow:hidden;padding:1px;background:linear-gradient(150deg,color-mix(in srgb,var(--accent2) 32%,transparent),var(--border),transparent)}
   .cx-stat.span2{grid-column:span 2}
-  .cx-si{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;height:100%;min-height:112px;padding:15px 17px;border-radius:13px;background:radial-gradient(120% 140% at 50% 0%,rgba(143,180,224,.08),transparent 55%),linear-gradient(180deg,var(--s1),var(--bg));overflow:hidden}
-  .cx-halo{position:absolute;top:-30%;right:-10%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--glow,rgba(143,180,224,.22)),transparent 70%);filter:blur(14px);animation:cxHalo 14s ease-in-out infinite}
+  .cx-si{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:7px;height:100%;min-height:112px;padding:15px 17px;border-radius:13px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--accent2) 8%,transparent),transparent 55%),linear-gradient(180deg,var(--s1),var(--s2));overflow:hidden}
+  .cx-halo{position:absolute;top:-30%;right:-10%;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,var(--glow,color-mix(in srgb,var(--accent2) 18%,transparent)),transparent 70%);filter:blur(14px);animation:cxHalo 14s ease-in-out infinite}
   @keyframes cxHalo{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,16px)}}
-  .cx-lbl{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);position:relative}
-  .cx-val{font-size:32px;font-weight:700;letter-spacing:-.02em;font-family:var(--font-mono);line-height:1;position:relative;color:var(--vcolor,#8fb4e0)}
+  .cx-lbl{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);position:relative}
+  .cx-val{font-size:32px;font-weight:700;letter-spacing:-.02em;font-family:var(--font-mono);line-height:1;position:relative;color:var(--vcolor,var(--accent2))}
   .cx-val small{font-size:14px;color:var(--muted);font-weight:600}
   .cx-hero .cx-val{font-family:var(--font-sans);font-size:21px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cx-hint{font-size:10.5px;color:var(--muted);position:relative;display:flex;align-items:center;justify-content:center;gap:6px}
-  .cx-spark{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--vcolor,#8fb4e0),transparent);opacity:.5;animation:cxSpark 5s ease-in-out infinite}
+  .cx-hint{font-size:11px;color:var(--muted);position:relative;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+  .cx-spark{position:absolute;left:0;right:0;bottom:0;height:2px;background:linear-gradient(90deg,transparent,var(--vcolor,var(--accent2)),transparent);opacity:.5;animation:cxSpark 5s ease-in-out infinite}
   @keyframes cxSpark{0%,100%{opacity:.2}50%{opacity:.7}}
   .cx-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-lg)}
   .cx-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--border);flex-wrap:wrap}
-  .cx-title{font-size:14px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
+  .cx-title{font-size:14px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:9px;color:var(--text)}
   .cx-title svg.cx-ic{width:15px;height:15px;color:var(--accent2)}
   .cx-desc{font-size:11.5px;color:var(--muted);margin-top:2px}
   .cx-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
   .cx-conn{font-size:12px;color:var(--muted)} .cx-conn b{color:var(--text2)}
-  .cx-connpill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border:1px solid rgba(61,204,122,.28);border-radius:999px;background:rgba(61,204,122,.08);font-size:11.5px;font-weight:600;color:var(--text2)}
-  .cx-connpill .d{width:7px;height:7px;border-radius:50%;background:var(--rb);box-shadow:0 0 0 3px rgba(61,204,122,.15)}
+  .cx-connpill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border:1px solid color-mix(in srgb,var(--rb) 32%,transparent);border-radius:999px;background:color-mix(in srgb,var(--rb) 10%,transparent);font-size:11.5px;font-weight:600;color:var(--text2)}
+  .cx-connpill .d{width:7px;height:7px;border-radius:50%;background:var(--rb);box-shadow:0 0 0 3px color-mix(in srgb,var(--rb) 18%,transparent)}
   .cx-connpill.off{border-color:var(--border2);background:var(--s2);color:var(--muted)}
   .cx-connpill.off .d{background:var(--muted);box-shadow:none}
-  .cx-btns{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .cx-btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .cx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:9px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;transition:background .16s,border-color .16s,color .16s,transform .1s;border:1px solid transparent;background:transparent;color:var(--text)}
   .cx-btn:active{transform:translateY(1px)}
   .cx-btn.sm{height:29px;padding:0 12px;font-size:12px;border-radius:8px}
   .cx-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-  .cx-btn.outline{border-color:var(--border2);background:var(--s1)}
+  .cx-btn.outline{border-color:var(--border2);background:var(--s1);color:var(--text)}
   .cx-btn.outline:hover{background:var(--s2)}
-  .cx-btn.green{background:rgba(61,204,122,.14);border-color:rgba(61,204,122,.35);color:var(--rb)}
-  .cx-btn.red{background:rgba(255,102,128,.12);border-color:rgba(255,102,128,.3);color:var(--red2)}
+  .cx-btn.green{background:color-mix(in srgb,var(--rb) 14%,transparent);border-color:color-mix(in srgb,var(--rb) 38%,transparent);color:var(--rb)}
+  .cx-btn.red{background:color-mix(in srgb,var(--red2) 13%,transparent);border-color:color-mix(in srgb,var(--red2) 34%,transparent);color:var(--red2)}
   .cx-btn:disabled{opacity:.5;cursor:default}
   .cx-btn svg.cx-ic{width:14px;height:14px}
   .cx-spin svg.cx-ic{animation:cxSpin .8s linear infinite}
   @keyframes cxSpin{to{transform:rotate(360deg)}}
   .cx-badge{display:inline-flex;align-items:center;gap:5px;height:21px;padding:0 9px;border-radius:6px;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-family:var(--font-mono);white-space:nowrap}
   .cx-badge svg.cx-ic{width:11px;height:11px} .cx-badge .d{width:6px;height:6px;border-radius:50%}
-  .cx-b-muted{background:rgba(255,255,255,.05);color:var(--muted)}
-  .cx-b-steel{background:rgba(143,180,224,.14);color:var(--accent2)}
-  .cx-b-green{background:rgba(61,204,122,.14);color:var(--rb)}
-  .cx-b-red{background:rgba(255,102,128,.13);color:var(--red2)}
-  .cx-b-amber{background:rgba(245,200,66,.14);color:var(--te)}
-  .cx-b-sky{background:rgba(123,208,255,.13);color:var(--sky)}
+  .cx-b-muted{background:var(--s2);border:1px solid var(--border);color:var(--text2)}
+  .cx-b-steel{background:color-mix(in srgb,var(--accent2) 14%,transparent);color:var(--accent2)}
+  .cx-b-green{background:color-mix(in srgb,var(--rb) 15%,transparent);color:var(--rb)}
+  .cx-b-red{background:color-mix(in srgb,var(--red2) 14%,transparent);color:var(--red2)}
+  .cx-b-amber{background:color-mix(in srgb,var(--te) 16%,transparent);color:var(--te)}
+  .cx-b-sky{background:color-mix(in srgb,var(--accent2) 15%,transparent);color:var(--accent2)}
   .cx-twrap{overflow-x:auto}
   table.cx-tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
   .cx-tbl thead th{height:38px;padding:0 14px;text-align:right;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
   .cx-tbl thead th.l{text-align:left}
-  .cx-tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cx-tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
   .cx-tbl tbody tr:last-child td{border-bottom:none}
-  .cx-tbl tbody tr.cx-main:hover{background:rgba(255,255,255,.025)}
+  .cx-tbl tbody tr.cx-main:hover{background:var(--s2)}
   .cx-tbl tbody tr.cx-exp{cursor:pointer} .cx-tbl td.l{text-align:left}
   .cx-lg{display:flex;align-items:center;gap:11px}
   .cx-chev{width:12px;color:var(--muted);transition:transform .16s ease;display:inline-block;text-align:center}
   .cx-chev.open{transform:rotate(90deg);color:var(--accent2)}
   .cx-lgb{width:30px;height:30px;border-radius:9px;background:var(--s3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--accent2);font-family:var(--font-mono);flex-shrink:0}
-  .cx-lgn{font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
-  .cx-lgm{font-size:11px;color:var(--muted);margin-top:1px}
+  .cx-lgn{font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:6px;color:var(--text)}
+  .cx-lgm{font-size:11.5px;color:var(--muted);margin-top:2px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
   .cx-num{font-family:var(--font-mono);font-weight:600} .cx-num.pos{color:var(--rb)} .cx-num.big{font-weight:700}
   .cx-mut{color:var(--muted)}
   .cx-pos{display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:5px;font-size:9px;font-weight:700;font-family:var(--font-mono);letter-spacing:.04em}
-  .cx-pos.QB{background:rgba(255,102,128,.15);color:var(--qb)} .cx-pos.RB{background:rgba(61,204,122,.15);color:var(--rb)}
-  .cx-pos.WR{background:rgba(123,208,255,.15);color:var(--wr)} .cx-pos.TE{background:rgba(245,200,66,.15);color:var(--te)}
-  .cx-pos.PICK{background:rgba(143,180,224,.15);color:var(--accent2)}
-  .cx-detail td{padding:4px 18px 18px!important;background:rgba(255,255,255,.014)}
-  /* must out-specify .cx-tbl tbody td's nowrap, or issue text can't wrap */
+  .cx-pos.QB{background:color-mix(in srgb,var(--qb) 15%,transparent);color:var(--qb)}
+  .cx-pos.RB{background:color-mix(in srgb,var(--rb) 15%,transparent);color:var(--rb)}
+  .cx-pos.WR{background:color-mix(in srgb,var(--wr) 15%,transparent);color:var(--wr)}
+  .cx-pos.TE{background:color-mix(in srgb,var(--te) 15%,transparent);color:var(--te)}
+  .cx-pos.K,.cx-pos.DEF,.cx-pos.DST,.cx-pos.DL,.cx-pos.LB,.cx-pos.DB{background:var(--s3);color:var(--text2);border:1px solid var(--border)}
+  .cx-pos.PICK,.cx-pos.FAAB{background:color-mix(in srgb,var(--accent2) 15%,transparent);color:var(--accent2)}
+  .cx-detail td{padding:8px 18px 18px!important;background:var(--s2)}
   .cx-tbl tbody tr.cx-detail td{white-space:normal}
   .cx-swap{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;padding-top:8px}
-  .cx-scol{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--bg)}
+  .cx-scol{border:1px solid var(--border);border-radius:11px;overflow:hidden;background:var(--s1)}
   .cx-sh{padding:8px 13px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono);display:flex;align-items:center;gap:6px}
-  .cx-sh.in{background:rgba(61,204,122,.07);color:var(--rb)} .cx-sh.out{background:rgba(255,102,128,.06);color:var(--red2)}
+  .cx-sh.in{background:color-mix(in srgb,var(--rb) 10%,transparent);color:var(--rb)} .cx-sh.out{background:color-mix(in srgb,var(--red2) 10%,transparent);color:var(--red2)}
   .cx-sr{display:flex;align-items:center;gap:11px;padding:11px 14px;font-size:13px;border-top:1px solid var(--border)}
   .cx-sr:first-child{border-top:none}
   .cx-av{width:36px;height:36px;flex-shrink:0;border-radius:50%;overflow:hidden;background:var(--s3);border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--font-mono);color:var(--muted)}
   .cx-av img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
   .cx-sr .nm{flex:1;min-width:0;font-weight:600;display:flex;flex-direction:column;gap:2px}
-  .cx-sr .nmline{display:flex;align-items:center;gap:7px;min-width:0}
-  .cx-sr .nmtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .cx-sr .pt{font-family:var(--font-mono);color:var(--muted);font-size:11px}
+  .cx-sr .nmline{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+  .cx-sr .nmtxt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
+  .cx-sr .pt{font-family:var(--font-mono);color:var(--muted);font-size:11px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .cx-smid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted)}
   .cx-smid svg.cx-ic{width:18px;height:18px;color:var(--accent2)}
-  .cx-gain{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:11px 14px;border-radius:10px;background:rgba(61,204,122,.08);border:1px solid rgba(61,204,122,.18)}
-  .cx-gain .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono)}
+  .cx-gain{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:11px 14px;border-radius:10px;background:color-mix(in srgb,var(--rb) 10%,transparent);border:1px solid color-mix(in srgb,var(--rb) 24%,transparent)}
+  .cx-gain .l{font-size:10.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;font-family:var(--font-mono)}
   .cx-gain .v{font-size:17px;font-weight:800;color:var(--rb);font-family:var(--font-mono)}
-  .cx-banner{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;background:rgba(255,102,128,.05);border:1px solid rgba(255,102,128,.16);font-size:12px;color:var(--text2)}
+  .cx-banner{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;background:color-mix(in srgb,var(--red2) 8%,transparent);border:1px solid color-mix(in srgb,var(--red2) 24%,transparent);font-size:12px;color:var(--text2)}
   .cx-banner b{color:var(--text)} .cx-banner svg.cx-ic{width:16px;height:16px;color:var(--red2);flex-shrink:0}
   .cx-tlist{display:flex;flex-direction:column;gap:12px}
   .cx-trade{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
@@ -25145,7 +25325,7 @@ function _cxEnsureStyles(){
   .cx-ttop .lft{display:flex;align-items:center;gap:10px} .cx-ttop .lg{font-size:13px;font-weight:700}
   .cx-ttop .rgt{display:flex;align-items:center;gap:10px} .cx-ttop .when{font-size:11px;color:var(--muted);font-family:var(--font-mono)}
   .cx-tbody{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);align-items:stretch}
-  .cx-tside{padding:15px 15px;min-width:0} .cx-tside.get{background:rgba(61,204,122,.03)}
+  .cx-tside{padding:15px 15px;min-width:0} .cx-tside.get{background:color-mix(in srgb,var(--rb) 5%,transparent)}
   .cx-tsl{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;display:flex;justify-content:space-between;gap:8px}
   .cx-tsl>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cx-tsl .t{color:var(--text2);flex-shrink:0}
@@ -25157,7 +25337,7 @@ function _cxEnsureStyles(){
   .cx-pchip .pn>span:not(.cx-pos){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cx-pchip .cx-pos{flex-shrink:0}
   .cx-pchip .pv{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text2);flex-shrink:0}
-  .cx-tfoot{display:flex;justify-content:flex-end;gap:9px;padding:12px 18px;border-top:1px solid var(--border);background:var(--bg);align-items:center}
+  .cx-tfoot{display:flex;justify-content:flex-end;gap:9px;padding:12px 18px;border-top:1px solid var(--border);background:var(--s2);align-items:center;flex-wrap:wrap}
   .cx-tfoot .note{font-size:11px;color:var(--muted);margin-right:auto}
   .cx-faab{display:inline-flex;flex-direction:column;gap:5px;align-items:flex-end}
   .cx-faab .bar{width:92px;height:5px;border-radius:999px;background:var(--s3);overflow:hidden}
@@ -25165,8 +25345,8 @@ function _cxEnsureStyles(){
   .cx-empty{border:1px dashed var(--border2);border-radius:14px;padding:38px;text-align:center;color:var(--muted);font-size:13px}
   .cx-loading{text-align:center;padding:48px;color:var(--muted);font-size:13px;display:flex;align-items:center;justify-content:center;gap:9px}
   .cx-connect{border:1px solid var(--border2);border-radius:14px;background:var(--s1);padding:26px;text-align:center}
-  .cx-notice{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;background:rgba(123,208,255,.05);border:1px solid rgba(123,208,255,.18);font-size:12.5px;color:var(--muted)}
-  .cx-card.aged{border-color:rgba(255,90,110,.28)}
+  .cx-notice{display:flex;align-items:center;gap:10px;padding:11px 16px;border-radius:11px;background:color-mix(in srgb,var(--accent2) 8%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 22%,transparent);font-size:12.5px;color:var(--text2)}
+  .cx-card.aged{border-color:color-mix(in srgb,var(--red2) 38%,var(--border))}
   .cx-card .cx-head .cx-title .cx-lgb{margin-right:2px}
   .cx-tx2{display:grid;grid-template-columns:1fr 1fr}
   .cx-txcol{padding:14px 18px} .cx-txcol:first-child{border-right:1px solid var(--border)}
@@ -25176,24 +25356,23 @@ function _cxEnsureStyles(){
   .cx-txr .nm{flex:1;min-width:0;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .cx-txr .vv{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
   .cx-txr .yr{font-size:10.5px;color:var(--muted);font-family:var(--font-mono)}
-  .cx-aged{font-size:8.5px;font-weight:800;letter-spacing:.08em;color:var(--red2);background:rgba(255,90,110,.13);padding:1px 5px;border-radius:4px;font-family:var(--font-mono)}
-  /* stash-to-unblock picker inside a blocked lineup row */
-  .lcs{margin-top:10px;border:1px solid rgba(61,204,122,.2);border-radius:10px;overflow:hidden;background:rgba(61,204,122,.035)}
-  .lcs-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border-bottom:1px solid rgba(61,204,122,.16);flex-wrap:wrap}
+  .cx-aged{font-size:8.5px;font-weight:800;letter-spacing:.08em;color:var(--red2);background:color-mix(in srgb,var(--red2) 15%,transparent);padding:1px 5px;border-radius:4px;font-family:var(--font-mono)}
+  .lcs{margin-top:10px;border:1px solid color-mix(in srgb,var(--rb) 25%,transparent);border-radius:10px;overflow:hidden;background:color-mix(in srgb,var(--rb) 5%,var(--s1))}
+  .lcs-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 13px;border-bottom:1px solid color-mix(in srgb,var(--rb) 20%,transparent);flex-wrap:wrap}
   .lcs-hd .t{font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--rb)}
   .lcs-hd .c{font-family:var(--font-mono);font-size:11px;color:var(--muted)}
   .lcs-body{padding:3px 13px 5px}
-  .lcs-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-top:1px solid rgba(255,255,255,.05);cursor:pointer;transition:opacity .14s}
+  .lcs-row{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-top:1px solid var(--border);cursor:pointer;transition:opacity .14s}
   .lcs-row:first-child{border-top:none}
   .lcs-row.off{opacity:.45} .lcs-row.off:hover{opacity:.75}
   .lcs-row img{width:28px;height:28px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0}
   .lcs-row .nm{flex:1;min-width:0;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .lcs-row .vv{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
   .lcs-row .yr{font-size:10.5px;color:var(--muted);font-family:var(--font-mono)}
-  .lcs-row .bx{width:16px;height:16px;border-radius:5px;border:1px solid var(--border3);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#0e0f13}
+  .lcs-row .bx{width:16px;height:16px;border-radius:5px;border:1px solid var(--border3);flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff}
   .lcs-row .bx.on{background:var(--rb);border-color:var(--rb)}
-  .lcs-st{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--te);background:rgba(245,200,66,.13);padding:1px 5px;border-radius:4px;font-family:var(--font-mono)}
-  .lcs-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border-top:1px solid rgba(61,204,122,.16);flex-wrap:wrap}
+  .lcs-st{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--te);background:color-mix(in srgb,var(--te) 15%,transparent);padding:1px 5px;border-radius:4px;font-family:var(--font-mono)}
+  .lcs-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;border-top:1px solid color-mix(in srgb,var(--rb) 20%,transparent);flex-wrap:wrap}
   .lcs-foot .t{font-size:11.5px;color:var(--muted);line-height:1.5;flex:1 1 240px}
   .cx-mkt{color:var(--muted)} .cx-mkt.up{color:var(--rb)} .cx-mkt.dn{color:var(--red2)}
   .cx-mk-list{display:flex;flex-direction:column}
@@ -25205,27 +25384,85 @@ function _cxEnsureStyles(){
   .cx-mk-row .why{font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .cx-mk-row .v{text-align:right;font-family:var(--font-mono);font-weight:600}
   .cx-mk-row .v.pos{color:var(--rb)} .cx-mk-row .v.neg{color:var(--red2)}
-  .cx-mk-tag{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);background:var(--s3);color:var(--muted);flex-shrink:0}
-  .cx-mk-tag.st{background:rgba(61,204,122,.13);color:var(--rb)}
+  .cx-mk-tag{font-size:8.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);background:var(--s3);color:var(--text2);flex-shrink:0}
+  .cx-mk-tag.st{background:color-mix(in srgb,var(--rb) 15%,transparent);color:var(--rb)}
   .cx-mk-tag.m{display:none;margin-right:6px}
-  .cx-mk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);line-height:1.5}
+  .cx-mk-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 18px;border-top:1px solid var(--border);font-size:11.5px;color:var(--muted);line-height:1.5;flex-wrap:wrap}
+
+  /* Filter/control bars, Triage banner, Full Optimal Lineup, Start/Sit Exposure, Waiver Cross-League Targets */
+  .cx-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap;background:var(--s2)}
+  .cx-pills{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .cx-pill{padding:5px 10px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--text2);font-family:var(--font-mono);font-size:11px;font-weight:700;cursor:pointer;transition:all 120ms ease}
+  .cx-pill:hover{border-color:var(--border2);color:var(--text)}
+  .cx-pill.on{background:color-mix(in srgb,var(--accent2) 15%,transparent);border-color:color-mix(in srgb,var(--accent2) 45%,transparent);color:var(--accent2)}
+  .cx-seg{display:inline-flex;padding:2px;border-radius:9px;background:var(--s1);border:1px solid var(--border)}
+  .cx-seg button{padding:4px 10px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:var(--font-mono);font-size:10.5px;font-weight:700;cursor:pointer;transition:all 120ms ease}
+  .cx-seg button.on{background:var(--accent);color:#fff}
+  .cx-seg button:disabled{opacity:.42;cursor:not-allowed}
+  .cx-search{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border2);background:var(--s1);color:var(--text);font-size:12.5px;min-width:170px}
+  .cx-search:focus{outline:none;border-color:var(--accent2)}
+  .cx-triage{background:color-mix(in srgb,var(--red2) 7%,var(--s1));border:1px solid color-mix(in srgb,var(--red2) 30%,var(--border));border-radius:var(--radius-lg);padding:13px 16px;display:flex;flex-direction:column;gap:9px}
+  .cx-triage-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .cx-triage-t{font-size:13px;font-weight:800;color:var(--red2);display:flex;align-items:center;gap:7px}
+  .cx-triage-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:7px}
+  .cx-triage-it{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:9px;background:var(--s1);border:1px solid var(--border);cursor:pointer;font-size:12px;transition:border-color 120ms ease}
+  .cx-triage-it:hover{border-color:var(--red2)}
+  .cx-inj{display:inline-flex;align-items:center;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:9px;font-weight:800;letter-spacing:.04em}
+  .cx-inj.sev{background:color-mix(in srgb,var(--red2) 16%,transparent);color:var(--red2)}
+  .cx-inj.q{background:color-mix(in srgb,var(--te) 16%,transparent);color:var(--te)}
+  .cx-inj.lk{background:var(--s3);color:var(--text2)}
+  .cx-mu-tag{display:inline-flex;align-items:center;padding:1px 6px;border-radius:4px;font-family:var(--font-mono);font-size:10px;font-weight:600;background:var(--s2);color:var(--text2);border:1px solid var(--border)}
+  .cx-mu-tag.ez{background:color-mix(in srgb,var(--rb) 13%,transparent);color:var(--rb);border-color:color-mix(in srgb,var(--rb) 28%,transparent)}
+  .cx-mu-tag.hd{background:color-mix(in srgb,var(--red2) 12%,transparent);color:var(--red2);border-color:color-mix(in srgb,var(--red2) 26%,transparent)}
+  .cx-det-tabs{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .cx-lineup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:7px;margin-top:6px}
+  .cx-slot-row{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:9px;background:var(--s1);border:1px solid var(--border);font-size:12.5px}
+  .cx-slot-row.new{border-color:color-mix(in srgb,var(--rb) 42%,var(--border));background:color-mix(in srgb,var(--rb) 6%,var(--s1))}
+  .cx-slot-lbl{font-family:var(--font-mono);font-size:9.5px;font-weight:800;width:32px;text-align:center;padding:2px 0;border-radius:5px;background:var(--s3);color:var(--text2);flex-shrink:0}
+  .cx-exp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:9px;padding:14px 16px}
+  .cx-exp-card{padding:10px 12px;border-radius:10px;background:var(--s2);border:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+  .cx-exp-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .cx-exp-chips{display:flex;flex-wrap:wrap;gap:4px}
+  .cx-exp-ch{font-family:var(--font-mono);font-size:10px;padding:2px 7px;border-radius:999px;border:1px solid var(--border);background:var(--s1);color:var(--muted)}
+  .cx-exp-ch.st{border-color:color-mix(in srgb,var(--rb) 36%,transparent);background:color-mix(in srgb,var(--rb) 12%,transparent);color:var(--rb);font-weight:700}
+
+  /* Waiver Command Cross-League Targets & Mobile Cards */
+  .wc-tlist{display:flex;flex-direction:column}
+  .wc-trow{display:grid;grid-template-columns:36px minmax(150px,1.5fr) 86px 76px 110px minmax(140px,1.2fr) auto;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--border);font-size:13px}
+  .wc-trow:first-child{border-top:none}
+  .wc-trow:hover{background:var(--s2)}
+  .wc-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.04em}
+  .wc-tag.hot{background:color-mix(in srgb,var(--te) 16%,transparent);color:var(--te)}
+  .wc-tag.plug{background:color-mix(in srgb,var(--rb) 15%,transparent);color:var(--rb)}
+  .wc-tag.stash{background:color-mix(in srgb,var(--accent2) 15%,transparent);color:var(--accent2)}
+  .wc-tag.str{background:var(--s3);color:var(--text2)}
+  .wc-mcards{display:none;flex-direction:column;gap:10px;padding:12px}
+  .wc-mcard{padding:12px 14px;border-radius:11px;background:var(--s2);border:1px solid var(--border);display:flex;flex-direction:column;gap:9px}
+  .wc-mtop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .wc-mfoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--border)}
+  .wc-bid-presets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .wc-bid-p{padding:4px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-mono);font-size:11px;font-weight:700;cursor:pointer}
+  .wc-bid-p:hover{border-color:var(--accent2);color:var(--accent2)}
+
   @media (prefers-reduced-motion:reduce){.cx-halo,.cx-spark,.cx-spin svg.cx-ic{animation:none!important}}
   @media (max-width:760px){
     .cx-mk-row{grid-template-columns:32px minmax(0,1fr) 52px 52px;gap:9px;padding:10px 12px}
     .cx-mk-row .v.sl{display:none}
     .cx-mk-row .nl .cx-mk-tag{display:none} .cx-mk-row .why .cx-mk-tag.m{display:inline-block}
     .cx-strip,.cx-strip.c5,.cx-strip.c4{grid-template-columns:repeat(2,1fr)}
-    .cx-stat.span2{grid-column:span 2}
+    .cx-stat.span2,.cx-stat.span2m{grid-column:span 2}
     .cx-swap{grid-template-columns:1fr} .cx-tbody{grid-template-columns:1fr} .cx-tmid{display:none}
     .cx-tx2{grid-template-columns:1fr} .cx-txcol:first-child{border-right:none;border-bottom:1px solid var(--border)}
-    /* The row detail lives in a 640px-min table that scrolls sideways — pin it
-       to the viewport so its buttons stay reachable on a phone. */
-    .cx-detail td{padding:4px 12px 14px!important}
-    .lc-det{position:sticky;left:0;width:calc(100vw - 58px);max-width:100%}
+    .cx-detail td{padding:8px 12px 14px!important}
+    .lc-det{position:sticky;left:0;width:calc(100vw - 54px);max-width:100%}
     .lcs-foot{flex-direction:column;align-items:stretch}
     .lcs-foot .t{flex:none}
     .lcs-foot .cx-btn{width:100%}
     .lcs-row .vv{margin-left:auto}
+    .wc-desktop-tbl{display:none}
+    .wc-mcards{display:flex}
+    .wc-trow{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;padding:10px 12px}
+    .wc-trow .wc-hide-m{display:none}
   }`;
   document.head.appendChild(s);
 }
@@ -25239,11 +25476,19 @@ function _cxIc(n,s){ s=s||15; const p={
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
   alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
   activity:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
-  share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>'
+  share:'<path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
 }[n]||''; return `<svg class="cx-ic" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${p}</svg>`; }
-// glow summary strip
-const _cxC = { steel:['#8fb4e0','rgba(143,180,224,.22)'], green:['var(--rb)','rgba(61,204,122,.2)'], amber:['var(--te)','rgba(245,200,66,.22)'], sky:['var(--wr)','rgba(123,208,255,.2)'], red:['var(--red2)','rgba(255,90,110,.18)'], neutral:['#c9cdd6','rgba(201,205,214,.14)'] };
-function _cxStat(c,i){ const col=_cxC[c.c||'steel']; const span=c.span?' span2':''; const hero=c.hero?' cx-hero':''; const halo=c.hero?';width:150px;height:150px':'';
+// Theme-safe semantic glow summary strip (works in Onyx, Vapor, AND Light!)
+const _cxC = {
+  steel:['var(--accent2)','color-mix(in srgb,var(--accent2) 20%,transparent)'],
+  green:['var(--rb)','color-mix(in srgb,var(--rb) 18%,transparent)'],
+  amber:['var(--te)','color-mix(in srgb,var(--te) 20%,transparent)'],
+  sky:['var(--wr)','color-mix(in srgb,var(--wr) 18%,transparent)'],
+  red:['var(--red2)','color-mix(in srgb,var(--red2) 18%,transparent)'],
+  neutral:['var(--text)','color-mix(in srgb,var(--text) 10%,transparent)']
+};
+function _cxStat(c,i){ const col=_cxC[c.c||'steel']; const span=(c.span?' span2':'')+(c.spanm?' span2m':''); const hero=c.hero?' cx-hero':''; const halo=c.hero?';width:150px;height:150px':'';
   return `<div class="cx-stat${span}${hero}" style="--vcolor:${col[0]};--glow:${col[1]}"><div class="cx-si">`
     +`<span class="cx-halo" style="animation-delay:-${i*2}s${halo}"></span>`
     +`<span class="cx-lbl">${c.label}</span>`
@@ -25251,10 +25496,9 @@ function _cxStat(c,i){ const col=_cxC[c.c||'steel']; const span=c.span?' span2':
     +(c.hint?`<span class="cx-hint">${c.hint}</span>`:'')
     +`<span class="cx-spark" style="animation-delay:-${(i*0.7).toFixed(1)}s"></span></div></div>`; }
 function _cxStrip(cards,cls){ return `<div class="cx-strip${cls?' '+cls:''}">${cards.map(_cxStat).join('')}</div>`; }
-// league initials for the square avatar
 function _cxInit(name){ return ((name||'').replace(/[^A-Za-z0-9 ]/g,'').split(/\s+/).filter(Boolean).map(w=>w[0]).join('').slice(0,2).toUpperCase())||'LG'; }
 function _cxConnPill(conn){ const on = conn && conn.connected;
-  return `<span class="cx-connpill ${on?'':'off'}"><span class="d"></span>${on?`Sleeper connected · ${conn.sleeperUsername||'you'}`:'Sleeper not connected'}</span>`; }
+  return `<span class="cx-connpill ${on?'':'off'}"><span class="d"></span>${on?`Sleeper connected · ${_pfEsc(conn.sleeperUsername||'you')}`:'Sleeper not connected'}</span>`; }
 function _cxConnect(title, iconName, msg){ _cxEnsureStyles();
   return `<div class="cx"><div class="cx-connect">
     <div style="font-size:15px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px">${_cxIc(iconName,18)}${title}</div>
@@ -25262,27 +25506,116 @@ function _cxConnect(title, iconName, msg){ _cxEnsureStyles();
     <button class="cx-btn primary" style="margin:0 auto" onclick="try{openSettingsDrawer()}catch(e){}">Connect Sleeper</button>
   </div></div>`; }
 
-// ── Lineup Command UI: table of all leagues + optimize/push actions ──
+function _pfIsInactiveOrBestBall(lg){
+  if(!lg) return false;
+  if(lg.settings && lg.settings.best_ball === 1) return true;
+  const st = String(lg.status || '').toLowerCase();
+  if(st === 'complete' || st === 'pre_draft' || st === 'drafting') return true;
+  return false;
+}
+try { window._pfIsInactiveOrBestBall = _pfIsInactiveOrBestBall; } catch(e){}
+
+// ── Lineup Command UI: multi-league triage, optimizer & start/sit exposure ──
 function _lcBadge(html, kind){
-  const c = kind==='gain' ? 'background:rgba(61,204,122,0.14);color:var(--rb)'
-          : kind==='warn' ? 'background:rgba(255,102,128,0.13);color:var(--qb)'
-          : kind==='muted' ? 'background:rgba(255,255,255,0.05);color:var(--muted)'
-          : 'background:rgba(255,255,255,0.06);color:var(--muted)';
+  const c = kind==='gain' ? 'background:color-mix(in srgb,var(--rb) 15%,transparent);color:var(--rb)'
+          : kind==='warn' ? 'background:color-mix(in srgb,var(--red2) 14%,transparent);color:var(--red2)'
+          : 'background:var(--s2);color:var(--text2);border:1px solid var(--border)';
   return `<span style="display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;${c}">${html}</span>`;
 }
 const _lcFmt = n => (n==null?'—':(Math.round(n*100)/100).toFixed(2));
+
+window.pfLcSetFilter = function(f){ window._lcFilter = f || 'all'; renderLineupCommand(); };
+window.pfLcSetSource = function(src){ window._lcOptSource = src || 'sleeper'; renderLineupCommand(); };
+window.pfLcToggleArchived = function(){ window._lcShowArchived = !window._lcShowArchived; renderLineupCommand(); };
+window.pfLcSetDetMode = function(lid, mode){
+  const m = window._lcDetMode || (window._lcDetMode = {});
+  m[lid] = mode;
+  renderLineupCommand();
+};
+window.pfCopyLineupChecklist = function(){
+  const rows = window._lcLastRows || [];
+  const lines = [`Vault Football — Lineup Checklist (Wk ${window._pfNflWeek || '?'})`];
+  rows.forEach(({ d, lc, issues }) => {
+    if(!lc) return;
+    const nm = (d.lg && d.lg.name) || 'League';
+    const plat = (d.caps && d.caps.label) || 'Sleeper';
+    const act = !issues.length && lc.actionableChange;
+    const sevAlerts = (lc.alerts || []).filter(a => a.severe);
+    if(!act && !sevAlerts.length && !issues.length) return;
+    lines.push(`\n• ${nm} (${plat})`);
+    if(issues.length) lines.push(`  [BLOCKED] ${issues.length} roster issue(s) to fix`);
+    sevAlerts.forEach(a => lines.push(`  [ALERT ${a.type}] ${a.name}${a.locked?' (LOCKED)':''}`));
+    if(act && lc.swaps.in.length){
+      lines.push(`  Start: ${lc.swaps.in.map(p=>`${p.name} (${p.proj.toFixed(1)})`).join(', ')}`);
+      if(lc.swaps.out.length) lines.push(`  Bench: ${lc.swaps.out.map(p=>`${p.name} (${p.proj.toFixed(1)})`).join(', ')}`);
+      lines.push(`  Gain: +${lc.gain.toFixed(2)} pts`);
+    }
+  });
+  if(lines.length === 1) lines.push('\nAll active lineups are optimal with zero injury alerts.');
+  const txt = lines.join('\n');
+  try {
+    navigator.clipboard.writeText(txt);
+    if(typeof toast === 'function') toast('Copied Sunday lineup checklist');
+  } catch(e){
+    pfLcModal({ title:'Sunday Lineup Checklist', infoOnly:true, bodyHtml:`<pre style="white-space:pre-wrap;font-family:var(--font-mono);font-size:11.5px;color:var(--text);margin:0">${_pfEsc(txt)}</pre>`, confirmLabel:'Close' });
+  }
+};
+
+function _lcExposureCard(activeRows){
+  if(activeRows.length < 2) return '';
+  const pidToName = (typeof globalPidToName!=='undefined' && globalPidToName) ? globalPidToName : {};
+  const byPid = new Map();
+  activeRows.forEach(({ d, lc }) => {
+    const lgName = (d.lg && d.lg.name) || 'League';
+    const starters = new Set((d.myStarters || []).map(String));
+    const all = [...new Set([...(d.myStartable||[]), ...(d.myStarters||[])].map(String).filter(p => p && p !== '0'))];
+    all.forEach(pid => {
+      const nm = pidToName[pid] || ((window._pfProjMap||{})[pid]?.name) || '';
+      if(!nm) return;
+      const pos = _pfLcPos(nm, pid) || '';
+      if(!['QB','RB','WR','TE'].includes(pos)) return;
+      if(!byPid.has(pid)) byPid.set(pid, { pid, name:nm, pos, inj:_lcInjOf(pid), leagues:[] });
+      byPid.get(pid).leagues.push({ name: lgName, starting: starters.has(pid), lid: d.lg && d.lg.league_id });
+    });
+  });
+  const shared = [...byPid.values()]
+    .filter(p => p.leagues.length >= 2)
+    .map(p => ({ ...p, startCt: p.leagues.filter(l => l.starting).length }))
+    .sort((a,b) => (b.startCt - a.startCt) || (b.leagues.length - a.leagues.length));
+  if(!shared.length) return '';
+  const open = !!window._lcExpOpen;
+  const shown = open ? shared.slice(0, 18) : shared.slice(0, 6);
+  const cards = shown.map(p => {
+    const injBadge = p.inj ? `<span class="cx-inj ${p.inj.severe?'sev':'q'}">${p.inj.code}</span>` : '';
+    const chips = p.leagues.map(l => `<span class="cx-exp-ch${l.starting?' st':''}" title="${_pfEsc(l.name)}: ${l.starting?'Starting':'Bench'}">${_pfEsc(l.name.slice(0,16))}${l.name.length>16?'…':''}</span>`).join('');
+    return `<div class="cx-exp-card">
+      <div class="cx-exp-top">
+        <div class="cx-lgn" style="font-size:13px">${_pfEsc(p.name)} <span class="cx-pos ${p.pos}">${p.pos}</span>${injBadge}</div>
+        <span class="cx-badge ${p.startCt>0?'cx-b-green':'cx-b-muted'}">${p.startCt}/${p.leagues.length} start</span>
+      </div>
+      <div class="cx-exp-chips">${chips}</div>
+    </div>`;
+  }).join('');
+  return `<div class="cx-card">
+    <div class="cx-head">
+      <div><div class="cx-title">${_cxIc('activity')}Cross-League Start / Sit Exposure</div>
+        <div class="cx-desc">Players you own in 2+ active leagues · green = currently starting, muted = bench</div></div>
+      ${shared.length > 6 ? `<button class="cx-btn outline sm" onclick="window._lcExpOpen=!window._lcExpOpen;renderLineupCommand()">${open?'Show fewer':`Show all ${shared.length}`}</button>` : `<span class="cx-badge cx-b-muted">${shared.length} shared</span>`}
+    </div>
+    <div class="cx-exp-list">${cards}</div>
+  </div>`;
+}
 
 async function renderLineupCommand(){
   const el = document.getElementById('pf-lineup-command');
   if(!el) return;
   if(!_pfDataReady()){ el.innerHTML = _pfWaitHtml('Loading leagues…'); return; }
-  // Auto-refresh live Sleeper starters/matchups if data is older than 90s
   if (window._pfSyncedAt && (Date.now() - window._pfSyncedAt > 90 * 1000) && !window._lcAutoSyncing) {
     window._lcAutoSyncing = true;
     pfRefreshData().finally(() => { window._lcAutoSyncing = false; });
   }
-  const data = _tcReadLeagues();
-  if(!data.length){
+  const allData = _tcReadLeagues();
+  if(!allData.length){
     _cxEnsureStyles();
     el.innerHTML = `<div class="cx"><div class="cx-empty">No leagues selected yet. Use <b>Manage Leagues</b> on Portfolio Overview to pick which leagues to track.</div></div>`;
     return;
@@ -25290,59 +25623,123 @@ async function renderLineupCommand(){
 
   let conn = {connected:false};
   try { if(window.VaultSleeper) conn = await VaultSleeper.status(); } catch(e){}
-
   _cxEnsureStyles();
 
   try { await _pfEnsureProjections(); } catch(e){}
-  try { await _tcWarmBuckets(data, 2000); } catch(e){}
+  try { await _lcEnsureFeed(); } catch(e){}
+  try { await _tcWarmBuckets(allData, 2000); } catch(e){}
   try { if(window.VaultMarketProj) await window.VaultMarketProj.ready(); } catch(e){}
-  const meta = window._pfRosterMeta;
-  const rows = data.map(d => ({ d, lc: window.pfComputeLineup(d), issues: pfRosterIssues(d, meta) }));
-  if(meta === undefined && (rows.some(r => r.issues.length) || data.some(d => (d.myReserve||[]).length || (d.myTaxi||[]).length))){
-    _pfEnsureRosterMeta().then(()=>{ try{ pfRenderView('lineup'); }catch(e){} });
+  let meta = window._pfRosterMeta;
+  if(!meta){
+    try {
+      meta = await Promise.race([
+        _pfEnsureRosterMeta().catch(()=>null),
+        new Promise(r => setTimeout(()=>r(null), 3500))
+      ]);
+    } catch(e){}
+    if(!meta){
+      _pfEnsureRosterMeta().then(m => { if(m && typeof pfRenderView==='function' && window._pfView==='lineup') renderLineupCommand(); });
+    }
   }
-  const actionable = rows.filter(r => !r.issues.length && r.lc && r.lc.gain > 0.1 && r.lc.changed && (r.d.myStartable||[]).length>0);
+
+  // Separate active regular-managed leagues from Best Ball / completed / pre-draft leagues
+  const hiddenCount = allData.filter(d => _pfIsInactiveOrBestBall(d.lg)).length;
+  const showArchived = !!window._lcShowArchived;
+  const activeData = showArchived ? allData : allData.filter(d => !_pfIsInactiveOrBestBall(d.lg));
+  const poolData = activeData.length ? activeData : allData; // if ALL leagues are completed/offseason, still show them cleanly!
+  const allAreInactive = !activeData.length && hiddenCount > 0;
+
+  const hasMarket = !!(window.VaultMarketProj && _lcMarketWeekOk());
+  const optMode = hasMarket ? (window._lcOptSource || 'sleeper') : 'sleeper';
+  const allRows = poolData.map(d => ({
+    d,
+    lc: window.pfComputeLineup(d, optMode),
+    issues: pfRosterIssues(d, meta),
+    isInactive: _pfIsInactiveOrBestBall(d.lg)
+  }));
+  window._lcLastRows = allRows;
+
+  // Apply filter pill
+  const flt = window._lcFilter || 'all';
+  const rows = allRows.filter(r => {
+    const isDyn = typeof _isDynastyLeague === 'function' ? !!_isDynastyLeague(r.d.lg) : false;
+    const act = !r.issues.length && r.lc && r.lc.actionableChange && (r.d.myStartable||[]).length > 0 && !r.isInactive;
+    const blocked = r.issues.length > 0 && r.lc && r.lc.actionableChange;
+    const hasAlert = r.lc && r.lc.alerts && r.lc.alerts.length > 0;
+    if(flt === 'act') return act;
+    if(flt === 'alert') return hasAlert;
+    if(flt === 'blk') return blocked || r.issues.length > 0;
+    if(flt === 'dyn') return isDyn;
+    if(flt === 'red') return !isDyn;
+    return true;
+  });
+
+  const actionable = allRows.filter(r => !r.isInactive && !r.issues.length && r.lc && r.lc.actionableChange && (r.d.myStartable||[]).length>0);
   const totalGain = actionable.reduce((s,r)=>s+r.lc.gain,0);
   const optAll = actionable.filter(r => (r.d.caps ? r.d.caps.write : true));
   const optAllGain = optAll.reduce((s,r)=>s+r.lc.gain,0);
-  const blockedRows = rows.filter(r => r.issues.length && r.lc && r.lc.gain > 0.1 && r.lc.changed);
+  const blockedRows = allRows.filter(r => !r.isInactive && r.issues.length && r.lc && r.lc.actionableChange);
   const anyBlocked = blockedRows.length > 0;
   const anyBlockedWritable = blockedRows.some(r => (r.d.caps ? r.d.caps.write : true));
-  const blockedReadonlyApps = [...new Set(blockedRows
-    .filter(r => r.d.caps && !r.d.caps.write)
-    .map(r => r.d.caps.label))];
+  const blockedReadonlyApps = [...new Set(blockedRows.filter(r => r.d.caps && !r.d.caps.write).map(r => r.d.caps.label))];
+  const optimizedCount = allRows.filter(r => { const empty=!r.lc||(r.d.myStartable||[]).length===0; const hg=!empty&&r.lc.actionableChange; return !empty && !hg; }).length;
+  const blockedCount = blockedRows.length;
+  const writableCount = allRows.filter(r => (r.d.caps ? r.d.caps.write : true) && !r.isInactive).length;
 
-  const optimizedCount = rows.filter(r => { const empty=!r.lc||(r.d.myStartable||[]).length===0; const hg=!empty&&r.lc.gain>0.1&&r.lc.changed; return !empty && !hg; }).length;
-  const blockedCount = rows.filter(r => { const empty=!r.lc||(r.d.myStartable||[]).length===0; const hg=!empty&&r.lc.gain>0.1&&r.lc.changed; return hg && r.issues.length>0; }).length;
-  const writableCount = rows.filter(r => (r.d.caps ? r.d.caps.write : true)).length;
+  // Urgent Starter Alerts Triage across active leagues
+  const triageAlerts = [];
+  allRows.forEach(r => {
+    if(r.isInactive || !r.lc || !r.lc.alerts) return;
+    r.lc.alerts.forEach(a => triageAlerts.push({ ...a, lid: r.d.lg.league_id, lgName: r.d.lg.name || 'League' }));
+  });
+  triageAlerts.sort((a,b) => (b.severe?1:0) - (a.severe?1:0));
+  const triageHtml = triageAlerts.length ? `<div class="cx-triage">
+    <div class="cx-triage-hd">
+      <div class="cx-triage-t">${_cxIc('alert',15)}Starter Alerts (${triageAlerts.length})</div>
+      <span class="cx-desc" style="margin:0">Click any alert to expand that league and swap</span>
+    </div>
+    <div class="cx-triage-list">${triageAlerts.slice(0, 8).map(a => `
+      <div class="cx-triage-it" onclick="pfLcToggle('${a.lid}',true)">
+        <div style="min-width:0"><div style="font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_pfEsc(a.name)} ${a.pos?`<span class="cx-pos ${a.pos}">${a.pos}</span>`:''}</div><div style="font-size:10.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_pfEsc(a.lgName)}</div></div>
+        <span class="cx-inj ${a.severe?'sev':'q'}">${a.type}${a.locked?' 🔒':''}</span>
+      </div>`).join('')}</div>
+  </div>` : '';
 
   const expanded = window._lcExpanded || (window._lcExpanded = new Set());
-  const rowsHtml = rows.map(({d,lc,issues})=>{
+  const detModes = window._lcDetMode || (window._lcDetMode = {});
+
+  const rowsHtml = rows.map(({d,lc,issues,isInactive})=>{
     const lid = d.lg && d.lg.league_id;
     const name = (d.lg && d.lg.name) || 'League';
     const gain = lc ? lc.gain : 0;
     const empty = !lc || (d.myStartable||[]).length===0;
-    const hasGain = !empty && gain>0.1 && lc.changed;
-    const blocked = hasGain && issues.length>0;
-    const act = hasGain && !blocked;
+    const hasGain = !empty && lc.actionableChange;
+    const blocked = !isInactive && hasGain && issues.length>0;
+    const act = !isInactive && hasGain && !blocked;
     const caps = d.caps || { write:true, platform:'sleeper', label:'Sleeper' };
-    const canWriteNow = !!(caps.write && conn.connected);
+    const canWriteNow = !!(caps.write && conn.connected && !isInactive);
     const fixPlan = (blocked && canWriteNow) ? _pfIrFixPlan(d, meta) : null;
     const canFix = !!(fixPlan && fixPlan.fixable);
     const stashPlan = (blocked && canWriteNow) ? _lcStashPlan(d, meta) : null;
     const canStash = !!(stashPlan && stashPlan.feasible);
     if(canStash) stashPlan.gain = (() => { const a = _lcStashOutcome(d, _lcStashSelection(stashPlan, lid)); return a && a.changed ? a.gain : 0; })();
     const isOpen = expanded.has(lid);
-    const open = act || blocked;
-    const badge = empty   ? '<span class="cx-badge cx-b-muted">No roster</span>'
+    const open = !empty; // Every populated league can expand to view Swaps OR Full Optimal Lineup!
+    const isBB = !!(d.lg && d.lg.settings && d.lg.settings.best_ball === 1);
+    const isDone = d.lg && String(d.lg.status||'').toLowerCase() === 'complete';
+    const sevAlerts = (lc && lc.alerts || []).filter(a => a.severe).length;
+
+    const badge = isBB ? '<span class="cx-badge cx-b-muted">Best Ball</span>'
+                : isDone ? '<span class="cx-badge cx-b-muted">Season complete</span>'
+                : empty   ? '<span class="cx-badge cx-b-muted">No roster</span>'
                 : blocked ? '<span class="cx-badge cx-b-red"><span class="d" style="background:var(--red2)"></span>Blocked</span>'
-                : act     ? '<span class="cx-badge cx-b-green"><span class="d" style="background:var(--rb)"></span>Gain ready</span>'
+                : act     ? `<span class="cx-badge ${sevAlerts?'cx-b-amber':'cx-b-green'}"><span class="d" style="background:${sevAlerts?'var(--te)':'var(--rb)'}"></span>${sevAlerts?'Alert · Swap':'Gain ready'}</span>`
                           : `<span class="cx-badge cx-b-steel">${_cxIc('check',11)}Optimized</span>`;
-    const btn = !caps.write
-      ? (act
+    const btn = isInactive
+      ? `<span class="cx-mut" style="font-size:11.5px">${isBB?'Auto-set':'Read-only'}</span>`
+      : !caps.write
+      ? (act || blocked
         ? `<a class="cx-btn outline sm" href="${pfManageUrl(d.lg)}" target="_blank" rel="noopener" title="Set this lineup in ${caps.label}" onclick="event.stopPropagation()">Open in ${caps.label}</a>`
-        : blocked
-        ? `<a class="cx-btn outline sm" href="${pfManageUrl(d.lg)}" target="_blank" rel="noopener" title="Resolve the roster issue in ${caps.label}" onclick="event.stopPropagation()">Open in ${caps.label}</a>`
         : `<span class="cx-mut" style="font-size:12px">${empty?'—':'Optimal'}</span>`)
       : !conn.connected
       ? '<button class="cx-btn outline sm" onclick="event.stopPropagation();try{openSettingsDrawer()}catch(e){}">Connect Sleeper</button>'
@@ -25353,10 +25750,16 @@ async function renderLineupCommand(){
       : canFix
       ? `<button class="cx-btn green sm" onclick="event.stopPropagation();pfFixIr('${lid}', ()=>renderLineupCommand())">${_cxIc('bolt',13)}Fix IR</button>`
       : `<span class="cx-mut" style="font-size:12px">${empty?'—':(blocked?'Fix in Sleeper':'Optimal')}</span>`;
+
     const swapCount = act ? (lc.swaps.in.length) : 0;
-    const meta2 = act ? `${swapCount} swap${swapCount!==1?'s':''}`
-                : blocked ? `<span style="color:var(--red2)">${issues.length} roster issue${issues.length!==1?'s':''}</span>${(canStash||canFix)?' · <span style="color:var(--rb)">fixable in Vault</span>':''}`
-                : '';
+    const alertTag = (!isInactive && sevAlerts) ? `<span class="cx-inj sev">${sevAlerts} alert${sevAlerts>1?'s':''}</span>` : '';
+    const lockTag = (lc && lc.lockedCount > 0) ? `<span class="cx-inj lk">🔒 ${lc.lockedCount}</span>` : '';
+    const meta2 = [
+      act ? `${swapCount} swap${swapCount!==1?'s':''}` : '',
+      blocked ? `<span style="color:var(--red2)">${issues.length} issue${issues.length!==1?'s':''}</span>${(canStash||canFix)?' · <span style="color:var(--rb)">fixable</span>':''}` : '',
+      alertTag, lockTag
+    ].filter(Boolean).join(' ');
+
     const chev = open ? `<span class="cx-chev${isOpen?' open':''}">›</span>` : `<span class="cx-chev" style="opacity:.3">›</span>`;
     const mainRow = `<tr class="cx-main${open?' cx-exp':''}" ${open?`onclick="pfLcToggle('${lid}')"`:''}>
       <td class="l"><div class="cx-lg">${chev}<span class="cx-lgb">${_pfEsc(_cxInit(name))}</span><div><div class="cx-lgn">${_pfEsc(name)}</div>${meta2?`<div class="cx-lgm">${meta2}</div>`:''}</div></div></td>
@@ -25366,18 +25769,33 @@ async function renderLineupCommand(){
       <td>${badge}</td>
       <td>${btn}</td>
     </tr>`;
-    const detailRow = (open && isOpen)
-      ? `<tr class="cx-detail"><td colspan="6">${blocked?_lcIssuesHtml(issues, fixPlan, stashPlan, lid):_lcSwapHtml(lc)}</td></tr>`
-      : '';
+
+    let detailRow = '';
+    if(open && isOpen){
+      const dMode = detModes[lid] || (blocked ? 'issues' : (act ? 'swaps' : 'lineup'));
+      const detTabs = `<div class="cx-det-tabs">
+        <div class="cx-pills">
+          ${blocked ? `<button type="button" class="cx-pill${dMode==='issues'?' on':''}" onclick="event.stopPropagation();pfLcSetDetMode('${lid}','issues')">Issues (${issues.length})</button>` : ''}
+          ${act ? `<button type="button" class="cx-pill${dMode==='swaps'?' on':''}" onclick="event.stopPropagation();pfLcSetDetMode('${lid}','swaps')">Swaps (${swapCount})</button>` : ''}
+          <button type="button" class="cx-pill${dMode==='lineup'?' on':''}" onclick="event.stopPropagation();pfLcSetDetMode('${lid}','lineup')">Full Optimal Lineup</button>
+        </div>
+      </div>`;
+      const detBody = dMode === 'issues' && blocked
+        ? _lcIssuesHtml(issues, fixPlan, stashPlan, lid)
+        : dMode === 'swaps' && act
+        ? _lcSwapHtml(lc)
+        : _lcFullLineupHtml(lc);
+      detailRow = `<tr class="cx-detail"><td colspan="6"><div class="lc-det">${detTabs}${detBody}</div></td></tr>`;
+    }
     return mainRow + detailRow;
   }).join('');
 
   const strip = _cxStrip([
-    { label:'Leagues', val:rows.length, hint:writableCount===rows.length?'with lineup control':`${writableCount} writable · ${rows.length-writableCount} read-only`, c:'neutral' },
+    { label:'Leagues', val:allRows.length, hint:writableCount===allRows.length?'with lineup control':`${writableCount} writable · ${allRows.length-writableCount} read-only`, c:'neutral' },
     { label:'Optimized', val:optimizedCount, hint:'already optimal', c:'steel' },
-    { label:'Actionable', val:actionable.length, hint:'gains available', c:'green' },
+    { label:'Actionable', val:actionable.length, hint:triageAlerts.length?`${triageAlerts.length} starter alert${triageAlerts.length>1?'s':''}`:'gains available', c:triageAlerts.length?'amber':'green' },
     { label:'Blocked', val:blockedCount, hint:blockedCount===1?'roster issue':'roster issues', c:'red' },
-    { label:'Projected gain', val:'+'+_lcFmt(totalGain), hint:`points across ${actionable.length} lineup${actionable.length!==1?'s':''} this week`, c:'green', span:true, vstyle:'font-size:38px' }
+    { label:'Projected gain', val:'+'+_lcFmt(totalGain), hint:`${optMode==='market'?'Market props':optMode==='consensus'?'Consensus':'Sleeper'} · ${actionable.length} lineup${actionable.length!==1?'s':''}`, c:'green', span:true, vstyle:'font-size:38px' }
   ]);
 
   const _syncAgeSec = window._pfSyncedAt ? Math.max(0, Math.round((Date.now() - window._pfSyncedAt) / 1000)) : null;
@@ -25387,29 +25805,48 @@ async function renderLineupCommand(){
     : _syncAgeSec < 3600 ? `Synced ${Math.max(1, Math.round(_syncAgeSec / 60))}m ago · Live Sleeper`
     : `Synced ${Math.round(_syncAgeSec / 3600)}h ago`;
   const _wkChip = window._pfNflWeek ? ` · Wk ${window._pfNflWeek}` : '';
+  const _mktTip = hasMarket ? 'Optimize using live betting-market prop projections' : `Waiting for Week ${window._pfNflWeek || ''} betting props to publish`;
+
+  const filterBar = `<div class="cx-bar">
+    <div class="cx-pills">
+      ${[['all','All'],['act',`Actionable (${actionable.length})`],['alert',`Alerts (${triageAlerts.length})`],['blk',`Blocked (${blockedCount})`],['red','Redraft'],['dyn','Dynasty']].map(([k,l])=>`<button type="button" class="cx-pill${flt===k?' on':''}" onclick="pfLcSetFilter('${k}')">${l}</button>`).join('')}
+      ${hiddenCount > 0 && !allAreInactive ? `<button type="button" class="cx-pill${showArchived?' on':''}" onclick="pfLcToggleArchived()" title="Toggle completed & Best Ball leagues">${showArchived?'Hide':'Show'} Best Ball / Done (${hiddenCount})</button>` : ''}
+    </div>
+    <div class="cx-btns">
+      <div class="cx-seg" title="Projection source for lineup optimization">
+        <button type="button" class="${optMode==='sleeper'?'on':''}" onclick="pfLcSetSource('sleeper')">Sleeper</button>
+        <button type="button" class="${optMode==='market'?'on':''}" ${hasMarket?'':'disabled'} title="${_mktTip}" onclick="pfLcSetSource('market')">Market</button>
+        <button type="button" class="${optMode==='consensus'?'on':''}" ${hasMarket?'':'disabled'} title="${_mktTip}" onclick="pfLcSetSource('consensus')">Consensus</button>
+      </div>
+      <button type="button" class="cx-btn outline sm" onclick="pfCopyLineupChecklist()" title="Copy Sunday swaps & injury alerts">${_cxIc('copy',13)}Checklist</button>
+    </div>
+  </div>`;
 
   el.innerHTML = `<div class="cx">
     <div class="cx-actions">
       ${_cxConnPill(conn)}
       <div class="cx-btns">
-        <span class="cx-sync-pill" title="Live Sleeper rosters, matchups &amp; injury designations (no browser cache; auto-refreshes every 90s)"><span class="cx-sync-dot"></span>${_syncLabel}${_wkChip}</span>
+        <span class="cx-sync-pill" title="Live Sleeper rosters, matchups &amp; injury designations"><span class="cx-sync-dot"></span>${_syncLabel}${_wkChip}</span>
         <button class="cx-btn outline sm" onclick="pfRefreshData()">${_cxIc('refresh',14)}Refresh</button>
       </div>
     </div>
     ${strip}
+    ${triageHtml}
     <div class="cx-card">
       <div class="cx-head">
-        <div><div class="cx-title">${_cxIc('bolt')}Your lineups</div><div class="cx-desc">Current vs. optimal projected points · click a row to preview the swap</div></div>
+        <div><div class="cx-title">${_cxIc('bolt')}Your lineups</div><div class="cx-desc">Exact max-weight optimizer · click any row to inspect swaps or full optimal starting lineup</div></div>
         ${optAll.length && conn.connected
           ? `<div class="cx-btns"><div style="text-align:right;margin-right:2px"><div style="font-size:17px;font-weight:800;color:var(--rb);line-height:1;font-family:var(--font-mono)">+${_lcFmt(optAllGain)}</div><div class="cx-lbl">${optAll.length} to optimize</div></div><button id="lc-optall" class="cx-btn primary" onclick="pfOptimizeAll()">${_cxIc('bolt',14)}Optimize all</button></div>`
           : `<span class="cx-badge cx-b-muted">${rows.length} league${rows.length!==1?'s':''}</span>`}
       </div>
+      ${filterBar}
       <div class="cx-twrap"><table class="cx-tbl">
         <thead><tr><th class="l">League</th><th>Current</th><th>Optimal</th><th>Gain</th><th>Status</th><th></th></tr></thead>
-        <tbody>${rowsHtml}</tbody>
+        <tbody>${rowsHtml || `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">No leagues match this filter.</td></tr>`}</tbody>
       </table></div>
     </div>
-    ${_lcMarketCard(data)}
+    ${_lcExposureCard(allRows.filter(r => !r.isInactive))}
+    ${_lcMarketCard(poolData)}
     ${anyBlocked?`<div class="cx-banner">${_cxIc('alert',16)}<span><b>Some lineups are blocked.</b> ${anyBlockedWritable
         ? `A roster issue (IR / taxi / over-roster) is blocking optimization — Vault can stash spare players on taxi or move IR players to your bench in one tap, or you can resolve it in your league's app.`
         : `A roster issue is blocking optimization. Vault reads ${blockedReadonlyApps.length===1?'this league':'these leagues'} but sets lineups in ${blockedReadonlyApps.length===1?`${blockedReadonlyApps[0]}`:'their native app'} — resolve the issue there, then hit Refresh.`}</span></div>`:''}
@@ -25417,9 +25854,10 @@ async function renderLineupCommand(){
 }
 try { window.renderLineupCommand = renderLineupCommand; } catch(e){}
 
-function pfLcToggle(lid){
+function pfLcToggle(lid, forceOpen){
   const s = window._lcExpanded || (window._lcExpanded = new Set());
-  if(s.has(lid)) s.delete(lid); else s.add(lid);
+  if(forceOpen) s.add(lid);
+  else if(s.has(lid)) s.delete(lid); else s.add(lid);
   renderLineupCommand();
 }
 try { window.pfLcToggle = pfLcToggle; } catch(e){}
@@ -25469,12 +25907,42 @@ function _lcMarketCard(data){
     ? `<button class="cx-btn outline sm" onclick="window._lcMktAll=!window._lcMktAll;renderLineupCommand()">${showAll?'Show fewer':`Show all ${all.length}`}</button>` : '';
   return `<div class="cx-card">
     <div class="cx-head"><div><div class="cx-title">${_cxIc('bolt')}Market check</div>
-      <div class="cx-desc">Where sportsbook player props see a different week than Sleeper · scored in each league's settings</div></div>
+      <div class="cx-desc">Where sportsbook player props see a different week than Sleeper · switch the optimizer toggle above to use Market or Consensus</div></div>
       <span class="cx-badge cx-b-muted">${priced} priced</span></div>
     <div class="cx-mk-list">${body}</div>
-    <div class="cx-mk-foot"><span>Market = the stat line each player's props imply, after removing the books' cut. Stats with no prop keep Sleeper's number. Your lineup is still optimized on Sleeper's projection.</span>${more}</div>
+    <div class="cx-mk-foot"><span>Market = the stat line each player's props imply, after removing the books' cut. Stats with no prop keep Sleeper's number.</span>${more}</div>
   </div>`;
 }
+
+function _lcMuTagsHtml(p){
+  const tags = [];
+  if(p.inj) tags.push(`<span class="cx-inj ${p.inj.severe?'sev':'q'}">${p.inj.code}</span>`);
+  if(p.locked) tags.push(`<span class="cx-inj lk">🔒 Locked</span>`);
+  if(p.opp) tags.push(`<span class="cx-mu-tag">${_pfEsc(p.opp)}</span>`);
+  if(p.itt != null) tags.push(`<span class="cx-mu-tag${p.itt>=24.5?' ez':p.itt<=19.5?' hd':''}" title="Vegas implied team total">${p.itt.toFixed(1)} ITT</span>`);
+  return tags.join('');
+}
+
+function _lcFullLineupHtml(lc){
+  const slots = (lc && lc.slots) || [];
+  if(!slots.length) return '<div class="cx-mut" style="font-size:12px;padding:8px 0">No starting lineup slots available.</div>';
+  return `<div class="cx-lineup-grid">${slots.map(p => {
+    const sl = String(p.slot||'').replace('SUPER_FLEX','SF').replace('WRRB_FLEX','R/W').replace('REC_FLEX','W/T').replace('IDP_FLEX','IDP');
+    return `<div class="cx-slot-row${p.isNew?' new':''}">
+      <span class="cx-slot-lbl">${_pfEsc(sl)}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:700;color:var(--text);display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_pfEsc(p.name||'Empty')}</span>
+          ${p.pos?`<span class="cx-pos ${p.pos}">${p.pos}</span>`:''}
+          ${p.isNew?'<span class="cx-badge cx-b-green" style="height:16px;padding:0 5px;font-size:8.5px">NEW</span>':''}
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:2px;display:flex;gap:4px;flex-wrap:wrap">${_lcMuTagsHtml(p)}</div>
+      </div>
+      <span class="cx-num${p.isNew?' pos':''}" style="font-size:12.5px;flex-shrink:0">${(p.proj||0).toFixed(1)}</span>
+    </div>`;
+  }).join('')}</div>`;
+}
+
 function _lcSwapHtml(lc){
   const posc = (typeof _RDV_POSC!=='undefined' ? _RDV_POSC : {});
   const av = (p) => {
@@ -25484,9 +25952,9 @@ function _lcSwapHtml(lc){
     const img = url ? `<img src="${url}" alt="" onerror="this.style.display='none';this.parentNode.textContent='${ini}'">` : ini;
     return `<span class="cx-av" style="border-color:${col}">${img}</span>`;
   };
-  const row = (p) => `<div class="cx-sr">${av(p)}<span class="nm"><span class="nmline"><span class="nmtxt">${_pfEsc(p.name)}</span>${p.pos?`<span class="cx-pos ${p.pos}">${p.pos}</span>`:''}</span><span class="pt">${(p.proj||0).toFixed(2)} pts${p.mkt!=null?` <span class="cx-mkt${p.mkt-p.proj>=1?' up':p.proj-p.mkt>=1?' dn':''}" title="What the betting market's player props imply, in this league's scoring">· Market ${p.mkt.toFixed(1)}</span>`:''}</span></span></div>`;
+  const row = (p) => `<div class="cx-sr">${av(p)}<span class="nm"><span class="nmline"><span class="nmtxt">${_pfEsc(p.name)}</span>${p.pos?`<span class="cx-pos ${p.pos}">${p.pos}</span>`:''}${_lcMuTagsHtml(p)}</span><span class="pt">${(p.proj||0).toFixed(2)} pts${p.mkt!=null?` <span class="cx-mkt${p.mkt-p.proj>=1?' up':p.proj-p.mkt>=1?' dn':''}" title="What the betting market's player props imply, in this league's scoring">· Market ${p.mkt.toFixed(1)}</span>`:''}</span></span></div>`;
   const ins = (lc.swaps.in||[]).map(p=>row(p)).join('') || '<div class="cx-sr cx-mut" style="font-size:12px">—</div>';
-  const outs = (lc.swaps.out||[]).map(p=>row(p)).join('') || '<div class="cx-sr cx-mut" style="font-size:12px">—</div>';
+  const outs = (lc.swaps.out||[]).map(p=>row(p)).join('') || '<div class="cx-sr cx-mut" style="font-size:12px">Empty slot</div>';
   return `<div class="cx-swap">
     <div class="cx-scol"><div class="cx-sh in">${_cxIc('check',11)}Start</div>${ins}</div>
     <div class="cx-smid">${_cxIc('swap',18)}<span class="cx-lbl">Swap</span></div>
@@ -25517,11 +25985,11 @@ function pfLcModal(opts){
        <button id="pf-lc-modal-confirm" style="flex:1.5;padding:11px;border-radius:9px;background:var(--accent);border:none;color:#fff;font-weight:700;cursor:pointer">${opts.confirmLabel||'Confirm'}</button>`;
   ov.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--s1);border:1px solid var(--border2);border-radius:16px;max-width:${opts.maxWidth||460}px;width:100%;box-shadow:0 24px 70px rgba(0,0,0,0.55);overflow:hidden">
     <div style="padding:20px 22px 12px">
-      <div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px">${opts.title||''}</div>
+      <div style="font-size:17px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;color:var(--text)">${opts.title||''}</div>
       ${opts.subtitle?`<div style="font-size:12.5px;color:var(--muted);line-height:1.5">${opts.subtitle}</div>`:''}
     </div>
-    <div style="padding:0 22px 12px;max-height:52vh;overflow-y:auto">${opts.bodyHtml||''}</div>
-    ${opts.note?`<div style="margin:0 22px 14px;padding:10px 12px;border-radius:9px;background:rgba(255,196,0,0.07);border:1px solid rgba(255,196,0,0.18);font-size:11.5px;color:var(--muted);line-height:1.5;display:flex;gap:9px"><span style="flex-shrink:0">🛈</span><span>${opts.note}</span></div>`:''}
+    <div style="padding:0 22px 12px;max-height:56vh;overflow-y:auto">${opts.bodyHtml||''}</div>
+    ${opts.note?`<div style="margin:0 22px 14px;padding:10px 12px;border-radius:9px;background:color-mix(in srgb,var(--te) 10%,transparent);border:1px solid color-mix(in srgb,var(--te) 24%,transparent);font-size:11.5px;color:var(--text2);line-height:1.5;display:flex;gap:9px"><span style="flex-shrink:0">🛈</span><span>${opts.note}</span></div>`:''}
     <div style="display:flex;gap:10px;padding:14px 22px 20px;border-top:1px solid var(--border2)">${footer}</div>
   </div>`;
   ov.addEventListener('click', e => { if(e.target===ov) pfLcModalClose(); });
@@ -25570,17 +26038,17 @@ function pfLcModal(opts){
 // Optimize one league — confirm the exact swap, then push.
 async function pfOptimizeLeague(leagueId){
   const d = (window._pfLeagueData||[]).find(x => x.lg && x.lg.league_id === leagueId);
-  if(!d || !window.pfComputeLineup) return;
+  if(!d || !window.pfComputeLineup || _pfIsInactiveOrBestBall(d.lg)) return;
   if(pfRosterIssues(d, window._pfRosterMeta).length) return;
   const lc = window.pfComputeLineup(d);
-  if(!lc || lc.gain<=0.1) return;
+  if(!lc || !lc.actionableChange) return;
   pfLcModal({
     title: 'Optimize ' + _pfEsc(d.lg.name || 'lineup') + '?',
     subtitle: `Set your best projected starters in this league · <b style="color:var(--rb)">+${lc.gain.toFixed(2)} pts</b>`,
     bodyHtml: _lcSwapHtml(lc),
     maxWidth: 600,
     confirmLabel: 'Push to Sleeper',
-    note: 'This updates your real starting lineup in Sleeper. You can change it any time in the Sleeper app.',
+    note: 'This updates your real starting lineup in Sleeper. Locked games are kept in place automatically.',
     onConfirm: async () => {
       await VaultSleeper.pushStarters(leagueId, d.myRosterId, lc.optimalStarters, window._pfNflWeek);
       pfMarkRosterDirty(leagueId);
@@ -25592,14 +26060,14 @@ async function pfOptimizeLeague(leagueId){
 }
 try { window.pfOptimizeLeague = pfOptimizeLeague; } catch(e){}
 
-// Optimize every actionable league — confirm the batch, then push via the throttled queue.
+// Optimize every actionable active league — confirm the batch, then push via the throttled queue.
 async function pfOptimizeAll(){
-  const data = (window._pfLeagueData||[]).filter(d => d.canPush && d.myRosterId!=null);
+  const data = (window._pfLeagueData||[]).filter(d => d.canPush && d.myRosterId!=null && !_pfIsInactiveOrBestBall(d.lg));
   const items = [];
   data.forEach(d => {
     if(pfRosterIssues(d, window._pfRosterMeta).length) return;
     const lc = window.pfComputeLineup(d);
-    if(lc && lc.gain>0.1 && lc.changed && (d.myStartable||[]).length>0) items.push({ d, lc });
+    if(lc && lc.actionableChange && (d.myStartable||[]).length>0) items.push({ d, lc });
   });
   if(!items.length) return;
   const totalGain = items.reduce((s,i)=>s+i.lc.gain,0);
@@ -25609,19 +26077,17 @@ async function pfOptimizeAll(){
     </div>`).join('');
   pfLcModal({
     title: `Optimize ${items.length} lineup${items.length>1?'s':''}?`,
-    subtitle: `Push optimal starters to Sleeper across ${items.length} league${items.length>1?'s':''} · <b style="color:var(--rb)">+${totalGain.toFixed(2)} pts</b> total`,
+    subtitle: `Push optimal starters to Sleeper across ${items.length} active league${items.length>1?'s':''} · <b style="color:var(--rb)">+${totalGain.toFixed(2)} pts</b> total`,
     bodyHtml: `<div>${listHtml}</div>`,
     confirmLabel: `Optimize ${items.length} lineup${items.length>1?'s':''}`,
-    note: 'Actions are queued and submitted gradually to avoid Sleeper rate limits. Hit Refresh in a few seconds to confirm every league landed.',
+    note: 'Actions are queued and submitted gradually to avoid Sleeper rate limits. Vault will re-sync rosters in a few seconds to verify every league landed.',
     onConfirm: async () => {
       await VaultSleeper.pushStartersBatch(items.map(i => ({ leagueId:i.d.lg.league_id, rosterId:i.d.myRosterId, starters:i.lc.optimalStarters, week:window._pfNflWeek })));
-      items.forEach(i => {
-        pfMarkRosterDirty(i.d.lg.league_id);
-        i.d.myStarters = [...i.lc.optimalStarters];
-      });
+      items.forEach(i => { pfMarkRosterDirty(i.d.lg.league_id); });
       window._lcExpanded = new Set();
       renderLineupCommand();
-      if(typeof toast==='function') toast(`Queued ${items.length} lineup update${items.length>1?'s':''} in Sleeper`);
+      if(typeof toast==='function') toast(`Queued ${items.length} lineup update${items.length>1?'s':''} in Sleeper — confirming shortly…`);
+      setTimeout(() => { try { pfRefreshData(); } catch(e){} }, 4500);
     }
   });
 }
@@ -25693,27 +26159,30 @@ try { window._tcWarmBuckets = _tcWarmBuckets; } catch(e){}
 function _tcVal(name, lg){
   if(!name) return 0;
   const c = _tcCtxFor(lg);
+  const _tepMult = () => {
+    const tep = Number(lg && lg.scoring_settings && lg.scoring_settings.bonus_rec_te || 0);
+    if(!(tep > 0)) return 1;
+    const pos = (typeof _pfLcPos==='function') ? _pfLcPos(name, null) : '';
+    return pos === 'TE' ? (1 + Math.min(0.28, tep * 0.24)) : 1;
+  };
   // Honor active value source (My Rankings, RosterAudit, or Market).
   if(typeof valueSource!=='undefined' && valueSource==='my' && window.MyRankings){
-    const mv = MyRankings.getValue(name, c.ctx.dyn?'dynasty':'redraft'); if(mv) return mv;
+    const mv = MyRankings.getValue(name, c.ctx.dyn?'dynasty':'redraft'); if(mv) return Math.round(mv * _tepMult());
   }
-  if(typeof valueSource!=='undefined' && valueSource==='ra' && typeof raValues!=='undefined' && raValues){
+  if(c.ctx.dyn && typeof valueSource!=='undefined' && valueSource==='ra' && typeof raValues!=='undefined' && raValues){
     const pid = (typeof vaultPidFor==='function' && vaultPidFor(name))
       || (typeof PLAYER_IDS!=='undefined' && PLAYER_IDS[name])
       || (typeof sleeperPlayerMap!=='undefined' && sleeperPlayerMap[normName(name)] && sleeperPlayerMap[normName(name)].player_id);
     if(pid && raValues[pid]){
       const rv = c.ctx.sf ? (raValues[pid].sf || raValues[pid].oneqb || 0) : (raValues[pid].oneqb || raValues[pid].sf || 0);
-      if(rv) return rv;
+      if(rv) return Math.round(rv * _tepMult());
     }
   }
   const b = window._fcBuckets && window._fcBuckets[c.key];
-  if(b){ const e = b.byName[name] || b.byName[normName(name)]; if(e) return e.value||0; }
-  // Bucket hasn't landed (warm timed out, or a caller skipped the warm) — fall
-  // back to the closest static store so values are directionally right instead
-  // of zero, exactly as this did before.
+  if(b){ const e = b.byName[name] || b.byName[normName(name)]; if(e) return Math.round((e.value||0) * _tepMult()); }
   const fc = (typeof getFCValue==='function') ? getFCValue(name) : null;
-  if(!c.ctx.dyn) return (window._redraft1QB && (window._redraft1QB[name]||{}).value) || (fc&&fc.redraftValue) || 0;
-  return (fc&&fc.value) || 0;
+  if(!c.ctx.dyn) return Math.round((((window._redraft1QB && (window._redraft1QB[name]||{}).value) || (fc&&fc.redraftValue) || 0)) * _tepMult());
+  return Math.round(((fc&&fc.value) || 0) * _tepMult());
 }
 // Flat fallback used only when the fitted market is cold or the pick isn't
 // dynasty — never leave a pick priced at 0.
@@ -26389,7 +26858,51 @@ try { window.tcOpenComposer=tcOpenComposer; window.tcComposerTotals=tcComposerTo
 // Availability computed from public rosters; claims flow through the
 // backend (submit_waiver_claim with FAAB bid + optional drop).
 // ═══════════════════════════════════════════════════════════════
-window._wcCache = window._wcCache || {}; // lid -> {rosters, myRoster, faSorted, at}
+window._wcCache = window._wcCache || {}; // lid -> {rosters, myRoster, myPids, myNames, faSorted, faStreamers, at}
+window._wcTrendingCache = window._wcTrendingCache || null; // { add:{}, drop:{}, at }
+
+async function _wcEnsureTrending(force){
+  const c = window._wcTrendingCache;
+  if(!force && c && (Date.now() - c.at) < 15 * 60 * 1000) return c;
+  const add = {}, drop = {};
+  try {
+    const [aList, dList] = await Promise.all([
+      fetch('https://api.sleeper.app/v1/players/nfl/trending/add?lookback_hours=24&limit=80').then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch('https://api.sleeper.app/v1/players/nfl/trending/drop?lookback_hours=24&limit=60').then(r => r.ok ? r.json() : []).catch(() => [])
+    ]);
+    (Array.isArray(aList) ? aList : []).forEach(x => { if(x && x.player_id) add[String(x.player_id)] = Number(x.count) || 0; });
+    (Array.isArray(dList) ? dList : []).forEach(x => { if(x && x.player_id) drop[String(x.player_id)] = Number(x.count) || 0; });
+  } catch(e){}
+  const out = { add, drop, at: Date.now() };
+  window._wcTrendingCache = out;
+  return out;
+}
+function _wcFmtTrend(n){
+  if(!n || n <= 0) return '';
+  return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n);
+}
+
+// Accurate FAAB detection across Sleeper, ESPN, and Yahoo.
+// Sleeper: waiver_type === 2 indicates FAAB (0 = rolling, 1 = reverse standings).
+function _wcFaabInfo(d, entry){
+  const caps = (d && d.caps) || (d && d.lg ? pfPlatformCaps(d.lg) : { faab:true, platform:'sleeper' });
+  if(!caps.faab) return { hasFaab:false, budget:0, faabLeft:0 };
+  const lgSt = (d && d.lg && d.lg.settings) || {};
+  const mrSt = (entry && entry.myRoster && entry.myRoster.settings) || {};
+  const plat = caps.platform || ((typeof vpPlat === 'function' && d && d.lg) ? vpPlat(d.lg) : 'sleeper');
+  if(plat === 'sleeper'){
+    const wtype = lgSt.waiver_type;
+    const budget = Number(lgSt.waiver_budget) || 0;
+    const isFaab = budget > 0 && (wtype == null || Number(wtype) === 2);
+    if(!isFaab) return { hasFaab:false, budget:0, faabLeft:0 };
+    const used = Number(mrSt.waiver_budget_used) || 0;
+    return { hasFaab:true, budget, faabLeft: Math.max(0, budget - used) };
+  }
+  const budget = Number(mrSt.waiver_budget || lgSt.waiver_budget) || 0;
+  if(budget <= 0) return { hasFaab:false, budget:0, faabLeft:0 };
+  const used = Number(mrSt.waiver_budget_used) || 0;
+  return { hasFaab:true, budget, faabLeft: Math.max(0, budget - used) };
+}
 
 async function _wcLoadLeague(d, force){
   const lid = d.lg.league_id;
@@ -26405,9 +26918,14 @@ async function _wcLoadLeague(d, force){
   const myRoster = (rosters||[]).find(r => r.roster_id === d.myRosterId) || null;
   // Rostered player IDs across every team (including IR/reserve & taxi) — anyone NOT here is a free agent.
   const rosteredPids = new Set();
+  const myPids = new Set();
   (rosters||[]).forEach(r => {
-    [...(r.players||[]), ...(r.reserve||[]), ...(r.taxi||[])].forEach(pid => {
-      if(pid && String(pid) !== '0') rosteredPids.add(String(pid));
+    const allP = [...(r.players||[]), ...(r.reserve||[]), ...(r.taxi||[])];
+    allP.forEach(pid => {
+      if(pid && String(pid) !== '0'){
+        rosteredPids.add(String(pid));
+        if(myRoster && r.roster_id === myRoster.roster_id) myPids.add(String(pid));
+      }
     });
   });
   // Rostered NAMES too. A single player can carry more than one pid in
@@ -26419,17 +26937,20 @@ async function _wcLoadLeague(d, force){
   const _norm = nm => (typeof normName==='function' ? normName(nm) : String(nm||'').toLowerCase().trim());
   const _nameOf = pid => (typeof globalPidToName!=='undefined' && globalPidToName[String(pid)]) || (typeof _tcName==='function' ? _tcName(pid) : '') || '';
   const rosteredNames = new Set();
+  const myNames = new Set();
   rosteredPids.forEach(pid => { const nm = _nameOf(pid); if(nm) rosteredNames.add(_norm(nm)); });
+  myPids.forEach(pid => { const nm = _nameOf(pid); if(nm) myNames.add(_norm(nm)); });
   // Candidate universe = the whole Sleeper player set (globalPidToName, ~4k),
   // not the 400-deep board — real dynasty waiver targets rank far past the
   // startable board. Keep anyone unrostered with a positive value in this
-  // league's format. Fall back to PLAYERS if the pid map hasn't loaded.
+  // league's format, AND collect unrostered K/DEF streamers separately so
+  // K/DEF filters surface real streamers without polluting skill-player ranks.
   const posOf = (nm, pid) => (typeof _pfLcPos==='function' && _pfLcPos(nm, pid)) || '';
   const teamOf = (nm, pid) => (typeof _tcTeamOf==='function' && _tcTeamOf(nm, pid)) || '';
-  let faSorted;
+  let faSorted = [];
+  const faStreamers = [];
   if(typeof globalPidToName!=='undefined' && Object.keys(globalPidToName).length){
     const seen = new Set();
-    faSorted = [];
     for(const [pid, nm] of Object.entries(globalPidToName)){
       if(!nm) continue;
       const nkey = _norm(nm);
@@ -26439,8 +26960,17 @@ async function _wcLoadLeague(d, force){
       const canonPid = String(_pidByName(nm) || pid);
       if(rosteredPids.has(canonPid)) continue;
       seen.add(nkey);
+      const pos = posOf(nm, canonPid);
+      const team = teamOf(nm, canonPid);
       const val = Math.round(_tcVal(nm, d.lg));
-      if(val > 0) faSorted.push({ name:nm, pos:posOf(nm, canonPid), team:teamOf(nm, canonPid), pid:canonPid, val });
+      if(pos === 'K' || pos === 'DEF'){
+        if(team || pos === 'DEF' || val > 0){
+          faStreamers.push({ name:nm, pos, team, pid:canonPid, val });
+        }
+        if(val > 0) faSorted.push({ name:nm, pos, team, pid:canonPid, val });
+      } else if(val > 0){
+        faSorted.push({ name:nm, pos, team, pid:canonPid, val });
+      }
     }
     faSorted.sort((a,b)=>b.val-a.val);
   } else {
@@ -26449,7 +26979,7 @@ async function _wcLoadLeague(d, force){
       .map(p => ({ name:p.name, pos:p.pos||'', team:p.team||'', pid:_pidByName(p.name), val:Math.round(_tcVal(p.name, d.lg)) }))
       .filter(p => p.val > 0).sort((a,b)=>b.val-a.val);
   }
-  const entry = { rosters: rosters||[], myRoster, faSorted, at: Date.now() };
+  const entry = { rosters: rosters||[], myRoster, myPids, myNames, faSorted, faStreamers, at: Date.now() };
   window._wcCache[lid] = entry;
   return entry;
 }
@@ -26476,15 +27006,36 @@ function _pidByName(name){
 }
 try { window._pidByName = _pidByName; } catch(e){}
 
-// My droppable players (active roster only), lowest value first.
+// My droppable players (active roster only), lowest value first, while
+// protecting starters and sole starting K/DEF from being suggested as the
+// automatic worst droppable just because K/DEF trade value is 0.
 function _wcDroppables(d, entry){
   const rsv = (entry && entry.myRoster && Array.isArray(entry.myRoster.reserve)) ? entry.myRoster.reserve : (d.myReserve||[]);
   const tax = (entry && entry.myRoster && Array.isArray(entry.myRoster.taxi)) ? entry.myRoster.taxi : (d.myTaxi||[]);
   const keep = new Set([...rsv.map(String), ...tax.map(String)]);
-  return [...new Set(((entry && entry.myRoster && entry.myRoster.players)||[]).map(String))]
-    .filter(pid => !keep.has(pid))
-    .map(pid => ({ pid, name:_tcName(pid), val: Math.round(_tcVal(_tcName(pid), d.lg)) }))
-    .sort((a,b)=>a.val-b.val);
+  const starters = new Set((((entry && entry.myRoster && entry.myRoster.starters) || d.myStarters || [])).map(String).filter(x => x && x !== '0'));
+  const rPos = d.rosterPositions || (d.lg && d.lg.roster_positions) || [];
+  const startsK = rPos.includes('K');
+  const startsDEF = rPos.includes('DEF');
+  const activePids = [...new Set(((entry && entry.myRoster && entry.myRoster.players)||[]).map(String))].filter(pid => pid && pid !== '0' && !keep.has(pid));
+  const posCount = { K:0, DEF:0 };
+  const items = activePids.map(pid => {
+    const name = _tcName(pid);
+    const pos = (typeof _pfLcPos === 'function' ? _pfLcPos(name, pid) : '') || '';
+    if(pos === 'K') posCount.K++;
+    if(pos === 'DEF') posCount.DEF++;
+    return { pid, name, pos, val: Math.round(_tcVal(name, d.lg)), isStarter: starters.has(pid) };
+  });
+  items.forEach(it => {
+    const soleStream = (it.pos === 'K' && startsK && posCount.K <= 1) || (it.pos === 'DEF' && startsDEF && posCount.DEF <= 1);
+    it.soleStream = soleStream;
+    it.protected = !!(soleStream || it.isStarter);
+    it.tag = soleStream ? ('Sole ' + it.pos) : (it.isStarter ? 'Starter' : '');
+  });
+  return items.sort((a, b) => {
+    if(a.protected !== b.protected) return a.protected ? 1 : -1;
+    return a.val - b.val;
+  });
 }
 
 // ── Weekly projections, read from the league's OWN platform ─────────────
@@ -26510,8 +27061,8 @@ async function _wcSleeperProjFeed(lg, season, week, force){
   if(typeof _rdvFetchProjections!=='function') return null;
   const map = await _rdvFetchProjections(season, week, force);
   // Score the raw stat line with THIS league's full scoring_settings, the same
-  // way the matchup card does — a half-PPR league must not read PPR points.
-  const scoring = (lg && lg.scoring_settings) || 1;
+  // way the matchup card does — a half-PPR or Yahoo league must not read the wrong PPR.
+  const scoring = (typeof _pfScoringFor === 'function') ? _pfScoringFor({ lg }) : ((lg && lg.scoring_settings) || 1);
   const byPid = {}, byName = {};
   Object.keys(map||{}).forEach(pid => {
     const r = map[pid];
@@ -26595,14 +27146,14 @@ async function _wcLeagueCtx(lid){
     const mine = c && (c.rosters||[]).find(r => String(r.roster_id) === String(tid));
     if(!mine) return null;
     return { lg, myRosterId: mine.roster_id, myReserve: (mine.reserve||[]).map(String), myTaxi: (mine.taxi||[]).map(String),
-             rosterPositions: lg.roster_positions || [], caps, canPush: caps.write };
+             myStarters: (mine.starters||[]).map(String), rosterPositions: lg.roster_positions || [], caps, canPush: caps.write };
   }
   if(plat === 'yahoo'){
     const c = await buildYahooContext(lid).catch(()=>null);
     const mine = c && ((c.rosters||[]).find(r => lg.my_team_key && r.owner_id === lg.my_team_key) || (c.rosters||[])[0]);
     if(!mine) return null;
     return { lg, myRosterId: mine.roster_id, myReserve: (mine.reserve||[]).map(String), myTaxi: (mine.taxi||[]).map(String),
-             rosterPositions: lg.roster_positions || [], caps, canPush: caps.write };
+             myStarters: (mine.starters||[]).map(String), rosterPositions: lg.roster_positions || [], caps, canPush: caps.write };
   }
   const rosters = await pfFetchRosters(lid).catch(()=>[]);
   const mine = (rosters||[]).find(r => r.owner_id === myTeamsUserId || (r.co_owners||[]).includes(myTeamsUserId));
@@ -26612,11 +27163,418 @@ async function _wcLeagueCtx(lid){
     myRosterId: mine.roster_id,
     myReserve: (mine.reserve||[]).map(String),
     myTaxi: (mine.taxi||[]).map(String),
+    myStarters: (mine.starters||[]).map(String),
     rosterPositions: lg.roster_positions || (lg.settings && lg.settings.roster_positions) || [],
     caps, canPush: caps.write
   };
 }
 try { window._wcLeagueCtx = _wcLeagueCtx; } catch(e){}
+
+function _wcProjLookup(feed, p){
+  if(!feed || !p) return null;
+  const hit = feed.byPid[String(p.pid)] || feed.byName[normName(p.name)] || null;
+  return (hit && hit.pts != null) ? hit.pts : null;
+}
+function _wcPickBestForPos(row, pos, trending){
+  const isStreamPos = pos === 'K' || pos === 'DEF';
+  if(pos === 'ALL'){
+    const best = (row.e.faSorted || [])[0] || null;
+    if(!best) return { fa:null, proj:null, projSrc:'', trendAdd:0 };
+    const pr = _wcProjLookup(row.feed, best);
+    const tr = (trending && trending.add && trending.add[String(best.pid)]) || 0;
+    return { fa:best, proj:pr, projSrc: pr!=null && row.feed ? (row.feed.source + ' WK' + row.feed.week) : '', trendAdd:tr };
+  }
+  const srcList = isStreamPos ? (row.e.faStreamers || []).filter(p => p.pos === pos) : (row.e.faSorted || []).filter(p => p.pos === pos);
+  if(!srcList.length) return { fa:null, proj:null, projSrc:'', trendAdd:0 };
+  let best = srcList[0];
+  if(isStreamPos){
+    best = [...srcList].sort((a,b) => {
+      const pa = _wcProjLookup(row.feed, a); const pb = _wcProjLookup(row.feed, b);
+      if((pb ?? -1) !== (pa ?? -1)) return (pb ?? -1) - (pa ?? -1);
+      return (b.val || 0) - (a.val || 0);
+    })[0];
+  }
+  const pr = _wcProjLookup(row.feed, best);
+  const tr = (trending && trending.add && trending.add[String(best.pid)]) || 0;
+  return { fa:best, proj:pr, projSrc: pr!=null && row.feed ? (row.feed.source + ' WK' + row.feed.week) : '', trendAdd:tr };
+}
+
+window.pfWcSetTab = function(t){ window._wcTab = t || 'targets'; _wcPaintFromScan(); };
+window.pfWcSetPos = function(p){ window._wcPos = p || 'ALL'; _wcPaintFromScan(); };
+window.pfWcSetFmt = function(f){ window._wcFmt = f || 'all'; _wcPaintFromScan(); };
+window.pfWcSetSort = function(s){ window._wcSort = s || 'avail'; _wcPaintFromScan(); };
+window.pfWcSetQuery = function(q){ window._wcQuery = q || ''; _wcPaintFromScan(); };
+window.pfWcToggleArchived = function(){ window._wcShowArchived = !window._wcShowArchived; _wcPaintFromScan(); };
+window.pfWcToggleTargetExp = function(key){
+  window._wcExpTarget = (window._wcExpTarget === key) ? null : key;
+  _wcPaintFromScan();
+};
+window.pfWcRescan = function(){
+  window._wcCache = {};
+  window._wcProjCache = {};
+  window._wcUpcomingMemo = null;
+  window._wcTrendingCache = null;
+  window._wcLastScan = null;
+  try { if(typeof _espnRawCache !== 'undefined') _espnRawCache = {}; } catch(e){}
+  try { if(typeof _yahooCtxCache !== 'undefined') _yahooCtxCache = {}; } catch(e){}
+  try {
+    (_tcReadLeagues() || []).forEach(d => {
+      if(d && d.lg && d.lg.league_id) pfMarkRosterDirty(d.lg.league_id);
+    });
+  } catch(e){}
+  renderWaiverCommand(true);
+};
+window.pfWcCopyPlan = function(){
+  const scan = window._wcLastScan;
+  if(!scan) return;
+  const rows = scan.visibleRows || [];
+  const lines = [`Vault Football — Waiver Wire Plan (Wk ${scan.week || '?'})`];
+  rows.forEach(r => {
+    const pick = _wcPickBestForPos(r, window._wcPos || 'ALL', scan.trending);
+    if(!pick.fa) return;
+    const dropTxt = (r.openSpots != null && r.openSpots > 0) ? 'Open slot (no drop)' : (r.worst ? `Drop ${r.worst.name}` : 'No drop');
+    const faabTxt = r.faab.hasFaab ? ` · $${r.faab.faabLeft}/$${r.faab.budget} FAAB` : '';
+    const projTxt = pick.proj != null ? ` · ${pick.proj.toFixed(1)} proj` : '';
+    lines.push(`• ${r.d.lg.name}: Add ${pick.fa.name} (${pick.fa.pos || '?'}${projTxt}) — ${dropTxt}${faabTxt}`);
+  });
+  if(lines.length === 1) lines.push('No waiver targets matched your current filter.');
+  const txt = lines.join('\n');
+  try {
+    navigator.clipboard.writeText(txt);
+    if(typeof toast === 'function') toast('Copied waiver wire plan');
+  } catch(e){
+    try { prompt('Copy your waiver plan:', txt); } catch(_){}
+  }
+};
+
+function _wcPaintFromScan(){
+  const el = document.getElementById('pf-waiver-command');
+  const scan = window._wcLastScan;
+  if(!el || !scan) return;
+
+  const { allRows, conn, meta, trending, week } = scan;
+  const tab = window._wcTab || (allRows.length > 1 ? 'targets' : 'leagues');
+  const posFlt = window._wcPos || 'ALL';
+  const fmtFlt = window._wcFmt || 'all';
+  const sortBy = window._wcSort || (tab === 'targets' ? 'avail' : 'diff');
+  const q = String(window._wcQuery || '').trim().toLowerCase();
+  const showArch = !!window._wcShowArchived;
+
+  const activeOnly = allRows.filter(r => !r.inactive);
+  const archivedCount = allRows.length - activeOnly.length;
+  const fallbackAll = activeOnly.length === 0 && allRows.length > 0;
+  let baseRows = (showArch || fallbackAll) ? allRows : activeOnly;
+  if(fmtFlt === 'dyn') baseRows = baseRows.filter(r => r.isDyn);
+  else if(fmtFlt === 'red') baseRows = baseRows.filter(r => !r.isDyn);
+
+  scan.visibleRows = baseRows;
+
+  // Compute league-level top pick under current position filter
+  const leagueRows = baseRows.map(r => {
+    const pick = _wcPickBestForPos(r, posFlt, trending);
+    const open = r.openSpots != null && r.openSpots > 0;
+    const diff = pick.fa ? (open ? pick.fa.val : (r.worst ? pick.fa.val - r.worst.val : pick.fa.val)) : 0;
+    return { ...r, pick, diff };
+  }).filter(r => {
+    if(!q) return true;
+    const lgMatch = String(r.d.lg.name || '').toLowerCase().includes(q);
+    const plMatch = r.pick.fa && String(r.pick.fa.name || '').toLowerCase().includes(q);
+    return lgMatch || plMatch;
+  });
+
+  if(sortBy === 'proj') leagueRows.sort((a,b) => (b.pick.proj ?? -1) - (a.pick.proj ?? -1) || b.diff - a.diff);
+  else if(sortBy === 'val') leagueRows.sort((a,b) => ((b.pick.fa && b.pick.fa.val) || 0) - ((a.pick.fa && a.pick.fa.val) || 0));
+  else if(sortBy === 'trend') leagueRows.sort((a,b) => (b.pick.trendAdd || 0) - (a.pick.trendAdd || 0) || b.diff - a.diff);
+  else leagueRows.sort((a,b) => b.diff - a.diff || (b.pick.proj ?? -1) - (a.pick.proj ?? -1));
+
+  // Build Cross-League Portfolio Targets aggregation across baseRows
+  const targetMap = new Map();
+  const isStreamPos = posFlt === 'K' || posFlt === 'DEF';
+  const totalLg = baseRows.length;
+  baseRows.forEach(r => {
+    const pool = isStreamPos
+      ? (r.e.faStreamers || []).filter(p => p.pos === posFlt).slice(0, 40)
+      : (posFlt === 'ALL'
+          ? (q ? [...(r.e.faSorted || []), ...(r.e.faStreamers || [])] : (r.e.faSorted || []).slice(0, 80))
+          : (r.e.faSorted || []).filter(p => p.pos === posFlt).slice(0, 60));
+    const seenInLg = new Set();
+    pool.forEach(p => {
+      const key = normName(p.name);
+      if(!key || seenInLg.has(key)) return;
+      seenInLg.add(key);
+      if(posFlt !== 'ALL' && p.pos !== posFlt) return;
+      if(q && !String(p.name || '').toLowerCase().includes(q) && !String(p.team || '').toLowerCase().includes(q)) return;
+      const pr = _wcProjLookup(r.feed, p);
+      const open = r.openSpots != null && r.openSpots > 0;
+      const diff = open ? p.val : (r.worst ? p.val - r.worst.val : p.val);
+      const tr = (trending && trending.add && trending.add[String(p.pid)]) || 0;
+      let agg = targetMap.get(key);
+      if(!agg){
+        agg = {
+          key, name:p.name, pos:p.pos||'', team:p.team||'', pid:p.pid,
+          maxVal:p.val, sumVal:0, maxProj:pr, trendAdd:tr,
+          freeIn:[], ownedIn:0, anyDyn:false
+        };
+        targetMap.set(key, agg);
+      }
+      if(p.val > agg.maxVal) agg.maxVal = p.val;
+      agg.sumVal += p.val;
+      if(pr != null && (agg.maxProj == null || pr > agg.maxProj)) agg.maxProj = pr;
+      if(tr > agg.trendAdd) agg.trendAdd = tr;
+      if(!agg.team && p.team) agg.team = p.team;
+      if(r.isDyn) agg.anyDyn = true;
+      agg.freeIn.push({
+        lid: r.d.lg.league_id, lgName: r.d.lg.name, d: r.d, caps: r.caps,
+        blocked: r.blocked, canFix: r.canFix, fixPlan: r.fixPlan,
+        val: p.val, proj: pr, diff, faab: r.faab, openSpots: r.openSpots, worst: r.worst
+      });
+    });
+  });
+
+  // Count how many leagues in baseRows already roster each target
+  const targets = [...targetMap.values()].map(t => {
+    let owned = 0;
+    baseRows.forEach(r => {
+      if((r.e.myPids && r.e.myPids.has(String(t.pid))) || (r.e.myNames && r.e.myNames.has(t.key))) owned++;
+    });
+    t.ownedIn = owned;
+    t.avgVal = t.freeIn.length ? Math.round(t.sumVal / t.freeIn.length) : t.maxVal;
+    t.freeIn.sort((a,b) => b.diff - a.diff || b.val - a.val);
+    // Smart classification tag
+    if(t.pos === 'K' || t.pos === 'DEF') t.badge = { cls:'str', label:'Streamer' };
+    else if(t.trendAdd >= 500) t.badge = { cls:'hot', label:'Hot +' + _wcFmtTrend(t.trendAdd) };
+    else if(t.maxProj != null && (t.maxProj >= (t.pos === 'TE' ? 7.5 : 9.5))) t.badge = { cls:'plug', label:'Plug & Play' };
+    else if(t.anyDyn && t.maxVal >= 1200 && (t.maxProj == null || t.maxProj < 7)) t.badge = { cls:'stash', label:'Dynasty Stash' };
+    else t.badge = null;
+    // Composite priority score for default sort
+    t.score = (t.freeIn.length * 450) + (t.maxVal * 0.65) + ((t.maxProj || 0) * 110) + Math.min(2000, t.trendAdd * 0.25);
+    return t;
+  });
+
+  if(sortBy === 'val') targets.sort((a,b) => b.maxVal - a.maxVal || b.freeIn.length - a.freeIn.length);
+  else if(sortBy === 'proj') targets.sort((a,b) => (b.maxProj ?? -1) - (a.maxProj ?? -1) || b.maxVal - a.maxVal);
+  else if(sortBy === 'trend') targets.sort((a,b) => b.trendAdd - a.trendAdd || b.maxVal - a.maxVal);
+  else targets.sort((a,b) => (isStreamPos ? ((b.maxProj ?? -1) - (a.maxProj ?? -1)) : (b.score - a.score)));
+
+  // KPI metrics over baseRows
+  const openKnown = baseRows.filter(r => r.openSpots != null);
+  const totalOpen = openKnown.reduce((s,r) => s + r.openSpots, 0);
+  const faabRows = baseRows.filter(r => r.faab && r.faab.hasFaab);
+  const avgFaab = faabRows.length ? Math.round(faabRows.reduce((s,r) => s + (r.faab.faabLeft / r.faab.budget) * 100, 0) / faabRows.length) : null;
+  const priority = leagueRows.filter(r => r.diff >= 300 || (isStreamPos && r.pick.proj != null && r.pick.proj >= 8)).length;
+  const trendingFree = targets.filter(t => t.trendAdd >= 250).length;
+  const topTarget = targets[0] || null;
+  const anyBlocked = baseRows.some(r => r.blocked);
+
+  const strip = _cxStrip([
+    { label:'Open spots', val:openKnown.length ? totalOpen : '—', c: totalOpen > 0 ? 'green' : 'neutral', hint:'across ' + openKnown.length + ' league' + (openKnown.length !== 1 ? 's' : '') },
+    { label:'Avg FAAB left', val:avgFaab != null ? (avgFaab + '<small>%</small>') : '—', c:'steel', hint:faabRows.length ? (faabRows.length + ' FAAB league' + (faabRows.length !== 1 ? 's' : '')) : 'no FAAB leagues' },
+    { label:'Priority adds', val:priority, c: priority > 0 ? 'amber' : 'neutral', hint: posFlt === 'ALL' ? 'high-value upgrades' : ('top ' + posFlt + ' upgrades') },
+    { label:'Trending free', val:trendingFree, c: trendingFree > 0 ? 'sky' : 'neutral', hint:'24h Sleeper adds' },
+    { label:'Top target', val:(topTarget ? _pfEsc(topTarget.name) : '—'), c:'steel', hero:true, spanm:true,
+      hint:(topTarget ? `${topTarget.pos ? `<span class="cx-pos ${topTarget.pos}">${topTarget.pos}</span> ` : ''}free in ${topTarget.freeIn.length}/${totalLg} league${totalLg !== 1 ? 's' : ''}` : 'no unrostered targets') }
+  ], 'c5');
+
+  const _actionBtn = (item, playerName) => {
+    const lid = item.lid;
+    if(!item.caps.write){
+      return `<a class="cx-btn outline sm" href="${pfManageUrl(item.d.lg)}" target="_blank" rel="noopener" title="Claim in ${item.caps.label}">Open in ${item.caps.label}</a>`;
+    }
+    if(!conn.connected) return `<button class="cx-btn outline sm" onclick="try{openSettingsDrawer()}catch(e){}">Connect</button>`;
+    if(item.canFix) return `<button class="cx-btn green sm" title="Move ${item.fixPlan.moves.length} ineligible player(s) off IR onto your bench" onclick="pfFixIr('${lid}', ()=>pfWcRescan())">${_cxIc('bolt',13)}Fix IR</button>`;
+    if(item.blocked) return `<span class="cx-badge cx-b-red" title="Roster issue — resolve in Sleeper">Fix roster</span>`;
+    return `<button class="cx-btn primary sm" onclick="wcClaimModal('${lid}','${ppArg(playerName)}')">Claim</button>`;
+  };
+
+  // Tab 1 HTML: Top Targets Across Portfolio
+  const topSlice = targets.slice(0, 45);
+  const targetsHtml = topSlice.length ? `<div class="wc-tlist">
+    <div class="wc-trow" style="padding:7px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-family:var(--font-mono);background:var(--s2)">
+      <span></span>
+      <span>Player</span>
+      <span class="wc-hide-m" style="text-align:right">Value</span>
+      <span class="wc-hide-m" style="text-align:right">Wk ${week||'?'} Proj</span>
+      <span class="wc-hide-m" style="text-align:center">Portfolio</span>
+      <span class="wc-hide-m">Free in</span>
+      <span style="text-align:right">Action</span>
+    </div>
+    ${topSlice.map(t => {
+      const inj = (typeof _lcInjOf === 'function') ? _lcInjOf(t.pid) : null;
+      const injHtml = inj ? `<span class="cx-inj ${inj.severe?'sev':'q'}">${inj.code}</span>` : '';
+      const tagHtml = t.badge ? `<span class="wc-tag ${t.badge.cls}">${t.badge.label}</span>` : '';
+      const trendSub = (!t.badge || t.badge.cls !== 'hot') && t.trendAdd >= 100
+        ? `<span class="wc-tag hot">+${_wcFmtTrend(t.trendAdd)}</span>` : '';
+      const exp = window._wcExpTarget === t.key;
+      const first = t.freeIn[0];
+      const freeNames = t.freeIn.slice(0, 2).map(x => _pfEsc(x.lgName)).join(', ') + (t.freeIn.length > 2 ? ` +${t.freeIn.length - 2}` : '');
+      const actHtml = t.freeIn.length === 1
+        ? _actionBtn(first, t.name)
+        : `<button class="cx-btn primary sm" onclick="pfWcToggleTargetExp('${ppArg(t.key)}')">${exp ? 'Hide' : `Claim (${t.freeIn.length})`}</button>`;
+      const drawer = exp ? `<div style="padding:8px 16px 12px 64px;background:var(--s2);border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px">
+        ${t.freeIn.map(x => {
+          const dropNote = (x.openSpots != null && x.openSpots > 0)
+            ? `<span style="color:var(--rb)">Open slot — no drop</span>`
+            : (x.worst ? `drop ${_pfEsc(x.worst.name)} (${x.worst.val.toLocaleString()})` : 'no drop');
+          const faabNote = x.faab.hasFaab ? ` · $${x.faab.faabLeft} FAAB` : '';
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 10px;border-radius:8px;background:var(--s1);border:1px solid var(--border)">
+            <div style="min-width:0"><div style="font-size:12.5px;font-weight:700;color:var(--text)">${_pfEsc(x.lgName)}</div>
+              <div style="font-size:11px;color:var(--muted)">val ${x.val.toLocaleString()}${x.proj!=null?` · ${x.proj.toFixed(1)} proj`:''} · ${dropNote}${faabNote}</div></div>
+            <div style="display:flex;gap:6px;align-items:center">${_actionBtn(x, t.name)}<button class="cx-btn outline sm" onclick="wcLeagueBrowser('${x.lid}')">Browse</button></div>
+          </div>`;
+        }).join('')}
+      </div>` : '';
+      return `<div>
+        <div class="wc-trow">
+          <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(t.name,t.pid,34):'')}" onerror="this.style.visibility='hidden'" style="width:34px;height:34px;border-radius:9px;object-fit:cover;background:var(--s3);border:1px solid var(--border)">
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span style="font-weight:700;color:var(--text)">${_pfEsc(t.name)}</span>
+              ${t.pos ? `<span class="cx-pos ${t.pos}">${t.pos}</span>` : ''}
+              ${t.team ? `<span style="font-size:11px;color:var(--muted);font-family:var(--font-mono)">${_pfEsc(t.team)}</span>` : ''}
+              ${injHtml}${tagHtml}${trendSub}
+            </div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px">Free in <b style="color:var(--text2)">${t.freeIn.length}/${totalLg}</b>${t.ownedIn?` · Owned in ${t.ownedIn}/${totalLg}`:''}${t.maxProj!=null?` · ${t.maxProj.toFixed(1)} proj`:''}</div>
+          </div>
+          <div class="wc-hide-m" style="text-align:right"><span class="cx-num">${t.maxVal > 0 ? t.maxVal.toLocaleString() : '—'}</span></div>
+          <div class="wc-hide-m" style="text-align:right">${t.maxProj != null ? `<span class="cx-num">${t.maxProj.toFixed(1)}</span>` : '<span class="cx-mut">—</span>'}</div>
+          <div class="wc-hide-m" style="text-align:center">
+            <span class="cx-badge cx-b-green">${t.freeIn.length}/${totalLg} free</span>
+            ${t.ownedIn ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;font-family:var(--font-mono)">own ${t.ownedIn}</div>` : ''}
+          </div>
+          <div class="wc-hide-m" style="font-size:11.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${freeNames}">${freeNames}</div>
+          <div style="display:flex;justify-content:flex-end">${actHtml}</div>
+        </div>
+        ${drawer}
+      </div>`;
+    }).join('')}
+  </div>` : `<div class="cx-empty">No unrostered players match your current filters.</div>`;
+
+  // Tab 2 HTML: By League (Desktop table + Mobile stacked cards)
+  const byLeagueRowsHtml = leagueRows.map(r => {
+    const lid = r.d.lg.league_id;
+    const fa = r.pick.fa;
+    const proj = r.pick.proj;
+    const trendAdd = r.pick.trendAdd;
+    const open = r.openSpots != null && r.openSpots > 0;
+    const hasFaab = r.faab && r.faab.hasFaab;
+    const pct = hasFaab ? Math.max(3, Math.round((r.faab.faabLeft / r.faab.budget) * 100)) : 0;
+    const claimBtn = !fa ? '<span class="cx-mut">—</span>' : _actionBtn({
+      lid, d:r.d, caps:r.caps, blocked:r.blocked, canFix:r.canFix, fixPlan:r.fixPlan
+    }, fa.name);
+    const dropMeta = r.blocked
+      ? `<span style="color:var(--red2)">${r.issues.length} roster issue${r.issues.length>1?'s':''}</span>`
+      : open
+      ? `<span style="color:var(--rb)">Open slot — no drop needed</span>`
+      : (r.worst ? `drop ${_pfEsc(r.worst.name)}${r.worst.tag ? ` (${r.worst.tag})` : ''}` : '');
+    const openCell = r.openSpots == null
+      ? '<span class="cx-mut">—</span>'
+      : (open ? `<span class="cx-badge cx-b-green">${r.openSpots} spot${r.openSpots>1?'s':''}</span>` : '<span class="cx-badge cx-b-muted">roster full</span>');
+    const trendTag = trendAdd >= 100 ? ` <span class="wc-tag hot">+${_wcFmtTrend(trendAdd)}</span>` : '';
+    const platTag = r.caps.platform !== 'sleeper' ? ` <span class="cx-badge cx-b-muted" style="font-size:9px;padding:1px 6px">${r.caps.label}</span>` : '';
+    return `<tr class="cx-main">
+      <td class="l"><div class="cx-lg"><span class="cx-lgb">${_cxInit(r.d.lg.name)}</span><div><div class="cx-lgn">${_pfEsc(r.d.lg.name)}${platTag}</div>${dropMeta?`<div class="cx-lgm">${dropMeta}</div>`:''}</div></div></td>
+      <td class="l">${fa?`<div class="cx-lg"><img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(fa.name,fa.pid,30):'')}" onerror="this.style.visibility='hidden'" style="width:30px;height:30px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0"><div><div class="cx-lgn">${_pfEsc(fa.name)}${fa.pos?` <span class="cx-pos ${fa.pos}">${fa.pos}</span>`:''}${trendTag}</div><div class="cx-lgm">${fa.val>0?`value ${fa.val.toLocaleString()}`:(fa.team||fa.pos||'Streamer')}</div></div></div>`:'<span class="cx-mut">No match available</span>'}</td>
+      <td>${proj!=null?`<span class="cx-num" title="${_pfEsc(r.pick.projSrc)} projection">${proj.toFixed(1)}</span>`:'<span class="cx-mut">—</span>'}</td>
+      <td>${r.diff>0?`<span class="cx-num pos">+${r.diff.toLocaleString()}</span>`:'<span class="cx-mut">—</span>'}</td>
+      <td>${openCell}</td>
+      <td>${hasFaab?`<div class="cx-faab"><span class="cx-num">$${r.faab.faabLeft}</span><span class="bar"><i style="width:${pct}%"></i></span></div>`:`<span class="cx-mut" title="${r.caps.faab?'No FAAB budget configured':r.caps.label+' waivers are not FAAB'}">—</span>`}</td>
+      <td><div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">${claimBtn}<button class="cx-btn outline sm" onclick="wcLeagueBrowser('${lid}')">Browse</button></div></td>
+    </tr>`;
+  }).join('');
+
+  const byLeagueMobileHtml = leagueRows.map(r => {
+    const lid = r.d.lg.league_id;
+    const fa = r.pick.fa;
+    const proj = r.pick.proj;
+    const trendAdd = r.pick.trendAdd;
+    const open = r.openSpots != null && r.openSpots > 0;
+    const hasFaab = r.faab && r.faab.hasFaab;
+    const claimBtn = !fa ? '' : _actionBtn({
+      lid, d:r.d, caps:r.caps, blocked:r.blocked, canFix:r.canFix, fixPlan:r.fixPlan
+    }, fa.name);
+    const dropNote = r.blocked
+      ? `<span style="color:var(--red2)">${r.issues.length} roster issue${r.issues.length>1?'s':''}</span>`
+      : open
+      ? `<span style="color:var(--rb)">Open slot — no drop</span>`
+      : (r.worst ? `Drop ${_pfEsc(r.worst.name)}` : 'No drop');
+    return `<div class="wc-mcard">
+      <div class="wc-mtop">
+        <div style="min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_pfEsc(r.d.lg.name)}</div>
+          <div style="font-size:11px;color:var(--muted)">${dropNote}${hasFaab?` · $${r.faab.faabLeft} FAAB`:''}</div></div>
+        ${r.diff>0?`<span class="cx-badge cx-b-green">+${r.diff.toLocaleString()}</span>`:''}
+      </div>
+      ${fa ? `<div style="display:flex;align-items:center;gap:9px">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(fa.name,fa.pid,32):'')}" onerror="this.style.visibility='hidden'" style="width:32px;height:32px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0">
+        <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700;color:var(--text)">${_pfEsc(fa.name)} ${fa.pos?`<span class="cx-pos ${fa.pos}">${fa.pos}</span>`:''}${trendAdd>=100?` <span class="wc-tag hot">+${_wcFmtTrend(trendAdd)}</span>`:''}</div>
+          <div style="font-size:11px;color:var(--muted)">${fa.val>0?`Val ${fa.val.toLocaleString()}`:'Streamer'}${proj!=null?` · ${proj.toFixed(1)} proj`:''}</div></div>
+      </div>` : '<div class="cx-mut" style="font-size:12px">No match available</div>'}
+      <div class="wc-mfoot">
+        <div style="display:flex;gap:6px;align-items:center">${open?`<span class="cx-badge cx-b-green">${r.openSpots} open</span>`:''}</div>
+        <div style="display:flex;gap:8px;align-items:center">${claimBtn}<button class="cx-btn outline sm" onclick="wcLeagueBrowser('${lid}')">Browse</button></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const byLeagueHtml = leagueRows.length ? `
+    <div class="cx-twrap wc-desktop-tbl"><table class="cx-tbl">
+      <thead><tr><th class="l">League</th><th class="l">Top available</th><th>Proj</th><th>Upgrade</th><th>Open</th><th>FAAB left</th><th></th></tr></thead>
+      <tbody>${byLeagueRowsHtml}</tbody>
+    </table></div>
+    <div class="wc-mcards">${byLeagueMobileHtml}</div>`
+    : `<div class="cx-empty">No leagues match your current filters.</div>`;
+
+  const sortOpts = tab === 'targets'
+    ? [['avail','Best'],['val','Value'],['proj','Proj'],['trend','Trending']]
+    : [['diff','Upgrade'],['val','Value'],['proj','Proj'],['trend','Trending']];
+
+  const archToggle = archivedCount > 0 && !fallbackAll
+    ? `<button type="button" class="cx-pill${showArch?' on':''}" onclick="pfWcToggleArchived()">${showArch ? 'Hide' : 'Show'} ${archivedCount} Best Ball / Done</button>`
+    : '';
+
+  el.innerHTML = `<div class="cx">
+    <div class="cx-actions">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        ${_cxConnPill(conn)}
+        ${fallbackAll ? '<span class="cx-badge cx-b-muted">Offseason / Completed leagues shown</span>' : ''}
+      </div>
+      <div class="cx-btns">
+        <button class="cx-btn outline sm" onclick="pfWcCopyPlan()" title="Copy waiver wire plan">${_cxIc('copy',13)}Copy Plan</button>
+        <button class="cx-btn outline sm" onclick="pfWcRescan()">${_cxIc('refresh',14)}Re-scan</button>
+      </div>
+    </div>
+    ${strip}
+    <div class="cx-card">
+      <div class="cx-head">
+        <div>
+          <div class="cx-title">${_cxIc('target')}${tab === 'targets' ? 'Top targets across your portfolio' : 'Best available by league'}</div>
+          <div class="cx-desc">${tab === 'targets'
+            ? `Unrostered players ranked across ${totalLg} league${totalLg!==1?'s':''} with 24h Sleeper trending & Wk ${week||'?'} projections`
+            : 'Top unrostered player vs. your worst non-protected droppable'}</div>
+        </div>
+        <div class="cx-seg">
+          <button type="button" class="${tab==='targets'?'on':''}" onclick="pfWcSetTab('targets')">Top Targets</button>
+          <button type="button" class="${tab==='leagues'?'on':''}" onclick="pfWcSetTab('leagues')">By League</button>
+        </div>
+      </div>
+      <div class="cx-bar">
+        <div class="cx-pills">
+          ${['ALL','QB','RB','WR','TE','K','DEF'].map(p => `<button type="button" class="cx-pill${posFlt===p?' on':''}" onclick="pfWcSetPos('${p}')">${p}</button>`).join('')}
+          <span style="width:1px;height:16px;background:var(--border);margin:0 3px"></span>
+          ${[['all','All'],['red','Redraft'],['dyn','Dynasty']].map(([k,lbl]) => `<button type="button" class="cx-pill${fmtFlt===k?' on':''}" onclick="pfWcSetFmt('${k}')">${lbl}</button>`).join('')}
+          ${archToggle}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <div class="cx-seg">
+            ${sortOpts.map(([k,lbl]) => `<button type="button" class="${sortBy===k?'on':''}" onclick="pfWcSetSort('${k}')">${lbl}</button>`).join('')}
+          </div>
+          <input class="cx-search" type="search" placeholder="${tab==='targets'?'Search player or team…':'Search league or player…'}" value="${_pfEsc(window._wcQuery||'')}" oninput="pfWcSetQuery(this.value)">
+        </div>
+      </div>
+      ${tab === 'targets' ? targetsHtml : byLeagueHtml}
+    </div>
+    ${anyBlocked?`<div class="cx-banner">${_cxIc('alert',16)}<span><b>Some claims are blocked.</b> A roster issue (IR / taxi / over-roster) is in the way — use Fix IR where available, or resolve it in the Sleeper app.</span></div>`:''}
+  </div>`;
+}
 
 async function renderWaiverCommand(force){
   const el = document.getElementById('pf-waiver-command');
@@ -26631,7 +27589,7 @@ async function renderWaiverCommand(force){
   let conn = {connected:false};
   try { if(window.VaultSleeper) conn = await VaultSleeper.status(); } catch(e){}
 
-  el.innerHTML = `<div class="cx"><div class="cx-loading"><span class="cx-spin" style="display:inline-flex">${_cxIc('refresh',15)}</span> Scanning free agents across your leagues…</div></div>`;
+  el.innerHTML = `<div class="cx"><div class="cx-loading"><span class="cx-spin" style="display:inline-flex">${_cxIc('refresh',15)}</span> Scanning free agents &amp; 24h trending across your leagues…</div></div>`;
   // Warm every league's value board BEFORE the scan — _wcLoadLeague prices and
   // sorts the whole free-agent pool once and caches it for 120s, so a bucket
   // landing after the scan would leave the wrong board baked into the cache.
@@ -26639,186 +27597,207 @@ async function renderWaiverCommand(force){
   // Injury/eligibility designations power both the block detection and the
   // one-click IR fix — make sure they're loaded before computing rows.
   let meta = window._pfRosterMeta;
-  if(meta === undefined && data.some(d => (d.myReserve||[]).length || (d.myTaxi||[]).length)){
+  if(meta === undefined){
     try { meta = await _pfEnsureRosterMeta(); } catch(e){}
   }
+  const [trending, upcoming] = await Promise.all([
+    _wcEnsureTrending(force).catch(() => ({ add:{}, drop:{}, at:Date.now() })),
+    _wcUpcoming(force).catch(() => ({ week: window._pfNflWeek || 1 }))
+  ]);
+
   const settled = await Promise.all(data.map(async d => {
     try{
-      const e = await _wcLoadLeague(d, force);
+      const [e, feed] = await Promise.all([
+        _wcLoadLeague(d, force),
+        _wcProjFeed(d.lg, force).catch(() => null)
+      ]);
+      const caps = d.caps || pfPlatformCaps(d.lg);
       const _capIsFullRoster = !d.lg || (typeof vpPlat==='function' ? vpPlat(d.lg) : 'sleeper') === 'sleeper';
       const cap = _capIsFullRoster ? (d.rosterPositions||[]).length : 0;
       const rsv = (e.myRoster && Array.isArray(e.myRoster.reserve)) ? e.myRoster.reserve.map(String) : (d.myReserve||[]).map(String);
       const tax = (e.myRoster && Array.isArray(e.myRoster.taxi)) ? e.myRoster.taxi.map(String) : (d.myTaxi||[]).map(String);
       const excl = new Set([...rsv, ...tax]);
-      const active = [...new Set(((e.myRoster||{}).players||[]).map(String))].filter(pid => !excl.has(pid)).length;
+      const active = [...new Set(((e.myRoster||{}).players||[]).map(String))].filter(pid => pid && pid !== '0' && !excl.has(pid)).length;
       const openSpots = _capIsFullRoster ? Math.max(0, cap - active) : null;
-      const st = (e.myRoster||{}).settings || {};
-      const budget = Number((d.lg.settings||{}).waiver_budget) || 0;
-      const faabLeft = budget > 0 ? Math.max(0, budget - (st.waiver_budget_used||0)) : 0;
-      const bestFA = e.faSorted[0] || null;
+      const faab = _wcFaabInfo(d, e);
       const drops = _wcDroppables(d, e);
       const worst = drops[0] || null;
-      const diff = bestFA && worst ? bestFA.val - worst.val : (bestFA ? bestFA.val : 0);
       const issues = pfRosterIssues(d, meta);
-      // Weekly projection for the top target, from this league's own platform.
-      let proj = null, projSrc = '';
-      if(bestFA){
-        try {
-          const feed = await _wcProjFeed(d.lg, force);
-          const hit = feed.byPid[String(bestFA.pid)] || feed.byName[normName(bestFA.name)] || null;
-          if(hit && hit.pts != null){ proj = hit.pts; projSrc = feed.source + ' WK' + feed.week; }
-        } catch(err){}
-      }
-      return { d, e, openSpots, faabLeft, budget, bestFA, worst, diff, issues, proj, projSrc };
+      const blocked = !!(caps.write && issues.length > 0);
+      const fixPlan = blocked ? _pfIrFixPlan(d, meta) : null;
+      const canFix = !!(fixPlan && fixPlan.fixable);
+      const isDyn = typeof _isDynastyLeague === 'function' ? !!_isDynastyLeague(d.lg) : !!d.isDynasty;
+      const inactive = typeof _pfIsInactiveOrBestBall === 'function' ? _pfIsInactiveOrBestBall(d.lg) : false;
+      return { d, e, feed, caps, openSpots, faab, worst, issues, blocked, fixPlan, canFix, isDyn, inactive };
     }catch(err){ return null; }
   }));
-  const rows = settled.filter(Boolean).sort((a,b)=>b.diff-a.diff);
 
-  const openKnown = rows.filter(r => r.openSpots != null);
-  const totalOpen = openKnown.reduce((s,r)=>s+r.openSpots,0);
-  const faabRows = rows.filter(r => ((r.d.caps && r.d.caps.faab) || !r.d.caps) && r.budget > 0);
-  const avgFaab = faabRows.length ? Math.round(faabRows.reduce((s,r)=>s+(r.faabLeft/r.budget)*100,0)/faabRows.length) : null;
-  const priority = rows.filter(r => r.diff >= 300).length;
-  const best = rows.reduce((b,r)=> (!b || (r.bestFA&&r.bestFA.val>(b.bestFA?b.bestFA.val:0))) ? r : b, null);
-
-  // Only writable (Sleeper) leagues surface a "blocked claim" — ESPN/Yahoo rows
-  // hand off natively and never render a block state, so the banner must not
-  // fire on their roster issues alone.
-  const anyBlocked = rows.some(r => (r.d.caps ? r.d.caps.write : true) && r.issues.length);
-  const rowHtml = rows.map(r => {
-    const lid = r.d.lg.league_id;
-    const caps = r.d.caps || { write:true, faab:true, platform:'sleeper', label:'Sleeper' };
-    const blocked = caps.write && r.issues.length > 0;
-    const fixPlan = blocked ? _pfIrFixPlan(r.d, meta) : null;
-    const canFix = !!(fixPlan && fixPlan.fixable);
-    const hasFaab = !!(caps.faab && r.budget > 0);
-    const claimBtn = !caps.write
-      // Read-only platform (ESPN / Yahoo): full analysis, action handed off to
-      // the native app since Vault can't write there (yet, for Yahoo).
-      ? (r.bestFA
-        ? `<a class="cx-btn outline sm" href="${pfManageUrl(r.d.lg)}" target="_blank" rel="noopener" title="Claim in ${caps.label}">Open in ${caps.label}</a>`
-        : '<span class="cx-mut">—</span>')
-      : !conn.connected
-      ? `<button class="cx-btn outline sm" onclick="try{openSettingsDrawer()}catch(e){}">Connect</button>`
-      : canFix
-      ? `<button class="cx-btn green sm" title="Move ${fixPlan.moves.length} ineligible player(s) off IR onto your bench" onclick="pfFixIr('${lid}', ()=>renderWaiverCommand(true))">${_cxIc('bolt',13)}Fix IR</button>`
-      : blocked
-      ? '<span class="cx-badge cx-b-red" title="'+r.issues.length+' roster issue(s) — resolve in the Sleeper app">Fix roster</span>'
-      : r.bestFA
-      ? `<button class="cx-btn primary sm" onclick="wcClaimModal('${lid}','${ppArg(r.bestFA.name||'')}')">Claim</button>`
-      : '<span class="cx-mut">—</span>';
-    const pct = hasFaab ? Math.max(3, Math.round((r.faabLeft/r.budget)*100)) : 0;
-    const dropMeta = blocked ? `<span style="color:var(--red2)">${r.issues.length} roster issue${r.issues.length>1?'s':''}</span>` : (r.worst?`drop ${_pfEsc(r.worst.name)}`:'');
-    const openCell = r.openSpots == null
-      ? '<span class="cx-mut">—</span>'
-      : (r.openSpots>0?`<span class="cx-badge cx-b-green">${r.openSpots} spot${r.openSpots>1?'s':''}</span>`:'<span class="cx-badge cx-b-muted">roster full</span>');
-    return `<tr class="cx-main">
-      <td class="l"><div class="cx-lg"><span class="cx-lgb">${_cxInit(r.d.lg.name)}</span><div><div class="cx-lgn">${_pfEsc(r.d.lg.name)}</div>${dropMeta?`<div class="cx-lgm">${dropMeta}</div>`:''}</div></div></td>
-      <td class="l">${r.bestFA?`<div class="cx-lg"><img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(r.bestFA.name,r.bestFA.pid,30):'')}" onerror="this.style.visibility='hidden'" style="width:30px;height:30px;border-radius:8px;object-fit:cover;background:var(--s3);border:1px solid var(--border);flex-shrink:0"><div><div class="cx-lgn">${_pfEsc(r.bestFA.name)}${r.bestFA.pos?` <span class="cx-pos ${r.bestFA.pos}">${r.bestFA.pos}</span>`:''}</div><div class="cx-lgm">value ${r.bestFA.val.toLocaleString()}</div></div></div>`:'<span class="cx-mut">No upgrade available</span>'}</td>
-      <td>${r.proj!=null?`<span class="cx-num" title="${_pfEsc(r.projSrc)} projection">${r.proj.toFixed(1)}</span>`:'<span class="cx-mut">—</span>'}</td>
-      <td>${r.diff>0?`<span class="cx-num pos">+${r.diff.toLocaleString()}</span>`:'<span class="cx-mut">—</span>'}</td>
-      <td>${openCell}</td>
-      <td>${hasFaab?`<div class="cx-faab"><span class="cx-num">$${r.faabLeft}</span><span class="bar"><i style="width:${pct}%"></i></span></div>`:`<span class="cx-mut" title="${caps.faab?'No FAAB budget configured':caps.label+' waivers are not FAAB'}">—</span>`}</td>
-      <td><div style="display:flex;gap:8px;justify-content:flex-end;align-items:center">${claimBtn}<button class="cx-btn outline sm" onclick="wcLeagueBrowser('${lid}')">Browse</button></div></td>
-    </tr>`;
-  }).join('');
-
-  const strip = _cxStrip([
-    { label:'Open spots', val:openKnown.length?totalOpen:'—', c:'neutral', hint:'across '+openKnown.length+' league'+(openKnown.length!==1?'s':'') },
-    { label:'Avg FAAB left', val:avgFaab!=null?(avgFaab+'<small>%</small>'):'—', c:'steel', hint:faabRows.length?(faabRows.length+' FAAB league'+(faabRows.length!==1?'s':'')):'no FAAB leagues' },
-    { label:'Priority', val:priority, c:'amber', hint:'high-value adds' },
-    { label:'Top target', val:(best&&best.bestFA?_pfEsc(best.bestFA.name):'—'), c:'steel', hero:true, span:true,
-      hint:(best&&best.bestFA?`${best.bestFA.pos?`<span class="cx-pos ${best.bestFA.pos}">${best.bestFA.pos}</span>`:''} free in ${_pfEsc(best.d.lg.name)}`:'') }
-  ], 'c5');
-
-  el.innerHTML = `<div class="cx">
-    <div class="cx-actions">
-      ${_cxConnPill(conn)}
-      <div class="cx-btns"><button class="cx-btn outline sm" onclick="window._wcCache={};window._wcProjCache={};window._wcUpcomingMemo=null;pfRenderView('waivers')">${_cxIc('refresh',14)}Re-scan</button></div>
-    </div>
-    ${strip}
-    <div class="cx-card">
-      <div class="cx-head"><div><div class="cx-title">${_cxIc('target')}Best available by league</div><div class="cx-desc">Top unrostered value vs. your worst droppable</div></div><span class="cx-badge cx-b-muted">sorted by upgrade</span></div>
-      <div class="cx-twrap"><table class="cx-tbl">
-        <thead><tr><th class="l">League</th><th class="l">Top available</th><th>Proj</th><th>Upgrade</th><th>Open</th><th>FAAB left</th><th></th></tr></thead>
-        <tbody>${rowHtml}</tbody>
-      </table></div>
-    </div>
-    ${anyBlocked?`<div class="cx-banner">${_cxIc('alert',16)}<span><b>Some claims are blocked.</b> A roster issue (IR / taxi / over-roster) is in the way — use Fix IR where available, or resolve it in the Sleeper app.</span></div>`:''}
-  </div>`;
+  window._wcLastScan = {
+    allRows: settled.filter(Boolean),
+    conn, meta, trending,
+    week: (upcoming && upcoming.week) || window._pfNflWeek || 1,
+    at: Date.now()
+  };
+  _wcPaintFromScan();
 }
 try { window.renderWaiverCommand = renderWaiverCommand; } catch(e){}
 
-// League FA browser: top free agents in one league, claim any of them.
+// League FA browser: full-pool searchable & filterable free agent board for one league.
 async function wcLeagueBrowser(lid){
   const d = _tcReadLeagues().find(x => x.lg.league_id===lid) || await _wcLeagueCtx(lid).catch(()=>null);
   if(!d) return;
   const caps = d.caps || pfPlatformCaps(d.lg);
-  const e = await _wcLoadLeague(d).catch(()=>null);
+  let conn = { connected:false };
+  try { if(window.VaultSleeper) conn = await VaultSleeper.status(); } catch(e){}
+  const [e, feed, trending] = await Promise.all([
+    _wcLoadLeague(d).catch(()=>null),
+    _wcProjFeed(d.lg).catch(()=>null),
+    _wcEnsureTrending(false).catch(()=>({ add:{}, drop:{} }))
+  ]);
   if(!e) return;
-  const fas = e.faSorted.slice(0, 30);
-  // Same weekly projection feed the "Best available by league" table reads, so
-  // the number here can never disagree with the Proj column on the card behind
-  // this modal. One fetch for the whole list — _wcProjFeed is cached per league.
-  const feed = await _wcProjFeed(d.lg).catch(()=>null);
-  const projOf = p => {
-    if(!feed) return null;
-    const hit = feed.byPid[String(p.pid)] || feed.byName[normName(p.name)] || null;
-    return hit && hit.pts != null ? hit.pts : null;
+  const issues = pfRosterIssues(d, window._pfRosterMeta);
+  const blocked = !!(caps.write && issues.length > 0);
+
+  const projOf = p => _wcProjLookup(feed, p);
+  const trendOf = p => (trending && trending.add && trending.add[String(p.pid)]) || 0;
+  const anyProj = (e.faSorted || []).slice(0, 30).some(p => projOf(p) != null);
+
+  window._wcBrowseState = {
+    lid, d, caps, conn, blocked, issues, feed, trending,
+    faSorted: e.faSorted || [],
+    faStreamers: e.faStreamers || [],
+    pos: 'ALL', sort: 'val', q: ''
   };
-  const anyProj = fas.some(p => projOf(p) != null);
+
   const css = `<style>
-    .wcfa-h{position:sticky;top:0;z-index:1;background:var(--s1);display:flex;align-items:center;gap:10px;padding:2px 0 6px;border-bottom:1px solid var(--border2);font-size:9.5px;font-weight:700;letter-spacing:.09em;color:var(--muted)}
+    .wcfa-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:4px 0 10px;border-bottom:1px solid var(--border2);margin-bottom:6px}
+    .wcfa-h{position:sticky;top:0;z-index:1;background:var(--s1);display:flex;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:1px solid var(--border2);font-size:9.5px;font-weight:700;letter-spacing:.09em;color:var(--muted)}
     .wcfa-r{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--border2);font-size:13px}
-    .wcfa-r img{width:26px;height:26px;border-radius:50%;object-fit:cover;background:var(--s2);flex-shrink:0}
-    .wcfa-nm{flex:1;min-width:0;font-weight:600}
+    .wcfa-r img{width:28px;height:28px;border-radius:8px;object-fit:cover;background:var(--s2);border:1px solid var(--border);flex-shrink:0}
+    .wcfa-nm{flex:1;min-width:0;font-weight:600;color:var(--text)}
     .wcfa-nm .pos{color:var(--muted);font-size:11px;font-weight:600}
     .wcfa-v,.wcfa-p{text-align:right;font-variant-numeric:tabular-nums;flex-shrink:0}
-    .wcfa-v{width:46px;color:var(--muted);font-size:12px}
-    .wcfa-p{width:44px;font-size:12.5px;font-weight:700}
+    .wcfa-v{width:50px;color:var(--muted);font-size:12px}
+    .wcfa-p{width:46px;font-size:12.5px;font-weight:700;color:var(--text)}
     .wcfa-p.none{color:var(--muted);font-weight:400}
-    .wcfa-b{width:66px;flex-shrink:0;padding:5px 0;border-radius:7px;background:rgba(61,204,122,0.12);border:1px solid rgba(61,204,122,0.3);color:var(--rb);font-weight:700;font-size:11.5px;cursor:pointer}
+    .wcfa-b{width:76px;flex-shrink:0;padding:5px 0;border-radius:7px;background:color-mix(in srgb,var(--rb) 14%,transparent);border:1px solid color-mix(in srgb,var(--rb) 34%,transparent);color:var(--rb);font-weight:700;font-size:11.5px;cursor:pointer;text-align:center}
+    .wcfa-b.warn{background:color-mix(in srgb,var(--red2) 12%,transparent);border-color:color-mix(in srgb,var(--red2) 30%,transparent);color:var(--red2)}
     .wcfa-sub{display:none;font-size:11px;color:var(--muted);font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums}
     .wcfa-sub b{color:var(--text);font-weight:700}
-    @media(max-width:480px){
+    @media(max-width:520px){
       .wcfa-h{display:none}
       .wcfa-v,.wcfa-p{display:none}
       .wcfa-sub{display:block}
     }
   </style>`;
-  const head = `<div class="wcfa-h">
-      <span style="width:26px;flex-shrink:0"></span>
+
+  const bodyHtml = `${css}
+    <div class="wcfa-bar">
+      <div class="cx-pills" id="wcfa-pos-pills">
+        ${['ALL','QB','RB','WR','TE','K','DEF'].map(p => `<button type="button" class="cx-pill${p==='ALL'?' on':''}" data-p="${p}" onclick="window._wcBrowseUpdate({pos:'${p}'})">${p}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+        <div class="cx-seg" id="wcfa-sort-seg">
+          <button type="button" class="on" data-s="val" onclick="window._wcBrowseUpdate({sort:'val'})">Value</button>
+          <button type="button" data-s="proj" onclick="window._wcBrowseUpdate({sort:'proj'})">Proj</button>
+          <button type="button" data-s="trend" onclick="window._wcBrowseUpdate({sort:'trend'})">Hot</button>
+        </div>
+        <input class="cx-search" style="min-width:140px;height:28px" type="search" placeholder="Search free agents…" oninput="window._wcBrowseUpdate({q:this.value})">
+      </div>
+    </div>
+    <div class="wcfa-h">
+      <span style="width:28px;flex-shrink:0"></span>
       <span style="flex:1">PLAYER</span>
-      <span style="width:46px;text-align:right">VALUE</span>
-      <span style="width:44px;text-align:right">PROJ</span>
-      <span style="width:66px"></span>
-    </div>`;
+      <span style="width:50px;text-align:right">VALUE</span>
+      <span style="width:46px;text-align:right">PROJ</span>
+      <span style="width:76px"></span>
+    </div>
+    <div id="wcfa-list"></div>`;
+
   pfLcModal({
-    title: d.lg.name,
-    subtitle: 'Top available free agents by your values'
-      + (anyProj ? ` · ${feed.source} week ${feed.week} projections` : ''),
+    title: _pfEsc(d.lg.name),
+    subtitle: 'All unrostered players in this league'
+      + (anyProj && feed ? ` · ${feed.source} week ${feed.week} projections` : ''),
     infoOnly: true,
-    bodyHtml: (fas.length ? css + head + fas.map(p => {
-      const pr = projOf(p);
-      const shown = pr != null ? pr.toFixed(1) : '—';
-      const tip = pr != null ? ` title="${feed.source} week ${feed.week} projection"` : '';
-      return `<div class="wcfa-r">
-        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.display='none'">
-        <div class="wcfa-nm"><div>${_pfEsc(p.name)} <span class="pos">${_pfEsc(p.pos)} ${p.team?'· '+_pfEsc(p.team):''}</span></div>
-          <div class="wcfa-sub">${p.val.toLocaleString()} val · <b>${shown}</b> proj</div></div>
-        <span class="wcfa-v">${p.val.toLocaleString()}</span>
-        <span class="wcfa-p${pr!=null?'':' none'}"${tip}>${shown}</span>
-        ${caps.write
-          ? `<button class="wcfa-b" onclick="wcClaimModal('${lid}','${ppArg(p.name||'')}')">+ Claim</button>`
-          : `<a class="wcfa-b" style="text-decoration:none;text-align:center;display:inline-block" href="${pfManageUrl(d.lg)}" target="_blank" rel="noopener" title="Add in ${caps.label}">${caps.label} ↗</a>`}
-      </div>`;
-    }).join('') : '') || '<div style="padding:20px;color:var(--muted)">No ranked free agents found.</div>',
+    maxWidth: 620,
+    bodyHtml,
     confirmLabel: 'Close'
   });
+
+  window._wcBrowseUpdate = function(patch){
+    const st = window._wcBrowseState;
+    if(!st) return;
+    Object.assign(st, patch || {});
+    document.querySelectorAll('#wcfa-pos-pills .cx-pill').forEach(b => b.classList.toggle('on', b.dataset.p === st.pos));
+    document.querySelectorAll('#wcfa-sort-seg button').forEach(b => b.classList.toggle('on', b.dataset.s === st.sort));
+    const listEl = document.getElementById('wcfa-list');
+    if(!listEl) return;
+    const isStream = st.pos === 'K' || st.pos === 'DEF';
+    let pool = isStream
+      ? st.faStreamers.filter(p => p.pos === st.pos)
+      : (st.pos === 'ALL'
+          ? (st.q ? [...st.faSorted, ...st.faStreamers] : st.faSorted)
+          : st.faSorted.filter(p => p.pos === st.pos));
+    const ql = String(st.q || '').trim().toLowerCase();
+    if(ql){
+      const seen = new Set();
+      pool = pool.filter(p => {
+        const k = normName(p.name);
+        if(seen.has(k)) return false;
+        const ok = String(p.name||'').toLowerCase().includes(ql) || String(p.team||'').toLowerCase().includes(ql);
+        if(ok) seen.add(k);
+        return ok;
+      });
+    }
+    const sorted = [...pool].sort((a,b) => {
+      if(st.sort === 'proj' || (isStream && st.sort === 'val')) return (projOf(b) ?? -1) - (projOf(a) ?? -1) || (b.val||0) - (a.val||0);
+      if(st.sort === 'trend') return trendOf(b) - trendOf(a) || (b.val||0) - (a.val||0);
+      return (b.val||0) - (a.val||0) || (projOf(b) ?? -1) - (projOf(a) ?? -1);
+    }).slice(0, 60);
+
+    if(!sorted.length){
+      listEl.innerHTML = '<div style="padding:22px;text-align:center;color:var(--muted)">No matching free agents found.</div>';
+      return;
+    }
+    listEl.innerHTML = sorted.map(p => {
+      const pr = projOf(p);
+      const shown = pr != null ? pr.toFixed(1) : '—';
+      const tr = trendOf(p);
+      const inj = (typeof _lcInjOf === 'function') ? _lcInjOf(p.pid) : null;
+      const tip = pr != null && st.feed ? ` title="${st.feed.source} week ${st.feed.week} projection"` : '';
+      let btn;
+      if(!st.caps.write){
+        btn = `<a class="wcfa-b" style="text-decoration:none;display:inline-block" href="${pfManageUrl(st.d.lg)}" target="_blank" rel="noopener">${st.caps.label} ↗</a>`;
+      } else if(!st.conn.connected){
+        btn = `<button class="wcfa-b" onclick="pfLcModalClose(true);try{openSettingsDrawer()}catch(e){}">Connect</button>`;
+      } else if(st.blocked){
+        btn = `<span class="wcfa-b warn" title="Resolve roster issue in Sleeper first">Fix roster</span>`;
+      } else {
+        btn = `<button class="wcfa-b" onclick="wcClaimModal('${st.lid}','${ppArg(p.name||'')}')">+ Claim</button>`;
+      }
+      return `<div class="wcfa-r">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.display='none'">
+        <div class="wcfa-nm">
+          <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap">
+            <span>${_pfEsc(p.name)}</span>
+            ${p.pos?`<span class="cx-pos ${p.pos}">${p.pos}</span>`:''}
+            <span class="pos">${p.team?_pfEsc(p.team):''}</span>
+            ${inj?`<span class="cx-inj ${inj.severe?'sev':'q'}">${inj.code}</span>`:''}
+            ${tr>=100?`<span class="wc-tag hot">+${_wcFmtTrend(tr)}</span>`:''}
+          </div>
+          <div class="wcfa-sub">${p.val>0?p.val.toLocaleString()+' val':'Streamer'} · <b>${shown}</b> proj</div>
+        </div>
+        <span class="wcfa-v">${p.val>0?p.val.toLocaleString():'—'}</span>
+        <span class="wcfa-p${pr!=null?'':' none'}"${tip}>${shown}</span>
+        ${btn}
+      </div>`;
+    }).join('');
+  };
+  window._wcBrowseUpdate({});
 }
 try { window.wcLeagueBrowser = wcLeagueBrowser; } catch(e){}
 
-// Claim modal: FAAB bid + optional/required drop → submit_waiver_claim.
+// Claim modal: FAAB bid presets + net value preview + optional/required drop → submit_waiver_claim.
 async function wcClaimModal(lid, playerName){
   const d = _tcReadLeagues().find(x => x.lg.league_id===lid) || await _wcLeagueCtx(lid).catch(()=>null);
   if(!d) return;
@@ -26827,9 +27806,12 @@ async function wcClaimModal(lid, playerName){
   // Sleeper write that would fail.
   const caps = d.caps || pfPlatformCaps(d.lg);
   if(!caps.write){ try { window.open(pfManageUrl(d.lg), '_blank', 'noopener'); } catch(_){} return; }
-  const e = await _wcLoadLeague(d).catch(()=>null);
+  const [e, feed] = await Promise.all([
+    _wcLoadLeague(d).catch(()=>null),
+    _wcProjFeed(d.lg).catch(()=>null)
+  ]);
   if(!e) return;
-  const fa = e.faSorted.find(p => p.name===playerName);
+  const fa = (e.faSorted || []).find(p => p.name===playerName) || (e.faStreamers || []).find(p => p.name===playerName) || null;
   // Canonical PID wins over any incidental reverse-map PID
   const pid = _pidByName(playerName) || (fa && fa.pid);
   if(!pid){ try{ alert('Could not resolve a Sleeper id for '+playerName); }catch(_){} return; }
@@ -26837,34 +27819,72 @@ async function wcClaimModal(lid, playerName){
   const rsv = (e.myRoster && Array.isArray(e.myRoster.reserve)) ? e.myRoster.reserve.map(String) : (d.myReserve||[]).map(String);
   const tax = (e.myRoster && Array.isArray(e.myRoster.taxi)) ? e.myRoster.taxi.map(String) : (d.myTaxi||[]).map(String);
   const excl = new Set([...rsv, ...tax]);
-  const active = [...new Set(((e.myRoster||{}).players||[]).map(String))].filter(x => !excl.has(x)).length;
+  const active = [...new Set(((e.myRoster||{}).players||[]).map(String))].filter(x => x && x !== '0' && !excl.has(x)).length;
   const mustDrop = cap > 0 && active >= cap;
   const drops = _wcDroppables(d, e);
-  const st = (e.myRoster||{}).settings || {};
-  const budget = Number((d.lg.settings||{}).waiver_budget) || 0;
-  const faabLeft = budget > 0 ? Math.max(0, budget - (st.waiver_budget_used||0)) : 0;
+  const faab = _wcFaabInfo(d, e);
+  const faVal = (fa && fa.val) || Math.round(_tcVal(playerName, d.lg)) || 0;
+  const faProj = fa ? _wcProjLookup(feed, fa) : null;
+
+  // Smart FAAB bid presets clamped to remaining budget
+  let presetsHtml = '';
+  if(faab.hasFaab){
+    const low = Math.min(faab.faabLeft, Math.max(1, Math.round(faab.budget * 0.03)));
+    const pctTier = faVal >= 3200 ? 0.28 : faVal >= 2000 ? 0.16 : faVal >= 1000 ? 0.09 : 0.04;
+    const target = Math.min(faab.faabLeft, Math.max(low + 1, Math.round(faab.budget * pctTier)));
+    const aggr = Math.min(faab.faabLeft, Math.max(target + 2, Math.round(target * 1.65)));
+    const uniq = [];
+    [['$0', 0], ['Low $' + low, low], ['Target $' + target, target], ['Max $' + aggr, aggr]].forEach(([lbl, v]) => {
+      if(!uniq.some(x => x[1] === v)) uniq.push([lbl, v]);
+    });
+    presetsHtml = `<div class="wc-bid-presets">${uniq.map(([lbl, v]) =>
+      `<button type="button" class="wc-bid-p" onclick="var i=document.getElementById('wc-bid');if(i){i.value='${v}';i.focus();}">${lbl}</button>`
+    ).join('')}</div>`;
+  }
+
+  const dropMap = {};
+  drops.forEach(p => { dropMap[p.pid] = p; });
+  window._wcUpdateClaimPreview = function(){
+    const el = document.getElementById('wc-claim-prev');
+    if(!el) return;
+    const dpid = (document.getElementById('wc-drop') || {}).value || '';
+    const dr = dpid ? dropMap[dpid] : null;
+    const netVal = faVal - (dr ? dr.val : 0);
+    const drProj = dr ? _wcProjLookup(feed, dr) : null;
+    const netProj = (faProj != null && drProj != null) ? (faProj - drProj) : faProj;
+    const warn = dr && dr.protected ? `<div style="margin-top:4px;color:var(--red2);font-weight:700">Heads up: ${_pfEsc(dr.name)} is marked ${dr.tag}.</div>` : '';
+    el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <span style="color:var(--muted)">Net impact</span>
+      <span style="font-family:var(--font-mono);font-weight:700;color:${netVal>=0?'var(--rb)':'var(--red2)'}">${netVal>=0?'+':''}${netVal.toLocaleString()} val${netProj!=null?` · ${netProj>=0?'+':''}${netProj.toFixed(1)} proj`:''}</span>
+    </div>${warn}`;
+  };
+
   pfLcModal({
-    title: 'Claim ' + playerName + '?',
-    subtitle: budget > 0 ? `${_pfEsc(d.lg.name)} · $${faabLeft} FAAB remaining` : _pfEsc(d.lg.name),
+    title: 'Claim ' + _pfEsc(playerName) + '?',
+    subtitle: faab.hasFaab
+      ? `${_pfEsc(d.lg.name)} · $${faab.faabLeft}/$${faab.budget} FAAB remaining`
+      : `${_pfEsc(d.lg.name)} · Waiver priority`,
     bodyHtml: `
       <div style="display:flex;flex-direction:column;gap:12px">
-        ${budget > 0 ? `<label style="font-size:12.5px;font-weight:600">FAAB bid
-          <input id="wc-bid" type="number" min="0" max="${faabLeft}" value="0" style="display:block;width:100%;margin-top:5px;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:13px">
+        ${faab.hasFaab ? `<label style="font-size:12.5px;font-weight:600;color:var(--text)">FAAB bid
+          <input id="wc-bid" type="number" min="0" max="${faab.faabLeft}" value="0" style="display:block;width:100%;margin-top:5px;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:13px">
+          ${presetsHtml}
         </label>` : ''}
-        <label style="font-size:12.5px;font-weight:600">Drop ${mustDrop?'<span style="color:var(--qb)">(required — roster is full)</span>':'(optional)'}
-          <select id="wc-drop" style="display:block;width:100%;margin-top:5px;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:13px">
-            ${mustDrop?'':'<option value="">No drop</option>'}
-            ${drops.map(p=>`<option value="${p.pid}">${_pfEsc(p.name)} · ${p.val.toLocaleString()}</option>`).join('')}
+        <label style="font-size:12.5px;font-weight:600;color:var(--text)">Drop ${mustDrop?'<span style="color:var(--qb)">(required — roster is full)</span>':'(optional — open spot available)'}
+          <select id="wc-drop" onchange="window._wcUpdateClaimPreview()" style="display:block;width:100%;margin-top:5px;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:13px">
+            ${mustDrop?'':'<option value="">No drop (use open spot)</option>'}
+            ${drops.map(p=>`<option value="${p.pid}">${_pfEsc(p.name)}${p.pos?' ('+p.pos+')':''} · ${p.val.toLocaleString()}${p.tag?' · '+p.tag:''}</option>`).join('')}
           </select>
         </label>
+        <div id="wc-claim-prev" style="padding:9px 11px;border-radius:9px;background:var(--s2);border:1px solid var(--border);font-size:12px"></div>
       </div>`,
     confirmLabel: 'Submit claim',
     note: 'This submits a real waiver claim in Sleeper. It processes on your league\'s normal waiver schedule; you can cancel it in Sleeper before it runs.',
     onConfirm: async () => {
       let bid = 0;
-      if(budget > 0){
+      if(faab.hasFaab){
         bid = parseInt((document.getElementById('wc-bid')||{}).value||'0', 10);
-        if(isNaN(bid) || bid < 0 || bid > faabLeft) throw new Error(`Bid must be between $0 and $${faabLeft}.`);
+        if(isNaN(bid) || bid < 0 || bid > faab.faabLeft) throw new Error(`Bid must be between $0 and $${faab.faabLeft}.`);
       }
       const dropPid = (document.getElementById('wc-drop')||{}).value || '';
       if(mustDrop && !dropPid) throw new Error('Select a player to drop — your roster is full.');
@@ -26872,13 +27892,14 @@ async function wcClaimModal(lid, playerName){
       const dropsMap = {}; if(dropPid) dropsMap[dropPid] = d.myRosterId;
       await VaultSleeper.submitWaiverClaim({
         leagueId: lid, rosterId: d.myRosterId,
-        adds, drops: dropsMap, settings: budget > 0 ? { waiver_bid: bid } : {}
+        adds, drops: dropsMap, settings: faab.hasFaab ? { waiver_bid: bid } : {}
       });
       pfMarkRosterDirty(lid);
       delete window._wcCache[lid];
       setTimeout(()=>renderWaiverCommand(true), 600);
     }
   });
+  setTimeout(()=>{ try { window._wcUpdateClaimPreview(); } catch(e){} }, 0);
 }
 try { window.wcClaimModal = wcClaimModal; } catch(e){}
 
@@ -27851,7 +28872,7 @@ async function renderPortfolio() {
   if (typeof fcLoaded !== 'undefined' && !fcLoaded && !(typeof fcLoading !== 'undefined' && fcLoading) && typeof fetchFantasyCalc === 'function') {
     preTasks.push(fetchFantasyCalc().catch(()=>{}));
   }
-  if (typeof raLoaded !== 'undefined' && !raLoaded && typeof fcLoaded !== 'undefined' && !fcLoaded && typeof fetchRosterAudit === 'function') {
+  if (typeof raLoaded !== 'undefined' && !raLoaded && ((typeof valueSource !== 'undefined' && valueSource === 'ra') || (typeof fcLoaded !== 'undefined' && !fcLoaded)) && typeof fetchRosterAudit === 'function') {
     preTasks.push(fetchRosterAudit().catch(()=>{}));
   }
   if (activeLeagues.some(l => _isDynastyLeague(l)) && window.VaultTradeMarket && VaultTradeMarket.load) {
@@ -27861,7 +28882,9 @@ async function renderPortfolio() {
     preTasks.push(_tcWarmBuckets(activeLeagues.map(lg => ({ lg })), 2500).catch(()=>{}));
   }
   if (typeof _pfEnsureProjections === 'function') {
-    preTasks.push(_pfEnsureProjections().catch(()=>{}));
+    const _forceProj = !!window._pfForceRefresh;
+    window._pfForceRefresh = false;
+    preTasks.push(_pfEnsureProjections(_forceProj).catch(()=>{}));
   }
   if (window._pfNflWeek == null) {
     preTasks.push(
@@ -35557,7 +36580,7 @@ window.VaultGradeCal = (function () {
     const sl = document.getElementById('sl-overview');
     if (sl && !document.getElementById('sl-lineup')) {
       const b = document.createElement('button');
-      b.id = 'sl-lineup'; b.className = 'sidebar-link'; b.setAttribute('onclick', "showPage('lineup')");
+      b.id = 'sl-lineup'; b.className = 'sidebar-link'; b.setAttribute('onclick', "showPage('portfolio');if(typeof pfSetView==='function')pfSetView('lineup')");
       b.innerHTML = `<span>${reIcon('bolt',{size:16})}</span><span>Lineup Command</span>`;
       sl.parentNode.insertBefore(b, sl.nextSibling);
     }
@@ -35576,7 +36599,7 @@ window.VaultGradeCal = (function () {
       if (firstBtn) {
         const b = document.createElement('button');
         b.className = 'lc-injected';
-        b.setAttribute('onclick', "closeMoreSheet();showPage('lineup')");
+        b.setAttribute('onclick', "closeMoreSheet();showPage('portfolio');if(typeof pfSetView==='function')pfSetView('lineup')");
         b.setAttribute('style', 'display:flex;align-items:center;gap:14px;padding:14px 16px;background:transparent;border:none;border-radius:10px;color:var(--text);font-family:var(--font-sans);font-size:15px;cursor:pointer;text-align:left;min-height:52px');
         b.innerHTML = `<span>${reIcon('bolt',{size:19})}</span><span style="font-weight:600">Lineup Command</span>`;
         firstBtn.parentNode.insertBefore(b, firstBtn);
@@ -56164,20 +57187,22 @@ function _ssProj(name, pos, pid){
 }
 const _SS_SLOT_ELIG={
   QB:['QB'],RB:['RB'],WR:['WR'],TE:['TE'],K:['K'],DEF:['DEF','DST'],DST:['DEF','DST'],
+  DL:['DL','DE','DT'],DE:['DL','DE'],DT:['DL','DT'],LB:['LB','OLB','ILB'],DB:['DB','CB','S','SS','FS'],CB:['DB','CB'],S:['DB','S','SS','FS'],
+  IDP_FLEX:['DL','LB','DB','DE','DT','CB','S','SS','FS','OLB','ILB'],
   FLEX:['RB','WR','TE'],WRRB_FLEX:['RB','WR'],REC_FLEX:['WR','TE'],
   SUPER_FLEX:['QB','RB','WR','TE'],WRRB_WRT:['RB','WR','TE'],
+  WRRB_IDP:['RB','WR','DL','LB','DB']
 };
 function _ssStartSlots(){
   const rp=_ssLeagueInfo?.roster_positions||_ssLeagueInfo?.settings?.roster_positions||[];
   const slots=rp.filter(s=>s!=='BN'&&s!=='IR'&&s!=='TAXI');
   return slots.length?slots:['QB','RB','RB','WR','WR','WR','TE','FLEX','FLEX'];
 }
-// greedily fill a league's starting slots with the highest-projected eligible
-// players. PURE + LEAGUE-AGNOSTIC: pass the roster's player ids, the league's
-// roster_positions, and (optional) lookup fns. Returns the ordered `starters`
-// array ready to push to Sleeper (empty slots => "0"), the per-slot detail, the
-// projected total, and the projection basis. Used both by the active-league
-// optimizer and the multi-league Portfolio "Lineup Command" view.
+// Exact maximum-weight bipartite matching for a league's starting slots.
+// PURE + LEAGUE-AGNOSTIC: handles overlapping flex rules (WRRB_FLEX + REC_FLEX +
+// FLEX + SUPER_FLEX + IDP), pins locked starters (opts.lockedPids), penalizes
+// OUT/IR/Doubtful/inactive players (opts.outPids), and tie-breaks toward current
+// starters so identical scores never trigger unnecessary churn.
 function optimalStartersFor(rosterPlayers, rosterPositions, opts){
   opts = opts || {};
   const posFn = opts.posFn || (typeof _ssPos==='function' ? _ssPos : null);
@@ -56185,43 +57210,141 @@ function optimalStartersFor(rosterPlayers, rosterPositions, opts){
   const pidToName = opts.pidToName || (typeof globalPidToName!=='undefined' ? globalPidToName : {});
   const slots = (rosterPositions||[]).filter(s=>s!=='BN'&&s!=='IR'&&s!=='TAXI');
   if(!slots.length || !posFn || !projFn) return {starters:[], slots:[], total:0, basis:'proj'};
-  const pool = [...(rosterPlayers||[])].map(String).map(pid=>{
+
+  const curStarters = Array.isArray(opts.currentStarters) ? opts.currentStarters.map(String) : [];
+  const curStarterSet = new Set(curStarters.filter(p => p && p !== '0'));
+  const lockedPids = opts.lockedPids instanceof Set ? opts.lockedPids : new Set();
+  const outPids = opts.outPids instanceof Set ? opts.outPids : new Set();
+  const startableSet = new Set((rosterPlayers||[]).map(String));
+
+  // Build candidate pool
+  const pool = [...new Set((rosterPlayers||[]).map(String).filter(p => p && p !== '0'))].map(pid=>{
     const name = pidToName[pid];
-    // Resolve position by pid FIRST (pass it through), then by name. Kickers and
-    // defenses only resolve by pid — dropping them here empties their slot, which
-    // pushes the "optimal" total BELOW the current lineup and masks real upgrades.
     const pos = posFn(name, pid); if(!pos) return null;
     if(!name && !pos) return null;
     const pr = projFn(name, pos, pid) || {};
-    return {pid, name:name||pid, pos, proj:pr.pts||0, basis:pr.basis, used:false};
+    const rawPts = Number.isFinite(pr.pts) ? pr.pts : 0;
+    const isOut = outPids.has(pid);
+    return { pid, name:name||pid, pos, proj: isOut ? 0 : rawPts, rawPts, isOut, basis:pr.basis||'proj' };
   }).filter(Boolean);
-  const curStarters = Array.isArray(opts.currentStarters) ? opts.currentStarters.map(String) : [];
-  const startableSet = new Set((rosterPlayers||[]).map(String));
-  // fill most-restrictive slots first so flex/superflex don't steal a needed specialist
-  const order = slots.map((s,i)=>({s,i})).sort((a,b)=>(_SS_SLOT_ELIG[a.s]||[a.s]).length-(_SS_SLOT_ELIG[b.s]||[b.s]).length);
+  const poolByPid = new Map(pool.map(p => [p.pid, p]));
+
   const filled = new Array(slots.length).fill(null);
-  const usedPids = new Set();
-  order.forEach(({s,i})=>{
-    const elig = _SS_SLOT_ELIG[s]||[s];
-    const pick = pool.filter(p=>!p.used&&elig.includes(p.pos)).sort((a,b)=>b.proj-a.proj)[0];
-    if(pick){ pick.used=true; usedPids.add(pick.pid); filled[i]={slot:s, pid:pick.pid, name:pick.name, pos:pick.pos, proj:pick.proj, basis:pick.basis}; }
-    else {
-      // Preserve current starter (e.g. IDP or bye-week K/DEF) rather than wiping the slot to '0'
+  const pinnedPids = new Set();
+
+  // 1) Pin locked current starters to their exact current slots (games already kicked off)
+  slots.forEach((s, i) => {
+    const curPid = curStarters[i];
+    if(curPid && curPid !== '0' && lockedPids.has(curPid) && startableSet.has(curPid) && !pinnedPids.has(curPid)){
+      pinnedPids.add(curPid);
+      const p = poolByPid.get(curPid);
+      const nm = (p && p.name) || pidToName[curPid] || curPid;
+      const pos = (p && p.pos) || posFn(nm, curPid) || s;
+      const pts = p ? p.proj : ((projFn(nm, pos, curPid)||{}).pts || 0);
+      filled[i] = { slot:s, pid:curPid, name:nm, pos, proj:pts, basis:(p&&p.basis)||'proj', locked:true };
+    }
+  });
+
+  // 2) Exact maximum-weight bipartite matching (Hungarian algorithm) on open slots × unlocked players
+  const openSlots = [];
+  slots.forEach((s, i) => { if(!filled[i]) openSlots.push({ s, i, elig: _SS_SLOT_ELIG[s] || [s] }); });
+  const freePool = pool.filter(p => !pinnedPids.has(p.pid) && !lockedPids.has(p.pid));
+
+  if(openSlots.length && freePool.length){
+    const nS = openSlots.length;
+    const nP = freePool.length;
+    // Pad columns with nS dummy "leave empty" columns so every slot can stay unassigned if no eligible player exists
+    const cols = nP + nS;
+    const NEG_INF = -1e9;
+    const SCALE = 10000; // integer weights for deterministic precision
+    const BASE_FILL = 500; // prefer filling a valid slot with a healthy 0-pt player over leaving it empty, unless OUT
+    // Hungarian minimizes cost, so cost = -weight
+    const cost = Array.from({ length: nS + 1 }, () => new Array(cols + 1).fill(0));
+    for(let r = 1; r <= nS; r++){
+      const sl = openSlots[r - 1];
+      for(let c = 1; c <= nP; c++){
+        const p = freePool[c - 1];
+        if(sl.elig.includes(p.pos)){
+          // Out/IR players get negative preference so any healthy eligible player beats them (and empty slot beats OUT if needed)
+          const w = p.isOut
+            ? (-200 + (curStarterSet.has(p.pid) ? 1 : 0))
+            : (Math.round(p.proj * SCALE) + BASE_FILL * SCALE + (curStarterSet.has(p.pid) ? 2 : 0) + (curStarters[sl.i] === p.pid ? 1 : 0));
+          cost[r][c] = -w;
+        } else {
+          cost[r][c] = -NEG_INF;
+        }
+      }
+      for(let c = nP + 1; c <= cols; c++){
+        cost[r][c] = 0; // empty slot weight = 0
+      }
+    }
+    const u = new Array(nS + 1).fill(0);
+    const v = new Array(cols + 1).fill(0);
+    const pMatch = new Array(cols + 1).fill(0);
+    const way = new Array(cols + 1).fill(0);
+    for(let i = 1; i <= nS; i++){
+      pMatch[0] = i;
+      let j0 = 0;
+      const minv = new Array(cols + 1).fill(Infinity);
+      const used = new Array(cols + 1).fill(false);
+      do {
+        used[j0] = true;
+        const i0 = pMatch[j0];
+        let delta = Infinity, j1 = 0;
+        for(let j = 1; j <= cols; j++){
+          if(!used[j]){
+            const cur = cost[i0][j] - u[i0] - v[j];
+            if(cur < minv[j]){ minv[j] = cur; way[j] = j0; }
+            if(minv[j] < delta){ delta = minv[j]; j1 = j; }
+          }
+        }
+        for(let j = 0; j <= cols; j++){
+          if(used[j]){ u[pMatch[j]] += delta; v[j] -= delta; }
+          else minv[j] -= delta;
+        }
+        j0 = j1;
+      } while(pMatch[j0] !== 0);
+      do {
+        const j1 = way[j0];
+        pMatch[j0] = pMatch[j1];
+        j0 = j1;
+      } while(j0 !== 0);
+    }
+    const usedPids = new Set(pinnedPids);
+    for(let c = 1; c <= nP; c++){
+      const r = pMatch[c];
+      if(r > 0 && r <= nS){
+        const sl = openSlots[r - 1];
+        const pl = freePool[c - 1];
+        if(sl.elig.includes(pl.pos)){
+          usedPids.add(pl.pid);
+          filled[sl.i] = { slot:sl.s, pid:pl.pid, name:pl.name, pos:pl.pos, proj:pl.proj, basis:pl.basis, isOut:pl.isOut };
+        }
+      }
+    }
+    // Preserve current starter in any remaining unmatched slot (e.g., unknown IDP position) rather than wiping to '0'
+    openSlots.forEach(({ s, i }) => {
+      if(filled[i]) return;
       const curPid = curStarters[i];
       if(curPid && curPid !== '0' && startableSet.has(curPid) && !usedPids.has(curPid)){
         usedPids.add(curPid);
         const nm = pidToName[curPid] || curPid;
         const pos = posFn(nm, curPid) || s;
         const pr = projFn(nm, pos, curPid) || {};
-        filled[i]={slot:s, pid:curPid, name:nm, pos, proj:pr.pts||0, basis:pr.basis||'proj'};
+        filled[i] = { slot:s, pid:curPid, name:nm, pos, proj:pr.pts||0, basis:pr.basis||'proj' };
       } else {
-        filled[i]={slot:s, pid:null, name:null, pos:null, proj:0};
+        filled[i] = { slot:s, pid:null, name:null, pos:null, proj:0 };
       }
-    }
-  });
-  const total = filled.reduce((sum,p)=>sum+(p.proj||0),0);
-  const basis = pool.some(p=>p.basis==='sleeper')?'sleeper':pool.some(p=>p.basis==='l4w')?'l4w':'proj';
-  const starters = filled.map(f=>f.pid||'0');
+    });
+  } else {
+    slots.forEach((s, i) => {
+      if(!filled[i]) filled[i] = { slot:s, pid:null, name:null, pos:null, proj:0 };
+    });
+  }
+
+  const total = filled.reduce((sum,p)=>sum+(p && Number.isFinite(p.proj) ? p.proj : 0),0);
+  const basis = pool.some(p=>p.basis==='sleeper')?'sleeper':pool.some(p=>p.basis==='market')?'market':pool.some(p=>p.basis==='consensus')?'consensus':pool.some(p=>p.basis==='l4w')?'l4w':'proj';
+  const starters = filled.map(f=>(f && f.pid) || '0');
   return {starters, slots:filled, total, basis};
 }
 // Active-league wrapper — preserves the original signature/behavior.
@@ -59987,7 +61110,7 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=8"></script>
+<script src="/football-sidebar.js?v=9"></script>
 <script src="/auth/vault-product-menu.js?v=14" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */
@@ -60079,7 +61202,8 @@ function vpLpSkip(){
 .pf-bar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pf-qbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border-radius:9px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-sans);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background 120ms ease,color 120ms ease,border-color 120ms ease}
 .pf-qbtn:hover{background:var(--s3);color:var(--text);border-color:var(--border3)}
-.pf-bar .ovc-dd{position:relative}
+.pf-bar .ovc-dd{position:relative;flex:0 0 auto}
+.pf-bar .ovc-ddbtn{width:auto;white-space:nowrap}
 
 /* Hero filter group & tier labels */
 .pf-hero-filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -60139,6 +61263,9 @@ function vpLpSkip(){
   #page-portfolio:not(.pf-subview) #pf-cmd-bar{display:none!important}
   #page-portfolio.pf-subview #pf-cmd-bar{display:block!important;margin-bottom:12px}
   #page-portfolio.pf-subview .pf-bar{padding:8px 10px 8px 46px;gap:8px;margin-bottom:12px}
+  #page-portfolio.pf-subview .pf-bar-right{gap:6px;width:100%}
+  #page-portfolio.pf-subview .pf-bar-right .ovc-ddbtn,
+  #page-portfolio.pf-subview .pf-bar-right .pf-qbtn{padding:6px 9px;font-size:11.5px}
   #page-portfolio .pfhig-navtop{padding-left:48px}
   .pfhig-acts{display:flex;gap:8px;margin-top:10px}
   .pfhig-actbtn{flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-sans);font-size:12px;font-weight:650;cursor:pointer;text-align:center}

@@ -41,7 +41,7 @@
  var SUBS=[
   {after:'overview',id:'matchup',label:'Matchup',ic:'grid',par:'overview',src:'.lc-mt-item[data-dynview="matchup"]',hideUnlessSrc:1},
   {after:'overview',id:'compare',label:'Lineup Compare',ic:'swap',page:'compare'},
-  {after:'portfolio',id:'lineup',label:'Lineup Command',ic:'bolt',page:'lineup'},
+  {after:'portfolio',id:'lineup',label:'Lineup Command',ic:'bolt',par:'portfolio',src:'.lc-mt-item[data-pfview="lineup"]'},
   {after:'portfolio',id:'trades',label:'Trade Center',ic:'swap',par:'portfolio',src:'.lc-mt-item[data-pfview="trades"]'},
   {after:'portfolio',id:'waivers',label:'Waiver Command',ic:'target',par:'portfolio',src:'.lc-mt-item[data-pfview="waivers"]'},
   {after:'portfolio',id:'taxi',label:'Taxi Manager',ic:'box',par:'portfolio',src:'.lc-mt-item[data-pfview="taxi"]'},
@@ -62,6 +62,10 @@
   anchor.insertAdjacentElement('afterend',b); lastAfter[d.after]=b; d.el=b;
   b.addEventListener('click',function(){
    if(d.page){ if(typeof showPage==='function') showPage(d.page); }
+   else if(d.par==='portfolio' && typeof showPage==='function' && typeof pfSetView==='function'){
+    showPage('portfolio');
+    pfSetView(d.id);
+   }
    else {
     var tries=0; (function go(){var t=document.querySelector(d.src); if(t){t.click()} else if(tries++<20) setTimeout(go,150); else if(typeof showPage==='function') showPage(d.par)})();
    }
@@ -100,6 +104,7 @@
   if(d.page){ var pg=document.getElementById('page-'+d.page); return !!(pg&&pg.classList.contains('on')); }
   var par=document.getElementById('page-'+d.par), src=document.querySelector(d.src);
   if(d.id==='matchup') return !!(par&&par.classList.contains('on')&&window._rdvForceMatchup);
+  if(d.par==='portfolio') return !!(par&&par.classList.contains('on')&&window._pfView===d.id);
   return !!(par&&par.classList.contains('on')&&src&&src.classList.contains('active'));
  }
  window._sbSetActive=setActive;
