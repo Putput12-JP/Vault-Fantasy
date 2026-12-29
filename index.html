@@ -3234,8 +3234,8 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
    ════════════════════════════════════════════════════════════════ */
 
 #page-teams{
-  --green:var(--rb); --faint:#566479;
-  --lh-sky:#4d86f0;
+  --green:var(--rb); --faint:var(--muted);
+  --lh-sky:var(--accent2);
   /* radius comes from the global --radius-* scale */
 }
 
@@ -3247,10 +3247,10 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-tabsel-chev{ width:18px; height:18px; color:var(--muted); transition:transform .2s; flex-shrink:0; }
 .lh-tabsel.open .lh-tabsel-chev{ transform:rotate(180deg); }
 .lh-tabsel-backdrop{ position:fixed; inset:0; z-index:40; }
-.lh-tabsel-menu{ position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:41; background:rgba(19,29,48,0.98); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--border3); border-radius:13px; padding:6px; box-shadow:0 24px 60px -18px rgba(0,0,0,0.75); display:flex; flex-direction:column; gap:2px; }
+.lh-tabsel-menu{ position:absolute; left:0; right:0; top:calc(100% + 6px); z-index:41; background:var(--s1); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); border:1px solid var(--border3); border-radius:13px; padding:6px; box-shadow:0 20px 50px -16px rgba(0,0,0,0.42); display:flex; flex-direction:column; gap:2px; }
 .lh-tabsel-item{ display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; background:transparent; border:0; color:var(--text2); font-family:var(--font-sans); font-size:var(--t-body); font-weight:600; padding:12px 13px; border-radius:9px; text-align:left; cursor:pointer; transition:.12s; white-space:nowrap; }
-.lh-tabsel-item:hover{ background:var(--s4); color:var(--text); }
-.lh-tabsel-item.on{ background:color-mix(in srgb,var(--lh-sky) 16%,transparent); color:var(--text); }
+.lh-tabsel-item:hover{ background:var(--s3); color:var(--text); }
+.lh-tabsel-item.on{ background:color-mix(in srgb,var(--accent2) 16%,transparent); color:var(--text); }
 .lh-tabsel-tick{ width:16px; height:16px; color:var(--accent2); flex-shrink:0; }
 
 /* ── shared atoms ── */
@@ -3264,7 +3264,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-link:hover{ text-decoration:underline; }
 .lh-you{ font-family:var(--font-mono); font-size:var(--t-nano); font-weight:700; letter-spacing:.07em; color:#06101f; background:var(--accent2); padding:2px 6px; border-radius:4px; margin-left:8px; vertical-align:middle; }
 [data-theme="light"] .lh-you{ color:var(--on-primary); }
-.lh-av{ border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:var(--font-sans); font-weight:800; flex-shrink:0; color:#06101f; letter-spacing:-0.02em; overflow:hidden; }
+.lh-av{ border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:var(--font-sans); font-weight:800; flex-shrink:0; color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.35); letter-spacing:-0.02em; overflow:hidden; }
 .lh-av img{ width:100%; height:100%; object-fit:cover; }
 .lh-pos{ font-family:var(--font-mono); font-size:var(--t-nano); font-weight:700; padding:2px 6px; border-radius:4px; letter-spacing:.03em; white-space:nowrap; }
 .lh-delta{ font-family:var(--font-mono); font-weight:700; }
@@ -3298,7 +3298,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 
 .lh-grade{ font-family:var(--font-mono); font-size:var(--t-micro); font-weight:800; padding:3px 8px; border-radius:5px; letter-spacing:.03em; white-space:nowrap; }
 .lh-g-win{ color:var(--green); background:color-mix(in srgb,var(--green) 16%,transparent); }
-.lh-g-edge{ color:#9fe0c2; background:color-mix(in srgb,#9fe0c2 14%,transparent); }
+.lh-g-edge{ color:var(--accent2); background:color-mix(in srgb,var(--accent2) 15%,transparent); }
 .lh-g-fair{ color:var(--gold); background:color-mix(in srgb,var(--gold) 14%,transparent); }
 .lh-g-loss{ color:var(--red2); background:color-mix(in srgb,var(--red2) 15%,transparent); }
 
@@ -3339,7 +3339,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 
 .lh-snap-row{ display:flex; align-items:center; gap:11px; padding:9px 4px; border-top:1px solid var(--border); cursor:pointer; transition:.12s; }
 .lh-snap-row:first-child{ border-top:0; }
-.lh-snap-row:hover{ background:rgba(123,170,240,0.04); border-radius:8px; }
+.lh-snap-row:hover{ background:var(--s2); border-radius:8px; }
 .lh-snap-row.me{ background:color-mix(in srgb,var(--accent2) 8%,transparent); border-radius:8px; }
 .lh-snap-rk{ font-family:var(--font-mono); font-size:var(--t-body); font-weight:800; width:18px; text-align:center; }
 .lh-snap-name{ flex:1; font-size:var(--t-secondary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
@@ -3374,7 +3374,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-ovm-h{ font-family:var(--font-mono); font-size:var(--t-micro); font-weight:700; letter-spacing:.08em; margin-bottom:8px; }
 .lh-ovm-h.up{ color:var(--green); } .lh-ovm-h.down{ color:var(--red2); }
 .lh-ovm-row{ display:flex; align-items:center; gap:9px; padding:7px 2px; border-top:1px solid var(--border); cursor:pointer; }
-.lh-ovm-row:hover{ background:rgba(123,170,240,0.04); border-radius:7px; }
+.lh-ovm-row:hover{ background:var(--s2); border-radius:7px; }
 .lh-ovm-name{ flex:1; font-size:var(--t-secondary); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--text); }
 .lh-ovm-tr{ font-size:var(--t-label); width:54px; text-align:right; }
 
@@ -3386,9 +3386,8 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-pod-1{ background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 12%,var(--s2)),var(--s1)); border-color:color-mix(in srgb,var(--gold) 36%,transparent); box-shadow:0 18px 50px -22px color-mix(in srgb,var(--gold) 50%,transparent); }
 .lh-pod.me{ border-color:color-mix(in srgb,var(--accent2) 45%,transparent); }
 .lh-pod-place{ font-size:16px; margin-bottom:2px; }
-/* Medal colours are semantic (real gold/silver/bronze), so they're pinned hex —
-   var(--gold) is repurposed as the accent in vapor/onyx and would render blue. */
-.lh-pod.gold .lh-pod-place{ color:#f5c842; } .lh-pod.silver .lh-pod-place{ color:#cdd6e4; } .lh-pod.bronze .lh-pod-place{ color:#d8a06a; }
+/* Medal colours are semantic (gold/silver/bronze) with Light-safe silver */
+.lh-pod.gold .lh-pod-place{ color:#d4a017; } .lh-pod.silver .lh-pod-place{ color:var(--text2); } .lh-pod.bronze .lh-pod-place{ color:#b87333; }
 .lh-pod-name{ font-size:var(--t-body); font-weight:800; letter-spacing:-0.02em; margin-top:11px; color:var(--text); }
 .lh-pod-1 .lh-pod-name{ font-size:var(--t-h2); }
 .lh-pod-owner{ font-family:var(--font-mono); font-size:var(--t-micro); color:var(--muted); margin-top:3px; }
@@ -3479,7 +3478,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-txsum-l{ font-size:var(--t-label); color:var(--muted); margin-top:3px; }
 .lh-tx-filters{ display:flex; gap:7px; margin-bottom:15px; flex-wrap:wrap; }
 .lh-chip{ border:1px solid var(--border2); background:var(--s2); color:var(--muted); font-family:var(--font-sans); font-size:var(--t-secondary); font-weight:600; padding:8px 14px; border-radius:9px; cursor:pointer; transition:.15s; white-space:nowrap; }
-.lh-chip.on{ background:var(--lh-sky); color:#fff; border-color:transparent; }
+.lh-chip.on{ background:var(--accent2); color:var(--on-primary, #06101f); border-color:transparent; }
 .lh-chip:hover:not(.on){ color:var(--text); border-color:var(--border3); }
 .lh-tx-feed{ display:flex; flex-direction:column; gap:11px; }
 .lh-tx{ background:var(--s1); border:1px solid var(--border); border-radius:var(--radius-lg); }
@@ -3487,7 +3486,7 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
 .lh-tx-type{ font-family:var(--font-mono); font-size:var(--t-micro); font-weight:700; letter-spacing:.08em; padding:4px 9px; border-radius:6px; white-space:nowrap; }
 .lh-tx-type.trade{ color:var(--accent2); background:color-mix(in srgb,var(--accent2) 13%,transparent); }
 .lh-tx-type.waiver{ color:var(--gold); background:color-mix(in srgb,var(--gold) 13%,transparent); }
-.lh-tx-type.fa{ color:#b388ff; background:color-mix(in srgb,#b388ff 14%,transparent); }
+.lh-tx-type.fa{ color:var(--wr); background:color-mix(in srgb,var(--wr) 14%,transparent); }
 .lh-tx-date{ font-family:var(--font-mono); font-size:var(--t-micro); color:var(--faint); }
 .lh-tx-sides{ display:flex; align-items:stretch; padding:14px 16px; }
 .lh-tx-side{ flex:1; min-width:0; }
@@ -6262,6 +6261,7 @@ function pgsOpen(name, pos, team){
       <button class="lr-tab" id="teams-tab-pr" onclick="setTeamsTab('pr')">Power Rankings</button>
       <button class="lr-tab" id="teams-tab-st" onclick="setTeamsTab('st')">Standings</button>
       <button class="lr-tab" id="teams-tab-po" onclick="setTeamsTab('po')">Playoff Odds</button>
+      <button class="lr-tab" id="teams-tab-cmp" onclick="setTeamsTab('cmp')">Compare</button>
       <button class="lr-tab" id="teams-tab-tx" onclick="setTeamsTab('tx')">Transactions</button>
       <button class="lr-tab" id="teams-tab-mv" onclick="setTeamsTab('mv')">Movers</button>
       <button class="lr-tab" id="teams-tab-gr" onclick="setTeamsTab('gr')">Grades</button>
@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T15:30', tag:'New', title:'League Analyzer refresh: Compare tab, Power Standings, Window Map & fixes', items:['Added a new Compare tab inside League Analyzer to put any two teams side by side with a Tale of the Tape breakdown, Starting Lineup head-to-head comparison, and automatic Complementary Trade Fit callouts.','Upgraded Power Rankings with clickable top-3 podium cards, an interactive Value by Position stacked bar chart (filter by QB, RB, WR, TE, Picks, or Starters vs. Bench), and a clickable 2×2 League Window Map (or Roster Depth Map in redraft leagues).','Upgraded Standings with weekly All-Play records, Expected Wins (xW), Luck tags (Lucky / Robbed), Max PF, Lineup Efficiency %, live playoff status badges, and a Dynasty Rookie Pick Order tracker (1.01–1.12) showing who owns traded 1st-round picks.','Overview now shows automated League Storylines (overperforming/underperforming teams, scoring leader, youngest roster, draft capital, deepest bench), custom league scoring pills (Superflex, TEP, 6pt Pass TD, League Median), and live 1,000-trial Playoff Odds synced across tabs.','Playoff Odds adds top callout cards (Best Scoring Team, Easiest/Hardest Remaining Schedule, or Title Favorite during playoffs) and pins the Team column on phones.','Transactions now shows only completed trades, waivers, and pickups in chronological order with real draft pick and FAAB pricing, and catches offseason Week 1 trades.','Fixed Light mode dropdown and badge contrast, added RosterAudit to the valuation switcher, included Taxi and K/DEF players on rosters, improved Yahoo & co-owner detection, and hid Dynasty-only metrics (age, future picks) on Redraft leagues.'] },
   { ts:'2026-12-29T14:25', tag:'Improved', title:'Device-adaptive full-width layouts with no side-to-side scrolling', items:['All Vault Football pages (My Team, Portfolio, League Analyzer, Lineup Command, Trade Calculator, Draft Vault, Research, Betting, Blueprints, Season Sim, and Rankings) now scale dynamically to your screen size — from phones and tablets up to 1760px on wide monitors.','Tightened Portfolio League Breakdown and Playoff Odds column spacing and kept headers on one line so all 11 columns fit cleanly on laptops and desktops without horizontal scrolling.'] },
   { ts:'2026-12-29T14:00', tag:'New', title:'Playoff Odds simulator, live playoff payouts, lineup optimal badge & theme fixes', items:['Added a new Playoff Odds tab in League Analyzer powered by a 1,000-trial simulator using your real schedule and playoff bracket — click any matchup to test What-If outcomes and see instant playoff, bye, finals, and title probability deltas.','Portfolio League Breakdown now updates grades and ranks dynamically through the season, adds a sortable Playoffs column (Champion, Finals, Alive, Eliminated, or Missed), and calculates Projected Cash only for teams still in the money using live or projected playoff scores.','My Team Overview now shows a quick Optimal badge on your Starting Lineup — or tells you how many points are left on your bench with a one-click jump to fix it in Lineup Command.','Season Outlook now switches to real season stats (Record, Points For, Points Against, Diff, and playoff status) once games start, fixes league-median week counts, and centers the Points For / Points Against / Diff values cleanly.','Lineup Command now stays synced with live Sleeper rosters, matchups, and injury tags (no stale cache) with a live sync indicator and automatic refresh.','Fixed theme colors on the My Team Record card, Roster search bar, and League Analyzer top overview card so they match Onyx, Vapor, and Light themes.'] },
   { ts:'2026-12-28T23:00', tag:'Improved', title:'Portfolio refresh: command bar, positional breakdown, player exposure & fixes', items:['Added a top command bar across Portfolio with one-tap Overview, Lineup, Trades, Waivers, and Taxi tabs, a live valuation switcher (Market, RosterAudit, or your own rankings), Manage Leagues, and Sync.','Added Average Rank, Percentile, and Contender / Fringe / Rebuilder tags across your leagues, plus a collapsible Positional Breakdown card showing your value share and average league rank for QB, RB, WR, TE, and Draft Capital (PK).','Upgraded Player Exposure with proportional share bars, exposure percentages, positional rank badges, Shares vs. Value sorting, SF / 1QB and position filters, and an inline Trade button on every row.','Brought mobile Portfolio to full parity with Manage Leagues, Sync, sub-view tabs, positional strength, searchable exposure, and clean menu button spacing.','Fixed the My Team roster search bar styling in Onyx theme, league row navigation, real future draft pick pricing across dynasty leagues, Waiver free-agent ID matching, Trade Center 3-team totals and counter pre-fill, Taxi squad starter warnings, and finance preset rounding.'] },
@@ -16264,7 +16265,7 @@ function showPage(p, opts){
     // Respect the global Market/Mine preference on the League tab.
     _applySrc(valueSrcPref);
     const src = valueSource;
-    const loaded = src==='fc' ? fcLoaded : raLoaded;
+    const loaded = src==='ra' ? raLoaded : fcLoaded;
     // Reset to Overview on every navigation, but STATE-ONLY: renderTeams below is
     // the single paint. Doing both setTeamsTab('ov') and renderTeams() rendered
     // the Overview twice back-to-back — the League-tab flash.
@@ -16272,10 +16273,10 @@ function showPage(p, opts){
     if(!loaded){
       // Values not in yet: show a skeleton, kick the fetch, render once it lands.
       const _prEl = document.getElementById('power-rankings'); if(_prEl) _prEl.innerHTML = skelRows(4);
-      (src==='fc' ? fetchFantasyCalc() : fetchRosterAudit());
+      (src==='ra' ? fetchRosterAudit() : fetchFantasyCalc());
       let _tries=0;
       const _t=setInterval(()=>{ _tries++;
-        const ok = (valueSource==='fc'?fcLoaded:raLoaded);
+        const ok = (valueSource==='ra'?raLoaded:fcLoaded);
         if(ok || _tries>40){ clearInterval(_t); try{ renderTeams(); }catch(e){} }
       },250);
     } else {
@@ -20194,19 +20195,13 @@ function setLeagueSrc(src){
   setSrcPref(src);
   _syncSrcUI(src);
   setValueSource(src);                 // sets valueSource + re-renders teams/list
-  try{ renderTeams(); }catch(e){}
   try{ if(document.getElementById('page-overview')?.classList.contains('on')) renderOverview(); }catch(e){}
   try{ if(document.getElementById('page-portfolio')?.classList.contains('on') && typeof renderPortfolio==='function') renderPortfolio(); }catch(e){}
 }
 
 // ── League Analyzer value-source dropdown ──────────────────────────────
-// Market (FantasyCalc consensus) plus one option per My Rankings profile, each
-// shown by its own name. Selecting a profile makes it the globally-active set
-// (MyRankings.setActive re-points every "Mine" surface) and flips the source to
-// 'my'. Rebuilt from _syncSrcUI (every nav) and whenever profiles change.
+// Market (FantasyCalc consensus), RosterAudit, plus one option per My Rankings profile.
 function _lrEscHtml(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
-// srcOverride is passed by _syncSrcUI, which fires BEFORE setValueSource updates
-// the global valueSource — reading the global there would render one step behind.
 function lrRenderSrcDD(srcOverride){
   const dd = document.getElementById('lr-srcdd');
   if(!dd) return;
@@ -20214,10 +20209,13 @@ function lrRenderSrcDD(srcOverride){
   const profs = (window.MyRankings && MyRankings.list) ? MyRankings.list() : [];
   const actId = (window.MyRankings && MyRankings.activeId) ? MyRankings.activeId() : null;
   const mine  = (src==='my');
+  const isRa  = (src==='ra');
   const actProf = mine ? profs.find(p=>p.id===actId) : null;
-  const curLabel = mine ? (actProf ? actProf.name : 'Mine') : 'Market';
-  let opts = '<button class="ovc-opt'+(!mine?' on':'')+'" role="option" onclick="lrPickSrc(\'fc\')">'
-    +'<b>Market</b><small>FantasyCalc consensus</small></button>';
+  const curLabel = mine ? (actProf ? actProf.name : 'Mine') : (isRa ? 'RosterAudit' : 'Market');
+  let opts = '<button class="ovc-opt'+(src==='fc'?' on':'')+'" role="option" onclick="lrPickSrc(\'fc\')">'
+    +'<b>Market</b><small>FantasyCalc consensus</small></button>'
+    +'<button class="ovc-opt'+(isRa?' on':'')+'" role="option" onclick="lrPickSrc(\'ra\')">'
+    +'<b>RosterAudit</b><small>Vault dynasty model</small></button>';
   profs.forEach((p,i)=>{
     const on = mine && p.id===actId;
     const sub = i===0 ? 'Your rankings board' : 'Imported rankings';
@@ -20253,8 +20251,9 @@ function _ovcRow(mode){
   var profs = (window.MyRankings && MyRankings.list) ? MyRankings.list() : [];
   var actId = (window.MyRankings && MyRankings.activeId) ? MyRankings.activeId() : null;
   var actProf = mine ? profs.find(function(p){ return p.id===actId; }) : null;
-  var curLabel = mine ? (actProf ? actProf.name : 'Mine') : 'Market';
-  var opts = '<button class="ovc-opt'+(!mine?' on':'')+'" role="option" onclick="lrPickSrc(\'fc\')"><b>Market</b><small>FantasyCalc consensus</small></button>';
+  var curLabel = mine ? (actProf ? actProf.name : 'Mine') : (valueSource==='ra' ? 'RosterAudit' : 'Market');
+  var opts = '<button class="ovc-opt'+(valueSource==='fc'?' on':'')+'" role="option" onclick="lrPickSrc(\'fc\')"><b>Market</b><small>FantasyCalc consensus</small></button>'
+    +'<button class="ovc-opt'+(valueSource==='ra'?' on':'')+'" role="option" onclick="lrPickSrc(\'ra\')"><b>RosterAudit</b><small>Vault dynasty model</small></button>';
   profs.forEach(function(p,i){
     var on = mine && p.id===actId;
     var sub = i===0 ? 'Your rankings board' : 'Imported rankings';
@@ -20335,12 +20334,13 @@ async function getLeagueContext() {
   if (!lid) return null;
   const _lg = myTeamsData.find(l=>l.league_id===lid);
   if (_lg && vpPlat(_lg)==='espn') return await buildEspnContext(lid);
+  if (_lg && vpPlat(_lg)==='yahoo' && typeof buildYahooContext==='function') return await buildYahooContext(lid);
   if (_txLeagueId === lid && _rosterCache && _usersCache) {
     return { lid, rosters: _rosterCache, users: _usersCache };
   }
   const [rosters, users] = await Promise.all([
-    fetch(`https://api.sleeper.app/v1/league/${lid}/rosters`).then(r=>r.json()),
-    fetch(`https://api.sleeper.app/v1/league/${lid}/users`).then(r=>r.json()),
+    fetch(`https://api.sleeper.app/v1/league/${lid}/rosters`, { cache:'no-store' }).then(r=>r.json()),
+    fetch(`https://api.sleeper.app/v1/league/${lid}/users`, { cache:'no-store' }).then(r=>r.json()),
   ]);
   _rosterCache = rosters;
   _usersCache = users;
@@ -20741,7 +20741,7 @@ function renderDraftGrades() {
 
 function setTeamsTab(tab, skipRender) {
   teamsTab = tab;
-  ['ov','pr','mv','tx','st','po','gr'].forEach(t => document.getElementById(`teams-tab-${t}`)?.classList.toggle('on', t===tab));
+  ['ov','pr','mv','tx','st','po','cmp','gr'].forEach(t => document.getElementById(`teams-tab-${t}`)?.classList.toggle('on', t===tab));
   try { if (window.lhSyncTabsel) lhSyncTabsel(tab); } catch(e){}
 
   // power-rankings div is the CONTENT CONTAINER for ALL tabs
@@ -20759,18 +20759,29 @@ function setTeamsTab(tab, skipRender) {
   // renderTeams both painted the same view back-to-back, which is the flash.
   if (skipRender) return;
 
-  if (tab === 'ov')       lhRenderOverview();
-  else if (tab === 'pr')  renderTeams();
-  else if (tab === 'mv')  renderMovers();
-  else if (tab === 'tx')  renderTransactions();
-  else if (tab === 'st')  renderStandings();
-  else if (tab === 'po')  { if (typeof renderPlayoffOdds === 'function') renderPlayoffOdds(); }
-  else if (tab === 'gr')  renderDraftGrades();
+  if (tab === 'ov')        lhRenderOverview();
+  else if (tab === 'pr')   renderTeams();
+  else if (tab === 'mv')   renderMovers();
+  else if (tab === 'tx')   renderTransactions();
+  else if (tab === 'st')   renderStandings();
+  else if (tab === 'po')   { if (typeof renderPlayoffOdds === 'function') renderPlayoffOdds(); }
+  else if (tab === 'cmp')  { if (typeof renderLeagueCompare === 'function') renderLeagueCompare(); }
+  else if (tab === 'gr')   renderDraftGrades();
 }
 
 function refreshValues() {
-  if (valueSource === 'fc') { fcLoaded=false; fcLoading=false; fetchFantasyCalc(); }
-  else { raLoaded=false; raLoading=false; fetchRosterAudit(); }
+  try {
+    _txCache = null; _rosterCache = null; _usersCache = null; _txLeagueId = null;
+    window._lhPicksCache = {};
+    window._fcBuckets = {};
+    if (typeof _espnRawCache !== 'undefined') _espnRawCache = {};
+    if (typeof _yahooCtxCache !== 'undefined') _yahooCtxCache = {};
+    if (typeof window._lhInvalidateCaches === 'function') window._lhInvalidateCaches();
+    if (teamsLeagueId && typeof pfMarkRosterDirty === 'function') pfMarkRosterDirty(teamsLeagueId);
+  } catch(e){}
+  if (valueSource === 'ra') { raLoaded=false; raLoading=false; fetchRosterAudit(); }
+  else if (valueSource === 'my') { try { renderTeams(); } catch(e){} }
+  else { fcLoaded=false; fcLoading=false; fetchFantasyCalc(); }
 }
 
 async function _fcFetchJson(url, tries){
@@ -21489,70 +21500,84 @@ async function renderTeamsFromLeague(leagueId) {
     // context (not just the dynasty flag) is what lets _lgValOf — and through it
     // the Grades tab — price the same league the same way.
     const _lgObj = myTeamsData.find(l=>l.league_id===leagueId);
-    // "My team" owner id. ESPN rosters carry owner_id 'espn_owner_'+teamId and have
-    // no Sleeper myTeamsUserId, so match the ESPN team the user picked — otherwise
-    // isMe is never true and "Your power rank" / the YOU badge come up blank.
-    const _lgMyOwner = (_lgObj && typeof vpPlat==='function' && vpPlat(_lgObj)==='espn')
-      ? ('espn_owner_' + espnSelectedTeam(leagueId)) : myTeamsUserId;
+    const _plat = (_lgObj && typeof vpPlat==='function') ? vpPlat(_lgObj) : 'sleeper';
+    // Hide the Draft-only "All Teams" dropdown when viewing a connected league
+    const _tsSel = document.getElementById('teams-team-select');
+    if (_tsSel) _tsSel.style.display = 'none';
+    const _lgMyOwner = _plat === 'espn'
+      ? ('espn_owner_' + espnSelectedTeam(leagueId))
+      : _plat === 'yahoo'
+      ? (_lgObj?.my_team_key || '')
+      : myTeamsUserId;
     const _lgCtx = fcCtxForLeague(_lgObj);
     const _lgRedraft = _lgCtx ? !_lgCtx.dyn : false;
+    const _isTrueDynasty = !!(_lgObj && (_lgObj.settings?.type === 2 || (_lgObj.settings?.type == null && _lgCtx && _lgCtx.dyn && !/keeper/i.test(_lgObj.name||''))));
     window._lgValCtx = _lgCtx;
     window._lgValFmt = _lgRedraft ? 'redraft' : 'dynasty';   // kept: older call sites still read it
     if (_lgCtx) fcEnsureBucket(_lgCtx);                      // warm before the first paint
     const lgVal = (name) => _lgValOf(name);
 
-    // Dynasty draft-pick capital per roster. Picks are real dynasty assets, so
-    // the Power Rankings fold them into each team's total; redraft leagues carry
-    // no future picks and skip this. Cached per league for the session so
-    // re-opening the tab doesn't refetch traded_picks each time.
-    let _picksByRoster = {};
-    if (_lgCtx && _lgCtx.dyn){
+    // Dynasty draft-pick capital per roster — use _computeAllDynastyPicks (same engine as My Team & Portfolio)
+    // and strictly guard to Sleeper dynasty leagues so keeper/ESPN/Yahoo never fabricate picks.
+    let _dynPicksAll = null;
+    if (_isTrueDynasty && _plat === 'sleeper') {
       try { if (window.VaultTradeMarket && VaultTradeMarket.load) await VaultTradeMarket.load(); } catch(e){}
       window._lhPicksCache = window._lhPicksCache || {};
       const _pc = window._lhPicksCache[leagueId];
-      if (_pc && Date.now()-_pc.at < 5*60*1000){ _picksByRoster = _pc.picksByRoster; }
-      else {
-        const _nameByRoster = {};
-        (rosters||[]).forEach(r => { _nameByRoster[r.roster_id] = userMap[r.owner_id] || ('Team '+r.roster_id); });
-        _picksByRoster = await _tcOwnedPicksByRoster({ isDynasty:true, lg:_lgObj }, { rosters, nameByRoster:_nameByRoster }).catch(()=>({}));
-        window._lhPicksCache[leagueId] = { at:Date.now(), picksByRoster:_picksByRoster };
+      if (_pc && Date.now() - _pc.at < 5 * 60 * 1000) {
+        _dynPicksAll = _pc.data;
+      } else if (typeof _computeAllDynastyPicks === 'function') {
+        const drafts = await fetch(`https://api.sleeper.app/v1/league/${leagueId}/drafts`, { cache:'no-store' }).then(r=>r.ok?r.json():[]).catch(()=>[]);
+        const firstRid = rosters?.[0]?.roster_id ?? 1;
+        _dynPicksAll = await _computeAllDynastyPicks(leagueId, rosters, firstRid, _lgObj, drafts).catch(()=>null);
+        if (_dynPicksAll) window._lhPicksCache[leagueId] = { at: Date.now(), data: _dynPicksAll };
       }
     }
 
+    const _slotsList = (_lgObj?.roster_positions || _lgObj?.settings?.roster_positions || []).filter(s => s !== 'BN' && s !== 'IR' && s !== 'TAXI');
     const teamData = (rosters||[]).map((r, i) => {
       const ownerId = r.owner_id;
       const name = userMap[ownerId] || `Team ${i+1}`;
-      const isMe = ownerId === _lgMyOwner;
-      // Dedup by PID, Sleeper can list same player in both players[] and reserve[]
-      const playerIds = [...new Set([...(r.players||[]), ...(r.reserve||[])].map(String))];
-      const roster = playerIds.map(pid => {
-        const pidStr = String(pid);
-        const pname = globalPidToName[pidStr];
+      const isMe = !!(ownerId && ownerId === _lgMyOwner) || (_plat === 'sleeper' && Array.isArray(r.co_owners) && r.co_owners.includes(_lgMyOwner));
+      const starterIds = (r.starters || []).map(String);
+      const starterSet = new Set(starterIds.filter(s => s && s !== '0'));
+      const irSet = new Set((r.reserve || []).map(String));
+      const taxiSet = new Set((r.taxi || []).map(String));
+      // Dedup by PID including taxi squad stashes!
+      const playerIds = [...new Set([...(r.players||[]), ...(r.reserve||[]), ...(r.taxi||[])].map(String).filter(p => p && p !== '0'))];
+      const roster = playerIds.map(pidStr => {
+        const pname = globalPidToName[pidStr] || window._raNameBySid?.[pidStr] || (/^[A-Z]{2,3}$/.test(pidStr) ? pidStr : null);
         if (!pname) return null;
-        
-        let found = PLAYERS.find(p=>p.name===pname);
-        if (!found) found = PLAYERS.find(p=>normName(p.name)===normName(pname));
-        if (!found) {
-          const raName = window._raNameBySid?.[pidStr];
-          if (raName) found = PLAYERS.find(p=>p.name===raName)||PLAYERS.find(p=>normName(p.name)===normName(raName));
-        }
-        if (found) return found;
+        let found = PLAYERS.find(p=>p.name===pname) || PLAYERS.find(p=>normName(p.name)===normName(pname));
         const fcv = getFCValue(pname);
-        return { name: pname, pos: fcv?.pos || fcv?.position || '?', team: fcv?.team || '' };
+        const spInfo = (typeof sleeperPlayerMap !== 'undefined' && sleeperPlayerMap[normName(pname)]) || null;
+        const pos = (found && found.pos) || (/^[A-Z]{2,3}$/.test(pidStr) ? 'DEF' : '') || fcv?.pos || fcv?.position || spInfo?.position || '?';
+        const team = (found && found.team) || (/^[A-Z]{2,3}$/.test(pidStr) ? pidStr : '') || fcv?.team || spInfo?.team || '';
+        const stIdx = starterIds.indexOf(pidStr);
+        const inj = (window._pfRosterMeta?.inj?.[pidStr]?.[1]) || spInfo?.injury_status || '';
+        return Object.assign({}, found || { name: pname, pos, team }, {
+          name: (found && found.name) || pname,
+          pos, team, sleeperId: pidStr,
+          isStarter: starterSet.has(pidStr),
+          slotLabel: (stIdx >= 0 && _slotsList[stIdx]) ? _slotsList[stIdx] : '',
+          isIR: irSet.has(pidStr),
+          isTaxi: taxiSet.has(pidStr),
+          injury_status: inj
+        });
       }).filter(Boolean);
 
-      // Name-level dedup, two different PIDs can map to same player (e.g. retired+active)
-      // Keep the one with higher FC value
+      // Name-level dedup (keep higher value + preserve starter/IR/taxi tags)
       const _rSeen = new Map();
       for (const p of roster) {
         if (!_rSeen.has(p.name) || lgVal(p.name) > lgVal(_rSeen.get(p.name).name)) {
           _rSeen.set(p.name, p);
         }
       }
-      // Run integrity check to catch stale PID mappings
       const dedupedRoster = validateRoster([..._rSeen.values()], null);
 
       const fcTotal = dedupedRoster.reduce((s,p) => s + lgVal(p.name), 0);
+      const startersVal = dedupedRoster.filter(p => p.isStarter).reduce((s,p) => s + lgVal(p.name), 0);
+      const benchVal = Math.max(0, fcTotal - startersVal);
       const qbs = dedupedRoster.filter(p=>p.pos==='QB');
       const rbs = dedupedRoster.filter(p=>p.pos==='RB');
       const wrs = dedupedRoster.filter(p=>p.pos==='WR');
@@ -21561,18 +21586,32 @@ async function renderTeamsFromLeague(leagueId) {
       const best = sorted[0];
       const bestVal = best ? lgVal(best.name) : 0;
       const trendSum = dedupedRoster.reduce((s,p) => s + (getFCValue(p.name)?.trend||0), 0);
-      const ages = dedupedRoster.filter(p=>getFCValue(p.name)?.age).map(p=>({age:getFCValue(p.name).age,val:getFCValue(p.name).value}));
-      const totalVal = ages.reduce((s,x)=>s+x.val,0);
-      const avgAge = totalVal>0 ? ages.reduce((s,x)=>s+(x.age*x.val),0)/totalVal : null;
+      const ages = dedupedRoster.filter(p=>getFCValue(p.name)?.age).map(p=>({age:getFCValue(p.name).age,val:Math.max(1, lgVal(p.name))}));
+      const totalAgeVal = ages.reduce((s,x)=>s+x.val,0);
+      const avgAge = totalAgeVal>0 ? ages.reduce((s,x)=>s+(x.age*x.val),0)/totalAgeVal : null;
 
-      const teamPicks = (_picksByRoster[r.roster_id]||[])
-        .map(pk => ({ season:pk.season, round:pk.round, orig:pk.orig, acquired:pk.acquired,
-                      fromName: userMap[rosterOwnerMap[pk.orig]] || ('Team '+pk.orig),
-                      v: _tcPickValue(pk, true, _lgObj) }))
-        .sort((a,b)=>b.v-a.v);
-      const picksVal = teamPicks.reduce((s,pk)=>s+pk.v,0);
+      // Exact per-roster pick list & value from _computeAllDynastyPicks
+      const pkEntry = _dynPicksAll?.valByRosterId?.[r.roster_id];
+      const teamPicks = (pkEntry?.picks || []).map(pk => ({
+        season: pk.season, round: pk.round, orig: pk.orig, acquired: pk.acquired,
+        fromName: userMap[rosterOwnerMap[pk.orig]] || ('Team ' + pk.orig),
+        v: pk.val || 0
+      })).sort((a,b)=>b.v-a.v);
+      const picksVal = pkEntry ? (pkEntry.totalVal || 0) : 0;
 
-      return { idx:i, name, avatarUrl: avatarMap[ownerId] || '', roster: dedupedRoster, fcTotal, qbs, rbs, wrs, tes, best, bestFC:{value:bestVal}, trendSum, avgAge, isMe, ownerId, picks: teamPicks, picksVal };
+      const rs = r.settings || {};
+      const rec = { w: rs.wins||0, l: rs.losses||0, t: rs.ties||0 };
+      const pf = (rs.fpts||0) + ((rs.fpts_decimal||0)/100);
+      const pa = (rs.fpts_against||0) + ((rs.fpts_against_decimal||0)/100);
+      const maxPf = (rs.ppts||0) + ((rs.ppts_decimal||0)/100);
+
+      return {
+        idx:i, rosterId:r.roster_id, name, avatarUrl: avatarMap[ownerId] || '',
+        roster: dedupedRoster, starters: starterIds, reserve: [...irSet], taxi: [...taxiSet],
+        fcTotal, startersVal, benchVal, qbs, rbs, wrs, tes,
+        best, bestFC:{value:bestVal}, trendSum, avgAge, isMe, ownerId,
+        picks: teamPicks, picksVal, rec, pf, pa, maxPf, isDynasty: _isTrueDynasty
+      };
     });
 
     renderPowerRankingsTable(teamData);
@@ -22151,6 +22190,30 @@ if (!window._dsClockTicker) {
 
 // ════════════════════════════════════
 async function shareDraftCard(){
+  const onTeams = document.getElementById('page-teams')?.classList.contains('on');
+  const liveTeams = (typeof _lastTeamData !== 'undefined' && Array.isArray(_lastTeamData) && _lastTeamData.length) ? _lastTeamData : null;
+  if (onTeams && liveTeams && teamsLeagueId) {
+    const lg = (myTeamsData || []).find(l => l.league_id === teamsLeagueId);
+    const ranked = liveTeams.slice().sort((a,b) => ((b.fcTotal||0)+(b.picksVal||0)) - ((a.fcTotal||0)+(a.picksVal||0)));
+    const meIdx = ranked.findIndex(t => t.isMe);
+    const me = meIdx >= 0 ? ranked[meIdx] : ranked[0];
+    const totalVal = Math.round((me.fcTotal || 0) + (me.picksVal || 0));
+    const rec = me.rec && (me.rec.w + me.rec.l + me.rec.t > 0) ? `${me.rec.w}-${me.rec.l}${me.rec.t?'-'+me.rec.t:''}` : null;
+    const shareLines = [
+      `🏈 ${me.name} — ${lg?.name || 'Vault League'}`,
+      `Power Rank: #${meIdx >= 0 ? meIdx + 1 : 1} of ${ranked.length}${rec ? ` · Record: ${rec}` : ''}`,
+      `Total Value: ${totalVal.toLocaleString()}${me.picksVal ? ` (incl. ${Math.round(me.picksVal).toLocaleString()} in picks)` : ''}`,
+      `Top Asset: ${me.best?.name || '—'} · Roster: ${me.qbs?.length||0}QB ${me.rbs?.length||0}RB ${me.wrs?.length||0}WR ${me.tes?.length||0}TE`,
+      'getvault.gg'
+    ];
+    const shareText = shareLines.join('\n');
+    if (navigator.share) {
+      try { await navigator.share({ title: `${me.name} — Vault League Card`, text: shareText }); return; }
+      catch(e) { if (e.name === 'AbortError') return; }
+    }
+    copyToClipboard(shareText, '✓ League card copied to clipboard!');
+    return;
+  }
   const myR = getMyRoster();
   if(!myR.length){ toast('No picks yet to share'); return; }
   const myName = TEAMS[myTeam]||'My Team';
@@ -22173,8 +22236,8 @@ async function shareDraftCard(){
     copyToClipboard(shareText);
   }
 }
-function copyToClipboard(text){
-  navigator.clipboard?.writeText(text).then(()=>toast('✓ Draft card copied to clipboard!'))
+function copyToClipboard(text, msg){
+  navigator.clipboard?.writeText(text).then(()=>toast(msg || '✓ Draft card copied to clipboard!'))
     .catch(()=>toast('Share not available in this browser'));
 }
 
@@ -22227,8 +22290,11 @@ async function switchGlobalLeague(leagueId) {
   window._currentLeagueId = leagueId || null;
   rememberLastLeague(leagueId);
   _txCache = null; _rosterCache = null; _usersCache = null; _txLeagueId = null;
+  try { _lastTeamData = null; } catch(e){}
+  window._lgValCtx = null;
   window._ovSosCtx = null; window._mtPicks = null;
   window._cachedTradeRoster = null; // reset when league changes
+  try { if (typeof window._lhInvalidateCaches === 'function') window._lhInvalidateCaches(); } catch(e){}
   // Keep Lineup Command / Compare in sync with the newly chosen league
   try { if (window.__LCAPI && window.__LCAPI.state && leagueId) { window.__LCAPI.state.mlLeague = leagueId; window.__LCAPI.save && window.__LCAPI.save(); } } catch(e){}
   // Trade Calculator caches the previous league's rosters, clear so it reloads the new league's teams
@@ -42172,8 +42238,7 @@ body .page,body .page.on{background:transparent!important}
   function avatar(name, color, size, url){
     const u = (url != null ? url : _avByName[name]) || '';
     const ini = esc(initials(name));
-    const bg = `linear-gradient(150deg,${color},color-mix(in srgb,${color} 60%,#0b1320))`;
-    // Render the photo when we have one; on load failure fall back to initials in place.
+    const bg = `linear-gradient(150deg,${color},color-mix(in srgb,${color} 55%,var(--s3)))`;
     const inner = u ? `<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.display='none';this.parentNode.textContent='${ini}'">` : ini;
     return `<div class="lh-av" style="width:${size}px;height:${size}px;font-size:${Math.round(size*0.36)}px;background:${bg}">${inner}</div>`;
   }
@@ -42188,21 +42253,30 @@ body .page,body .page.on{background:transparent!important}
     }).join('') + `</div>`; }
   function wl5(arr){ return (arr||[]).map(r=>`<i class="lh-wl ${r==='W'?'w':r==='L'?'l':'t'}">${r}</i>`).join(''); }
 
+  function isDynLeague(teams){
+    if (Array.isArray(teams) && teams.length && typeof teams[0].isDynasty === 'boolean') return teams[0].isDynasty;
+    const lg = leagueObj();
+    if (lg && typeof _isDynastyLeague === 'function') return !!_isDynastyLeague(lg);
+    return window._lgValFmt !== 'redraft';
+  }
+  function playoffCutOf(total){
+    const lg = leagueObj();
+    const cfg = Number(lg?.settings?.playoff_teams || 0);
+    if (cfg > 0) return Math.min(total || 12, cfg);
+    return (total || 12) >= 10 ? 6 : 4;
+  }
+
   const WINDOWS = {
     CONTEND:{ l:'Contend', c:'var(--green)',  d:'Win-now window open' },
     BUBBLE: { l:'Bubble',  c:'var(--accent2)',d:'Could tip either way' },
     RETOOL: { l:'Retool',  c:'var(--gold)',   d:'Reshaping on the fly' },
-    REBUILD:{ l:'Rebuild', c:'#ff9f5b',       d:'Building for the future' },
+    REBUILD:{ l:'Rebuild', c:'var(--red2)',   d:'Building for the future' },
   };
-  // Redraft has no future currency and age is irrelevant — every team is win-now.
-  // So the dynasty Contend/Retool/Rebuild ladder (keyed on value percentile + age)
-  // is meaningless there. Redraft reads the SAME playoff-odds model as an outlook:
-  // it's the directive layer on top of the odds number ("what do I do with this").
   const WINDOWS_R = {
     LOCK:     { l:'Playoff Lock', c:'var(--green)',   d:"Spot's yours to lose" },
     HUNT:     { l:'In the Hunt',  c:'var(--accent2)', d:'You control your own fate' },
     BUBBLE:   { l:'On the Bubble',c:'var(--gold)',    d:"Every week's a must-win" },
-    LONGSHOT: { l:'Long Shot',    c:'#ff9f5b',        d:'Need a run and some help' },
+    LONGSHOT: { l:'Long Shot',    c:'var(--red2)',    d:'Need a run and some help' },
   };
   function windowRedraftOf(odds){
     if (odds >= 80) return 'LOCK';
@@ -42216,20 +42290,112 @@ body .page,body .page.on{background:transparent!important}
     if (valPct >= 0.36) return (age!=null && age<=25.2) ? 'BUBBLE' : 'RETOOL';
     return (age!=null && age<=25.6) ? 'REBUILD' : 'RETOOL';
   }
-  function tierOf(rank, total){
-    if (rank<=2) return { key:'contend', label:'CONTENDERS',  color:'var(--gold)' };
-    const p = rank/total;
+  function tierOf(rank, total, isDyn){
+    const p = rank / Math.max(total || 1, 1);
+    if (!isDyn) {
+      if (rank <= 2) return { key:'contend', label:'TITLE CONTENDERS', color:'var(--gold)' };
+      if (p <= 0.45) return { key:'playoff', label:'PLAYOFF LOCKS',    color:'var(--green)' };
+      if (p <= 0.72) return { key:'bubble',  label:'IN THE HUNT',      color:'var(--accent2)' };
+      if (p <= 0.88) return { key:'long',    label:'LONG SHOTS',       color:'var(--muted)' };
+      return { key:'toilet', label:'TOILET BOWL', color:'var(--red2)' };
+    }
+    if (rank<=2) return { key:'contend', label:'CONTENDERS',   color:'var(--gold)' };
     if (p<=0.42) return { key:'playoff', label:'PLAYOFF PUSH', color:'var(--green)' };
     if (p<=0.70) return { key:'bubble',  label:'ON THE BUBBLE',color:'var(--accent2)' };
-    if (p<=0.88) return { key:'rebuild', label:'REBUILDING',   color:'#7d8ca3' };
+    if (p<=0.88) return { key:'rebuild', label:'REBUILDING',   color:'var(--muted)' };
     return { key:'tank', label:'TANKING', color:'var(--red2)' };
+  }
+
+  // Highlight custom league scoring vs standard Sleeper PPR defaults
+  function _lhScoringDiffs(lg){
+    if (!lg) return [];
+    const pills = [];
+    const ss = lg.scoring_settings || {};
+    const rp = lg.roster_positions || [];
+    const isSF = rp.includes('SUPER_FLEX') || rp.filter(x=>x==='QB').length >= 2;
+    if (isSF) pills.push({ t:'Superflex', hi:true });
+    const rec = ss.rec != null ? Number(ss.rec) : 1;
+    if (rec === 0.5) pills.push({ t:'Half-PPR' });
+    else if (rec === 0) pills.push({ t:'Standard' });
+    else if (rec > 1) pills.push({ t:`${rec} PPR`, hi:true });
+    const tep = Number(ss.bonus_rec_te || 0);
+    if (tep > 0) pills.push({ t:`TEP +${tep}`, hi:true });
+    const ptd = ss.pass_td != null ? Number(ss.pass_td) : 4;
+    if (ptd !== 4) pills.push({ t:`${ptd}pt Pass TD`, hi:true });
+    if (lg.settings?.league_average_match === 1) pills.push({ t:'League Median', hi:true });
+    const startersN = rp.filter(s => s !== 'BN' && s !== 'IR' && s !== 'TAXI').length;
+    if (startersN) pills.push({ t:`Start ${startersN}` });
+    return pills;
+  }
+
+  // Compute data-backed StatChasers-style League Storylines insight cards
+  function _lhStorylines(byValue, standSeed, isDyn, lg){
+    const cards = [];
+    if (!byValue || byValue.length < 3) return cards;
+    const total = byValue.length;
+    const poCut = playoffCutOf(total);
+    const hasRec = byValue.some(t => t._rec && t._rec.g > 0);
+    const standPos = {}; standSeed.forEach((t, i) => { standPos[t.idx] = i + 1; });
+
+    // 1) Overperforming & Underperforming (Standing vs Power Rank)
+    if (hasRec) {
+      const diffs = byValue.map(t => ({ t, diff: t._pr - (standPos[t.idx] || t._pr), st: standPos[t.idx] || t._pr }));
+      const over = diffs.slice().sort((a,b) => b.diff - a.diff)[0];
+      if (over && over.diff >= 2) {
+        cards.push({ tag:'OVERPERFORMING', col:'var(--green)', title:over.t.name, stat:`+${over.diff} spots`, sub:`#${over.st} standing vs #${over.t._pr} power`, act:`lhJumpTeam(${over.t.idx})` });
+      }
+      const under = diffs.slice().sort((a,b) => a.diff - b.diff)[0];
+      if (under && under.diff <= -2) {
+        cards.push({ tag:'UNDERPERFORMING', col:'var(--red2)', title:under.t.name, stat:`${under.diff} spots`, sub:`#${under.st} standing vs #${under.t._pr} power`, act:`lhJumpTeam(${under.t.idx})` });
+      }
+      // Scoring leader
+      const topPF = byValue.slice().sort((a,b) => (b._rec?.pf||0) - (a._rec?.pf||0))[0];
+      if (topPF && (topPF._rec?.pf||0) > 0) {
+        cards.push({ tag:'SCORING LEADER', col:'var(--accent2)', title:topPF.name, stat:`${topPF._rec.pf.toFixed(1)} PF`, sub:`#${standPos[topPF.idx]} seed · ${topPF._rec.w}-${topPF._rec.l}`, act:`setTeamsTab('st')` });
+      }
+      // Playoff race tightness
+      const cutTeam = standSeed[poCut - 1];
+      if (cutTeam && cutTeam._rec) {
+        const within1 = standSeed.filter(t => t._rec && Math.abs(t._rec.w - cutTeam._rec.w) <= 1).length;
+        cards.push({ tag:'PLAYOFF RACE', col:'var(--gold)', title:`${within1} of ${total} in mix`, stat:`Top ${poCut} in`, sub:`Within 1 win of #${poCut} cutline`, act:`setTeamsTab('po')` });
+      }
+    }
+
+    // 2) Dynasty-specific storylines: Youngest Roster, Closing Window, Most Draft Capital
+    if (isDyn) {
+      const aged = byValue.filter(t => t.avgAge != null);
+      if (aged.length >= 3) {
+        const youngest = aged.slice().sort((a,b) => a.avgAge - b.avgAge)[0];
+        cards.push({ tag:'YOUNGEST ROSTER', col:'var(--green)', title:youngest.name, stat:`${youngest.avgAge.toFixed(1)} age`, sub:`#${youngest._pr} power · ${kfmt(youngest._total)} value`, act:`lhJumpTeam(${youngest.idx})` });
+        const oldest = aged.slice().sort((a,b) => b.avgAge - a.avgAge)[0];
+        if (oldest && oldest !== youngest) {
+          cards.push({ tag:'WIN-NOW WINDOW', col:'var(--gold)', title:oldest.name, stat:`${oldest.avgAge.toFixed(1)} age`, sub:`Oldest roster · #${oldest._pr} power`, act:`lhJumpTeam(${oldest.idx})` });
+        }
+      }
+      const topPicks = byValue.slice().sort((a,b) => (b.picksVal||0) - (a.picksVal||0))[0];
+      if (topPicks && (topPicks.picksVal||0) > 0) {
+        const share = Math.round((topPicks.picksVal / Math.max(topPicks._total, 1)) * 100);
+        cards.push({ tag:'DRAFT CAPITAL', col:'var(--accent2)', title:topPicks.name, stat:`${kfmt(topPicks.picksVal)} picks`, sub:`${topPicks.picks?.length||0} picks · ${share}% of value`, act:`lhJumpTeam(${topPicks.idx})` });
+      }
+    }
+
+    // 3) Deepest Bench (works in both Dynasty and Redraft!)
+    const withBench = byValue.filter(t => (t.startersVal||0) > 0 && (t.fcTotal||0) > 0);
+    if (withBench.length >= 3) {
+      const deep = withBench.slice().sort((a,b) => (b.benchVal/b.fcTotal) - (a.benchVal/a.fcTotal))[0];
+      if (deep) {
+        const bpct = Math.round((deep.benchVal / deep.fcTotal) * 100);
+        cards.push({ tag:'DEEPEST BENCH', col:'var(--wr)', title:deep.name, stat:`${bpct}% bench`, sub:`${kfmt(deep.benchVal)} bench · ${kfmt(deep.startersVal)} starters`, act:`lhJumpTeam(${deep.idx})` });
+      }
+    }
+    return cards.slice(0, 6);
   }
 
   const loadingHtml = msg => `<div class="lh-loading"><span class="spinner md"></span><br>${esc(msg||'Loading…')}</div>`;
   function emptyHtml(){
     const hasLeagues = (typeof myTeamsData!=='undefined' && myTeamsData && myTeamsData.length);
     return `<div class="lh-empty"><div class="ico">🏈</div><b>${hasLeagues?'Pick a league':'No league connected'}</b>
-      ${hasLeagues ? 'Choose a league from the picker above to load live rankings, standings, trades and more.' : 'Connect Sleeper or ESPN to load your leagues.'}</div>`;
+      ${hasLeagues ? 'Choose a league from the picker above to load live rankings, standings, trades and more.' : 'Connect Sleeper, ESPN, or Yahoo to load your leagues.'}</div>`;
   }
 
   /* ---------- records from live rosters ---------- */
@@ -42245,6 +42411,7 @@ body .page,body .page.on{background:transparent!important}
       m[r.owner_id] = { w, l, t,
         pf:(s.fpts||0)+(s.fpts_decimal||0)/100,
         pa:(s.fpts_against||0)+(s.fpts_against_decimal||0)/100,
+        maxPf:(s.ppts||0)+(s.ppts_decimal||0)/100,
         g:w+l+t };
     });
     return m;
@@ -42262,8 +42429,22 @@ body .page,body .page.on{background:transparent!important}
     return (t)=>{ const o={}; keys.forEach(([P,a])=>{ const v=(t[a]||[]).reduce((s,p)=>s+val(p.name),0); o[P]=Math.round((v-sc[P].mn)/sc[P].rg*100); }); return o; };
   }
 
-  /* ---------- playoff odds (transparent model) ---------- */
+  /* ---------- playoff odds (syncs to live Monte Carlo sim when loaded, else dynamic cutline model) ---------- */
   function playoffModel(teams, rec){
+    const lid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '';
+    const poCut = playoffCutOf(teams.length);
+    // If Monte Carlo Playoff Odds context is already cached for this league, reuse its exact 1,000-trial odds!
+    if (lid && _poCache && _poCache[lid]) {
+      try {
+        const sim = _poRunSim(_poCache[lid], {}, 1000);
+        const by = {};
+        _poCache[lid].teamList.forEach(tm => {
+          const s = sim[tm.rid];
+          if (s && tm.ownerId != null) by[tm.ownerId] = { odds: Math.round(s.makePct), titlePct: Math.round(s.titlePct), isLiveSim: true };
+        });
+        if (Object.keys(by).length) return by;
+      } catch(e){}
+    }
     const tot = t => (t._total != null ? t._total : (t.fcTotal||0));
     const vals = teams.map(tot);
     const vmin = Math.min.apply(null, vals.concat([0])), vmax = Math.max.apply(null, vals.concat([1])), vr = (vmax-vmin)||1;
@@ -42275,7 +42456,9 @@ body .page,body .page.on{background:transparent!important}
     });
     scored.sort((a,b)=>b.score-a.score);
     const by = {};
-    scored.forEach((s,i)=>{ const rank=i+1; let odds=Math.round(100/(1+Math.exp((rank-6.0)/1.7))); odds=Math.max(1,Math.min(99,odds)); by[s.ownerId]={rank,odds}; });
+    const mid = poCut + 0.5;
+    const slope = Math.max(1.1, teams.length / 7);
+    scored.forEach((s,i)=>{ const rank=i+1; let odds=Math.round(100/(1+Math.exp((rank-mid)/slope))); odds=Math.max(1,Math.min(99,odds)); by[s.ownerId]={rank,odds,isLiveSim:false}; });
     return by;
   }
 
@@ -42286,23 +42469,20 @@ body .page,body .page.on{background:transparent!important}
     const total = teams.length || 1;
     const rec = recMap();
     const psFn = posStrengthFn(teams);
-    // Power = players + dynasty draft-pick capital (the SUM is the ranked value).
-    // The breakdown (players vs picks) is shown beneath it so both numbers stay
-    // visible. picksVal is 0 in redraft / before pick data loads, so _total
-    // collapses to fcTotal there.
     teams.forEach(t=>{ t._total = (t.fcTotal||0) + (t.picksVal||0); });
     const byValue = teams.slice().sort((a,b)=>(b._total||0)-(a._total||0));
     byValue.forEach((t,i)=> t._pr = i+1);
     const model = playoffModel(teams, rec);
     const maxVal = (byValue[0] && byValue[0]._total) || 1;
     teams.forEach(t=>{
-      const r = rec[t.ownerId];
+      const r = rec[t.ownerId] || (t.rec ? { w:t.rec.w, l:t.rec.l, t:t.rec.t, pf:t.pf||0, pa:t.pa||0, maxPf:t.maxPf||0, g:(t.rec.w||0)+(t.rec.l||0)+(t.rec.t||0) } : null);
       t._rec = r || null;
       t._ps = psFn(t);
       t._color = teamColor(t.idx||0);
       t._valPct = 1 - ((t._pr-1)/total);
       t._window = windowOf(t._valPct, t.avgAge);
       t._odds = model[t.ownerId] ? model[t.ownerId].odds : 0;
+      t._oddsLive = !!(model[t.ownerId] && model[t.ownerId].isLiveSim);
       t._trend = t.trendSum || 0;
       t._strPct = Math.round((t._total||0)/maxVal*100);
       t._bestVal = (t.bestFC && t.bestFC.value) || (t.best ? val(t.best.name) : 0);
@@ -42311,14 +42491,182 @@ body .page,body .page.on{background:transparent!important}
   }
 
   /* ════════════════ POWER RANKINGS ════════════════ */
-  // Which team's roster row is expanded. The expanded panel is DOM-only, so a
-  // re-render (a live-value refresh landing a second later) would silently
-  // collapse it — the "I open the row and it closes" bug. Persist the id and
-  // re-open after every render.
+  // Persist expanded team row, position chart filter, and map/mode across repaints.
   let _lhExpandedTid = null;
+  let _lhPrPosFilter = 'ALL'; // 'ALL' | 'QB' | 'RB' | 'WR' | 'TE' | 'PICKS' | 'SPLIT'
+  let _poBgLoading = {};      // lid -> true while background Monte Carlo load is running
+
+  function lhSetPrFilter(f){
+    _lhPrPosFilter = f || 'ALL';
+    const teams = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+    if (teams.length && curTab() === 'pr') renderPower(teams);
+  }
+  window.lhSetPrFilter = lhSetPrFilter;
+
+  function lhJumpTeam(idx){
+    _lhExpandedTid = String(idx);
+    if (curTab() !== 'pr') {
+      try { setTeamsTab('pr'); } catch(e){}
+    } else {
+      const teams = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+      if (teams.length) renderPower(teams);
+    }
+    setTimeout(() => {
+      const E = el(); if (!E) return;
+      const row = E.querySelector(`.lh-pr-row[data-tid="${idx}"], .lh-pr-mcard[data-tid="${idx}"]`);
+      if (row) {
+        if (!row.classList.contains('expanded')) lhToggleRoster(row);
+        row.scrollIntoView({ behavior:'smooth', block:'center' });
+      }
+    }, 60);
+  }
+  window.lhJumpTeam = lhJumpTeam;
+
+  function _lhBuildPosChart(byValue, isDyn){
+    const f = _lhPrPosFilter;
+    const pills = ['ALL', 'QB', 'RB', 'WR', 'TE'];
+    if (isDyn) pills.push('PICKS');
+    pills.push('SPLIT');
+    const lbls = { ALL:'All', QB:'QB', RB:'RB', WR:'WR', TE:'TE', PICKS:'Picks', SPLIT:'Starters / Bench' };
+    const colOf = { QB:'var(--qb)', RB:'var(--rb)', WR:'var(--wr)', TE:'var(--te)', PICKS:'var(--accent2)' };
+
+    const teamPos = t => ({
+      QB: (t.qbs||[]).reduce((s,p)=>s+val(p.name), 0),
+      RB: (t.rbs||[]).reduce((s,p)=>s+val(p.name), 0),
+      WR: (t.wrs||[]).reduce((s,p)=>s+val(p.name), 0),
+      TE: (t.tes||[]).reduce((s,p)=>s+val(p.name), 0),
+      PICKS: isDyn ? (t.picksVal || 0) : 0,
+      STR: t.startersVal || 0,
+      BN: t.benchVal || 0
+    });
+
+    const items = byValue.map(t => {
+      const pv = teamPos(t);
+      const metric = f === 'ALL' ? (t._total || 0)
+        : f === 'SPLIT' ? (pv.STR + pv.BN)
+        : (pv[f] || 0);
+      return { t, pv, metric };
+    });
+    if (f !== 'ALL') items.sort((a,b) => b.metric - a.metric);
+    const maxM = Math.max(1, ...items.map(x => x.metric));
+
+    const legend = f === 'SPLIT'
+      ? `<span class="lh-pc-lg"><i style="background:var(--accent2)"></i>Starters</span><span class="lh-pc-lg"><i style="background:var(--border2)"></i>Bench</span>`
+      : f === 'ALL'
+      ? ['QB','RB','WR','TE',...(isDyn?['PICKS']:[])].map(k=>`<span class="lh-pc-lg"><i style="background:${colOf[k]}"></i>${k==='PICKS'?'Picks':k}</span>`).join('')
+      : `<span class="lh-pc-lg"><i style="background:${colOf[f]||'var(--accent2)'}"></i>${lbls[f]} Value</span>`;
+
+    const bars = items.map((x, i) => {
+      const { t, pv, metric } = x;
+      let segs = '';
+      if (f === 'ALL') {
+        const keys = isDyn ? ['QB','RB','WR','TE','PICKS'] : ['QB','RB','WR','TE'];
+        segs = keys.map(k => {
+          const w = Math.max(0, (pv[k] / maxM) * 100);
+          return w > 0.3 ? `<i style="width:${w.toFixed(2)}%;background:${colOf[k]}" title="${k}: ${fmt(pv[k])}"></i>` : '';
+        }).join('');
+      } else if (f === 'SPLIT') {
+        const wS = Math.max(0, (pv.STR / maxM) * 100);
+        const wB = Math.max(0, (pv.BN / maxM) * 100);
+        segs = `<i style="width:${wS.toFixed(2)}%;background:var(--accent2)" title="Starters: ${fmt(pv.STR)}"></i>`
+             + `<i style="width:${wB.toFixed(2)}%;background:color-mix(in srgb,var(--muted) 42%,transparent)" title="Bench: ${fmt(pv.BN)}"></i>`;
+      } else {
+        const w = Math.max(0, (metric / maxM) * 100);
+        segs = `<i style="width:${w.toFixed(2)}%;background:${colOf[f]||'var(--accent2)'}"></i>`;
+      }
+      return `<div class="lh-pc-row${t.isMe?' me':''}" onclick="lhJumpTeam(${t.idx})" title="Click to view ${esc(t.name)} roster">
+        <span class="lh-pc-rk">${i+1}</span>
+        <span class="lh-pc-nm">${esc(t.name)}${t.isMe?' <span class="lh-you">YOU</span>':''}</span>
+        <span class="lh-pc-track">${segs}</span>
+        <span class="lh-pc-val">${kfmt(metric)}</span>
+      </div>`;
+    }).join('');
+
+    return `<div class="lh-poschart lh-card lh-pad">
+      <div class="lh-pc-head">
+        <div>
+          <div class="lh-sec-h" style="margin-bottom:2px">Value by Position</div>
+          <div class="lh-pc-legend">${legend}</div>
+        </div>
+        <div class="lh-pc-pills">${pills.map(p=>`<button type="button" class="lh-pc-pill${f===p?' on':''}" onclick="lhSetPrFilter('${p}')">${lbls[p]}</button>`).join('')}</div>
+      </div>
+      <div class="lh-pc-bars">${bars}</div>
+    </div>`;
+  }
+
+  function _lhBuildWindowMap(byValue, isDyn){
+    if (byValue.length < 3) return '';
+    const W = 380, H = 250, P = 30;
+    const norm = arr => {
+      const mn = Math.min(...arr), mx = Math.max(...arr), rg = mx - mn;
+      return arr.map(v => rg > 0 ? (v - mn) / rg : 0.5);
+    };
+    const hasPF = byValue.some(t => (t._rec?.pf || 0) > 0);
+    let xs, ys, xLbl, yLbl, qTL, qTR, qBL, qBR;
+    if (isDyn) {
+      const strNorm = norm(byValue.map(t => t.startersVal || t.fcTotal || 0));
+      const pfNorm = hasPF ? norm(byValue.map(t => t._rec?.pf || 0)) : strNorm;
+      xs = byValue.map((_, i) => hasPF ? (strNorm[i] * 0.65 + pfNorm[i] * 0.35) : strNorm[i]);
+      const avgAgeFallback = byValue.filter(t => t.avgAge != null).reduce((s,t,_,a)=>s + t.avgAge/a.length, 25.5);
+      const youthNorm = norm(byValue.map(t => -(t.avgAge != null ? t.avgAge : avgAgeFallback)));
+      const picksNorm = norm(byValue.map(t => t.picksVal || 0));
+      const hasPicks = byValue.some(t => (t.picksVal || 0) > 0);
+      ys = byValue.map((_, i) => hasPicks ? (youthNorm[i] * 0.55 + picksNorm[i] * 0.45) : youthNorm[i]);
+      xLbl = 'WIN-NOW STRENGTH →';
+      yLbl = 'FUTURE CAPITAL ↑';
+      qTR = 'WIN NOW & LATER'; qBR = 'CONTENDING NOW';
+      qTL = 'REBUILDING';      qBL = 'FALLING BEHIND';
+    } else {
+      xs = norm(byValue.map(t => t.startersVal || t.fcTotal || 0));
+      ys = norm(byValue.map(t => t.benchVal || 0));
+      xLbl = 'STARTERS VALUE →';
+      yLbl = 'BENCH DEPTH ↑';
+      qTR = 'DEEP CONTENDER'; qBR = 'TOP-HEAVY';
+      qTL = 'DEEP BENCH';     qBL = 'THIN ROSTER';
+    }
+    const midX = W / 2, midY = H / 2;
+    const dotPadX = P + 16, dotPadY = P + 20;
+    const dots = byValue.map((t, i) => {
+      const cx = dotPadX + xs[i] * (W - dotPadX * 2);
+      const cy = (H - dotPadY) - ys[i] * (H - dotPadY * 2);
+      const ini = initials(t.name);
+      const r = t.isMe ? 13 : 10.5;
+      const tip = `${t.name} (#${t._pr} · ${fmt(t._total)}${isDyn && t.avgAge ? ' · age '+t.avgAge.toFixed(1) : ''})`;
+      return `<g class="lh-map-dot${t.isMe?' me':''}" onclick="lhJumpTeam(${t.idx})" style="cursor:pointer">
+        <title>${esc(tip)}</title>
+        ${t.isMe ? `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r+4}" fill="none" stroke="var(--accent2)" stroke-width="2" stroke-dasharray="3 2" opacity="0.9"/>` : ''}
+        <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r}" fill="${t._color}" stroke="var(--s1)" stroke-width="1.8" opacity="0.92"/>
+        <text x="${cx.toFixed(1)}" y="${(cy+3.5).toFixed(1)}" text-anchor="middle" fill="#fff" font-size="${t.isMe?8.5:7.5}" font-weight="800" font-family="var(--font-mono)">${esc(ini)}</text>
+      </g>`;
+    }).join('');
+
+    return `<div class="lh-map-card lh-card lh-pad">
+      <div class="lh-sec-h">${isDyn ? 'League Window Map' : 'Roster Depth Map'} <span class="lh-sec-h-r">CLICK DOT</span></div>
+      <div class="lh-map-svgwrap">
+        <svg viewBox="0 0 ${W} ${H}" class="lh-map-svg" role="img" aria-label="${isDyn ? 'Dynasty League Window Map' : 'Redraft Roster Depth Map'}">
+          <rect x="${P}" y="${P}" width="${midX-P}" height="${midY-P}" fill="color-mix(in srgb,var(--accent2) 6%,transparent)"/>
+          <rect x="${midX}" y="${P}" width="${W-P-midX}" height="${midY-P}" fill="color-mix(in srgb,var(--green) 9%,transparent)"/>
+          <rect x="${P}" y="${midY}" width="${midX-P}" height="${H-P-midY}" fill="color-mix(in srgb,var(--red2) 6%,transparent)"/>
+          <rect x="${midX}" y="${midY}" width="${W-P-midX}" height="${H-P-midY}" fill="color-mix(in srgb,var(--gold) 7%,transparent)"/>
+          <line x1="${midX}" y1="${P}" x2="${midX}" y2="${H-P}" stroke="var(--border2)" stroke-dasharray="3 3" stroke-width="1"/>
+          <line x1="${P}" y1="${midY}" x2="${W-P}" y2="${midY}" stroke="var(--border2)" stroke-dasharray="3 3" stroke-width="1"/>
+          <rect x="${P}" y="${P}" width="${W-P*2}" height="${H-P*2}" fill="none" stroke="var(--border)" rx="6"/>
+          <text x="${P+6}" y="${P+13}" fill="var(--muted)" font-size="8" font-weight="700" font-family="var(--font-mono)">${qTL}</text>
+          <text x="${W-P-6}" y="${P+13}" text-anchor="end" fill="var(--green)" font-size="8" font-weight="700" font-family="var(--font-mono)">${qTR}</text>
+          <text x="${P+6}" y="${H-P-6}" fill="var(--red2)" font-size="8" font-weight="700" font-family="var(--font-mono)">${qBL}</text>
+          <text x="${W-P-6}" y="${H-P-6}" text-anchor="end" fill="var(--gold)" font-size="8" font-weight="700" font-family="var(--font-mono)">${qBR}</text>
+          <text x="${midX}" y="${H-8}" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-weight="700" font-family="var(--font-mono)">${xLbl}</text>
+          <text x="11" y="${midY}" text-anchor="middle" fill="var(--muted)" font-size="8.5" font-weight="700" font-family="var(--font-mono)" transform="rotate(-90 11 ${midY})">${yLbl}</text>
+          ${dots}
+        </svg>
+      </div>
+    </div>`;
+  }
+
   function renderPower(teamData){
     const E = el(); if (!E) return;
     const { byValue, total } = buildRanked(teamData);
+    const isDyn = isDynLeague(byValue);
     const mob = isMobile();
 
     let podium = '';
@@ -42327,37 +42675,47 @@ body .page,body .page.on{background:transparent!important}
       podium = `<div class="lh-podium">` + order.map(t=>{
         const place = t._pr, medal = place===1?'gold':place===2?'silver':'bronze';
         const recTxt = t._rec ? ` · ${t._rec.w}–${t._rec.l}${t._rec.t?'–'+t._rec.t:''}` : '';
-        return `<div class="lh-pod ${medal} ${place===1?'lh-pod-1':''} ${t.isMe?'me':''}">
+        const splitSub = isDyn
+          ? (t.picksVal ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px">${kfmt(t.fcTotal)} players · ${kfmt(t.picksVal)} picks</div>` : '')
+          : (t.startersVal ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px">${kfmt(t.startersVal)} starters · ${kfmt(t.benchVal)} bench</div>` : '');
+        return `<div class="lh-pod ${medal} ${place===1?'lh-pod-1':''} ${t.isMe?'me':''}" onclick="lhJumpTeam(${t.idx})" style="cursor:pointer" title="Click to inspect ${esc(t.name)} roster">
           <div class="lh-pod-place" title="#${place}"><span data-reicon="trophy" data-rsize="${place===1?20:16}"></span></div>
           ${avatar(t.name, t._color, place===1?54:46)}
           <div class="lh-pod-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div>
           <div class="lh-pod-owner">#${place} power${recTxt}</div>
           <div class="lh-pod-val">${fmt(t._total)}</div>
           <div class="lh-pod-tr">${deltaHtml(t._trend)} <span class="lh-muted lh-mono">30d</span></div>
-          ${t.picksVal?`<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px">${kfmt(t.fcTotal)} players · ${kfmt(t.picksVal)} picks</div>`:''}
+          ${splitSub}
           ${t.best ? `<div class="lh-pod-top"><span class="lh-muted">TOP</span> ${posPill(t.best.pos)} ${esc(lastName(t.best.name))} · ${kfmt(t._bestVal)}</div>` : ''}
         </div>`;
       }).join('') + `</div>`;
     }
 
+    const deck = byValue.length >= 3
+      ? `<div class="lh-pr-deck">${_lhBuildPosChart(byValue, isDyn)}${_lhBuildWindowMap(byValue, isDyn)}</div>`
+      : '';
+
     let lastTier=null, rows='';
     byValue.forEach(t=>{
-      const tr = tierOf(t._pr, total);
+      const tr = tierOf(t._pr, total, isDyn);
       if (tr.key !== lastTier){
-        const ct = byValue.filter(x=>tierOf(x._pr,total).key===tr.key).length;
+        const ct = byValue.filter(x=>tierOf(x._pr,total,isDyn).key===tr.key).length;
         rows += `<div class="lh-tierband" style="color:${tr.color}"><span class="lh-tb-label">${tr.label}</span><span class="lh-tb-line"></span><span class="lh-tb-ct">${ct} ${ct>1?'teams':'team'}</span></div>`;
         lastTier = tr.key;
       }
       const recTxt = t._rec ? `${t._rec.w}–${t._rec.l}${t._rec.t?'–'+t._rec.t:''}` : '';
-      const ageTxt = t.avgAge ? `age ${t.avgAge.toFixed(1)}` : '';
+      const ageTxt = (isDyn && t.avgAge) ? `age ${t.avgAge.toFixed(1)}` : '';
       const meta = [recTxt, (t.roster?t.roster.length+' players':''), ageTxt].filter(Boolean).join(' · ');
+      const subVal = isDyn
+        ? (t.picksVal ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px">${kfmt(t.fcTotal)} players · ${kfmt(t.picksVal)} picks</div>` : '')
+        : (t.startersVal ? `<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px">${kfmt(t.startersVal)} str · ${kfmt(t.benchVal)} bn</div>` : '');
       if (mob){
         rows += `<div class="lh-pr-mcard lh-card ${t.isMe?'me':''}" data-tid="${t.idx}" onclick="lhToggleRoster(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();lhToggleRoster(this);}" role="button" tabindex="0" aria-expanded="false">
           <div class="lh-pr-mtop">
             <span class="lh-pr-rk" style="color:${t._color}">${t._pr}</span>
             ${avatar(t.name,t._color,34)}
             <div class="lh-pr-mid"><div class="lh-pr-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-pr-owner">${esc(meta)}</div></div>
-            <div class="lh-pr-mval"><div class="lh-pr-val" style="color:${t._color}">${fmt(t._total)}</div>${deltaHtml(t._trend)}${t.picksVal?`<div style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted)">${kfmt(t.fcTotal)}p · ${kfmt(t.picksVal)}pk</div>`:''}</div>
+            <div class="lh-pr-mval"><div class="lh-pr-val" style="color:${t._color}">${fmt(t._total)}</div>${deltaHtml(t._trend)}${t.picksVal&&isDyn?`<div style="font-family:var(--font-mono);font-size:9.5px;color:var(--muted)">${kfmt(t.fcTotal)}p · ${kfmt(t.picksVal)}pk</div>`:''}</div>
             <span class="lh-pr-caret" aria-hidden="true">▸</span>
           </div>
           <div class="lh-pr-mbot">
@@ -42374,7 +42732,7 @@ body .page,body .page.on{background:transparent!important}
           <div class="lh-pr-id"><div class="lh-pr-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-pr-owner">${esc(meta||'—')}</div></div>
           <div class="lh-pr-pos">${posBars(t._ps,34)}</div>
           <div class="lh-pr-strength">${bar(t._strPct,t._color)}<span class="lh-pr-strpct">${t._strPct}% of #1</span></div>
-          <div class="lh-pr-valcol"><div class="lh-pr-val" style="color:${t._color}">${fmt(t._total)}</div><div style="font-size:11px;margin-top:2px">${deltaHtml(t._trend)} <span class="lh-muted">30d</span></div>${t.picksVal?`<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px">${kfmt(t.fcTotal)} players · ${kfmt(t.picksVal)} picks</div>`:''}</div>
+          <div class="lh-pr-valcol"><div class="lh-pr-val" style="color:${t._color}">${fmt(t._total)}</div><div style="font-size:11px;margin-top:2px">${deltaHtml(t._trend)} <span class="lh-muted">30d</span></div>${subVal}</div>
           <div class="lh-pr-best">${t.best?`<div class="lh-pr-bl">TOP ASSET</div><div class="lh-pr-bn">${posPill(t.best.pos)} ${esc(lastName(t.best.name))}</div><div class="lh-pr-bv" style="color:${t._color}">${fmt(t._bestVal)}</div>`:''}</div>
           <span class="lh-pr-caret" aria-hidden="true">▸</span>
         </div>`;
@@ -42391,9 +42749,8 @@ body .page,body .page.on{background:transparent!important}
       <span style="width:12px"></span>
     </div>` : '';
 
-    E.innerHTML = `<div class="lh-wrap">${podium}<div class="lh-pr-list">${head}${rows}</div></div>`;
+    E.innerHTML = `<div class="lh-wrap">${podium}${deck}<div class="lh-pr-list">${head}${rows}</div></div>`;
 
-    // Re-open the row that was expanded before this re-render (state is DOM-only).
     if (_lhExpandedTid != null) {
       const _r = E.querySelector('.lh-pr-row[data-tid="'+_lhExpandedTid+'"], .lh-pr-mcard[data-tid="'+_lhExpandedTid+'"]');
       if (_r) lhToggleRoster(_r); else _lhExpandedTid = null;
@@ -42401,17 +42758,50 @@ body .page,body .page.on{background:transparent!important}
   }
 
   /* ---------- inline roster panel (Power Rankings accordion) ---------- */
-  // Full roster for one team, grouped into QB/RB/WR/TE columns and priced with
-  // the same league-aware value the rest of the tab uses (val → _lgValOf).
   function rosterPanel(team){
-    const posColors = { QB:'var(--qb)', RB:'var(--rb)', WR:'var(--wr)', TE:'var(--te)' };
-    const byPos = { QB:[], RB:[], WR:[], TE:[] };
-    (team.roster||[]).forEach(p => { if (byPos[p.pos]) byPos[p.pos].push(p); });
+    const posColors = { QB:'var(--qb)', RB:'var(--rb)', WR:'var(--wr)', TE:'var(--te)', K:'var(--muted)', DEF:'var(--muted)' };
+    const byPos = { QB:[], RB:[], WR:[], TE:[], KDEF:[] };
+    (team.roster||[]).forEach(p => {
+      if (byPos[p.pos]) byPos[p.pos].push(p);
+      else if (p.pos === 'K' || p.pos === 'DEF') byPos.KDEF.push(p);
+    });
     Object.values(byPos).forEach(a => a.sort((x,y)=>val(y.name)-val(x.name)));
-    // League room rank per position: 1 = most valuable room in the league.
     const league = (typeof _lastTeamData!=='undefined' && _lastTeamData) || [];
     const total = league.length || 1;
+    const isDyn = isDynLeague(league);
     const roomVal = (t,pos)=>(t.roster||[]).reduce((s,p)=>s+(p.pos===pos?val(p.name):0),0);
+
+    const renderPlayerRow = (p, c) => {
+      const fc = fcOf(p.name); const pVal = val(p.name);
+      const tr = fc && fc.trend ? fc.trend : 0;
+      const trendC = tr>0?'var(--rb)':tr<0?'var(--qb)':'var(--muted)';
+      const trendStr = tr ? (tr>0?'▲'+tr:'▼'+Math.abs(tr)) : '';
+      const tags = [];
+      if (p.isStarter) tags.push(`<span class="lh-rp-tag str">STR</span>`);
+      if (p.isIR) tags.push(`<span class="lh-rp-tag ir">IR</span>`);
+      if (p.isTaxi) tags.push(`<span class="lh-rp-tag taxi">TAXI</span>`);
+      const inj = String(p.injury_status||'').toUpperCase();
+      if (inj && ['OUT','O','IR','PUP','SUS','DOUBTFUL','D','QUESTIONABLE','Q'].includes(inj)) {
+        const shortInj = inj==='QUESTIONABLE'?'Q':inj==='DOUBTFUL'?'D':inj==='OUT'?'O':inj;
+        tags.push(`<span class="lh-rp-tag inj">${esc(shortInj)}</span>`);
+      }
+      const safe = String(p.name||'').replace(/'/g,"\\'");
+      const sid = p.sleeperId || sidOf(p.name) || '';
+      return `<div class="roster-player lh-rp-clk" onclick="event.stopPropagation();try{openPlayerProfile('${safe}','${sid}','${p.pos}','${esc(p.team||'')}')}catch(e){}" title="Open player profile">
+        <div class="rp-left">
+          ${rpAvatarHtml(p.name, sid, p.pos)}
+          <div style="min-width:0">
+            <div class="rp-name">${esc(p.name)}${tags.join('')}</div>
+            <div class="rp-meta">${esc(p.team||'')}${isDyn && fc && fc.age ? ` · Age ${fc.age}` : ''}</div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="rp-val" style="color:${c}">${pVal?fmt(pVal):'—'}</div>
+          ${trendStr?`<div class="rp-trend" style="color:${trendC}">${trendStr}</div>`:''}
+        </div>
+      </div>`;
+    };
+
     const posGroups = ['QB','RB','WR','TE'].map(pos=>{
       const players = byPos[pos];
       const posTotal = players.reduce((s,p)=>s+val(p.name),0);
@@ -42422,31 +42812,18 @@ body .page,body .page.on{background:transparent!important}
           <span><span style="color:${c}">${pos}</span> <span style="color:${c};font-weight:800">#${rank}</span><span class="lh-muted" style="font-weight:500"> of ${total}</span></span>
           ${posTotal ? `<span style="color:${c};font-size:10px">${fmt(posTotal)}</span>` : ''}
         </div>
-        ${players.length ? players.map(p=>{
-          const fc = fcOf(p.name); const pVal = val(p.name);
-          const tr = fc && fc.trend ? fc.trend : 0;
-          const trendC = tr>0?'var(--rb)':tr<0?'var(--qb)':'var(--muted)';
-          const trendStr = tr ? (tr>0?'▲'+tr:'▼'+Math.abs(tr)) : '';
-          return `<div class="roster-player">
-            <div class="rp-left">
-              ${rpAvatarHtml(p.name, p.sleeperId, pos)}
-              <div style="min-width:0">
-                <div class="rp-name">${esc(p.name)}</div>
-                <div class="rp-meta">${esc(p.team||'')}${fc&&fc.age?` · Age ${fc.age}`:''}</div>
-              </div>
-            </div>
-            <div style="text-align:right">
-              <div class="rp-val" style="color:${posColors[pos]}">${pVal?fmt(pVal):'—'}</div>
-              ${trendStr?`<div class="rp-trend" style="color:${trendC}">${trendStr}</div>`:''}
-            </div>
-          </div>`;
-        }).join('') : `<div style="font-size:12px;color:var(--muted);padding:8px">No ${pos}s</div>`}
+        ${players.length ? players.map(p => renderPlayerRow(p, c)).join('') : `<div style="font-size:12px;color:var(--muted);padding:8px">No ${pos}s</div>`}
       </div>`;
     }).join('');
-    // Draft picks as a 5th column, styled exactly like a position room: title +
-    // total, then one row per pick (name + value), priced off the fitted trade
-    // market. Only appears in dynasty (redraft teams hold no future picks).
-    const pk = (team.picks||[]);
+
+    const kdefGroup = byPos.KDEF.length ? `<div class="roster-pos-group">
+      <div class="roster-pos-title">
+        <span><span style="color:var(--muted)">K / DEF</span> <span style="font-weight:800">${byPos.KDEF.length}</span></span>
+      </div>
+      ${byPos.KDEF.map(p => renderPlayerRow(p, 'var(--muted)')).join('')}
+    </div>` : '';
+
+    const pk = (isDyn && team.picks) ? team.picks : [];
     const pc = 'var(--accent2)';
     const picksGroup = pk.length ? `<div class="roster-pos-group">
       <div class="roster-pos-title">
@@ -42470,20 +42847,27 @@ body .page,body .page.on{background:transparent!important}
         </div>`;
       }).join('')}
     </div>` : '';
-    return `<div class="roster-grid">${posGroups}${picksGroup}</div>`;
+
+    const splitLine = team.startersVal
+      ? `<span>Starters <b>${kfmt(team.startersVal)}</b> · Bench <b>${kfmt(team.benchVal)}</b>${isDyn && team.picksVal ? ` · Picks <b>${kfmt(team.picksVal)}</b>` : ''}</span>`
+      : `<span>${(team.roster||[]).length} rostered players</span>`;
+    const cmpLbl = team.isMe ? 'Compare Roster →' : 'Compare with My Team →';
+
+    return `<div class="lh-rp-bar">
+      <div class="lh-rp-sum">${splitLine}</div>
+      <button type="button" class="pf-qbtn press press-chip" onclick="event.stopPropagation();lhCompareWith(${team.idx})">${cmpLbl}</button>
+    </div><div class="roster-grid">${posGroups}${kdefGroup}${picksGroup}</div>`;
   }
 
-  // Row click → unfold that team's roster inline (accordion, one open at a time).
   function lhToggleRoster(rowEl){
     if (!rowEl) return;
     const idx = rowEl.getAttribute('data-tid');
     const next = rowEl.nextElementSibling;
     const wasOpen = next && next.classList && next.classList.contains('lh-pr-detail') && next.getAttribute('data-for')===String(idx);
-    // Accordion — collapse whatever is open first.
     const E = el();
     (E||document).querySelectorAll('.lh-pr-detail').forEach(d=>d.remove());
     (E||document).querySelectorAll('.lh-pr-row.expanded, .lh-pr-mcard.expanded').forEach(r=>{ r.classList.remove('expanded'); r.setAttribute('aria-expanded','false'); });
-    if (wasOpen) { _lhExpandedTid = null; return; } // second click on an open row just collapses it
+    if (wasOpen) { _lhExpandedTid = null; return; }
     const team = (typeof _lastTeamData!=='undefined' && _lastTeamData || []).find(t => String(t.idx)===String(idx));
     if (!team) return;
     const c = teamColor(team.idx||0);
@@ -42500,69 +42884,71 @@ body .page,body .page.on{background:transparent!important}
   window.lhToggleRoster = lhToggleRoster;
 
   /* ════════════════ OVERVIEW ════════════════ */
-  // The overview grid is rebuilt every time the data layer republishes team
-  // values (FC buckets land one at a time, rosters refresh, values recompute) —
-  // several full repaints in the first seconds of a league load. Every other
-  // card renders its final content synchronously, so a repaint is invisible for
-  // them. The Latest Move card is the exception: it fills asynchronously, so a
-  // naked repaint dropped it back to "Loading recent activity…" and then back to
-  // content on each pass — a visible flash/flicker. Cache the last rendered
-  // (and terminal) latest-move HTML per league and seed the slot with it, so a
-  // repaint shows the real card immediately instead of the loading state.
   let _lhLatestCache = {};  // { [lid]: { html, ts } }
   function renderOverviewView(teamData){
     const E = el(); if (!E) return;
     const { teams, byValue, total } = buildRanked(teamData);
+    const isDyn = isDynLeague(teams);
+    const poCut = playoffCutOf(total);
+    const lg = leagueObj();
     const me = teams.find(t=>t.isMe) || null;
-    const leagueValue = teams.reduce((s,t)=>s+(t.fcTotal||0),0);
+    const leagueValue = teams.reduce((s,t)=>s+(t._total||0),0);
     const avgValue = Math.round(leagueValue/(total||1));
 
-    // standings (by record then PF) for the race
+    // Real standings tiebreaker: Wins → Ties → PF (preseason falls back to playoff odds)
+    const hasRec = teams.some(t=>t._rec && t._rec.g > 0);
     const standSeed = teams.slice().sort((a,b)=>{
-      const ra=a._rec||{w:0,pf:0}, rb=b._rec||{w:0,pf:0};
-      if ((rb.w||0)!==(ra.w||0)) return (rb.w||0)-(ra.w||0);
+      if (hasRec) {
+        const ra=a._rec||{w:0,t:0,pf:0}, rb=b._rec||{w:0,t:0,pf:0};
+        if ((rb.w||0)!==(ra.w||0)) return (rb.w||0)-(ra.w||0);
+        if ((rb.t||0)!==(ra.t||0)) return (rb.t||0)-(ra.t||0);
+        if ((rb.pf||0)!==(ra.pf||0)) return (rb.pf||0)-(ra.pf||0);
+      }
       if ((b._odds||0)!==(a._odds||0)) return (b._odds||0)-(a._odds||0);
-      return (rb.pf||0)-(ra.pf||0);
+      return (b._total||0)-(a._total||0);
     });
-    const hasRec = teams.some(t=>t._rec && t._rec.g);
 
-    // highlights
     const hottest = teams.slice().sort((a,b)=>b._trend-a._trend)[0];
     const coldest = teams.slice().sort((a,b)=>a._trend-b._trend)[0];
     const mv = moversData(teams);
-    const topRiser = mv.risers[0], topFaller = mv.fallers[0];
+    const topRiser = mv.risers[0];
+    const diffs = _lhScoringDiffs(lg);
+    const diffPillsHtml = diffs.length
+      ? `<div class="lh-sdiff-row">${diffs.map(d=>`<span class="lh-sdiff-pill${d.hi?' hi':''}">${esc(d.t)}</span>`).join('')}</div>`
+      : '';
 
     /* hero */
     let hero;
     if (me){
       const r = me._rec;
-      const recTxt = r ? `${r.w}–${r.l}${r.t?'–'+r.t:''}` : '—';
+      const recTxt = r && r.g ? `${r.w}–${r.l}${r.t?'–'+r.t:''}` : (r ? `${r.w}–${r.l}` : '—');
       const oc = oddsColor(me._odds);
-      // Window is a dynasty idea (buy/retool/rebuild off value+age). Redraft has no
-      // future, so swap in a playoff OUTLOOK read off the same odds model.
-      const _wLg = (typeof myTeamsData!=='undefined' && myTeamsData) ? myTeamsData.find(l=>l.league_id===teamsLeagueId) : null;
-      const _wIsDyn = _wLg ? (typeof _isDynastyLeague==='function' ? !!_isDynastyLeague(_wLg) : true) : true;
-      const _wMap   = _wIsDyn ? WINDOWS : WINDOWS_R;
-      const _wKey   = _wIsDyn ? me._window : windowRedraftOf(me._odds);
-      const _wHead  = _wIsDyn ? 'WINDOW' : 'OUTLOOK';
+      const _wMap  = isDyn ? WINDOWS : WINDOWS_R;
+      const _wKey  = isDyn ? me._window : windowRedraftOf(me._odds);
+      const _wHead = isDyn ? 'WINDOW' : 'OUTLOOK';
+      const valSub = isDyn && me.picksVal
+        ? `<div class="lh-ovh-subval">${kfmt(me.fcTotal)} players · ${kfmt(me.picksVal)} picks</div>`
+        : (!isDyn && me.startersVal ? `<div class="lh-ovh-subval">${kfmt(me.startersVal)} starters · ${kfmt(me.benchVal)} bench</div>` : '');
       hero = `<div class="lh-ov-hero lh-card">
         <div class="lh-ovh-l">
-          <div class="lh-ovh-badge" style="--c:${me._color}"><span class="lh-ovh-rk">#${me._pr}</span><span class="lh-ovh-rkl">POWER</span></div>
+          <div class="lh-ovh-badge" style="--c:${me._color}" onclick="lhJumpTeam(${me.idx})" title="View your roster in Power Rankings"><span class="lh-ovh-rk">#${me._pr}</span><span class="lh-ovh-rkl">POWER</span></div>
           <div>
             <div class="lh-ovh-eyebrow">YOUR TEAM</div>
             <div class="lh-ovh-name">${esc(me.name)}<span class="lh-you">YOU</span></div>
-            <div class="lh-ovh-meta">${recTxt}${me.roster?` · ${me.roster.length} players`:''}${me.avgAge?` · age ${me.avgAge.toFixed(1)}`:''}</div>
+            <div class="lh-ovh-meta">${recTxt}${me.roster?` · ${me.roster.length} players`:''}${isDyn && me.avgAge?` · age ${me.avgAge.toFixed(1)}`:''}</div>
+            ${diffPillsHtml}
           </div>
         </div>
         <div class="lh-ovh-stats">
           <div class="lh-ovh-stat">
-            <div class="lh-ovh-sl">ROSTER VALUE</div>
-            <div class="lh-ovh-sv">${fmt(me.fcTotal)}</div>
+            <div class="lh-ovh-sl">${isDyn ? 'TOTAL VALUE' : 'ROSTER VALUE'}</div>
+            <div class="lh-ovh-sv">${fmt(me._total)}</div>
+            ${valSub}
             <div class="lh-ovh-sd push">${deltaHtml(me._trend)} <span class="lh-muted">30d</span></div>
           </div>
           <div class="lh-ovh-div"></div>
-          <div class="lh-ovh-stat">
-            <div class="lh-ovh-sl">PLAYOFF ODDS<span class="lh-muted" style="font-weight:400"> · model</span></div>
+          <div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open 1,000-trial Playoff Odds simulator">
+            <div class="lh-ovh-sl">PLAYOFF ODDS<span class="lh-muted" style="font-weight:400"> · ${me._oddsLive ? '1k sims' : 'model'}</span></div>
             <div class="lh-ovh-sv" style="color:${oc}">${me._odds}<span style="font-size:0.5em">%</span></div>
             <div class="lh-ovh-sd push">${oddsBar(me._odds)}</div>
           </div>
@@ -42575,8 +42961,20 @@ body .page,body .page.on{background:transparent!important}
         </div>
       </div>`;
     } else {
-      hero = `<div class="lh-ov-hero lh-card"><div class="lh-ovh-l"><div><div class="lh-ovh-eyebrow">LEAGUE</div><div class="lh-ovh-name">${esc((teams[0]&&teams[0].name)||'League')} +${total-1} teams</div><div class="lh-ovh-meta">Connect your team to unlock your dashboard.</div></div></div></div>`;
+      hero = `<div class="lh-ov-hero lh-card"><div class="lh-ovh-l"><div><div class="lh-ovh-eyebrow">LEAGUE</div><div class="lh-ovh-name">${esc((teams[0]&&teams[0].name)||'League')} +${Math.max(0,total-1)} teams</div><div class="lh-ovh-meta">Connect your team to unlock your dashboard.</div>${diffPillsHtml}</div></div></div>`;
     }
+
+    /* League Storylines strip (StatChasers-inspired automated callouts) */
+    const stories = _lhStorylines(byValue, standSeed, isDyn, lg);
+    const storyStrip = stories.length ? `<div class="lh-story-strip">${stories.map(s => `
+      <div class="lh-story-card lh-card" onclick="${s.act}">
+        <div class="lh-story-tag" style="color:${s.col}">${esc(s.tag)}</div>
+        <div class="lh-story-row">
+          <span class="lh-story-title">${esc(s.title)}</span>
+          <span class="lh-story-stat" style="color:${s.col}">${esc(s.stat)}</span>
+        </div>
+        <div class="lh-story-sub">${esc(s.sub)}</div>
+      </div>`).join('')}</div>` : '';
 
     /* pulse */
     const pulse = `<div class="lh-ov-pulse lh-card lh-pad">
@@ -42588,16 +42986,16 @@ body .page,body .page.on{background:transparent!important}
         <div class="lh-pulse-cell"><div class="lh-pc-v">${me?('#'+me._pr):'—'}</div><div class="lh-pc-l">Your power rank</div></div>
       </div>
       <div>
-        ${hottest?`<div class="lh-phl" onclick="setTeamsTab('pr')"><span class="lh-phl-dot" style="background:var(--green)"></span><span class="lh-phl-t">Hottest team</span><span class="lh-phl-v">${esc(hottest.name)} ${deltaHtml(hottest._trend)}</span></div>`:''}
+        ${hottest?`<div class="lh-phl" onclick="lhJumpTeam(${hottest.idx})"><span class="lh-phl-dot" style="background:var(--green)"></span><span class="lh-phl-t">Hottest team</span><span class="lh-phl-v">${esc(hottest.name)} ${deltaHtml(hottest._trend)}</span></div>`:''}
         ${topRiser?`<div class="lh-phl" onclick="setTeamsTab('mv')"><span class="lh-phl-dot" style="background:var(--accent2)"></span><span class="lh-phl-t">Top riser</span><span class="lh-phl-v">${esc(topRiser.name)} ${deltaHtml(topRiser.trend)}</span></div>`:''}
-        ${coldest && coldest._trend<0?`<div class="lh-phl" onclick="setTeamsTab('pr')"><span class="lh-phl-dot" style="background:var(--red2)"></span><span class="lh-phl-t">Cold spell</span><span class="lh-phl-v">${esc(coldest.name)} ${deltaHtml(coldest._trend)}</span></div>`:''}
+        ${coldest && coldest._trend<0?`<div class="lh-phl" onclick="lhJumpTeam(${coldest.idx})"><span class="lh-phl-dot" style="background:var(--red2)"></span><span class="lh-phl-t">Cold spell</span><span class="lh-phl-v">${esc(coldest.name)} ${deltaHtml(coldest._trend)}</span></div>`:''}
       </div>
     </div>`;
 
     /* power top 5 */
     const top5 = byValue.slice(0,5);
     const showMe = me && me._pr>5;
-    const snapRows = list => list.map(t=>`<div class="lh-snap-row ${t.isMe?'me':''}" onclick="setTeamsTab('pr')">
+    const snapRows = list => list.map(t=>`<div class="lh-snap-row ${t.isMe?'me':''}" onclick="lhJumpTeam(${t.idx})">
         <span class="lh-snap-rk" style="color:${t._color}">${t._pr}</span>${avatar(t.name,t._color,26)}
         <span class="lh-snap-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</span>
         <span class="lh-snap-val">${fmt(t._total)}</span>${deltaHtml(t._trend).replace('lh-delta','lh-delta lh-snap-tr')}
@@ -42608,15 +43006,17 @@ body .page,body .page.on{background:transparent!important}
     </div>`;
 
     /* playoff race */
-    const race = standSeed.slice(0,7).map((t,i)=>`<div class="lh-race-row ${t.isMe?'me':''} ${i===5?'cut':''}" onclick="setTeamsTab('st')">
+    const anyLiveOdds = standSeed.some(t => t._oddsLive);
+    const raceShow = Math.min(standSeed.length, Math.max(poCut + 2, 7));
+    const race = standSeed.slice(0, raceShow).map((t,i)=>`<div class="lh-race-row ${t.isMe?'me':''} ${i===(poCut-1)?'cut':''}" onclick="setTeamsTab('po')">
         <span class="lh-race-seed">${i+1}</span>${avatar(t.name,t._color,24)}
         <span class="lh-race-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</span>
-        <span class="lh-race-rec">${t._rec?`${t._rec.w}–${t._rec.l}`:'—'}</span>
+        <span class="lh-race-rec">${t._rec?`${t._rec.w}–${t._rec.l}${t._rec.t?'–'+t._rec.t:''}`:'—'}</span>
         <span class="lh-race-odds">${oddsBar(t._odds)}</span>
         <span class="lh-race-pct" style="color:${t._odds>=50?'var(--green)':'var(--muted)'}">${t._odds}%</span>
       </div>`).join('');
     const raceCard = `<div class="lh-ov-race lh-card lh-pad">
-      <div class="lh-sec-h">Playoff Race <span class="lh-sec-h-r">TOP 6 · MODEL</span></div>
+      <div class="lh-sec-h">Playoff Race <span class="lh-sec-h-r lh-link" onclick="setTeamsTab('po')">TOP ${poCut} · ${anyLiveOdds?'1K SIMS':'MODEL'} →</span></div>
       <div>${hasRec?race:`<div class="lh-muted" style="font-size:12px;padding:8px 2px">Records load once the season starts. Showing value-based projection.</div>`+race}</div>
     </div>`;
 
@@ -42630,34 +43030,45 @@ body .page,body .page.on{background:transparent!important}
     </div>`;
 
     /* movers */
-    const mvRow = (p,dir)=>`<div class="lh-ovm-row" onclick="setTeamsTab('mv')">${posPill(p.pos)}<span class="lh-ovm-name">${esc(p.name)}</span>${deltaHtml(p.trend).replace('lh-delta','lh-delta lh-ovm-tr')}</div>`;
+    const mvRow = (p)=>`<div class="lh-ovm-row" onclick="setTeamsTab('mv')">${posPill(p.pos)}<span class="lh-ovm-name">${esc(p.name)}</span>${deltaHtml(p.trend).replace('lh-delta','lh-delta lh-ovm-tr')}</div>`;
     const moversCard = `<div class="lh-ov-movers lh-card lh-pad">
       <div class="lh-sec-h">Top Movers <span class="lh-sec-h-r lh-link" onclick="setTeamsTab('mv')">All →</span></div>
       <div class="lh-ovm-split">
-        <div><div class="lh-ovm-h up">▲ Rising</div>${mv.risers.slice(0,5).map(p=>mvRow(p,'up')).join('') || '<div class="lh-muted" style="font-size:12px">No risers yet</div>'}</div>
-        <div><div class="lh-ovm-h down">▼ Falling</div>${mv.fallers.slice(0,5).map(p=>mvRow(p,'down')).join('') || '<div class="lh-muted" style="font-size:12px">No fallers yet</div>'}</div>
+        <div><div class="lh-ovm-h up">▲ Rising</div>${mv.risers.slice(0,5).map(mvRow).join('') || '<div class="lh-muted" style="font-size:12px">No risers yet</div>'}</div>
+        <div><div class="lh-ovm-h down">▼ Falling</div>${mv.fallers.slice(0,5).map(mvRow).join('') || '<div class="lh-muted" style="font-size:12px">No fallers yet</div>'}</div>
       </div>
     </div>`;
 
-    E.innerHTML = `<div class="lh-wrap"><div class="lh-ov-grid">${hero}${pulse}${power}${raceCard}${tradeCard}${moversCard}</div></div>`;
+    E.innerHTML = `<div class="lh-wrap"><div class="lh-ov-grid">${hero}${storyStrip}${pulse}${power}${raceCard}${tradeCard}${moversCard}</div></div>`;
 
-    // fill latest trade asynchronously — but only when we don't already have a
-    // fresh cached result for this league. The slot is already seeded with the
-    // cached card above, so a repaint within the freshness window skips both the
-    // loading flash and the redundant Sleeper round-trips.
     if (!_lhCached || (Date.now()-_lhCached.ts) > 120000) fillLatestTrade();
+
+    // Silently warm 1,000-trial Monte Carlo Playoff Odds once per league so Hero & Playoff Race sync to live sims
+    if (_lhLid && !_poCache[_lhLid] && !_poBgLoading[_lhLid] && lg && vpPlat(lg) === 'sleeper') {
+      _poBgLoading[_lhLid] = true;
+      _poLoadCtx(_lhLid).then(ctx => {
+        delete _poBgLoading[_lhLid];
+        const curLid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '';
+        if (ctx && curLid === _lhLid && curTab() === 'ov' && typeof _lastTeamData !== 'undefined' && _lastTeamData && _lastTeamData.length) {
+          renderOverviewView(_lastTeamData);
+        }
+      }).catch(() => { delete _poBgLoading[_lhLid]; });
+    }
   }
 
   async function fillLatestTrade(){
     const slot = document.getElementById('lh-ov-latest');
     if (!slot) return;
-    // Cache the terminal HTML per league so the next overview repaint seeds the
-    // slot with it instead of flashing back to the loading state.
     const _lid = (typeof teamsLeagueId!=='undefined' && teamsLeagueId) || window._currentLeagueId || '';
-    const setSlot = (html)=>{ slot.innerHTML = html; if (_lid) _lhLatestCache[_lid] = { html, ts: Date.now() }; };
+    const setSlot = (html)=>{ const cur = document.getElementById('lh-ov-latest'); if (cur) cur.innerHTML = html; if (_lid) _lhLatestCache[_lid] = { html, ts: Date.now() }; };
     try {
       const lg = leagueObj();
-      if (lg && vpPlat(lg)==='espn'){
+      const plat = lg && typeof vpPlat === 'function' ? vpPlat(lg) : 'sleeper';
+      if (plat === 'yahoo') {
+        setSlot(`<div class="lh-muted" style="font-size:12px;padding:6px 2px">Yahoo trade feed isn't available via the public API.</div>`);
+        return;
+      }
+      if (plat === 'espn'){
         try {
           if (typeof sleeperPlayersLoaded!=='undefined' && !sleeperPlayersLoaded) await fetchSleeperPlayers();
           const data = await _lhEspnTx(lg);
@@ -42671,17 +43082,17 @@ body .page,body .page.on{background:transparent!important}
       if (typeof sleeperPlayersLoaded!=='undefined' && !sleeperPlayersLoaded) await fetchSleeperPlayers();
       const lid = ctx.lid, rosters = ctx.rosters || [], users = ctx.users || [];
       const userMap = buildUserMap(users), rom = buildRosterOwnerMap(rosters);
-      // pull a handful of recent weeks to find the latest trade
-      const weeks=[]; for(let w=18; w>=1; w--) weeks.push(w);
-      let trade=null;
-      for (let i=0;i<weeks.length && !trade;i+=6){
-        const batch = weeks.slice(i,i+6);
-        const arrs = await Promise.all(batch.map(w=>fetch(`https://api.sleeper.app/v1/league/${lid}/transactions/${w}`).then(r=>r.ok?r.json():[]).catch(()=>[])));
-        const tx = arrs.flat().filter(t=>t && t.type==='trade');
+      // Check Week 1 (offseason trades!) + latest weeks first, only completed trades
+      const weeks = [1, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+      let trade = null;
+      for (let i=0; i<weeks.length && !trade; i+=6){
+        const batch = weeks.slice(i, i+6);
+        const arrs = await Promise.all(batch.map(w=>fetch(`https://api.sleeper.app/v1/league/${lid}/transactions/${w}`, { cache:'no-store' }).then(r=>r.ok?r.json():[]).catch(()=>[])));
+        const tx = arrs.flat().filter(t=>t && t.type==='trade' && (!t.status || t.status==='complete'));
         tx.sort((a,b)=>(b.status_updated||0)-(a.status_updated||0));
         if (tx.length) trade = tx[0];
       }
-      if (!trade){ setSlot(`<div class="lh-muted" style="font-size:12px;padding:6px 2px">No trades yet this season.</div>`); return; }
+      if (!trade){ setSlot(`<div class="lh-muted" style="font-size:12px;padding:6px 2px">No completed trades yet this season.</div>`); return; }
       setSlot(tradeMini(trade, userMap, rom));
     } catch(e){ setSlot(`<div class="lh-muted" style="font-size:12px;padding:6px 2px">No recent moves.</div>`); }
   }
@@ -42690,19 +43101,25 @@ body .page,body .page.on{background:transparent!important}
     const sides = parseTrade(tx, userMap, rom);
     if (sides.length<2) return `<div class="lh-muted" style="font-size:12px">—</div>`;
     const date = tx.status_updated ? new Date(tx.status_updated).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
-    return `<div class="lh-tmini">` + sides.slice(0,2).map((s,i)=>{
+    return `<div class="lh-tmini${sides.length>2?' multi':''}">` + sides.map((s,i)=>{
       return `${i?'<div class="lh-tmini-swap">⇄</div>':''}
       <div class="lh-tmini-side ${s.isMe?'me':''}">
         <div class="lh-tmini-top">${avatar(s.teamName, teamColor(s.idx), 22)}<span class="lh-tmini-team">${esc(s.teamName)}${s.isMe?'<span class="lh-you">YOU</span>':''}</span><span class="lh-grade ${s.gradeCls}">${s.grade}</span></div>
         <div class="lh-tmini-gets">${s.gets.slice(0,3).map(g=>`<span class="lh-asset get">${esc(g.label)}</span>`).join('') || '<span class="lh-asset get">—</span>'}</div>
       </div>`;
-    }).join('') + `</div><div class="lh-tmini-foot">${date}${tx.leg?` · Wk ${tx.leg}`:''}</div>`;
+    }).join('') + `</div><div class="lh-tmini-foot">${date}${tx.leg?` · Wk ${tx.leg}`:''}${sides.length>2?` · ${sides.length}-team trade`:''}</div>`;
   }
 
-  /* ════════════════ STANDINGS ════════════════ */
+  /* ════════════════ STANDINGS (Power Standings + All-Play + Luck + Efficiency + Rookie Pick Order) ════════════════ */
+  let _lhRookieMode = 'maxpf'; // 'maxpf' | 'standings'
+  window.lhSetRookieMode = function(m){
+    _lhRookieMode = (m === 'standings') ? 'standings' : 'maxpf';
+    if (curTab() === 'st') renderStandingsView();
+  };
+
   async function renderStandingsView(){
     const E = el(); if (!E) return;
-    E.innerHTML = loadingHtml('Loading standings…');
+    E.innerHTML = loadingHtml('Loading standings, all-play & efficiency…');
     try {
       const ctx = await getLeagueContext();
       if (!ctx){ E.innerHTML = emptyHtml(); return; }
@@ -42710,77 +43127,256 @@ body .page,body .page.on{background:transparent!important}
       const rosters = ctx.rosters || [], users = ctx.users || [];
       if (!rosters.length){ E.innerHTML = emptyHtml(); return; }
       const userMap = buildUserMap(users);
-      // ESPN "my team" owner id (see renderTeamsFromLeague) — ESPN owners are
-      // 'espn_owner_'+teamId, never a Sleeper myTeamsUserId, so resolve the picked team.
       const _stLid = (typeof teamsLeagueId!=='undefined' && teamsLeagueId) || window._currentLeagueId || '';
-      const _stLg = _stLid ? (myTeamsData||[]).find(l=>l.league_id===_stLid) : null;
-      const _stMyOwner = (_stLg && typeof vpPlat==='function' && vpPlat(_stLg)==='espn')
-        ? ('espn_owner_' + espnSelectedTeam(_stLid)) : myTeamsUserId;
+      const _stLg = leagueObj();
+      const _plat = _stLg && typeof vpPlat === 'function' ? vpPlat(_stLg) : 'sleeper';
+      const _stMyOwner = _lhMyOwnerId();
+      const _td = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+      const isDyn = isDynLeague(_td);
+
+      // Load Monte Carlo + weekly matchups + live playoff bracket (cached if Playoff Odds already ran)
+      let poCtx = null, poSim = null;
+      if (_stLid && _plat === 'sleeper') {
+        try {
+          poCtx = await _poLoadCtx(_stLid);
+          if (poCtx && poCtx.teamList.length) poSim = _poRunSim(poCtx, {}, 1000);
+        } catch(e){}
+      }
+      if (curTab() !== 'st') return;
+
+      // Compute weekly All-Play W-L & Expected Wins (xW) from real Sleeper weekly scores
+      const apByRid = {};
+      if (poCtx && poCtx.completedWeeks && poCtx.completedWeeks.length && poCtx.weekMatchupsRaw) {
+        // handled below if available
+      }
+      // Compute All-Play directly from poCtx.teamList weekly scores (aligned by completedWeeks)
+      const hasScores = !!(poCtx && poCtx.teamList && poCtx.teamList.some(t => t.scores && t.scores.length > 0));
+      if (hasScores) {
+        const nWks = Math.max(...poCtx.teamList.map(t => (t.scores || []).length));
+        poCtx.teamList.forEach(t => { apByRid[t.rid] = { w:0, l:0, t:0, xw:0, g:0 }; });
+        for (let wi = 0; wi < nWks; wi++) {
+          const wkEntries = poCtx.teamList
+            .map(t => ({ rid: t.rid, pts: t.scores[wi] }))
+            .filter(e => e.pts != null && Number.isFinite(e.pts));
+          if (wkEntries.length < 2) continue;
+          const oppCount = wkEntries.length - 1;
+          const sortedPts = wkEntries.slice().sort((a,b) => b.pts - a.pts);
+          const half = Math.floor(sortedPts.length / 2);
+          wkEntries.forEach(a => {
+            let beat = 0, lost = 0, tied = 0;
+            wkEntries.forEach(b => {
+              if (a.rid === b.rid) return;
+              if (a.pts > b.pts) beat++;
+              else if (a.pts < b.pts) lost++;
+              else tied++;
+            });
+            const ap = apByRid[a.rid];
+            ap.w += beat; ap.l += lost; ap.t += tied; ap.g++;
+            // Expected win for H2H = win% vs field; if League Median active, +1 for finishing top half
+            let wkXw = (beat + 0.5 * tied) / oppCount;
+            if (poCtx.leagueMedian) {
+              const rankIdx = sortedPts.findIndex(x => x.rid === a.rid);
+              wkXw += (rankIdx < half ? 1 : 0);
+            }
+            ap.xw += wkXw;
+          });
+        }
+      }
+
+      const idxByOwner = {}, idxByRid = {};
+      _td.forEach(t => {
+        if (t.ownerId != null) idxByOwner[String(t.ownerId)] = t.idx;
+        if (t.rosterId != null) idxByRid[t.rosterId] = t.idx;
+      });
 
       let list = (rosters||[]).map((r,i)=>{
         const ownerId = r.owner_id;
         const s = r.settings||{};
-        const w=s.wins||0,l=s.losses||0,t=s.ties||0;
-        const pf=(s.fpts||0)+(s.fpts_decimal||0)/100, pa=(s.fpts_against||0)+(s.fpts_against_decimal||0)/100;
-        const pids = [...new Set([...(r.players||[]),...(r.reserve||[])].map(String))];
+        const w=s.wins||0, l=s.losses||0, t=s.ties||0;
+        const pf=(s.fpts||0)+(s.fpts_decimal||0)/100;
+        const pa=(s.fpts_against||0)+(s.fpts_against_decimal||0)/100;
+        const maxPf=(s.ppts||0)+(s.ppts_decimal||0)/100;
+        const eff = (maxPf > 0 && pf > 0) ? Math.min(100, (pf / maxPf) * 100) : null;
+        const pids = [...new Set([...(r.players||[]), ...(r.reserve||[]), ...(r.taxi||[])].map(String).filter(p => p && p !== '0'))];
         const rv = pids.reduce((a,pid)=>{ const n=globalPidToName[String(pid)]; return a+(n?val(n):0); },0);
-        return { ownerId, idx:i, name:userMap[ownerId]||`Team ${i+1}`, isMe: ownerId===_stMyOwner, w,l,t,pf,pa,rv, g:w+l+t, color:teamColor(i) };
+        const isMe = !!(ownerId && ownerId===_stMyOwner) || (_plat==='sleeper' && Array.isArray(r.co_owners) && r.co_owners.includes(_stMyOwner));
+        const tdIdx = (idxByRid[r.roster_id] != null) ? idxByRid[r.roster_id] : (idxByOwner[String(ownerId)] != null ? idxByOwner[String(ownerId)] : i);
+        const ap = apByRid[r.roster_id] || null;
+        const luck = (ap && ap.g > 0) ? ((w + 0.5*t) - ap.xw) : null;
+        return {
+          rid: r.roster_id, ownerId, idx: tdIdx, name:userMap[ownerId]||`Team ${i+1}`,
+          isMe, w, l, t, pf, pa, maxPf, eff, rv, g:w+l+t, color:teamColor(tdIdx), ap, luck
+        };
       });
-      list.sort((a,b)=> (b.w-a.w) || (b.pf-a.pf));
 
-      const fakeTeams = list.map(x=>({ ownerId:x.ownerId, fcTotal:x.rv }));
-      const model = playoffModel(fakeTeams, list.reduce((m,x)=>{ m[x.ownerId]={w:x.w,l:x.l,t:x.t,g:x.g}; return m; },{}));
-      list.forEach(x=> x.odds = model[x.ownerId] ? model[x.ownerId].odds : 0);
+      // Attach playoff odds (exact Monte Carlo when loaded, else heuristic model)
+      const hasBracket = !!(poCtx && poCtx.bracket && poCtx.bracket.length);
+      if (poSim) {
+        list.forEach(x => {
+          const sr = poSim[x.rid];
+          x.odds = sr ? Math.round(sr.makePct) : 0;
+          x.titlePct = sr ? Math.round(sr.titlePct) : 0;
+          x.poStatus = sr ? _poStatusOf(sr, hasBracket, poCtx) : null;
+          x.oddsLive = true;
+        });
+      } else {
+        const fakeTeams = list.map(x=>({ ownerId:x.ownerId, fcTotal:x.rv }));
+        const model = playoffModel(fakeTeams, list.reduce((m,x)=>{ m[x.ownerId]={w:x.w,l:x.l,t:x.t,g:x.g}; return m; },{}));
+        list.forEach(x=> { x.odds = model[x.ownerId] ? model[x.ownerId].odds : 0; x.oddsLive = false; });
+      }
 
-      // Re-sort: wins → playoff odds → PF. Odds are tiebreaker when records match.
-      list.sort((a,b)=> (b.w-a.w) || (b.odds-a.odds) || (b.pf-a.pf));
+      // Real standings tiebreaker: Wins → Ties → Points For (preseason falls back to odds/value)
+      const hasRec = list.some(x => x.g > 0);
+      list.sort((a,b) => hasRec
+        ? ((b.w - a.w) || (b.t - a.t) || (b.pf - a.pf))
+        : ((b.odds - a.odds) || (b.rv - a.rv)));
 
-      const maxPF = Math.max.apply(null, list.map(s=>s.pf).concat([1]));
+      const maxPFVal = Math.max.apply(null, list.map(s=>s.pf).concat([1]));
       const clinch = list.filter(s=>s.odds>=85).length;
       const hunt = list.filter(s=>s.odds<85 && s.odds>=10).length;
       const out = list.filter(s=>s.odds<10).length;
-      const cut = Math.min(6, list.length);
+      const cut = playoffCutOf(list.length);
       const mob = isMobile();
+      const hasMaxPf = list.some(s => s.maxPf > 0);
+      const hasAllPlay = list.some(s => s.ap && s.ap.g > 0);
+      const leagueMedian = !!(_stLg && _stLg.settings && _stLg.settings.league_average_match === 1);
+
+      const luckBadge = (lk) => {
+        if (lk == null) return '<span class="lh-muted">—</span>';
+        const sgn = lk >= 0 ? '+' : '';
+        if (lk >= 1.5) return `<span class="lh-lk-pill lucky" title="Won ${sgn}${lk.toFixed(1)} more games than expected">Lucky ${sgn}${lk.toFixed(1)}</span>`;
+        if (lk <= -1.5) return `<span class="lh-lk-pill robbed" title="Won ${lk.toFixed(1)} fewer games than expected">Robbed ${lk.toFixed(1)}</span>`;
+        return `<span class="lh-lk-pill fair" title="Actual wins vs expected wins">${sgn}${lk.toFixed(1)}</span>`;
+      };
 
       const pic = `<div class="lh-pic">
-        <div class="lh-pic-cell"><span class="lh-pic-n" style="color:var(--green)">${clinch}</span><span class="lh-pic-l">Near locks <span class="lh-muted">≥85%</span></span></div>
+        <div class="lh-pic-cell"><span class="lh-pic-n" style="color:var(--green)">${clinch}</span><span class="lh-pic-l">${hasBracket?'Playoff teams':'Near locks'} <span class="lh-muted">≥85%</span></span></div>
         <div class="lh-pic-cell"><span class="lh-pic-n" style="color:var(--gold)">${hunt}</span><span class="lh-pic-l">In the hunt</span></div>
         <div class="lh-pic-cell"><span class="lh-pic-n" style="color:var(--red2)">${out}</span><span class="lh-pic-l">Long shots <span class="lh-muted">&lt;10%</span></span></div>
-        <div class="lh-pic-cell lh-pic-note">Top <b style="color:var(--text)">${cut}</b> of ${list.length} make the playoffs. Odds are a model estimate from record + roster value, not an official projection.</div>
+        <div class="lh-pic-cell lh-pic-note">Top <b style="color:var(--text)">${cut}</b> of ${list.length} make playoffs${leagueMedian?' · <span class="lh-sdiff-pill hi">League Median</span>':''}${poSim?' · 1,000-trial live odds':''}. Click any team to compare.</div>
       </div>`;
 
-      let rows='';
-      list.forEach((s,i)=>{
-        const seed=i+1, oc=oddsColor(s.odds);
-        if (mob){
-          rows += `<div class="lh-st-mrow lh-card ${s.isMe?'me':''}">
+      let tableHtml = '';
+      if (mob) {
+        let rows = '';
+        list.forEach((s,i)=>{
+          const seed=i+1, oc=oddsColor(s.odds);
+          const apStr = (s.ap && s.ap.g) ? ` · All-Play ${s.ap.w}–${s.ap.l}` : '';
+          const effStr = s.eff != null ? ` · ${s.eff.toFixed(0)}% eff` : '';
+          rows += `<div class="lh-st-mrow lh-card ${s.isMe?'me':''}" onclick="lhCompareWith(${s.idx})" style="cursor:pointer">
             <span class="lh-st-seed">${seed}</span>${avatar(s.name,s.color,30)}
-            <div class="lh-st-mid"><div class="lh-st-name">${esc(s.name)}${s.isMe?'<span class="lh-you">YOU</span>':''}</div>
-            <div class="lh-st-msub">${s.w}–${s.l}${s.t?'–'+s.t:''} · PF ${kfmt(s.pf)} · ${kfmt(s.rv)} val</div></div>
+            <div class="lh-st-mid">
+              <div class="lh-st-name">${esc(s.name)}${s.isMe?'<span class="lh-you">YOU</span>':''}</div>
+              <div class="lh-st-msub">${s.w}–${s.l}${s.t?'–'+s.t:''} · PF ${s.pf?s.pf.toFixed(1):'—'}${apStr}${effStr}${s.poStatus?` · <span class="pf-po-pill ${s.poStatus.cls}" style="font-size:9px;padding:1px 6px">${s.poStatus.label}</span>`:''}</div>
+            </div>
             <div class="lh-st-mval"><div class="lh-st-valv" style="color:${oc}">${s.odds}%</div>${oddsBar(s.odds)}</div>
           </div>${seed===cut?'<div class="lh-cutline"><span>PLAYOFF LINE</span><i></i></div>':''}`;
-        } else {
-          rows += `<div class="lh-st-row lh-card ${s.isMe?'me':''}">
-            <span class="lh-st-seed">${seed}</span>${avatar(s.name,s.color,32)}
-            <div class="lh-st-id"><div class="lh-st-name">${esc(s.name)}${s.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-st-owner">${s.g?`${s.w}-${s.l}${s.t?'-'+s.t:''}`:'preseason'}</div></div>
-            <span class="lh-st-rec">${s.w}–${s.l}${s.t?'–'+s.t:''}</span>
-            <span class="lh-st-pf">${bar(Math.round(s.pf/maxPF*100),'var(--sky)')}<span class="lh-st-pfv">${kfmt(s.pf)}</span></span>
-            <span class="lh-st-pa">${kfmt(s.pa)}</span>
-            <span class="lh-st-val"><span class="lh-st-valv" style="color:${oc}">${s.odds}%</span>${oddsBar(s.odds)}</span>
-          </div>${seed===cut?'<div class="lh-cutline"><span>PLAYOFF LINE</span><i></i></div>':''}`;
+        });
+        tableHtml = `<div class="lh-st-list">${rows}</div>`;
+      } else {
+        const tbody = list.map((s,i)=>{
+          const seed = i+1, oc = oddsColor(s.odds);
+          const cutCls = seed === cut ? ' lh-st2-cut' : '';
+          const apHtml = (s.ap && s.ap.g) ? `${s.ap.w}–${s.ap.l}` : '—';
+          const xwHtml = (s.ap && s.ap.g) ? s.ap.xw.toFixed(1) : '—';
+          const effCls = s.eff == null ? '' : (s.eff >= 88 ? 'hi' : s.eff < 78 ? 'lo' : 'mid');
+          return `<tr class="lh-st2-tr${s.isMe?' me':''}${cutCls}" onclick="lhCompareWith(${s.idx})" title="Click to compare with ${esc(s.name)}">
+            <td class="lh-st2-rk">${seed}</td>
+            <td class="lh-st2-tm">
+              <div class="lh-st2-tmw">${avatar(s.name, s.color, 30)}<div><div class="lh-st-name">${esc(s.name)}${s.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-st-owner">${s.poStatus?`<span class="pf-po-pill ${s.poStatus.cls}" style="font-size:9.5px;padding:1px 6px">${s.poStatus.label}</span>`:(s.g?`${s.w}-${s.l}${s.t?'-'+s.t:''}`:'preseason')}</div></div></div>
+            </td>
+            <td class="lh-st2-num lh-st2-bold">${s.w}–${s.l}${s.t?'–'+s.t:''}</td>
+            <td class="lh-st2-pf"><div class="lh-st-pf">${bar(Math.round(s.pf/maxPFVal*100),'var(--accent2)')}<span class="lh-st-pfv">${s.pf?s.pf.toFixed(1):'—'}</span></div></td>
+            <td class="lh-st2-num lh-muted">${s.pa?s.pa.toFixed(1):'—'}</td>
+            ${hasMaxPf ? `<td class="lh-st2-num">${s.maxPf?s.maxPf.toFixed(1):'—'}</td><td class="lh-st2-num"><span class="lh-eff-tag ${effCls}">${s.eff!=null?s.eff.toFixed(1)+'%':'—'}</span></td>` : ''}
+            ${hasAllPlay ? `<td class="lh-st2-num">${apHtml}</td><td class="lh-st2-num lh-muted">${xwHtml}</td><td class="lh-st2-lk">${luckBadge(s.luck)}</td>` : ''}
+            <td class="lh-st2-odds"><span class="lh-st-val" style="justify-content:flex-end"><span class="lh-st-valv" style="color:${oc}">${s.odds}%</span>${oddsBar(s.odds)}</span></td>
+          </tr>`;
+        }).join('');
+        tableHtml = `<div class="lh-st2-card lh-card">
+          <table class="lh-st2-table">
+            <thead><tr>
+              <th style="width:42px;text-align:center">#</th>
+              <th>TEAM</th>
+              <th class="num">REC</th>
+              <th style="width:142px">POINTS FOR</th>
+              <th class="num">PA</th>
+              ${hasMaxPf ? `<th class="num" title="Optimal best-ball Points For">MAX PF</th><th class="num" title="PF / Max PF lineup efficiency">EFF %</th>` : ''}
+              ${hasAllPlay ? `<th class="num" title="Record if you played every team every week">ALL-PLAY</th><th class="num" title="Expected wins from weekly scoring">xW</th><th class="num" title="Actual wins minus Expected Wins">LUCK</th>` : ''}
+              <th class="num" style="width:136px">PLAYOFF %</th>
+            </tr></thead>
+            <tbody>${tbody}</tbody>
+          </table>
+        </div>`;
+      }
+
+      // Dynasty Rookie Pick Order (1.01 - 1.N) with traded-pick ownership attribution!
+      let rookieCard = '';
+      if (isDyn && list.length >= 4) {
+        const nextSeason = String(Number(_stLg?.season || new Date().getFullYear()) + 1);
+        // Map original roster_id -> current owner name for nextSeason Round 1 picks
+        const r1OwnerByOrig = {};
+        const pcData = window._lhPicksCache && window._lhPicksCache[_stLid] && window._lhPicksCache[_stLid].data;
+        if (pcData && pcData.valByRosterId) {
+          Object.entries(pcData.valByRosterId).forEach(([curRid, entry]) => {
+            const ownerTm = list.find(x => String(x.rid) === String(curRid));
+            (entry.picks || []).forEach(pk => {
+              if (Number(pk.round) === 1 && String(pk.season) === nextSeason) {
+                r1OwnerByOrig[pk.orig] = { curRid: Number(curRid), name: ownerTm ? ownerTm.name : ('Team ' + curRid), isMe: !!(ownerTm && ownerTm.isMe) };
+              }
+            });
+          });
+        } else if (_td.length) {
+          _td.forEach(tm => {
+            (tm.picks || []).forEach(pk => {
+              if (Number(pk.round) === 1 && String(pk.season) === nextSeason) {
+                r1OwnerByOrig[pk.orig] = { curRid: tm.rosterId, name: tm.name, isMe: !!tm.isMe };
+              }
+            });
+          });
         }
-      });
 
-      const head = (!mob) ? `<div class="lh-st-colhead">
-        <span style="width:30px;text-align:center">SEED</span>
-        <span style="flex:1;padding-left:44px">TEAM</span>
-        <span style="width:58px">REC</span>
-        <span style="width:104px">POINTS FOR</span>
-        <span style="width:62px;text-align:right">PA</span>
-        <span style="width:128px;text-align:right">PLAYOFF ODDS</span>
-      </div>` : '';
+        const nonPo = list.slice(cut);
+        const poTeams = list.slice(0, cut);
+        const nonPoOrder = (_lhRookieMode === 'maxpf' && hasMaxPf)
+          ? nonPo.slice().sort((a,b) => (a.maxPf - b.maxPf) || (a.pf - b.pf))
+          : nonPo.slice().reverse();
+        const poOrder = poTeams.slice().reverse();
+        const draftOrder = [...nonPoOrder, ...poOrder];
 
-      E.innerHTML = `<div class="lh-wrap">${pic}<div class="lh-st-list">${head}${rows}</div></div>`;
+        const pkRows = draftOrder.map((s, idx) => {
+          const slot = `1.${String(idx+1).padStart(2,'0')}`;
+          const curOwn = r1OwnerByOrig[s.rid];
+          const traded = curOwn && curOwn.curRid !== s.rid;
+          const ownBadge = traded
+            ? `<span class="lh-rk-traded${curOwn.isMe?' me':''}">Owned by ${esc(curOwn.name)}${curOwn.isMe?' (YOU)':''}</span>`
+            : `<span class="lh-muted">Own pick</span>`;
+          return `<div class="lh-rk-row${(s.isMe || (curOwn && curOwn.isMe))?' me':''}${idx===nonPoOrder.length-1?' cut':''}">
+            <span class="lh-rk-slot">${slot}</span>
+            ${avatar(s.name, s.color, 24)}
+            <span class="lh-rk-orig">${esc(s.name)}</span>
+            <span class="lh-rk-rec">${s.w}–${s.l}</span>
+            ${hasMaxPf ? `<span class="lh-rk-mpf">${s.maxPf ? s.maxPf.toFixed(1)+' Max PF' : '—'}</span>` : ''}
+            <span class="lh-rk-own">${ownBadge}</span>
+          </div>`;
+        }).join('');
+
+        rookieCard = `<div class="lh-rk-card lh-card lh-pad">
+          <div class="lh-rk-head">
+            <div>
+              <div class="lh-sec-h" style="margin-bottom:2px">${nextSeason} Rookie Pick Order <span class="lh-sec-h-r">ROUND 1</span></div>
+              <div class="lh-muted" style="font-size:11.5px">Non-playoff picks 1.01–1.${String(nonPoOrder.length).padStart(2,'0')} projected by ${_lhRookieMode==='maxpf'&&hasMaxPf?'lowest Max PF':'reverse standings'}.</div>
+            </div>
+            ${hasMaxPf ? `<div class="lh-pc-pills">
+              <button type="button" class="lh-pc-pill${_lhRookieMode==='maxpf'?' on':''}" onclick="lhSetRookieMode('maxpf')">By Max PF</button>
+              <button type="button" class="lh-pc-pill${_lhRookieMode==='standings'?' on':''}" onclick="lhSetRookieMode('standings')">By Standings</button>
+            </div>` : ''}
+          </div>
+          <div class="lh-rk-list">${pkRows}</div>
+        </div>`;
+      }
+
+      E.innerHTML = `<div class="lh-wrap">${pic}${tableHtml}${rookieCard}</div>`;
     } catch(e){ E.innerHTML = `<div class="lh-empty">⚠ ${esc(e.message)}</div>`; }
   }
 
@@ -42834,58 +43430,59 @@ body .page,body .page.on{background:transparent!important}
   /* ════════════════ GRADES ════════════════ */
   function renderGradesView(){
     const E = el(); if (!E) return;
-    const teams = (typeof _lastTeamData!=='undefined' && _lastTeamData) ? _lastTeamData.slice() : [];
-    if (!teams.length){ E.innerHTML = emptyHtml(); return; }
+    const raw = (typeof _lastTeamData!=='undefined' && _lastTeamData) ? _lastTeamData.slice() : [];
+    if (!raw.length){ E.innerHTML = emptyHtml(); return; }
+    const { teams } = buildRanked(raw);
+    const isDyn = isDynLeague(teams);
     const mob = isMobile();
     const gradeOf = p => p>=0.92?'A+':p>=0.80?'A':p>=0.68?'A-':p>=0.58?'B+':p>=0.48?'B':p>=0.38?'B-':p>=0.28?'C+':p>=0.20?'C':p>=0.12?'C-':p>=0.05?'D':'F';
-    const gColor = g => g[0]==='A'?'var(--green)':g[0]==='B'?'#9fe0c2':g[0]==='C'?'var(--gold)':'var(--red2)';
+    const gColor = g => g[0]==='A'?'var(--green)':g[0]==='B'?'var(--accent2)':g[0]==='C'?'var(--gold)':'var(--red2)';
     const keys = [['QB','qbs'],['RB','rbs'],['WR','wrs'],['TE','tes']];
-    // League-relative means min-max across THIS league's teams: the worst team is
-    // the floor, not zero. Seeding the min with 0 (and the max with 1) turned every
-    // grade into "your value / the best team's value" — and since dynasty rosters
-    // all sit within ~75-100% of the best one, the whole league graded A/A-.
-    // Same min-max the rest of the app already uses (gradePos, compositeGrade).
-    // When every team ties, range is 0 and there's nothing to separate — grade them
-    // all mid-pack rather than letting a 0-width range push everyone to F.
+    const hasPicks = isDyn && teams.some(t => (t.picksVal || 0) > 0);
+    if (hasPicks) keys.push(['PK','__picks']);
+    const posCol = P => P==='PK' ? 'var(--accent2)' : (POSV[P] || 'var(--muted)');
+    const valForKey = (t, a) => a==='__picks' ? (t.picksVal || 0) : (t[a]||[]).reduce((s,p)=>s+val(p.name),0);
+
     const mkScale = vals => { const mn=Math.min.apply(null,vals), mx=Math.max.apply(null,vals), rg=mx-mn; return { mn, rg, flat: !(rg>0) }; };
     const pctIn = (sc, v) => sc.flat ? 0.5 : (v - sc.mn) / sc.rg;
     const scale = {};
-    keys.forEach(([P,a])=>{ scale[P] = mkScale(teams.map(t=>(t[a]||[]).reduce((s,p)=>s+val(p.name),0))); });
-    const ovScale = mkScale(teams.map(t=>t.fcTotal||0));
-    const ranked = teams.sort((a,b)=>(b.fcTotal||0)-(a.fcTotal||0));
+    keys.forEach(([P,a])=>{ scale[P] = mkScale(teams.map(t=>valForKey(t, a))); });
+    const totOf = t => isDyn ? (t._total || t.fcTotal || 0) : (t.fcTotal || 0);
+    const ovScale = mkScale(teams.map(totOf));
+    const ranked = teams.slice().sort((a,b)=>totOf(b)-totOf(a));
     ranked.forEach((t,i)=> t._pr2=i+1);
     const total = ranked.length;
 
     const legend = `<div class="lh-gr-legend">
-      <span class="lh-grl-t">Roster construction · league-relative</span>
-      <div class="lh-grl-scale">${[['A','var(--green)'],['B','#9fe0c2'],['C','var(--gold)'],['D–F','var(--red2)']].map(([g,c])=>`<span class="lh-grl-i"><i style="background:${c}"></i>${g}</span>`).join('')}</div>
+      <span class="lh-grl-t">Roster construction · league-relative${hasPicks?' (includes draft capital)':''}</span>
+      <div class="lh-grl-scale">${[['A','var(--green)'],['B','var(--accent2)'],['C','var(--gold)'],['D–F','var(--red2)']].map(([g,c])=>`<span class="lh-grl-i"><i style="background:${c}"></i>${g}</span>`).join('')}</div>
     </div>`;
     const cell = p => { const g=gradeOf(p), c=gColor(g); return `<div class="lh-gcell" style="color:${c};background:color-mix(in srgb,${c} ${Math.round(10+p*14)}%,transparent)"><b>${g}</b></div>`; };
+    const winChipOf = t => isDyn ? windowChip(windowOf(1-((t._pr2-1)/total), t.avgAge), WINDOWS) : windowChip(windowRedraftOf(t._odds), WINDOWS_R);
 
     if (mob){
       const cards = ranked.map((t,i)=>{
-        const op=pctIn(ovScale, t.fcTotal||0), og=gradeOf(op);
-        const valPct = 1-((t._pr2-1)/total);
-        return `<div class="lh-gr-mcard lh-card ${t.isMe?'me':''}">
-          <div class="lh-grm-h"><span class="lh-grm-rk">${i+1}</span>${avatar(t.name,teamColor(t.idx||0),30)}<div class="lh-grm-id"><div class="lh-st-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-gr-sub">${windowChip(windowOf(valPct,t.avgAge))} ${t.avgAge?'· age '+t.avgAge.toFixed(1):''}</div></div><div class="lh-grm-ov" style="color:${gColor(og)}">${og}</div></div>
-          <div class="lh-grm-cells">${keys.map(([P,a])=>{ const v=(t[a]||[]).reduce((s,p)=>s+val(p.name),0); const p=pctIn(scale[P], v); return `<div class="lh-grm-cw"><span class="lh-grm-pl" style="color:${POSV[P]}">${P}</span>${cell(p)}</div>`; }).join('')}</div>
+        const op=pctIn(ovScale, totOf(t)), og=gradeOf(op);
+        return `<div class="lh-gr-mcard lh-card ${t.isMe?'me':''}" onclick="lhJumpTeam(${t.idx})" style="cursor:pointer">
+          <div class="lh-grm-h"><span class="lh-grm-rk">${i+1}</span>${avatar(t.name,teamColor(t.idx||0),30)}<div class="lh-grm-id"><div class="lh-st-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-gr-sub">${winChipOf(t)}${isDyn && t.avgAge?' · age '+t.avgAge.toFixed(1):''}</div></div><div class="lh-grm-ov" style="color:${gColor(og)}">${og}</div></div>
+          <div class="lh-grm-cells" style="grid-template-columns:repeat(${keys.length},1fr)">${keys.map(([P,a])=>{ const p=pctIn(scale[P], valForKey(t, a)); return `<div class="lh-grm-cw"><span class="lh-grm-pl" style="color:${posCol(P)}">${P}</span>${cell(p)}</div>`; }).join('')}</div>
         </div>`;
       }).join('');
       E.innerHTML = `<div class="lh-wrap">${legend}<div class="lh-gr-mlist">${cards}</div></div>`;
       return;
     }
+    const cellGridStyle = `style="grid-template-columns:repeat(${keys.length},54px)"`;
     const rows = ranked.map((t,i)=>{
-      const op=pctIn(ovScale, t.fcTotal||0), og=gradeOf(op);
-      const valPct = 1-((t._pr2-1)/total);
-      return `<div class="lh-gr-row lh-card ${t.isMe?'me':''}">
+      const op=pctIn(ovScale, totOf(t)), og=gradeOf(op);
+      return `<div class="lh-gr-row lh-card ${t.isMe?'me':''}" onclick="lhJumpTeam(${t.idx})" style="cursor:pointer" title="Click to view ${esc(t.name)} roster">
         <span class="lh-gr-rk">${i+1}</span>${avatar(t.name,teamColor(t.idx||0),30)}
-        <div class="lh-gr-id"><div class="lh-st-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-gr-sub">${t.avgAge?'age '+t.avgAge.toFixed(1)+' · ':''}${fmt(t.fcTotal)}</div></div>
-        <div class="lh-gr-window">${windowChip(windowOf(valPct,t.avgAge))}</div>
+        <div class="lh-gr-id"><div class="lh-st-name">${esc(t.name)}${t.isMe?'<span class="lh-you">YOU</span>':''}</div><div class="lh-gr-sub">${isDyn && t.avgAge?'age '+t.avgAge.toFixed(1)+' · ':''}${fmt(totOf(t))}</div></div>
+        <div class="lh-gr-window">${winChipOf(t)}</div>
         <div class="lh-gr-overall" style="color:${gColor(og)}"><b>${og}</b><span class="lh-gr-ovl">OVR</span></div>
-        <div class="lh-gr-cells">${keys.map(([P,a])=>{ const v=(t[a]||[]).reduce((s,p)=>s+val(p.name),0); const p=pctIn(scale[P], v); return cell(p); }).join('')}</div>
+        <div class="lh-gr-cells" ${cellGridStyle}>${keys.map(([P,a])=>cell(pctIn(scale[P], valForKey(t, a)))).join('')}</div>
       </div>`;
     }).join('');
-    const head = `<div class="lh-gr-colhead"><span style="width:18px;text-align:center">#</span><span style="flex:1;padding-left:42px">TEAM</span><span style="width:92px">WINDOW</span><span style="width:74px;text-align:center">OVERALL</span><span class="lh-gr-cellhead">${keys.map(([P])=>`<span style="color:${POSV[P]}">${P}</span>`).join('')}</span></div>`;
+    const head = `<div class="lh-gr-colhead"><span style="width:18px;text-align:center">#</span><span style="flex:1;padding-left:42px">TEAM</span><span style="width:92px">${isDyn?'WINDOW':'OUTLOOK'}</span><span style="width:74px;text-align:center">OVERALL</span><span class="lh-gr-cellhead" ${cellGridStyle}>${keys.map(([P])=>`<span style="color:${posCol(P)}">${P}</span>`).join('')}</span></div>`;
     E.innerHTML = `<div class="lh-wrap">${legend}<div class="lh-gr-table">${head}${rows}</div></div>`;
   }
 
@@ -42893,13 +43490,14 @@ body .page,body .page.on{background:transparent!important}
   function leagueObj(){
     try { return myTeamsData.find(l => l.league_id === (teamsLeagueId || window._currentLeagueId)); } catch(e){ return null; }
   }
-  // "My team" owner id for the active league. ESPN rosters carry
-  // owner_id 'espn_owner_'+teamId and never a Sleeper myTeamsUserId.
+  // "My team" owner id across Sleeper, ESPN, and Yahoo.
   function _lhMyOwnerId(){
     const lg = leagueObj();
     const lid = (typeof teamsLeagueId!=='undefined' && teamsLeagueId) || window._currentLeagueId || '';
-    return (lg && typeof vpPlat==='function' && vpPlat(lg)==='espn' && lid)
-      ? ('espn_owner_' + espnSelectedTeam(lid)) : myTeamsUserId;
+    const plat = lg && typeof vpPlat==='function' ? vpPlat(lg) : 'sleeper';
+    if (plat === 'espn' && lid) return 'espn_owner_' + espnSelectedTeam(lid);
+    if (plat === 'yahoo') return (lg && lg.my_team_key) || '';
+    return myTeamsUserId;
   }
   // Map ESPN's mTransactions2 feed into the SAME Sleeper-shaped tx objects the
   // trade/waiver renderers already consume ({type, roster_ids, adds, drops,
@@ -42909,6 +43507,7 @@ body .page,body .page.on{background:transparent!important}
   // ids become 'espn_owner_'+id so userMap / rom / isMe line up with the rest of
   // the ESPN league surfaces. Cached briefly since it's read by two views.
   const _lhEspnTxCache = {};
+  const _lhTxCache = {};
   async function _lhEspnTx(lg){
     const cacheKey = lg.league_id + ':' + (lg.season||'');
     const c = _lhEspnTxCache[cacheKey];
@@ -42940,7 +43539,7 @@ body .page,body .page.on{background:transparent!important}
       const when = tx.processDate || tx.proposedDate || 0;
       const wk = tx.scoringPeriodId || null;
       if (T.indexOf('TRADE')>=0){
-        if (status && status!=='EXECUTED') return;      // completed trades only
+        if (status && status!=='EXECUTED') return;
         const rosterIds=new Set(), adds={}, drops={};
         items.forEach(it=>{ if(it.playerId==null) return; const k=regPid(it.playerId);
           if(it.toTeamId!=null){ adds[k]=it.toTeamId; rosterIds.add(it.toTeamId); }
@@ -42963,8 +43562,9 @@ body .page,body .page.on{background:transparent!important}
     });
     const byRecent=(a,b)=>(b.status_updated||0)-(a.status_updated||0);
     trades.sort(byRecent); waivers.sort(byRecent); fas.sort(byRecent);
+    const all = [...trades, ...waivers, ...fas].sort(byRecent);
     const moved = trades.reduce((s,t)=>{ const sides=parseTrade(t,userMap,rom); return s+sides.reduce((a,sd)=>a+sd.gets.reduce((q,g)=>q+g.v,0),0); },0);
-    const data = { trades, waivers, fas, userMap, rom, moved };
+    const data = { all, trades, waivers, fas, userMap, rom, moved };
     _lhEspnTxCache[cacheKey] = { ts:Date.now(), data };
     return data;
   }
@@ -42978,19 +43578,39 @@ body .page,body .page.on{background:transparent!important}
   function parseTrade(tx, userMap, rom){
     const rosterIds = tx.roster_ids || [];
     const by = {};
+    const lg = leagueObj();
+    const isDyn = isDynLeague(typeof _lastTeamData!=='undefined' ? _lastTeamData : []);
+    const fallbackCurve = [4200, 1800, 800, 350, 150];
     rosterIds.forEach(rid=>{ by[rid]={ gets:[], gives:[], getsVal:0, givesVal:0 }; });
     Object.entries(tx.adds||{}).forEach(([pid,rid])=>{ if(!by[rid])return; const n=globalPidToName[String(pid)]||`#${pid}`; const v=val(n); const f=fcOf(n); by[rid].gets.push({label:n,pos:(f&&f.pos)||'?',v}); by[rid].getsVal+=v; });
     Object.entries(tx.drops||{}).forEach(([pid,rid])=>{ if(!by[rid])return; const n=globalPidToName[String(pid)]||`#${pid}`; const v=val(n); by[rid].gives.push({label:n,v}); by[rid].givesVal+=v; });
     (tx.draft_picks||[]).forEach(pk=>{
-      const lab=`${pk.season} ${pk.round}${pk.round===1?'st':pk.round===2?'nd':pk.round===3?'rd':'th'}`;
-      if (by[pk.owner_id]){ by[pk.owner_id].gets.push({label:lab,pos:'PICK',v:2500}); by[pk.owner_id].getsVal+=2500; }
-      if (by[pk.previous_owner_id]){ by[pk.previous_owner_id].gives.push({label:lab,v:2500}); by[pk.previous_owner_id].givesVal+=2500; }
+      const rNum = Number(pk.round) || 1;
+      const lab = `${pk.season} ${rNum}${rNum===1?'st':rNum===2?'nd':rNum===3?'rd':'th'}`;
+      let pv = fallbackCurve[Math.min(fallbackCurve.length - 1, Math.max(0, rNum - 1))];
+      try {
+        if (typeof _tcPickValue === 'function') {
+          const calc = _tcPickValue({ season: Number(pk.season), round: rNum, roster_id: pk.roster_id }, isDyn, lg);
+          if (Number.isFinite(calc) && calc > 0) pv = Math.round(calc);
+        }
+      } catch(e){}
+      if (by[pk.owner_id]){ by[pk.owner_id].gets.push({label:lab,pos:'PICK',v:pv}); by[pk.owner_id].getsVal+=pv; }
+      if (by[pk.previous_owner_id]){ by[pk.previous_owner_id].gives.push({label:lab,v:pv}); by[pk.previous_owner_id].givesVal+=pv; }
     });
+    (tx.waiver_budget||[]).forEach(wb=>{
+      const amt = Number(wb.amount || 0);
+      if (amt <= 0) return;
+      const lab = `$${amt} FAAB`;
+      const fv = Math.round(amt * 12);
+      if (by[wb.receiver]){ by[wb.receiver].gets.push({label:lab,pos:'FAAB',v:fv}); by[wb.receiver].getsVal+=fv; }
+      if (by[wb.sender]){ by[wb.sender].gives.push({label:lab,v:fv}); by[wb.sender].givesVal+=fv; }
+    });
+    const myOwn = _lhMyOwnerId();
     return Object.entries(by).map(([rid,s])=>{
       const ownerId = rom[rid];
       const net = s.getsVal - s.givesVal;
       const g = gradeReturn(net, s.givesVal);
-      return { rid, idx:(rosterIds.indexOf(parseInt(rid))+1)||0, teamName:userMap[ownerId]||`Roster ${rid}`, isMe: ownerId===_lhMyOwnerId(), gets:s.gets, gives:s.gives, net, grade:g.label, gradeCls:g.cls };
+      return { rid, idx:(rosterIds.indexOf(parseInt(rid))+1)||0, teamName:userMap[ownerId]||`Roster ${rid}`, isMe: !!(ownerId && ownerId===myOwn), gets:s.gets, gives:s.gives, net, grade:g.label, gradeCls:g.cls };
     });
   }
 
@@ -42998,17 +43618,32 @@ body .page,body .page.on{background:transparent!important}
   async function renderTransactionsView(){
     const E = el(); if (!E) return;
     const lg = leagueObj();
-    if (lg && vpPlat(lg)==='espn'){
+    const plat = lg && typeof vpPlat==='function' ? vpPlat(lg) : 'sleeper';
+    if (plat === 'yahoo') {
+      E.innerHTML = `<div class="lh-empty"><div class="ico"><span data-reicon="clipboard" data-rsize="26"></span></div><b>Yahoo transaction feed unavailable</b>Yahoo's public fantasy API doesn't expose full league transaction logs.</div>`;
+      return;
+    }
+    if (plat === 'espn'){
       E.innerHTML = loadingHtml('Loading ESPN transactions…');
       try {
         if (typeof sleeperPlayersLoaded!=='undefined' && !sleeperPlayersLoaded) await fetchSleeperPlayers();
         const data = await _lhEspnTx(lg);
+        if (curTab() !== 'tx') return;
         if (!data){ E.innerHTML = `<div class="lh-empty"><div class="ico"><span data-reicon="clipboard" data-rsize="26"></span></div><b>Couldn't load ESPN transactions</b>${lg._espnPrivate?'The private-league connection may need a refresh.':'ESPN didn\'t return transaction data right now.'}</div>`; return; }
         if (!data.trades.length && !data.waivers.length && !data.fas.length){ E.innerHTML = `<div class="lh-empty"><div class="ico">💤</div><b>No transactions yet</b>Trades, waivers and free-agent moves will show here once they happen in your ESPN league.</div>`; return; }
         _lhTx = data;
         E.innerHTML = `<div class="lh-wrap" id="lh-tx-wrap"></div>`;
         lhFilterTx('all');
       } catch(e){ E.innerHTML = `<div class="lh-empty">⚠ ${esc(e.message)}</div>`; }
+      return;
+    }
+    const _lid = (typeof teamsLeagueId!=='undefined' && teamsLeagueId) || window._currentLeagueId || '';
+    const cached = _lid && _lhTxCache[_lid];
+    if (cached && (Date.now() - cached.ts) < 120000) {
+      _lhTx = cached.data;
+      if (!_lhTx.all.length){ E.innerHTML = `<div class="lh-empty"><div class="ico">💤</div><b>No completed transactions yet</b>Trades, waivers and free-agent moves will show here once they happen.</div>`; return; }
+      E.innerHTML = `<div class="lh-wrap" id="lh-tx-wrap"></div>`;
+      lhFilterTx('all');
       return;
     }
     E.innerHTML = loadingHtml('Loading transactions…');
@@ -43019,14 +43654,20 @@ body .page,body .page.on{background:transparent!important}
       const lid = ctx.lid, rosters = ctx.rosters || [], users = ctx.users || [];
       const userMap = buildUserMap(users), rom = buildRosterOwnerMap(rosters);
       const weeks = Array.from({length:18},(_,i)=>i+1);
-      const arrs = await Promise.all(weeks.map(w=>fetch(`https://api.sleeper.app/v1/league/${lid}/transactions/${w}`).then(r=>r.ok?r.json():[]).catch(()=>[])));
-      const all = arrs.flat().filter(Boolean).sort((a,b)=>(b.status_updated||0)-(a.status_updated||0));
+      const arrs = await Promise.all(weeks.map(w=>fetch(`https://api.sleeper.app/v1/league/${lid}/transactions/${w}`, { cache:'no-store' }).then(r=>r.ok?r.json():[]).catch(()=>[])));
+      if (curTab() !== 'tx') return;
+      // Completed transactions only (exclude failed waiver bids & declined/vetoed trades)
+      const all = arrs.flat()
+        .filter(t => t && (!t.status || t.status === 'complete') && (t.type==='trade' || t.type==='waiver' || t.type==='free_agent'))
+        .sort((a,b)=>(b.status_updated||0)-(a.status_updated||0));
       const trades = all.filter(t=>t.type==='trade');
       const waivers = all.filter(t=>t.type==='waiver');
       const fas = all.filter(t=>t.type==='free_agent');
-      if (!all.length){ E.innerHTML = `<div class="lh-empty"><div class="ico">💤</div><b>No transactions yet</b>Trades, waivers and free-agent moves will show here once they happen.</div>`; return; }
       const moved = trades.reduce((s,t)=>{ const sides=parseTrade(t,userMap,rom); return s+sides.reduce((a,sd)=>a+sd.gets.reduce((q,g)=>q+g.v,0),0); },0);
-      _lhTx = { trades, waivers, fas, userMap, rom, moved };
+      const data = { all, trades, waivers, fas, userMap, rom, moved };
+      if (lid) _lhTxCache[lid] = { ts: Date.now(), data };
+      _lhTx = data;
+      if (!all.length){ E.innerHTML = `<div class="lh-empty"><div class="ico">💤</div><b>No completed transactions yet</b>Trades, waivers and free-agent moves will show here once they happen.</div>`; return; }
       E.innerHTML = `<div class="lh-wrap" id="lh-tx-wrap"></div>`;
       lhFilterTx('all');
     } catch(e){ E.innerHTML = `<div class="lh-empty">⚠ ${esc(e.message)}</div>`; }
@@ -43037,7 +43678,7 @@ body .page,body .page.on{background:transparent!important}
     const sides = parseTrade(tx, userMap, rom);
     const date = tx.status_updated ? new Date(tx.status_updated).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
     const mob = isMobile();
-    const assetRow = (g,dir)=>`<span class="lh-asset ${dir}">${dir==='get'?'＋':'－'} ${g.pos==='PICK'?'<span class="lh-pick">◆</span>':(g.pos?posPill(g.pos):'')} ${esc(g.label)} <span class="lh-asset-v">${kfmt(g.v)}</span></span>`;
+    const assetRow = (g,dir)=>`<span class="lh-asset ${dir}">${dir==='get'?'＋':'－'} ${g.pos==='PICK'?'<span class="lh-pick">◆</span>':(g.pos==='FAAB'?'<span class="lh-pick">$</span>':(g.pos?posPill(g.pos):''))} ${esc(g.label)} <span class="lh-asset-v">${kfmt(g.v)}</span></span>`;
     return `<div class="lh-tx">
       <div class="lh-tx-h"><span class="lh-tx-type trade">⇄ TRADE</span><span class="lh-tx-date">${date}${tx.leg?` · Wk ${tx.leg}`:''}</span></div>
       <div class="lh-tx-sides" ${mob?'style="flex-direction:column;gap:10px"':''}>
@@ -43053,9 +43694,9 @@ body .page,body .page.on{background:transparent!important}
     const { userMap, rom } = _lhTx;
     const rid = (tx.roster_ids||[])[0];
     const teamName = userMap[rom[rid]] || `Roster ${rid}`;
-    const isMe = rom[rid]===_lhMyOwnerId();
-    const adds = Object.keys(tx.adds||{}).map(pid=>({n:globalPidToName[String(pid)]||`#${pid}`}));
-    const drops = Object.keys(tx.drops||{}).map(pid=>({n:globalPidToName[String(pid)]||`#${pid}`}));
+    const isMe = !!(rom[rid] && rom[rid]===_lhMyOwnerId());
+    const adds = Object.keys(tx.adds||{}).map(pid=>{ const n=globalPidToName[String(pid)]||`#${pid}`; return { n, v: val(n) }; });
+    const drops = Object.keys(tx.drops||{}).map(pid=>{ const n=globalPidToName[String(pid)]||`#${pid}`; return { n, v: val(n) }; });
     const date = tx.status_updated ? new Date(tx.status_updated).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '';
     const faab = (tx.settings && tx.settings.waiver_bid!=null) ? tx.settings.waiver_bid : null;
     const cls = type==='waiver'?'waiver':'fa';
@@ -43065,29 +43706,42 @@ body .page,body .page.on{background:transparent!important}
       <span class="lh-tx-type ${cls}">${label}</span>
       <div class="lh-txs-team">${avatar(teamName,teamColor(rid||0),22)}<span>${esc(teamName)}${isMe?'<span class="lh-you">YOU</span>':''}</span></div>
       <div class="lh-txs-move">
-        ${adds.map(a=>`<span class="lh-asset get">＋ ${posPill(posOf(a.n))} ${esc(a.n)}</span>`).join('')}
-        ${drops.map(d=>`<span class="lh-asset give">－ ${posPill(posOf(d.n))} ${esc(d.n)}</span>`).join('')}
+        ${adds.map(a=>`<span class="lh-asset get">＋ ${posPill(posOf(a.n))} ${esc(a.n)}${a.v?` <span class="lh-asset-v">${kfmt(a.v)}</span>`:''}</span>`).join('')}
+        ${drops.map(d=>`<span class="lh-asset give">－ ${posPill(posOf(d.n))} ${esc(d.n)}${d.v?` <span class="lh-asset-v">${kfmt(d.v)}</span>`:''}</span>`).join('')}
       </div>
-      <div class="lh-txs-meta">${faab!=null?`<span class="lh-faab">$${faab}</span>`:''}<span class="lh-muted">${date}</span></div>
+      <div class="lh-txs-meta">${faab!=null?`<span class="lh-faab">$${faab}</span>`:''}<span class="lh-muted">${date}${tx.leg?` · Wk ${tx.leg}`:''}</span></div>
     </div>`;
   }
-  function lhFilterTx(f){
+  function lhFilterTx(f, showAll){
     if (!_lhTx) return;
     const wrap = document.getElementById('lh-tx-wrap'); if (!wrap) return;
-    const { trades, waivers, fas, moved } = _lhTx;
+    const { all, trades, waivers, fas, moved } = _lhTx;
     const summary = `<div class="lh-tx-summary">
       <div class="lh-txsum"><div class="lh-txsum-v">${trades.length}</div><div class="lh-txsum-l">Trades</div></div>
       <div class="lh-txsum"><div class="lh-txsum-v">${waivers.length}</div><div class="lh-txsum-l">Waivers</div></div>
       <div class="lh-txsum"><div class="lh-txsum-v">${fas.length}</div><div class="lh-txsum-l">FA pickups</div></div>
       <div class="lh-txsum"><div class="lh-txsum-v">${kfmt(moved)}</div><div class="lh-txsum-l">Value traded</div></div>
     </div>`;
-    const flabels = { all:'All activity', trades:'Trades', waivers:'Waivers', fa:'Free agency' };
+    const flabels = { all:'All activity', trades:`Trades (${trades.length})`, waivers:`Waivers (${waivers.length})`, fa:`Free agency (${fas.length})` };
     const chips = `<div class="lh-tx-filters">${['all','trades','waivers','fa'].map(x=>`<button class="lh-chip ${f===x?'on':''}" type="button" onclick="lhFilterTx('${x}')">${flabels[x]}</button>`).join('')}</div>`;
-    let feed='';
-    if (f==='all'||f==='trades') feed += trades.map(txTradeCard).join('');
-    if (f==='all'||f==='waivers') feed += `<div class="lh-tx-grid">${waivers.map(t=>txSmallCard(t,'waiver')).join('')}</div>`;
-    if (f==='all') feed += `<div class="lh-tx-grid">${fas.map(t=>txSmallCard(t,'free_agent')).join('')}</div>`;
-    if (f==='fa') feed += `<div class="lh-tx-grid">${fas.map(t=>txSmallCard(t,'free_agent')).join('')}</div>`;
+    const LIMIT = 50;
+    let list = f==='trades' ? trades : f==='waivers' ? waivers : f==='fa' ? fas : (all || [...trades, ...waivers, ...fas]);
+    const totalCt = list.length;
+    const truncated = !showAll && totalCt > LIMIT;
+    if (truncated) list = list.slice(0, LIMIT);
+    let feed = '';
+    if (f === 'trades') {
+      feed = list.map(txTradeCard).join('');
+    } else if (f === 'waivers' || f === 'fa') {
+      const typ = f === 'waivers' ? 'waiver' : 'free_agent';
+      feed = `<div class="lh-tx-grid">${list.map(t=>txSmallCard(t, typ)).join('')}</div>`;
+    } else {
+      // Unified chronological feed (newest first across trades, waivers, and free agents!)
+      feed = list.map(t => t.type==='trade' ? txTradeCard(t) : txSmallCard(t, t.type)).join('');
+    }
+    if (truncated) {
+      feed += `<div style="text-align:center;margin-top:10px"><button type="button" class="pf-qbtn press press-chip" onclick="lhFilterTx('${f}',true)">Show all ${totalCt} moves</button></div>`;
+    }
     if (!feed.trim()) feed = `<div class="lh-empty">No activity of this type.</div>`;
     wrap.innerHTML = summary + chips + `<div class="lh-tx-feed">${feed}</div>`;
   }
@@ -43617,6 +44271,31 @@ body .page,body .page.on{background:transparent!important}
       </div>`;
     }
 
+    // 2.5) StatChasers-style Top Highlight Callout Cards
+    const bestScorer = ctx.teamList.slice().sort((a,b) => (b.mean||0) - (a.mean||0))[0];
+    const titleFav = ctx.teamList.slice().sort((a,b) => (sim[b.rid]?.titlePct||0) - (sim[a.rid]?.titlePct||0))[0];
+    const sosList = ctx.teamList.filter(t => ctx.sosMap[t.rid] != null).sort((a,b) => ctx.sosMap[a.rid] - ctx.sosMap[b.rid]);
+    const easiestSos = sosList[0] || null;
+    const hardestSos = sosList.length ? sosList[sosList.length - 1] : null;
+    const aliveCt = ctx.teamList.filter(t => (sim[t.rid]?.titlePct || 0) > 0.1).length;
+    const hlCards = [];
+    if (hasBracket) {
+      if (titleFav) hlCards.push({ tag:'TITLE FAVORITE', col:'var(--gold)', name:titleFav.name, stat:`${Math.round(sim[titleFav.rid].titlePct)}% title`, sub:`${titleFav.w}-${titleFav.l} · ${titleFav.mean.toFixed(1)} avg pts/wk` });
+      if (bestScorer) hlCards.push({ tag:'BEST SCORING TEAM', col:'var(--green)', name:bestScorer.name, stat:`${bestScorer.mean.toFixed(1)} pts/wk`, sub:`${bestScorer.pf.toFixed(1)} season PF` });
+      hlCards.push({ tag:'PLAYOFF FIELD', col:'var(--accent2)', name:`${aliveCt} Alive`, stat:`Top ${ctx.playoffTeams}`, sub:`${ctx.bracket.some(m=>m.w==null)?`Round ${ctx.activePoRound||1} live`:'Bracket complete'}` });
+    } else {
+      if (bestScorer) hlCards.push({ tag:'BEST SCORING TEAM', col:'var(--green)', name:bestScorer.name, stat:`${bestScorer.mean.toFixed(1)} pts/wk`, sub:`${bestScorer.pf ? bestScorer.pf.toFixed(1)+' PF' : 'Value-projected mean'}` });
+      if (easiestSos) hlCards.push({ tag:'EASIEST REM. SCHEDULE', col:'var(--accent2)', name:easiestSos.name, stat:`${ctx.sosMap[easiestSos.rid].toFixed(1)} opp avg`, sub:`#${ctx.sosRankByRid[easiestSos.rid]} SOS · ${ctx.remainingWeeks.length} wks left` });
+      if (hardestSos && hardestSos !== easiestSos) hlCards.push({ tag:'HARDEST REM. SCHEDULE', col:'var(--red2)', name:hardestSos.name, stat:`${ctx.sosMap[hardestSos.rid].toFixed(1)} opp avg`, sub:`#1 hardest SOS · ${ctx.remainingWeeks.length} wks left` });
+      else if (titleFav) hlCards.push({ tag:'TITLE FAVORITE', col:'var(--gold)', name:titleFav.name, stat:`${Math.round(sim[titleFav.rid].titlePct)}% title`, sub:`${Math.round(sim[titleFav.rid].makePct)}% make playoffs` });
+    }
+    const hlHtml = hlCards.length ? `<div class="po-hl-grid">${hlCards.map(h => `
+      <div class="po-hl-card lh-card">
+        <div class="po-hl-tag" style="color:${h.col}">${h.tag}</div>
+        <div class="po-hl-row"><span class="po-hl-nm">${esc(h.name)}</span><span class="po-hl-stat" style="color:${h.col}">${esc(h.stat)}</span></div>
+        <div class="po-hl-sub">${esc(h.sub)}</div>
+      </div>`).join('')}</div>` : '';
+
     // 3) Interactive What-If Matchup Picker (regular season upcoming weeks OR active playoff matches)
     let whatIfHtml = '';
     if (!hasBracket && ctx.remainingWeeks.length) {
@@ -43807,7 +44486,7 @@ body .page,body .page.on{background:transparent!important}
       </div>`;
     }
 
-    E.innerHTML = `<div class="lh-wrap po-wrap">${header}${hero}${whatIfHtml}${tableHtml}${bracketHtml}</div>`;
+    E.innerHTML = `<div class="lh-wrap po-wrap">${header}${hero}${hlHtml}${whatIfHtml}${tableHtml}${bracketHtml}</div>`;
   }
 
   async function renderPlayoffOddsView(force){
@@ -43857,8 +44536,208 @@ body .page,body .page.on{background:transparent!important}
     renderPlayoffOddsView(true);
   };
 
+  /* ════════════════ COMPARE (Team vs Team Tale of the Tape + Starters + Trade Needs) ════════════════ */
+  let _lhCmpState = {}; // lid -> { a: idx, b: idx }
+
+  function lhCompareWith(targetIdx){
+    const lid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '_';
+    const teams = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+    const me = teams.find(t => t.isMe) || teams[0];
+    let aIdx = me ? me.idx : 0;
+    let bIdx = Number(targetIdx);
+    if (aIdx === bIdx) {
+      const alt = teams.slice().sort((x,y) => ((y.fcTotal||0)+(y.picksVal||0)) - ((x.fcTotal||0)+(x.picksVal||0))).find(t => t.idx !== aIdx);
+      bIdx = alt ? alt.idx : bIdx;
+    }
+    _lhCmpState[lid] = { a: aIdx, b: bIdx };
+    if (curTab() !== 'cmp') { try { setTeamsTab('cmp'); } catch(e){} }
+    else renderLeagueCompare();
+  }
+  window.lhCompareWith = lhCompareWith;
+
+  window.lhCmpSet = function(side, idxStr){
+    const lid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '_';
+    const cur = _lhCmpState[lid] || {};
+    cur[side] = Number(idxStr);
+    _lhCmpState[lid] = cur;
+    renderLeagueCompare();
+  };
+  window.lhCmpSwap = function(){
+    const lid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '_';
+    const cur = _lhCmpState[lid];
+    if (cur) _lhCmpState[lid] = { a: cur.b, b: cur.a };
+    renderLeagueCompare();
+  };
+
+  function renderLeagueCompare(){
+    const E = el(); if (!E) return;
+    const raw = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+    if (!raw.length){
+      if (typeof teamsLeagueId !== 'undefined' && teamsLeagueId){ E.innerHTML = loadingHtml('Loading league teams…'); try { renderTeams(); } catch(e){} return; }
+      E.innerHTML = emptyHtml(); return;
+    }
+    if (raw.length < 2){ E.innerHTML = `<div class="lh-empty"><b>Need at least 2 teams to compare</b></div>`; return; }
+
+    const { teams, byValue, total } = buildRanked(raw);
+    const isDyn = isDynLeague(teams);
+    const lid = (typeof teamsLeagueId !== 'undefined' && teamsLeagueId) || window._currentLeagueId || '_';
+    let st = _lhCmpState[lid];
+    const findByIdx = id => teams.find(t => t.idx === id);
+    if (!st || !findByIdx(st.a) || !findByIdx(st.b)) {
+      const me = teams.find(t => t.isMe) || byValue[0];
+      const opp = byValue.find(t => t.idx !== me.idx) || byValue[1] || byValue[0];
+      st = { a: me.idx, b: opp.idx };
+      _lhCmpState[lid] = st;
+    }
+    const A = findByIdx(st.a) || byValue[0];
+    const B = findByIdx(st.b) || byValue[1] || byValue[0];
+
+    const opts = sel => byValue.map(t => `<option value="${t.idx}"${t.idx===sel.idx?' selected':''}>#${t._pr} ${esc(t.name)}${t.isMe?' (YOU)':''} · ${kfmt(t._total)}</option>`).join('');
+    const picker = `<div class="lh-cmp-bar lh-card">
+      <div class="lh-cmp-pick">
+        ${avatar(A.name, A._color, 36)}
+        <select class="lh-cmp-sel" aria-label="Team A" onchange="lhCmpSet('a',this.value)">${opts(A)}</select>
+      </div>
+      <button type="button" class="lh-cmp-swap press" onclick="lhCmpSwap()" title="Swap teams">⇄</button>
+      <div class="lh-cmp-pick r">
+        <select class="lh-cmp-sel" aria-label="Team B" onchange="lhCmpSet('b',this.value)">${opts(B)}</select>
+        ${avatar(B.name, B._color, 36)}
+      </div>
+    </div>`;
+
+    // Positional totals & league ranks
+    const posKeys = [['QB','qbs'],['RB','rbs'],['WR','wrs'],['TE','tes']];
+    const roomVal = (t, key) => key==='__picks' ? (t.picksVal||0) : (t[key]||[]).reduce((s,p)=>s+val(p.name), 0);
+    const rankOf = (t, key) => {
+      const v = roomVal(t, key);
+      let rk = 1; teams.forEach(x => { if (roomVal(x, key) > v) rk++; });
+      return rk;
+    };
+
+    // Tale of the Tape metrics
+    const tapeRows = [
+      { lbl: isDyn ? 'Total Value' : 'Roster Value', a: A._total||0, b: B._total||0, f: v=>fmt(v) },
+      { lbl: 'Starters Value', a: A.startersVal||0, b: B.startersVal||0, f: v=>fmt(v) },
+      { lbl: 'Bench Depth', a: A.benchVal||0, b: B.benchVal||0, f: v=>fmt(v) }
+    ];
+    if (isDyn) {
+      tapeRows.push({ lbl: 'Draft Capital', a: A.picksVal||0, b: B.picksVal||0, f: v=>fmt(v) });
+      if (A.avgAge && B.avgAge) tapeRows.push({ lbl: 'Avg Age (younger wins)', a: A.avgAge, b: B.avgAge, f: v=>v.toFixed(1), lowerWins: true });
+    } else if ((A._rec?.pf||0) > 0 || (B._rec?.pf||0) > 0) {
+      tapeRows.push({ lbl: 'Points For', a: A._rec?.pf||0, b: B._rec?.pf||0, f: v=>v.toFixed(1) });
+    }
+    tapeRows.push({ lbl: 'Playoff Odds', a: A._odds||0, b: B._odds||0, f: v=>v+'%' });
+    posKeys.forEach(([P, k]) => {
+      tapeRows.push({ lbl: `${P} Room`, a: roomVal(A, k), b: roomVal(B, k), f: v=>kfmt(v), posCol: POSV[P], subA:`#${rankOf(A,k)}`, subB:`#${rankOf(B,k)}` });
+    });
+
+    const tapeHtml = `<div class="lh-cmp-tape lh-card lh-pad">
+      <div class="lh-sec-h">Tale of the Tape <span class="lh-sec-h-r">${esc(A.name)} vs ${esc(B.name)}</span></div>
+      <div class="lh-tape-list">${tapeRows.map(m => {
+        const tot = Math.max(0.01, Math.abs(m.a) + Math.abs(m.b));
+        let pctA = m.lowerWins ? Math.round((m.b / tot) * 100) : Math.round((m.a / tot) * 100);
+        pctA = Math.max(12, Math.min(88, pctA));
+        const pctB = 100 - pctA;
+        const winA = m.lowerWins ? (m.a < m.b) : (m.a > m.b);
+        const winB = m.lowerWins ? (m.b < m.a) : (m.b > m.a);
+        const diff = m.a - m.b;
+        const diffStr = m.lowerWins
+          ? (Math.abs(diff) < 0.05 ? 'Even' : `${Math.abs(diff).toFixed(1)} yrs younger`)
+          : (Math.abs(diff) < 0.5 ? 'Even' : `${diff>0?'+':''}${m.lbl==='Playoff Odds'?Math.round(diff)+'%':(m.lbl==='Points For'?diff.toFixed(1):kfmt(Math.abs(diff)))}`);
+        return `<div class="lh-tape-row">
+          <div class="lh-tape-val l${winA?' win':''}">${m.f(m.a)}${m.subA?` <span class="lh-muted">${m.subA}</span>`:''}</div>
+          <div class="lh-tape-mid">
+            <div class="lh-tape-lbl">${m.posCol?`<span class="lh-tape-dot" style="background:${m.posCol}"></span>`:''}${m.lbl} <span class="lh-tape-diff">${diffStr}</span></div>
+            <div class="lh-tape-bar">
+              <i class="a${winA?' win':''}" style="width:${pctA}%;background:${winA?A._color:'color-mix(in srgb,var(--muted) 38%,transparent)'}"></i>
+              <i class="b${winB?' win':''}" style="width:${pctB}%;background:${winB?B._color:'color-mix(in srgb,var(--muted) 38%,transparent)'}"></i>
+            </div>
+          </div>
+          <div class="lh-tape-val r${winB?' win':''}">${m.subB?`<span class="lh-muted">${m.subB}</span> `:''}${m.f(m.b)}</div>
+        </div>`;
+      }).join('')}</div>
+    </div>`;
+
+    // Complementary Trade Needs Engine
+    const half = Math.ceil(total / 2);
+    const aSurplus = [], bSurplus = [];
+    posKeys.forEach(([P, k]) => {
+      const rA = rankOf(A, k), rB = rankOf(B, k);
+      if (rA <= half && rB > half && (rB - rA) >= 2) aSurplus.push({ P, rA, rB, gap: rB - rA });
+      if (rB <= half && rA > half && (rA - rB) >= 2) bSurplus.push({ P, rA, rB, gap: rA - rB });
+    });
+    aSurplus.sort((x,y) => y.gap - x.gap);
+    bSurplus.sort((x,y) => y.gap - x.gap);
+
+    let needsBody = '';
+    if (aSurplus.length && bSurplus.length) {
+      const give = aSurplus[0], get = bSurplus[0];
+      needsBody = `<div class="lh-cmp-match">
+        <div class="lh-cmp-match-pill">WIN-WIN MATCH</div>
+        <div class="lh-cmp-match-txt">
+          <b>${esc(A.name)}</b> has surplus at ${posPill(give.P)} (<b>#${give.rA}</b> vs #${give.rB}) and needs ${posPill(get.P)} (#${get.rA} vs <b>#${get.rB}</b>).
+          <b>${esc(B.name)}</b> has the exact mirror profile — strong at ${posPill(get.P)}, thin at ${posPill(give.P)}.
+        </div>
+      </div>`;
+    } else if (aSurplus.length || bSurplus.length) {
+      const one = aSurplus[0] || bSurplus[0];
+      const strongTm = aSurplus.length ? A : B;
+      const thinTm = aSurplus.length ? B : A;
+      needsBody = `<div class="lh-cmp-match">
+        <div class="lh-cmp-match-txt">
+          <b>${esc(strongTm.name)}</b> holds a clear ${posPill(one.P)} advantage (#${aSurplus.length?one.rA:one.rB} vs #${aSurplus.length?one.rB:one.rA}) over <b>${esc(thinTm.name)}</b>.${isDyn?' Draft capital or multi-position depth can bridge the gap.':''}
+        </div>
+      </div>`;
+    } else {
+      needsBody = `<div class="lh-muted" style="font-size:12.5px">Both rosters have very similar positional rank profiles — look for player-tier swaps or pick packages.</div>`;
+    }
+    const needsCard = `<div class="lh-cmp-needs lh-card lh-pad">
+      <div class="lh-sec-h">Complementary Trade Fit <button type="button" class="pf-qbtn press press-chip" onclick="showPage('trade')">Open Trade Calculator →</button></div>
+      ${needsBody}
+    </div>`;
+
+    // Slot-by-Slot Starters Comparison
+    const startersOf = t => {
+      const stList = (t.roster || []).filter(p => p.isStarter);
+      if (stList.length) return stList.slice().sort((x,y) => val(y.name) - val(x.name));
+      return (t.roster || []).filter(p => ['QB','RB','WR','TE'].includes(p.pos)).slice().sort((x,y) => val(y.name) - val(x.name)).slice(0, 9);
+    };
+    const stA = startersOf(A), stB = startersOf(B);
+    const maxSlots = Math.max(stA.length, stB.length);
+    const pCell = (p, side, won) => {
+      if (!p) return `<div class="lh-cs-p ${side} empty">—</div>`;
+      const v = val(p.name);
+      const safe = String(p.name||'').replace(/'/g,"\\'");
+      const sid = p.sleeperId || sidOf(p.name) || '';
+      const slotTag = p.slotLabel ? `<span class="lh-cs-slot">${esc(p.slotLabel.replace('SUPER_FLEX','SF').replace('REC_FLEX','RF'))}</span>` : '';
+      return `<div class="lh-cs-p ${side}${won?' win':''}" onclick="try{openPlayerProfile('${safe}','${sid}','${p.pos}','${esc(p.team||'')}')}catch(e){}" title="View ${esc(p.name)}">
+        ${side==='l' ? `${slotTag}${posPill(p.pos)}<span class="lh-cs-nm">${esc(p.name)}</span><span class="lh-cs-v">${v?kfmt(v):'—'}</span>`
+                     : `<span class="lh-cs-v">${v?kfmt(v):'—'}</span><span class="lh-cs-nm">${esc(p.name)}</span>${posPill(p.pos)}${slotTag}`}
+      </div>`;
+    };
+    let slotRows = '';
+    let aWins = 0, bWins = 0;
+    for (let i = 0; i < maxSlots; i++) {
+      const pA = stA[i], pB = stB[i];
+      const vA = pA ? val(pA.name) : 0, vB = pB ? val(pB.name) : 0;
+      const wA = vA > vB, wB = vB > vA;
+      if (wA) aWins++; else if (wB) bWins++;
+      slotRows += `<div class="lh-cs-row">
+        ${pCell(pA, 'l', wA)}
+        <span class="lh-cs-rk">#${i+1}</span>
+        ${pCell(pB, 'r', wB)}
+      </div>`;
+    }
+    const startersCard = `<div class="lh-cmp-starters lh-card lh-pad">
+      <div class="lh-sec-h">Starting Lineup Head-to-Head <span class="lh-sec-h-r">${esc(A.name)} ${aWins} – ${bWins} ${esc(B.name)}</span></div>
+      <div class="lh-cs-list">${slotRows || '<div class="lh-muted" style="font-size:12px">No starters available.</div>'}</div>
+    </div>`;
+
+    E.innerHTML = `<div class="lh-wrap lh-cmp-wrap">${picker}${needsCard}${tapeHtml}${startersCard}</div>`;
+  }
+
   /* ════════════════ MOBILE SUB-TAB DROPDOWN ════════════════ */
-  const TABDEF = [['ov','Overview'],['pr','Power Rankings'],['st','Standings'],['po','Playoff Odds'],['tx','Transactions'],['mv','Movers'],['gr','Grades']];
+  const TABDEF = [['ov','Overview'],['pr','Power Rankings'],['st','Standings'],['po','Playoff Odds'],['cmp','Compare'],['tx','Transactions'],['mv','Movers'],['gr','Grades']];
   let _tabselOpen=false, _tabselBuilt=false;
   function curTab(){ try { return teamsTab; } catch(e){ return 'ov'; } }
   function buildTabsel(){
@@ -43896,7 +44775,6 @@ body .page,body .page.on{background:transparent!important}
     if (!teams.length){
       const hasLeague = (typeof teamsLeagueId!=='undefined' && teamsLeagueId);
       if (hasLeague){ E.innerHTML = loadingHtml('Loading your league…'); try { renderTeams(); } catch(e){ E.innerHTML = emptyHtml(); } return; }
-      // no league selected, still kick the normal loader (handles fc fetch + empty state)
       try { renderTeams(); } catch(e){ E.innerHTML = emptyHtml(); }
       if (!el().innerHTML.trim()) E.innerHTML = emptyHtml();
       return;
@@ -43904,9 +44782,26 @@ body .page,body .page.on{background:transparent!important}
     renderOverviewView(teams);
   }
 
-  /* ════════════════ WIRE OVERRIDES ════════════════ */
-  // renderPowerRankingsTable is the single entry the data layer calls after it
-  // builds teamData. Route it to the right redesigned view.
+  /* ════════════════ CACHE INVALIDATION & WIRE OVERRIDES ════════════════ */
+  window._lhInvalidateCaches = function(lid){
+    _lhExpandedTid = null;
+    if (lid) {
+      delete _lhLatestCache[lid];
+      delete _lhTxCache[lid];
+      delete _poCache[lid];
+      delete _poBgLoading[lid];
+      delete _lhCmpState[lid];
+    } else {
+      _lhLatestCache = {};
+      Object.keys(_lhTxCache).forEach(k => delete _lhTxCache[k]);
+      Object.keys(_lhEspnTxCache).forEach(k => delete _lhEspnTxCache[k]);
+      Object.keys(_poCache).forEach(k => delete _poCache[k]);
+      _poBgLoading = {};
+      _lhCmpState = {};
+    }
+    _lhTx = null;
+  };
+
   window.renderPowerRankingsTable = function(teamData){
     try { _lastTeamData = teamData; } catch(e){}
     setAvatars(teamData);
@@ -43914,19 +44809,39 @@ body .page,body .page.on{background:transparent!important}
     if (tab === 'gr'){ renderGradesView(); return; }
     if (tab === 'ov'){ renderOverviewView(teamData); return; }
     if (tab === 'mv'){ renderMoversView(); return; }
-    if (tab === 'st'){ renderStandingsView(); return; }   // refresh standings with new values; never clobber with power
+    if (tab === 'st'){ renderStandingsView(); return; }
     if (tab === 'po'){ renderPlayoffOddsView(); return; }
+    if (tab === 'cmp'){ renderLeagueCompare(); return; }
     if (tab === 'tx'){ renderTransactionsView(); return; }
     renderPower(teamData);
   };
   window.lhRenderOverview      = lhRenderOverview;
   window.renderStandings       = renderStandingsView;
   window.renderPlayoffOdds     = renderPlayoffOddsView;
+  window.renderLeagueCompare   = renderLeagueCompare;
   window.renderMovers          = renderMoversView;
   window.renderDraftGrades     = renderGradesView;
   window.renderTransactions    = renderTransactionsView;
   window.lhFilterTx            = lhFilterTx;
   window.lhSyncTabsel          = lhSyncTabsel;
+
+  // Re-render active League sub-tab cleanly when crossing desktop ↔ mobile breakpoint
+  try {
+    const mq = window.matchMedia('(max-width: 860px)');
+    const onMq = () => {
+      const pg = document.getElementById('page-teams');
+      if (!pg || !pg.classList.contains('on')) return;
+      const t = curTab();
+      const teams = (typeof _lastTeamData !== 'undefined' && _lastTeamData) ? _lastTeamData : [];
+      if (t === 'pr' && teams.length) renderPower(teams);
+      else if (t === 'st') renderStandingsView();
+      else if (t === 'gr' && teams.length) renderGradesView();
+      else if (t === 'cmp' && teams.length) renderLeagueCompare();
+      else if (t === 'tx' && _lhTx) lhFilterTx('all');
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onMq);
+    else if (mq.addListener) mq.addListener(onMq);
+  } catch(e){}
 
   // If the League tab is already the active page on load, refresh it through the new views.
   document.addEventListener('DOMContentLoaded', ()=>{
@@ -59377,6 +60292,172 @@ function vpLpSkip(){
 }
 @media(min-width:701px) and (max-width:1024px){
   #pf-pagehdr,#page-teams .lr-head-l{padding-left:48px}
+}
+
+/* ── League Analyzer Refresh (Storylines, Pos Chart, Window Map, Power Standings, Compare, Playoff Highlights) ── */
+.lh-ovh-subval{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-top:2px}
+.lh-ovh-clk{cursor:pointer;border-radius:10px;padding:4px 6px;margin:-4px -6px;transition:background 120ms ease}
+.lh-ovh-clk:hover{background:var(--s2)}
+.lh-ovh-badge{cursor:pointer;transition:transform 140ms ease}
+.lh-ovh-badge:hover{transform:translateY(-1px)}
+.lh-sdiff-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.lh-sdiff-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--s2);border:1px solid var(--border);color:var(--text2)}
+.lh-sdiff-pill.hi{background:color-mix(in srgb,var(--accent2) 13%,transparent);border-color:color-mix(in srgb,var(--accent2) 32%,transparent);color:var(--accent2)}
+
+/* Storylines strip */
+.lh-story-strip{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:960px){.lh-story-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.lh-story-strip{grid-template-columns:1fr}}
+.lh-story-card{padding:11px 14px;cursor:pointer;transition:border-color 140ms ease,transform 140ms ease,background 140ms ease}
+.lh-story-card:hover{border-color:color-mix(in srgb,var(--accent2) 45%,var(--border));transform:translateY(-1px);background:var(--s2)}
+.lh-story-tag{font-family:var(--font-mono);font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+.lh-story-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.lh-story-title{font-size:13.5px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.lh-story-stat{font-family:var(--font-mono);font-size:12.5px;font-weight:800;flex-shrink:0}
+.lh-story-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Power Rankings Analytics Deck (Pos Chart + 2x2 Window Map) */
+.lh-pr-deck{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:14px;margin-bottom:14px}
+.lh-pc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lh-pc-legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.lh-pc-lg{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-mono);font-size:10px;color:var(--muted)}
+.lh-pc-lg i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.lh-pc-pills{display:flex;flex-wrap:wrap;gap:4px}
+.lh-pc-pill{padding:4px 9px;border-radius:999px;border:1px solid var(--border);background:var(--s2);color:var(--text2);font-family:var(--font-mono);font-size:10.5px;font-weight:700;cursor:pointer;transition:all 120ms ease}
+.lh-pc-pill:hover{border-color:var(--border2);color:var(--text)}
+.lh-pc-pill.on{background:color-mix(in srgb,var(--accent2) 15%,transparent);border-color:color-mix(in srgb,var(--accent2) 45%,transparent);color:var(--accent2)}
+.lh-pc-bars{display:flex;flex-direction:column;gap:6px}
+.lh-pc-row{display:grid;grid-template-columns:22px minmax(96px,150px) 1fr 54px;align-items:center;gap:8px;padding:4px 6px;border-radius:8px;cursor:pointer;transition:background 100ms ease}
+.lh-pc-row:hover{background:var(--s2)}
+.lh-pc-row.me{background:color-mix(in srgb,var(--accent2) 8%,transparent)}
+.lh-pc-rk{font-family:var(--font-mono);font-size:11px;font-weight:700;color:var(--muted);text-align:center}
+.lh-pc-nm{font-size:12px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh-pc-track{height:11px;border-radius:999px;background:var(--s3);overflow:hidden;display:flex;gap:1px}
+.lh-pc-track i{display:block;height:100%;transition:width 200ms ease}
+.lh-pc-val{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--text2);text-align:right;font-variant-numeric:tabular-nums}
+.lh-map-svgwrap{width:100%;display:flex;align-items:center;justify-content:center}
+.lh-map-svg{width:100%;height:auto;max-height:270px;display:block}
+.lh-map-dot:hover circle{filter:brightness(1.12)}
+
+/* Upgraded Roster Drawer bar & player status tags */
+.lh-rp-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid var(--border)}
+.lh-rp-sum{font-family:var(--font-mono);font-size:11.5px;color:var(--muted)}
+.lh-rp-sum b{color:var(--text)}
+.lh-rp-clk{cursor:pointer;border-radius:8px;transition:background 100ms ease}
+.lh-rp-clk:hover{background:var(--s2)}
+.lh-rp-tag{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;font-family:var(--font-mono);font-size:9px;font-weight:800;letter-spacing:.04em;vertical-align:middle}
+.lh-rp-tag.str{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.lh-rp-tag.ir{background:color-mix(in srgb,var(--red2) 15%,transparent);color:var(--red2)}
+.lh-rp-tag.taxi{background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold)}
+.lh-rp-tag.inj{background:color-mix(in srgb,var(--qb) 15%,transparent);color:var(--qb)}
+.lh-tmini.multi{flex-wrap:wrap}
+
+/* Power Standings table + Rookie Pick Order */
+.lh-st2-card{overflow:hidden}
+.lh-st2-table{width:100%;border-collapse:collapse}
+.lh-st2-table thead th{padding:11px 10px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--s2);border-bottom:1px solid var(--border2);text-align:left;white-space:nowrap}
+.lh-st2-table thead th.num{text-align:right}
+.lh-st2-tr{border-bottom:1px solid var(--border);cursor:pointer;transition:background 100ms ease}
+.lh-st2-tr:last-child{border-bottom:none}
+.lh-st2-tr:hover{background:var(--s2)}
+.lh-st2-tr.me{background:color-mix(in srgb,var(--accent2) 7%,transparent)}
+.lh-st2-tr.lh-st2-cut{border-bottom:2px dashed color-mix(in srgb,var(--gold) 60%,transparent)}
+.lh-st2-rk{padding:10px 8px;text-align:center;font-family:var(--font-mono);font-size:12.5px;font-weight:800;color:var(--muted)}
+.lh-st2-tm{padding:10px}
+.lh-st2-tmw{display:flex;align-items:center;gap:10px;min-width:0}
+.lh-st2-num{padding:10px;text-align:right;font-family:var(--font-mono);font-size:12.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--text)}
+.lh-st2-bold{font-weight:700}
+.lh-st2-pf{padding:10px}
+.lh-st2-lk{padding:10px;text-align:right;white-space:nowrap}
+.lh-st2-odds{padding:10px;white-space:nowrap}
+.lh-eff-tag{display:inline-block;padding:2px 6px;border-radius:5px;font-size:11.5px;font-weight:700}
+.lh-eff-tag.hi{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.lh-eff-tag.mid{background:var(--s2);color:var(--text2)}
+.lh-eff-tag.lo{background:color-mix(in srgb,var(--red2) 14%,transparent);color:var(--red2)}
+.lh-lk-pill{display:inline-block;padding:2px 7px;border-radius:999px;font-family:var(--font-mono);font-size:10.5px;font-weight:700}
+.lh-lk-pill.lucky{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green)}
+.lh-lk-pill.robbed{background:color-mix(in srgb,var(--red2) 14%,transparent);color:var(--red2)}
+.lh-lk-pill.fair{background:var(--s2);color:var(--text2)}
+
+.lh-rk-card{margin-top:14px}
+.lh-rk-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.lh-rk-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:6px}
+.lh-rk-row{display:flex;align-items:center;gap:9px;padding:7px 10px;border-radius:9px;background:var(--s2);border:1px solid var(--border);font-size:12.5px}
+.lh-rk-row.me{border-color:color-mix(in srgb,var(--accent2) 45%,var(--border));background:color-mix(in srgb,var(--accent2) 7%,var(--s2))}
+.lh-rk-slot{font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--accent2);width:36px;flex-shrink:0}
+.lh-rk-orig{font-weight:600;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lh-rk-rec,.lh-rk-mpf{font-family:var(--font-mono);font-size:11px;color:var(--muted);flex-shrink:0}
+.lh-rk-own{font-family:var(--font-mono);font-size:11px;flex-shrink:0;text-align:right}
+.lh-rk-traded{display:inline-block;padding:2px 7px;border-radius:6px;background:color-mix(in srgb,var(--gold) 15%,transparent);color:var(--gold);font-weight:700}
+.lh-rk-traded.me{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
+
+/* Playoff Odds highlight callouts & sticky mobile Team col */
+.po-hl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.po-hl-card{padding:11px 14px}
+.po-hl-tag{font-family:var(--font-mono);font-size:9.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;margin-bottom:4px}
+.po-hl-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.po-hl-nm{font-size:14px;font-weight:700;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.po-hl-stat{font-family:var(--font-mono);font-size:12.5px;font-weight:800;flex-shrink:0}
+.po-hl-sub{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-top:3px}
+
+/* Compare Tab */
+.lh-cmp-wrap{display:flex;flex-direction:column;gap:14px}
+.lh-cmp-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px}
+.lh-cmp-pick{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.lh-cmp-pick.r{justify-content:flex-end}
+.lh-cmp-sel{flex:1;min-width:0;max-width:340px;padding:9px 12px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text);font-family:var(--font-body);font-size:13px;font-weight:600;cursor:pointer}
+.lh-cmp-sel:focus{outline:none;border-color:var(--accent2)}
+.lh-cmp-swap{width:38px;height:38px;border-radius:10px;border:1px solid var(--border2);background:var(--s2);color:var(--text);font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:background 120ms ease,border-color 120ms ease}
+.lh-cmp-swap:hover{background:var(--s3);border-color:var(--accent2);color:var(--accent2)}
+.lh-cmp-match{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.5;color:var(--text2)}
+.lh-cmp-match b{color:var(--text)}
+.lh-cmp-match-pill{padding:3px 9px;border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:800;letter-spacing:.07em;background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green);border:1px solid color-mix(in srgb,var(--green) 35%,transparent)}
+.lh-tape-list{display:flex;flex-direction:column;gap:11px;margin-top:8px}
+.lh-tape-row{display:grid;grid-template-columns:112px 1fr 112px;align-items:center;gap:12px}
+.lh-tape-val{font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.lh-tape-val.l{text-align:left}
+.lh-tape-val.r{text-align:right}
+.lh-tape-val.win{color:var(--text);font-weight:800}
+.lh-tape-mid{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lh-tape-lbl{display:flex;align-items:center;justify-content:center;gap:6px;font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
+.lh-tape-dot{display:inline-block;width:7px;height:7px;border-radius:50%}
+.lh-tape-diff{font-weight:600;color:var(--muted);text-transform:none}
+.lh-tape-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;gap:2px;background:var(--s3)}
+.lh-tape-bar i{display:block;height:100%;transition:width 220ms ease}
+.lh-cs-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.lh-cs-row{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);align-items:center;gap:8px}
+.lh-cs-rk{font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--muted);text-align:center}
+.lh-cs-p{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:9px;background:var(--s2);border:1px solid var(--border);cursor:pointer;min-width:0;transition:border-color 120ms ease,background 120ms ease}
+.lh-cs-p:hover{border-color:var(--border2);background:var(--s3)}
+.lh-cs-p.win{border-color:color-mix(in srgb,var(--green) 36%,var(--border));background:color-mix(in srgb,var(--green) 7%,var(--s2))}
+.lh-cs-p.r{justify-content:flex-end}
+.lh-cs-p.empty{justify-content:center;color:var(--muted);cursor:default}
+.lh-cs-slot{font-family:var(--font-mono);font-size:9px;font-weight:800;padding:2px 5px;border-radius:4px;background:var(--s3);color:var(--muted);flex-shrink:0}
+.lh-cs-nm{font-size:12.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.lh-cs-p.r .lh-cs-nm{text-align:right}
+.lh-cs-v{font-family:var(--font-mono);font-size:11.5px;font-weight:700;color:var(--text2);flex-shrink:0;font-variant-numeric:tabular-nums}
+.lh-cs-p.win .lh-cs-v{color:var(--green)}
+
+@media(max-width:960px){
+  .lh-pr-deck{grid-template-columns:1fr}
+  .po-hl-grid{grid-template-columns:1fr}
+}
+@media(max-width:720px){
+  .po-td-tm,.po-th-tm{position:sticky;left:0;z-index:2;background:var(--s1)}
+  .po-th-tm{background:var(--s2)}
+  .po-tr.me .po-td-tm{background:color-mix(in srgb,var(--accent2) 7%,var(--s1))}
+  .lh-cmp-bar{flex-direction:column;align-items:stretch}
+  .lh-cmp-pick,.lh-cmp-pick.r{justify-content:flex-start}
+  .lh-cmp-pick.r{flex-direction:row-reverse}
+  .lh-cmp-sel{max-width:none}
+  .lh-cmp-swap{align-self:center;transform:rotate(90deg)}
+  .lh-tape-row{grid-template-columns:76px 1fr 76px;gap:8px}
+  .lh-tape-val{font-size:11px}
+  .lh-cs-row{grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:4px}
+  .lh-cs-p{padding:6px 7px;gap:4px}
+  .lh-cs-slot{display:none}
+  .lh-cs-nm{font-size:11.5px}
+  .lh-rk-list{grid-template-columns:1fr}
 }
 </style>
 <style id="vault-ios-nozoom">
