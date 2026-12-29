@@ -47,49 +47,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T23:47:40.116Z",
-  "read_at": 1798506593
+  "read_at": 1798508255
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798506593,
- "last_skips": [
-  {
-   "action": "skip",
-   "avg_fee": 0.0,
-   "avg_px": 0.575,
-   "best_ask": "0.575",
-   "ceiling_src": "fair",
-   "cost_usd": 11.15,
-   "event_id": "01a27f7c-d473-7a20-8def-f242ab10a69a",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "kind": "prop",
-   "limit": 0.575,
-   "line": 4.5,
-   "market_id": "01a29db2-fb42-7242-85cd-2d76862827db",
-   "min_edge": 0.01,
-   "mkt": "rec",
-   "mode": "live",
-   "name": "Isaiah Likely",
-   "net": 0.0105,
-   "outcome_id": "01a29db2-fb42-7242-85cd-2d8f6147ea40",
-   "p_ceiling": 0.5755,
-   "p_logged": 0.5763,
-   "play_id": "p|1798506900|8131|rec|4.5|over",
-   "price": "0.575",
-   "qty": 1939,
-   "rule": null,
-   "side": "over",
-   "size_mult": 1.0,
-   "sport": "nfl",
-   "start": 1798506900,
-   "t": 1798506593,
-   "tif": "PO",
-   "trigger": "nfl_prop",
-   "ttl_ms": 186000,
-   "why": "2 plays already bought in this game"
-  }
- ],
+ "last_run": 1798508255,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2835,12 +2798,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798506595,
+  "at": 1798508256,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 22.29,
+  "resting_orders_usd": 0.0,
   "total_equity_usd": 371.59,
   "wallet": "subaccount"
  }
