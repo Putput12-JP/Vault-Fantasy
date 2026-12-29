@@ -2248,11 +2248,12 @@
    "close_px": 0.535,
    "close_src": "novig_book",
    "close_t": 1798514849,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2b07e-e182-7af3-b4ab-c718dcb94f73",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2123,
+   "filled": 0,
    "gid": "401910210",
    "http": 201,
    "kind": "prop",
@@ -2273,6 +2274,7 @@
     "ttl": 534000
    },
    "order_id": "01a2bfcf-1da2-79c1-be79-96b16b0c8a1a",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bd65-b237-7c63-9883-82aa960b9d60",
    "p_ceiling": 0.5299,
    "p_logged": 0.5455,
@@ -2286,7 +2288,6 @@
     "clientId": "c44780f0-29af-402c-a337-49ba964f1dbb",
     "orderId": "01a2bfcf-1da2-79c1-be79-96b16b0c8a1a"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -2295,8 +2296,7 @@
    "t": 1798514345,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 534000,
-   "unconfirmed": true
+   "ttl_ms": 534000
   },
   "live|2026-12-28|jamal shead|reb|1.5|under": {
    "action": "order",
@@ -2484,9 +2484,9 @@
    "avg_fee": 0.007487,
    "avg_px": 0.525,
    "ceiling_src": "fair",
-   "close_px": 0.5225,
+   "close_px": 0.525,
    "close_src": "novig_book",
-   "close_t": 1798514849,
+   "close_t": 1798515087,
    "confirmed": true,
    "cost_usd": 0.21,
    "event_id": "01a2b07e-e182-7af3-b4ab-c718dcb94f73",
