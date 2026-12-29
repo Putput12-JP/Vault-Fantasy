@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T18:05', tag:'New', title:'Trade Center & Taxi Manager refresh: Trade Finder, Trade History, Trade Calc bridge & Taxi alerts', items:['Trade Center is now a 3-tab workspace (Inbox, Trade Finder, and History) that works live across all your leagues even before connecting Sleeper write control.','New Cross-League Trade Finder automatically spots complementary Surplus-for-Need partners across your portfolio and proposes balanced swaps with one-click Open in Trade Calc and Send Offer buttons.','New Trade History tab grades your completed deals and all league trades in live market value with partner names, shareable cards, and Open in Trade Calc.','Upgraded the Trade Offer Composer with live roster search on both sides, a real-time market fairness bar, partner names on every trade card, and mobile-friendly stacking.','Taxi Manager now flags breakout taxi players ready to promote, sorts developmental bench stashes ahead of starters, shows active roster capacity warnings before promoting, checks live NFL week lock deadlines accurately, adds filter/search controls and Total Taxi Value, and adds one-click Clear Aged Out and Auto-Stash buttons.'] },
   { ts:'2026-12-29T17:15', tag:'New', title:'Lineup Command & Waiver Command refresh: exact optimizer, injury triage, cross-league targets & fixes', items:['Lineup Command now uses an exact lineup optimizer across all flex and IDP slots, locks players whose games already kicked off, flags injured (OUT / IR / Doubtful / Questionable), bye-week, and empty starter slots in a top Starter Alerts Triage bar, and adds Sleeper / Market / Consensus projection toggles, filter pills, a Full Optimal Lineup drawer with Vegas matchup tags, a Cross-League Start/Sit Exposure view, and a one-click Sunday Checklist copy button.','Waiver Command adds a Top Targets Across Portfolio tab showing which free agents are available across multiple leagues alongside live 24-hour Sleeper trending adds, smart Plug & Play / Dynasty Stash / Streamer tags, position and format filters, search, sorting, K/DEF streamer pools, one-click FAAB bid presets, net value impact previews, a Copy Plan button, and phone-friendly cards.','Fixed desktop sidebar routing so clicking Lineup Command opens the full multi-league Lineup Command view, fixed Light theme contrast across all Command views, stopped Waiver Command from suggesting your sole starting K or DEF as a drop, fixed ESPN/Yahoo scoring and false IR block flags, and fixed Re-scan and valuation switcher cache refreshes.'] },
   { ts:'2026-12-29T16:15', tag:'Improved', title:'League Overview header cards: bigger typography, dynamic Playoff Status & Scoring card', items:['Refreshed the right-side stat cards on the League Overview header with larger, easier-to-read typography, balanced 3-column spacing, and fixed padding alignment.','Replaced the generic Window card with a dynamic Scoring & Efficiency card during the season (Points For, league PF rank, point differential, and Lineup Efficiency % vs. Max PF) or Lineup Edge in the offseason (Starters rank plus your strongest and weakest position rooms).','The Playoff card now adapts automatically to the season phase — showing Title Odds or your live Playoff Status (Champion, In Finals, Alive, Eliminated, or Missed) once playoffs start, instead of a static 100% playoff chance.'] },
   { ts:'2026-12-29T15:30', tag:'New', title:'League Analyzer refresh: Compare tab, Power Standings, Window Map & fixes', items:['Added a new Compare tab inside League Analyzer to put any two teams side by side with a Tale of the Tape breakdown, Starting Lineup head-to-head comparison, and automatic Complementary Trade Fit callouts.','Upgraded Power Rankings with clickable top-3 podium cards, an interactive Value by Position stacked bar chart (filter by QB, RB, WR, TE, Picks, or Starters vs. Bench), and a clickable 2×2 League Window Map (or Roster Depth Map in redraft leagues).','Upgraded Standings with weekly All-Play records, Expected Wins (xW), Luck tags (Lucky / Robbed), Max PF, Lineup Efficiency %, live playoff status badges, and a Dynasty Rookie Pick Order tracker (1.01–1.12) showing who owns traded 1st-round picks.','Overview now shows automated League Storylines (overperforming/underperforming teams, scoring leader, youngest roster, draft capital, deepest bench), custom league scoring pills (Superflex, TEP, 6pt Pass TD, League Median), and live 1,000-trial Playoff Odds synced across tabs.','Playoff Odds adds top callout cards (Best Scoring Team, Easiest/Hardest Remaining Schedule, or Title Favorite during playoffs) and pins the Team column on phones.','Transactions now shows only completed trades, waivers, and pickups in chronological order with real draft pick and FAAB pricing, and catches offseason Week 1 trades.','Fixed Light mode dropdown and badge contrast, added RosterAudit to the valuation switcher, included Taxi and K/DEF players on rosters, improved Yahoo & co-owner detection, and hid Dynasty-only metrics (age, future picks) on Redraft leagues.'] },
@@ -25446,6 +25447,18 @@ function _cxEnsureStyles(){
   .wc-bid-p{padding:4px 10px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);color:var(--text2);font-family:var(--font-mono);font-size:11px;font-weight:700;cursor:pointer}
   .wc-bid-p:hover{border-color:var(--accent2);color:var(--accent2)}
 
+  /* Taxi Manager & Trade Center (Finder, History, Composer) */
+  .tx-promote{font-size:8.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--rb);background:color-mix(in srgb,var(--rb) 15%,transparent);padding:1px 6px;border-radius:4px;font-family:var(--font-mono)}
+  .tx-rec{font-size:8.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--accent2);background:color-mix(in srgb,var(--accent2) 15%,transparent);padding:1px 6px;border-radius:4px;font-family:var(--font-mono)}
+  .tx-rules{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:3px;font-family:var(--font-mono)}
+  .tc-finder-list{display:flex;flex-direction:column;gap:12px}
+  .tc-fcard{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden}
+  .tc-ftop{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+  .tc-fwhy{padding:9px 16px;background:var(--s2);border-bottom:1px solid var(--border);font-size:12px;color:var(--text2);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .tc-fbody{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:stretch}
+  .tc-comp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tc-comp-edge{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 12px;border-radius:9px;background:var(--s2);border:1px solid var(--border);font-size:12px}
+
   @media (prefers-reduced-motion:reduce){.cx-halo,.cx-spark,.cx-spin svg.cx-ic{animation:none!important}}
   @media (max-width:760px){
     .cx-mk-row{grid-template-columns:32px minmax(0,1fr) 52px 52px;gap:9px;padding:10px 12px}
@@ -25454,6 +25467,7 @@ function _cxEnsureStyles(){
     .cx-strip,.cx-strip.c5,.cx-strip.c4{grid-template-columns:repeat(2,1fr)}
     .cx-stat.span2,.cx-stat.span2m{grid-column:span 2}
     .cx-swap{grid-template-columns:1fr} .cx-tbody{grid-template-columns:1fr} .cx-tmid{display:none}
+    .tc-fbody{grid-template-columns:1fr} .tc-comp-grid{grid-template-columns:1fr}
     .cx-tx2{grid-template-columns:1fr} .cx-txcol:first-child{border-right:none;border-bottom:1px solid var(--border)}
     .cx-detail td{padding:8px 12px 14px!important}
     .lc-det{position:sticky;left:0;width:calc(100vw - 54px);max-width:100%}
@@ -26235,23 +26249,66 @@ function _tcTeamOf(nm, pid){
   return (p && p.team) || '';
 }
 
-async function _tcLoadLeague(d, force){
+async function _tcLoadLeague(d, force, conn){
   const lid = d.lg.league_id;
+  const plat = (typeof vpPlat === 'function') ? vpPlat(d.lg) : 'sleeper';
+  const wantAuth = !!(conn && conn.connected && plat === 'sleeper');
   const c = window._tcCache[lid];
-  if(!force && c && Date.now()-c.at < 60*1000) return c;
-  const [txnsRes, users, rosters] = await Promise.all([
-    VaultSleeper.leagueTransactions(lid, { types:['trade'], limit:100 }),
-    fetch(`https://api.sleeper.app/v1/league/${lid}/users`).then(r=>r.json()).catch(()=>[]),
-    pfFetchRosters(lid, !!force).catch(()=>[]),
-  ]);
-  const txns = (txnsRes && txnsRes.data && txnsRes.data.league_transactions_filtered) || [];
+  if(!force && c && Date.now()-c.at < 60*1000 && (!wantAuth || c.authLoaded)) return c;
+
+  if(plat === 'espn' || plat === 'yahoo'){
+    let ctx = null;
+    try {
+      ctx = plat === 'espn' ? await buildEspnContext(lid) : await buildYahooContext(lid);
+    } catch(e){}
+    const rosters = (ctx && ctx.rosters) || [];
+    const nameByRoster = {};
+    rosters.forEach(r => {
+      const u = ((ctx && ctx.users) || []).find(x => String(x.user_id) === String(r.owner_id));
+      nameByRoster[r.roster_id] = (u && (u.display_name || u.username)) || (r.metadata && r.metadata.team_name) || ('Team ' + r.roster_id);
+    });
+    const entry = { txns:[], nameByRoster, rosters, authLoaded:false, plat, at:Date.now() };
+    window._tcCache[lid] = entry;
+    return entry;
+  }
+
+  let txns = [];
+  let users = [], rosters = [];
+  if(wantAuth && window.VaultSleeper && VaultSleeper.leagueTransactions){
+    const [txnsRes, u, r] = await Promise.all([
+      VaultSleeper.leagueTransactions(lid, { types:['trade'], limit:100 }).catch(()=>null),
+      fetch(`https://api.sleeper.app/v1/league/${lid}/users`).then(x=>x.json()).catch(()=>[]),
+      pfFetchRosters(lid, !!force).catch(()=>[]),
+    ]);
+    txns = (txnsRes && txnsRes.data && txnsRes.data.league_transactions_filtered) || [];
+    users = u || []; rosters = r || [];
+  } else {
+    // Public Sleeper read mode: load users, rosters, and completed trades across recent weeks
+    // so Trade Finder and Trade History work cleanly even before Sleeper write-control is connected.
+    const curWk = Math.max(1, Math.min(18, Number(window._pfNflWeek) || 17));
+    const wks = [...new Set([curWk, Math.max(1, curWk-1), Math.max(1, curWk-2), Math.max(1, curWk-3), Math.max(1, curWk-4), 1])];
+    const [u, r, ...wkTxns] = await Promise.all([
+      fetch(`https://api.sleeper.app/v1/league/${lid}/users`).then(x=>x.json()).catch(()=>[]),
+      pfFetchRosters(lid, !!force).catch(()=>[]),
+      ...wks.map(w => fetch(`https://api.sleeper.app/v1/league/${lid}/transactions/${w}`).then(x=>x.ok?x.json():[]).catch(()=>[]))
+    ]);
+    users = u || []; rosters = r || [];
+    const seen = new Set();
+    wkTxns.flat().forEach(t => {
+      if(!t || t.type !== 'trade' || !t.transaction_id || seen.has(t.transaction_id)) return;
+      seen.add(t.transaction_id);
+      txns.push(t);
+    });
+    txns.sort((a,b) => (b.created||0) - (a.created||0));
+  }
+
   // roster_id -> owner display name
   const nameByRoster = {};
   (rosters||[]).forEach(r => {
     const u = (users||[]).find(u => u.user_id === r.owner_id);
     nameByRoster[r.roster_id] = (u && (u.display_name||u.username)) || ('Team '+r.roster_id);
   });
-  const entry = { txns, nameByRoster, rosters: rosters||[], at: Date.now() };
+  const entry = { txns, nameByRoster, rosters: rosters||[], authLoaded: wantAuth, plat, at: Date.now() };
   window._tcCache[lid] = entry;
   return entry;
 }
@@ -26351,7 +26408,7 @@ function _tcGiveAssets(t, rosterId, d){
 }
 
 // Render one side of a trade card from a structured {assets, total} list.
-function _tcSideHtml(sideObj, kind){
+function _tcSideHtml(sideObj, kind, customLabel){
   const { assets, total } = sideObj;
   const rows = assets.map(a => {
     const v = a.value;
@@ -26363,7 +26420,7 @@ function _tcSideHtml(sideObj, kind){
     }
     return `<div class="cx-pchip"><span class="pav">$</span><div class="pi"><div class="pn">${_pfEsc(a.name)}</div></div></div>`;
   });
-  const label = kind==='get' ? 'You get' : 'You give';
+  const label = customLabel || (kind==='get' ? 'You get' : 'You give');
   return { total, assets, html: `<div class="cx-tside${kind==='get'?' get':''}">
     <div class="cx-tsl"><span>${label}</span><span class="t"${kind==='get'?' style="color:var(--rb)"':''}>${total?total.toLocaleString():'—'}</span></div>
     ${rows.join('') || '<div class="cx-mut" style="font-size:12px;padding:6px 0">Nothing</div>'}
@@ -26375,36 +26432,241 @@ function _tcSide(t, rosterId, d, entry, kind){
   return _tcSideHtml(_tcSideAssets(t, rosterId, d), kind);
 }
 
+// Bridge any Trade Center offer, history trade, or Trade Finder angle straight into #page-trade.
+function _tcApplyPendingToCalc(){
+  const p = window._tcPendingCalc;
+  if(!p || !window.TC) return;
+  if(p.lid && window.TC._loading) return;
+  window._tcPendingCalc = null;
+  try {
+    const liveMatch = window.TC.isLive && window.TC.isLive() && (!p.lid || String((window.TC._live||{}).lid) === String(p.lid));
+    if(liveMatch && p.partnerId != null){
+      if(typeof TC.setMode === 'function') TC.setMode('league');
+      if(p.myRosterId != null && typeof TC.setTeam === 'function') TC.setTeam('teamA', String(p.myRosterId));
+      if(typeof TC.setTeam === 'function') TC.setTeam('teamB', String(p.partnerId));
+    } else if(typeof TC.setMode === 'function'){
+      TC.setMode('quick');
+    }
+    if(typeof TC.clearAll === 'function') TC.clearAll();
+    (p.giveAssets||[]).forEach(a => {
+      if(!a || !a.name || a.type==='faab') return;
+      if(typeof TC.add === 'function') TC.add('a', a.name, a.type==='pick' ? 'pick' : 'player');
+    });
+    (p.getAssets||[]).forEach(a => {
+      if(!a || !a.name || a.type==='faab') return;
+      if(typeof TC.add === 'function') TC.add('b', a.name, a.type==='pick' ? 'pick' : 'player');
+    });
+  } catch(e){}
+}
+try { window._tcApplyPendingToCalc = _tcApplyPendingToCalc; } catch(e){}
+
+async function tcLoadIntoCalc(lid, giveAssets, getAssets, partnerId, myRosterId){
+  window._tcPendingCalc = { lid, giveAssets: giveAssets||[], getAssets: getAssets||[], partnerId, myRosterId };
+  try { if(typeof switchGlobalLeague === 'function' && lid) switchGlobalLeague(lid); } catch(e){}
+  try { if(typeof showPage === 'function') showPage('trade'); } catch(e){}
+  try {
+    if(window.TC && typeof window.TC.loadLeague === 'function'){
+      // Wait for any in-flight or fresh league load so TC.loadLeague's reset doesn't wipe preloaded assets
+      let guard = 0;
+      while(window.TC._loading && guard++ < 40) await new Promise(r => setTimeout(r, 80));
+      if(!window.TC._live || (lid && String(window.TC._live.lid) !== String(lid))){
+        await window.TC.loadLeague().catch(()=>false);
+      }
+    }
+  } catch(e){}
+  _tcApplyPendingToCalc();
+}
+function tcOpenInCalc(lid, tid){
+  const { d, t } = _tcFind(lid, tid);
+  if(!d || !t) return;
+  const rids = t.roster_ids || [];
+  const mine = rids.includes(d.myRosterId);
+  if(mine){
+    const others = rids.filter(r => r !== d.myRosterId);
+    const getObj = _tcSideAssets(t, d.myRosterId, d);
+    const giveObj = others.length === 1 ? _tcSideAssets(t, others[0], d) : _tcGiveAssets(t, d.myRosterId, d);
+    tcLoadIntoCalc(lid, giveObj.assets, getObj.assets, others.length === 1 ? others[0] : null, d.myRosterId);
+  } else if(rids.length >= 2){
+    tcLoadIntoCalc(lid, _tcSideAssets(t, rids[1], d).assets, _tcSideAssets(t, rids[0], d).assets, rids[1], rids[0]);
+  }
+}
+function tcOpenAngleInCalc(idx){
+  const a = (window._tcFinderAngles || [])[idx];
+  if(!a) return;
+  tcLoadIntoCalc(a.lid, a.give, a.get, a.partnerId, a.d && a.d.myRosterId);
+}
+function tcSendAngleOffer(idx){
+  const a = (window._tcFinderAngles || [])[idx];
+  if(!a) return;
+  tcOpenComposer(a.lid, a.partnerId, null, {
+    sendPids: a.give.map(p => String(p.pid)),
+    recvPids: a.get.map(p => String(p.pid))
+  });
+}
+try {
+  window.tcOpenInCalc = tcOpenInCalc;
+  window.tcOpenAngleInCalc = tcOpenAngleInCalc;
+  window.tcSendAngleOffer = tcSendAngleOffer;
+} catch(e){}
+
 function _tcCardHtml(t, d, entry, cls){
   const lg = d.lg;
-  const others = (t.roster_ids||[]).filter(r => r!==d.myRosterId);
-  const my = _tcSideHtml(_tcSideAssets(t, d.myRosterId, d), 'get');
-  const giveObj = others.length === 1
-    ? _tcSideAssets(t, others[0], d)
-    : _tcGiveAssets(t, d.myRosterId, d);
-  const giveSide = _tcSideHtml(giveObj, 'give');
-  const myT = my.total, thT = giveSide.total;
-  const edge = myT - thT;
+  const rids = t.roster_ids || [];
+  const nameOf = rid => (entry && entry.nameByRoster && entry.nameByRoster[rid]) || ('Team ' + rid);
+  const isOtherLeagueTrade = cls === 'other';
+
+  let leftSide, rightSide, edge, myT, thT, partnerLine;
+  if(isOtherLeagueTrade && rids.length >= 2){
+    const rA = rids[0], rB = rids[1];
+    const aGet = _tcSideAssets(t, rA, d);
+    const bGet = _tcSideAssets(t, rB, d);
+    leftSide = _tcSideHtml(bGet, 'give', `${_pfEsc(nameOf(rB))} gets`);
+    rightSide = _tcSideHtml(aGet, 'get', `${_pfEsc(nameOf(rA))} gets`);
+    myT = aGet.total; thT = bGet.total; edge = myT - thT;
+    partnerLine = `${_pfEsc(nameOf(rA))} ⇄ ${_pfEsc(nameOf(rB))}` + (rids.length > 2 ? ` +${rids.length-2}` : '');
+  } else {
+    const others = rids.filter(r => r !== d.myRosterId);
+    const partnerNames = others.map(nameOf);
+    partnerLine = partnerNames.length ? ('vs. ' + partnerNames.map(_pfEsc).join(', ')) : '';
+    const my = _tcSideHtml(_tcSideAssets(t, d.myRosterId, d), 'get', others.length === 1 ? `You get ← ${_pfEsc(partnerNames[0])}` : 'You get');
+    const giveObj = others.length === 1
+      ? _tcSideAssets(t, others[0], d)
+      : _tcGiveAssets(t, d.myRosterId, d);
+    const giveSide = _tcSideHtml(giveObj, 'give', others.length === 1 ? `You give → ${_pfEsc(partnerNames[0])}` : 'You give');
+    leftSide = giveSide; rightSide = my;
+    myT = my.total; thT = giveSide.total; edge = myT - thT;
+  }
+
   const when = t.created ? new Date(t.created).toLocaleDateString(undefined,{month:'short',day:'numeric'}) : '';
   const tag = cls==='incoming' ? '<span class="cx-badge cx-b-amber">Incoming</span>'
             : cls==='outgoing' ? '<span class="cx-badge cx-b-sky">Outgoing</span>'
-            : '<span class="cx-badge cx-b-muted">Waiting</span>';
-  const multiTag = others.length > 1 ? `<span class="cx-badge cx-b-muted">${others.length+1}-team</span>` : '';
-  const edgeBadge = (myT||thT) ? `<span class="cx-badge ${edge>=0?'cx-b-green':'cx-b-red'}">${edge>=0?'+':''}${edge.toLocaleString()} for you</span>` : '';
+            : cls==='waiting'  ? '<span class="cx-badge cx-b-muted">Waiting</span>'
+            : cls==='complete' || (isOtherLeagueTrade && t.status==='complete') ? '<span class="cx-badge cx-b-green">Completed</span>'
+            : cls==='rejected' || cls==='failed' ? '<span class="cx-badge cx-b-red">Rejected</span>'
+            : '<span class="cx-badge cx-b-muted">League trade</span>';
+  const multiTag = rids.length > 2 ? `<span class="cx-badge cx-b-muted">${rids.length}-team</span>` : '';
+  const mx = Math.max(myT, thT, 1);
+  const pct = Math.round(Math.abs(edge) / mx * 100);
+  const edgeBadge = (!isOtherLeagueTrade && (myT||thT))
+    ? (pct <= 6
+      ? `<span class="cx-badge cx-b-steel">Fair · ${edge>=0?'+':''}${edge.toLocaleString()}</span>`
+      : `<span class="cx-badge ${edge>=0?'cx-b-green':'cx-b-red'}">${edge>=0?'+':''}${edge.toLocaleString()} for you</span>`)
+    : (isOtherLeagueTrade && (myT||thT) ? `<span class="cx-badge cx-b-muted">Δ ${Math.abs(edge).toLocaleString()}</span>` : '');
+
   const btns = cls==='incoming'
     ? `<button class="cx-btn outline sm" onclick="tcCounter('${lg.league_id}','${t.transaction_id}')">${_cxIc('swap',14)}Counter</button>
        <button class="cx-btn red sm" onclick="tcReject('${lg.league_id}','${t.transaction_id}',${t.leg||1})">Reject</button>
        <button class="cx-btn green sm" onclick="tcAccept('${lg.league_id}','${t.transaction_id}',${t.leg||1})">${_cxIc('check',14)}Accept</button>`
     : cls==='outgoing'
-    ? `<span class="note">Waiting on the other manager to respond</span><button class="cx-btn red sm" onclick="tcCancel('${lg.league_id}','${t.transaction_id}',${t.leg||1})">Cancel offer</button>`
+    ? `<span class="note">Waiting on ${_pfEsc(partnerLine.replace(/^vs\.\s*/,''))||'partner'}</span><button class="cx-btn red sm" onclick="tcCancel('${lg.league_id}','${t.transaction_id}',${t.leg||1})">Cancel offer</button>`
     : '';
-  const body = `<div class="cx-tbody">${giveSide.html}<div class="cx-tmid">${_cxIc('swap',18)}</div>${my.html}</div>`;
-  const shareBtn = `<button class="cx-btn outline sm" style="margin-right:auto" onclick="tcShareCard('${lg.league_id}','${t.transaction_id}',event)">${_cxIc('share',14)}Share</button>`;
-  return `<div class="cx-trade">
-    <div class="cx-ttop"><div class="lft">${tag}${multiTag}<span class="lg">${_pfEsc(lg.name||'League')}</span></div><div class="rgt">${edgeBadge}<span class="when">${when}</span></div></div>
-    ${body}
-    <div class="cx-tfoot">${shareBtn}${btns}</div>
+  const body = `<div class="cx-tbody">${leftSide.html}<div class="cx-tmid">${_cxIc('swap',18)}</div>${rightSide.html}</div>`;
+  const leftTools = `<div style="display:flex;gap:7px;align-items:center;margin-right:auto;flex-wrap:wrap">
+    ${!isOtherLeagueTrade ? `<button class="cx-btn outline sm" onclick="tcShareCard('${lg.league_id}','${t.transaction_id}',event)">${_cxIc('share',14)}Share</button>` : ''}
+    <button class="cx-btn outline sm" onclick="tcOpenInCalc('${lg.league_id}','${t.transaction_id}')" title="Open this deal in the Trade Calculator">Open in Calc</button>
   </div>`;
+  return `<div class="cx-trade">
+    <div class="cx-ttop">
+      <div class="lft" style="flex-wrap:wrap">${tag}${multiTag}<span class="lg">${_pfEsc(lg.name||'League')}</span>${partnerLine?`<span class="cx-mut" style="font-size:12px">· ${partnerLine}</span>`:''}</div>
+      <div class="rgt">${edgeBadge}<span class="when">${when}</span></div>
+    </div>
+    ${body}
+    <div class="cx-tfoot">${leftTools}${btns}</div>
+  </div>`;
+}
+
+// Cross-league Trade Finder: identifies complementary Surplus ↔ Need partners
+// across your portfolio and constructs balanced swap packages.
+function _tcComputeFinderAngles(loaded){
+  const POS = ['QB','RB','WR','TE'];
+  const angles = [];
+  loaded.forEach(({ d, e }) => {
+    const rosters = (e && e.rosters) || [];
+    if(rosters.length < 4) return;
+    const isDyn = typeof _isDynastyLeague === 'function' ? !!_isDynastyLeague(d.lg) : !!d.isDynasty;
+    const inactive = typeof _pfIsInactiveOrBestBall === 'function' ? _pfIsInactiveOrBestBall(d.lg) : false;
+    const teams = rosters.map(r => {
+      const pids = [...new Set([...(r.players||[]), ...(r.reserve||[]), ...(r.taxi||[])].map(String))].filter(x => x && x !== '0');
+      const byPos = { QB:[], RB:[], WR:[], TE:[] };
+      const sum = { QB:0, RB:0, WR:0, TE:0 };
+      pids.forEach(pid => {
+        const name = _tcName(pid);
+        const pos = (typeof _pfLcPos === 'function' ? _pfLcPos(name, pid) : '') || '';
+        if(!byPos[pos]) return;
+        const val = Math.round(_tcVal(name, d.lg));
+        if(val <= 0) return;
+        byPos[pos].push({ type:'player', pid, name, pos, team:_tcTeamOf(name, pid), value:val });
+        sum[pos] += val;
+      });
+      POS.forEach(p => byPos[p].sort((a,b) => b.value - a.value));
+      return {
+        rid: r.roster_id,
+        name: (e.nameByRoster && e.nameByRoster[r.roster_id]) || ('Team ' + r.roster_id),
+        byPos, sum
+      };
+    });
+    const myTeam = teams.find(t => Number(t.rid) === Number(d.myRosterId));
+    if(!myTeam) return;
+    const n = teams.length;
+    const ranks = {};
+    POS.forEach(pos => {
+      const sorted = [...teams].sort((a,b) => b.sum[pos] - a.sum[pos]);
+      sorted.forEach((t, i) => { (ranks[t.rid] = ranks[t.rid] || {})[pos] = i + 1; });
+    });
+    const myRk = ranks[myTeam.rid] || {};
+    const topCut = Math.max(2, Math.ceil(n * 0.35));
+    const botCut = Math.max(topCut + 1, Math.ceil(n * 0.60));
+    const mySurplus = POS.filter(p => (myRk[p] || n) <= topCut && myTeam.byPos[p].length >= 2);
+    const myNeed = POS.filter(p => (myRk[p] || 1) >= botCut);
+    if(!mySurplus.length || !myNeed.length) return;
+
+    const leagueAngles = [];
+    teams.forEach(opp => {
+      if(Number(opp.rid) === Number(myTeam.rid)) return;
+      const oppRk = ranks[opp.rid] || {};
+      let bestForOpp = null;
+      myNeed.forEach(needPos => {
+        if((oppRk[needPos] || n) > topCut || opp.byPos[needPos].length < 2) return;
+        mySurplus.forEach(surpPos => {
+          if(surpPos === needPos || (oppRk[surpPos] || 1) < botCut) return;
+          // Pick a realistic tradeable asset from our surplus (prefer #2/#3 depth piece over #1 untouchable,
+          // or #1 if depth is deep) and match with a comparable piece from opponent's surplus.
+          const myCands = myTeam.byPos[surpPos].slice(myTeam.byPos[surpPos].length >= 3 ? 1 : 0, 5).filter(x => x.value >= 700);
+          const oppCands = opp.byPos[needPos].slice(opp.byPos[needPos].length >= 3 ? 1 : 0, 5).filter(x => x.value >= 700);
+          myCands.forEach(mg => {
+            oppCands.forEach(og => {
+              const mx = Math.max(mg.value, og.value, 1);
+              const pctDiff = Math.abs(mg.value - og.value) / mx;
+              if(pctDiff <= 0.18){
+                const fitScore = ((n - (myRk[surpPos]||n)) + (myRk[needPos]||1) + (n - (oppRk[needPos]||n)) + (oppRk[surpPos]||1)) * 100
+                  + Math.min(mg.value, og.value) * 0.25 - pctDiff * 1500;
+                if(!bestForOpp || fitScore > bestForOpp.fitScore){
+                  bestForOpp = {
+                    lid: d.lg.league_id, lgName: d.lg.name, d, caps: d.caps || pfPlatformCaps(d.lg),
+                    isDyn, inactive, partnerId: opp.rid, partnerName: opp.name,
+                    needPos, surpPos,
+                    mySurpRk: myRk[surpPos], myNeedRk: myRk[needPos],
+                    oppSurpRk: oppRk[needPos], oppNeedRk: oppRk[surpPos],
+                    teamCount: n,
+                    give: [mg], get: [og],
+                    giveTotal: mg.value, getTotal: og.value,
+                    edge: og.value - mg.value,
+                    pctDiff: Math.round(pctDiff * 100),
+                    fitScore
+                  };
+                }
+              }
+            });
+          });
+        });
+      });
+      if(bestForOpp) leagueAngles.push(bestForOpp);
+    });
+    leagueAngles.sort((a,b) => b.fitScore - a.fitScore);
+    // Keep top 2 distinct complementary fits per league so one league doesn't flood the feed
+    angles.push(...leagueAngles.slice(0, 2));
+  });
+  return angles.sort((a,b) => b.fitScore - a.fitScore);
 }
 
 // ══════════ Branded trade share card (canvas, no libs) ══════════
@@ -26586,99 +26848,275 @@ async function tcShareCard(lid, tid, ev){
 }
 try{ window.tcShareCard = tcShareCard; }catch(e){}
 
-async function renderTradeCenter(force){
+window.pfTcSetTab = function(t){ window._tcTab = t || 'inbox'; _tcPaintFromScan(); };
+window.pfTcSetInboxFlt = function(f){ window._tcInboxFlt = f || 'all'; _tcPaintFromScan(); };
+window.pfTcSetNeedPos = function(p){ window._tcNeedPos = p || 'ALL'; _tcPaintFromScan(); };
+window.pfTcSetFmt = function(f){ window._tcFmt = f || 'all'; _tcPaintFromScan(); };
+window.pfTcSetHistScope = function(s){ window._tcHistScope = s || 'mine'; _tcPaintFromScan(); };
+window.pfTcSetQuery = function(q){ window._tcQuery = q || ''; _tcPaintFromScan(); };
+window.pfTcToggleArchived = function(){ window._tcShowArchived = !window._tcShowArchived; _tcPaintFromScan(); };
+
+function _tcPaintFromScan(){
   const el = document.getElementById('pf-trade-center');
-  if(!el) return;
-  if(!_pfDataReady()){ el.innerHTML = _pfWaitHtml('Loading leagues…'); return; }
-  const data = _tcReadLeagues();
-  if(!data.length){ el.innerHTML = '<div style="text-align:center;padding:48px;color:var(--muted);font-size:13px">No leagues to trade in.</div>'; return; }
-  // Sleeper leagues have a live pending-offers inbox; ESPN/Yahoo can't be read
-  // that way, so they get a native hand-off instead.
-  const writable = data.filter(d => d.caps ? d.caps.write : d.canPush);
-  const readonly = data.filter(d => d.caps && !d.caps.write);
+  const scan = window._tcLastScan;
+  if(!el || !scan) return;
 
-  let conn = {connected:false};
-  try { if(window.VaultSleeper) conn = await VaultSleeper.status(); } catch(e){}
-  // Keep the Sleeper connect CTA only when there's nothing to show without it.
-  if(!conn.connected && !readonly.length){
-    el.innerHTML = _cxConnect('Trade Center', 'swap', 'Connect Sleeper for lineup control to see pending offers and manage trades across every league from one inbox.');
-    return;
-  }
-  _cxEnsureStyles();
+  const { conn, writable, readonly, loaded, failedCount, open, buckets, historyMine, historyAll, angles } = scan;
+  // Default tab: Inbox if there are open offers or user explicitly chose it;
+  // otherwise Trade Finder when disconnected (so guests land on live trade angles instead of a connect wall).
+  const tab = window._tcTab || (open.length > 0 ? 'inbox' : (conn.connected ? 'inbox' : 'finder'));
+  const inboxFlt = window._tcInboxFlt || 'all';
+  const needPos = window._tcNeedPos || 'ALL';
+  const fmtFlt = window._tcFmt || 'all';
+  const histScope = window._tcHistScope || 'mine';
+  const q = String(window._tcQuery || '').trim().toLowerCase();
+  const showArch = !!window._tcShowArchived;
 
-  // Read-only platforms: Vault can't read their pending offers yet, so surface
-  // each league with an "Open in <platform>" hand-off rather than hiding it or
-  // implying an empty inbox.
-  const roHtml = readonly.length ? `<div class="cx-card" style="margin-top:14px">
-      <div class="cx-head"><div><div class="cx-title">${_cxIc('swap')}Other platforms</div><div class="cx-desc">Pending offers aren't readable here yet — review and respond in the app</div></div><span class="cx-badge cx-b-muted">${readonly.length} league${readonly.length!==1?'s':''}</span></div>
-      <div class="cx-twrap"><table class="cx-tbl"><tbody>${readonly.map(d=>{
-        const caps = d.caps || pfPlatformCaps(d.lg);
-        return `<tr class="cx-main"><td class="l"><div class="cx-lg"><span class="cx-lgb">${_cxInit(d.lg.name)}</span><div><div class="cx-lgn">${_pfEsc(d.lg.name)}</div><div class="cx-lgm">${caps.label}</div></div></div></td><td style="text-align:right"><a class="cx-btn outline sm" href="${pfManageUrl(d.lg)}" target="_blank" rel="noopener">Open in ${caps.label}</a></td></tr>`;
-      }).join('')}</tbody></table></div>
-    </div>` : '';
-
-  // Sleeper not connected, but read-only leagues exist: show the hand-off plus a
-  // nudge, instead of the full-page connect wall.
-  if(!conn.connected){
-    el.innerHTML = `<div class="cx">${roHtml}${writable.length?`<div class="cx-notice" style="margin-top:12px">${_cxIc('alert',16)}<span>Connect Sleeper to see and manage your Sleeper trade offers here.</span><button class="cx-btn primary sm" style="margin-left:auto" onclick="try{openSettingsDrawer()}catch(e){}">Connect</button></div>`:''}</div>`;
-    return;
-  }
-
-  el.innerHTML = `<div class="cx"><div class="cx-loading"><span class="cx-spin" style="display:inline-flex">${_cxIc('refresh',15)}</span> Loading trades across your leagues…</div></div>`;
-  await _tcWarmBuckets(writable);   // price each league on its own format board
-  // Dynasty leagues can carry draft picks in their offers; those price off the
-  // fitted trade-market model, which no other Trade Center path loads.
-  if(writable.some(d=>d.isDynasty)){ try { if(window.VaultTradeMarket && VaultTradeMarket.load) await VaultTradeMarket.load(); } catch(e){} }
-  const entries = await Promise.all(writable.map(d => _tcLoadLeague(d, force).then(e=>({d, e})).catch(()=>null)));
-  const loaded = entries.filter(Boolean);
-  const failedCount = writable.length - loaded.length;
-
-  const buckets = { incoming:[], outgoing:[], waiting:[], complete:0, rejected:0, all:0 };
-  loaded.forEach(({d,e}) => {
-    e.txns.forEach(t => {
-      const cls = _tcClassify(t, d.myRosterId, myTeamsUserId);
-      if(cls==='other') return;
-      buckets.all++;
-      if(cls==='incoming'||cls==='outgoing'||cls==='waiting') buckets[cls].push({t,d,e,cls});
-      else if(cls==='complete') buckets.complete++;
-      else if(cls==='rejected'||cls==='failed') buckets.rejected++;
-    });
-  });
-  const open = [...buckets.incoming, ...buckets.outgoing, ...buckets.waiting]
-    .sort((a,b)=>(b.t.created||0)-(a.t.created||0));
+  // Net value edge across my completed trades this season
+  const netHistEdge = historyMine.filter(x => x.cls === 'complete').reduce((s, x) => {
+    const others = (x.t.roster_ids||[]).filter(r => r !== x.d.myRosterId);
+    const getT = _tcSideAssets(x.t, x.d.myRosterId, x.d).total;
+    const giveT = (others.length === 1 ? _tcSideAssets(x.t, others[0], x.d) : _tcGiveAssets(x.t, x.d.myRosterId, x.d)).total;
+    return s + (getT - giveT);
+  }, 0);
 
   const strip = _cxStrip([
-    { label:'Open', val:open.length, c:'steel', hint:'need a response' },
-    { label:'Incoming', val:buckets.incoming.length, c:'amber', hint:'offers for you' },
-    { label:'Outgoing', val:buckets.outgoing.length, c:'sky', hint:'sent by you' },
-    { label:'Waiting', val:buckets.waiting.length, c:'neutral', hint:'others deciding' },
-    { label:'Completed', val:buckets.complete, c:'green', hint:'this season' },
-    { label:'Rejected', val:buckets.rejected, c:'red', hint:"didn't land" }
-  ]);
+    { label:'Open offers', val:open.length, c:open.length?'steel':'neutral', hint:conn.connected?'need response':'connect Sleeper' },
+    { label:'Incoming', val:buckets.incoming.length, c:buckets.incoming.length?'amber':'neutral', hint:'offers for you' },
+    { label:'Trade fits', val:angles.length, c:angles.length?'sky':'neutral', hint:'surplus ↔ need' },
+    { label:'Completed', val:buckets.complete, c:'green', hint:'my deals' },
+    { label:'Net trade edge', val:(buckets.complete ? ((netHistEdge>=0?'+':'') + netHistEdge.toLocaleString()) : '—'), c:netHistEdge>=0?'green':'red', spanm:true, hint:'completed deals' }
+  ], 'c5');
+
   const failBanner = failedCount > 0
-    ? `<div class="cx-notice">${_cxIc('alert',16)}<span>Could not load trade offers for ${failedCount} league${failedCount>1?'s':''}. Try refreshing.</span></div>` : '';
+    ? `<div class="cx-notice">${_cxIc('alert',16)}<span>Could not load trades for ${failedCount} league${failedCount>1?'s':''}. Try refreshing.</span></div>` : '';
+
+  const roHtml = readonly.length ? `<div class="cx-card" style="margin-top:14px">
+    <div class="cx-head"><div><div class="cx-title">${_cxIc('swap')}Other platforms</div><div class="cx-desc">Pending offers aren't readable here yet — review and respond in the app</div></div><span class="cx-badge cx-b-muted">${readonly.length} league${readonly.length!==1?'s':''}</span></div>
+    <div class="cx-twrap"><table class="cx-tbl"><tbody>${readonly.map(d=>{
+      const caps = d.caps || pfPlatformCaps(d.lg);
+      return `<tr class="cx-main"><td class="l"><div class="cx-lg"><span class="cx-lgb">${_cxInit(d.lg.name)}</span><div><div class="cx-lgn">${_pfEsc(d.lg.name)}</div><div class="cx-lgm">${caps.label}</div></div></div></td><td style="text-align:right"><a class="cx-btn outline sm" href="${pfManageUrl(d.lg)}" target="_blank" rel="noopener">Open in ${caps.label}</a></td></tr>`;
+    }).join('')}</tbody></table></div>
+  </div>` : '';
+
+  const _matchesTrade = (o) => {
+    if(fmtFlt === 'dyn' && !o.d.isDynasty) return false;
+    if(fmtFlt === 'red' && o.d.isDynasty) return false;
+    if(!q) return true;
+    if(String(o.d.lg.name||'').toLowerCase().includes(q)) return true;
+    const names = (o.t.roster_ids||[]).map(rid => (o.e && o.e.nameByRoster && o.e.nameByRoster[rid]) || '').join(' ').toLowerCase();
+    if(names.includes(q)) return true;
+    const pids = [...Object.keys(o.t.adds||{}), ...Object.keys(o.t.drops||{})];
+    return pids.some(pid => _tcName(pid).toLowerCase().includes(q));
+  };
+
+  let bodyHtml = '';
+  let filterBar = '';
+
+  if(tab === 'inbox'){
+    const visOpen = open.filter(o => {
+      if(inboxFlt !== 'all' && o.cls !== inboxFlt) return false;
+      return _matchesTrade(o);
+    });
+    filterBar = `<div class="cx-bar">
+      <div class="cx-pills">
+        ${[['all',`All Open (${open.length})`],['incoming',`Incoming (${buckets.incoming.length})`],['outgoing',`Outgoing (${buckets.outgoing.length})`],['waiting',`Waiting (${buckets.waiting.length})`]].map(([k,l])=>`<button type="button" class="cx-pill${inboxFlt===k?' on':''}" onclick="pfTcSetInboxFlt('${k}')">${l}</button>`).join('')}
+        <span style="width:1px;height:16px;background:var(--border);margin:0 3px"></span>
+        ${[['all','All'],['red','Redraft'],['dyn','Dynasty']].map(([k,l])=>`<button type="button" class="cx-pill${fmtFlt===k?' on':''}" onclick="pfTcSetFmt('${k}')">${l}</button>`).join('')}
+      </div>
+      <input class="cx-search" type="search" placeholder="Search league, manager, player…" value="${_pfEsc(window._tcQuery||'')}" oninput="pfTcSetQuery(this.value)">
+    </div>`;
+
+    if(!conn.connected){
+      bodyHtml = `<div style="padding:16px">
+        <div class="cx-connect">
+          <div style="font-size:15px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--text)">${_cxIc('swap',18)}Connect Sleeper for live Inbox</div>
+          <div style="font-size:13px;color:var(--muted);margin:0 auto 14px;max-width:480px;line-height:1.5">Pending offers require Sleeper account control to read, accept, reject, or send. Your <b>Trade Finder</b> and <b>History</b> tabs already work live right now.</div>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="cx-btn primary" onclick="try{openSettingsDrawer()}catch(e){}">Connect Sleeper</button>
+            <button class="cx-btn outline" onclick="pfTcSetTab('finder')">Browse Trade Finder (${angles.length})</button>
+          </div>
+        </div>
+      </div>`;
+    } else {
+      bodyHtml = `<div style="padding:14px 16px"><div class="cx-tlist">${visOpen.length
+        ? visOpen.map(o => _tcCardHtml(o.t, o.d, o.e, o.cls)).join('')
+        : `<div class="cx-empty">${failedCount === writable.length && writable.length
+            ? 'Could not reach Sleeper for pending offers — hit Refresh to retry.'
+            : (open.length ? 'No open offers match your current filters.' : 'No open trade offers right now. Check Trade Finder for ideas or send a new offer above.')}</div>`
+      }</div></div>`;
+    }
+  } else if(tab === 'finder'){
+    const activeAngles = angles.filter(a => !a.inactive);
+    const archivedAngles = angles.length - activeAngles.length;
+    const fallbackAll = activeAngles.length === 0 && angles.length > 0;
+    let visAngles = (showArch || fallbackAll) ? angles : activeAngles;
+    if(needPos !== 'ALL') visAngles = visAngles.filter(a => a.needPos === needPos);
+    if(fmtFlt === 'dyn') visAngles = visAngles.filter(a => a.isDyn);
+    else if(fmtFlt === 'red') visAngles = visAngles.filter(a => !a.isDyn);
+    if(q){
+      visAngles = visAngles.filter(a =>
+        String(a.lgName||'').toLowerCase().includes(q)
+        || String(a.partnerName||'').toLowerCase().includes(q)
+        || a.give.some(p => p.name.toLowerCase().includes(q))
+        || a.get.some(p => p.name.toLowerCase().includes(q))
+      );
+    }
+    const archToggle = archivedAngles > 0 && !fallbackAll
+      ? `<button type="button" class="cx-pill${showArch?' on':''}" onclick="pfTcToggleArchived()">${showArch?'Hide':'Show'} ${archivedAngles} Done / BB</button>` : '';
+    filterBar = `<div class="cx-bar">
+      <div class="cx-pills">
+        <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);font-weight:700;margin-right:2px">NEED:</span>
+        ${['ALL','QB','RB','WR','TE'].map(p=>`<button type="button" class="cx-pill${needPos===p?' on':''}" onclick="pfTcSetNeedPos('${p}')">${p}</button>`).join('')}
+        <span style="width:1px;height:16px;background:var(--border);margin:0 3px"></span>
+        ${[['all','All'],['red','Redraft'],['dyn','Dynasty']].map(([k,l])=>`<button type="button" class="cx-pill${fmtFlt===k?' on':''}" onclick="pfTcSetFmt('${k}')">${l}</button>`).join('')}
+        ${archToggle}
+      </div>
+      <input class="cx-search" type="search" placeholder="Search league, partner, player…" value="${_pfEsc(window._tcQuery||'')}" oninput="pfTcSetQuery(this.value)">
+    </div>`;
+
+    window._tcFinderAngles = visAngles;
+    bodyHtml = `<div style="padding:14px 16px"><div class="tc-finder-list">${visAngles.length ? visAngles.slice(0, 30).map((a, idx) => {
+      const giveHtml = _tcSideHtml({ assets:a.give, total:a.giveTotal }, 'give', `You send → ${_pfEsc(a.partnerName)}`).html;
+      const getHtml = _tcSideHtml({ assets:a.get, total:a.getTotal }, 'get', `You get ← ${_pfEsc(a.partnerName)}`).html;
+      const fairBadge = a.pctDiff <= 6
+        ? `<span class="cx-badge cx-b-steel">Fair · ${a.pctDiff}% apart</span>`
+        : `<span class="cx-badge ${a.edge>=0?'cx-b-green':'cx-b-amber'}">${a.edge>=0?'+':''}${a.edge.toLocaleString()} (${a.pctDiff}%)</span>`;
+      const sendBtn = !a.caps.write
+        ? `<a class="cx-btn outline sm" href="${pfManageUrl(a.d.lg)}" target="_blank" rel="noopener">Open in ${a.caps.label}</a>`
+        : conn.connected
+        ? `<button class="cx-btn primary sm" onclick="tcSendAngleOffer(${idx})">${_cxIc('swap',13)}Send offer</button>`
+        : `<button class="cx-btn outline sm" onclick="try{openSettingsDrawer()}catch(e){}">Connect to send</button>`;
+      return `<div class="tc-fcard">
+        <div class="tc-ftop">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="cx-lgb">${_cxInit(a.lgName)}</span>
+            <span style="font-size:13.5px;font-weight:700;color:var(--text)">${_pfEsc(a.lgName)}</span>
+            <span class="cx-badge cx-b-muted">${a.isDyn?'Dynasty':'Redraft'}</span>
+            <span class="cx-mut" style="font-size:12px">vs. <b style="color:var(--text2)">${_pfEsc(a.partnerName)}</b></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:7px">${fairBadge}</div>
+        </div>
+        <div class="tc-fwhy">
+          <span>Your <span class="cx-pos ${a.surpPos}">${a.surpPos}</span> <b>#${a.mySurpRk}/${a.teamCount}</b> surplus + <span class="cx-pos ${a.needPos}">${a.needPos}</span> <b>#${a.myNeedRk}</b> need ⇄ ${_pfEsc(a.partnerName)} <span class="cx-pos ${a.needPos}">${a.needPos}</span> <b>#${a.oppSurpRk}</b> surplus + <span class="cx-pos ${a.surpPos}">${a.surpPos}</span> <b>#${a.oppNeedRk}</b> need</span>
+        </div>
+        <div class="tc-fbody">${giveHtml}<div class="cx-tmid">${_cxIc('swap',18)}</div>${getHtml}</div>
+        <div class="cx-tfoot">
+          <button class="cx-btn outline sm" style="margin-right:auto" onclick="tcOpenAngleInCalc(${idx})">Open in Trade Calc</button>
+          ${sendBtn}
+        </div>
+      </div>`;
+    }).join('') : `<div class="cx-empty">No complementary Surplus ↔ Need trade matches found for the current filters.</div>`}</div></div>`;
+  } else {
+    // History tab
+    const pool = histScope === 'all' ? historyAll : historyMine;
+    const visHist = pool.filter(_matchesTrade);
+    filterBar = `<div class="cx-bar">
+      <div class="cx-pills">
+        <div class="cx-seg">
+          <button type="button" class="${histScope==='mine'?'on':''}" onclick="pfTcSetHistScope('mine')">My Trades (${historyMine.length})</button>
+          <button type="button" class="${histScope==='all'?'on':''}" onclick="pfTcSetHistScope('all')">All League Trades (${historyAll.length})</button>
+        </div>
+        <span style="width:1px;height:16px;background:var(--border);margin:0 3px"></span>
+        ${[['all','All'],['red','Redraft'],['dyn','Dynasty']].map(([k,l])=>`<button type="button" class="cx-pill${fmtFlt===k?' on':''}" onclick="pfTcSetFmt('${k}')">${l}</button>`).join('')}
+      </div>
+      <input class="cx-search" type="search" placeholder="Search league, manager, player…" value="${_pfEsc(window._tcQuery||'')}" oninput="pfTcSetQuery(this.value)">
+    </div>`;
+    bodyHtml = `<div style="padding:14px 16px"><div class="cx-tlist">${visHist.length
+      ? visHist.slice(0, 40).map(o => _tcCardHtml(o.t, o.d, o.e, o.cls)).join('')
+      : `<div class="cx-empty">No ${histScope==='mine'?'personal':'league'} trade history found for your current filters.</div>`
+    }</div></div>`;
+  }
 
   el.innerHTML = `<div class="cx">
     <div class="cx-actions">
       ${_cxConnPill(conn)}
       <div class="cx-btns">
         <button class="cx-btn outline sm" onclick="renderTradeCenter(true)">${_cxIc('refresh',14)}Refresh</button>
-        ${writable.length ? `<button class="cx-btn primary" onclick="tcOpenComposer()">${_cxIc('plus',14)}Send offer</button>` : ''}
+        ${writable.length && conn.connected ? `<button class="cx-btn primary" onclick="tcOpenComposer()">${_cxIc('plus',14)}Send offer</button>` : ''}
       </div>
     </div>
     ${strip}
     ${failBanner}
-    <div class="cx-title" style="padding:2px 2px 0">${_cxIc('activity')}Open trades <span class="cx-mut" style="font-weight:600;margin-left:4px">${open.length}</span></div>
-    <div class="cx-tlist">${open.length ? open.map(o => _tcCardHtml(o.t, o.d, o.e, o.cls)).join('')
-      : `<div class="cx-empty">${failedCount === writable.length && writable.length ? 'Could not reach Sleeper for pending offers — hit Refresh to retry.' : 'No open trade offers right now. Send one with the button above.'}</div>`}</div>
-    ${roHtml}
+    <div class="cx-card">
+      <div class="cx-head">
+        <div>
+          <div class="cx-title">${_cxIc('swap')}${tab==='inbox'?'Trade Inbox':tab==='finder'?'Cross-League Trade Finder':'Trade History'}</div>
+          <div class="cx-desc">${tab==='inbox'
+            ? 'Pending incoming, outgoing, and multi-team trade offers across your leagues'
+            : tab==='finder'
+            ? 'Complementary Surplus ↔ Need swap angles found automatically across all your leagues'
+            : 'Completed and past trades across your portfolio, graded in live market value'}</div>
+        </div>
+        <div class="cx-seg">
+          <button type="button" class="${tab==='inbox'?'on':''}" onclick="pfTcSetTab('inbox')">Inbox${open.length?` (${open.length})`:''}</button>
+          <button type="button" class="${tab==='finder'?'on':''}" onclick="pfTcSetTab('finder')">Trade Finder (${angles.length})</button>
+          <button type="button" class="${tab==='history'?'on':''}" onclick="pfTcSetTab('history')">History (${historyAll.length})</button>
+        </div>
+      </div>
+      ${filterBar}
+      ${bodyHtml}
+    </div>
+    ${tab === 'inbox' ? roHtml : ''}
   </div>`;
+}
+
+async function renderTradeCenter(force){
+  const el = document.getElementById('pf-trade-center');
+  if(!el) return;
+  _cxEnsureStyles();
+  if(!_pfDataReady()){ el.innerHTML = _pfWaitHtml('Loading leagues…'); return; }
+  const data = _tcReadLeagues();
+  if(!data.length){ el.innerHTML = '<div class="cx"><div class="cx-empty">No leagues to trade in.</div></div>'; return; }
+
+  const writable = data.filter(d => d.caps ? d.caps.write : d.canPush);
+  const readonly = data.filter(d => d.caps && !d.caps.write);
+
+  let conn = {connected:false};
+  try { if(window.VaultSleeper) conn = await VaultSleeper.status(); } catch(e){}
+
+  el.innerHTML = `<div class="cx"><div class="cx-loading"><span class="cx-spin" style="display:inline-flex">${_cxIc('refresh',15)}</span> Scanning trades &amp; complementary partners across your leagues…</div></div>`;
+  await _tcWarmBuckets(data);
+  if(data.some(d=>d.isDynasty)){ try { if(window.VaultTradeMarket && VaultTradeMarket.load) await VaultTradeMarket.load(); } catch(e){} }
+  const entries = await Promise.all(data.map(d => _tcLoadLeague(d, force, conn).then(e=>({d, e})).catch(()=>null)));
+  const loaded = entries.filter(Boolean);
+  const failedCount = data.length - loaded.length;
+
+  const buckets = { incoming:[], outgoing:[], waiting:[], complete:0, rejected:0, all:0 };
+  const historyMine = [];
+  const historyAll = [];
+  loaded.forEach(({d,e}) => {
+    (e.txns||[]).forEach(t => {
+      const cls = _tcClassify(t, d.myRosterId, myTeamsUserId);
+      if(cls === 'other'){
+        if(t.status === 'complete') historyAll.push({ t, d, e, cls:'other' });
+        return;
+      }
+      buckets.all++;
+      if(cls==='incoming'||cls==='outgoing'||cls==='waiting') buckets[cls].push({t,d,e,cls});
+      else if(cls==='complete'){
+        buckets.complete++;
+        historyMine.push({ t, d, e, cls:'complete' });
+        historyAll.push({ t, d, e, cls:'complete' });
+      } else if(cls==='rejected'||cls==='failed'){
+        buckets.rejected++;
+        historyMine.push({ t, d, e, cls });
+      }
+    });
+  });
+  const open = [...buckets.incoming, ...buckets.outgoing, ...buckets.waiting].sort((a,b)=>(b.t.created||0)-(a.t.created||0));
+  historyMine.sort((a,b)=>(b.t.created||0)-(a.t.created||0));
+  historyAll.sort((a,b)=>(b.t.created||0)-(a.t.created||0));
+
+  const angles = _tcComputeFinderAngles(loaded);
+  window._tcLastScan = { conn, writable, readonly, loaded, failedCount, open, buckets, historyMine, historyAll, angles, at:Date.now() };
+  _tcPaintFromScan();
 }
 try { window.renderTradeCenter = renderTradeCenter; } catch(e){}
 
 // ── Trade actions (confirm → backend → refresh) ──
 function _tcFind(lid, tid){
-  const d = _tcLeagues().find(x => x.lg.league_id===lid);
+  const d = _tcReadLeagues().find(x => x.lg.league_id===lid);
   const e = window._tcCache[lid];
   const t = e && e.txns.find(t => t.transaction_id===tid);
   return { d, e, t };
@@ -26689,7 +27127,7 @@ function _tcActionModal(verb, lid, tid, leg, doIt){
   const cls = _tcClassify(t, d.myRosterId, myTeamsUserId);
   pfLcModal({
     title: verb + ' this trade?',
-    subtitle: (d.lg.name||'') ,
+    subtitle: _pfEsc(d.lg.name || ''),
     maxWidth: 560,
     bodyHtml: _tcCardHtml(t, d, e, cls).replace(/<button[^>]*>[\s\S]*?<\/button>/g,''),
     confirmLabel: verb,
@@ -26710,7 +27148,7 @@ function tcReject(lid, tid, leg){ _tcActionModal('Reject', lid, tid, leg, () => 
 function tcCancel(lid, tid, leg){ _tcActionModal('Cancel', lid, tid, leg, () => VaultSleeper.cancelTrade(lid, tid, leg)); }
 try { window.tcAccept=tcAccept; window.tcReject=tcReject; window.tcCancel=tcCancel; } catch(e){}
 
-// ── Offer composer: league → partner → players both ways → propose ──
+// ── Offer composer: league → partner → players/picks both ways → propose ──
 function tcCounter(lid, tid){
   const { d, e, t } = _tcFind(lid, tid);
   if(!d || !t) return;
@@ -26719,14 +27157,22 @@ function tcCounter(lid, tid){
 }
 try { window.tcCounter = tcCounter; } catch(e){}
 
-async function tcOpenComposer(preLid, preRoster, preTrade){
+window._tcFilterCompSide = function(side, q){
+  const ql = String(q||'').trim().toLowerCase();
+  document.querySelectorAll(`#pf-lc-modal label[data-tc-row="${side}"]`).forEach(lbl => {
+    const txt = (lbl.dataset.tcNm || '').toLowerCase();
+    lbl.style.display = (!ql || txt.includes(ql)) ? 'flex' : 'none';
+  });
+};
+
+async function tcOpenComposer(preLid, preRoster, preTrade, preAssets){
   const leagues = _tcLeagues();
   if(!leagues.length) return;
   const seq = (window._tcCompSeq = (window._tcCompSeq || 0) + 1);
   const lid = preLid || leagues[0].lg.league_id;
   const d = leagues.find(x => x.lg.league_id===lid) || leagues[0];
   await _tcWarmBuckets([d], 2000).catch(()=>{});
-  const entry = await _tcLoadLeague(d).catch(()=>null);
+  const entry = await _tcLoadLeague(d, false, { connected:true }).catch(()=>null);
   if(!entry || window._tcCompSeq !== seq) return;
   const partners = (entry.rosters||[]).filter(r => r.roster_id !== d.myRosterId);
   const partnerId = preRoster || (partners[0] && partners[0].roster_id);
@@ -26738,15 +27184,14 @@ async function tcOpenComposer(preLid, preRoster, preTrade){
   }
   const picksByRoster = await _tcOwnedPicksByRoster(d, entry).catch(()=>({}));
   if(window._tcCompSeq !== seq) return;
-  // Real pick pricing needs the fitted trade-market model. The Trade Center is
-  // the one surface that reads it, so without this it never loads and every pick
-  // silently falls back to the flat round table (the "real values" no-op).
   if(d.isDynasty){ try { if(window.VaultTradeMarket && VaultTradeMarket.load) await VaultTradeMarket.load(); } catch(e){} }
   if(window._tcCompSeq !== seq) return;
 
-  // When countering an incoming offer, pre-select the players/picks from that offer
-  const preSendPids = new Set(), preRecvPids = new Set();
-  const preSendPicks = new Set(), preRecvPicks = new Set();
+  // Pre-select players/picks when countering an offer or launching from Trade Finder
+  const preSendPids = new Set((preAssets && preAssets.sendPids) || []);
+  const preRecvPids = new Set((preAssets && preAssets.recvPids) || []);
+  const preSendPicks = new Set((preAssets && preAssets.sendPicks) || []);
+  const preRecvPicks = new Set((preAssets && preAssets.recvPicks) || []);
   if(preTrade){
     const getA = _tcSideAssets(preTrade, d.myRosterId, d).assets;
     const giveA = _tcGiveAssets(preTrade, d.myRosterId, d).assets;
@@ -26764,14 +27209,17 @@ async function tcOpenComposer(preLid, preRoster, preTrade){
     const prePids = side==='send' ? preSendPids : preRecvPids;
     const prePks = side==='send' ? preSendPicks : preRecvPicks;
     const players = [...new Set((roster.players||[]).map(String))]
-      .map(pid => ({ pid, nm:_tcName(pid), v: Math.round(_tcVal(_tcName(pid), d.lg)) }))
+      .map(pid => {
+        const nm = _tcName(pid);
+        const pos = (typeof _pfLcPos==='function'?_pfLcPos(nm, pid):'')||'';
+        return { pid, nm, pos, v: Math.round(_tcVal(nm, d.lg)) };
+      })
       .sort((a,b)=>b.v-a.v)
-      .map(p => `<label style="display:flex;align-items:center;gap:9px;padding:5px 2px;font-size:12.5px;cursor:pointer">
+      .map(p => `<label data-tc-row="${side}" data-tc-nm="${_pfEsc(p.nm+' '+p.pos)}" style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12.5px;cursor:pointer;color:var(--text)">
         <input type="checkbox" data-tc-side="${side}" value="${p.pid}" ${prePids.has(p.pid)?'checked':''} onchange="tcComposerTotals()">
-        <span style="flex:1;font-weight:600">${_pfEsc(p.nm)}</span>
-        <span style="color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px">${p.v?p.v.toLocaleString():'—'}</span>
+        <span style="flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${_pfEsc(p.nm)} ${p.pos?`<span class="cx-pos ${p.pos}">${p.pos}</span>`:''}</span>
+        <span style="color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px;flex-shrink:0">${p.v?p.v.toLocaleString():'—'}</span>
       </label>`).join('');
-    // Dynasty picks, valued off the fitted market, sorted high→low under a divider.
     const picks = (picksByRoster[roster.roster_id]||[])
       .map(pk => ({ pk, v:_tcPickValue(pk, d.isDynasty, d.lg) }))
       .sort((a,b)=>b.v-a.v)
@@ -26779,14 +27227,12 @@ async function tcOpenComposer(preLid, preRoster, preTrade){
         const label = `${pk.season} ${_TC_ORD[pk.round]||('R'+pk.round)}`;
         const from = pk.acquired ? ` <span style="color:var(--muted);font-weight:500;font-size:10.5px">via ${_pfEsc(entry.nameByRoster[pk.orig]||('Tm '+pk.orig))}</span>` : '';
         const pkKey = `${pk.season}|${pk.round}|${pk.orig}`;
-        return `<label style="display:flex;align-items:center;gap:9px;padding:5px 2px;font-size:12.5px;cursor:pointer">
+        return `<label data-tc-row="${side}" data-tc-nm="${_pfEsc(label+' pick')}" style="display:flex;align-items:center;gap:8px;padding:5px 2px;font-size:12.5px;cursor:pointer;color:var(--text)">
         <input type="checkbox" data-tc-side="${side}" data-tc-pick='${JSON.stringify({season:pk.season,round:pk.round,orig:pk.orig})}' ${prePks.has(pkKey)?'checked':''} onchange="tcComposerTotals()">
         <span style="flex:1;font-weight:600">${label}${from}</span>
-        <span style="color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px">${v?v.toLocaleString():'—'}</span>
+        <span style="color:var(--muted);font-variant-numeric:tabular-nums;font-size:11.5px;flex-shrink:0">${v?v.toLocaleString():'—'}</span>
       </label>`;
       }).join('');
-    // Picks lead — there are only a handful and they're the point of a dynasty
-    // offer, so they must not sit buried under a long scrolling player list.
     const sec = (t, top) => `<div style="margin:${top?'0':'8px'} 2px 3px;font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);${top?'':'border-top:1px solid var(--border2);'}padding-top:${top?'2px':'8px'}">${t}</div>`;
     return (picks ? sec('Picks', true) + picks : '') + (players ? sec('Players', !picks) + players : '');
   };
@@ -26794,25 +27240,29 @@ async function tcOpenComposer(preLid, preRoster, preTrade){
   pfLcModal({
     title: preTrade ? 'Counter trade offer' : 'Send trade offer',
     subtitle: `${_pfEsc(d.lg.name)} · you ⇄ <b>${_pfEsc(entry.nameByRoster[partner.roster_id]||'')}</b>`,
+    maxWidth: 640,
     bodyHtml: `
-      <div style="display:flex;gap:10px;margin-bottom:12px">
-        <select id="tc-cmp-league" onchange="tcOpenComposer(this.value)" style="flex:1;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:12.5px">
+      <div style="display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap">
+        <select id="tc-cmp-league" onchange="tcOpenComposer(this.value)" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:12.5px">
           ${leagues.map(x=>`<option value="${x.lg.league_id}" ${x.lg.league_id===lid?'selected':''}>${_pfEsc(x.lg.name)}</option>`).join('')}
         </select>
-        <select id="tc-cmp-partner" onchange="tcOpenComposer('${lid}', parseInt(this.value))" style="flex:1;padding:9px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:12.5px">
+        <select id="tc-cmp-partner" onchange="tcOpenComposer('${lid}', parseInt(this.value))" style="flex:1;min-width:160px;padding:8px 10px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--text);font-size:12.5px">
           ${partners.map(r=>`<option value="${r.roster_id}" ${r.roster_id===partner.roster_id?'selected':''}>${_pfEsc(entry.nameByRoster[r.roster_id]||('Team '+r.roster_id))}</option>`).join('')}
         </select>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="tc-comp-grid">
         <div style="border:1px solid var(--border2);border-radius:10px;overflow:hidden">
-          <div style="padding:7px 12px;background:rgba(255,102,128,0.06);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--qb)">You send · <span id="tc-total-send">0</span></div>
+          <div style="padding:7px 12px;background:color-mix(in srgb,var(--red2) 8%,transparent);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--red2);display:flex;justify-content:space-between"><span>You send</span><span id="tc-total-send">0</span></div>
+          <div style="padding:6px 8px;border-bottom:1px solid var(--border)"><input type="search" placeholder="Filter your roster…" oninput="window._tcFilterCompSide('send',this.value)" style="width:100%;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:12px"></div>
           <div style="max-height:220px;overflow-y:auto;padding:4px 10px">${list(myRoster,'send')}</div>
         </div>
         <div style="border:1px solid var(--border2);border-radius:10px;overflow:hidden">
-          <div style="padding:7px 12px;background:rgba(61,204,122,0.07);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rb)">You receive · <span id="tc-total-recv">0</span></div>
+          <div style="padding:7px 12px;background:color-mix(in srgb,var(--rb) 9%,transparent);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--rb);display:flex;justify-content:space-between"><span>You receive</span><span id="tc-total-recv">0</span></div>
+          <div style="padding:6px 8px;border-bottom:1px solid var(--border)"><input type="search" placeholder="Filter partner's roster…" oninput="window._tcFilterCompSide('recv',this.value)" style="width:100%;height:26px;padding:0 8px;border-radius:6px;border:1px solid var(--border);background:var(--s2);color:var(--text);font-size:12px"></div>
           <div style="max-height:220px;overflow-y:auto;padding:4px 10px">${list(partner,'recv')}</div>
         </div>
-      </div>`,
+      </div>
+      <div id="tc-comp-edge" class="tc-comp-edge"></div>`,
     confirmLabel: preTrade ? 'Send counter' : 'Send offer',
     note: d.isDynasty
       ? 'Players and dynasty picks both send. FAAB can\'t be attached here yet — add that in Sleeper after sending.'
@@ -26826,8 +27276,6 @@ async function tcOpenComposer(preLid, preRoster, preTrade){
       const adds = {}, drops = {};
       send.forEach(pid => { adds[pid]=partner.roster_id; drops[pid]=d.myRosterId; });
       recv.forEach(pid => { adds[pid]=d.myRosterId; drops[pid]=partner.roster_id; });
-      // Sleeper's draft_picks objects: roster_id = the pick's ORIGINAL owner,
-      // previous_owner_id = who holds it now, owner_id = who gets it in this trade.
       const draftPicks = [];
       sendPicks.forEach(p => draftPicks.push({ season:String(p.season), round:Number(p.round), roster_id:Number(p.orig), previous_owner_id:Number(d.myRosterId), owner_id:Number(partner.roster_id) }));
       recvPicks.forEach(p => draftPicks.push({ season:String(p.season), round:Number(p.round), roster_id:Number(p.orig), previous_owner_id:Number(partner.roster_id), owner_id:Number(d.myRosterId) }));
@@ -26849,9 +27297,22 @@ function tcComposerTotals(){
       if(i.dataset.tcPick){ try { return s + _tcPickValue(JSON.parse(i.dataset.tcPick), d && d.isDynasty, d && d.lg); } catch(e){ return s; } }
       return s + Math.round(_tcVal(_tcName(i.value), d && d.lg));
     },0);
+  const sv = sum('send'), rv = sum('recv');
   const se=document.getElementById('tc-total-send'), re=document.getElementById('tc-total-recv');
-  if(se) se.textContent = sum('send').toLocaleString();
-  if(re) re.textContent = sum('recv').toLocaleString();
+  if(se) se.textContent = sv.toLocaleString();
+  if(re) re.textContent = rv.toLocaleString();
+  const edgeEl = document.getElementById('tc-comp-edge');
+  if(edgeEl){
+    if(!sv && !rv){
+      edgeEl.innerHTML = `<span style="color:var(--muted)">Select players or picks on both sides to see live trade fairness</span>`;
+    } else {
+      const diff = rv - sv;
+      const pct = Math.round(Math.abs(diff) / Math.max(sv, rv, 1) * 100);
+      const verdict = pct <= 6 ? 'Fair trade' : (diff > 0 ? `You gain +${diff.toLocaleString()} (${pct}%)` : `You give +${Math.abs(diff).toLocaleString()} (${pct}%)`);
+      const col = pct <= 6 ? 'var(--accent2)' : (diff > 0 ? 'var(--rb)' : 'var(--red2)');
+      edgeEl.innerHTML = `<span style="color:var(--muted)">Market fairness</span><span style="font-family:var(--font-mono);font-weight:700;color:${col}">${verdict}</span>`;
+    }
+  }
 }
 try { window.tcOpenComposer=tcOpenComposer; window.tcComposerTotals=tcComposerTotals; } catch(e){}
 
@@ -27908,9 +28369,8 @@ try { window.wcClaimModal = wcClaimModal; } catch(e){}
 // ═══════════════════════════════════════════════════════════════
 // Taxi Manager — dynasty taxi squads across leagues.
 // Stash taxi-eligible rookies to free active spots; clear players who've
-// aged past the league's taxi limit (which also unblocks Lineup/Waiver).
-// Writes the full taxi list via update_taxi. Eligibility from league
-// settings (taxi_slots / taxi_years / taxi_allow_vets) + years_exp meta.
+// aged past the league's taxi limit (which also unblocks Lineup/Waiver);
+// spot breakout taxi players ready to promote to the active roster.
 // ═══════════════════════════════════════════════════════════════
 // Leagues that actually run a taxi squad.
 function _txLeagues(){
@@ -27926,44 +28386,210 @@ function _txEligible(pid, d, meta){
   if(y==null) return false;                        // unknown exp → don't offer
   return y <= (st.taxi_years||0);
 }
-// Build one league's taxi picture: current taxi (with aged-out flags), open
-// slots, and rostered players eligible to add.
-function _txLeagueView(d, meta){
+// Build one league's taxi picture: current taxi (with aged-out & promote flags),
+// active roster capacity, open slots, and rostered players eligible to stash.
+function _txLeagueView(d, meta, curWk){
   const st = d.lg.settings||{};
   const slots = st.taxi_slots||0;
-  const taxi = (d.myTaxi||[]).map(String);
-  const reserve = new Set((d.myReserve||[]).map(String));
+  const taxi = (d.myTaxi||[]).map(String).filter(x => x && x !== '0');
+  const reserve = new Set((d.myReserve||[]).map(String).filter(x => x && x !== '0'));
   const starterSet = new Set((d.myStarters||[]).map(String).filter(x => x && x !== '0'));
+  const taxiSet = new Set(taxi);
+  const projFn = (typeof _pfProjFnFor === 'function') ? _pfProjFnFor(d, 'sleeper') : null;
+  const _projOf = (pid, nm, pos) => {
+    if(!projFn || !window._pfProjMap || !Object.keys(window._pfProjMap).length) return null;
+    try { const r = projFn(nm, pos, pid); return (r && Number.isFinite(r.pts) && r.pts > 0) ? Math.round(r.pts * 10) / 10 : null; } catch(e){ return null; }
+  };
+
+  // Active roster capacity (for Promote warnings & Stash space clarity)
+  const rosterCap = (d.rosterPositions||[]).length;
+  const activeCount = Math.max(0, (d.myPlayersCount || ((d.myStartable||[]).length + taxi.length + reserve.size)) - taxi.length - reserve.size);
+  const openActive = rosterCap > 0 ? Math.max(0, rosterCap - activeCount) : null;
+
   const onTaxi = taxi.map(pid => {
     const nm = _tcName(pid);
+    const pos = (typeof _pfLcPos==='function'?_pfLcPos(nm, pid):'')||'';
     const yrs = _txYrs(pid, meta);
+    const val = Math.round(_tcVal(nm, d.lg));
+    const proj = _projOf(pid, nm, pos);
     // If NFL player meta hasn't loaded or years_exp is unknown, don't false-flag red.
     const agedOut = (yrs != null) ? !_txEligible(pid, d, meta) : false;
-    return {
-      pid, name:nm, pos:(typeof _pfLcPos==='function'?_pfLcPos(nm, pid):'')||'',
-      yrs, val:Math.round(_tcVal(nm, d.lg)), agedOut
-    };
-  });
-  const taxiSet = new Set(taxi);
-  // Candidates to SUGGEST stashing = genuinely developmental players. Leagues
-  // that allow vets on taxi technically make everyone eligible, but nobody
-  // taxis a veteran starter — so cap suggestions to young players (≤2 yrs when
-  // vets are allowed, else the league's strict taxi_years limit).
+    const promote = !agedOut && ((proj != null && proj >= 9.0) || val >= 3200);
+    return { pid, name:nm, pos, yrs, val, proj, agedOut, promote };
+  }).sort((a,b) => (b.agedOut?1:0)-(a.agedOut?1:0) || (b.promote?1:0)-(a.promote?1:0) || b.val-a.val);
+
+  // Candidates to SUGGEST stashing = developmental players. Sort non-starters
+  // first (lowest weekly projection / developmental depth first), pushing active
+  // starters to the bottom so nobody accidentally stashes a core starter.
   const candidateCap = st.taxi_allow_vets ? 2 : (st.taxi_years||0);
   const eligible = [...new Set((d.myStartable||[]).map(String))]
-    .filter(pid => { if(taxiSet.has(pid)||reserve.has(pid)) return false; const y=_txYrs(pid, meta); return y!=null && y <= candidateCap; })
+    .filter(pid => { if(!pid || pid==='0' || taxiSet.has(pid) || reserve.has(pid)) return false; const y=_txYrs(pid, meta); return y!=null && y <= candidateCap; })
     .map(pid => {
       const nm = _tcName(pid);
-      return { pid, name:nm, pos:(typeof _pfLcPos==='function'?_pfLcPos(nm, pid):'')||'', yrs:_txYrs(pid, meta), val:Math.round(_tcVal(nm, d.lg)), isStarter: starterSet.has(pid) };
+      const pos = (typeof _pfLcPos==='function'?_pfLcPos(nm, pid):'')||'';
+      const yrs = _txYrs(pid, meta);
+      const val = Math.round(_tcVal(nm, d.lg));
+      const proj = _projOf(pid, nm, pos);
+      return { pid, name:nm, pos, yrs, val, proj, isStarter: starterSet.has(pid) };
     })
-    .sort((a,b)=>b.val-a.val);
+    .sort((a,b) => {
+      if(a.isStarter !== b.isStarter) return a.isStarter ? 1 : -1;
+      const pa = a.proj != null ? a.proj : 99;
+      const pb = b.proj != null ? b.proj : 99;
+      if(pa !== pb) return pa - pb;
+      return a.val - b.val;
+    });
+
   const deadline = Number(st.taxi_deadline) || 0;
-  const curWk = Number(window._pfNflWeek) || 0;
-  const deadlinePassed = deadline > 0 && curWk > deadline;
-  return { slots, used:taxi.length, open:Math.max(0, slots - taxi.length), onTaxi, eligible, agedOut:onTaxi.filter(p=>p.agedOut), deadline, deadlinePassed };
+  const wk = Number(curWk || window._pfNflWeek) || 0;
+  const lgStatus = String((d.lg && d.lg.status) || '').toLowerCase();
+  const inSeason = !lgStatus || lgStatus === 'in_season' || lgStatus === 'post_season';
+  const deadlinePassed = deadline > 0 && inSeason && wk > deadline;
+  const open = Math.max(0, slots - taxi.length);
+  const recStashes = (!deadlinePassed && open > 0)
+    ? eligible.filter(p => !p.isStarter).slice(0, open)
+    : [];
+  const recSet = new Set(recStashes.map(p => p.pid));
+  const taxiVal = onTaxi.reduce((s,p) => s + (p.val || 0), 0);
+  const maxYrs = st.taxi_allow_vets ? null : (st.taxi_years || 0);
+
+  return {
+    slots, used:taxi.length, open, onTaxi, eligible,
+    agedOut: onTaxi.filter(p => p.agedOut),
+    promotes: onTaxi.filter(p => p.promote),
+    recStashes, recSet, taxiVal,
+    rosterCap, activeCount, openActive,
+    deadline, deadlinePassed, maxYrs, allowVets: !!st.taxi_allow_vets
+  };
 }
 
 window._txExpand = window._txExpand || {};
+window.pfTxSetFilter = function(f){ window._txFilter = f || 'all'; _txPaintFromState(); };
+window.pfTxSetQuery = function(q){ window._txQuery = q || ''; _txPaintFromState(); };
+
+function _txPaintFromState(){
+  const el = document.getElementById('pf-taxi-command');
+  const st = window._txLastState;
+  if(!el || !st) return;
+  const { views, conn } = st;
+  const flt = window._txFilter || 'all';
+  const q = String(window._txQuery || '').trim().toLowerCase();
+
+  const totUsed = views.reduce((s,x)=>s+x.v.used,0);
+  const totSlots = views.reduce((s,x)=>s+x.v.slots,0);
+  const totOpen = views.reduce((s,x)=>s+(x.v.deadlinePassed?0:x.v.open),0);
+  const totAged = views.reduce((s,x)=>s+x.v.agedOut.length,0);
+  const totProm = views.reduce((s,x)=>s+x.v.promotes.length,0);
+  const totVal = views.reduce((s,x)=>s+x.v.taxiVal,0);
+  const actionCount = views.filter(({v}) => v.agedOut.length > 0 || v.promotes.length > 0 || (!v.deadlinePassed && v.open > 0 && v.recStashes.length > 0)).length;
+  const lockedCount = views.filter(({v}) => v.deadlinePassed).length;
+
+  const filtered = views.filter(({d, v}) => {
+    if(flt === 'act' && !(v.agedOut.length > 0 || v.promotes.length > 0 || (!v.deadlinePassed && v.open > 0 && v.recStashes.length > 0))) return false;
+    if(flt === 'open' && !(v.open > 0 && !v.deadlinePassed)) return false;
+    if(flt === 'lock' && !v.deadlinePassed) return false;
+    if(q){
+      const lgHit = String(d.lg.name || '').toLowerCase().includes(q);
+      const pHit = v.onTaxi.some(p => p.name.toLowerCase().includes(q)) || v.eligible.some(p => p.name.toLowerCase().includes(q));
+      if(!lgHit && !pHit) return false;
+    }
+    return true;
+  }).sort((a,b) =>
+    (b.v.agedOut.length - a.v.agedOut.length)
+    || (b.v.promotes.length - a.v.promotes.length)
+    || ((b.v.deadlinePassed ? 0 : b.v.open) - (a.v.deadlinePassed ? 0 : a.v.open))
+    || (b.v.taxiVal - a.v.taxiVal)
+  );
+
+  const yrsLbl = y => y==null ? '' : `<span class="yr">${y===0?'rookie':y+'y'}</span>`;
+
+  const cards = filtered.map(({d,v}) => {
+    const lid = d.lg.league_id;
+    const full = v.open<=0;
+    const locked = v.deadlinePassed;
+    const expanded = !!window._txExpand[lid];
+    const eligList = expanded ? v.eligible : v.eligible.slice(0,12);
+    const rulesTxt = [
+      v.allowVets ? 'Vets allowed' : `Max ${v.maxYrs===0?'rookies only':(v.maxYrs+'y exp')}`,
+      v.deadline > 0 ? `Deadline Wk ${v.deadline}` : 'No lock deadline',
+      v.rosterCap > 0 ? `Active ${v.activeCount}/${v.rosterCap}${v.openActive>0?` (${v.openActive} open)`:' (full)'}` : '',
+      v.taxiVal > 0 ? `Taxi val ${v.taxiVal.toLocaleString()}` : ''
+    ].filter(Boolean).join(' · ');
+
+    const onTaxiRows = v.onTaxi.length ? v.onTaxi.map(p => `
+      <div class="cx-txr">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
+        <span class="nm">${_pfEsc(p.name)}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}${p.agedOut?' <span class="cx-aged">AGED OUT</span>':''}${p.promote?' <span class="tx-promote" title="Breakout value or weekly projection — consider promoting">PROMOTE</span>':''}</span>
+        <span class="vv">${p.proj!=null?`${p.proj.toFixed(1)}p · `:''}${p.val?p.val.toLocaleString():'—'}</span>
+        ${conn.connected?`<button class="cx-btn ${p.agedOut?'red':(p.promote?'green':'outline')} sm" onclick="txRemove('${lid}','${p.pid}')">${p.agedOut?'Clear':'Promote'}</button>`:''}
+      </div>`).join('') : `<div class="cx-mut" style="font-size:12px;padding:7px 0">No players on taxi</div>`;
+
+    const eligRows = eligList.length ? eligList.map(p => {
+      const dis = full || locked;
+      const isRec = v.recSet.has(p.pid);
+      const tip = locked ? `Taxi lock deadline passed (Week ${v.deadline})` : (full ? 'Taxi is full — promote or clear someone first' : (p.isStarter ? 'Currently in starting lineup — will leave an empty starter slot' : 'Move to taxi (frees an active roster spot)'));
+      return `<div class="cx-txr">
+        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
+        <span class="nm">${_pfEsc(p.name)}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}${isRec?' <span class="tx-rec">REC STASH</span>':''}${p.isStarter?' <span class="yr" style="color:var(--te);font-weight:700">STARTER</span>':''}</span>
+        <span class="vv">${p.proj!=null?`${p.proj.toFixed(1)}p · `:''}${p.val?p.val.toLocaleString():'—'}</span>
+        ${conn.connected?`<button class="cx-btn ${dis?'outline':(isRec?'green':'outline')} sm" ${dis?'disabled':''} title="${tip}" onclick="txAdd('${lid}','${p.pid}')">${_cxIc('plus',13)}Stash</button>`:''}
+      </div>`;
+    }).join('') + (v.eligible.length > 12 ? `<button class="cx-btn outline sm" style="margin-top:8px;width:100%;justify-content:center" onclick="window._txExpand['${lid}']=!window._txExpand['${lid}'];_txPaintFromState()">${expanded?'Show fewer':`Show all (${v.eligible.length})`}</button>` : '')
+      : `<div class="cx-mut" style="font-size:12px;padding:7px 0">No taxi-eligible players on your active roster</div>`;
+
+    const bulkBtns = conn.connected ? [
+      v.agedOut.length > 0 ? `<button class="cx-btn red sm" onclick="txClearAgedOut('${lid}')">Clear ${v.agedOut.length} aged out</button>` : '',
+      (!locked && v.open > 0 && v.recStashes.length > 0) ? `<button class="cx-btn green sm" onclick="txAutoStash('${lid}')">${_cxIc('bolt',13)}Auto-Stash ${v.recStashes.length}</button>` : ''
+    ].filter(Boolean).join('') : '';
+
+    return `<div class="cx-card${v.agedOut.length?' aged':''}">
+      <div class="cx-head">
+        <div>
+          <div class="cx-title"><span class="cx-lgb">${_cxInit(d.lg.name)}</span>${_pfEsc(d.lg.name)}</div>
+          <div class="tx-rules">${rulesTxt}</div>
+        </div>
+        <div class="cx-btns" style="gap:7px">
+          ${bulkBtns}
+          ${locked?`<span class="cx-badge cx-b-muted" title="Taxi deadline was Week ${v.deadline}">Taxi locked</span>`:''}
+          ${v.agedOut.length?`<span class="cx-badge cx-b-red">${v.agedOut.length} aged out</span>`:''}
+          ${v.promotes.length?`<span class="cx-badge cx-b-green">${v.promotes.length} promote</span>`:''}
+          <span class="cx-badge ${full?'cx-b-amber':'cx-b-green'}">${v.used}/${v.slots} taxi</span>
+        </div>
+      </div>
+      <div class="cx-tx2">
+        <div class="cx-txcol"><div class="cx-txh">On taxi (${v.used}/${v.slots})</div>${onTaxiRows}</div>
+        <div class="cx-txcol"><div class="cx-txh">Eligible to stash (${v.eligible.length})</div>${eligRows}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const strip = _cxStrip([
+    { label:'Taxi used', val:totUsed+`<small> / ${totSlots}</small>`, c:'steel', hint:'across '+views.length+' league'+(views.length!==1?'s':'') },
+    { label:'Open slots', val:totOpen, c:totOpen>0?'sky':'neutral', hint:lockedCount?`${lockedCount} league${lockedCount>1?'s':''} locked`:'available to stash' },
+    { label:'Aged out', val:totAged, c:totAged?'red':'green', hint:totAged?'blocking writes':'all eligible' },
+    { label:'Promote ready', val:totProm, c:totProm?'green':'neutral', hint:'breakout / high-val' },
+    { label:'Taxi value', val:totVal>0?totVal.toLocaleString():'—', c:'amber', spanm:true, hint:'stashed asset value' }
+  ], 'c5');
+
+  el.innerHTML = `<div class="cx">
+    <div class="cx-actions">
+      ${_cxConnPill(conn)}
+      <div class="cx-btns"><button class="cx-btn outline sm" onclick="pfRefreshData()">${_cxIc('refresh',14)}Refresh</button></div>
+    </div>
+    ${strip}
+    ${!conn.connected?`<div class="cx-notice">${_cxIc('alert',16)}<span>Connect Sleeper for lineup control to stash, promote, or clear aged-out taxi players from here.</span><button class="cx-btn primary sm" style="margin-left:auto" onclick="try{openSettingsDrawer()}catch(e){}">Connect</button></div>`:''}
+    <div class="cx-card">
+      <div class="cx-bar" style="border-bottom:none">
+        <div class="cx-pills">
+          ${[['all',`All (${views.length})`],['act',`Action needed (${actionCount})`],['open',`Open slots (${views.filter(x=>!x.v.deadlinePassed&&x.v.open>0).length})`],['lock',`Locked (${lockedCount})`]].map(([k,l])=>`<button type="button" class="cx-pill${flt===k?' on':''}" onclick="pfTxSetFilter('${k}')">${l}</button>`).join('')}
+        </div>
+        <input class="cx-search" type="search" placeholder="Search league or player…" value="${_pfEsc(window._txQuery||'')}" oninput="pfTxSetQuery(this.value)">
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">${cards || '<div class="cx-empty">No taxi leagues match your current filter.</div>'}</div>
+  </div>`;
+}
+
 async function renderTaxiCommand(){
   const el = document.getElementById('pf-taxi-command');
   if(!el) return;
@@ -27981,75 +28607,16 @@ async function renderTaxiCommand(){
   if(window._pfRosterMeta === undefined){
     el.innerHTML = `<div class="cx"><div class="cx-loading"><span class="cx-spin" style="display:inline-flex">${_cxIc('refresh',15)}</span> Reading your taxi squads…</div></div>`;
   }
-  await _tcWarmBuckets(data);   // price each league on its own format board
-  let meta = window._pfRosterMeta;
-  if(meta === undefined){ try { meta = await _pfEnsureRosterMeta(); } catch(e){} }
-
-  const views = data.map(d => ({ d, v:_txLeagueView(d, meta) }));
-  const totUsed = views.reduce((s,x)=>s+x.v.used,0);
-  const totSlots = views.reduce((s,x)=>s+x.v.slots,0);
-  const totOpen = views.reduce((s,x)=>s+x.v.open,0);
-  const totAged = views.reduce((s,x)=>s+x.v.agedOut.length,0);
-  const totElig = views.reduce((s,x)=>s+x.v.eligible.length,0);
-
-  const yrsLbl = y => y==null ? '' : `<span class="yr">${y===0?'rookie':y+'y'}</span>`;
-
-  const cards = views.map(({d,v}) => {
-    const lid = d.lg.league_id;
-    const full = v.open<=0;
-    const locked = v.deadlinePassed;
-    const expanded = !!window._txExpand[lid];
-    const eligList = expanded ? v.eligible : v.eligible.slice(0,12);
-    const onTaxiRows = v.onTaxi.length ? v.onTaxi.map(p => `
-      <div class="cx-txr">
-        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
-        <span class="nm">${_pfEsc(p.name)}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}${p.agedOut?' <span class="cx-aged">AGED OUT</span>':''}</span>
-        <span class="vv">${p.val?p.val.toLocaleString():'—'}</span>
-        ${conn.connected?`<button class="cx-btn ${p.agedOut?'red':'outline'} sm" onclick="txRemove('${lid}','${p.pid}')">Remove</button>`:''}
-      </div>`).join('') : `<div class="cx-mut" style="font-size:12px;padding:7px 0">No players on taxi</div>`;
-    const eligRows = eligList.length ? eligList.map(p => {
-      const dis = full || locked;
-      const tip = locked ? `Taxi lock deadline passed (Week ${v.deadline})` : (full ? 'Taxi is full — remove someone first' : (p.isStarter ? 'Currently in starting lineup — will be removed from starters' : 'Move to taxi (frees an active roster spot)'));
-      return `<div class="cx-txr">
-        <img alt="" src="${(typeof vaultHeadshot==='function'?vaultHeadshot(p.name,p.pid,28):'')}" onerror="this.style.visibility='hidden'">
-        <span class="nm">${_pfEsc(p.name)}${p.pos?` <span class="cx-pos ${p.pos}">${p.pos}</span>`:''} ${yrsLbl(p.yrs)}${p.isStarter?' <span class="yr" style="color:var(--gold)">starter</span>':''}</span>
-        <span class="vv">${p.val?p.val.toLocaleString():'—'}</span>
-        ${conn.connected?`<button class="cx-btn ${dis?'outline':'green'} sm" ${dis?'disabled':''} title="${tip}" onclick="txAdd('${lid}','${p.pid}')">${_cxIc('plus',13)}Taxi</button>`:''}
-      </div>`;
-    }).join('') + (v.eligible.length > 12 ? `<button class="cx-btn outline sm" style="margin-top:8px;width:100%;justify-content:center" onclick="window._txExpand['${lid}']=!window._txExpand['${lid}'];renderTaxiCommand()">${expanded?'Show fewer':`Show all (${v.eligible.length})`}</button>` : '')
-      : `<div class="cx-mut" style="font-size:12px;padding:7px 0">No taxi-eligible players on your roster</div>`;
-    return `<div class="cx-card${v.agedOut.length?' aged':''}">
-      <div class="cx-head">
-        <div class="cx-title"><span class="cx-lgb">${_cxInit(d.lg.name)}</span>${_pfEsc(d.lg.name)}</div>
-        <div class="cx-btns" style="gap:8px">
-          ${locked?`<span class="cx-badge cx-b-muted" title="Taxi deadline was Week ${v.deadline}">Taxi locked</span>`:''}
-          ${v.agedOut.length?`<span class="cx-badge cx-b-red">${v.agedOut.length} aged out</span>`:''}
-          <span class="cx-badge ${full?'cx-b-amber':'cx-b-green'}">${v.used}/${v.slots} taxi</span>
-        </div>
-      </div>
-      <div class="cx-tx2">
-        <div class="cx-txcol"><div class="cx-txh">On taxi</div>${onTaxiRows}</div>
-        <div class="cx-txcol"><div class="cx-txh">Eligible to stash</div>${eligRows}</div>
-      </div>
-    </div>`;
-  }).join('');
-
-  const strip = _cxStrip([
-    { label:'Taxi used', val:totUsed+`<small> / ${totSlots}</small>`, c:'steel', hint:'across '+views.length+' league'+(views.length!==1?'s':'') },
-    { label:'Open slots', val:totOpen, c:'sky', hint:'available to stash' },
-    { label:'Aged out', val:totAged, c:totAged?'red':'green', hint:totAged?'need clearing':'all eligible' },
-    { label:'Eligible', val:totElig, c:'neutral', hint:'rookies to stash' }
-  ], 'c4');
-
-  el.innerHTML = `<div class="cx">
-    <div class="cx-actions">
-      ${_cxConnPill(conn)}
-      <div class="cx-btns"><button class="cx-btn outline sm" onclick="pfRefreshData()">${_cxIc('refresh',14)}Refresh</button></div>
-    </div>
-    ${strip}
-    ${!conn.connected?`<div class="cx-notice">${_cxIc('alert',16)}<span>Connect Sleeper for lineup control to add or remove taxi players from here.</span><button class="cx-btn primary sm" style="margin-left:auto" onclick="try{openSettingsDrawer()}catch(e){}">Connect</button></div>`:''}
-    <div style="display:flex;flex-direction:column;gap:14px">${cards}</div>
-  </div>`;
+  await Promise.all([
+    _tcWarmBuckets(data).catch(()=>{}),
+    _pfEnsureProjections().catch(()=>null),
+    (window._pfRosterMeta === undefined ? _pfEnsureRosterMeta().catch(()=>null) : Promise.resolve(window._pfRosterMeta))
+  ]);
+  const meta = window._pfRosterMeta;
+  const curWk = Number(window._pfNflWeek) || 0;
+  const views = data.map(d => ({ d, v:_txLeagueView(d, meta, curWk) }));
+  window._txLastState = { views, conn };
+  _txPaintFromState();
 }
 try { window.renderTaxiCommand = renderTaxiCommand; } catch(e){}
 
@@ -28058,44 +28625,47 @@ function txAdd(lid, pid){
   const d = _txLeagues().find(x => x.lg.league_id===lid);
   if(!d) return;
   const meta = window._pfRosterMeta;
-  const v = _txLeagueView(d, meta);
+  const v = _txLeagueView(d, meta, window._pfNflWeek);
   if(v.open<=0 || v.deadlinePassed) return;
   const name = _tcName(pid);
   const newTaxi = [...(d.myTaxi||[]).map(String), String(pid)];
   const isStarter = (d.myStarters||[]).map(String).includes(String(pid));
   pfLcModal({
-    title: 'Move ' + name + ' to taxi?',
+    title: 'Move ' + _pfEsc(name) + ' to taxi?',
     subtitle: `${_pfEsc(d.lg.name)} · frees an active roster spot`,
-    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5"><b>${_pfEsc(name)}</b> moves from your active roster to the taxi squad (${v.used+1}/${v.slots}). They won't count against your active roster and can't be started until you activate them.${isStarter?'<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(255,102,128,0.1);color:var(--qb);font-size:12px;font-weight:600">Heads up: this player is currently in your starting lineup and will leave an empty slot until you optimize or set a replacement.</div>':''}</div>`,
+    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5;color:var(--text)"><b>${_pfEsc(name)}</b> moves from your active roster to the taxi squad (${v.used+1}/${v.slots}). They won't count against your active roster and can't be started until you promote them.${isStarter?'<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--red2) 12%,transparent);color:var(--red2);font-size:12px;font-weight:600">Heads up: this player is currently in your starting lineup and will leave an empty slot until you optimize or set a replacement.</div>':''}</div>`,
     confirmLabel: 'Move to taxi',
-    note: 'This updates your taxi squad in Sleeper — reversible any time.',
+    note: 'This updates your taxi squad in Sleeper — reversible any time before the taxi deadline.',
     onConfirm: async () => {
       await VaultSleeper.updateTaxi(lid, d.myRosterId, newTaxi);
       pfMarkRosterDirty(lid);
       delete window._wcCache[lid];
       d.myTaxi = newTaxi;
-      // A taxi player is no longer startable or in the active lineup
       d.myStartable = (d.myStartable||[]).filter(x => String(x) !== String(pid));
       if(Array.isArray(d.myStarters)) d.myStarters = d.myStarters.map(x => String(x) === String(pid) ? '0' : x);
       renderTaxiCommand();
-      try { renderLineupCommand(); } catch(e){}  // stashing frees an active spot
+      try { renderLineupCommand(); } catch(e){}
     }
   });
 }
 try { window.txAdd = txAdd; } catch(e){}
 
-// Remove a player from taxi (→ back to active roster).
+// Promote / remove a player from taxi (→ back to active roster) with capacity warning.
 function txRemove(lid, pid){
   const d = _txLeagues().find(x => x.lg.league_id===lid);
   if(!d) return;
+  const v = _txLeagueView(d, window._pfRosterMeta, window._pfNflWeek);
   const name = _tcName(pid);
   const newTaxi = (d.myTaxi||[]).map(String).filter(x => x !== String(pid));
+  const fullWarn = (v.openActive != null && v.openActive <= 0)
+    ? `<div style="margin-top:8px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--red2) 12%,transparent);color:var(--red2);font-size:12px;font-weight:600">Active roster full (${v.activeCount}/${v.rosterCap}) — Sleeper may require you to drop or stash another player before setting lineups.</div>`
+    : (v.openActive != null ? `<div style="margin-top:6px;font-size:12px;color:var(--rb);font-weight:600">You have ${v.openActive} open active roster spot${v.openActive>1?'s':''} (${v.activeCount}/${v.rosterCap}).</div>` : '');
   pfLcModal({
-    title: 'Remove ' + name + ' from taxi?',
+    title: 'Promote ' + _pfEsc(name) + ' from taxi?',
     subtitle: _pfEsc(d.lg.name),
-    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5"><b>${_pfEsc(name)}</b> returns to your active roster. Make sure you have an open active spot, or Sleeper may reject the change.</div>`,
-    confirmLabel: 'Remove from taxi',
-    note: 'This updates your taxi squad in Sleeper — reversible any time.',
+    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5;color:var(--text)"><b>${_pfEsc(name)}</b> returns to your active roster (${Math.max(0,v.used-1)}/${v.slots} taxi used).${fullWarn}</div>`,
+    confirmLabel: 'Promote to active',
+    note: 'This updates your taxi squad in Sleeper.',
     onConfirm: async () => {
       await VaultSleeper.updateTaxi(lid, d.myRosterId, newTaxi);
       pfMarkRosterDirty(lid);
@@ -28103,11 +28673,68 @@ function txRemove(lid, pid){
       d.myTaxi = newTaxi;
       if(!(d.myStartable||[]).map(String).includes(String(pid))) d.myStartable = [...(d.myStartable||[]), String(pid)];
       renderTaxiCommand();
-      try { renderLineupCommand(); } catch(e){}  // back on the active roster
+      try { renderLineupCommand(); } catch(e){}
     }
   });
 }
 try { window.txRemove = txRemove; } catch(e){}
+
+// 1-click clear all aged-out players off taxi for a league.
+function txClearAgedOut(lid){
+  const d = _txLeagues().find(x => x.lg.league_id===lid);
+  if(!d) return;
+  const v = _txLeagueView(d, window._pfRosterMeta, window._pfNflWeek);
+  if(!v.agedOut.length) return;
+  const agedSet = new Set(v.agedOut.map(p => String(p.pid)));
+  const newTaxi = (d.myTaxi||[]).map(String).filter(pid => !agedSet.has(pid));
+  pfLcModal({
+    title: `Clear ${v.agedOut.length} aged-out taxi player${v.agedOut.length>1?'s':''}?`,
+    subtitle: _pfEsc(d.lg.name),
+    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5;color:var(--text)">Moves <b>${v.agedOut.map(p=>_pfEsc(p.name)).join(', ')}</b> back to your active roster so Sleeper stops blocking lineups &amp; waivers.</div>`,
+    confirmLabel: 'Clear aged out',
+    note: 'Updates your taxi squad in Sleeper in one request.',
+    onConfirm: async () => {
+      await VaultSleeper.updateTaxi(lid, d.myRosterId, newTaxi);
+      pfMarkRosterDirty(lid);
+      delete window._wcCache[lid];
+      d.myTaxi = newTaxi;
+      v.agedOut.forEach(p => {
+        if(!(d.myStartable||[]).map(String).includes(String(p.pid))) d.myStartable = [...(d.myStartable||[]), String(p.pid)];
+      });
+      renderTaxiCommand();
+      try { renderLineupCommand(); } catch(e){}
+    }
+  });
+}
+try { window.txClearAgedOut = txClearAgedOut; } catch(e){}
+
+// 1-click auto-stash top recommended developmental bench players into open taxi slots.
+function txAutoStash(lid){
+  const d = _txLeagues().find(x => x.lg.league_id===lid);
+  if(!d) return;
+  const v = _txLeagueView(d, window._pfRosterMeta, window._pfNflWeek);
+  if(v.deadlinePassed || v.open <= 0 || !v.recStashes.length) return;
+  const picks = v.recStashes.slice(0, v.open);
+  const pickIds = new Set(picks.map(p => String(p.pid)));
+  const newTaxi = [...(d.myTaxi||[]).map(String), ...picks.map(p => String(p.pid))];
+  pfLcModal({
+    title: `Auto-stash ${picks.length} rookie${picks.length>1?'s':''} to taxi?`,
+    subtitle: `${_pfEsc(d.lg.name)} · frees ${picks.length} active roster spot${picks.length>1?'s':''}`,
+    bodyHtml: `<div style="padding:8px 0;font-size:13px;line-height:1.5;color:var(--text)">Stashes your lowest-projected eligible bench players: <b>${picks.map(p=>_pfEsc(p.name)).join(', ')}</b> (${newTaxi.length}/${v.slots} taxi).</div>`,
+    confirmLabel: `Stash ${picks.length} to taxi`,
+    note: 'Never moves current starters. Reversible any time before your taxi deadline.',
+    onConfirm: async () => {
+      await VaultSleeper.updateTaxi(lid, d.myRosterId, newTaxi);
+      pfMarkRosterDirty(lid);
+      delete window._wcCache[lid];
+      d.myTaxi = newTaxi;
+      d.myStartable = (d.myStartable||[]).filter(x => !pickIds.has(String(x)));
+      renderTaxiCommand();
+      try { renderLineupCommand(); } catch(e){}
+    }
+  });
+}
+try { window.txAutoStash = txAutoStash; } catch(e){}
 
 // ── Portfolio view switcher: Overview ↔ Lineup Command ↔ Trade Center ──
 window._pfView = window._pfView || 'overview';
@@ -31723,27 +32350,36 @@ function pickYear(year) {
       const lid = _lexLid();
       if(!lid){ this._live=null; return false; }
       if(this._live && this._live.lid===lid) return true;
-      this._loading=true; this.render();
-      try{
-        if(typeof sleeperPlayersLoaded!=='undefined' && !sleeperPlayersLoaded && typeof fetchSleeperPlayers==='function'){ await fetchSleeperPlayers(); }
-        let ctx=null;
-        if(typeof getLeagueContext_ov==='function'){ try{ ctx=await getLeagueContext_ov(); }catch(e){} }
-        if((!ctx||!ctx.rosters) && typeof getLeagueContext==='function'){ try{ ctx=await getLeagueContext(); }catch(e){} }
-        if(ctx && ctx.rosters && ctx.rosters.length && ctx.users){
-          this._live={ lid, rosters:ctx.rosters, users:ctx.users, picksByRoster:{} };
-          try{ this._live.picksByRoster = await this._loadPicks(lid, ctx.rosters); }catch(e){ console.warn('TC pick load failed:', e); }
-          const _lt=this.leagueType(); if(_lt) this.vmode=_lt; // auto value-set from league settings
-          const ids=ctx.rosters.map(r=>String(r.roster_id));
-          const mine=ctx.rosters.find(r=>r.owner_id===_lexUid());
-          this.teamA = mine?String(mine.roster_id):ids[0];
-          this.teamB = ids.find(id=>id!==this.teamA) || ids[0];
-          tradeAssets.a=[]; tradeAssets.b=[]; this._seeded=true; // never carry demo into a real league
-          this._loading=false; this.render();
-          return true;
-        }
-      }catch(e){}
-      this._loading=false; this._live=null; this.render();
-      return false;
+      if(this._loadPromise && this._loadLid===lid) return this._loadPromise;
+      this._loadLid = lid;
+      this._loading = true; this.render();
+      this._loadPromise = (async () => {
+        try{
+          if(typeof sleeperPlayersLoaded!=='undefined' && !sleeperPlayersLoaded && typeof fetchSleeperPlayers==='function'){ await fetchSleeperPlayers(); }
+          let ctx=null;
+          if(typeof getLeagueContext_ov==='function'){ try{ ctx=await getLeagueContext_ov(); }catch(e){} }
+          if((!ctx||!ctx.rosters) && typeof getLeagueContext==='function'){ try{ ctx=await getLeagueContext(); }catch(e){} }
+          if(_lexLid() !== lid) return false;
+          if(ctx && ctx.rosters && ctx.rosters.length && ctx.users){
+            this._live={ lid, rosters:ctx.rosters, users:ctx.users, picksByRoster:{} };
+            try{ this._live.picksByRoster = await this._loadPicks(lid, ctx.rosters); }catch(e){ console.warn('TC pick load failed:', e); }
+            const _lt=this.leagueType(); if(_lt) this.vmode=_lt; // auto value-set from league settings
+            const ids=ctx.rosters.map(r=>String(r.roster_id));
+            const mine=ctx.rosters.find(r=>r.owner_id===_lexUid());
+            this.teamA = mine?String(mine.roster_id):ids[0];
+            this.teamB = ids.find(id=>id!==this.teamA) || ids[0];
+            tradeAssets.a=[]; tradeAssets.b=[]; this._seeded=true; // never carry demo into a real league
+            this._loading=false; this.render();
+            if(typeof window._tcApplyPendingToCalc==='function') window._tcApplyPendingToCalc();
+            return true;
+          }
+        }catch(e){}
+        this._loading=false; this._live=null; this.render();
+        return false;
+      })().finally(() => {
+        if(this._loadLid === lid){ this._loadPromise = null; this._loadLid = null; }
+      });
+      return this._loadPromise;
     },
 
     setMode(m){ this.mode=m; this.render(); },
