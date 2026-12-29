@@ -49,12 +49,41 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T23:47:40.116Z",
-  "read_at": 1798508773
+  "read_at": 1798509035
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798508773,
- "last_skips": [],
+ "last_run": 1798509035,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 12.5,
+   "mkt": "pts",
+   "mode": "live",
+   "name": "Dejounte Murray",
+   "play_id": "p|1798509600|nba:3907497|pts|12.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798509600,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 10.5,
+   "mkt": "pts",
+   "mode": "live",
+   "name": "Collin Gillespie",
+   "play_id": "p|1798509600|nba:4278585|pts|10.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798509600,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2096,7 +2125,7 @@
    "ceiling_src": "fair",
    "close_px": 0.4675,
    "close_src": "novig_book",
-   "close_t": 1798508789,
+   "close_t": 1798509051,
    "cost_usd": 11.15,
    "event_id": "01a2b02c-7904-78f1-a365-286092cf6f24",
    "fair_buffer": 0.0,
@@ -2154,9 +2183,9 @@
    "avg_fee": 0.0,
    "avg_px": 0.505,
    "ceiling_src": "fair",
-   "close_px": 0.5225,
+   "close_px": 0.52,
    "close_src": "novig_book",
-   "close_t": 1798508789,
+   "close_t": 1798509051,
    "cost_usd": 11.15,
    "event_id": "01a2b02c-7904-78f1-a365-286092cf6f24",
    "fair_buffer": 0.0,
@@ -2920,7 +2949,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798508778,
+  "at": 1798509036,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
