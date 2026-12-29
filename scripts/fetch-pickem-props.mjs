@@ -1014,6 +1014,33 @@ function mergeFeed(sources, stats, sl) {
   const retagged = retagMatchups(existing, sources, feed.vegas_games);
   if (retagged) log(`matchup re-tag: ${retagged} player(s) moved to their next game`);
 
+  // Purge stale player props whose game already kicked off (>4h ago) so
+  // weeks-old expired entries never accumulate in lineup-feed.json.
+  const nowMs = Date.now(), EXPIRE_MS = 4 * 3600 * 1000;
+  let expiredDropped = 0;
+  for (const id in existing) {
+    const p = existing[id];
+    const t = p && p.commence ? Date.parse(p.commence) : NaN;
+    if (Number.isFinite(t) && (t + EXPIRE_MS) < nowMs) {
+      delete existing[id];
+      expiredDropped++;
+    }
+  }
+  if (expiredDropped) log(`expired props purge: removed ${expiredDropped} past-kickoff player(s)`);
+
+  // Align top-level feed.week if every upcoming vegas_game belongs to a newer
+  // regular-season week (e.g., Tuesday rollover while Sleeper display_week lags).
+  const upcomingWks = (feed.vegas_games || [])
+    .filter(g => g && g.week != null && (!g.commence || (Date.parse(g.commence) + EXPIRE_MS) > nowMs))
+    .map(g => Number(g.week)).filter(Number.isFinite);
+  if (upcomingWks.length) {
+    const nextWk = Math.min(...upcomingWks);
+    if (feed.week == null || Number(feed.week) < nextWk) {
+      log(`week sync: advancing feed.week ${feed.week} → ${nextWk} to match upcoming slate`);
+      feed.week = nextWk;
+    }
+  }
+
   // Position-impossible line guard. A QB never has a receptions market — such a
   // cell is always a cross-source name collision (two "Josh Allen"s: the Bills
   // QB and a defender), which no single book/source owns, so drop it wherever it

@@ -8623,7 +8623,7 @@ async function _resApplyOppFilter(opp) {
   lb.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);font-size:13px"><span class="spinner md"></span><br><br>Loading VS ${_resOppFilter} data...</div>`;
 
   try {
-    const base = 'https://putput12-jp.github.io/Vault-Fantasy/data';
+    const base = (typeof NFLVERSE_BASE !== 'undefined' && NFLVERSE_BASE) ? NFLVERSE_BASE : '/data';
     // Load nflverse data if needed (cached after first load)
     const curSzn = window.vaultNflSeason();
     if (!_resOppData) {
@@ -9025,7 +9025,7 @@ function _resUpdateKPIsForYear(yr) {
   // Use nflverse for the current and immediately-prior season
   const _curN = +window.vaultNflSeason();
   if (yr === String(_curN) || yr === String(_curN - 1)) {
-    const base = 'https://putput12-jp.github.io/Vault-Fantasy/data';
+    const base = (typeof NFLVERSE_BASE !== 'undefined' && NFLVERSE_BASE) ? NFLVERSE_BASE : '/data';
     const suffix = yr;
     fetch(`${base}/nflverse_stats_${suffix}.json`).then(r=>r.ok?r.json():null).catch(()=>null).then(data => {
       if (!data) return;
@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T19:00', tag:'New', title:'NFL Player Props redesign (NBA table style), updated nflverse data & Betting fixes', items:['NFL Player Props now matches the Vault NBA Player Props layout: underlined stat tabs, a horizontal game strip grouped by day with spreads and totals, one compact toolbar for Sort, Side, Position, Presets, player search (/ shortcut), Watching, Track Record, and Filters, plus a 5-cell summary bar at the bottom.','Each prop row now includes circular player headshots with team logo badges, Last 10 mini game-log sparkbars, segmented Win % bars, per-market Opponent Defense ranks from nflverse, and color-coded L5 / L10 / L20 / SZN hit-rate pills — all fitting cleanly on desktop without awkward side-to-side scrolling, with 4-row stacked cards on phones.','Updated the nflverse data pipeline to pull consolidated 2026 Next Gen Stats, team defense ranks by stat, and roster headshots, while purging 80 expired props and syncing the feed to the live Week 17 slate (restoring 609 live grades on Prop Outlook).','Fixed hit-rate tracking for Pass + Rush Yds, Rush + Rec Yds, and Anytime TD, excluded exact pushes from Over win rates, sorted merged box-score weeks chronologically, fixed live theme switching on embedded Public Record and Calculators pages, and fixed local data loading CORS errors.'] },
   { ts:'2026-12-29T18:05', tag:'New', title:'Trade Center & Taxi Manager refresh: Trade Finder, Trade History, Trade Calc bridge & Taxi alerts', items:['Trade Center is now a 3-tab workspace (Inbox, Trade Finder, and History) that works live across all your leagues even before connecting Sleeper write control.','New Cross-League Trade Finder automatically spots complementary Surplus-for-Need partners across your portfolio and proposes balanced swaps with one-click Open in Trade Calc and Send Offer buttons.','New Trade History tab grades your completed deals and all league trades in live market value with partner names, shareable cards, and Open in Trade Calc.','Upgraded the Trade Offer Composer with live roster search on both sides, a real-time market fairness bar, partner names on every trade card, and mobile-friendly stacking.','Taxi Manager now flags breakout taxi players ready to promote, sorts developmental bench stashes ahead of starters, shows active roster capacity warnings before promoting, checks live NFL week lock deadlines accurately, adds filter/search controls and Total Taxi Value, and adds one-click Clear Aged Out and Auto-Stash buttons.'] },
   { ts:'2026-12-29T17:15', tag:'New', title:'Lineup Command & Waiver Command refresh: exact optimizer, injury triage, cross-league targets & fixes', items:['Lineup Command now uses an exact lineup optimizer across all flex and IDP slots, locks players whose games already kicked off, flags injured (OUT / IR / Doubtful / Questionable), bye-week, and empty starter slots in a top Starter Alerts Triage bar, and adds Sleeper / Market / Consensus projection toggles, filter pills, a Full Optimal Lineup drawer with Vegas matchup tags, a Cross-League Start/Sit Exposure view, and a one-click Sunday Checklist copy button.','Waiver Command adds a Top Targets Across Portfolio tab showing which free agents are available across multiple leagues alongside live 24-hour Sleeper trending adds, smart Plug & Play / Dynasty Stash / Streamer tags, position and format filters, search, sorting, K/DEF streamer pools, one-click FAAB bid presets, net value impact previews, a Copy Plan button, and phone-friendly cards.','Fixed desktop sidebar routing so clicking Lineup Command opens the full multi-league Lineup Command view, fixed Light theme contrast across all Command views, stopped Waiver Command from suggesting your sole starting K or DEF as a drop, fixed ESPN/Yahoo scoring and false IR block flags, and fixed Re-scan and valuation switcher cache refreshes.'] },
   { ts:'2026-12-29T16:15', tag:'Improved', title:'League Overview header cards: bigger typography, dynamic Playoff Status & Scoring card', items:['Refreshed the right-side stat cards on the League Overview header with larger, easier-to-read typography, balanced 3-column spacing, and fixed padding alignment.','Replaced the generic Window card with a dynamic Scoring & Efficiency card during the season (Points For, league PF rank, point differential, and Lineup Efficiency % vs. Max PF) or Lineup Edge in the offseason (Starters rank plus your strongest and weakest position rooms).','The Playoff card now adapts automatically to the season phase — showing Title Odds or your live Playoff Status (Champion, In Finals, Alive, Eliminated, or Missed) once playoffs start, instead of a static 100% playoff chance.'] },
@@ -23697,6 +23698,9 @@ function applyTheme(t) {
   
   const meta = document.getElementById('theme-color-meta');
   if (meta) meta.setAttribute('content', THEME_BG[t] || '#0c1119');
+  document.querySelectorAll('#page-betting iframe.bt-embed').forEach(fr => {
+    try { fr.contentWindow && fr.contentWindow.postMessage({ vaultTheme: t }, location.origin); } catch (e) {}
+  });
 }
 function toggleTheme() {
   const ci = THEME_CYCLE.indexOf(currentTheme);
@@ -37355,7 +37359,7 @@ window.VaultGradeCal = (function () {
     const h = location.hostname;
     if (h.includes('github.io') || h.includes('putput12-jp'))
       return 'https://putput12-jp.github.io/Vault-Fantasy/data';
-    if (h.includes('claudeusercontent') || h === 'localhost' || h === '127.0.0.1')
+    if (h.includes('claudeusercontent'))
       return 'https://putput12-jp.github.io/Vault-Fantasy/data';
     return '/data';
   })();
@@ -47560,12 +47564,15 @@ window.VaultPropHistory = (function () {
         ? 'https://putput12-jp.github.io/Vault-Fantasy/data' : '/data');
   const FIELD = {
     pass_yd: 'pyds', pass_td: 'ptds', pass_int: 'ints', pass_cmp: 'cmp', pass_att: 'att',
+    pass_rush_yd: ['pyds', 'ryds'],
     rush_yd: 'ryds', rush_td: 'rtds', rush_att: 'car',
     rec_yd: 'recyds', rec: 'rec', rec_td: 'rectds',
+    rush_rec_yd: ['ryds', 'recyds'],
     // Derived: combined rush+rec TDs per game = rtds + rectds. An array field is
-    // summed in gameLog (present if EITHER component is), so the Rush+Rec TD tab
-    // gets a real game-log chart + hit-rates without a new nflverse column.
+    // summed in gameLog (present if EITHER component is), so Rush+Rec TD and
+    // Anytime TD get real game-log charts + hit-rates without a new nflverse column.
     rush_rec_td: ['rtds', 'rectds'],
+    anytime_td: ['rtds', 'rectds'],
   };
   const nkey = s => (typeof window.vaultNameKey === 'function')
     ? window.vaultNameKey(s)
@@ -47590,15 +47597,23 @@ window.VaultPropHistory = (function () {
       if (!ent) { ent = base[tgt] = { name: rec.name || n, pos: rec.pos, team: rec.team, weeks: [] }; byKey[nkey(n)] = tgt; }
       if (!ent.weeks) ent.weeks = [];
       const have = new Set(ent.weeks.map(w => String(w.wk)));
-      for (const w of rec.weeks) if (!have.has(String(w.wk))) ent.weeks.push(w);
+      let added = false;
+      for (const w of rec.weeks) if (!have.has(String(w.wk))) { ent.weeks.push(w); added = true; }
+      if (added) ent.weeks.sort((a, b) => (Number(a.wk) || 0) - (Number(b.wk) || 0));
     }
     return base;
   }
   function load(season) {
-    if (!_file[season]) _file[season] = Promise.all([
-      fetch(`${BASE}/nflverse_stats_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null),
-      fetch(`${BASE}/espn_player_stats_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)
-    ]).then(([base, ov]) => _mergeOverlay(base, ov));
+    if (!_file[season]) {
+      const curSzn = (typeof window !== 'undefined' && window.vaultNflSeason) ? Number(window.vaultNflSeason()) : new Date().getUTCFullYear();
+      const ovP = Number(season) >= curSzn
+        ? fetch(`${BASE}/espn_player_stats_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        : Promise.resolve(null);
+      _file[season] = Promise.all([
+        fetch(`${BASE}/nflverse_stats_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ovP
+      ]).then(([base, ov]) => _mergeOverlay(base, ov));
+    }
     return _file[season];
   }
   async function index(season) {
@@ -47617,13 +47632,21 @@ window.VaultPropHistory = (function () {
     const valOf = w => Array.isArray(field)
       ? (field.some(f => w[f] != null) ? field.reduce((a, f) => a + (w[f] || 0), 0) : null)   // derived: sum components, present if any is
       : w[field];
-    for (const s of seasons) { const idx = await index(s); const p = idx && idx[key]; if (!p || !p.weeks) continue; for (const w of p.weeks) { const val = valOf(w); if (val != null) out.push({ season: s, wk: w.wk, val, opp: w.opp || null }); } }
+    for (const s of seasons) {
+      const idx = await index(s); const p = idx && idx[key]; if (!p || !p.weeks) continue;
+      const wks = p.weeks.slice().sort((a, b) => (Number(a.wk) || 0) - (Number(b.wk) || 0));
+      for (const w of wks) { const val = valOf(w); if (val != null) out.push({ season: s, wk: w.wk, val, opp: w.opp || null }); }
+    }
     return out;
   }
   function hitRates(gl, line, side) {
     if (!gl || !gl.length) return { L5: null, L10: null, L20: null, SZN: null };
     const over = side !== 'under';
-    const pct = arr => arr.length ? Math.round(arr.filter(g => over ? g.val >= line : g.val < line).length / arr.length * 100) : null;
+    const pct = arr => {
+      const settled = arr.filter(g => g.val !== line);
+      if (!settled.length) return null;
+      return Math.round(settled.filter(g => over ? g.val > line : g.val < line).length / settled.length * 100);
+    };
     const last = n => gl.slice(-n), latest = gl[gl.length - 1].season;
     return { L5: pct(last(5)), L10: pct(last(10)), L20: pct(last(20)), SZN: pct(gl.filter(g => g.season === latest)) };
   }
@@ -47632,7 +47655,8 @@ window.VaultPropHistory = (function () {
     const glAll = await gameLog(name, marketKey, opts);
     if (!glAll || !glAll.length) return null;
     const gl = opts.limit ? glAll.slice(-opts.limit) : glAll;
-    return { gl, glAll, heat: hitRates(glAll, Number(line), side), field: FIELD[marketKey], line: Number(line), side };
+    const effLine = marketKey === 'anytime_td' && (line == null || isNaN(Number(line))) ? 0.5 : Number(line);
+    return { gl, glAll, heat: hitRates(glAll, effLine, side), field: FIELD[marketKey], line: effLine, side };
   }
   return { load, index, gameLog, hitRates, forProp, FIELD, BASE, _nkey: nkey };
 })();
@@ -48069,7 +48093,7 @@ window.VaultMarketProj = (function () {
   'use strict';
   const F = () => window.VaultBetting;
   let MODEL = null, BOOTED = false, LOADING = false;
-  let view = 'games', tf = 'weekly', curPos = 'QB', curMarket = 'pass_yd', curGM = 'spread';
+  let view = 'games', tf = 'weekly', curPos = 'ALL', curMarket = '', curGM = 'spread';
   let gmxDay = 'All', gmxSort = 'time';   // desktop Game Markets board: day filter + sort
   // Mobile betting uses the Outlier-idiom boards (streak-sparkline props +
   // horizontal market cells). Always on; the classic stacked-card path below is
@@ -48086,6 +48110,8 @@ window.VaultMarketProj = (function () {
   let fltFade = false;                    // A/B props on the side AGAINST Vault's team-total lean (_teamLeanOf)
   let fltEv = false;                      // only rows where Vault's win chance beats the best (selected-book) price
   let fltStrong = false;                  // quick filter: +EV 20%+, grade A/B, edge not flagged (the Track Record's winning slice)
+  let fltWatch = false;                   // show only watched (starred) props
+  let fbpLimit = 80;                      // pagination limit for NBA-style props table
   // Book filter: null = every book; a Set = only these books' quotes count. Rows
   // are trimmed to those quotes (_bookScope) BEFORE fair/EV/grade are computed,
   // so the line, best price, edge, win % and price-aware grade all describe the
@@ -50963,6 +50989,7 @@ window.VaultMarketProj = (function () {
         return g == null || g >= 3;
       });
     }
+    if (fltWatch) res = res.filter(r => watch.has(propKey(r)));
     return res;
   }
   // ── Filters-drawer helpers ────────────────────────────────────────────────
@@ -51008,14 +51035,15 @@ window.VaultMarketProj = (function () {
     try { fltBooks ? localStorage.setItem(BOOKS_KEY, JSON.stringify([...fltBooks])) : localStorage.removeItem(BOOKS_KEY); } catch (e) {}
     _vaultClear();
     for (const k in _hitCache) delete _hitCache[k];
+    for (const k in _hitDetailCache) delete _hitDetailCache[k];
   }
   function ebGameKey(r) { const home = r.ha === 'home' ? r.team : r.opp, away = r.ha === 'home' ? r.opp : r.team; return (away || '?') + ' @ ' + (home || '?'); }
   // null = grade not computed yet (keep the row until it is); -1 = resolved with
   // no gradeable projection (a grade filter should hide it); else the A–F rank.
   function _gradeRankOf(r) { const k = propKey(r); if (!(k in _vaultCache)) return null; const dg = _displayGradeOf(r); if (!dg) return -1; return _GR[dg.letter] != null ? _GR[dg.letter] : -1; }
   function _trendActive() { return fltTrendMin > 0 || fltTrendMax < 100; }
-  function _ebFiltersActive() { return fltEv || fltStrong || fltFade || !!fltBooks || ouFilter !== 'all' || fltGrade > 0 || _trendActive() || fltGames != null || !!(searchQ && searchQ.trim()) || !!teamFilter || mineOnly; }
-  function _ebFilterCount() { let n = 0; if (fltEv) n++; if (fltStrong) n++; if (fltFade) n++; if (fltBooks) n++; if (ouFilter !== 'all') n++; if (fltGrade > 0) n++; if (_trendActive()) n++; if (fltGames != null) n++; if (searchQ && searchQ.trim()) n++; if (teamFilter) n++; if (mineOnly) n++; return n; }
+  function _ebFiltersActive() { return fltEv || fltStrong || fltFade || fltWatch || !!fltBooks || ouFilter !== 'all' || fltGrade > 0 || _trendActive() || fltGames != null || !!(searchQ && searchQ.trim()) || !!teamFilter || mineOnly || curPos !== 'ALL'; }
+  function _ebFilterCount() { let n = 0; if (fltEv) n++; if (fltStrong) n++; if (fltFade) n++; if (fltWatch) n++; if (fltBooks) n++; if (ouFilter !== 'all') n++; if (fltGrade > 0) n++; if (_trendActive()) n++; if (fltGames != null) n++; if (searchQ && searchQ.trim()) n++; if (teamFilter) n++; if (mineOnly) n++; if (curPos !== 'ALL') n++; return n; }
 
   function renderProps() {
     const host = document.getElementById('bt-v-props');
@@ -51070,273 +51098,781 @@ window.VaultMarketProj = (function () {
     return pf ? pf.side : (r.fe ? r.fe.side : 'over');
   }
 
-  function renderPropsBoard() {
-    const fb = F();
-    if (propsView === 'results') return renderResults();
-    // Keep curMarket valid for the active position — a stale key (e.g. set
-    // directly without going through renderMkts) would leave m undefined.
-    if (curPos !== 'ALL' && (!fb.MARKET_BY_KEY[curMarket] || !fb.marketsFor(curPos).some(x => x.key === curMarket))) curMarket = fb.marketsFor(curPos)[0].key;
-    const m = fb.MARKET_BY_KEY[curMarket] || {}, col = POS_COLOR[curPos] || 'var(--bt-accent2)';
-    const searching = !!(searchQ && searchQ.trim());
-    if (mineOnly && !MINE && !MINE_TRIED) { _pvInner().innerHTML = '<div class="bt-empty"><span class="spinner sm"></span><br>Reading your rosters…</div>'; mineLoad().then(renderProps); return; }
-    // Anytime TD is ONE-SIDED (books/feed carry only a "Yes" price), so it can't
-    // be de-vigged like the other markets — the ranked board above needs a two-
-    // way. It is the one market only Vault's projection can grade, so it gets its
-    // own isolated board driven by VaultPropModel. Kept fully separate from the
-    // proven de-vig path above. A name search leaves this isolated board so the
-    // player is found on the normal cross-market board like everywhere else.
-    if (curMarket === 'anytime_td' && !searching && curPos !== 'ALL') { ebPendSel = null; ebScrollSel = false; return renderAnytimeBoard(m, col); }
-    const rows = ebRows();
-    document.getElementById('bt-count').textContent = rows.length + ' live ' + (rows.length === 1 ? 'line' : 'lines');
-    if (!rows.length) {
-      ebPendSel = null; ebScrollSel = false;   // nothing to feature on an empty board
-      const mLbl = m.short || m.label || '';
-      // Distinguish "no book prices this" from "your own filters hid everything".
-      // A leftover name search — e.g. one a Best Bets tap dropped in — survives
-      // position/market changes and silently empties the board, so blaming the
-      // books here ("No book is pricing …") reads as a broken app. When a filter
-      // is active, say so and offer to clear it before falling back to that copy.
-      const activeFilter = _ebFiltersActive();
-      if (activeFilter) {
-        const what = searchQ ? '“' + searchQ + '”' : (teamFilter ? teamFilter : (ouFilter !== 'all' ? ouFilter === 'over' ? 'Overs' : 'Unders' : (fltGrade > 0 || fltEv || fltStrong || fltFade || !!fltBooks || _trendActive() || (fltGames && fltGames.size)) ? 'these filters' : 'your players'));
-        // A search spans every position/market, so don't blame the current one.
-        const emt = searchQ ? 'No player matches that name with a live prop line right now'
-          : 'No ' + curPos + ' ' + mLbl + ' line matches your current filters';
-        const ems = searchQ ? 'Search covers every position and market — check the spelling, or clear it to browse the board.'
-          : 'There may be plenty of ' + curPos + ' ' + mLbl + ' lines — a filter is hiding them.';
-        _pvInner().innerHTML = '<div class="eb-feat eb-empty"><div class="eb-emk">No matches for ' + what + '</div>'
-          + '<div class="eb-emt">' + emt + '</div>'
-          + '<div class="eb-ems">' + ems + '</div>'
-          + '<button class="bt-in" id="eb-clearf" style="margin-top:12px;cursor:pointer">Clear filters</button></div>';
-        const cb = document.getElementById('eb-clearf');
-        if (cb) cb.onclick = () => { ebResetFilters(); const sb = document.getElementById('bt-search'); if (sb) sb.value = ''; render(); };
+  // ══ Football Player Props · NBA-matched CRM Board (fbp-*) ═══════════════
+  // Matches nba/ui/props_board.js + nba/ui/crm.css visual language: underlined
+  // stat tabs, horizontal game cards grouped by day, single compact toolbar
+  // (Sort/Side/Pos/Preset pill dropdowns + Find a player `/` + Watching +
+  // Track Record + Filters sheet), active filter chips, flush sticky table
+  // with circular headshots + team badges, purple Vault model columns, L10
+  // mini sparkbars, nflverse per-market Opp Rank, color-coded hit-rate heat
+  // pills, inline expandable detail drawer, 5-cell bottom summary bar, and
+  // 4-row mobile stacked cards — zero awkward desktop side-to-side scroll.
+  const FBP_IC = {
+    chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>',
+    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.8 6.3.8-4.6 4.4 1.2 6.3L12 17.2l-5.6 3.1 1.2-6.3L3 9.6l6.3-.8z"/></svg>',
+    filter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M6 12h12M10 18h4"/></svg>',
+    find: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  };
+  const FBP_STAT_ORDER = [
+    ['', 'All props'],
+    ['pass_yd', 'Pass Yds'], ['pass_td', 'Pass TDs'], ['pass_cmp', 'Completions'], ['pass_att', 'Pass Att'], ['pass_int', 'INTs'], ['pass_rush_yd', 'Pass + Rush'],
+    ['rush_yd', 'Rush Yds'], ['rush_att', 'Rush Att'], ['rush_td', 'Rush TDs'],
+    ['rec_yd', 'Rec Yds'], ['rec', 'Receptions'], ['rec_td', 'Rec TDs'],
+    ['rush_rec_yd', 'Rush + Rec'], ['rush_rec_td', 'Rush + Rec TD'],
+    ['long_rec', 'Long Rec'], ['long_rush', 'Long Rush'], ['long_pass', 'Long Pass'],
+    ['fg_made', 'FG Made'], ['kick_pts', 'Kick Pts'], ['sacks', 'Sacks'], ['tackles', 'Tackles'],
+  ];
+  const FBP_SORTS = [
+    ['vault', '+EV (Vault)'], ['ev', 'Mkt EV'], ['grade', 'Grade'], ['sim', 'Win %'],
+    ['lean', 'Proj gap'], ['line', 'Line'], ['best', 'Best odds'],
+    ['opp', 'Opp rank'], ['l5', 'L5 hit rate'], ['hit', 'L10 hit rate'], ['l20', 'L20 hit rate'], ['szn', 'SZN hit rate'], ['name', 'Player'],
+  ];
+  const FBP_SIDES = [['all', 'Over / Under'], ['over', 'Over'], ['under', 'Under']];
+  const FBP_POSITIONS = [['ALL', 'All pos'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']];
+  const FBP_PRESETS = [
+    ['', 'None', 'All live props'],
+    ['strong', 'Strong +EV', '20%+ Vault EV, Grade A or B, clean edge'],
+    ['ab', 'A & B grades', 'Only props graded A or B by Vault'],
+    ['ev', '+EV only', 'Vault win probability beats best available price'],
+    ['mine', 'My Players', 'Props for players on your synced Sleeper rosters'],
+    ['fade', 'Fade team lean', 'A/B props going against Vault’s team-total lean'],
+  ];
+  let _fbpMenuEl = null, _fbpStyled = false, _fbpUlAt = null, _fbpKeysWired = false, _fbpShownRows = [], _fbpSearchTimer = null;
+
+  function _fbpCurPreset() {
+    if (fltStrong) return 'strong';
+    if (fltFade) return 'fade';
+    if (mineOnly) return 'mine';
+    if (fltEv) return 'ev';
+    if (fltGrade >= 3) return 'ab';
+    return '';
+  }
+  function _fbpApplyPreset(id) {
+    fltStrong = false; fltEv = false; fltFade = false; mineOnly = false;
+    if (id === 'ab') fltGrade = 3;
+    else { if (fltGrade === 3 && !id) fltGrade = 0; }
+    if (id === 'strong') fltStrong = true;
+    else if (id === 'ev') fltEv = true;
+    else if (id === 'fade') fltFade = true;
+    else if (id === 'mine') mineOnly = true;
+    fbpLimit = 80;
+    _ebPaintStrong();
+  }
+  function _fbpShutMenu(refocus) {
+    if (!_fbpMenuEl || _fbpMenuEl.hidden) return;
+    const fk = _fbpMenuEl.dataset.for;
+    _fbpMenuEl.hidden = true;
+    const btn = _pvInner() && _pvInner().querySelector('[data-fbpmenu="' + fk + '"]');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (refocus) btn.focus(); }
+  }
+  function _fbpEnsureMenu() {
+    if (_fbpMenuEl) return _fbpMenuEl;
+    const m = document.createElement('div');
+    m.id = 'fbp-menu'; m.className = 'fbp-menu'; m.setAttribute('role', 'menu'); m.hidden = true;
+    document.body.appendChild(m);
+    m.addEventListener('click', e => {
+      const b = e.target.closest('[data-fbppick]');
+      if (!b) return;
+      const k = m.dataset.for, v = b.dataset.fbppick;
+      _fbpShutMenu(true);
+      if (k === 'sort') {
+        if (ebSort.key === v) ebSort.dir *= -1;
+        else ebSort = { key: v, dir: v === 'name' ? 1 : -1 };
+      } else if (k === 'side') {
+        ouFilter = v; fbpLimit = 80;
+      } else if (k === 'pos') {
+        curPos = v;
+        if (curPos !== 'ALL' && curMarket) {
+          const mkObj = F().MARKET_BY_KEY[curMarket];
+          if (mkObj && !mkObj.pos.includes(curPos)) curMarket = '';
+        }
+        fbpLimit = 80;
+      } else if (k === 'preset') {
+        _fbpApplyPreset(v);
+      }
+      renderPropsBoard();
+    });
+    document.addEventListener('pointerdown', e => {
+      if (_fbpMenuEl && !_fbpMenuEl.hidden && !e.target.closest('#fbp-menu,[data-fbpmenu]')) _fbpShutMenu(false);
+    });
+    window.addEventListener('resize', () => { _fbpShutMenu(false); _fbpGeo(); });
+    _fbpMenuEl = m;
+    return m;
+  }
+  function _fbpOpenMenu(btn) {
+    const m = _fbpEnsureMenu(), k = btn.dataset.fbpmenu;
+    if (!m.hidden && m.dataset.for === k) { _fbpShutMenu(true); return; }
+    let items = [], cur = '';
+    if (k === 'sort') { items = FBP_SORTS; cur = ebSort.key; }
+    else if (k === 'side') { items = FBP_SIDES; cur = ouFilter; }
+    else if (k === 'pos') { items = FBP_POSITIONS; cur = curPos; }
+    else if (k === 'preset') { items = FBP_PRESETS; cur = _fbpCurPreset(); }
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    m.dataset.for = k;
+    m.innerHTML = items.map(([val, lbl, tip]) =>
+      '<button type="button" role="menuitemradio" data-fbppick="' + esc(val) + '" aria-checked="' + (val === cur) + '">'
+      + '<span>' + esc(lbl) + (tip ? '<small>' + esc(tip) + '</small>' : '') + '</span>' + FBP_IC.check + '</button>'
+    ).join('');
+    m.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    const r = btn.getBoundingClientRect();
+    m.style.left = Math.max(12, Math.min(r.left, window.innerWidth - m.offsetWidth - 12)) + 'px';
+    m.style.top = Math.min(r.bottom + 6, Math.max(12, window.innerHeight - m.offsetHeight - 12)) + 'px';
+  }
+  function _fbpGeo() {
+    const root = _pvInner() && _pvInner().querySelector('.fbp');
+    if (!root) return;
+    const tw = root.querySelector('.fbp-tw');
+    if (tw && tw.clientWidth) tw.style.setProperty('--tw', tw.clientWidth + 'px');
+    const t = root.querySelector('.fbp-tabs'), on = t && t.querySelector('button.on'), u = t && t.querySelector('.ul');
+    if (!on || !u) return;
+    const to = [on.offsetLeft, on.offsetWidth];
+    const put = z => { u.style.left = z[0] + 'px'; u.style.width = z[1] + 'px'; };
+    if (_fbpUlAt && (_fbpUlAt[0] !== to[0] || _fbpUlAt[1] !== to[1])) {
+      u.style.transition = 'none'; put(_fbpUlAt); void u.offsetWidth; u.style.transition = '';
+    }
+    put(to); _fbpUlAt = to;
+  }
+  function _fbpWireKeys() {
+    if (_fbpKeysWired) return;
+    _fbpKeysWired = true;
+    window.addEventListener('keydown', e => {
+      if (view !== 'props' || propsView === 'results' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const host = document.getElementById('page-betting');
+      if (!host || !host.classList.contains('active')) return;
+      const tg = e.target;
+      if (tg && /^(input|textarea|select)$/i.test(tg.tagName)) return;
+      if (e.key === '/') {
+        const q = document.getElementById('fbp-q');
+        if (q) { e.preventDefault(); q.focus(); q.select(); }
         return;
       }
-      _pvInner().innerHTML = '<div class="eb-feat eb-empty"><div class="eb-emk">No live lines</div><div class="eb-emt">No book is pricing '
-        + curPos + ' ' + mLbl + ' yet</div><div class="eb-ems">Vault only shows props a sportsbook is actually offering — no modeled fill. Try another market, or check back once books post.</div></div>';
+      if (!ebSel) return;
+      if (e.key === 'Escape') { ebSel = null; _fbpSyncOpenRow(); }
+      else if (e.key === 'j' || e.key === 'J' || e.key === 'k' || e.key === 'K') {
+        if (!_fbpShownRows.length) return;
+        e.preventDefault();
+        const i = _fbpShownRows.findIndex(r => propKey(r) === ebSel);
+        const step = (e.key === 'j' || e.key === 'J') ? 1 : -1;
+        const nxt = _fbpShownRows[(i + step + _fbpShownRows.length) % _fbpShownRows.length];
+        if (nxt) {
+          ebSel = propKey(nxt); ebDetailMkt = nxt.market;
+          _fbpSyncOpenRow(true);
+        }
+      }
+    });
+  }
+  function _fbpSyncOpenRow(scrollInto) {
+    const root = _pvInner(); if (!root) return;
+    root.querySelectorAll('.fbp-xp').forEach(el => el.remove());
+    root.querySelectorAll('.fbp-row').forEach(el => {
+      const on = ebSel != null && el.dataset.k === ebSel;
+      el.classList.toggle('open', on);
+      el.querySelectorAll('[data-open]').forEach(b => b.setAttribute('aria-expanded', on ? 'true' : 'false'));
+    });
+    if (!ebSel) return;
+    const rowEl = root.querySelector('.fbp-row[data-k="' + CSS.escape(ebSel) + '"]');
+    const sr = _fbpShownRows.find(r => propKey(r) === ebSel);
+    if (!rowEl || !sr) return;
+    const xp = document.createElement('div');
+    xp.className = 'fbp-xp';
+    xp.innerHTML = '<div class="fbp-xp-in"><div class="eb-feat" id="eb-feat"></div></div>';
+    rowEl.appendChild(xp);
+    renderPropDetail(playerRowFor(sr, ebDetailMkt || sr.market));
+    if (scrollInto) rowEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  function injectFbpStyles() {
+    if (_fbpStyled) return;
+    _fbpStyled = true;
+    const s = document.createElement('style');
+    s.id = 'fbp-styles';
+    s.textContent = `
+/* ── Football Player Props · NBA-matched flat CRM layout (.fbp-*) ── */
+#page-betting .fbp{
+  --fbp-bg:var(--bt-bg,var(--bg,#161616));
+  --fbp-surf:var(--bt-s1,var(--s1,#1c1e21));
+  --fbp-surf2:var(--bt-s2,var(--s2,#232427));
+  --fbp-raised:var(--bt-s3,var(--s3,#2a2a2a));
+  --fbp-line:color-mix(in srgb,var(--bt-text,#e2e2e2) 10%,transparent);
+  --fbp-line2:color-mix(in srgb,var(--bt-text,#e2e2e2) 16%,transparent);
+  --fbp-hover:color-mix(in srgb,var(--bt-text,#e2e2e2) 4%,transparent);
+  --fbp-hit:#00b562;
+  --fbp-down:#ef4444;
+  --fbp-model:#b7aee9;
+  --fbp-primary:#4124fb;
+  --fbp-gold:#e0a43a;
+  --fbp-track:color-mix(in srgb,var(--bt-text,#e2e2e2) 12%,transparent);
+  --fbp-tg:#6be5a4;--fbp-tgb:color-mix(in srgb,#00b562 15%,transparent);--fbp-tgl:color-mix(in srgb,#00b562 32%,transparent);
+  --fbp-tr:#ff8b94;--fbp-trb:color-mix(in srgb,#ef4444 14%,transparent);--fbp-trl:color-mix(in srgb,#ef4444 30%,transparent);
+  --fbp-tb:#93c5fd;--fbp-tbb:color-mix(in srgb,#3b82f6 15%,transparent);--fbp-tbl:color-mix(in srgb,#3b82f6 32%,transparent);
+  --fbp-tv:#c4b5fd;--fbp-tvb:color-mix(in srgb,#8b5cf6 16%,transparent);--fbp-tvl:color-mix(in srgb,#8b5cf6 34%,transparent);
+  --fbp-ta:#fbbf24;--fbp-tab:color-mix(in srgb,#f59e0b 16%,transparent);--fbp-tal:color-mix(in srgb,#f59e0b 32%,transparent);
+  background:var(--fbp-surf);border:1px solid var(--fbp-line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+}
+[data-theme="light"] #page-betting .fbp{
+  --fbp-bg:#ffffff;--fbp-surf:#ffffff;--fbp-surf2:#f5f6f8;--fbp-raised:#eceef2;
+  --fbp-line:rgba(20,30,45,.09);--fbp-line2:rgba(20,30,45,.15);--fbp-hover:rgba(20,30,45,.035);
+  --fbp-hit:#0c8a4f;--fbp-down:#d62839;--fbp-model:#5b3ee8;--fbp-primary:#4124fb;
+  --fbp-tg:#0a7441;--fbp-tgb:rgba(12,138,79,.11);--fbp-tgl:rgba(12,138,79,.28);
+  --fbp-tr:#b91c1c;--fbp-trb:rgba(214,40,57,.10);--fbp-trl:rgba(214,40,57,.26);
+  --fbp-tb:#1d4ed8;--fbp-tbb:rgba(37,99,235,.10);--fbp-tbl:rgba(37,99,235,.26);
+  --fbp-tv:#5b21b6;--fbp-tvb:rgba(109,40,217,.10);--fbp-tvl:rgba(109,40,217,.28);
+  --fbp-ta:#92400e;--fbp-tab:rgba(217,119,6,.12);--fbp-tal:rgba(217,119,6,.28);
+}
+/* stat tabs */
+#page-betting .fbp-tabs{position:relative;display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--fbp-line);overflow-x:auto;scrollbar-width:none;background:var(--fbp-surf)}
+#page-betting .fbp-tabs::-webkit-scrollbar,#page-betting .fbp-games::-webkit-scrollbar,#page-betting .fbp-tool::-webkit-scrollbar{display:none}
+#page-betting .fbp-tabs button{height:38px;padding:0;border:0;background:none;font:500 12.5px var(--font-sans);color:var(--bt-muted);white-space:nowrap;flex:none;cursor:pointer;transition:color .15s}
+#page-betting .fbp-tabs button:hover,#page-betting .fbp-tabs button.on{color:var(--bt-text)}
+#page-betting .fbp-tabs button.on{font-weight:600}
+#page-betting .fbp-tabs .ul{position:absolute;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--fbp-primary),var(--bt-text));transition:left .32s cubic-bezier(.65,0,.35,1),width .32s cubic-bezier(.65,0,.35,1)}
+/* game strip */
+#page-betting .fbp-games{display:flex;gap:6px;padding:10px 16px 2px;overflow-x:auto;scrollbar-width:none}
+#page-betting .fbp-games button{display:flex;align-items:center;gap:8px;height:42px;padding:0 11px;border:0;border-radius:10px;flex:none;background:none;box-shadow:inset 0 0 0 1px var(--fbp-line);color:var(--bt-muted);font:400 12px var(--font-sans);text-align:left;cursor:pointer;transition:background .14s,box-shadow .14s}
+#page-betting .fbp-games button:hover{background:var(--fbp-hover)}
+#page-betting .fbp-games button.on{background:var(--fbp-raised);color:var(--bt-text2);box-shadow:inset 0 0 0 1px var(--fbp-line2)}
+#page-betting .fbp-games b{font-weight:600;color:var(--bt-text);display:flex;align-items:center;gap:5px;white-space:nowrap}
+#page-betting .fbp-games .bt-logo{width:19px;height:19px;border-radius:0;background:transparent;border:0;overflow:visible}
+#page-betting .fbp-games .bt-logo img{position:static;width:19px;height:19px;padding:0;object-fit:contain;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.35))}
+#page-betting .fbp-games small{font:500 10.5px/1.3 var(--bt-mono);white-space:nowrap;color:var(--bt-muted)}
+#page-betting .fbp-games .day{display:flex;align-items:center;flex:none;padding:0 4px 0 8px;font:600 11px var(--font-sans);color:var(--bt-muted);white-space:nowrap}
+/* toolbar */
+#page-betting .fbp-tool{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px}
+#page-betting .fbp-tool > div{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+#page-betting .fbp-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--fbp-line2);background:var(--fbp-surf2);color:var(--bt-text);font:500 12.5px var(--font-sans);cursor:pointer;white-space:nowrap;transition:background .14s,border-color .14s}
+#page-betting .fbp-btn:hover{background:var(--fbp-raised)}
+#page-betting .fbp-btn svg{width:14px;height:14px;flex:none}
+#page-betting .fbp-btn.fm{padding:0;gap:0;overflow:hidden}
+#page-betting .fbp-btn.fm > span{padding:0 8px 0 11px;color:var(--bt-muted);font-size:12px}
+#page-betting .fbp-btn.fm > b{display:inline-flex;align-items:center;gap:5px;height:100%;padding:0 10px 0 8px;border-left:1px solid var(--fbp-line);font-weight:600;color:var(--bt-text)}
+#page-betting .fbp-btn.fm u{text-decoration:none;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#page-betting .fbp-btn.pri{background:var(--fbp-primary);border-color:var(--fbp-primary);color:#fff;font-weight:600}
+#page-betting .fbp-btn.pri:hover{filter:brightness(1.08)}
+#page-betting .fbp-btn.pri em{font-style:normal;font:700 10.5px var(--bt-mono);background:rgba(255,255,255,.22);border-radius:99px;padding:1px 6px}
+#page-betting .fbp-btn.wt[aria-pressed="true"]{color:var(--fbp-gold);border-color:color-mix(in srgb,var(--fbp-gold) 45%,transparent);background:color-mix(in srgb,var(--fbp-gold) 12%,transparent)}
+#page-betting .fbp-btn.wt[aria-pressed="true"] path{fill:currentColor}
+#page-betting .fbp-find{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px 0 10px;border-radius:999px;border:1px solid var(--fbp-line2);background:var(--fbp-surf2);color:var(--bt-muted);cursor:text}
+#page-betting .fbp-find:focus-within{border-color:var(--fbp-primary)}
+#page-betting .fbp-find input{width:140px;background:transparent!important;border:0!important;outline:0!important;box-shadow:none!important;color:var(--bt-text)!important;font:400 12.5px var(--font-sans);padding:0}
+#page-betting .fbp-find input::placeholder{color:var(--bt-muted)}
+#page-betting .fbp-find kbd{font:600 10px var(--bt-mono);padding:1px 5px;border-radius:4px;border:1px solid var(--fbp-line2);color:var(--bt-muted)}
+/* active filter chips */
+#page-betting .fbp-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 16px 10px}
+#page-betting .fbp-chips button{display:inline-flex;align-items:center;gap:6px;min-height:25px;padding:2px 10px;border-radius:99px;font:500 11.5px var(--font-sans);border:1px solid var(--fbp-tbl);background:var(--fbp-tbb);color:var(--fbp-tb);cursor:pointer}
+#page-betting .fbp-chips button.clr{background:none;border-color:transparent;color:var(--bt-muted)}
+#page-betting .fbp-chips button.clr:hover{color:var(--bt-text)}
+/* dropdown menu (lives on body) */
+.fbp-menu{position:fixed;z-index:200;min-width:195px;max-width:min(340px,calc(100vw - 24px));max-height:min(62vh,520px);overflow:auto;padding:5px;border-radius:12px;background:var(--s2,#232427);border:1px solid var(--border2,rgba(255,255,255,.12));color:var(--text,#f0f0f0);box-shadow:0 12px 32px rgba(0,0,0,.42)}
+[data-theme="light"] .fbp-menu{background:#fff;border-color:rgba(20,30,45,.14);color:#1d1e22;box-shadow:0 10px 28px rgba(15,23,42,.15)}
+.fbp-menu[hidden]{display:none}
+.fbp-menu button{display:flex;width:100%;align-items:center;gap:10px;min-height:34px;padding:7px 9px;border:0;border-radius:8px;background:none;color:inherit;font:500 12.5px/1.35 var(--font-sans);text-align:left;cursor:pointer}
+.fbp-menu button > span{flex:1}
+.fbp-menu button small{display:block;font-size:11px;font-weight:400;opacity:.68;margin-top:2px}
+.fbp-menu button:hover{background:rgba(128,128,128,.12)}
+.fbp-menu svg{width:14px;height:14px;flex:none;visibility:hidden;color:var(--accent2,#5b9dff)}
+.fbp-menu [aria-checked="true"] svg{visibility:visible}
+/* table */
+#page-betting .fbp-tw{border-top:1px solid var(--fbp-line);overflow-x:auto;container-type:inline-size;scrollbar-width:thin}
+#page-betting .fbp-tb{min-width:1060px;width:100%}
+#page-betting .fbp-th,#page-betting .fbp-tr{display:grid;grid-template-columns:34px minmax(212px,2.1fr) minmax(94px,.92fr) minmax(48px,.48fr) minmax(88px,.9fr) minmax(68px,.68fr) minmax(80px,.82fr) minmax(76px,.8fr) minmax(64px,.66fr) minmax(46px,.45fr) minmax(66px,.68fr) repeat(4,minmax(42px,.42fr));align-items:center}
+#page-betting .fbp-th{position:sticky;top:0;z-index:5;background:var(--fbp-surf);border-bottom:1px solid var(--fbp-line);height:36px;font:500 11.5px var(--font-sans);color:var(--bt-muted)}
+#page-betting .fbp-th > *{display:flex;align-items:center;gap:4px;height:35px;padding:0 6px;border:0;background:var(--fbp-surf);color:inherit;font:inherit;white-space:nowrap}
+#page-betting .fbp-th button{cursor:pointer}
+#page-betting .fbp-th button:hover,#page-betting .fbp-th button.on{color:var(--bt-text)}
+#page-betting .fbp-th button.v{color:var(--fbp-model)}
+#page-betting .fbp-th .r{justify-content:flex-end}
+#page-betting .fbp-th .m{justify-content:center}
+#page-betting .fbp-th i{font-style:normal;font-size:8px}
+#page-betting .fbp-row{border-bottom:1px solid var(--fbp-line)}
+#page-betting .fbp-tr{height:54px;cursor:pointer;font-size:13.5px;line-height:1.15;color:var(--bt-text);transition:background-color .14s}
+#page-betting .fbp-tr > *{padding:0 6px;min-width:0}
+#page-betting .fbp-tr > .h{padding:0 3px}
+#page-betting .fbp-tr .r{text-align:right;font-variant-numeric:tabular-nums}
+#page-betting .fbp-tr .m{display:flex;justify-content:center;align-items:center}
+#page-betting .fbp .stk0{position:sticky;left:0;z-index:2}
+#page-betting .fbp .stk1{position:sticky;left:34px;z-index:2}
+#page-betting .fbp-th .stk0,#page-betting .fbp-th .stk1{z-index:6}
+#page-betting .fbp-tr .stk0,#page-betting .fbp-tr .stk1{height:54px;display:flex;align-items:center;background:var(--fbp-surf);border:0;color:var(--bt-text);transition:background-color .14s}
+#page-betting .fbp-tr .stk0{padding:0}
+#page-betting .fbp-tr:hover,#page-betting .fbp-tr:hover :is(.stk0,.stk1){background:color-mix(in srgb,var(--bt-text) 3.5%,var(--fbp-surf))}
+#page-betting .fbp-row.open > .fbp-tr,#page-betting .fbp-row.open > .fbp-tr :is(.stk0,.stk1){background:var(--fbp-surf2)}
+/* star & player cell */
+#page-betting .fbp .star{width:30px;height:40px;display:grid;place-items:center;margin-left:3px;padding:0;border:0;background:none;color:var(--bt-muted);cursor:pointer}
+#page-betting .fbp .star svg{width:15px;height:15px;opacity:.6}
+#page-betting .fbp .star:hover svg{opacity:1}
+#page-betting .fbp .star[aria-pressed="true"]{color:var(--fbp-gold)}
+#page-betting .fbp .star[aria-pressed="true"] svg{opacity:1}
+#page-betting .fbp .star[aria-pressed="true"] path{fill:currentColor}
+#page-betting .fbp .pl{display:flex;align-items:center;gap:9px;width:100%;padding:0 4px 0 4px;text-align:left;cursor:pointer;font:inherit;background:transparent;border:0;color:inherit}
+#page-betting .fbp-face{position:relative;width:36px;height:36px;flex:none}
+#page-betting .fbp-face .bt-hs{width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--fbp-raised);border:1px solid var(--fbp-line2);display:grid;place-items:center;font:700 11px var(--font-sans)}
+#page-betting .fbp-face .lo{position:absolute;right:-4px;bottom:-3px;width:19px;height:19px;border-radius:50%;background:var(--fbp-raised);border:1px solid var(--fbp-line2);display:grid;place-items:center;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+#page-betting .fbp-face .lo .bt-logo{width:15px;height:15px;border:0;background:transparent;border-radius:0;overflow:visible}
+#page-betting .fbp-face .lo .bt-logo img{position:static;width:15px;height:15px;padding:0;object-fit:contain}
+#page-betting .fbp .nm{flex:1;min-width:0}
+#page-betting .fbp .nm b{display:flex;align-items:center;gap:5px;font-weight:600;font-size:13.5px;line-height:1.25;color:var(--bt-text)}
+#page-betting .fbp .nm b > span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-betting .fbp .nm small{display:block;font-size:11.5px;color:var(--bt-muted);white-space:nowrap;margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+#page-betting .fbp .cv{display:grid;flex:none;color:var(--bt-muted)}
+#page-betting .fbp .cv svg{width:13px;height:13px;transition:transform .28s cubic-bezier(.22,1,.36,1)}
+#page-betting .fbp-row.open .cv svg{transform:rotate(180deg);color:var(--bt-text)}
+/* tags, pills, bars, sparklines, heat cells */
+#page-betting .fbp-tag{display:inline-flex;align-items:center;gap:3px;font:600 11.5px/1 var(--font-sans);padding:3px 7px;border-radius:99px;background:var(--fbp-surf2);border:1px solid var(--fbp-line2);color:var(--bt-text2);white-space:nowrap}
+#page-betting .fbp-tag.s{font-size:10.5px;padding:2px 6px}
+#page-betting .fbp-tag.g{background:var(--fbp-tgb);border-color:var(--fbp-tgl);color:var(--fbp-tg)}
+#page-betting .fbp-tag.x{background:var(--fbp-trb);border-color:var(--fbp-trl);color:var(--fbp-tr)}
+#page-betting .fbp-tag.b{background:var(--fbp-tbb);border-color:var(--fbp-tbl);color:var(--fbp-tb)}
+#page-betting .fbp-tag.v{background:var(--fbp-tvb);border-color:var(--fbp-tvl);color:var(--fbp-tv)}
+#page-betting .fbp-tag.a{background:var(--fbp-tab);border-color:var(--fbp-tal);color:var(--fbp-ta)}
+#page-betting .fbp-tag small{font-weight:500;opacity:.75;margin-left:2px;font-size:10px}
+#page-betting .fbp-pr{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;font-size:13px}
+#page-betting .fbp-pr > span:last-child{overflow:hidden;text-overflow:ellipsis}
+#page-betting .fbp-od{display:flex;align-items:center;gap:5px;white-space:nowrap;font-family:var(--bt-mono);font-size:12.5px}
+#page-betting .fbp-od small{font-size:10.5px;color:var(--bt-muted)}
+#page-betting .fbp-proj{display:inline-flex;flex-direction:column;align-items:flex-end;font-family:var(--bt-mono);font-size:13px;font-weight:600;color:var(--bt-text)}
+#page-betting .fbp-proj .sub{font-size:10.5px;font-weight:500;margin-top:2px;color:var(--bt-muted)}
+#page-betting .fbp-proj .sub.good{color:var(--fbp-tg)}
+#page-betting .fbp-proj .sub.bad{color:var(--fbp-tr)}
+#page-betting .fbp-fr{display:flex;align-items:center;justify-content:flex-end;gap:6px;font-family:var(--bt-mono);font-size:12.5px}
+#page-betting .fbp-fr i{width:42px;height:9px;border-radius:1px;flex:none;background:linear-gradient(90deg,var(--fbp-model) var(--p),var(--fbp-track) 0);-webkit-mask:repeating-linear-gradient(90deg,#000 0 2.5px,transparent 2.5px 4px);mask:repeating-linear-gradient(90deg,#000 0 2.5px,transparent 2.5px 4px)}
+#page-betting .fbp-ed{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-family:var(--bt-mono);font-size:12.5px}
+#page-betting .fbp-ed b{font-weight:600}
+#page-betting .fbp-ed b.good{color:var(--fbp-tg)}
+#page-betting .fbp-ed b.bad{color:var(--fbp-tr)}
+#page-betting .fbp-sp{display:inline-flex;align-items:flex-end;gap:2px;height:20px;justify-content:center}
+#page-betting .fbp-sp i{width:4.5px;border-radius:1px;background:var(--fbp-track)}
+#page-betting .fbp-sp i.h{background:var(--fbp-hit)}
+#page-betting .fbp-sp i.p{background:var(--bt-muted)}
+#page-betting .fbp-hc{display:inline-grid;place-items:center;min-width:40px;height:24px;border-radius:6px;font:600 12px var(--bt-mono);color:var(--bt-text2);background:color-mix(in srgb,var(--bt-text) 5%,transparent)}
+#page-betting .fbp-hc:is(.h1,.h2,.h3){color:var(--fbp-tg)}
+#page-betting .fbp-hc.h1{background:color-mix(in srgb,var(--fbp-hit) 14%,transparent)}
+#page-betting .fbp-hc.h2{background:color-mix(in srgb,var(--fbp-hit) 25%,transparent)}
+#page-betting .fbp-hc.h3{background:color-mix(in srgb,var(--fbp-hit) 38%,transparent)}
+#page-betting .fbp-hc:is(.l1,.l2,.l3){color:var(--fbp-tr)}
+#page-betting .fbp-hc.l1{background:color-mix(in srgb,var(--fbp-down) 11%,transparent)}
+#page-betting .fbp-hc.l2{background:color-mix(in srgb,var(--fbp-down) 19%,transparent)}
+#page-betting .fbp-hc.l3{background:color-mix(in srgb,var(--fbp-down) 29%,transparent)}
+#page-betting .fbp-hc.na{color:var(--bt-muted);background:none}
+#page-betting .fbp-dim{color:var(--bt-muted);font-size:12px}
+/* inline expanded detail drawer */
+#page-betting .fbp-xp{position:sticky;left:0;width:var(--tw,100cqw);background:var(--fbp-surf2);border-top:1px solid var(--fbp-line);padding:12px 14px 16px}
+#page-betting .fbp-xp .eb-feat{margin:0}
+/* pagination & empty */
+#page-betting .fbp-more,#page-betting .fbp-none{position:sticky;left:0;width:var(--tw,100cqw);text-align:center}
+#page-betting .fbp-more{padding:14px}
+#page-betting .fbp-none{padding:48px 16px;color:var(--bt-muted);line-height:1.5;font-size:13.5px}
+#page-betting .fbp-none .fbp-btn{margin-top:12px}
+/* 5-cell bottom summary bar */
+#page-betting .fbp-ft{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--fbp-line);font-size:12px;background:var(--fbp-surf)}
+#page-betting .fbp-ft div{padding:10px 14px;border-right:1px solid var(--fbp-line);color:var(--bt-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-betting .fbp-ft div:last-child{border-right:0}
+#page-betting .fbp-ft b{font-family:var(--bt-mono);font-weight:700;color:var(--bt-text);margin-right:6px}
+/* track record back bar */
+#page-betting .fbp-trback{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+/* mobile stacked cards */
+#page-betting .fbp-crd{display:none}
+@media (max-width:820px){
+  #page-betting .bt-navx{padding-left:48px}
+  #page-betting .fbp{border-radius:12px}
+  #page-betting .fbp-tb{min-width:0}
+  #page-betting .fbp-th,#page-betting .fbp-tr,#page-betting .fbp-ft{display:none}
+  #page-betting .fbp-tw{overflow:visible}
+  #page-betting .fbp-tabs{padding:0 12px;gap:14px}
+  #page-betting .fbp-tabs button{height:42px;font-size:13px}
+  #page-betting .fbp-games{padding:8px 12px 2px}
+  #page-betting .fbp-tool{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;padding:8px 12px}
+  #page-betting .fbp-tool > div{flex-wrap:nowrap;flex:none}
+  #page-betting .fbp-tool > div:last-child{order:-1}
+  #page-betting .fbp-find kbd{display:none}
+  #page-betting .fbp-find input{width:120px;font-size:15px}
+  #page-betting .fbp-chips{padding:0 12px 8px}
+  #page-betting .fbp-crd{display:block;width:100%;text-align:left;padding:12px 14px;border:0;background:none;color:var(--bt-text);font:400 13.5px/1.25 var(--font-sans);cursor:pointer}
+  #page-betting .fbp-row.open .fbp-crd{background:var(--fbp-surf2)}
+  #page-betting .fbp-crd .c1,#page-betting .fbp-crd .c2{display:flex;align-items:center;gap:10px}
+  #page-betting .fbp-crd .c1 .nm{flex:1;min-width:0}
+  #page-betting .fbp-crd .c1 .nm b{font-size:15px}
+  #page-betting .fbp-crd .c1 .ws{color:var(--fbp-gold);margin-left:3px}
+  #page-betting .fbp-crd .c2{justify-content:space-between;margin-top:10px}
+  #page-betting .fbp-crd .c2 .fbp-pr{font-size:14px}
+  #page-betting .fbp-crd .c2 .fbp-pr strong{font-family:var(--bt-mono);font-weight:700}
+  #page-betting .fbp-crd .c3{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:11px;padding-top:9px;border-top:1px solid var(--fbp-line)}
+  #page-betting .fbp-crd .c3 > span{display:flex;flex-direction:column;gap:4px;align-items:flex-start;font-family:var(--bt-mono);font-size:12px;min-width:0}
+  #page-betting .fbp-crd .c3 .fbp-fr{justify-content:flex-start}
+  #page-betting .fbp-crd .c3 .fbp-fr i{display:none}
+  #page-betting .fbp-crd .c3 .fbp-proj{align-items:flex-start}
+  #page-betting .fbp-crd .c3 small,#page-betting .fbp-crd .c4 small{font-family:var(--font-sans);font-size:10.5px;color:var(--bt-muted)}
+  #page-betting .fbp-crd .c4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:9px}
+  #page-betting .fbp-crd .c4 > span{display:flex;flex-direction:column;align-items:center;gap:3px}
+  #page-betting .fbp-crd .c4 .fbp-hc{width:100%;min-width:0}
+  #page-betting .fbp-xp{width:auto;position:static;padding:10px 10px 14px}
+}
+`;
+    document.head.appendChild(s);
+  }
+
+  function renderPropsBoard() {
+    const fb = F();
+    injectFbpStyles();
+    _fbpWireKeys();
+    if (!_teamDef) _loadTeamDef();
+    if (propsView === 'results') {
+      renderResults();
+      const pv = _pvInner();
+      if (pv && !pv.querySelector('.fbp-trback')) {
+        const bar = document.createElement('div');
+        bar.className = 'fbp-trback';
+        bar.innerHTML = '<button type="button" class="fbp-btn" id="fbp-back-board">← Back to Player Props</button>';
+        pv.prepend(bar);
+        bar.querySelector('#fbp-back-board').onclick = () => { propsView = 'board'; renderPropsBoard(); };
+      }
       return;
     }
-    // Column sort (ebRows returns EV-desc; re-order per the clicked header).
+    if (curPos !== 'ALL' && curMarket && (!fb.MARKET_BY_KEY[curMarket] || !fb.marketsFor(curPos).some(x => x.key === curMarket))) curMarket = '';
+    const searching = !!(searchQ && searchQ.trim());
+    if (mineOnly && !MINE && !MINE_TRIED) { _pvInner().innerHTML = '<div class="bt-empty"><span class="spinner sm"></span><br>Reading your rosters…</div>'; mineLoad().then(renderProps); return; }
+
+    // Unfiltered live pool for stat-tab availability + bottom summary counts
+    const allLive = fb.propRows(MODEL, { timeframe: tf, posMarketOnly: true }).filter(r => !r.synthetic && !ebGameOver(r));
+    const liveMkts = new Set(allLive.map(r => r.market));
+    const statsOn = FBP_STAT_ORDER.filter(([k]) => !k || liveMkts.has(k));
+    if (curMarket && !liveMkts.has(curMarket)) curMarket = '';
+
+    const rows = ebRows();
+    document.getElementById('bt-count').textContent = rows.length + ' live ' + (rows.length === 1 ? 'prop' : 'props');
+
+    // Sort rows per active column
     const SK = ebSort.key, SD = ebSort.dir;
+    const hitOf = (r, w) => { const d = _hitDetailCache[propKey(r) + '|' + displaySide(r)]; return (d && d.heat && d.heat[w] != null) ? d.heat[w] : (w === 'L10' ? (_hitCache[propKey(r)] ?? null) : null); };
     const sv = r => SK === 'name' ? r.name
       : SK === 'line' ? (r.line ?? -Infinity)
       : SK === 'edge' ? (r.fe.edgePts ?? -Infinity)
-      : SK === 'best' ? (r.fe.bestPrice ?? -Infinity)
-      : SK === 'lean' ? ((r.proj != null && r.line != null) ? (r.proj - r.line) : -Infinity)
-      : SK === 'hit' ? (_hitCache[propKey(r)] ?? -Infinity)
+      : SK === 'best' ? ((resolvePick(r) || r.fe || {}).bestPrice ?? -Infinity)
+      : SK === 'lean' ? (() => { const c = _vaultCache[propKey(r)]; return (c && c.proj != null && r.line != null) ? Math.abs(c.proj - r.line) : -Infinity; })()
+      : SK === 'l5' ? (hitOf(r, 'L5') ?? -Infinity)
+      : SK === 'hit' ? (hitOf(r, 'L10') ?? -Infinity)
+      : SK === 'l20' ? (hitOf(r, 'L20') ?? -Infinity)
+      : SK === 'szn' ? (hitOf(r, 'SZN') ?? -Infinity)
+      : SK === 'opp' ? (() => { const k = _fbpOppInfo(r); return k ? k.rank : -Infinity; })()
       : SK === 'vault' ? (() => { const ev = _displayEv(r); if (ev == null) return -Infinity; return _displayCaution(r) ? Math.min(ev, 0) : ev; })()
       : SK === 'grade' ? (() => { const dg = _displayGradeOf(r); if (!dg) return -Infinity; return ({ A: 4, B: 3, C: 2, D: 1, F: 0 }[dg.letter] ?? 0) + dg.padj; })()
       : SK === 'sim' ? (() => { const c = _vaultCache[propKey(r)]; if (!c || c.over == null || c.under == null) return -Infinity; return displaySide(r) === 'over' ? c.over : c.under; })()
       : (r.fe.ev ?? -Infinity);
     rows.sort((a, b) => SK === 'name' ? SD * sv(a).localeCompare(sv(b)) : SD * (sv(a) - sv(b)));
-    // Persistent panel: always keep a player selected so the chart stays up.
-    // Default to the top edge; when the selection is filtered/sorted away (or the
-    // board market changed), fall back to the new top row and reset the panel's
-    // prop to the board market.
-    // A Best Bets tap features a player without filtering the board — it drops a
-    // name here (not a full prop key, which needs the row's id). Resolve it to a
-    // real selection now that the rows exist, then let the fallback logic below
-    // keep or replace it. Cleared whether or not it matched so a stale name can't
-    // linger across position/market changes.
+
     if (ebPendSel) {
       const want = _nn(ebPendSel), hit = rows.find(r => _nn(r.name) === want);
       if (hit) { ebSel = propKey(hit); ebDetailMkt = hit.market; ebInit = true; }
       ebPendSel = null;
     }
-    // Accordion: the board opens collapsed — nothing auto-featured. A selection
-    // only survives while its row is still on the board (a Best Bets tap seeds
-    // ebSel above); once filtered/sorted away it closes rather than jumping to top.
     if (!ebInit) ebInit = true;
     if (ebSel != null && !rows.some(r => propKey(r) === ebSel)) ebSel = null;
     if (!ebDetailMkt) ebDetailMkt = curMarket;
-    // Model Lean = projection − line, meaningful only when both are the same
-    // timeframe. In preseason the props are preseason-game lines while the
-    // projection is full-season weekly, so the lean is apples-to-oranges — hide
-    // it entirely rather than show misleading numbers. Lights up in-season.
-    const seasonReg = !/^pre/i.test(MODEL.season_type || '');
-    const anyLean = seasonReg && rows.some(r => r.proj != null && r.line != null);
-    const car = k => ebSort.key === k ? '<span class="ebs-c">' + (ebSort.dir < 0 ? ' ▼' : ' ▲') + '</span>' : '';
-    const SC = (label, key, cls) => '<th class="ebs' + (cls ? ' ' + cls : '') + (ebSort.key === key ? ' on' : '') + '" data-sk="' + key + '">' + label + car(key) + '</th>';
-    // Column count for the inline detail row's colspan. SpariEdge-slim table:
-    // star · player · grade · line(+side) · vault proj · edge · sim · L5/L10/L20/SZN.
-    // O/U, best price and opp rank moved into the expanded meta-card strip.
-    const nCols = 12;
-    // Outlier-exact hit-rate table: player+prop, line, best price (book chip),
-    // Vault proj, model edge, IP%, opp rank, and the L5/L10/L20/SZN heat columns.
-    const SH = (label, key, cls, title) => '<th class="s' + (cls ? ' ' + cls : '') + (ebSort.key === key ? ' on' : '') + '" data-sk="' + key + '"' + (title ? ' title="' + title + '"' : '') + '>' + label + car(key) + '</th>';
-    const head = '<thead><tr>'
-      + '<th class="c-star"></th>'
-      + SH('Player &amp; prop', 'name', 'l')
-      + SH('Grade', 'grade', '', 'Vault’s A–F grade on the pick: how strongly the model favors this side')
-      + SH('Line', 'line')
-      + '<th title="Vault’s own per-game projection">Vault proj</th>'
-      + SH('+EV', 'vault', '', 'Vault’s expected value: its win chance for this pick at the best price among your books')
-      + SH('Mkt EV', 'ev', '', 'Market EV: the best price vs the no-vig consensus of the books, no model involved. On pick’em apps this is just the juice.')
-      + SH('Win %', 'sim', '', 'Vault’s own calibrated chance this pick hits — the model’s probability, not the book’s')
-      + SH('L5', 'hit', 'hw')
-      + '<th class="hw">L10</th><th class="hw">L20</th><th class="hw">SZN</th>'
-      + '</tr></thead>';
-    const body = rows.map((r, i) => {
-      const pf = resolvePick(r), init = r.name.split(' ').map(w => w[0]).slice(0, 2).join('');
-      const on = watch.has(propKey(r)), k = propKey(r);
-      const isOpen = k === ebSel;
-      const rcol = POS_COLOR[r.pos] || col;   // colour by the row's own position (a search mixes positions)
-      const sub = (r.marketLabel || m.short || m.label || '') + ' · ' + (r.team || '') + ' ' + (r.ha === 'home' ? 'vs' : '@') + ' ' + (r.opp || '');
-      const hitCell = w => '<td class="eb-hit" data-hitk="' + k + '" data-hw="' + w + '"><span class="mut">·</span></td>';
-      const tr = '<tr class="pr' + (isOpen ? ' sel' : '') + '" data-k="' + k + '">'
-        + '<td class="c-star"><button class="eb-star ' + (on ? 'on' : '') + '" data-w="' + k + '">' + (on ? '★' : '☆') + '</button></td>'
-        + '<td class="c-player"><div class="bx-pl"><div class="bx-facewrap"><span class="bt-hs bx-face" data-hs="' + (r.headshot || '') + '" style="color:' + rcol + '">' + init + '</span><span class="bx-posbadge" style="background:' + rcol + '">' + r.pos + '</span></div>'
-        + '<div><div class="bx-pn">' + r.name + injBadge(r) + '</div><div class="bx-pg">' + sub + '</div></div></div></td>'
-        + '<td data-gradek="' + k + '">' + gradeColCell(r) + '</td>'
-        + '<td class="c-line"><div class="bx-linecell">'
-        +   '<span class="bx-lc-side">'
-        +     (pf.pickem ? '<span class="bx-side pick">PICK</span>' : '<span class="bx-side ' + pf.side + '">' + (pf.side === 'over' ? 'Over' : 'Under') + '</span>')
-        +     (pf.vaultLed ? '<span class="eb-vled" title="Vault-led — no market price edge, but Vault’s projection strongly favors this side">V</span>' : '')
+
+    const show = rows.slice(0, fbpLimit);
+    _fbpShownRows = show;
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const nWatch = allLive.filter(r => watch.has(propKey(r))).length;
+
+    // Preserve horizontal scroll across strips + search focus
+    const prevRoot = _pvInner().querySelector('.fbp');
+    const prevScroll = {};
+    if (prevRoot) {
+      ['.fbp-tw', '.fbp-tabs', '.fbp-games', '.fbp-tool'].forEach(sel => {
+        const el = prevRoot.querySelector(sel);
+        if (el) prevScroll[sel] = el.scrollLeft;
+      });
+    }
+    const wasSearchFocused = document.activeElement && document.activeElement.id === 'fbp-q';
+    const selStart = wasSearchFocused ? document.activeElement.selectionStart : null;
+
+    // Build Game Strip grouped by day in Eastern Time (matches NFL broadcast schedule & NBA board)
+    const games = (MODEL.games || []).slice().sort((a, b) => (Date.parse(a.commence || '') || Infinity) - (Date.parse(b.commence || '') || Infinity));
+    const fmtDay = iso => { const d = iso ? new Date(iso) : null; return (d && !isNaN(d)) ? d.toLocaleDateString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'numeric', day: 'numeric' }) : ''; };
+    const fmtTime = iso => { const d = iso ? new Date(iso) : null; return (d && !isNaN(d)) ? d.toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).replace(/\s?(AM|PM)$/i, m => m.trim().toLowerCase()[0]) + ' ET' : ''; };
+    const FBP_PROP_SHORT = {
+      pass_yd: 'Pass Yds', pass_td: 'Pass TD', pass_cmp: 'Cmp', pass_att: 'Pass Att', pass_int: 'INT',
+      pass_rush_yd: 'Pa+Ru Yds', long_pass: 'Lng Pass', rush_yd: 'Rush Yds', rush_td: 'Rush TD',
+      rush_att: 'Rush Att', long_rush: 'Lng Rush', rec: 'Rec', rec_yd: 'Rec Yds', rec_td: 'Rec TD',
+      rush_rec_yd: 'Ru+Rec', rush_rec_td: 'Ru+Rec TD', long_rec: 'Lng Rec', anytime_td: 'ATD',
+      fg_made: 'FG Made', kick_pts: 'Kick Pts', sacks: 'Sacks', tackles: 'Tackles',
+    };
+    let lastDay = '';
+    const allGamesOn = !fltGames || !fltGames.size;
+    const gamesHtml = '<button type="button" class="' + (allGamesOn ? 'on' : '') + '" data-fbpgame="all" aria-pressed="' + allGamesOn + '"><b>All games</b></button>'
+      + games.map(g => {
+        const gk = g.away + ' @ ' + g.home;
+        const on = !!(fltGames && fltGames.has(gk));
+        const d = fmtDay(g.commence), dayTag = (d && d !== lastDay) ? '<span class="day">' + esc(d) + '</span>' : '';
+        if (d) lastDay = d;
+        const sp = g.spread && g.spread.cons && g.spread.cons.home != null ? g.home + ' ' + sline(round05(g.spread.cons.home)) : '';
+        const tot = g.total && g.total.cons != null ? String(g.total.cons) : '';
+        const meta = [sp, tot].filter(Boolean).join(' · ');
+        return dayTag + '<button type="button" class="' + (on ? 'on' : '') + '" data-fbpgame="' + esc(gk) + '" aria-pressed="' + on + '">'
+          + '<b><span class="bt-logo" data-logo="' + esc(g.away) + '"></span>' + esc(g.away) + '</b>'
+          + '<b><span class="bt-logo" data-logo="' + esc(g.home) + '"></span>' + esc(g.home) + '</b>'
+          + '<small>' + esc(fmtTime(g.commence) || g.slot || '') + (meta ? '<br>' + esc(meta) : '') + '</small></button>';
+      }).join('');
+
+    // Build active filter chips
+    const chips = [];
+    if (curPos !== 'ALL') chips.push(['pos', 'Pos: ' + curPos]);
+    if (ouFilter !== 'all') chips.push(['side', ouFilter === 'over' ? 'Over only' : 'Under only']);
+    if (fltGames && fltGames.size) chips.push(['games', fltGames.size === 1 ? [...fltGames][0] : fltGames.size + ' games']);
+    if (fltStrong) chips.push(['strong', 'Preset: Strong +EV']);
+    if (fltEv) chips.push(['ev', '+EV only']);
+    if (fltFade) chips.push(['fade', 'Fade team lean']);
+    if (mineOnly) chips.push(['mine', 'My Players']);
+    if (fltGrade > 0) chips.push(['grade', 'Grade ' + (['', 'D+', 'C+', 'B+', 'A'][fltGrade] || '')]);
+    if (fltBooks) chips.push(['books', fltBooks.size === 1 ? [...fltBooks][0] : fltBooks.size + ' books']);
+    if (_trendActive()) chips.push(['trend', 'L10 ' + fltTrendMin + '–' + fltTrendMax + '%']);
+    if (fltWatch) chips.push(['watch', 'Watching']);
+    if (searching) chips.push(['q', '“' + searchQ.trim() + '”']);
+
+    // Build toolbar dropdown buttons
+    const menuBtn = (k, lbl, val) => '<button type="button" class="fbp-btn fm" data-fbpmenu="' + k + '" aria-haspopup="menu" aria-expanded="false"><span>' + lbl + '</span><b><u>' + esc(val) + '</u>' + FBP_IC.chev + '</b></button>';
+    const curSortLbl = (FBP_SORTS.find(z => z[0] === ebSort.key) || ['', 'Mkt EV'])[1];
+    const curSideLbl = (FBP_SIDES.find(z => z[0] === ouFilter) || ['', 'Over / Under'])[1];
+    const curPosLbl = (FBP_POSITIONS.find(z => z[0] === curPos) || ['', 'All pos'])[1];
+    const curPreId = _fbpCurPreset();
+    const curPreLbl = (FBP_PRESETS.find(z => z[0] === curPreId) || ['', 'None'])[1];
+    const nDrawerF = (fltBooks ? 1 : 0) + (fltGrade > 0 ? 1 : 0) + (_trendActive() ? 1 : 0) + (fltEv ? 1 : 0) + (fltStrong ? 1 : 0) + (fltFade ? 1 : 0) + (fairMode === 'sharp' ? 1 : 0);
+
+    // Table columns (15 columns, crisp fit on desktop without awkward side-scroll)
+    const COLS = [
+      ['name', 'Player', 'stk1'],
+      ['', 'Prop', ''],
+      ['line', 'Line', 'r'],
+      ['best', 'Best odds', ''],
+      ['lean', 'Vault proj', 'r v'],
+      ['sim', 'Win %', 'r v'],
+      ['vault', '+EV', 'r v'],
+      ['', 'Last 10', 'm'],
+      ['grade', 'Grade', 'm'],
+      ['opp', 'Opp rank', 'm'],
+      ['l5', 'L5', 'm'],
+      ['hit', 'L10', 'm'],
+      ['l20', 'L20', 'm'],
+      ['szn', 'SZN', 'm'],
+    ];
+    const headHtml = '<div class="fbp-th"><span class="stk0"></span>'
+      + COLS.map(([k, lbl, cls]) => k
+        ? '<button type="button" class="' + cls + (ebSort.key === k ? ' on' : '') + '" data-fbpsort="' + k + '">' + lbl + (ebSort.key === k ? '<i>' + (ebSort.dir > 0 ? '▲' : '▼') + '</i>' : '') + '</button>'
+        : '<span class="' + cls + '">' + lbl + '</span>'
+      ).join('') + '</div>';
+
+    // Lookup game kickoff time per matchup
+    const gameTimeMap = {};
+    games.forEach(g => { gameTimeMap[g.away + ' @ ' + g.home] = fmtTime(g.commence) || g.slot || ''; });
+
+    const rowHtml = r => {
+      const pf = resolvePick(r), k = propKey(r), side = displaySide(r);
+      const on = watch.has(k), open = k === ebSel;
+      const init = r.name.split(' ').map(w => w[0]).slice(0, 2).join('');
+      const rcol = POS_COLOR[r.pos] || 'var(--bt-accent2)';
+      const gk = ebGameKey(r), tmTime = gameTimeMap[gk] || fmtTime(r.commence) || '';
+      const who = (r.pos ? r.pos + ' · ' : '') + (r.team || '') + (r.opp ? (r.ha === 'home' ? ' vs ' : ' @ ') + r.opp : '') + (tmTime ? ' · ' + tmTime : '');
+      const sideTag = pf.pickem
+        ? '<span class="fbp-tag s">Pick</span>'
+        : '<span class="fbp-tag s ' + (side === 'over' ? 'g' : 'x') + '">' + (side === 'over' ? 'Over' : 'Under') + '</span>';
+      const mkFull = r.marketLabel || r.marketShort || r.market;
+      const mkLbl = FBP_PROP_SHORT[r.market] || mkFull;
+      const bestCell = pf.bestPrice != null
+        ? '<span class="fbp-od">' + bookChip(pf.bestBook) + '<span>' + fb.fmtOdds(pf.bestPrice) + '</span>' + nBooksTag(r) + '</span>'
+        : '<span class="fbp-dim">—</span>';
+      const dk = k + '|' + side, hc = _hitDetailCache[dk];
+      const spkHtml = hc ? _fbpSparkHtml(hc.gl, hc.line, side) : '<span class="fbp-dim">·</span>';
+      const hitCell = w => '<span class="m h" data-hitk="' + esc(k) + '" data-hw="' + w + '">' + (hc ? _fbpHitHtml(hc.heat && hc.heat[w], w) : '<span class="fbp-hc na">·</span>') + '</span>';
+      const mHitCell = w => '<span><small>' + w + '</small><span data-hitk="' + esc(k) + '" data-hw="' + w + '">' + (hc ? _fbpHitHtml(hc.heat && hc.heat[w], w) : '<span class="fbp-hc na">·</span>') + '</span></span>';
+      const faceHtml = '<span class="fbp-face"><span class="bt-hs" data-hs="' + esc(r.headshot || '') + '" style="color:' + rcol + '">' + esc(init) + '</span>'
+        + (r.team ? '<span class="lo"><span class="bt-logo" data-logo="' + esc(r.team) + '"></span></span>' : '') + '</span>';
+      const projH = _fbpProjHtml(r), fairH = _fbpFairHtml(r), edgeH = _fbpEdgeHtml(r), grH = _fbpGradeHtml(r), oppH = _fbpOppTag(r);
+      const mev = (r.fe && !r.fe.pickem && r.fe.sides && r.fe.sides[side]) ? r.fe.sides[side].ev : null;
+
+      return '<article class="fbp-row' + (open ? ' open' : '') + '" data-k="' + esc(k) + '">'
+        + '<div class="fbp-tr">'
+        +   '<span class="stk0"><button type="button" class="star" data-fbpstar="' + esc(k) + '" aria-pressed="' + on + '" title="' + (on ? 'Watching' : 'Watch this prop') + '">' + FBP_IC.star + '</button></span>'
+        +   '<button type="button" class="stk1 pl" data-open="1" aria-expanded="' + open + '">' + faceHtml
+        +     '<span class="nm"><b><span>' + esc(r.name) + '</span>' + injBadge(r) + '</b><small>' + esc(who) + '</small></span>'
+        +     '<span class="cv">' + FBP_IC.chev + '</span></button>'
+        +   '<span class="fbp-pr">' + sideTag + '<span title="' + esc(mkFull) + '">' + esc(mkLbl) + '</span></span>'
+        +   '<span class="r" style="font-family:var(--bt-mono);font-weight:600">' + (r.line != null ? r.line : '—') + '</span>'
+        +   '<span>' + bestCell + '</span>'
+        +   '<span class="r" data-vpk="' + esc(k) + '">' + projH + '</span>'
+        +   '<span class="r" data-simk="' + esc(k) + '">' + fairH + '</span>'
+        +   '<span class="r" data-edgek="' + esc(k) + '">' + edgeH + '</span>'
+        +   '<span class="m" data-fbpspk="' + esc(k) + '">' + spkHtml + '</span>'
+        +   '<span class="m" data-gradek="' + esc(k) + '">' + grH + '</span>'
+        +   '<span class="m">' + oppH + '</span>'
+        +   hitCell('L5') + hitCell('L10') + hitCell('L20') + hitCell('SZN')
+        + '</div>'
+        + '<button type="button" class="fbp-crd" data-open="1" aria-expanded="' + open + '">'
+        +   '<span class="c1">' + faceHtml + '<span class="nm"><b><span>' + esc(r.name) + '</span>' + injBadge(r) + (on ? '<span class="ws">★</span>' : '') + '</b><small>' + esc(who) + '</small></span><span data-edgek="' + esc(k) + '">' + edgeH + '</span></span>'
+        +   '<span class="c2"><span class="fbp-pr">' + sideTag + '<strong>' + (r.line != null ? r.line : '') + '</strong> ' + esc(mkLbl) + '</span>' + bestCell + '</span>'
+        +   '<span class="c3">'
+        +     '<span><small>Proj</small><b data-vpk="' + esc(k) + '">' + projH + '</b></span>'
+        +     '<span><small>Win %</small><b data-simk="' + esc(k) + '">' + fairH + '</b></span>'
+        +     '<span><small>Grade</small><b data-gradek="' + esc(k) + '">' + grH + '</b></span>'
+        +     '<span><small>Mkt EV</small><b>' + (mev != null ? ((mev > 0 ? '+' : '') + mev + '%') : '—') + '</b></span>'
+        +     '<span><small>Opp</small><b>' + oppH + '</b></span>'
         +   '</span>'
-        +   '<span class="bx-line">' + (r.line != null ? r.line : '') + '</span>'
-        + '</div></td>'
-        + '<td data-vpk="' + k + '">' + projNumCell(r) + '</td>'
-        + '<td data-edgek="' + k + '">' + edgeChipHTML(r) + '</td>'
-        + '<td class="eb-evc">' + mktEvCellHTML(r) + '</td>'
-        + '<td class="eb-simc" data-simk="' + k + '">' + simCellHTML(r) + '</td>'
-        + hitCell('L5') + hitCell('L10') + hitCell('L20') + hitCell('SZN') + '</tr>';
-      // The detail is now a persistent panel above the table (not an accordion),
-      // so a row only highlights — it doesn't inject its own drawer.
-      return tr;
-    }).join('');
-    // Mobile: the dense table doesn't work on a phone, so each prop is a stacked
-    // CARD (Outlier-style) — player + prop up top, O/U · line · best price, then a
-    // compact stat row and the L5–SZN hit chips. Same data-attrs so the async
-    // fills (ebFillHits / ebFillVaultCol) target these cells too.
-    const mbody = isMobile() ? rows.map(r => {
-      const pf = resolvePick(r), init = r.name.split(' ').map(w => w[0]).slice(0, 2).join('');
-      const on = watch.has(propKey(r)), k = propKey(r), isOpen = k === ebSel;
-      const rcol = POS_COLOR[r.pos] || col;   // colour by the row's own position (a search mixes positions)
-      const sub = (r.marketLabel || m.short || m.label || '') + ' · ' + (r.team || '') + ' ' + (r.ha === 'home' ? 'vs' : '@') + ' ' + (r.opp || '');
-      const stat = (lab, inner, attr) => '<div class="mc-stat"><span>' + lab + '</span><b' + (attr || '') + '>' + inner + '</b></div>';
-      const hit = w => '<div class="mc-hit"><span class="mc-hl">' + w + '</span><span class="eb-hit" data-hitk="' + k + '" data-hw="' + w + '"><span class="mut">·</span></span></div>';
-      return '<div class="bx-mcard pr' + (isOpen ? ' sel' : '') + '" data-k="' + k + '">'
-        + '<div class="mc-top"><div class="bx-facewrap"><span class="bt-hs bx-face" data-hs="' + (r.headshot || '') + '" style="color:' + rcol + '">' + init + '</span><span class="bx-posbadge" style="background:' + rcol + '">' + r.pos + '</span></div>'
-        + '<div class="mc-id"><div class="bx-pn">' + r.name + injBadge(r) + '</div><div class="bx-pg">' + sub + '</div></div>'
-        + '<button class="eb-star ' + (on ? 'on' : '') + '" data-w="' + k + '">' + (on ? '★' : '☆') + '</button></div>'
-        + '<div class="mc-line">' + (pf.pickem ? '<span class="bx-side pick">PICK</span>' : '<span class="bx-side ' + pf.side + '">' + (pf.side === 'over' ? 'Over' : 'Under') + '</span>') + '<span class="bx-line">' + (r.line != null ? r.line : '') + '</span>' + (pf.vaultLed ? '<span class="eb-vled">V</span>' : '') + '<span class="mc-best"><span class="bx-px">' + fb.fmtOdds(pf.bestPrice) + bookChip(pf.bestBook) + nBooksTag(r) + '</span></span></div>'
-        + '<div class="mc-stats">' + stat('Grade', gradeColCell(r), ' data-gradek="' + k + '"') + stat('Proj', projNumCell(r), ' data-vpk="' + k + '"') + stat('+EV', edgeChipHTML(r), ' data-edgek="' + k + '"') + stat('Win', simCellHTML(r), ' data-simk="' + k + '"') + stat('Opp', oppRankCell(r)) + '</div>'
-        + '<div class="mc-hits">' + hit('L5') + hit('L10') + hit('L20') + hit('SZN') + '</div>'
-        + '</div>';
-    }).join('') : '';
-    // Outlier-idiom rows: bold name + prop, best-price pill, save, then the
-    // green/red streak sparkline + L10 hit rate (async-filled by bxoFillSparks).
-    const mbodyBxo = (isMobile() && bxoMobile) ? rows.map(r => {
-      const pf = resolvePick(r), k = propKey(r), on = watch.has(k), isOpen = k === ebSel;
-      const sideTxt = pf.pickem ? 'O/U' : (pf.side === 'over' ? 'Over' : 'Under');
-      // Match the approved mock: full prop text (market + side + line) and a
-      // number-only odds pill (no book chip).
-      const propTxt = (r.marketLabel || m.short || m.label || '') + ' ' + sideTxt + (r.line != null ? ' ' + r.line : '');
-      const vled = pf.vaultLed ? ' <span class="eb-vled" title="Vault-led — Vault’s projection favors this side with no book price edge">V</span>' : '';
-      return '<div class="bxo-prop pr' + (isOpen ? ' sel' : '') + '" data-k="' + k + '">'
-        + '<div class="bxo-ptop"><div class="bxo-pn"><b>' + r.name + '</b>' + injBadge(r) + ' - ' + propTxt + vled + '</div>'
-        + '<span class="bxo-odd">' + fb.fmtOdds(pf.bestPrice) + '</span>'
-        + '<button class="eb-star bxo-save ' + (on ? 'on' : '') + '" data-w="' + k + '" title="Save">' + BXO_SAVE + '</button></div>'
-        + '<div class="bxo-spk"><span class="bxo-hgl"><i></i><i></i><i></i></span><span class="bxo-vd"></span>'
-        + '<span class="bxo-spark" data-sparkk="' + k + '"></span>'
-        + '<span class="bxo-rate" data-ratek="' + k + '"><span class="mut">·</span></span></div>'
-        + '</div>';
-    }).join('') : '';
-    const SORTLBL = { name: 'player', line: 'line', edge: 'edge', ev: 'Mkt EV', best: 'best price', lean: 'lean', hit: 'hit rate', vault: '+EV', grade: 'Vault grade', sim: 'Win %' };
-    const anyVaultLed = rows.some(r => { const p = resolvePick(r); return p && p.vaultLed; });
-    const cn = rows.length + ' · sorted by ' + (SORTLBL[ebSort.key] || 'Mkt EV') + (ebSort.dir < 0 ? ' ↓' : ' ↑')
-      + (anyVaultLed ? ' · <span title="No market price edge on this line, so the pick follows Vault’s projection instead of the book"><b style="color:var(--bt-accent2)">V</b> = Vault-led</span>' : '')
-      + (fairMode === 'sharp' ? ' · <span title="Fair prices come from sharp books only (change in Filters)">fair: sharp books</span>' : '')
-      + (() => { const b = _agoTxt(MODEL.generated), a = _agoTxt((MODEL.meta || {}).props_pp_generated); return b ? ' · <span title="Sportsbook prices refresh hourly in game windows, daily otherwise. Pick’em apps refresh hourly.">books ' + b + (a && a !== b ? ', pick’em ' + a : '') + '</span>' : ''; })();
-    const boardTitle = searching ? 'Search · “' + searchQ.trim() + '”' : (curPos === 'ALL' ? ('Edges · All' + (curMarket && (m.short || m.label) ? ' · ' + (m.short || m.label) : ' props')) : 'Edges · ' + curPos + ' ' + (m.short || m.label || ''));
-    const useBxo = isMobile() && bxoMobile;
-    if (useBxo) {
-      // No matchup band: the board is edge-ranked across many games, so a single
-      // game's teams up top would misleadingly imply every row is that game.
-      _pvInner().innerHTML = '<div class="bxo">' + bxoBandHTML('Player props', '')
-        + '<div id="eb-rows">' + mbodyBxo + '</div></div>';
-      bxoFillSparks(rows);
-    } else {
-      _pvInner().innerHTML = '<div class="eb-wrap">'
-        + '<div class="eb-board"><div class="eb-bh"><div><div class="eb-t">' + boardTitle + '</div><div class="eb-cn">' + cn + '</div></div>'
-        + '<div class="eb-bh-r"></div></div>'
-        + '<div class="bx-hint"><svg fill="none" stroke="var(--bt-accent2)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 8h.01M11 12h1v4h1"/></svg> <b>Grade</b>, <b>Vault proj</b>, <b>+EV</b> and <b>Win %</b> come from Vault’s own player model, not the books. <b>Mkt EV</b> uses book prices only. <b>L5–SZN</b> are real hit rates against the line shown. Click any player for the full breakdown — the opponent’s defense, best price and every book’s line.</div>'
-        + (isMobile()
-            ? '<div id="eb-rows" class="bx-mprops">' + mbody + '</div>'
-            : '<div class="eb-tscroll bx-pscroll"><table class="bx-pt">' + head + '<tbody id="eb-rows">' + body + '</tbody></table></div>')
-        + '</div></div>';
+        +   '<span class="c4">' + mHitCell('L5') + mHitCell('L10') + mHitCell('L20') + mHitCell('SZN') + '</span>'
+        + '</button>'
+        + '</article>';
+    };
+
+    // 5-cell bottom summary stats
+    const nPosEv = rows.filter(r => { const ev = _displayEv(r); return ev != null && ev > 0 && !_displayCaution(r); }).length;
+    const nAB = rows.filter(r => { const dg = _displayGradeOf(r); return dg && (dg.letter === 'A' || dg.letter === 'B'); }).length;
+    const nStrong = rows.filter(r => { const ev = _displayEv(r), dg = _displayGradeOf(r); return ev != null && ev >= 20 && dg && (dg.letter === 'A' || dg.letter === 'B') && !_displayCaution(r); }).length;
+
+    const emptyHtml = '<div class="fbp-none">'
+      + (!allLive.length ? 'No live player props posted on the board yet.'
+        : fltWatch && !nWatch ? 'Nothing on your watch list yet. Tap a star to watch any prop.'
+        : 'No props match these filters.')
+      + (_ebFiltersActive() ? '<br><button type="button" class="fbp-btn" data-fbpreset="1">Clear filters</button>' : '')
+      + '</div>';
+
+    _pvInner().innerHTML = '<div class="fbp">'
+      + '<div class="fbp-tabs" role="tablist" aria-label="Prop market">'
+      +   statsOn.map(([k, lbl]) => '<button type="button" role="tab" class="' + (curMarket === k ? 'on' : '') + '" data-fbpstat="' + esc(k) + '" aria-selected="' + (curMarket === k) + '">' + esc(lbl) + '</button>').join('')
+      +   '<i class="ul" aria-hidden="true"></i></div>'
+      + '<div class="fbp-games" role="group" aria-label="NFL games">' + gamesHtml + '</div>'
+      + '<div class="fbp-tool">'
+      +   '<div>'
+      +     menuBtn('sort', 'Sort', curSortLbl)
+      +     menuBtn('side', 'Side', curSideLbl)
+      +     menuBtn('pos', 'Pos', curPosLbl)
+      +     menuBtn('preset', 'Preset', curPreLbl)
+      +     '<label class="fbp-find">' + FBP_IC.find + '<input id="fbp-q" type="search" placeholder="Find a player" autocomplete="off" value="' + esc(searchQ) + '" aria-label="Find a player"><kbd aria-hidden="true">/</kbd></label>'
+      +   '</div>'
+      +   '<div>'
+      +     '<button type="button" class="fbp-btn wt" data-fbpwatch="1" aria-pressed="' + fltWatch + '" title="Show only watched props">' + FBP_IC.star + 'Watching' + (nWatch ? ' ' + nWatch : '') + '</button>'
+      +     '<button type="button" class="fbp-btn" data-fbprecord="1" title="View settled prop & game track record">Track Record</button>'
+      +     '<button type="button" class="fbp-btn pri" data-fbpfilters="1">' + FBP_IC.filter + 'Filters' + (nDrawerF ? '<em>' + nDrawerF + '</em>' : '') + '</button>'
+      +   '</div>'
+      + '</div>'
+      + (chips.length ? '<div class="fbp-chips">' + chips.map(([k, l]) => '<button type="button" data-fbpclr="' + esc(k) + '">' + esc(l) + ' <span aria-hidden="true">✕</span></button>').join('') + (chips.length > 1 ? '<button type="button" class="clr" data-fbpreset="1">Clear all</button>' : '') + '</div>' : '')
+      + '<div class="fbp-tw"><div class="fbp-tb">'
+      +   headHtml
+      +   (show.length ? show.map(rowHtml).join('') : emptyHtml)
+      +   (rows.length > fbpLimit ? '<div class="fbp-more"><button type="button" class="fbp-btn" data-fbpmore="1">Show ' + Math.min(80, rows.length - fbpLimit) + ' more (' + (rows.length - fbpLimit) + ' remaining)</button></div>' : '')
+      + '</div></div>'
+      + '<div class="fbp-ft">'
+      +   '<div><b>' + rows.length.toLocaleString() + '</b>of ' + allLive.length.toLocaleString() + ' props in view</div>'
+      +   '<div><b>' + nPosEv.toLocaleString() + '</b>with positive +EV</div>'
+      +   '<div><b>' + nAB.toLocaleString() + '</b>graded A or B</div>'
+      +   '<div><b>' + nStrong.toLocaleString() + '</b>strong +EV (20%+)</div>'
+      +   '<div><b>' + nWatch.toLocaleString() + '</b>watching</div>'
+      + '</div>'
+      + '</div>';
+
+    // Restore horizontal scroll positions & search input focus
+    const newRoot = _pvInner().querySelector('.fbp');
+    if (newRoot) {
+      Object.entries(prevScroll).forEach(([sel, sl]) => {
+        const el = newRoot.querySelector(sel);
+        if (el && sl) el.scrollLeft = sl;
+      });
     }
+    if (wasSearchFocused) {
+      const inp = document.getElementById('fbp-q');
+      if (inp) { inp.focus({ preventScroll: true }); if (selStart != null) try { inp.setSelectionRange(selStart, selStart); } catch (e) {} }
+    }
+
     paintHeadshots('#bt-pv-inner');
-    // Grade-vs select, Filters and My Picks now live in the controls row
-    // (renderFilters); the board render only refreshes their live counts.
+    paintLogos('#bt-pv-inner');
+    _fbpGeo();
     ebUpdateFilterBtn(); ebUpdateMyPicks();
-    // Keep an open drawer's control states in sync after a board re-render.
     if (document.getElementById('eb-drawer') && document.getElementById('eb-drawer').classList.contains('open')) ebBuildDrawer();
-    _pvInner().querySelectorAll('.bx-pt thead th.s').forEach(th => th.onclick = () => { const k = th.dataset.sk; if (ebSort.key === k) ebSort.dir *= -1; else ebSort = { key: k, dir: k === 'name' ? 1 : -1 }; renderPropsBoard(); });
-    const ouh = _pvInner().querySelector('#eb-ouh');
-    if (ouh) ouh.onclick = () => { ouFilter = ouFilter === 'all' ? 'over' : ouFilter === 'over' ? 'under' : 'all'; renderPropsBoard(); };
-    // Click a player to load them into the persistent panel — the chart stays up
-    // and its data swaps. No full table rebuild (smooth + keeps scroll position).
-    _pvInner().querySelectorAll('#eb-rows .pr[data-k]').forEach(tr => tr.onclick = e => {
-      if (e.target.closest('.eb-star')) return;
-      const k = tr.dataset.k;
-      if (isMobile()) {
-        // Phone: tap a card to open its detail INLINE right beneath it (accordion);
-        // tap the open card again to collapse. One detail open at a time.
-        const existing = _pvInner().querySelector('.eb-mfeat');
-        const wasThis = existing && existing.previousElementSibling === tr;
-        if (existing) existing.remove();
-        _pvInner().querySelectorAll('#eb-rows .pr').forEach(x => x.classList.remove('sel'));
-        if (wasThis) { ebSel = null; return; }
-        // Open the market of the row that was TAPPED. A name search lists every
-        // market for the player, so curMarket (the position's tab) would open
-        // Pass Yds when you tapped Pass Completions.
-        const sr = rows.find(r => propKey(r) === k);
-        ebSel = k; ebDetailMkt = sr ? sr.market : curMarket; tr.classList.add('sel');
-        const d = document.createElement('div'); d.className = 'eb-mfeat'; d.innerHTML = '<div class="eb-feat" id="eb-feat"></div>';
-        tr.after(d);
-        if (sr) renderPropDetail(playerRowFor(sr, ebDetailMkt));
-        d.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        return;
-      }
-      // Desktop: accordion — open the clicked row's detail inline underneath;
-      // click the open row again to collapse. One detail open at a time.
-      const existingD = _pvInner().querySelector('tr.eb-drow');
-      const wasThisD = existingD && existingD.previousElementSibling === tr;
-      if (existingD) existingD.remove();
-      _pvInner().querySelectorAll('#eb-rows .pr').forEach(x => x.classList.remove('sel', 'exp'));
-      if (wasThisD) { ebSel = null; return; }
-      const sr = rows.find(r => propKey(r) === k);   // open the clicked row's own market (search spans markets)
-      ebSel = k; ebDetailMkt = sr ? sr.market : curMarket; tr.classList.add('sel', 'exp');
-      const drow = document.createElement('tr'); drow.className = 'eb-drow';
-      drow.innerHTML = '<td colspan="' + nCols + '"><div class="eb-feat" id="eb-feat"></div></td>';
-      tr.after(drow);
-      if (sr) renderPropDetail(playerRowFor(sr, ebDetailMkt));
-      drow.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
-    _pvInner().querySelectorAll('.eb-star').forEach(b => b.onclick = e => { e.stopPropagation(); const k = b.dataset.w; watch.has(k) ? watch.delete(k) : watch.add(k); _watchSave(); renderPropsBoard(); });
-    // Desktop accordion: after a table rebuild (sort / filter / Best Bets feature),
-    // re-open the selected row's detail inline so the panel survives the re-render.
-    if (!isMobile() && ebSel) {
-      const selTr = _pvInner().querySelector('#eb-rows .pr.sel');
-      const sr = rows.find(r => propKey(r) === ebSel);
-      if (selTr && sr && !(selTr.nextElementSibling && selTr.nextElementSibling.classList.contains('eb-drow'))) {
-        selTr.classList.add('exp');
-        const drow = document.createElement('tr'); drow.className = 'eb-drow';
-        drow.innerHTML = '<td colspan="' + nCols + '"><div class="eb-feat" id="eb-feat"></div></td>';
-        selTr.after(drow);
-        renderPropDetail(playerRowFor(sr, ebDetailMkt));
-      }
+
+    // Wire interactions
+    const root = _pvInner().querySelector('.fbp');
+    if (root) {
+      root.querySelectorAll('[data-fbpstat]').forEach(b => b.onclick = () => {
+        const mk = b.dataset.fbpstat;
+        curMarket = mk;
+        if (mk && curPos !== 'ALL') {
+          const mkObj = fb.MARKET_BY_KEY[mk];
+          if (mkObj && !mkObj.pos.includes(curPos)) curPos = 'ALL';
+        }
+        fbpLimit = 80; ebSel = null;
+        renderPropsBoard();
+      });
+      root.querySelectorAll('[data-fbpgame]').forEach(b => b.onclick = () => {
+        const g = b.dataset.fbpgame;
+        if (g === 'all') fltGames = null;
+        else if (fltGames && fltGames.size === 1 && fltGames.has(g)) fltGames = null;
+        else fltGames = new Set([g]);
+        fbpLimit = 80;
+        renderPropsBoard();
+      });
+      root.querySelectorAll('[data-fbpmenu]').forEach(b => b.onclick = e => { e.stopPropagation(); _fbpOpenMenu(b); });
+      const wb = root.querySelector('[data-fbpwatch]');
+      if (wb) wb.onclick = () => { fltWatch = !fltWatch; fbpLimit = 80; renderPropsBoard(); };
+      const rb = root.querySelector('[data-fbprecord]');
+      if (rb) rb.onclick = () => { propsView = 'results'; renderPropsBoard(); };
+      const fbBtn = root.querySelector('[data-fbpfilters]');
+      if (fbBtn) fbBtn.onclick = () => ebOpenDrawer();
+      const qInp = root.querySelector('#fbp-q');
+      if (qInp) qInp.oninput = () => {
+        searchQ = qInp.value;
+        clearTimeout(_fbpSearchTimer);
+        _fbpSearchTimer = setTimeout(() => { fbpLimit = 80; renderPropsBoard(); }, 140);
+      };
+      root.querySelectorAll('[data-fbpclr]').forEach(b => b.onclick = () => {
+        const c = b.dataset.fbpclr;
+        if (c === 'pos') curPos = 'ALL';
+        else if (c === 'side') ouFilter = 'all';
+        else if (c === 'games') fltGames = null;
+        else if (c === 'strong') fltStrong = false;
+        else if (c === 'ev') fltEv = false;
+        else if (c === 'fade') fltFade = false;
+        else if (c === 'mine') mineOnly = false;
+        else if (c === 'grade') fltGrade = 0;
+        else if (c === 'books') ebSetBooks(null);
+        else if (c === 'trend') { fltTrendMin = 0; fltTrendMax = 100; }
+        else if (c === 'watch') fltWatch = false;
+        else if (c === 'q') searchQ = '';
+        fbpLimit = 80;
+        renderPropsBoard();
+      });
+      root.querySelectorAll('[data-fbpreset]').forEach(b => b.onclick = () => { ebResetFilters(); renderPropsBoard(); });
+      root.querySelectorAll('[data-fbpsort]').forEach(b => b.onclick = () => {
+        const k = b.dataset.fbpsort;
+        if (ebSort.key === k) ebSort.dir *= -1;
+        else ebSort = { key: k, dir: k === 'name' ? 1 : -1 };
+        renderPropsBoard();
+      });
+      root.querySelectorAll('[data-fbpstar]').forEach(b => b.onclick = e => {
+        e.stopPropagation();
+        const k = b.dataset.fbpstar;
+        watch.has(k) ? watch.delete(k) : watch.add(k);
+        _watchSave();
+        renderPropsBoard();
+      });
+      root.querySelectorAll('.fbp-tr, .fbp-crd').forEach(el => el.onclick = e => {
+        if (e.target.closest('[data-fbpstar]')) return;
+        const rowEl = el.closest('.fbp-row'); if (!rowEl) return;
+        const k = rowEl.dataset.k;
+        if (ebSel === k) { ebSel = null; _fbpSyncOpenRow(false); return; }
+        const sr = show.find(r => propKey(r) === k);
+        ebSel = k; ebDetailMkt = sr ? sr.market : curMarket;
+        _fbpSyncOpenRow(true);
+      });
+      const moreBtn = root.querySelector('[data-fbpmore]');
+      if (moreBtn) moreBtn.onclick = () => { fbpLimit += 80; renderPropsBoard(); };
     }
-    // A Best Bets tap features a row that may be anywhere in the list — bring it
-    // into view (and flag it on mobile, where there's no persistent panel).
+
+    if (ebSel) _fbpSyncOpenRow(false);
     if (ebScrollSel) {
       ebScrollSel = false;
-      const selEl = _pvInner().querySelector('#eb-rows .pr.sel');
+      const selEl = _pvInner().querySelector('.fbp-row.open');
       if (selEl) selEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
-    ebFillHits(rows);      // async hit% into the leaderboard cells
-    ebFillVaultCol(rows);  // async Vault-edge (own projection) into its column
+    ebFillHits(show);
+    ebFillVaultCol(show);
   }
 
   // ── Track Record dashboard ───────────────────────────────────────────────
@@ -53316,13 +53852,130 @@ window.VaultMarketProj = (function () {
     const scriptMult = _scriptMult(r.market, spread);
     return { oppMult, envMult, scriptMult, windMult: _windMult(r), oppRank, teamTotal, spread };
   }
+  // ── nflverse per-market team defense ranks (data/nflverse_team_defense.json) ─
+  // Built from nflverse stats_team_week_{season}.csv (1 = toughest / allows
+  // fewest, 32 = softest / allows most). Drives the NBA-matched Opp Rank column.
+  let _teamDef = null, _teamDefTried = false;
+  const _tdTeam = t => ({ LA: 'LAR', WSH: 'WAS', JAC: 'JAX', LVR: 'LV' }[(t || '').toUpperCase()] || (t || '').toUpperCase());
+  function _loadTeamDef() {
+    if (_teamDef || _teamDefTried) return;
+    _teamDefTried = true;
+    const base = (typeof NFLVERSE_BASE !== 'undefined' && NFLVERSE_BASE) ? NFLVERSE_BASE : '/data';
+    fetch(base + '/nflverse_team_defense.json').then(r => (r.ok ? r.json() : null)).then(j => {
+      _teamDef = j || {};
+      if (view === 'props' && propsView !== 'results') renderPropsBoard();
+    }).catch(() => { _teamDef = {}; });
+  }
+  function _fbpOppInfo(r) {
+    if (!r || !r.opp) return null;
+    if (!_teamDef) _loadTeamDef();
+    const opp = _tdTeam(r.opp);
+    const td = _teamDef && _teamDef[opp];
+    if (td && td.rank && td.rank[r.market] != null) {
+      return { rank: td.rank[r.market], pg: td.pg && td.pg[r.market], games: td.games || 0, opp: r.opp, src: 'nflverse' };
+    }
+    if (!_dvp) loadDvp();
+    const cell = _dvp && _dvp[r.opp] && r.pos && _dvp[r.opp][r.pos];
+    if (cell && cell.rank != null) return { rank: cell.rank, fpa: cell.fpa, opp: r.opp, src: 'dvp' };
+    return null;
+  }
+  function _fbpOppTag(r) {
+    const k = _fbpOppInfo(r);
+    if (!k) return '<span class="fbp-dim">—</span>';
+    const side = displaySide(r);
+    // 1st = toughest (allows fewest), 32nd = softest (allows most).
+    // Favorable for Over = soft (rank >= 23); favorable for Under = tough (rank <= 10).
+    const fav = side === 'under' ? (k.rank <= 10 ? 1 : k.rank >= 23 ? -1 : 0) : (k.rank >= 23 ? 1 : k.rank <= 10 ? -1 : 0);
+    const cls = fav > 0 ? 'g' : fav < 0 ? 'x' : '';
+    const tip = k.src === 'nflverse'
+      ? (k.opp + ' allow ' + (k.pg != null ? k.pg : '—') + ' ' + (r.marketLabel || r.market) + '/game (' + k.games + ' games, nflverse). 1st allows the fewest, 32nd the most.')
+      : (k.opp + ' defense vs ' + r.pos + ' · ' + k.fpa + ' fantasy pts/game (1st = toughest, 32nd = softest)');
+    return '<span class="fbp-tag s ' + cls + '" title="' + tip.replace(/"/g, '&quot;') + '">' + _ord(k.rank) + '<small>' + k.opp + '</small></span>';
+  }
   function oppRankCell(r) {
-    if (!r.opp || !r.pos) return '<span class="mut">—</span>';
-    if (!_dvp) { loadDvp(); return '<span class="mut">·</span>'; }
-    const cell = _dvp[r.opp] && _dvp[r.opp][r.pos];
-    if (!cell || cell.rank == null) return '<span class="mut">—</span>';
-    const rk = cell.rank, bg = rk <= 10 ? 'color-mix(in srgb,var(--bt-green) 80%,transparent)' : rk <= 21 ? 'color-mix(in srgb,var(--bt-gold) 82%,transparent)' : 'color-mix(in srgb,var(--red) 80%,transparent)';
-    return '<span class="bx-opprk" style="background:' + bg + '" title="' + r.opp + ' defense vs ' + r.pos + ' · ' + cell.fpa + ' fantasy pts allowed/game (1 = toughest)">' + _ord(rk) + '</span>';
+    const k = _fbpOppInfo(r);
+    if (!k) return '<span class="mut">—</span>';
+    const rk = k.rank, bg = rk <= 10 ? 'color-mix(in srgb,var(--bt-green) 80%,transparent)' : rk <= 21 ? 'color-mix(in srgb,var(--bt-gold) 82%,transparent)' : 'color-mix(in srgb,var(--red) 80%,transparent)';
+    const tip = k.src === 'nflverse' ? (k.opp + ' allow ' + k.pg + ' ' + (r.marketLabel || r.market) + '/game (1st = toughest)') : (k.opp + ' defense vs ' + r.pos + ' · ' + k.fpa + ' fantasy pts allowed/game (1 = toughest)');
+    return '<span class="bx-opprk" style="background:' + bg + '" title="' + tip.replace(/"/g, '&quot;') + '">' + _ord(rk) + '</span>';
+  }
+  // NBA-matched cell formatters (shared by initial render + async Vault/Hit fills)
+  const _fbpHitCls = v => v == null ? 'na' : v >= 80 ? 'h3' : v >= 65 ? 'h2' : v >= 55 ? 'h1' : v <= 25 ? 'l3' : v <= 35 ? 'l2' : v < 45 ? 'l1' : '';
+  function _fbpHitHtml(val, label) {
+    if (val == null) return '<span class="fbp-hc na">—</span>';
+    return '<span class="fbp-hc ' + _fbpHitCls(val) + '"' + (label ? ' title="' + label + ': ' + val + '%"' : '') + '>' + val + '%</span>';
+  }
+  function _fbpSparkHtml(gl, line, side) {
+    if (!gl || !gl.length) return '<span class="fbp-dim" title="No recent games logged">—</span>';
+    const slice = gl.slice(-10);
+    const over = side !== 'under';
+    const vals = slice.map(g => Number(g.val) || 0);
+    const top = Math.max((Number(line) || 0) * 1.2, 1, ...vals);
+    const hitsN = slice.filter(g => over ? g.val > line : g.val < line).length;
+    return '<span class="fbp-sp" role="img" aria-label="Last ' + slice.length + ' games, ' + hitsN + ' hit" title="Last ' + slice.length + ' games: ' + hitsN + '/' + slice.length + ' hit (' + slice.map(g => 'W' + g.wk + ': ' + g.val).join(', ') + ')">'
+      + slice.map(g => {
+        const v = Number(g.val) || 0;
+        const h = Math.max(3, Math.round(v / top * 20));
+        const cls = g.val === line ? 'p' : ((over ? g.val > line : g.val < line) ? 'h' : '');
+        return '<i class="' + cls + '" style="height:' + h + 'px"></i>';
+      }).join('') + '</span>';
+  }
+  function _fbpProjHtml(r) {
+    const _sx = _statusCellChip(r); if (_sx) return _sx;
+    const c = _vaultCache[propKey(r)];
+    if (!c) return '<span class="fbp-dim">·</span>';
+    if (c.proj == null) return '<span class="fbp-dim">—</span>';
+    const line = r.line;
+    const diff = line != null ? +(c.proj - line).toFixed(1) : null;
+    const side = displaySide(r);
+    const good = diff != null && (side === 'under' ? diff < 0 : diff > 0);
+    const bad = diff != null && (side === 'under' ? diff > 0 : diff < 0);
+    return '<span class="fbp-proj">' + c.proj + (diff != null ? '<span class="sub ' + (good ? 'good' : bad ? 'bad' : '') + '">' + (diff > 0 ? '+' : '') + diff + '</span>' : '') + '</span>';
+  }
+  function _fbpFairHtml(r) {
+    const _sx = _statusCellChip(r); if (_sx) return _sx;
+    const c = _vaultCache[propKey(r)];
+    if (!c) return '<span class="fbp-dim">·</span>';
+    const side = displaySide(r);
+    const p = (c.over != null && c.under != null) ? (side === 'under' ? c.under : c.over) : null;
+    if (p == null) {
+      const fe = resolvePick(r);
+      if (fe && fe.fairProb != null) {
+        const fp = Math.round(fe.fairProb * 100);
+        return '<span class="fbp-fr" title="No-vig market fair probability"><i style="--p:' + fp + '%"></i>' + fp + '%</span>';
+      }
+      return '<span class="fbp-dim">—</span>';
+    }
+    const pct = Math.round(p * 100);
+    return '<span class="fbp-fr" title="Vault calibrated win probability for ' + (side === 'under' ? 'Under' : 'Over') + '"><i style="--p:' + pct + '%"></i>' + pct + '%</span>';
+  }
+  function _fbpEdgeHtml(r) {
+    const _sx = _statusCellChip(r); if (_sx) return _sx;
+    const pf = resolvePick(r);
+    const c = _vaultCache[propKey(r)];
+    if (!c) return '<span class="fbp-dim">·</span>';
+    const ev = (c.over != null && c.under != null) ? _displayEv(r) : c.ev;
+    const unv = !!_displayCaution(r);
+    if (ev == null) {
+      const mev = pf && !pf.pickem ? pf.ev : null;
+      if (mev == null) return '<span class="fbp-dim">—</span>';
+      return '<span class="fbp-ed"><b class="' + (mev > 0 ? 'good' : 'bad') + '">' + (mev > 0 ? '+' : '') + mev + '%</b></span>';
+    }
+    const dg = _displayGradeOf(r);
+    const isGo = !unv && ev >= 10 && dg && (dg.letter === 'A' || dg.letter === 'B');
+    const gate = unv ? '<span class="fbp-tag s" title="Cautioned edge — inspect breakdown">Hold</span>'
+      : isGo ? '<span class="fbp-tag g s">Go</span>'
+      : (pf && pf.vaultLed ? '<span class="fbp-tag v s" title="Vault-led lean">V</span>' : '');
+    return '<span class="fbp-ed">' + gate + '<b class="' + (ev > 0 && !unv ? 'good' : 'bad') + '">' + (ev > 0 ? '+' : '') + ev + '%</b></span>';
+  }
+  function _fbpGradeHtml(r) {
+    const _sx = _statusCellChip(r); if (_sx) return _sx;
+    const k = propKey(r);
+    if (!(k in _vaultCache)) return '<span class="fbp-dim">·</span>';
+    const dg = _displayGradeOf(r);
+    if (!dg) return '<span class="fbp-dim">—</span>';
+    const cls = dg.letter === 'A' ? 'g' : dg.letter === 'B' ? 'b' : dg.letter === 'F' || dg.letter === 'D' ? 'x' : '';
+    return '<span class="fbp-tag ' + cls + '" title="Vault pick grade: ' + dg.letter + '">' + dg.letter + '</span>';
   }
   function ipPctCell(r) {
     const pf = resolvePick(r), BM = window.VaultBettingMath, bp = pf && pf.bestPrice;
@@ -53430,13 +54083,12 @@ window.VaultMarketProj = (function () {
       if (k in _vaultCache) return null;                 // already resolved — body rendered it
       return _vaultRead(r).then(() => {
         changed = true;
-        const tv = _pvInner() && _pvInner().querySelector('[data-edgek="' + k + '"]');
-        if (tv) tv.innerHTML = edgeChipHTML(r);
-        const tp = _pvInner() && _pvInner().querySelector('[data-vpk="' + k + '"]');
-        if (tp) tp.innerHTML = projNumCell(r);
-        const ts = _pvInner() && _pvInner().querySelector('[data-simk="' + k + '"]');
-        if (ts) ts.innerHTML = simCellHTML(r);
-        _pvInner() && _pvInner().querySelectorAll('[data-gradek="' + k + '"]').forEach(tg => tg.innerHTML = gradeColCell(r));
+        const root = _pvInner(); if (!root) return;
+        const isFbp = !!root.querySelector('.fbp');
+        root.querySelectorAll('[data-edgek="' + k + '"]').forEach(tv => { tv.innerHTML = isFbp ? _fbpEdgeHtml(r) : edgeChipHTML(r); });
+        root.querySelectorAll('[data-vpk="' + k + '"]').forEach(tp => { tp.innerHTML = isFbp ? _fbpProjHtml(r) : projNumCell(r); });
+        root.querySelectorAll('[data-simk="' + k + '"]').forEach(ts => { ts.innerHTML = isFbp ? _fbpFairHtml(r) : simCellHTML(r); });
+        root.querySelectorAll('[data-gradek="' + k + '"]').forEach(tg => { tg.innerHTML = isFbp ? _fbpGradeHtml(r) : gradeColCell(r); });
       }).catch(() => { _vaultCache[k] = { ev: null, proj: null, g: null, over: null, under: null }; });
     }).filter(Boolean);
     // Re-render once the projections land: a row may flip to Vault's side, which
@@ -53446,26 +54098,24 @@ window.VaultMarketProj = (function () {
   }
 
   const HIT_WINDOWS = ['L5', 'L10', 'L20', 'SZN'];
+  const _hitDetailCache = {};   // propKey + '|' + side → { heat, gl, line }
   const hitCls = v => v == null ? '' : v >= 68 ? 'hi' : v >= 55 ? 'mid' : v >= 45 ? 'neu' : v >= 35 ? 'lo' : 'vlo';
-  // Outlier streak sparkline: paint each recent game as a green (hit) or red
-  // (miss) segment vs the line, plus the L10 hit rate. Reads the same cached
-  // game log as ebFillHits (no extra network), keyed per prop row.
   function bxoFillSparks(rows) {
     const PH = window.VaultPropHistory; if (!PH) return;
     rows.forEach(r => {
       const k = propKey(r), side = displaySide(r), over = side !== 'under', line = Number(r.line);
       PH.forProp(r.name, r.market, r.line, side, { limit: 12 }).then(h => {
         const root = _pvInner(); if (!root) return;
-        const sp = root.querySelector('[data-sparkk="' + k + '"]');
-        const rt = root.querySelector('[data-ratek="' + k + '"]');
         const gl = (h && h.gl) ? h.gl : [];
-        if (sp) sp.innerHTML = gl.length ? gl.map(gm => '<i class="' + ((over ? gm.val >= line : gm.val < line) ? 'h' : 'm') + '"></i>').join('') : '';
-        if (rt) {
+        root.querySelectorAll('[data-sparkk="' + k + '"]').forEach(sp => {
+          sp.innerHTML = gl.length ? gl.map(gm => '<i class="' + ((over ? gm.val > line : gm.val < line) ? 'h' : 'm') + '"></i>').join('') : '';
+        });
+        root.querySelectorAll('[data-ratek="' + k + '"]').forEach(rt => {
           const pct = (h && h.heat && h.heat.L10 != null) ? h.heat.L10
-            : (gl.length ? Math.round(gl.filter(gm => over ? gm.val >= line : gm.val < line).length / gl.length * 100) : null);
+            : (gl.length ? Math.round(gl.filter(gm => over ? gm.val > line : gm.val < line).length / gl.length * 100) : null);
           rt.className = 'bxo-rate' + (pct == null ? '' : (pct >= 70 ? ' hi' : pct < 50 ? ' lo' : ' mid'));
           rt.innerHTML = pct == null ? '<span class="mut">·</span>' : pct + '%';
-        }
+        });
       }).catch(() => {});
     });
   }
@@ -53473,21 +54123,33 @@ window.VaultMarketProj = (function () {
   function ebFillHits(rows) {
     const PH = window.VaultPropHistory; if (!PH) return;
     let changed = false;
-    const ps = rows.map(r => PH.forProp(r.name, r.market, r.line, displaySide(r), { limit: 20 }).then(h => {
-      const k = propKey(r), heat = h && h.heat ? h.heat : null;
-      const v = heat ? heat.L10 : null;
-      if (_hitCache[k] !== v) { _hitCache[k] = v; changed = true; }
-      HIT_WINDOWS.forEach(w => {
-        const td = _pvInner() && _pvInner().querySelector('[data-hitk="' + k + '"][data-hw="' + w + '"]');
-        if (!td) return;
-        const val = heat ? heat[w] : null;
-        td.innerHTML = val == null ? '<span class="mut">—</span>' : '<span class="bx-hit ' + hitCls(val) + '">' + val + '%</span>';
-      });
-    }).catch(() => {}));
+    const ps = rows.map(r => {
+      const k = propKey(r), side = displaySide(r), dk = k + '|' + side;
+      if (_hitDetailCache[dk]) return null;
+      return PH.forProp(r.name, r.market, r.line, side, { limit: 20 }).then(h => {
+        const heat = h && h.heat ? h.heat : null;
+        const gl = h && h.gl ? h.gl : [];
+        const effLine = h ? h.line : Number(r.line);
+        _hitDetailCache[dk] = { heat, gl, line: effLine };
+        const v = heat ? heat.L10 : null;
+        if (_hitCache[k] !== v) { _hitCache[k] = v; changed = true; }
+        const root = _pvInner(); if (!root) return;
+        const isFbp = !!root.querySelector('.fbp');
+        HIT_WINDOWS.forEach(w => {
+          root.querySelectorAll('[data-hitk="' + k + '"][data-hw="' + w + '"]').forEach(td => {
+            const val = heat ? heat[w] : null;
+            td.innerHTML = isFbp ? _fbpHitHtml(val, w) : (val == null ? '<span class="mut">—</span>' : '<span class="bx-hit ' + hitCls(val) + '">' + val + '%</span>');
+          });
+        });
+        root.querySelectorAll('[data-fbpspk="' + k + '"]').forEach(sp => {
+          sp.innerHTML = _fbpSparkHtml(gl, effLine, side);
+        });
+      }).catch(() => { _hitDetailCache[dk] = { heat: null, gl: [], line: Number(r.line) }; });
+    }).filter(Boolean);
     // If the board is sorted by Hit% and this pass filled in new values, re-sort
     // once. The guard (changed) can't loop: the re-render's fill finds every
     // value already cached, so nothing changes and it stops.
-    Promise.all(ps).then(() => { if (changed && (ebSort.key === 'hit' || _trendActive())) renderPropsBoard(); });
+    if (ps.length) Promise.all(ps).then(() => { if (changed && (ebSort.key === 'hit' || ebSort.key === 'l5' || ebSort.key === 'l20' || ebSort.key === 'szn' || _trendActive())) renderPropsBoard(); });
   }
 
   // ══ Player Props · Filters drawer ════════════════════════════════════════
@@ -53496,8 +54158,8 @@ window.VaultMarketProj = (function () {
   // per-game multi-select. Grade/trend read the async caches; the cache-fill
   // re-renders (ebFillVaultCol / ebFillHits) re-apply them for free.
   function ebResetFilters() {
-    searchQ = ''; teamFilter = ''; mineOnly = false;
-    ouFilter = 'all'; fltGrade = 0; fltTrendMin = 0; fltTrendMax = 100; fltGames = null; fltFade = false; fltEv = false; fltStrong = false; _ebPaintStrong();
+    searchQ = ''; teamFilter = ''; mineOnly = false; curPos = 'ALL'; curMarket = '';
+    ouFilter = 'all'; fltGrade = 0; fltTrendMin = 0; fltTrendMax = 100; fltGames = null; fltFade = false; fltEv = false; fltStrong = false; fltWatch = false; fbpLimit = 80; _ebPaintStrong();
     if (fltBooks) ebSetBooks(null);
     ebSort = { key: 'ev', dir: -1 };
   }
@@ -54193,15 +54855,16 @@ window.VaultMarketProj = (function () {
       const note0 = document.getElementById('bt-note'); if (note0) note0.innerHTML = '';
       return;
     }
-    // Prop Outlook brings its own filter chrome, so the shared market/pos/search
-    // bar is hidden for it.
-    const ctl = document.getElementById('bt-controls'); if (ctl) ctl.style.display = isGr ? 'none' : '';
+    // Prop Outlook and the NBA-matched Player Props board bring their own
+    // filter chrome, so the shared market/pos/search bar only shows for Games.
+    const hideCtl = isGr || view === 'props';
+    const ctl = document.getElementById('bt-controls'); if (ctl) ctl.style.display = hideCtl ? 'none' : '';
     const tfEl = document.getElementById('bt-tftag');
     tfEl.style.display = isGr ? 'none' : '';
     tfEl.textContent = isGr ? '' : (view === 'games' ? 'GAME MARKETS · ' + GM_TABS.find(t => t[0] === curGM)[1].toUpperCase()
-      : 'WEEKLY · ' + (MODEL.hasLiveProps ? 'LIVE LINES' : 'PROJECTED'));
+      : 'WEEK ' + (MODEL.week || '') + ' · ' + (MODEL.hasLiveProps ? 'LIVE LINES' : 'PROJECTED'));
     renderViewSel();
-    if (!isGr) { renderPosSeg(); renderMkts(); renderFilters(); }
+    if (!hideCtl) { renderPosSeg(); renderMkts(); renderFilters(); }
     renderInfo(); renderTrust();
     renderBestBets();
     if (isGr) renderGrades(); else if (view === 'games') renderGames(); else renderProps();

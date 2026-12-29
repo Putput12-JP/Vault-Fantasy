@@ -208,7 +208,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
     var d = amToDec(num($('ev-odds'))), p = num($('ev-p')), st = num($('ev-stake'));
     if (!d || p == null || !(p > 0 && p < 100)) { $('ev-out').innerHTML = o('Enter odds and a win chance', '–'); return; }
     p /= 100; var ev = p * (d - 1) - (1 - p), imp = 1 / d;
-    $('ev-out').innerHTML = o('EV per $100', usd(ev * 100), sign(ev)) + o('EV %', (ev > 0 ? '+' : '') + (ev * 100).toFixed(1) + '%', sign(ev)) + o('Break-even chance', pct(imp)) + o('Edge', ((p - imp) * 100 > 0 ? '+' : '') + ((p - imp) * 100).toFixed(1) + ' pts', sign(p - imp)) + (st ? o('EV on your stake', usd(ev * st), sign(ev)) : '');
+    $('ev-out').innerHTML = o('EV per $100', usd(ev * 100), sign(ev)) + o('EV %', (ev > 0 ? '+' : '') + (ev * 100).toFixed(1) + '%', sign(ev)) + o('Break-even chance', pct(imp)) + o('Edge', ((p - imp) * 100 > 0 ? '+' : '') + ((p - imp) * 100).toFixed(1) + ' pts', sign(p - imp)) + (st > 0 ? o('EV on your stake', usd(ev * st), sign(ev)) : '');
   });
 
   // Kelly
@@ -218,7 +218,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
     p /= 100; var b = d - 1, f = (b * p - (1 - p)) / b;
     if (!(f > 0)) { $('k-out').innerHTML = o('Stake', 'No bet', 'bad') + o('Why', 'No edge at this price'); return; }
     var ff = f * fr;
-    $('k-out').innerHTML = o('Full Kelly', pct(f, 2)) + o('Your fraction', pct(ff, 2), 'good') + (bank ? o('Stake', usd(ff * bank), 'good') : '');
+    $('k-out').innerHTML = o('Full Kelly', pct(f, 2)) + o('Your fraction', pct(ff, 2), 'good') + (bank > 0 ? o('Stake', usd(ff * bank), 'good') : '');
   });
 
   // Parlay
@@ -241,7 +241,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
     });
     var st = num($('p-stake'));
     if (n < 2) { $('p-out').innerHTML = o('Add at least 2 legs', '–'); return; }
-    var html = o('Parlay odds', fmtAm(decToAm(dec))) + o('Decimal', dec.toFixed(2)) + o('Implied chance', pct(1 / dec, 2)) + (st ? o('Pays', usd(st * dec)) : '');
+    var html = o('Parlay odds', fmtAm(decToAm(dec))) + o('Decimal', dec.toFixed(2)) + o('Implied chance', pct(1 / dec, 2)) + (st > 0 ? o('Pays', usd(st * dec)) : '');
     if (allFair) { var ev = fair * dec - 1; html += o('Fair chance', pct(fair, 2)) + o('EV %', (ev > 0 ? '+' : '') + (ev * 100).toFixed(1) + '%', sign(ev)); }
     $('p-out').innerHTML = html;
   }
@@ -258,7 +258,7 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
   function pickem() {
     var n = num($('pk-n')), x = num($('pk-x')), p = num($('pk-p'));
     if (!(n >= 1) || !(x > 1)) { $('pk-out').innerHTML = o('Enter picks and a multiplier', '–'); return; }
-    n = Math.round(n); var be = Math.pow(1 / x, 1 / n), html = o('Break-even per pick', pct(be)) + o('Entry hits', '1 in ' + Math.round(x));
+    n = Math.round(n); var be = Math.pow(1 / x, 1 / n), xStr = Number.isInteger(x) ? String(x) : x.toFixed(1).replace(/\.0$/, ''), html = o('Break-even per pick', pct(be)) + o('Entry hits', '1 in ' + xStr);
     if (p > 0 && p < 100) { var ev = Math.pow(p / 100, n) * x - 1; html += o('Entry EV', (ev > 0 ? '+' : '') + (ev * 100).toFixed(1) + '%', sign(ev)) + o('Chance all hit', pct(Math.pow(p / 100, n))); }
     $('pk-out').innerHTML = html;
   }
@@ -276,8 +276,20 @@ footer{margin-top:40px;font-size:12px;color:var(--muted)}
 </script>
 <script>
 /* Embedded in Vault's Betting tab: report height so the frame never scrolls on
-   its own, and turn links to the sister page into a Betting view switch. */
+   its own, sync live theme switches, and turn links to the sister page into a
+   Betting view switch. */
 (function () {
+  function applyEmbeddedTheme(t) {
+    if (!t) return;
+    document.documentElement.setAttribute('data-theme', t === 'dark' ? '' : t);
+  }
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'snapdraft-theme' && e.newValue) applyEmbeddedTheme(e.newValue);
+  });
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data) return;
+    if (e.data.vaultTheme) applyEmbeddedTheme(e.data.vaultTheme);
+  });
   if (!document.documentElement.classList.contains('embed') || window.parent === window) return;
   var last = 0;
   function post() { var h = document.documentElement.scrollHeight; if (h !== last) { last = h; window.parent.postMessage({ vaultEmbedH: h }, location.origin); } }

@@ -79,7 +79,16 @@ const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 async function getState() {
   const s = await jget(`${SLEEPER}/state/nfl`);
   const seasonType = String(s.season_type || '');
-  let week = s.display_week || s.week || s.leg || 1;
+  const wMain = Number(s.week) || 0;
+  const wDisp = Number(s.display_week) || 0;
+  const wLeg  = Number(s.leg) || 0;
+  // On Tuesdays after MNF, Sleeper advances `week` to N+1 while keeping
+  // `display_week` at N for fantasy box scores. Using the higher week in
+  // regular/postseason keeps the betting slate, Best Bets, and Prop Outlook
+  // synced to the upcoming games instead of lagging on a finished week.
+  let week = (seasonType === 'regular' || seasonType === 'post')
+    ? (Math.max(wMain, wDisp) || wLeg || 1)
+    : (wDisp || wMain || wLeg || 1);
   // During pre/off-season, Sleeper's display_week counts PRESEASON weeks
   // (currently "week 2" in mid-August), but the only lines the books post are
   // for the regular-season opener. Anchor to week 1 so cards read "Week 1
