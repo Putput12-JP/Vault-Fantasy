@@ -82,7 +82,7 @@ spread  Pinnacle    n= 89  toward  55 / away  21  avg move toward +0.36 pts ±0.
 spread  FanDuel     n=138  toward  74 / away  50  avg move toward -0.01 pts ±0.13
         -> GO: Pinnacle leads the market
 total   Pinnacle    n= 46  toward  27 / away  16  avg move toward +0.21 pts ±0.15
-total   FanDuel     n=113  toward  73 / away  32  avg move toward +0.52 pts ±0.17
+total   FanDuel     n=114  toward  73 / away  33  avg move toward +0.51 pts ±0.17
         -> too few games (46 of 50)
 props   Pinnacle    n=519  toward 285 / away  44  net share toward +0.46 ±0.04
 props   FanDuel     n=152  toward  77 / away  17  net share toward +0.40 ±0.07
