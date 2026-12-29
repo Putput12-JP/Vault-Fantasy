@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T16:15', tag:'Improved', title:'League Overview header cards: bigger typography, dynamic Playoff Status & Scoring card', items:['Refreshed the right-side stat cards on the League Overview header with larger, easier-to-read typography, balanced 3-column spacing, and fixed padding alignment.','Replaced the generic Window card with a dynamic Scoring & Efficiency card during the season (Points For, league PF rank, point differential, and Lineup Efficiency % vs. Max PF) or Lineup Edge in the offseason (Starters rank plus your strongest and weakest position rooms).','The Playoff card now adapts automatically to the season phase — showing Title Odds or your live Playoff Status (Champion, In Finals, Alive, Eliminated, or Missed) once playoffs start, instead of a static 100% playoff chance.'] },
   { ts:'2026-12-29T15:30', tag:'New', title:'League Analyzer refresh: Compare tab, Power Standings, Window Map & fixes', items:['Added a new Compare tab inside League Analyzer to put any two teams side by side with a Tale of the Tape breakdown, Starting Lineup head-to-head comparison, and automatic Complementary Trade Fit callouts.','Upgraded Power Rankings with clickable top-3 podium cards, an interactive Value by Position stacked bar chart (filter by QB, RB, WR, TE, Picks, or Starters vs. Bench), and a clickable 2×2 League Window Map (or Roster Depth Map in redraft leagues).','Upgraded Standings with weekly All-Play records, Expected Wins (xW), Luck tags (Lucky / Robbed), Max PF, Lineup Efficiency %, live playoff status badges, and a Dynasty Rookie Pick Order tracker (1.01–1.12) showing who owns traded 1st-round picks.','Overview now shows automated League Storylines (overperforming/underperforming teams, scoring leader, youngest roster, draft capital, deepest bench), custom league scoring pills (Superflex, TEP, 6pt Pass TD, League Median), and live 1,000-trial Playoff Odds synced across tabs.','Playoff Odds adds top callout cards (Best Scoring Team, Easiest/Hardest Remaining Schedule, or Title Favorite during playoffs) and pins the Team column on phones.','Transactions now shows only completed trades, waivers, and pickups in chronological order with real draft pick and FAAB pricing, and catches offseason Week 1 trades.','Fixed Light mode dropdown and badge contrast, added RosterAudit to the valuation switcher, included Taxi and K/DEF players on rosters, improved Yahoo & co-owner detection, and hid Dynasty-only metrics (age, future picks) on Redraft leagues.'] },
   { ts:'2026-12-29T14:25', tag:'Improved', title:'Device-adaptive full-width layouts with no side-to-side scrolling', items:['All Vault Football pages (My Team, Portfolio, League Analyzer, Lineup Command, Trade Calculator, Draft Vault, Research, Betting, Blueprints, Season Sim, and Rankings) now scale dynamically to your screen size — from phones and tablets up to 1760px on wide monitors.','Tightened Portfolio League Breakdown and Playoff Odds column spacing and kept headers on one line so all 11 columns fit cleanly on laptops and desktops without horizontal scrolling.'] },
   { ts:'2026-12-29T14:00', tag:'New', title:'Playoff Odds simulator, live playoff payouts, lineup optimal badge & theme fixes', items:['Added a new Playoff Odds tab in League Analyzer powered by a 1,000-trial simulator using your real schedule and playoff bracket — click any matchup to test What-If outcomes and see instant playoff, bye, finals, and title probability deltas.','Portfolio League Breakdown now updates grades and ranks dynamically through the season, adds a sortable Playoffs column (Champion, Finals, Alive, Eliminated, or Missed), and calculates Projected Cash only for teams still in the money using live or projected playoff scores.','My Team Overview now shows a quick Optimal badge on your Starting Lineup — or tells you how many points are left on your bench with a one-click jump to fix it in Lineup Command.','Season Outlook now switches to real season stats (Record, Points For, Points Against, Diff, and playoff status) once games start, fixes league-median week counts, and centers the Points For / Points Against / Diff values cleanly.','Lineup Command now stays synced with live Sleeper rosters, matchups, and injury tags (no stale cache) with a live sync indicator and automatic refresh.','Fixed theme colors on the My Team Record card, Roster search bar, and League Analyzer top overview card so they match Onyx, Vapor, and Light themes.'] },
@@ -42436,11 +42437,22 @@ body .page,body .page.on{background:transparent!important}
     // If Monte Carlo Playoff Odds context is already cached for this league, reuse its exact 1,000-trial odds!
     if (lid && _poCache && _poCache[lid]) {
       try {
-        const sim = _poRunSim(_poCache[lid], {}, 1000);
+        const ctx = _poCache[lid];
+        const sim = _poRunSim(ctx, {}, 1000);
+        const hasBracket = !!(ctx.bracket && ctx.bracket.length);
         const by = {};
-        _poCache[lid].teamList.forEach(tm => {
+        ctx.teamList.forEach(tm => {
           const s = sim[tm.rid];
-          if (s && tm.ownerId != null) by[tm.ownerId] = { odds: Math.round(s.makePct), titlePct: Math.round(s.titlePct), isLiveSim: true };
+          if (s && tm.ownerId != null) {
+            by[tm.ownerId] = {
+              odds: Math.round(s.makePct),
+              titlePct: Math.round(s.titlePct),
+              finalsPct: Math.round(s.finalsPct),
+              hasBracket,
+              poStatus: _poStatusOf(s, hasBracket, ctx),
+              isLiveSim: true
+            };
+          }
         });
         if (Object.keys(by).length) return by;
       } catch(e){}
@@ -42458,7 +42470,7 @@ body .page,body .page.on{background:transparent!important}
     const by = {};
     const mid = poCut + 0.5;
     const slope = Math.max(1.1, teams.length / 7);
-    scored.forEach((s,i)=>{ const rank=i+1; let odds=Math.round(100/(1+Math.exp((rank-mid)/slope))); odds=Math.max(1,Math.min(99,odds)); by[s.ownerId]={rank,odds,isLiveSim:false}; });
+    scored.forEach((s,i)=>{ const rank=i+1; let odds=Math.round(100/(1+Math.exp((rank-mid)/slope))); odds=Math.max(1,Math.min(99,odds)); by[s.ownerId]={rank,odds,titlePct:0,finalsPct:0,hasBracket:false,poStatus:null,isLiveSim:false}; });
     return by;
   }
 
@@ -42476,13 +42488,18 @@ body .page,body .page.on{background:transparent!important}
     const maxVal = (byValue[0] && byValue[0]._total) || 1;
     teams.forEach(t=>{
       const r = rec[t.ownerId] || (t.rec ? { w:t.rec.w, l:t.rec.l, t:t.rec.t, pf:t.pf||0, pa:t.pa||0, maxPf:t.maxPf||0, g:(t.rec.w||0)+(t.rec.l||0)+(t.rec.t||0) } : null);
+      const pm = model[t.ownerId] || null;
       t._rec = r || null;
       t._ps = psFn(t);
       t._color = teamColor(t.idx||0);
       t._valPct = 1 - ((t._pr-1)/total);
       t._window = windowOf(t._valPct, t.avgAge);
-      t._odds = model[t.ownerId] ? model[t.ownerId].odds : 0;
-      t._oddsLive = !!(model[t.ownerId] && model[t.ownerId].isLiveSim);
+      t._odds = pm ? pm.odds : 0;
+      t._titlePct = pm ? (pm.titlePct || 0) : 0;
+      t._finalsPct = pm ? (pm.finalsPct || 0) : 0;
+      t._hasBracket = !!(pm && pm.hasBracket);
+      t._poStatus = pm ? (pm.poStatus || null) : null;
+      t._oddsLive = !!(pm && pm.isLiveSim);
       t._trend = t.trendSum || 0;
       t._strPct = Math.round((t._total||0)/maxVal*100);
       t._bestVal = (t.bestFC && t.bestFC.value) || (t.best ? val(t.best.name) : 0);
@@ -42922,13 +42939,91 @@ body .page,body .page.on{background:transparent!important}
     if (me){
       const r = me._rec;
       const recTxt = r && r.g ? `${r.w}–${r.l}${r.t?'–'+r.t:''}` : (r ? `${r.w}–${r.l}` : '—');
+      const mySeed = Math.max(1, standSeed.findIndex(t => t.idx === me.idx) + 1);
       const oc = oddsColor(me._odds);
-      const _wMap  = isDyn ? WINDOWS : WINDOWS_R;
-      const _wKey  = isDyn ? me._window : windowRedraftOf(me._odds);
-      const _wHead = isDyn ? 'WINDOW' : 'OUTLOOK';
+      const vsAvg = (me._total || 0) - avgValue;
+      const vsAvgStr = Math.abs(vsAvg) >= 500 ? `${vsAvg>=0?'+':'−'}${kfmt(Math.abs(vsAvg))} vs avg` : 'At league avg';
       const valSub = isDyn && me.picksVal
         ? `<div class="lh-ovh-subval">${kfmt(me.fcTotal)} players · ${kfmt(me.picksVal)} picks</div>`
-        : (!isDyn && me.startersVal ? `<div class="lh-ovh-subval">${kfmt(me.startersVal)} starters · ${kfmt(me.benchVal)} bench</div>` : '');
+        : (!isDyn && me.startersVal ? `<div class="lh-ovh-subval">${kfmt(me.startersVal)} starters · ${kfmt(me.benchVal)} bench</div>` : `<div class="lh-ovh-subval">${vsAvgStr}</div>`);
+
+      // Card 2: Phase-aware Playoff / Title Status
+      let card2 = '';
+      if (me._hasBracket) {
+        const pst = me._poStatus || { label: me._odds >= 99 ? 'Alive' : 'Missed', cls: me._odds >= 99 ? 'in' : 'out' };
+        if (me._titlePct >= 99.5) {
+          card2 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open Playoff Bracket & Odds">
+            <div class="lh-ovh-sl">PLAYOFF RESULT</div>
+            <div class="lh-ovh-sv lh-ovh-sv-sm" style="color:var(--gold)">🏆 Champion</div>
+            <div class="lh-ovh-subval">#${mySeed} seed · ${recTxt}</div>
+            <div class="lh-ovh-sd push"><span class="pf-po-pill champ">League Winner</span></div>
+          </div>`;
+        } else if (me._titlePct > 0.1) {
+          card2 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open Playoff Bracket & 1,000-trial simulator">
+            <div class="lh-ovh-sl">TITLE ODDS <span class="lh-ovh-tag">1K SIMS</span></div>
+            <div class="lh-ovh-sv" style="color:var(--gold)">${me._titlePct}<span class="lh-ovh-pct">%</span></div>
+            <div class="lh-ovh-subval"><span class="pf-po-pill ${pst.cls}">${pst.label}</span> · #${mySeed} seed</div>
+            <div class="lh-ovh-sd push">${oddsBar(me._titlePct)}</div>
+          </div>`;
+        } else {
+          const outCol = pst.cls === 'elim' ? 'var(--red2)' : 'var(--muted)';
+          const outSub = me._odds >= 99 ? `Made playoffs · #${mySeed} seed` : `Missed top ${poCut} · #${mySeed} seed`;
+          card2 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open Playoff Bracket & Odds">
+            <div class="lh-ovh-sl">PLAYOFF STATUS</div>
+            <div class="lh-ovh-sv lh-ovh-sv-sm" style="color:${outCol}">${esc(pst.label)}</div>
+            <div class="lh-ovh-subval">${outSub}</div>
+            <div class="lh-ovh-sd push"><span class="lh-ovh-cta">View bracket →</span></div>
+          </div>`;
+        }
+      } else {
+        const titleNote = me._titlePct ? `${me._titlePct}% title · ` : '';
+        card2 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open 1,000-trial Playoff Odds simulator">
+          <div class="lh-ovh-sl">PLAYOFF ODDS <span class="lh-ovh-tag">${me._oddsLive ? '1K SIMS' : 'MODEL'}</span></div>
+          <div class="lh-ovh-sv" style="color:${oc}">${me._odds}<span class="lh-ovh-pct">%</span></div>
+          <div class="lh-ovh-subval">${titleNote}#${mySeed} of ${total} seed</div>
+          <div class="lh-ovh-sd push">${oddsBar(me._odds)}</div>
+        </div>`;
+      }
+
+      // Card 3: Scoring & Efficiency (in-season/playoffs) OR Lineup Edge (offseason/preseason)
+      let card3 = '';
+      if (r && r.pf > 0) {
+        const byPf = teams.slice().sort((a,b) => (b._rec?.pf||0) - (a._rec?.pf||0));
+        const pfRank = Math.max(1, byPf.findIndex(t => t.idx === me.idx) + 1);
+        const eff = (r.maxPf > 0) ? Math.min(100, (r.pf / r.maxPf) * 100) : null;
+        const effCls = eff == null ? 'mid' : (eff >= 88 ? 'hi' : eff < 78 ? 'lo' : 'mid');
+        const diff = r.pf - (r.pa || 0);
+        const diffHtml = r.pa > 0
+          ? `<span style="color:${diff>=0?'var(--green)':'var(--red2)'};font-weight:700">${diff>=0?'+':'−'}${Math.abs(diff).toFixed(1)}</span> vs PA`
+          : (r.g > 0 ? `${(r.pf / r.g).toFixed(1)} pts / gm` : '');
+        const botHtml = eff != null
+          ? `<span class="lh-eff-tag ${effCls}">${eff.toFixed(1)}% eff</span><span class="lh-muted">Max ${Math.round(r.maxPf)}</span>`
+          : `<span class="lh-ovh-cta">Power standings →</span>`;
+        card3 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('st')" title="Open Power Standings, All-Play & Efficiency">
+          <div class="lh-ovh-sl">SCORING <span class="lh-ovh-tag">#${pfRank} OF ${total}</span></div>
+          <div class="lh-ovh-sv">${r.pf.toFixed(1)}<span class="lh-ovh-unit">PF</span></div>
+          <div class="lh-ovh-subval">${diffHtml}</div>
+          <div class="lh-ovh-sd push">${botHtml}</div>
+        </div>`;
+      } else {
+        const byStr = teams.slice().sort((a,b) => (b.startersVal||b.fcTotal||0) - (a.startersVal||a.fcTotal||0));
+        const strRank = Math.max(1, byStr.findIndex(t => t.idx === me.idx) + 1);
+        const pKeys = [['QB','qbs'],['RB','rbs'],['WR','wrs'],['TE','tes']];
+        const roomV = (tm, k) => (tm[k]||[]).reduce((s,p)=>s+val(p.name), 0);
+        const pRanks = pKeys.map(([P, k]) => {
+          const mv0 = roomV(me, k);
+          let rk = 1; teams.forEach(x => { if (roomV(x, k) > mv0) rk++; });
+          return { P, rk };
+        }).sort((a,b) => a.rk - b.rk);
+        const bestRm = pRanks[0], needRm = pRanks[pRanks.length - 1];
+        card3 = `<div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('cmp')" title="Compare your roster & positional needs">
+          <div class="lh-ovh-sl">LINEUP EDGE <span class="lh-ovh-tag">#${strRank} STR</span></div>
+          <div class="lh-ovh-sv">${kfmt(me.startersVal || me.fcTotal)}<span class="lh-ovh-unit">STR</span></div>
+          <div class="lh-ovh-subval">Best ${posPill(bestRm.P)} <b>#${bestRm.rk}</b> · Need ${posPill(needRm.P)} <b>#${needRm.rk}</b></div>
+          <div class="lh-ovh-sd push"><span class="lh-ovh-cta">Compare teams →</span></div>
+        </div>`;
+      }
+
       hero = `<div class="lh-ov-hero lh-card">
         <div class="lh-ovh-l">
           <div class="lh-ovh-badge" style="--c:${me._color}" onclick="lhJumpTeam(${me.idx})" title="View your roster in Power Rankings"><span class="lh-ovh-rk">#${me._pr}</span><span class="lh-ovh-rkl">POWER</span></div>
@@ -42940,24 +43035,14 @@ body .page,body .page.on{background:transparent!important}
           </div>
         </div>
         <div class="lh-ovh-stats">
-          <div class="lh-ovh-stat">
-            <div class="lh-ovh-sl">${isDyn ? 'TOTAL VALUE' : 'ROSTER VALUE'}</div>
+          <div class="lh-ovh-stat lh-ovh-clk" onclick="lhJumpTeam(${me.idx})" title="Inspect your roster in Power Rankings">
+            <div class="lh-ovh-sl">${isDyn ? 'TOTAL VALUE' : 'ROSTER VALUE'} <span class="lh-ovh-tag">#${me._pr} OF ${total}</span></div>
             <div class="lh-ovh-sv">${fmt(me._total)}</div>
             ${valSub}
-            <div class="lh-ovh-sd push">${deltaHtml(me._trend)} <span class="lh-muted">30d</span></div>
+            <div class="lh-ovh-sd push">${deltaHtml(me._trend)} <span class="lh-muted">30d · ${vsAvgStr}</span></div>
           </div>
-          <div class="lh-ovh-div"></div>
-          <div class="lh-ovh-stat lh-ovh-clk" onclick="setTeamsTab('po')" title="Open 1,000-trial Playoff Odds simulator">
-            <div class="lh-ovh-sl">PLAYOFF ODDS<span class="lh-muted" style="font-weight:400"> · ${me._oddsLive ? '1k sims' : 'model'}</span></div>
-            <div class="lh-ovh-sv" style="color:${oc}">${me._odds}<span style="font-size:0.5em">%</span></div>
-            <div class="lh-ovh-sd push">${oddsBar(me._odds)}</div>
-          </div>
-          <div class="lh-ovh-div"></div>
-          <div class="lh-ovh-stat">
-            <div class="lh-ovh-sl">${_wHead}</div>
-            <div style="margin:6px 0 0">${windowChip(_wKey, _wMap)}</div>
-            <div class="lh-ovh-sd push lh-muted" style="line-height:1.4">${_wMap[_wKey].d}</div>
-          </div>
+          ${card2}
+          ${card3}
         </div>
       </div>`;
     } else {
@@ -60294,15 +60379,44 @@ function vpLpSkip(){
   #pf-pagehdr,#page-teams .lr-head-l{padding-left:48px}
 }
 
-/* ── League Analyzer Refresh (Storylines, Pos Chart, Window Map, Power Standings, Compare, Playoff Highlights) ── */
-.lh-ovh-subval{font-family:var(--font-mono);font-size:10.5px;color:var(--muted);margin-top:2px}
-.lh-ovh-clk{cursor:pointer;border-radius:10px;padding:4px 6px;margin:-4px -6px;transition:background 120ms ease}
-.lh-ovh-clk:hover{background:var(--s2)}
+/* ── League Analyzer Refresh (Hero Tiles, Storylines, Pos Chart, Window Map, Power Standings, Compare, Playoff Highlights) ── */
+#page-teams .lh-ov-hero{align-items:stretch}
+#page-teams .lh-ovh-l{padding:22px 26px;gap:18px}
+#page-teams .lh-ovh-meta{font-size:13px;color:var(--text2);margin-top:6px}
+#page-teams .lh-ovh-stats{display:grid;grid-template-columns:repeat(3,minmax(195px,1fr));flex:0 1 680px;background:var(--s2);border-left:1px solid var(--border)}
+#page-teams .lh-ovh-stat{padding:20px 22px;min-width:0;display:flex;flex-direction:column;border-left:1px solid var(--border);transition:background 120ms ease}
+#page-teams .lh-ovh-stat:first-child{border-left:0}
+#page-teams .lh-ovh-stat.lh-ovh-clk{cursor:pointer}
+#page-teams .lh-ovh-stat.lh-ovh-clk:hover{background:color-mix(in srgb,var(--accent2) 7%,var(--s2))}
+#page-teams .lh-ovh-sl{display:flex;align-items:center;justify-content:space-between;gap:6px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.09em;color:var(--muted);white-space:nowrap}
+.lh-ovh-tag{padding:2px 6px;border-radius:5px;background:var(--s3);border:1px solid var(--border);color:var(--text2);font-size:10px;font-weight:700;letter-spacing:.05em}
+#page-teams .lh-ovh-sv{font-family:var(--font-mono);font-size:30px;font-weight:800;letter-spacing:-0.03em;margin-top:8px;line-height:1.05;color:var(--text);display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+#page-teams .lh-ovh-sv.lh-ovh-sv-sm{font-size:24px}
+.lh-ovh-pct{font-size:.55em;font-weight:700}
+.lh-ovh-unit{font-size:13px;font-weight:700;color:var(--muted);letter-spacing:.06em}
+.lh-ovh-subval{font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--text2);margin-top:6px;line-height:1.35;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.lh-ovh-subval b{color:var(--text)}
+#page-teams .lh-ovh-sd{font-size:12.5px;margin-top:8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#page-teams .lh-ovh-sd.push{margin-top:auto;padding-top:12px}
+.lh-ovh-cta{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent2)}
 .lh-ovh-badge{cursor:pointer;transition:transform 140ms ease}
 .lh-ovh-badge:hover{transform:translateY(-1px)}
-.lh-sdiff-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.lh-sdiff-pill{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-family:var(--font-mono);font-size:10px;font-weight:700;letter-spacing:.04em;background:var(--s2);border:1px solid var(--border);color:var(--text2)}
+.lh-sdiff-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.lh-sdiff-pill{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--s2);border:1px solid var(--border);color:var(--text2)}
 .lh-sdiff-pill.hi{background:color-mix(in srgb,var(--accent2) 13%,transparent);border-color:color-mix(in srgb,var(--accent2) 32%,transparent);color:var(--accent2)}
+@media(max-width:1180px){
+  #page-teams .lh-ov-hero{flex-direction:column}
+  #page-teams .lh-ovh-stats{flex:none;border-left:0;border-top:1px solid var(--border);grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  #page-teams .lh-ovh-l{padding:16px 18px}
+  #page-teams .lh-ovh-stats{grid-template-columns:1fr}
+  #page-teams .lh-ovh-stat{border-left:0;border-top:1px solid var(--border);padding:15px 18px}
+  #page-teams .lh-ovh-stat:first-child{border-top:0}
+  #page-teams .lh-ovh-stat:nth-child(3){border-left:0}
+  #page-teams .lh-ovh-stat:nth-child(5){grid-column:auto}
+  #page-teams .lh-ovh-sv{font-size:26px}
+}
 
 /* Storylines strip */
 .lh-story-strip{grid-column:1 / -1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
