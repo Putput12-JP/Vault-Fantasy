@@ -2126,11 +2126,12 @@
    "close_px": 0.47,
    "close_src": "novig_book",
    "close_t": 1798509316,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2b02c-7904-78f1-a365-286092cf6f24",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2397,
+   "filled": 0,
    "gid": "401910209",
    "http": 201,
    "kind": "prop",
@@ -2151,6 +2152,7 @@
     "ttl": 706000
    },
    "order_id": "01a2bf7a-0a73-7ff2-91dd-3597aa458817",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bb2e-2211-7841-8fdd-72c4ac8a4535",
    "p_ceiling": 0.471,
    "p_logged": 0.495,
@@ -2164,7 +2166,6 @@
     "clientId": "0f1d6ce4-aa65-43cd-aa7f-0e0ca67c1285",
     "orderId": "01a2bf7a-0a73-7ff2-91dd-3597aa458817"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -2173,8 +2174,7 @@
    "t": 1798508773,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 706000,
-   "unconfirmed": true
+   "ttl_ms": 706000
   },
   "live|2026-12-28|dejounte murray|pts|12.5|under": {
    "action": "order",
@@ -2186,11 +2186,12 @@
    "close_px": 0.52,
    "close_src": "novig_book",
    "close_t": 1798509316,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2b02c-7904-78f1-a365-286092cf6f24",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2207,
+   "filled": 0,
    "gid": "401910209",
    "http": 201,
    "kind": "prop",
@@ -2211,6 +2212,7 @@
     "ttl": 706000
    },
    "order_id": "01a2bf7a-0f52-7820-a6eb-b96c9f56b297",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bc12-1810-7ab0-bae5-a0f7b805b61a",
    "p_ceiling": 0.5057,
    "p_logged": 0.5349,
@@ -2224,7 +2226,6 @@
     "clientId": "d8e5f2df-0852-4d79-beef-1fb254f27fb5",
     "orderId": "01a2bf7a-0f52-7820-a6eb-b96c9f56b297"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -2233,8 +2234,7 @@
    "t": 1798508773,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 706000,
-   "unconfirmed": true
+   "ttl_ms": 706000
   },
   "live|2026-12-28|jamal shead|reb|1.5|under": {
    "action": "order",
