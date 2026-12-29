@@ -5670,7 +5670,7 @@ function pgsOpen(name, pos, team){
 </div>
 
 <div class="page z1" id="page-portfolio" style="overflow-y:auto;padding:24px 20px 40px">
-  <div style="max-width:1100px;margin:0 auto">
+  <div style="max-width:1460px;margin:0 auto">
     <!-- Header -->
     <div id="pf-pagehdr" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:12px">
       <div>
@@ -6234,7 +6234,7 @@ function pgsOpen(name, pos, team){
 
 <!-- LEAGUE ANALYZER PAGE -->
 <div class="page z1" id="page-teams" style="overflow-y:auto">
-  <div class="proto-page" style="max-width:1280px">
+  <div class="proto-page" style="max-width:1460px">
     <div class="lr-head">
       <div class="lr-head-l">
         <div class="lr-eyebrow">League</div>
@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T14:25', tag:'Improved', title:'Device-adaptive full-width layouts with no side-to-side scrolling', items:['All Vault Football pages (My Team, Portfolio, League Analyzer, Lineup Command, Trade Calculator, Draft Vault, Research, Betting, Blueprints, Season Sim, and Rankings) now scale dynamically to your screen size — from phones and tablets up to 1760px on wide monitors.','Tightened Portfolio League Breakdown and Playoff Odds column spacing and kept headers on one line so all 11 columns fit cleanly on laptops and desktops without horizontal scrolling.'] },
   { ts:'2026-12-29T14:00', tag:'New', title:'Playoff Odds simulator, live playoff payouts, lineup optimal badge & theme fixes', items:['Added a new Playoff Odds tab in League Analyzer powered by a 1,000-trial simulator using your real schedule and playoff bracket — click any matchup to test What-If outcomes and see instant playoff, bye, finals, and title probability deltas.','Portfolio League Breakdown now updates grades and ranks dynamically through the season, adds a sortable Playoffs column (Champion, Finals, Alive, Eliminated, or Missed), and calculates Projected Cash only for teams still in the money using live or projected playoff scores.','My Team Overview now shows a quick Optimal badge on your Starting Lineup — or tells you how many points are left on your bench with a one-click jump to fix it in Lineup Command.','Season Outlook now switches to real season stats (Record, Points For, Points Against, Diff, and playoff status) once games start, fixes league-median week counts, and centers the Points For / Points Against / Diff values cleanly.','Lineup Command now stays synced with live Sleeper rosters, matchups, and injury tags (no stale cache) with a live sync indicator and automatic refresh.','Fixed theme colors on the My Team Record card, Roster search bar, and League Analyzer top overview card so they match Onyx, Vapor, and Light themes.'] },
   { ts:'2026-12-28T23:00', tag:'Improved', title:'Portfolio refresh: command bar, positional breakdown, player exposure & fixes', items:['Added a top command bar across Portfolio with one-tap Overview, Lineup, Trades, Waivers, and Taxi tabs, a live valuation switcher (Market, RosterAudit, or your own rankings), Manage Leagues, and Sync.','Added Average Rank, Percentile, and Contender / Fringe / Rebuilder tags across your leagues, plus a collapsible Positional Breakdown card showing your value share and average league rank for QB, RB, WR, TE, and Draft Capital (PK).','Upgraded Player Exposure with proportional share bars, exposure percentages, positional rank badges, Shares vs. Value sorting, SF / 1QB and position filters, and an inline Trade button on every row.','Brought mobile Portfolio to full parity with Manage Leagues, Sync, sub-view tabs, positional strength, searchable exposure, and clean menu button spacing.','Fixed the My Team roster search bar styling in Onyx theme, league row navigation, real future draft pick pricing across dynasty leagues, Waiver free-agent ID matching, Trade Center 3-team totals and counter pre-fill, Taxi squad starter warnings, and finance preset rounding.'] },
   { ts:'2026-12-28T21:30', tag:'Improved', title:'My Team refresh: command bar, full roster view, pick values & fixes', items:['Added a top command bar across My Team with one-tap Overview, Roster, Matchup, and Compare tabs, a valuation source switcher (Market, RosterAudit, or your own rankings), quick jumps to All Leagues and League, and a Sync button.','Built a full searchable Roster view with Lineup and By Position modes, positional rank badges (like WR12), IR/Taxi/injury tags, K and DEF groups, and inline Trade and Compare buttons on every player row.','Dynasty leagues now price every team’s future rookie picks, rank your draft capital against the league, include pick value in your overall rank and snapshot, and add Player Status, Trade Angles, Recent League Trades, and a phone-friendly Overview / Matchup / Roster layout.','Fixed Matchup missing from the sidebar, switching back from Matchup to Overview, two-letter defenses (KC, SF, GB) and Taxi players dropping from rosters, cross-league signals bleeding into My Team, ESPN/Yahoo reliability, and replaced placeholder charts with real schedule and win-pace readouts.'] },
@@ -59282,6 +59283,100 @@ function vpLpSkip(){
   .po-hero{flex-direction:column;align-items:stretch}
   .po-hero-kpis{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none}
   .po-sec-hint{display:block;margin-left:0;margin-top:2px}
+}
+
+/* ── Device-adaptive fluid page width across ALL Vault Football pages ── */
+:root{
+  --vault-page-max:100%;
+  --vault-page-pad:14px;
+}
+@media(min-width:701px){
+  :root{--vault-page-max:100%;--vault-page-pad:20px}
+}
+@media(min-width:1200px){
+  :root{--vault-page-max:1460px;--vault-page-pad:22px}
+}
+@media(min-width:1520px){
+  :root{--vault-page-max:1620px;--vault-page-pad:26px}
+}
+@media(min-width:1840px){
+  :root{--vault-page-max:1760px;--vault-page-pad:32px}
+}
+
+.proto-page,
+#page-portfolio > div,
+#page-overview .ov-page,
+#page-teams .proto-page,
+#page-myteams .proto-page,
+#page-research .proto-page,
+#page-research .rh-wrap,
+#page-research .rh-cmp,
+#page-playerprofile .pp-wrap,
+#page-profile .pp-wrap,
+#page-lineup .lc-page,
+#page-compare .lc-page,
+#page-myrankings .mr-wrap,
+#page-trade .tc-wrap,
+#app-main .tpage,
+#page-blueprints #bp-host,
+#page-betting,
+#page-draft .ld-page,
+#page-draft .plist,
+#page-draft .board-scroll,
+#page-draft .dvh,
+#page-draft .dconn-bar,
+#dv-adp-view,
+.draft-summary,
+.ss-wrap,
+.vagc-wrap{
+  max-width:var(--vault-page-max)!important;
+  box-sizing:border-box;
+}
+#page-portfolio{padding-left:var(--vault-page-pad)!important;padding-right:var(--vault-page-pad)!important}
+#page-overview .ov-page,
+#page-teams .proto-page,
+#page-myteams .proto-page,
+#page-research .proto-page,
+#page-research .rh-wrap,
+#page-lineup .lc-page,
+#page-compare .lc-page,
+#page-myrankings .mr-wrap,
+#page-blueprints #bp-host,
+#page-betting,
+.ss-wrap{padding-left:var(--vault-page-pad)!important;padding-right:var(--vault-page-pad)!important}
+
+@media(min-width:701px){
+  #page-portfolio .pf-v2-table{width:100%;table-layout:auto}
+  #page-portfolio .pf-v2-th{padding:11px 6px;white-space:nowrap;letter-spacing:.05em}
+  #page-portfolio .pf-v2-th-chev,#page-portfolio .pf-v2-td-chev{width:28px!important;min-width:28px!important;padding-left:8px!important;padding-right:0!important}
+  #page-portfolio .pf-v2-th-name,#page-portfolio .pf-v2-td-name{padding-left:6px;padding-right:6px}
+  #page-portfolio .pf-v2-th-num,#page-portfolio .pf-v2-td-num{padding-left:6px;padding-right:6px;white-space:nowrap}
+  #page-portfolio .pf-v2-th:last-child,#page-portfolio .pf-v2-td-num:last-child{padding-right:14px}
+  #page-portfolio .pf-v2-name{max-width:195px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #page-portfolio .pf-v2-tags{flex-wrap:wrap;row-gap:3px}
+  #page-portfolio .pf-po-pill{padding:2px 7px;font-size:10px}
+  table.cx-tbl{min-width:0!important;width:100%!important}
+}
+@media(min-width:1380px){
+  #page-portfolio .pf-v2-th{padding:11px 8px;letter-spacing:.06em}
+  #page-portfolio .pf-v2-th-name,#page-portfolio .pf-v2-td-name{padding-left:8px;padding-right:10px}
+  #page-portfolio .pf-v2-th-num,#page-portfolio .pf-v2-td-num{padding-left:9px;padding-right:11px}
+  #page-portfolio .pf-v2-th:last-child,#page-portfolio .pf-v2-td-num:last-child{padding-right:16px}
+  #page-portfolio .pf-v2-name{max-width:300px}
+  #page-portfolio .pf-po-pill{padding:3px 8px;font-size:10.5px}
+}
+@media(min-width:1620px){
+  #page-portfolio .pf-v2-name{max-width:380px}
+}
+@media(min-width:960px){
+  .po-table{min-width:0;width:100%}
+  .po-th{padding:10px 7px}
+  .po-th-tm{min-width:155px}
+  .po-th-bar,.po-td-bar{min-width:130px}
+  .po-td-num,.po-td-tm,.po-td-bar,.po-td-st{padding:9px 7px}
+}
+@media(min-width:701px) and (max-width:1024px){
+  #pf-pagehdr,#page-teams .lr-head-l{padding-left:48px}
 }
 </style>
 <style id="vault-ios-nozoom">
