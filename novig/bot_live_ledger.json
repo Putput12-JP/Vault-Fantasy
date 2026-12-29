@@ -45,68 +45,12 @@
  "geo": {
   "code": null,
   "expiresAt": "2026-12-31T23:47:40.116Z",
-  "read_at": 1798503891
+  "read_at": 1798504165
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798503891,
+ "last_run": 1798504165,
  "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 1.5,
-   "mkt": "reb",
-   "mode": "live",
-   "name": "Jamal Shead",
-   "play_id": "p|1798504200|nba:4432241|reb|1.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798504200,
-   "trigger": "preset7",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 23.5,
-   "mkt": "pra",
-   "mode": "live",
-   "name": "Jeremiah Fears",
-   "play_id": "p|1798504200|nba:5144091|pra|23.5|under",
-   "side": "under",
-   "sport": "nba",
-   "start": 1798504200,
-   "trigger": "preset7",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 5.5,
-   "mkt": "rec",
-   "mode": "live",
-   "name": "Malik Nabers",
-   "play_id": "p|1798506900|11632|rec|5.5|over",
-   "side": "over",
-   "sport": "nfl",
-   "start": 1798506900,
-   "trigger": "nfl_prop",
-   "why": "already handled"
-  },
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 4.5,
-   "mkt": "rec",
-   "mode": "live",
-   "name": "Sam LaPorta",
-   "play_id": "p|1798506900|10859|rec|4.5|under",
-   "side": "under",
-   "sport": "nfl",
-   "start": 1798506900,
-   "trigger": "nfl_prop",
-   "why": "already handled"
-  },
   {
    "action": "skip",
    "avg_fee": 0.0,
@@ -137,10 +81,10 @@
    "size_mult": 1.0,
    "sport": "nfl",
    "start": 1798506900,
-   "t": 1798503891,
+   "t": 1798504165,
    "tif": "PO",
    "trigger": "nfl_prop",
-   "ttl_ms": 2888000,
+   "ttl_ms": 2614000,
    "why": "2 plays already bought in this game"
   }
  ],
@@ -2186,11 +2130,12 @@
    "close_px": 0.4975,
    "close_src": "novig_book",
    "close_t": 1798503907,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2afda-2c83-79e3-ae06-e5419348de06",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2298,
+   "filled": 0,
    "gid": "401910207",
    "http": 201,
    "kind": "prop",
@@ -2211,6 +2156,7 @@
     "ttl": 708000
    },
    "order_id": "01a2bf27-a18c-77d2-ab0f-84885ad94acd",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bb05-cfa6-75a1-902f-c94989bb24d3",
    "p_ceiling": 0.489,
    "p_logged": 0.5122,
@@ -2224,7 +2170,6 @@
     "clientId": "9acaa666-213e-4ce0-9c7f-8566e519cc98",
     "orderId": "01a2bf27-a18c-77d2-ab0f-84885ad94acd"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -2233,8 +2178,7 @@
    "t": 1798503371,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 708000,
-   "unconfirmed": true
+   "ttl_ms": 708000
   },
   "live|2026-12-28|jeremiah fears|pra|23.5|under": {
    "action": "order",
@@ -2246,11 +2190,12 @@
    "close_px": 0.52,
    "close_src": "novig_book",
    "close_t": 1798503907,
-   "cost_usd": 11.15,
+   "confirmed": true,
+   "cost_usd": 0.0,
    "event_id": "01a2afda-2c83-79e3-ae06-e5419348de06",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
-   "filled": 2207,
+   "filled": 0,
    "gid": "401910207",
    "http": 201,
    "kind": "prop",
@@ -2271,6 +2216,7 @@
     "ttl": 708000
    },
    "order_id": "01a2bf27-a741-7f10-bd4e-8ed593d95b21",
+   "order_status": "CANCELED",
    "outcome_id": "01a2bb1b-7e25-76e1-8f54-5fca4603cd03",
    "p_ceiling": 0.5081,
    "p_logged": 0.5349,
@@ -2284,7 +2230,6 @@
     "clientId": "8c822673-f61a-4a45-9c59-bb8a095da86a",
     "orderId": "01a2bf27-a741-7f10-bd4e-8ed593d95b21"
    },
-   "resting": true,
    "rule": "nba-7preset",
    "side": "under",
    "size_mult": 1.0,
@@ -2293,8 +2238,7 @@
    "t": 1798503371,
    "tif": "PO",
    "trigger": "preset7",
-   "ttl_ms": 708000,
-   "unconfirmed": true
+   "ttl_ms": 708000
   },
   "live|2026-12-28|malik nabers|rec|5.5|over": {
    "action": "order",
@@ -2696,11 +2640,35 @@
     "outside the time window"
    ]
   },
+  "p|1798504200|nba:4432241|reb|1.5|under": {
+   "first_t": 1798504143,
+   "last_t": 1798504143,
+   "line": 1.5,
+   "mkt": "reb",
+   "name": "Jamal Shead",
+   "side": "under",
+   "start": 1798504200,
+   "whys": [
+    "outside the time window"
+   ]
+  },
+  "p|1798504200|nba:5144091|pra|23.5|under": {
+   "first_t": 1798504143,
+   "last_t": 1798504143,
+   "line": 23.5,
+   "mkt": "pra",
+   "name": "Jeremiah Fears",
+   "side": "under",
+   "start": 1798504200,
+   "whys": [
+    "outside the time window"
+   ]
+  },
   "p|1798506900|8131|rec|4.5|over": {
    "best_ask": "0.575",
    "fair_buffer": 0.0,
    "first_t": 1798503881,
-   "last_t": 1798503881,
+   "last_t": 1798504164,
    "line": 4.5,
    "mkt": "rec",
    "name": "Isaiah Likely",
@@ -2715,12 +2683,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798503893,
+  "at": 1798504166,
   "cash_usd": 371.59,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 44.59,
+  "resting_orders_usd": 22.29,
   "total_equity_usd": 371.59,
   "wallet": "subaccount"
  }
