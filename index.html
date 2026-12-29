@@ -25277,9 +25277,11 @@ function _cxEnsureStyles(){
   .cx-b-sky{background:color-mix(in srgb,var(--accent2) 15%,transparent);color:var(--accent2)}
   .cx-twrap{overflow-x:auto}
   table.cx-tbl{width:100%;border-collapse:collapse;font-size:13.5px;min-width:640px}
-  .cx-tbl thead th{height:38px;padding:0 14px;text-align:right;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
+  .cx-tbl thead th{height:38px;padding:0 14px;text-align:center;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);white-space:nowrap}
   .cx-tbl thead th.l{text-align:left}
-  .cx-tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+  .cx-tbl thead th:last-child{text-align:right}
+  .cx-tbl tbody td{padding:13px 14px;border-bottom:1px solid var(--border);text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text)}
+  .cx-tbl tbody td:last-child{text-align:right}
   .cx-tbl tbody tr:last-child td{border-bottom:none}
   .cx-tbl tbody tr.cx-main:hover{background:var(--s2)}
   .cx-tbl tbody tr.cx-exp{cursor:pointer} .cx-tbl td.l{text-align:left}
@@ -25339,7 +25341,7 @@ function _cxEnsureStyles(){
   .cx-pchip .pv{font-family:var(--font-mono);font-size:12px;font-weight:600;color:var(--text2);flex-shrink:0}
   .cx-tfoot{display:flex;justify-content:flex-end;gap:9px;padding:12px 18px;border-top:1px solid var(--border);background:var(--s2);align-items:center;flex-wrap:wrap}
   .cx-tfoot .note{font-size:11px;color:var(--muted);margin-right:auto}
-  .cx-faab{display:inline-flex;flex-direction:column;gap:5px;align-items:flex-end}
+  .cx-faab{display:inline-flex;flex-direction:column;gap:5px;align-items:center}
   .cx-faab .bar{width:92px;height:5px;border-radius:999px;background:var(--s3);overflow:hidden}
   .cx-faab .bar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
   .cx-empty{border:1px dashed var(--border2);border-radius:14px;padding:38px;text-align:center;color:var(--muted);font-size:13px}
@@ -25428,7 +25430,7 @@ function _cxEnsureStyles(){
 
   /* Waiver Command Cross-League Targets & Mobile Cards */
   .wc-tlist{display:flex;flex-direction:column}
-  .wc-trow{display:grid;grid-template-columns:36px minmax(150px,1.5fr) 86px 76px 110px minmax(140px,1.2fr) auto;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--border);font-size:13px}
+  .wc-trow{display:grid;grid-template-columns:36px minmax(150px,1.5fr) 86px 88px 110px minmax(140px,1.2fr) 124px;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--border);font-size:13px}
   .wc-trow:first-child{border-top:none}
   .wc-trow:hover{background:var(--s2)}
   .wc-tag{display:inline-flex;align-items:center;padding:2px 7px;border-radius:999px;font-family:var(--font-mono);font-size:9.5px;font-weight:700;letter-spacing:.04em}
@@ -27392,11 +27394,11 @@ function _wcPaintFromScan(){
     <div class="wc-trow" style="padding:7px 16px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-family:var(--font-mono);background:var(--s2)">
       <span></span>
       <span>Player</span>
-      <span class="wc-hide-m" style="text-align:right">Value</span>
-      <span class="wc-hide-m" style="text-align:right">Wk ${week||'?'} Proj</span>
+      <span class="wc-hide-m" style="text-align:center">Value</span>
+      <span class="wc-hide-m" style="text-align:center">Wk ${week||'?'} Proj</span>
       <span class="wc-hide-m" style="text-align:center">Portfolio</span>
       <span class="wc-hide-m">Free in</span>
-      <span style="text-align:right">Action</span>
+      <span style="text-align:center">Action</span>
     </div>
     ${topSlice.map(t => {
       const inj = (typeof _lcInjOf === 'function') ? _lcInjOf(t.pid) : null;
@@ -27435,14 +27437,14 @@ function _wcPaintFromScan(){
             </div>
             <div style="font-size:11px;color:var(--muted);margin-top:2px">Free in <b style="color:var(--text2)">${t.freeIn.length}/${totalLg}</b>${t.ownedIn?` · Owned in ${t.ownedIn}/${totalLg}`:''}${t.maxProj!=null?` · ${t.maxProj.toFixed(1)} proj`:''}</div>
           </div>
-          <div class="wc-hide-m" style="text-align:right"><span class="cx-num">${t.maxVal > 0 ? t.maxVal.toLocaleString() : '—'}</span></div>
-          <div class="wc-hide-m" style="text-align:right">${t.maxProj != null ? `<span class="cx-num">${t.maxProj.toFixed(1)}</span>` : '<span class="cx-mut">—</span>'}</div>
+          <div class="wc-hide-m" style="text-align:center"><span class="cx-num">${t.maxVal > 0 ? t.maxVal.toLocaleString() : '—'}</span></div>
+          <div class="wc-hide-m" style="text-align:center">${t.maxProj != null ? `<span class="cx-num">${t.maxProj.toFixed(1)}</span>` : '<span class="cx-mut">—</span>'}</div>
           <div class="wc-hide-m" style="text-align:center">
             <span class="cx-badge cx-b-green">${t.freeIn.length}/${totalLg} free</span>
             ${t.ownedIn ? `<div style="font-size:10px;color:var(--muted);margin-top:2px;font-family:var(--font-mono)">own ${t.ownedIn}</div>` : ''}
           </div>
           <div class="wc-hide-m" style="font-size:11.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${freeNames}">${freeNames}</div>
-          <div style="display:flex;justify-content:flex-end">${actHtml}</div>
+          <div style="display:flex;justify-content:center">${actHtml}</div>
         </div>
         ${drawer}
       </div>`;
