@@ -13984,8 +13984,12 @@ function npcTable(all, BR, NV){
     const buy = `<td class="r hm npc-by"${am ? ` title="${(b.px * 100).toFixed(1)}\u00a2 a contract before the fee"` : ''}>${am || none}</td><td class="r hm npc-by"${win ? ` title="Profit if it wins, after the fee, on $${b.cost.toFixed(2)}"` : ''}>${win || none}</td>`;
     const mob = am ? `<small class="npc-mb">${am}, to win ${win}</small>` : '';      // narrow tables hide the two columns, so the bet goes under its tag
     const nm = npcName(p), tm = npcTeam(p), pt = npcPlayTxt(p);
+    const botSett = b && (b.status === 'won' || b.status === 'lost');
+    const uCell = p.status === 'void' ? `<td class="r hm">${DASH}</td>`
+      : botSett ? `<td class="r hm ${nplC(b.units)}" title="Bot P&amp;L on $${b.cost.toFixed(2)} bet (model 1u: ${nplS(p.units || 0, 2)}u)">${nplUsd(b.units)}</td>`
+      : `<td class="r hm ${nplC(p.units)}">${nplS(p.units || 0, 2) + 'u'}</td>`;
     return `<tr data-p="${esc(p.id)}"${NPC.id === p.id ? ' aria-selected="true"' : ''}><td><button type="button" class="npc-n" aria-label="Open ${esc(nm)} ${esc(pt)}">${npcFace(p)}<span>${esc(nm)} <small>${esc(p.prop ? smAb(tm) : tm)}</small></span></button></td>
-      <td>${esc(pt)}</td><td class="hm">${npcRules(p)}</td><td class="r">${nplAm(px.am)}</td>${tab === 'open' ? `<td class="r">${bot}${mob}</td>${buy}<td class="lv" data-lv="${esc(p.id)}">${npvCell(p)}</td>` : `<td>${npcRes(p)}${got.has(p.id) ? ' ' + npcTag('Bought', 'blue') : ''}${mob}</td>${buy}<td class="r hm ${nplC(p.units)}">${p.status === 'void' ? DASH : nplS(p.units || 0, 2) + 'u'}</td>`}
+      <td>${esc(pt)}</td><td class="hm">${npcRules(p)}</td><td class="r">${nplAm(px.am)}</td>${tab === 'open' ? `<td class="r">${bot}${mob}</td>${buy}<td class="lv" data-lv="${esc(p.id)}">${npvCell(p)}</td>` : `<td>${npcRes(p)}${got.has(p.id) ? ' ' + npcTag('Bought', 'blue') : ''}${mob}</td>${buy}${uCell}`}
       <td class="hm">${f == null ? '<span class="dim">Not stored</span>' : (tab === 'open' ? '' : npcSeg(f, 14, c) + ' ') + npcPct(f)}</td><td class="r hm ${nplC(e)}">${e == null ? DASH : npcPts(e)}</td>
       <td class="hm">${tab === 'open' ? (nplDay(p.start) === nplDay(Date.now() / 1000) ? '' : nplLbl(p.start) + ', ') + nplClk(p.start) : nplLbl(p.start)}</td></tr>`;
   }).join('');
@@ -14007,7 +14011,7 @@ function npcTable(all, BR, NV){
       ${sel('rule', 'Rule', NPC.rule, ruleOpts)}
       ${sel('per', 'Show', NPC.per, [['all', 'All picks'], ['bot', 'Bought'], ['new', 'Since Dec 22'], ['old', 'Before Dec 22']])}
       <button type="button" class="npc-x" id="npcx"${rows.length ? '' : ' disabled'}>Export</button></div>
-    <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th>' : '<th>Result</th>'}<th class="r npc-by" title="The price the bot paid on Novig, fee included">Bought at</th><th class="r npc-by" title="Profit if the bet wins, after the fee">To win</th>${tab === 'open' ? '<th title="The stat so far against the line">Live</th>' : '<th class="r">Units</th>'}<th${tab === 'open' ? '' : ' title="Bar: our fair chance. Marker: the price."'}>Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
+    <div class="npc-w"><table class="npc-t"><thead><tr><th>Player</th><th>Play</th><th>Rule</th><th class="r">Price</th>${tab === 'open' ? '<th class="r">Bot</th>' : '<th>Result</th>'}<th class="r npc-by" title="The price the bot paid on Novig, fee included">Bought at</th><th class="r npc-by" title="Profit if the bet wins, after the fee">To win</th>${tab === 'open' ? '<th title="The stat so far against the line">Live</th>' : `<th class="r">${NPC.per === 'bot' ? 'P&amp;L' : 'P&amp;L / Units'}</th>`}<th${tab === 'open' ? '' : ' title="Bar: our fair chance. Marker: the price."'}>Our fair</th><th class="r">Edge</th><th>${tab === 'open' ? 'Tip' : 'Date'}</th></tr></thead>
       <tbody>${body || `<tr><td colspan="${cols}" class="npl-empty" style="border-top:1px solid var(--border)">${empty}</td></tr>`}</tbody></table></div>
     ${rows.length > NPC_N ? `<div class="npl-note">Showing latest ${NPC_N} of ${rows.length} plays. Use search or filters to narrow, or Export for all ${rows.length}.</div>` : ''}
     <div class="npc-foot" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${foot}</div></section>`;
