@@ -188,6 +188,8 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
             mult = eff_mult
             stake = cfg['unit_usd'] * float(cfg['triggers'][trg].get('weight', 1.0)) * mult
             qty, limit, avg, fee, why = plan_fill(levels, ceiling, stake * 100, room * 100, fee_fn, cfg['min_price'], cfg['max_price'])
+    if not why and round(qty * (avg + fee) / 100, 2) < 1.0:
+        why = 'less than $1 available under ceiling'
     if why:
         mc = cfg.get('maker') or {}
         if ceiling_src == 'fair' and mc.get('min_edge') is not None:

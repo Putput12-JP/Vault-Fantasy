@@ -1157,6 +1157,22 @@ class LiveConfirm(unittest.TestCase):
             self.assertAlmostEqual(row['net'], 0.01, places=4)
             self.assertEqual(row['avg_fee'], 0.0)
 
+    def test_dust_ioc_ask_falls_back_to_po(self):
+        # Only 39 contracts ($0.21) on ask at 0.525 under ceiling -> reject <$1 IOC dust fill and rest a full-size PO bid instead.
+        p = play(p=0.525, rules=['nba-m6-edge'])
+        p['first']['fair'] = 0.56
+        p['first']['fairMean'] = 0.56
+        mks = [market()]
+        bks = {'m1': book(under_bids=[('0.475', 39)])}     # best ask = 0.525, qty = 39 (~$0.21 dust)
+        with tempfile.TemporaryDirectory() as t:
+            _, led = _run(t, [p], fetcher(mks, bks), cfg={
+                'triggers': {'m6_edge': {'enabled': True, 'markets': ['pts'], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02}},
+                'maker': {'enabled': True, 'max_over_ceiling': 0.04, 'cancel_before_start_s': 120, 'min_ttl_s': 60, 'min_edge': 0.01},
+            })
+            (row,) = led['rows'].values()
+            self.assertEqual(row['tif'], 'PO')
+            self.assertGreaterEqual(row['cost_usd'], 9.0)
+
 
 class Settle(unittest.TestCase):
     def test_pnl_in_cents(self):

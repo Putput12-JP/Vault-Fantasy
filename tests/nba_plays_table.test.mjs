@@ -7,12 +7,12 @@ import vm from 'node:vm';
 const src = f => fs.readFileSync(new URL('../nba/' + f, import.meta.url), 'utf8');
 const BEST = 1797919200, NOW = Date.now() / 1000;
 const BOUGHT = [{ id: 'a', status: 'won', units: 4.39, cost: 5, paid: .5325, px: .525, toWin: 4.39 }, { id: 'e', status: 'open', units: 0, cost: 6, paid: .5702, px: .5628, toWin: 4.52 }];
-function load(f) {
+function load(f, o = {}) {
   const h = src(f), a = h.indexOf('const NPC_N ='), b = h.indexOf('function renderPlays(){');
   assert.ok(a > 0 && b > a, 'table code present in ' + f);
   const ctx = { MINUS: '-', DASH: '--', TZL: 'CT', NPL_RN: { 'nba-m6-edge': 'M6 Edge', 'nba-7preset': '7 Presets' }, NPL_RULES: [['all', 'All'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']], NPL_ACTIVE: ['nba-m6-edge', 'nba-7preset'],
     esc: s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), nplRule: p => p.rule, nplOld: p => p.start < BEST, nplS: (x, d) => (x > 0 ? '+' : '') + x.toFixed(d), nplC: () => '', nplAm: String, stAmOf: p => p >= .5 ? Math.round(-100 * p / (1 - p)) : Math.round(100 * (1 - p) / p), smAb: String,
-    nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplDay: t => Math.floor(t / 86400), nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), NVL: { d: {} }, nvBought: () => BOUGHT,
+    nplTxt: p => p.prop.side + ' ' + p.prop.line, nplFace: () => '', nplLbl: () => 'Dec 22', nplDay: t => Math.floor(t / 86400), nplClk: () => '7 PM CT', nplBotCell: () => 'BOT', nvCell: () => '', nplUsd: x => (x < 0 ? '-' : '+') + '$' + Math.abs(x).toFixed(2), NVL: { d: {} }, nvBought: () => o.bought || BOUGHT,
     nvStats: bs => { const s = bs.filter(b => b.status !== 'open'), w = s.filter(b => b.status === 'won').length, u = s.reduce((t, b) => t + b.units, 0), c = s.reduce((t, b) => t + b.cost, 0); return { n: s.length, w, l: s.length - w, u, roi: c ? u / c : null }; }, SMP: {}, $: () => null, document: { addEventListener() {} }, NPL_LBL: { reb: 'Reb', ast: 'Ast' }, etFmt: () => '8 PM',
     nplStats: rs => { const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((t, r) => t + r.units, 0); return { n: s.length, w, l: s.length - w, u, roi: s.length ? u / s.length : null }; } };
   vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.api={NPV,NPC,npcTable,npcEdge,npcFair,npcList}', ctx);
@@ -103,5 +103,18 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     A.NPC.sport = 'cbb'; h = A.npcTable(rows, {}, {});
     assert.equal((h.match(/<tr data-p/g) || []).length, 1); assert.match(h, /Charlotte -9\.5/);
     A.NPC.sport = 'all';
+  });
+
+  test('Plays table: bought settled rows show actual bot dollar P&L instead of flat 1u: ' + f, () => {
+    const A = load(f, { bought: [{ id: 'jokic', status: 'lost', units: -0.21, cost: 0.21, px: 0.525, paid: 0.5325, toWin: 0.18 }] });
+    const rows = [
+      mk('jokic', { status: 'lost', units: -1, prop: { name: 'Nikola Jokic', team: 'DEN', side: 'under', line: 25.5, mkt: 'pts' } }),
+      mk('unbought', { status: 'lost', units: -1, prop: { name: 'Other Player', team: 'DEN', side: 'under', line: 10.5, mkt: 'pts' } }),
+    ];
+    A.NPC.tab = 'done';
+    const h = A.npcTable(rows, {}, {});
+    assert.match(h, /Bot P&amp;L on \$0\.21 bet \(model 1u: -1\.00u\)/);
+    assert.match(h, /-\$0\.21/);
+    assert.match(h, />-1\.00u</, 'unbought model pick still shows flat -1.00u');
   });
 }
