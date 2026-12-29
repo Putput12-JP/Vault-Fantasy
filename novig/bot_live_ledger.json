@@ -55,12 +55,69 @@
  "geo": {
   "code": null,
   "expiresAt": "2027-01-01T19:38:12.015Z",
-  "read_at": 1798588109
+  "read_at": 1798588438
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798588109,
- "last_skips": [],
+ "last_run": 1798588438,
+ "last_skips": [
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 2.5,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Norman Powell",
+   "play_id": "p|1798588800|nba:2595516|reb|2.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798588800,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 3.5,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Kingston Flemings",
+   "play_id": "p|1798588800|nba:5149077|reb|3.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798588800,
+   "trigger": "m6_edge",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 20.5,
+   "mkt": "pra",
+   "mode": "live",
+   "name": "Grayson Allen",
+   "play_id": "p|1798588800|nba:3135045|pra|20.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798588800,
+   "trigger": "preset7",
+   "why": "already handled"
+  },
+  {
+   "action": "skip",
+   "kind": "prop",
+   "line": 19.5,
+   "mkt": "pr",
+   "mode": "live",
+   "name": "Aaron Gordon",
+   "play_id": "p|1798588800|nba:3064290|pr|19.5|under",
+   "side": "under",
+   "sport": "nba",
+   "start": 1798588800,
+   "trigger": "preset7",
+   "why": "already handled"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -2702,7 +2759,7 @@
    "ceiling_src": "fair",
    "close_px": 0.525,
    "close_src": "novig_book",
-   "close_t": 1798588125,
+   "close_t": 1798588454,
    "cost_usd": 11.14,
    "event_id": "01a2b4e5-092c-73f3-9048-6299b8e19302",
    "fair_buffer": 0.0,
@@ -2760,9 +2817,9 @@
    "avg_fee": 0.0,
    "avg_px": 0.48,
    "ceiling_src": "fair",
-   "close_px": 0.5,
+   "close_px": 0.5025,
    "close_src": "novig_book",
-   "close_t": 1798588125,
+   "close_t": 1798588454,
    "cost_usd": 11.14,
    "event_id": "01a2b4e5-08df-72e1-aae7-71c67c6cab8e",
    "fair_buffer": 0.0,
@@ -2822,7 +2879,7 @@
    "ceiling_src": "fair",
    "close_px": 0.5225,
    "close_src": "novig_book",
-   "close_t": 1798588125,
+   "close_t": 1798588454,
    "cost_usd": 11.14,
    "event_id": "01a2b4e5-096e-7563-862b-813d735af3bc",
    "fair_buffer": 0.0,
@@ -2880,9 +2937,10 @@
    "avg_fee": 0.0,
    "avg_px": 0.515,
    "ceiling_src": "fair",
-   "close_px": 0.52,
+   "close_px": 0.5,
    "close_src": "novig_book",
-   "close_t": 1798588125,
+   "close_t": 1798588454,
+   "confirmed": true,
    "cost_usd": 11.14,
    "event_id": "01a2b4e5-096e-7563-862b-813d735af3bc",
    "fair_buffer": 0.0,
@@ -2908,6 +2966,7 @@
     "ttl": 570000
    },
    "order_id": "01a2c434-b9b9-78c0-b8a2-238e7d81aa95",
+   "order_status": "FILLED",
    "outcome_id": "01a2befa-67be-7830-8901-4e5129eaecc3",
    "p_ceiling": 0.5191,
    "p_logged": 0.5,
@@ -2921,7 +2980,6 @@
     "clientId": "3d1f429f-9077-4bc4-b995-f5877cdd8d4f",
     "orderId": "01a2c434-b9b9-78c0-b8a2-238e7d81aa95"
    },
-   "resting": true,
    "rule": "nba-m6-edge",
    "side": "under",
    "size_mult": 1.0,
@@ -2930,8 +2988,7 @@
    "t": 1798588109,
    "tif": "PO",
    "trigger": "m6_edge",
-   "ttl_ms": 570000,
-   "unconfirmed": true
+   "ttl_ms": 570000
   }
  },
  "skip_log": {
@@ -3288,12 +3345,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798588123,
-  "cash_usd": 360.46,
-  "open_exposure_usd": 10.92,
-  "open_positions": 1,
-  "positions_value_usd": 10.92,
-  "resting_orders_usd": 33.63,
+  "at": 1798588440,
+  "cash_usd": 349.32,
+  "open_exposure_usd": 22.06,
+  "open_positions": 2,
+  "positions_value_usd": 22.06,
+  "resting_orders_usd": 22.49,
   "total_equity_usd": 371.38,
   "wallet": "subaccount"
  }
