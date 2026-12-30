@@ -17444,7 +17444,21 @@ function npcDraw(){
   el.outerHTML = npcTable(npcAll(), nplBotRows(), nvRows()); npcRail();
   npcFocus(id, at);
 }
-const npcAll = () => (SMP.play || []).filter(p => p.sport === 'nba' && p.kind === 'prop' && NPL_ACTIVE.includes(nplRule(p))).concat(SMP.other || []);
+// Bought orders whose play is not in v2_plays.json (NBA Steam and Pinnacle-backed plays from v2_passed) still get a row, so every bought bet shows in Plays.
+function npcBoughtOrphans(known){
+  const seen = new Set(known.map(p => p.id)), out = [];
+  nvLiveRows().forEach(r => {
+    if (!r.play_id || seen.has(r.play_id) || !(r.filled > 0) || r.failed || r.unconfirmed || !r.start) return;
+    seen.add(r.play_id);
+    const book = r.kind === 'book', st = r.status === 'won' || r.status === 'lost' || r.status === 'void' ? r.status : 'open';
+    out.push({id: r.play_id, sport: r.sport || 'nba', kind: book ? 'book' : 'prop', status: st, start: r.start, rule: NV_TRG[r.trigger] || r.rule, units: 0, orphan: true,
+      prop: book ? null : {name: r.name, side: r.side, line: r.line, mkt: r.mkt, team: ''},
+      game: book ? {m: r.mkt, side: r.side, line: r.line, gk: r.gk, away: '', home: ''} : null,
+      first: {title: r.name, market: book ? String(r.mkt || '').toUpperCase() : null, price: {p: r.avg_px, book: 'Novig, with fee'}}});
+  });
+  return out;
+}
+const npcAll = () => { const base = (SMP.play || []).filter(p => p.sport === 'nba' && p.kind === 'prop' && NPL_ACTIVE.includes(nplRule(p))).concat(SMP.other || []); return base.concat(npcBoughtOrphans((SMP.all || SMP.play || []).concat(SMP.other || []))); };
 function npcFocus(id, at){ const n = id && $(id); if (!n) return; n.focus({preventScroll: true}); if (at != null) try { n.setSelectionRange(at, at); } catch (e) {} }
 function npcRail(){
   const s = $('npcseg'), pill = s && s.querySelector('.npl-rp'), on = s && s.querySelector('[aria-pressed=true]'); if (!on || !on.offsetWidth) return;
@@ -17530,7 +17544,7 @@ function renderPlays(){
   const act = document.activeElement, fid = act && $('npc') && $('npc').contains(act) ? act.id : '', fat = fid === 'npcq' ? act.selectionStart : null;   // the minute refresh must not take the search box away
   el.innerHTML = `
     ${nvMonitor(true)}
-    ${npcTable(all.concat(SMP.other || []), BR, NV)}
+    ${npcTable(npcAll(), BR, NV)}
     <div class="npl-top" style="justify-content:space-between"><span class="npl-chip" title="Flat 1.0u per bet, auto-scaled to 3% of live Novig wallet equity ($1 floor). Capped at 10u/night (up to 15u when early games settle green)."><span>1u = 3% equity${eqU == null ? '' : ' (' + usd(eqU) + ')'} · flat 1.0u · 10u/night cap (15u on profit)</span></span><div class="npl-ctl">${nvChip()}</div></div>
     ${nplFills()}
     ${nvMonitor()}
