@@ -159,6 +159,9 @@ WEAK_MK = {
     "pass_att": "2026-10-05T21:08:00Z",
     # Week 5 retro: rush-attempt leans went 30-39 (-11.9u) across all grades.
     "rush_att": "2026-10-12T11:40:00Z",
+    # Week 16 full-season audit: rush_yd went 585-638 (47.8%, -121.5u at -110),
+    # worst log-loss skill on the board (-5.6%, z=-4.7), walk-forward w_fit=0.0292.
+    "rush_yd": "2026-12-30T13:00:00Z",
 }
 
 def weak_cap(letter, market, ts):

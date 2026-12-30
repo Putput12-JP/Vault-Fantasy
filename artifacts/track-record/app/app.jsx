@@ -265,11 +265,12 @@ function Bubbles({ R }) {
   const by = uniq(s.map(r => r.market)).map(m => ({ m, a: agg(s.filter(r => r.market === m)) })).sort((x, y) => y.a.n - x.a.n);
   const top = by.slice(0, 4), rest = by.slice(4);
   if (rest.length) { const rr = s.filter(r => rest.some(x => x.m === r.market)); top.push({ m: 'other', a: agg(rr), label: 'Other' }); }
+  top.sort((x, y) => y.a.n - x.a.n);
   const tones = [pal.accent, pal.success, pal.danger, pal.warning, pal.textSecondary];
   const gap = 6, mx = Math.max(...top.map(x => x.a.n), 1), maxR = Math.min(78, Hd / 2 - 4, Wd * .22);
-  const cs = top.map(b => ({ b, r: Math.max(17, maxR * Math.sqrt(b.a.n / mx)) }));
+  const cs = top.map(b => ({ b, r: Math.max(22, maxR * Math.sqrt(b.a.n / mx)) }));
   const placed = [], cx0 = Wd * .46, cy0 = Hd / 2;
-  cs.slice().sort((p, q) => q.r - p.r).forEach((c, i) => {
+  cs.forEach((c, i) => {
     if (!i) { c.x = Math.max(c.r, cx0 - c.r * .35); c.y = cy0; placed.push(c); return; }
     for (let tries = 0; tries < 6; tries++) {
       let best = null;
@@ -278,15 +279,15 @@ function Bubbles({ R }) {
         if (placed.some(q => Math.hypot(q.x - x, q.y - y) < q.r + c.r + gap - .5)) continue;
         const dd = Math.hypot(x - cx0, y - cy0); if (!best || dd < best.d) best = { x, y, d: dd }; } });
       if (best) { c.x = best.x; c.y = best.y; placed.push(c); break; }
-      c.r = Math.max(14, c.r * .8);
+      c.r = Math.max(16, c.r * .8);
     }
   });
   const name = b => b.label || MK[b.m] || b.m;
   return (
     <>
       <div ref={ref} style={{ position: 'relative', height: Hd }}>
-        {placed.map(c => { const i = cs.indexOf(c), b = c.b, sh = b.a.n / tot, d = c.r * 2;
-          return <span key={i} title={`${name(b)}: ${b.a.W}–${b.a.L} · ${fmtP(b.a.wr)}`} style={{ position: 'absolute', left: c.x - c.r, top: c.y - c.r, width: d, height: d, borderRadius: '50%', background: tones[i] + '33', color: tones[i], display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...tokens.type.sm, fontWeight: tokens.weight.bold }}>{Math.round(sh * 100)}%{d > 64 && <small style={{ ...tokens.type.xxs, fontWeight: tokens.weight.medium }}>{fmtP(b.a.wr, 0)} hit</small>}</span>; })}
+        {placed.map((c, i) => { const b = c.b, sh = b.a.n / tot, d = c.r * 2;
+          return <span key={b.m} title={`${name(b)}: ${b.a.W}–${b.a.L} · ${fmtP(b.a.wr)}`} style={{ position: 'absolute', left: c.x - c.r, top: c.y - c.r, width: d, height: d, borderRadius: '50%', background: tones[i] + '33', color: tones[i], display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', ...tokens.type.sm, fontWeight: tokens.weight.bold }}>{Math.round(sh * 100)}%{d >= 46 && <small style={{ ...tokens.type.xxs, fontWeight: tokens.weight.medium }}>{fmtP(b.a.wr, 0)} hit</small>}</span>; })}
       </div>
       <Legend items={top.map((b, i) => [tones[i], name(b)])} />
     </>
@@ -578,7 +579,7 @@ function Picks({ upd }) {
       {st.drill && <div style={{ marginBottom: 14 }}><AlertBanner theme={THEME} variant="default" title={`Showing +EV picks: ${st.drill.label}`} description={`${R.length} picks, highest Vault EV first`} /><div style={{ marginTop: 8 }}><Button theme={THEME} size="sm" variant="secondary" onClick={() => upd({ drill: null })}>Show all picks</Button></div></div>}
       <GroupBox R={R} upd={upd} />
       <div style={{ overflowX: 'auto' }}>
-        <div style={{ minWidth: 1180 }}>
+        <div style={{ minWidth: 1000 }}>
           <Table theme={THEME}
             columns={cols.map(([c, l]) => <button key={c} type="button" onClick={() => sortBy(c)} aria-sort={k === c ? (d > 0 ? 'ascending' : 'descending') : undefined} style={{ all: 'unset', cursor: 'pointer', color: k === c ? pal.text : 'inherit' }}>{l}{k === c ? (d > 0 ? ' ↑' : ' ↓') : ''}</button>)}
             rows={pg.length ? pg.map(r => [
@@ -708,7 +709,7 @@ function App() {
   const prep = useMemo(() => {
     if (!data) return null;
     D = data; const c = data.pcols;
-    const mkRow = (a, cols) => { const o = {}; cols.forEach((k, i) => o[k] = a[i]); o.g55 = o.grade; o.side0 = o.side; o.pm0 = o.pm; o.res = o.push ? 'P' : o.won === 1 ? 'W' : o.won === 0 ? 'L' : null; o.res0 = o.res; o.edge = (o.pm != null && o.pk != null) ? o.pm - o.pk : null; return o; };
+    const mkRow = (a, cols) => { const o = {}; cols.forEach((k, i) => o[k] = a[i]); o.g55 = o.grade; o.side0 = o.side; o.pm0 = o.pm; o.beat0 = o.beat; o.res = o.push ? 'P' : o.won === 1 ? 'W' : o.won === 0 ? 'L' : null; o.res0 = o.res; o.edge = (o.pm != null && o.pk != null) ? o.pm - o.pk : null; return o; };
     PA = data.props.map(a => mkRow(a, c)).filter(r => r.res);
     PB = (data.bb || []).map(a => mkRow(a, c.concat(['bb', 'bpx', 'bbk']))).filter(r => r.res);
     G = data.games.map(g => Object.assign({}, g, { beat: g.beat_close, res: g.push ? 'P' : g.won_close === 1 ? 'W' : g.won_close === 0 ? 'L' : null })).filter(g => g.res);
@@ -742,7 +743,13 @@ function App() {
   P = s.bb === 'card' ? PB.filter(r => r.bb === 'card') : s.bb === 'bb' ? PB : PA;
   // Anchored grades: the pick is the market-anchored side (it can differ from the unanchored lean), scored on its own result. Weeks 1-2 predate the anchor weights and Best Bets plays keep the grade they posted with, so both fall back to the unanchored grade.
   const hasAnchor = data.pcols.includes('gan');   // a data.json built before Oct 12 has no anchored columns: show the unanchored grades rather than an empty record
-  P.forEach(r => { const an = hasAnchor && s.gm === 'anchor' && r.bb === undefined && r.gan != null && r.sn && r.wn != null; r.side = an ? r.sn : r.side0; r.res = an ? (r.wn === 1 ? 'W' : 'L') : r.res0; r.pm = an && r.pn != null ? r.pn : r.pm0; });
+  P.forEach(r => {
+    const an = hasAnchor && s.gm === 'anchor' && r.bb === undefined && r.week >= 3 && r.gan != null && r.sn && r.wn != null;
+    r.side = an ? r.sn : r.side0;
+    r.res = an ? (r.wn === 1 ? 'W' : 'L') : r.res0;
+    r.pm = an && r.pn != null ? r.pn : r.pm0;
+    r.beat = (an && r.sn !== r.side0) ? null : r.beat0;
+  });
   P.forEach(r => { r._ev = evInfo(r); });
   P.forEach(r => { r.grade = s.gm === 'anchor' && hasAnchor ? (r.bb === undefined && r.week >= 3 ? (r.side === r.sn && r.wn != null ? (r.gan || null) : null) : (r.gpx || null)) : s.gm === 'px' ? (r.gpx || null) : s.gm === 'boost' ? (r.gb !== undefined && r.gb !== null ? r.gb : r.gpx || null) : s.gm === 'mkt' ? (r.gmk || null) : r.g55; });
   const R = rows();

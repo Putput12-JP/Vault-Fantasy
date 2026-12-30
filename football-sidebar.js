@@ -12,6 +12,9 @@
  if(!$('#sb')) return;
  function close(){B.classList.remove('sb-open')}
  var curView='games';
+ window.addEventListener('vault-bet-view',function(e){
+  if(e && e.detail){ curView=e.detail; setActive(); }
+ });
  function setActive(){
   var on=$('.desktop-nav button.on'); var pg=$('.page.on'); var id=on?on.id.replace('nb-',''):(pg&&pg.id?pg.id.replace('page-',''):'overview');
   $$('.sb-a[data-page]').forEach(function(b){
