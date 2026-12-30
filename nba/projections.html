@@ -16664,8 +16664,10 @@ let smF = null;                              // tile filter: null, 'A', 'plays',
 // ── Plays page: open NBA prop plays by day and the settled record, from the same Play set as the Summary (SMP.play, sharp-data/v2_plays.json) ──
 // Units are the ledger's own: flat 1u at the price each play was logged at. Dollars are units times the unit size typed on the page (saved in this browser).
 // A rule play keeps its own tag and record; untagged plays are rule C from its go-live (Nov 3, 6 PM CT) and the old gates before it. Only M6 Edge and 7 Presets are active now (NPL_ACTIVE).
-const NPL = {f: 'all', unit: 10, dAll: false, closed: {}, opened: {}};
+const NV_ERA_4S = 1798610400;   // Dec 30, 2026 00:00 CT: 4-stream IOC-only fast sniper go-live
+const NPL = {f: 'all', era: '4s', unit: 10, dAll: false, closed: {}, opened: {}};
 try { const u = parseFloat(localStorage.getItem('nba-plays-unit')); if (u > 0) NPL.unit = u; } catch (e) {}
+try { const er = localStorage.getItem('nba-plays-era'); if (er === '4s' || er === 'all') NPL.era = er; } catch (e) {}
 // Active rules going forward (Jacob, 2026-12-19): M6 Edge and 7 Presets. The main By rule table, the rule tabs, the All row, the open list, By day and the settled list all follow
 // this set. Rule C and Rebounds A were retired forward-only on Dec 19, and A+, 5/5 signal and Assists A- over earlier; their rows stay in the data, graded, and are listed
 // in the collapsed Archived rules drawer under By rule. Archived rows never count in All.
@@ -16673,11 +16675,18 @@ const NPL_ACTIVE = ['nba-m6-edge', 'nba-7preset'];
 const NPL_RULES = [['all', 'All plays'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']];
 const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus', 'A+'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
+const NV_ACTIVE_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['cfb-book', 'CFB Lines']];
+const NV_PAUSED_RULES = new Set(['nba-m6-edge', 'nba-7preset', 'nba-book']);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk', pass_td: 'Pass TD', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_yd: 'Pass Yds', rush_att: 'Rush Att', pass_att: 'Pass Att', pass_cmp: 'Pass Cmp', rush_rec: 'Rush + Rec Yds', pass_rush: 'Pass + Rush Yds', td: 'TD'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids are left out, and so are orders Novig has not confirmed. The first real bet was on Dec 22. Active streams: NBA M6 Edge (core pts/reb/3pm, 2+ pts under fair), NBA 7 Presets (2+ pts under fair, 0 buffer), NFL Props (2+ pts under fair), and CBB/NBA/CFB Game Lines (2+ pts under fair). Every play is capped at sharp consensus (Pinnacle/Exchange fairMean) when available. Fillable IOC asks rank first, then Post-Only (PO) resting maker bids ($0 fee, never above fair, within 2 pts of ask, auto-cancel at T-2m): flat 1.0u = 3% of live equity, up to 10u a night (15u on same-night profit), 2 a game, 1 per player.',
-  'nba-m6-edge': 'M6 Edge plays the bot bought (core pts/reb/3pm, 2+ pts under fair and capped at sharp consensus). A play that matches both rules is listed here.',
-  'nba-7preset': '7 Presets plays the bot bought (2+ pts under fair and capped at sharp consensus). The sportsbook price must be -233 or better to qualify.'
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids and unconfirmed orders are left out. Active IOC-only streams (60s fast sniper, since Dec 30): NBA Steam (Over where Exchange - Pinnacle >= 4%), CBB Lines (1.5%+ edge vs Pinnacle), NFL Props (2%+ official / 2.5%+ Pinnacle Unders, Rec Yds, Pass Yds), and CFB Lines (2%+ vs Pinnacle). M6 Edge, 7 Presets, NBA Lines, and resting PO bids are paused. Flat 1.0u = 3% of live equity, up to 10u/night (15u on same-night profit), 2/game, 1/player.',
+  'nba-steam': 'NBA Steam (active): NBA prop Overs where Novig Exchange steamed 4%+ above Pinnacle (0.15 to 0.70, IOC-only).',
+  'nfl-prop': 'NFL Props (active): official NFL prop plays (2%+ edge) and Pinnacle-backed Unders / Rec Yds / Pass Yds (2.5%+ edge, IOC-only).',
+  'cbb-book': 'CBB Lines (active): CBB game lines at 1.5%+ net edge vs Pinnacle (IOC-only).',
+  'cfb-book': 'CFB Lines (active): CFB game lines at 2%+ net edge vs Pinnacle (IOC-only).',
+  'nba-m6-edge': 'M6 Edge (paused live Dec 30): historical real-money bets the bot bought before switching to the 4-stream IOC system.',
+  'nba-7preset': '7 Presets (paused live Dec 30): historical real-money bets the bot bought before switching to the 4-stream IOC system.',
+  'nba-book': 'NBA Lines (paused live Dec 30): historical real-money NBA game line bets.'
 };
 const nplSince = () => (window.V2Gates && window.V2Gates.GATES && window.V2Gates.GATES.NBA_FAIR_SINCE) || 1793750400;
 // Dec 22 2026 (owner's decision): either rule, best Novig price first. The headline record starts there; nights before it are the old rule's (M6 Edge first).
@@ -17453,14 +17462,18 @@ function renderPlays(){
   const all = SMP.play.filter(p => p.sport === 'nba' && p.kind === 'prop' && NPL_ACTIVE.includes(nplRule(p)));   // the active set: the main table, All row, open list, By day and settled list
   const cur = all.filter(p => !nplOld(p)), old = all.filter(nplOld);     // the current rule's plays, and the old rule's (before Dec 22)
   const arch = (SMP.all || SMP.play).filter(p => p.sport === 'nba' && p.kind === 'prop' && !NPL_ACTIVE.includes(nplRule(p)));   // archived rules: only the drawer reads these
-  if (!NPL_RN[NPL.f] || NPL.f !== 'all' && !NPL_ACTIVE.includes(NPL.f)) NPL.f = 'all';
+  const era4s = NPL.era === '4s';
+  const trTabs = era4s ? [['all', 'All (4-stream)']].concat(NV_ACTIVE_RULES)
+    : [['all', 'All bets']].concat(NV_ACTIVE_RULES, [['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets'], ['nba-book', 'NBA Lines']]);
+  if (!trTabs.some(r => r[0] === NPL.f)) NPL.f = 'all';
   const chev = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
   const BR = nplBotRows(), NV = nvRows();
   // record
   // the bot's own bets, in dollars (owner's decision, Dec 22): a pick it could not buy is not in the record. The picks have their own table below.
-  const BT = nvBought(), has = !!NVL.d, inF = b => NPL.f === 'all' || b.rule === NPL.f, rs = BT.filter(inF), st = nvStats(rs), A = nvStats(BT);
-  const wait = nvLiveRows().filter(r => r.unconfirmed && !r.failed).length, usd = x => '$' + x.toFixed(2);
-  const W = nvWallet(), openCost = BT.filter(b => b.status === 'open').reduce((a, b) => a + (b.cost || 0), 0);
+  const inEra = b => !era4s || (b.start || 0) >= NV_ERA_4S;
+  const BT = nvBought().filter(inEra), has = !!NVL.d, inF = b => NPL.f === 'all' || b.rule === NPL.f, rs = BT.filter(inF), st = nvStats(rs), A = nvStats(BT);
+  const wait = nvLiveRows().filter(r => r.unconfirmed && !r.failed && inEra(r)).length, usd = x => '$' + x.toFixed(2);
+  const W = nvWallet(), openCost = nvBought().filter(b => b.status === 'open').reduce((a, b) => a + (b.cost || 0), 0);
   const eq = W.cash == null ? null : W.cash + openCost, eqU = eq == null ? null : Math.max(1, Math.round(eq * 3) / 100);
   NPL.rs = rs;
   const kpi = (l, v, h, c, x) => `<div class="${x || ''}"><small>${l}</small><b class="${c || ''}">${v}</b><em>${h}</em></div>`;
@@ -17470,24 +17483,27 @@ function renderPlays(){
     kpi('ROI', st.roi == null ? DASH : nplS(st.roi * 100, 1) + '%', !has ? none : !st.n ? 'no bets settled' : st.n < 100 ? `small sample, ${bets(st.n)}` : bets(st.n), nplC(st.roi)) +
     kpi('Avg CLV', st.clv == null ? DASH : nplS(st.clv * 100, 1) + '%', !has ? none : `${st.nclv} with a close`, nplC(st.clv)) +
     kpi('Open', has ? st.open : DASH, 'bought, not settled', '', 'ok5');
-  const seg = NPL_RULES.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}${has ? `<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup>` : ''}</button>`).join('');
+  const seg = trTabs.map(([k, n]) => `<button type="button" data-f="${k}" aria-pressed="${NPL.f === k}">${n}${has ? `<sup>${nvStats(BT.filter(b => k === 'all' || b.rule === k)).n}</sup>` : ''}</button>`).join('');
+  const eraCtl = `<div class="npl-tabs" id="nplera" role="group" aria-label="Record era" style="margin:0"><button type="button" data-era="4s" aria-pressed="${era4s}">Since Dec 30 (4-stream)</button><button type="button" data-era="all" aria-pressed="${!era4s}">All time</button></div>`;
   // by rule
-  const rules = NPL_RULES.filter(r => r[0] !== 'all').concat(NV_EXTRA_RULES).map(([k, n]) => ({k, n, s: nvStats(BT.filter(b => b.rule === k))}));
+  const rules = NPL_RULES.filter(r => r[0] !== 'all').concat(NV_EXTRA_RULES).map(([k, n]) => ({k, n, p: NV_PAUSED_RULES.has(k), s: nvStats(BT.filter(b => b.rule === k))}))
+    .filter(r => !era4s || !r.p || r.s.n > 0 || r.s.open > 0)
+    .sort((a, b) => (a.p ? 1 : 0) - (b.p ? 1 : 0));
   const mxu = Math.max(1, ...rules.map(r => Math.abs(r.s.u)), Math.abs(A.u));
-  const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, s}) => `<tr><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
-    `<tr class="tot"><td>All</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;
+  const byRule = !has ? `<tr><td colspan="7" class="npl-empty">The bot\u2019s record ${NVL.tried ? 'could not load' : 'is loading'}</td></tr>` : rules.map(({k, n, p, s}) => `<tr${p ? ' class="dim"' : ''}><td>${n}${p ? ' <span class="dim">(paused)</span>' : ''}</td><td>${s.w}${MINUS}${s.l}</td><td class="hm">${usd(s.cost)}</td><td class="${nplC(s.u)}">${nplBar(s.u, mxu)}${nplUsd(s.u)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n < 30 ? 'very small' : s.n < 100 ? 'small' : 'ok'} (${s.n})</td></tr>`).join('') +
+    `<tr class="tot"><td>${era4s ? 'All (4-stream)' : 'All'}</td><td>${A.w}${MINUS}${A.l}</td><td class="hm">${usd(A.cost)}</td><td class="${nplC(A.u)}">${nplBar(A.u, mxu)}${nplUsd(A.u)}</td><td class="${nplC(A.roi)}">${A.roi == null ? DASH : nplS(A.roi * 100, 1) + '%'}</td><td class="${nplC(A.clv)} hm">${A.clv == null ? DASH : nplS(A.clv * 100, 1) + '%'}</td><td class="dim hm">${bets(A.n)}</td></tr>`;
   // Other sports (active bot streams: all Sharp Money model picks from v2_plays.json)
   const oth = SMP.other || [];
   const othStreams = [
     ['NFL Props', oth.filter(p => p.sport === 'nfl' && p.kind === 'prop')],
     ['CBB Lines', oth.filter(p => p.sport === 'cbb' && p.kind === 'book')],
-    ['NBA Lines', oth.filter(p => p.sport === 'nba' && p.kind === 'book')],
-    ['CFB Lines', oth.filter(p => p.sport === 'cfb' && p.kind === 'book')]
+    ['CFB Lines', oth.filter(p => p.sport === 'cfb' && p.kind === 'book')],
+    ['NBA Lines (paused)', oth.filter(p => p.sport === 'nba' && p.kind === 'book')]
   ];
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
   const oRow = (n, s, c) => `<tr${c ? ' class="tot"' : ''}><td>${n}</td><td>${s.w}${MINUS}${s.l}</td><td class="${nplC(s.u)}">${nplS(s.u, 1)}</td><td class="${nplC(s.roi)}">${s.roi == null ? DASH : nplS(s.roi * 100, 1) + '%'}</td><td class="${nplC(s.clv)} hm">${s.clv == null ? DASH : nplS(s.clv * 100, 1) + '%'}</td><td class="dim hm">${s.n} ${s.n === 1 ? 'play' : 'plays'}</td></tr>`;
   const othAll = nplStats(oth);
-  const othHtml = `<section class="npl-p" id="nploth"><div class="npl-ph"><h2>Other sports</h2><span>Active bot streams (all model picks, flat 1u). Bought bets count in Track record &amp; By rule above</span></div>
+  const othHtml = `<section class="npl-p" id="nploth"><div class="npl-ph"><h2>Other sports</h2><span>Model picks from v2_plays.json (flat 1u). Bought bets count in Track record &amp; By rule above</span></div>
     <table class="npl-t"><thead><tr><th>Stream</th><th>W${MINUS}L</th><th>Units</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${othStreams.map(([n, rs]) => oRow(n, nplStats(rs))).join('')}${oRow('All other streams', othAll, 1)}</tbody></table></section>`;
   // Reference & history drawers (collapsed by default so the record area stays focused on live Novig bets)
   const cS = nplStats(cur), pon = !!NPL.opened.pick, oon = !!NPL.opened.old, aon = !!NPL.opened.arch;
@@ -17519,11 +17535,11 @@ function renderPlays(){
     ${nplFills()}
     ${nvMonitor()}
     ${nvPanel()}
-    <section class="npl-p"><div class="npl-ph" style="padding-bottom:0"><h2>Track record</h2><span>Only bets the bot bought on Novig, in dollars after fees</span></div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
+    <section class="npl-p"><div class="npl-ph" style="padding-bottom:0;flex-wrap:wrap;gap:8px;align-items:center"><div><h2>Track record</h2><span>Only bets the bot bought on Novig, in dollars after fees${era4s ? ' (since Dec 30)' : ''}</span></div>${eraCtl}</div><div style="padding:8px 8px 0"><div class="npl-tabs" id="nplseg" role="group" aria-label="Rule"><span class="npl-rp"></span>${seg}</div></div>
       <div class="npl-k">${kpis}</div><div class="npl-cvb" id="nplchart"></div><div class="npl-note">${wait ? `${wait} order${wait > 1 ? 's are' : ' is'} not confirmed by Novig yet and not counted. ` : ''}${NPL_NOTE[NPL.f] || NPL_NOTE.all}</div></section>
-    <div class="npl-two"><section class="npl-p"><div class="npl-ph"><h2>By rule</h2><span>Bets the bot bought</span></div>
+    <div class="npl-two"><section class="npl-p"><div class="npl-ph"><h2>By rule</h2><span>${era4s ? 'Bets bought since Dec 30' : 'Bets the bot bought'}</span></div>
       <table class="npl-t"><thead><tr><th>Rule</th><th>W${MINUS}L</th><th class="hm">Bet</th><th>Profit</th><th>ROI</th><th class="hm">CLV</th><th class="hm">Sample</th></tr></thead><tbody>${byRule}</tbody></table></section>
-    <section class="npl-p"><div class="npl-ph"><h2>By day</h2><span>Bets the bot bought</span></div>
+    <section class="npl-p"><div class="npl-ph"><h2>By day</h2><span>${era4s ? 'Bets bought since Dec 30' : 'Bets the bot bought'}</span></div>
       <table class="npl-t"><thead><tr><th>Day</th><th>Bets</th><th>W${MINUS}L</th><th>Bet</th><th>Profit</th><th>ROI</th></tr></thead><tbody>${byDay}</tbody></table>
       ${dk.length > 7 ? `<button type="button" class="npl-more" id="nplmoreday">${NPL.dAll ? 'Show fewer days' : 'Show all ' + dk.length + ' days'}</button>` : ''}</section></div>
     ${othHtml}
@@ -17571,8 +17587,9 @@ function nplChart(rs){
   svg.onpointermove = mv; svg.onpointerdown = mv; svg.onpointerleave = () => at(last);
 }
 $('v-plays').addEventListener('click', e => {
-  const d = e.target.closest('.npl-dh'), f = e.target.closest('#nplseg [data-f]');
+  const d = e.target.closest('.npl-dh'), f = e.target.closest('#nplseg [data-f]'), er = e.target.closest('#nplera [data-era]');
   if (d){ const day = d.parentNode, on = day.classList.toggle('open'); d.setAttribute('aria-expanded', on); NPL.opened[day.dataset.d] = on; return; }
+  if (er){ NPL.era = er.dataset.era === 'all' ? 'all' : '4s'; try { localStorage.setItem('nba-plays-era', NPL.era); } catch (x) {} NPL.railGo = false; renderPlays(); return; }
   if (f){ NPL.f = f.dataset.f; NPL.railGo = true; renderPlays(); return; }
   if (e.target.closest('#nplmoreday')){ NPL.dAll = !NPL.dAll; renderPlays(); return; }
 });
