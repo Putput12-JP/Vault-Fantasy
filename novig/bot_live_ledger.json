@@ -56,32 +56,18 @@
   "01a2bf50-86d5-7c93-ad5c-ba0ab3f7e285": "52596888285",
   "01a2c07b-2d1d-7340-b878-9f3e37e9a9d6": "52596888285",
   "01a2c09e-1097-7f81-babe-14716885a91a": "52596888285",
+  "01a2c3a3-46f2-7120-97da-1aa1024d849e": "52743253936",
   "01a2c3f9-4094-7800-9695-6cff916ad216": "52596888285"
  },
  "geo": {
   "code": null,
-  "expiresAt": "2027-01-02T03:37:17.412Z",
-  "read_at": 1798601190
+  "expiresAt": "2027-01-02T04:14:28.602Z",
+  "read_at": 1798633177
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798601190,
- "last_skips": [
-  {
-   "action": "skip",
-   "kind": "prop",
-   "line": 1.5,
-   "mkt": "pass_td",
-   "mode": "live",
-   "name": "Jacoby Brissett",
-   "play_id": "p|1798766160|3257|pass_td|1.5|under",
-   "side": "under",
-   "sport": "nfl",
-   "start": 1798766160,
-   "trigger": "nfl_prop",
-   "why": "outside the time window (2749 min to start)"
-  }
- ],
+ "last_run": 1798633177,
+ "last_skips": [],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -3325,6 +3311,64 @@
    "tif": "PO",
    "trigger": "preset7",
    "ttl_ms": 485000
+  },
+  "live|2026-12-30|game|cbb:302887|sp|away": {
+   "action": "order",
+   "at": "lock",
+   "attempts": 1,
+   "avg_fee": 0.0,
+   "avg_px": 0.56,
+   "ceiling_src": "fair",
+   "cost_usd": 10.51,
+   "event_id": "01a2ba94-af9e-7c70-be57-b6321e7960a1",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "filled": 1876,
+   "gid": "cbb:302887",
+   "gk": "cbb:302887",
+   "http": 201,
+   "kind": "book",
+   "limit": 0.56,
+   "line": -19.5,
+   "market_id": "01a2c3a3-46f2-7120-97da-1a85f6d37b07",
+   "min_edge": 0.01,
+   "mkt": "sp",
+   "mode": "live",
+   "name": "E. Carolina +19.5",
+   "net": 0.0117,
+   "order": {
+    "clientId": "f1a9f751-8d38-4353-9458-8385f7f0b629",
+    "outcomeId": "01a2c3a3-46f2-7120-97da-1aa1024d849e",
+    "price": "0.560",
+    "qty": 1876,
+    "tif": "PO",
+    "ttl": 50902000
+   },
+   "order_id": "01a2c6e4-56c5-7021-8553-56e306680e5c",
+   "outcome_id": "01a2c3a3-46f2-7120-97da-1aa1024d849e",
+   "p_ceiling": 0.5617,
+   "p_logged": 0.5536,
+   "play_id": "b|cbb:302887|sp|away|E. Carolina +19.5",
+   "poll_t": 1798633177,
+   "price": "0.560",
+   "qty": 1876,
+   "quote_s": 5.5,
+   "quote_t": 1798633182.617,
+   "response": {
+    "clientId": "f1a9f751-8d38-4353-9458-8385f7f0b629",
+    "orderId": "01a2c6e4-56c5-7021-8553-56e306680e5c"
+   },
+   "resting": true,
+   "rule": null,
+   "side": "away",
+   "size_mult": 1.0,
+   "sport": "cbb",
+   "start": 1798684200,
+   "t": 1798633177,
+   "tif": "PO",
+   "trigger": "cbb_book",
+   "ttl_ms": 50902000,
+   "unconfirmed": true
   }
  },
  "skip_log": {
@@ -3777,12 +3821,12 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798601190,
+  "at": 1798633184,
   "cash_usd": 350.3,
   "open_exposure_usd": 0.0,
   "open_positions": 0,
   "positions_value_usd": 0.0,
-  "resting_orders_usd": 0.0,
+  "resting_orders_usd": 10.51,
   "total_equity_usd": 350.3,
   "wallet": "subaccount"
  }
