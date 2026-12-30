@@ -1,1 +1,47 @@
-{"pairs": []}
+{
+ "pairs": [
+  {
+   "key": "2026|reg|17|PrizePicks|9230|7525|under",
+   "season": "2026",
+   "stype": "reg",
+   "week": 17,
+   "app": "PrizePicks",
+   "dir": "under",
+   "rho": 0.4219,
+   "joint": 0.3661,
+   "indep": 0.2975,
+   "ev": 9.8,
+   "payout": 3,
+   "commence": "2027-01-03T21:26:00Z",
+   "legs": [
+    {
+     "pid": "9230",
+     "name": "Tanner McKee",
+     "team": "PHI",
+     "pos": "QB",
+     "role": "QB1",
+     "market": "pass_yd",
+     "side": "under",
+     "line": 159.5,
+     "p": 0.5406,
+     "bookLine": 152.5
+    },
+    {
+     "pid": "7525",
+     "name": "DeVonta Smith",
+     "team": "PHI",
+     "pos": "WR",
+     "role": "WR1",
+     "market": "rec_yd",
+     "side": "under",
+     "line": 54.5,
+     "p": 0.5505,
+     "bookLine": 49.5
+    }
+   ],
+   "posted": "2026-12-30T09:11:11.258Z"
+  }
+ ],
+ "note": "Every pick'em pair Vault surfaced, at the app lines and joint probability when it first showed. Graded by settle_bets.py (both legs must win; a void or push leg voids the pair).",
+ "updated": "2026-12-30T09:11:11.258Z"
+}
