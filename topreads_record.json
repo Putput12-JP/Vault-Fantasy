@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-30T19:40:05Z",
- "generated_ct": "Wed Dec 30, 1:40 PM CT",
+ "generated": "2026-12-30T20:10:10Z",
+ "generated_ct": "Wed Dec 30, 2:10 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11433,
- "pending": 295,
+ "ledger_rows": 11436,
+ "pending": 292,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 906,
@@ -65,24 +65,24 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7154,
-  "markets": 3577,
+  "rows": 7156,
+  "markets": 3578,
   "record": {
-   "n": 3396,
-   "w": 1736,
-   "l": 1638,
+   "n": 3399,
+   "w": 1737,
+   "l": 1640,
    "p": 22,
-   "units": -28.69,
-   "roi": -0.0084,
-   "breakeven": 0.5177,
-   "win": 0.5145,
-   "wilson_lo": 0.4977,
-   "wilson_hi": 0.5314,
-   "game_days": 87,
-   "games": 1126,
-   "unpriced_n": 3613,
-   "unpriced_w": 1722,
-   "unpriced_l": 1804,
+   "units": -29.78,
+   "roi": -0.0088,
+   "breakeven": 0.5176,
+   "win": 0.5144,
+   "wilson_lo": 0.4975,
+   "wilson_hi": 0.5312,
+   "game_days": 88,
+   "games": 1127,
+   "unpriced_n": 3616,
+   "unpriced_w": 1724,
+   "unpriced_l": 1805,
    "meter": "Context only"
   }
  },
@@ -1333,7 +1333,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3212,
+  "rows": 3213,
   "record": {
    "n": 1759,
    "w": 871,
@@ -1365,10 +1365,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 30, 1:39 PM CT",
-   "cfb": "Wed Dec 30, 1:39 PM CT",
-   "nba": "Wed Dec 30, 1:39 PM CT",
-   "nfl": "Wed Dec 30, 1:20 PM CT"
+   "cbb": "Wed Dec 30, 2:09 PM CT",
+   "cfb": "Wed Dec 30, 2:09 PM CT",
+   "nba": "Wed Dec 30, 2:09 PM CT",
+   "nfl": "Wed Dec 30, 2:01 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
