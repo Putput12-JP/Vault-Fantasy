@@ -170,6 +170,8 @@
 .vr-sel{-webkit-appearance:none;appearance:none;padding-right:28px;cursor:pointer;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2.5 4.5l3.5 3.5 3.5-3.5' fill='none' stroke='%238a93a8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>")!important;background-repeat:no-repeat!important;background-position:right 10px center!important;background-size:11px!important}
 .vr-sel option{background:var(--vr-s1);color:var(--vr-t)}
 .vr-search{min-width:165px;flex:1 1 180px}
+.vr-search::placeholder{color:var(--vr-m)}
+.vr-search:focus{border-color:var(--vr-acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--vr-acc) 16%,transparent)!important}
 .vr-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .vr-kpi{background:var(--vr-s1);border:1px solid var(--vr-b2);border-radius:var(--radius-lg,16px);padding:14px 16px}
 .vr-kpi .k{font:700 10px var(--vr-mono);letter-spacing:.11em;text-transform:uppercase;color:var(--vr-m)}
