@@ -138,6 +138,6 @@ test('Admin gating preserved on record.html, track-record/index.html, and index.
   assert.ok(fs.readFileSync('track-record/index.html', 'utf8').includes('VaultAdmin.requireAdmin'));
   assert.ok(fs.readFileSync('track-record/index.html', 'utf8').includes('noindex'));
   const html = fs.readFileSync('index.html', 'utf8');
-  assert.ok(html.includes('/vault-calculators.js?v=20261230a'));
-  assert.ok(html.includes('/vault-record.js?v=20261230a'));
+  assert.match(html, /\/vault-calculators\.js\?v=/);
+  assert.match(html, /\/vault-record\.js\?v=/);
 });

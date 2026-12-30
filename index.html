@@ -2090,7 +2090,8 @@ header {
 #vp-leagues-wrap .vp-lg.sel{border-color:rgba(226,58,78,.7)!important;
   box-shadow:0 0 0 1px rgba(226,58,78,.4),0 18px 40px -22px rgba(226,58,78,.6), inset 0 1px 0 rgba(255,255,255,.16)!important}
 /* glass toolbar in step 2 */
-#vp-view-leagues .vp-search input,
+#vp-view-leagues .vp-search input{
+  background:var(--s2)!important;border:1px solid var(--border2)!important;color:var(--text)!important}
 #vp-view-leagues .vp-chip,
 #vp-view-leagues .vp-bulk button{
   background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.14)!important;
@@ -2154,38 +2155,36 @@ header {
 
 /* ── Input fields ── */
 .connect-input, input[type="text"], input[type="search"], .search-bar-full {
-  background:rgba(1,15,31,0.70)!important;
-  border:1px solid rgba(255,255,255,0.10)!important;
+  background:var(--s2)!important;
+  border:1px solid var(--border2)!important;
   color:var(--text)!important;
   font-family:var(--font-sans)!important;
   border-radius:var(--radius-md)!important;
 }
+.connect-input::placeholder, input[type="text"]::placeholder, input[type="search"]::placeholder, .search-bar-full::placeholder {
+  color:var(--muted);
+}
 .connect-input:focus, input:focus {
-  border-color:rgba(204,0,60,0.55)!important;
-  box-shadow:0 0 0 3px rgba(204,0,60,0.12)!important;
+  border-color:var(--accent2)!important;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 16%,transparent)!important;
   outline:none!important;
 }
-/* Light theme: the global input rule above hardcodes a dark navy fill, which left dark text and
-   placeholders on dark (about 1.4:1). :where() keeps this at the SAME specificity as that rule, so
-   it wins only by order and the chromeless search rules and .rs-decform below still override it. */
-:where([data-theme="light"]) .connect-input, :where([data-theme="light"]) input[type="text"],
-:where([data-theme="light"]) input[type="search"], :where([data-theme="light"]) .search-bar-full {
-  background:var(--s2)!important;
-  border-color:var(--border2)!important;
-}
 /* ── Chromeless search inputs ──
-   Search fields sit inside a wrapper that already owns the border + focus
-   state. Without this the global input[type]/:focus rules above draw a thin
-   crimson box INSIDE every search field, so pin the inner input transparent. */
-.dvc-search input, .res-search input, .lc-search input, .pp-search input,
-.mr-search input, .adp-search-wrap input, .rh-search input,
-.rh-cmp-railsearch input, .vcx-search input, .trade-search-wrap input, .mth-fr-search input,
-.dvc-search input:focus, .res-search input:focus, .lc-search input:focus,
-.pp-search input:focus, .mr-search input:focus, .adp-search-wrap input:focus,
-.rh-search input:focus, .rh-cmp-railsearch input:focus, .vcx-search input:focus,
-.trade-search-wrap input:focus, .mth-fr-search input:focus {
+   Search fields sit inside a wrapper that already owns the surface, border,
+   and :focus-within state. Pin every inner wrapper input transparent so the
+   global input[type]/:focus rules above never paint a nested box or ring. */
+.dvc-search input, .md-search input, .res-search input, .lc-search input, .pp-search input,
+.mr-search input, .adp-search-wrap input, .rh-search input, .rh-ask-bar input,
+.rh-cmp-search input, .rh-cmp-railsearch input, .rh-glsearch input, .vcx-search input,
+.trade-search-wrap input, .mth-fr-search input, .fbp-find input, .mg-search input,
+.dvc-search input:focus, .md-search input:focus, .res-search input:focus, .lc-search input:focus,
+.pp-search input:focus, .mr-search input:focus, .adp-search-wrap input:focus, .rh-search input:focus,
+.rh-ask-bar input:focus, .rh-cmp-search input:focus, .rh-cmp-railsearch input:focus,
+.rh-glsearch input:focus, .vcx-search input:focus, .trade-search-wrap input:focus,
+.mth-fr-search input:focus, .fbp-find input:focus, .mg-search input:focus {
   background:transparent!important;
   border:none!important;
+  border-radius:0!important;
   box-shadow:none!important;
   outline:none!important;
 }
@@ -6446,7 +6445,7 @@ function pgsOpen(name, pos, team){
 /* quick mode bento */
 .tc-bento{display:grid;grid-template-columns:1fr 300px 1fr;gap:18px}
 .tc-side{display:flex;flex-direction:column;gap:14px}
-.tc-search{width:100%;padding:11px 14px;background:var(--bg);border-radius:10px;color:var(--text);font-family:var(--font-sans);font-size:var(--t-secondary);outline:none}
+.tc-search{width:100%;padding:11px 14px;background:var(--s2);border:1px solid var(--border2);border-radius:10px;color:var(--text);font-family:var(--font-sans);font-size:var(--t-secondary);outline:none;transition:border-color .15s,box-shadow .15s}
 .tc-search::placeholder{color:var(--muted)}
 .tc-results{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:55;background:var(--s2);border:1px solid var(--border2);border-radius:11px;padding:5px;max-height:280px;overflow-y:auto;box-shadow:0 18px 44px rgba(0,0,0,.5);display:none}
 .tc-results.show{display:block}
@@ -13514,6 +13513,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T14:55', tag:'Fixed', title:'Consistent theme styling across every Vault Football search bar', items:['Fixed search bars across Mock Drafts, Draft Vault, Trade Center, Waiver Command, Taxi Manager, Trade Calculator, Research (Advanced Stats, Ask the Data, Player Comparison, Game Logs), Betting, and League Setup so they always match your active theme (Onyx, Vapor, or Light) instead of showing a dark-navy box or crimson focus ring.'] },
   { ts:'2026-12-30T11:20', tag:'New', title:'Built-in Mock Draft Simulator, live VORP & Survival %, and Draft Room fixes', items:['Added a built-in Mock Draft Simulator under Draft Vault (accessible from the sidebar, Draft Vault tabs, and the Draft Room header) — draft 8-, 10-, 12-, or 14-team Redraft (PPR, Half PPR, Standard, Superflex), Dynasty (1QB or Superflex), or 4-round Rookie mocks with Snake, 3rd-Round Reversal, or Linear order against realistic Sleeper-ADP AI opponents.','Added live Positional Scarcity, dynamic VORP (Value Over Replacement Starter), Pick Survival % (exact odds a player makes it back to your next pick), and a Live Redraft Strategy Archetype tracker comparing your build to the best historical archetype for your draft slot — both inside Mock Drafts and on the live Draft Room board.','Mock Drafts include Queue, Auto-Pick, Pause/Resume, Sim to My Pick, Undo, Finish Draft, full Draft Board and All Rosters tabs, and an instant post-draft Recap with A+–F grades, Best Value Pick, Biggest Reach, Copy Roster, and a one-click Simulate Season handoff.','Fixed apostrophe escaping on the Draft Room board (so starring or editing notes on Ja’Marr Chase, De’Von Achane, and other apostrophe names works), fixed live ESPN drafts hiding the Draft Board section, stopped suffixed players (Jr., Sr., II, III) from double-counting in Sleeper draft rosters and pick totals, and fixed Light-mode tooltip contrast plus offline local fallback in My Rankings.'] },
   { ts:'2026-12-30T10:35', tag:'New', title:'ADP Explorer 160-day history sparklines, Redraft Superflex & Redraft Strategy Slot Optimizer', items:['ADP Explorer now adds Redraft Superflex alongside Dynasty Superflex (backed by 13,000+ real Sleeper Redraft SF drafts), 160-day Sleeper ADP history sparklines in every row, a VS MKT column spotting Sleeper discounts and reaches against market value, pick range volatility (±σ) tooltips, and position filter chips (QB / RB / WR / TE) in both List and Box views.','Cleaned 380 veterans out of the Sleeper Rookie Draft ADP board so it shows 100% incoming rookies, filtered out ESPN’s placeholder 170.0 undrafted ADP values that were skewing top-10 players, fixed initial Sleeper sort order, and rolled the Sleeper ADP and Redraft Strategy crawlers forward for 2026/2027 seasons.','Redraft Strategy adds an interactive Best Build by Draft Slot optimizer across 8-, 10-, 12-, 14-, and 16-team leagues (tap any 1.01–1.16 pick to see its playoff rate and top-performing build), adds a Standard scoring toggle, adds a 2026 / 2025 / 2024 season picker to the Sleeper League Decoder, and fixes Light-mode contrast on the heatmap and strategy bars.'] },
   { ts:'2026-12-30T05:20', tag:'Improved', title:'Game Markets, Sharp Betting Calculators, Unified Public Record & Prop Outlook refresh', items:['Game Markets now shows live open-to-current line movement (Steam, Sharp, and RLM tags), dome, wind, and rest-advantage chips, NFL key-number badges (3, 6, 7, 10, 14), and a one-click Calc button to send any game straight into the calculators.','Fixed Away Moneyline win percentages on Game Plays, aligned the Model vs. Market card and Biggest Gap sort with the live game model, fixed the 18-sportsbook Compare Books drawer so every book wraps cleanly without crushing on phones, and synced exchange fee-adjusted best-price highlights.','Rebuilt Betting Calculators natively inside the app (no iframe scroll glitches) with 7 tabbed sharp tools: Power / Multiplicative / Additive / Worst-Case No-Vig + Sharp-to-Soft EV, EV & Kelly sizing, 2-Way Arbitrage & Live Hedge, Bonus Bet (SNR) & Profit Boost, Correlated Parlay, Power & Flex Pick’em (PrizePicks & Underdog), CLV, and a 5-way Odds Converter with iPhone-friendly +/− sign toggles.','Unified Public Record, Track Record, and in-app Vault Record onto one scoring engine — always showing Total Units and ROI% separately, adding a cumulative P&L equity chart and filters, fixing 196 Week 1–2 anchor flips and 2,051 opposite-side CLV records on Track Record, and capping Rushing Yards props at Grade C after the 16-week audit.','Upgraded Prop Outlook with clickable summary filter cards, real home/away matchups, sportsbook and Over/Under labels on odds pills, sortable headers, cleaner laptop responsiveness, and synced sidebar highlights across every Betting view.'] },
@@ -25463,8 +25463,9 @@ function _cxEnsureStyles(){
   .cx-seg button{padding:4px 10px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:var(--font-mono);font-size:10.5px;font-weight:700;cursor:pointer;transition:all 120ms ease}
   .cx-seg button.on{background:var(--accent);color:#fff}
   .cx-seg button:disabled{opacity:.42;cursor:not-allowed}
-  .cx-search{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border2);background:var(--s1);color:var(--text);font-size:12.5px;min-width:170px}
-  .cx-search:focus{outline:none;border-color:var(--accent2)}
+  .cx-search{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--border2);background:var(--s2);color:var(--text);font-size:12.5px;min-width:170px}
+  .cx-search::placeholder{color:var(--muted)}
+  .cx-search:focus{outline:none;border-color:var(--accent2);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent2) 16%,transparent)}
   .cx-triage{background:color-mix(in srgb,var(--red2) 7%,var(--s1));border:1px solid color-mix(in srgb,var(--red2) 30%,var(--border));border-radius:var(--radius-lg);padding:13px 16px;display:flex;flex-direction:column;gap:9px}
   .cx-triage-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
   .cx-triage-t{font-size:13px;font-weight:800;color:var(--red2);display:flex;align-items:center;gap:7px}
@@ -43571,10 +43572,8 @@ body::after{
 [data-theme="onyx"] .pf-v2-strip,
 [data-theme="onyx"] .trade-glass,
 [data-theme="onyx"] .ld-card,
-/* .dvc-seg dropped out of this list: as a .vseg it paints --vseg-bg/--s2,
-   which is already onyx-correct, and this glass fill is !important at (0,5,0)
-   so it would out-specify the primitive and give onyx its own strip skin. */
-[data-theme="onyx"] #page-draft .controls.dvc .dvc-search,
+/* .dvc-seg and .dvc-search dropped out of this list: both use theme tokens
+   (--vseg-bg / --s2 and --border2) directly across Onyx, Vapor, and Light. */
 [data-theme="onyx"] .data-info-popover,
 [data-theme="onyx"] .lc-mt-menu,[data-theme="onyx"] .rh-mt-menu,
 [data-theme="onyx"] .settings-drawer{
@@ -43881,15 +43880,11 @@ body .page,body .page.on{background:transparent!important}
   #page-draft .dsc-clock .ds-clock-val{ font-size:var(--t-body)!important; }
 }
 
-/* ════ DRAFT VAULT, remove the black control box at ALL widths + glassify ════ */
+/* ════ DRAFT VAULT, remove the black control box at ALL widths + theme search ════ */
 #page-draft .controls.dvc{ background:transparent!important; border-top:none!important; }
 #page-draft .controls.dvc .dvc-search{
-  background:rgba(17,29,54,0.42)!important;
-  backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
-  border:1px solid rgba(123,170,240,0.16)!important;
-}
-[data-theme="light"] #page-draft .controls.dvc .dvc-search{
-  background:rgba(255,255,255,0.55)!important; border:1px solid rgba(29,40,66,0.14)!important;
+  background:var(--s2)!important;
+  border:1px solid var(--border2)!important;
 }
 
 /* ════ DRAFT VAULT, mobile search & filters: Format+Pos one row, search under ════ */
@@ -43906,21 +43901,15 @@ body .page,body .page.on{background:transparent!important}
   #page-draft .controls.dvc .mode-seg{ flex:0 0 auto; }
   #page-draft .controls.dvc .pos-seg{ flex:1 1 auto; justify-content:space-between; }
   /* The frosted-glass segment skin that used to live here is retired — the
-     strips are .vseg everywhere now (vault-ds.css §20). The search field keeps
-     the glass; it is not a segmented control. */
-  /* search: full-width frosted pill below the filters */
+     strips are .vseg everywhere now (vault-ds.css §20). Search uses theme tokens. */
+  /* search: full-width themed pill below the filters */
   #page-draft .controls.dvc .dvc-search{
     flex:1 1 100%!important; order:9; height:48px!important; border-radius:14px!important; padding:0 15px!important;
-    background:rgba(17,29,54,0.42)!important;
-    backdrop-filter:blur(16px) saturate(150%); -webkit-backdrop-filter:blur(16px) saturate(150%);
-    border:1px solid rgba(123,170,240,0.16)!important;
+    background:var(--s2)!important;
+    border:1px solid var(--border2)!important;
   }
   #page-draft .controls.dvc .dvc-search input{ font-size:15px!important; }
   #page-draft .controls.dvc .dvc-search-ic svg{ width:18px!important; height:18px!important; }
-  /* light theme variants */
-  [data-theme="light"] #page-draft .controls.dvc .dvc-search{
-    background:rgba(255,255,255,0.55)!important; border:1px solid rgba(29,40,66,0.14)!important;
-  }
   /* consolidated mobile SORT row → glassy chips to match */
   /* Vertical padding is SYMMETRIC on purpose: the travelling pill is inset from
      the padding box by a single --rail-inset, so a 4/8 split would leave it 4px
@@ -62909,8 +62898,8 @@ function vpLpSkip(){
 </script>
 <script src="/football-sidebar.js?v=10"></script>
 <script src="/vault-calculators.js?v=20261230a"></script>
-<script src="/vault-record.js?v=20261230a"></script>
-<script src="/vault-mock-draft.js?v=20261230b"></script>
+<script src="/vault-record.js?v=20261230b"></script>
+<script src="/vault-mock-draft.js?v=20261230c"></script>
 <script src="/auth/vault-product-menu.js?v=14" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */
