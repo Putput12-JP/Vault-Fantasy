@@ -19,7 +19,7 @@ import datetime as dt, json, os, re, subprocess, time
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DIR = os.path.join(ROOT, 'data', 'book_tape', 'nfl')
 UA = 'Mozilla/5.0 (VaultFantasy book tape)'
-AN_BOOKS = {15: 'Consensus', 30: 'Open', 68: 'DraftKings', 69: 'FanDuel', 75: 'BetMGM', 71: 'BetRivers', 79: 'bet365'}
+AN_BOOKS = {15: 'Consensus', 30: 'Open', 68: 'DraftKings', 69: 'FanDuel', 75: 'BetMGM', 71: 'BetRivers', 79: 'bet365', 123: 'Caesars', 313: 'theScore Bet', 1903: 'Bally Bet', 2396: 'Fanatics'}
 PIN_KEY = 'CmX2KcMrXuFmNg6YFbmTxE0y9CIrOi0R'           # Pinnacle's public web-client key (same as fetch-sharp-money.mjs)
 ALIAS = {'WSH': 'WAS', 'LA': 'LAR', 'JAC': 'JAX', 'LVR': 'LV', 'OAK': 'LV'}
 NICK = {'Cardinals': 'ARI', 'Falcons': 'ATL', 'Ravens': 'BAL', 'Bills': 'BUF', 'Panthers': 'CAR', 'Bears': 'CHI', 'Bengals': 'CIN',

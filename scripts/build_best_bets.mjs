@@ -346,15 +346,50 @@ function roleShift(rp, stat, pos, rank, level) {
 // provenance. TD/poisson markets are left alone (goal-line scoring doesn't track
 // volume rank), matching prop-model.js.
 function gateWeeks(weeks, m) { const g = m.gate; return g ? weeks.filter(w => (num(w[g[0]]) || 0) >= g[1]) : weeks; }  // starter gate: QB history = games with 15+ pass att
+let _SNAP_CACHE = {};
+function snapsForPlayer(name) {
+  const cur = SEASONS[SEASONS.length - 1];
+  if (!(cur in _SNAP_CACHE)) {
+    const p = resolve(ROOT, 'data', `nflverse_snaps_${cur}.json`);
+    let by = {};
+    if (existsSync(p)) {
+      try {
+        const blob = JSON.parse(readFileSync(p, 'utf8'));
+        for (const k in blob) by[nkey(k)] = blob[k];
+      } catch {}
+    }
+    _SNAP_CACHE[cur] = by;
+  }
+  return (_SNAP_CACHE[cur] || {})[nkey(name)] || null;
+}
+function snapTrendMult(m, name, weeks) {
+  const st = m && m.snap_trend;
+  if (!st || !(st.w > 0)) return 1;
+  const srec = snapsForPlayer(name);
+  if (!srec || !Array.isArray(srec.weeks)) return 1;
+  const byWk = {};
+  for (const w of srec.weeks) { const v = num(w && w.off); if (w && w.wk != null && v != null) byWk[w.wk] = v; }
+  const curS = SEASONS[SEASONS.length - 1];
+  const curIdx = seasonIndex(curS);
+  const curWks = (curIdx[nkey(name)] && curIdx[nkey(name)].weeks || []).slice().sort((a, b) => (a.wk || 0) - (b.wk || 0));
+  const hs = [];
+  for (const w of curWks) { const v = byWk[w.wk]; if (v != null) hs.push(v); }
+  if (hs.length < 4) return 1;
+  const [tr] = wmean(hs, m.half_life);
+  if (!tr || tr < 10) return 1;
+  const l2 = (hs[hs.length - 1] + hs[hs.length - 2]) / 2;
+  const lo = (st.clamp && st.clamp[0]) || 0.85, hi = (st.clamp && st.clamp[1]) || 1.15;
+  return clamp(1 + st.w * (l2 / tr - 1), lo, hi);
+}
 function projectFrom(weeks, m, minPrior, role) {
   weeks = gateWeeks(weeks, m);
   const anchor = (stat, level) => {
-    if (!role || m.kind === 'poisson') return level;
+    if (!role || m.kind === 'poisson' || !stat) return level;
     const mult = roleShift(role.params, stat, role.pos, role.rank, level);
     if (mult != null) { role.mult = mult; return level * mult; }
     return level;
   };
-  if (!(m.vol && m.eff_num) && (m.kind === 'count' || m.kind === 'poisson')) {
+  if (!(m.vol && m.eff_num)) {
     const s = m.stat_sum ? sumSeries(weeks, m.stat_sum) : series(weeks, m.stat);
     if (s.length < minPrior) return null;
     return anchor(m.stat, shrink(s, m.prior[Object.keys(m.prior)[0]], m.half_life, m.k_vol));
@@ -412,6 +447,10 @@ export function fairProbOver(PM, name, marketKey, line, role, adj) {
   let proj = projectFrom(weeks, m, minPrior, r); if (proj == null) return null;
   const roleMult = r && r.mult != null ? r.mult : null;
   const logProj = roleMult ? proj / roleMult : proj;   // pre-anchor level, for provenance
+  // proj_adj: measured in-season projection-bias correction (mirrors index.html + prop-model.js)
+  if (typeof m.proj_adj === 'number' && m.proj_adj > 0) proj *= m.proj_adj;
+  // Walk-forward gated snap-share momentum (nflverse_snaps_<cur>.json)
+  if (m.snap_trend && m.snap_trend.w > 0 && (!role || role.pos !== 'QB')) proj *= snapTrendMult(m, name, weeks);
   // Fold in the matchup context the board already applies: opponent × environment
   // × game-script. scriptMult scales the VOLUME term only (proj = vol×eff), never
   // efficiency. windMult is the measured kickoff-wind cut (pass_yd). All are null-safe (×1).
@@ -432,21 +471,32 @@ export function fairProbOver(PM, name, marketKey, line, role, adj) {
 }
 
 
-// Anchored grades: pull Vault's P(over) toward the books' median no-vig P(over)
-// by the walk-forward weight in data/prop_anchor_weights.json (settle_bets.py),
-// the same logit blend as the board (prop-model.js). No file / no devig-able
-// book at this line => the unanchored probability, unchanged.
+// Anchored grades: pull Vault's P(over) toward the sharpest available no-vig
+// market P(over) by the walk-forward weight in data/prop_anchor_weights.json.
+// Sharp Money hierarchy (build-props-board.mjs): tight/deep exchange mid
+// (Novig + Kalshi) -> Pinnacle power-devigged -> US sportsbooks median.
 let ANCHOR_W = null;
 export function setAnchorWeights(w) { ANCHOR_W = w; }
-function anchorToMarket(v, mk, lq) {
+function anchorToMarket(v, mk, lq, sharp) {
   if (!v || !ANCHOR_W || v.over == null) return v;
   const w = ((ANCHOR_W.markets || {})[mk] || {}).w ?? ANCHOR_W.pooled;
-  const qs = lq.map(q => devigPower(q.over, q.under)).filter(x => x != null).sort((a, b) => a - b);
-  if (typeof w !== 'number' || !qs.length) return v;
-  const qm = qs.length % 2 ? qs[qs.length >> 1] : (qs[qs.length / 2 - 1] + qs[qs.length / 2]) / 2;
+  if (typeof w !== 'number') return v;
+  let qm = null, anchorSrc = null;
+  if (sharp && sharp.over != null && sharp.over > 0.01 && sharp.over < 0.99) {
+    qm = sharp.over; anchorSrc = sharp.src || 'exchange';
+  } else {
+    const pin = (lq || []).find(q => q.book === 'Pinnacle' && q.over != null && q.under != null);
+    const pinP = pin ? devigPower(pin.over, pin.under) : null;
+    if (pinP != null) { qm = pinP; anchorSrc = 'Pinnacle'; }
+    else {
+      const qs = (lq || []).map(q => devigPower(q.over, q.under)).filter(x => x != null).sort((a, b) => a - b);
+      if (qs.length) { qm = qs.length % 2 ? qs[qs.length >> 1] : (qs[qs.length / 2 - 1] + qs[qs.length / 2]) / 2; anchorSrc = 'consensus'; }
+    }
+  }
+  if (qm == null) return v;
   const lg = p => { p = clamp(p, 1e-6, 1 - 1e-6); return Math.log(p / (1 - p)); };
   const a = lg(qm), over = clamp(1 / (1 + Math.exp(-(a + w * (lg(v.over) - a)))), 0.01, 0.99);
-  return { ...v, over: round(over, 4), under: round(1 - over, 4), unanchoredOver: v.over };
+  return { ...v, over: round(over, 4), under: round(1 - over, 4), unanchoredOver: v.over, anchorSrc };
 }
 
 /* ── grade / trust / pricing (mirror index.html) ───────────────────────── */
@@ -553,6 +603,27 @@ function loadKalshiProps() {
     return kp && kp.markets ? kp : null;
   } catch (e) { return null; }   // cold/missing file → anchor no-ops
 }
+const NPROPS = ARG.nprops || resolve(ROOT, 'data/novig_props.json');
+const SHIFT_FILE = resolve(ROOT, 'data/prop_line_shift.json');
+function loadNovigProps() {
+  try {
+    const nv = JSON.parse(readFileSync(NPROPS, 'utf8'));
+    return nv && nv.markets ? nv : null;
+  } catch (e) { return null; }
+}
+function loadLineShift() {
+  try { return JSON.parse(readFileSync(SHIFT_FILE, 'utf8')); }
+  catch (e) { return null; }
+}
+function _shiftFair(shift, mk, pOver, from, to) {
+  if (pOver == null || from == null || to == null) return null;
+  if (Math.abs(from - to) < 1e-9) return pOver;
+  const m = shift && shift[mk];
+  if (!m || !(from > 0) || Math.abs(to - from) / from > 0.25) return null;
+  const s = m.c * Math.pow(from, m.b);
+  const p = clamp(pOver, 0.005, 0.995);
+  return clamp(1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (from - to) / s))), 0.03, 0.97);
+}
 // Kalshi prices props on a strike ladder (70+, 80+ yards; 5+, 6+ catches), so a
 // book line usually sits BETWEEN two strikes (DeVonta Smith 73.5). Between two
 // liquid neighbours, read P(over) on the normal-quantile scale (probit) and
@@ -571,7 +642,7 @@ const _probit = p => { p = Math.min(Math.max(p, 1e-3), 1 - 1e-3);   // Acklam in
   const q = p - 0.5, r = q * q;
   return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1); };
 const _ncdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const dd = 0.3989423 * Math.exp(-z * z / 2); const p = dd * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
-export function sharpFairFor(KP, name, mk, line) {
+function _kalshiFairFor(KP, name, mk, line) {
   if (!KP) return null;
   const ladder = (KP.markets[mk] || {})[nkey(name)];
   if (!ladder || !ladder.length || line == null) return null;
@@ -581,16 +652,41 @@ export function sharpFairFor(KP, name, mk, line) {
     const d = Math.abs(r.k - line);
     if (d <= SHARP_STRIKE_TOL && (!best || d < best.d)) best = { d, over: r.fair, oi: r.oi, spr: r.spr };
   }
-  if (best) return { over: best.over, oi: best.oi, spr: best.spr };
+  if (best) return { over: best.over, oi: best.oi, spr: best.spr, src: 'Kalshi' };
   const lo = liq.filter(r => r.k < line).pop(), hi = liq.find(r => r.k > line);
   if (!lo || !hi || hi.k - lo.k > (SHARP_MAX_GAP[mk] || 20)) return null;
   const t = (line - lo.k) / (hi.k - lo.k);
   const over = _ncdf(_probit(lo.fair) + t * (_probit(hi.fair) - _probit(lo.fair)));
-  return { over: Math.round(over * 1000) / 1000, oi: Math.min(lo.oi, hi.oi), spr: Math.max(lo.spr, hi.spr), interp: [lo.k, hi.k] };
+  return { over: Math.round(over * 1000) / 1000, oi: Math.min(lo.oi, hi.oi), spr: Math.max(lo.spr, hi.spr), interp: [lo.k, hi.k], src: 'Kalshi' };
+}
+function _novigFairFor(NV, SHIFT, name, mk, line) {
+  if (!NV || line == null) return null;
+  const rows = (NV.markets[mk] || {})[nkey(name)];
+  if (!rows || !rows.length) return null;
+  // Tight, deep exchange books (mirror Sharp Money build-props-board.mjs: spr<=0.06, depth>=100)
+  const liq = rows.filter(r => r && r.mid != null && (r.spr ?? 1) <= 0.06 && (r.depth ?? 0) >= 100);
+  if (!liq.length) return null;
+  const exact = liq.find(r => Math.abs(r.k - line) <= SHARP_STRIKE_TOL);
+  if (exact) return { over: exact.mid, depth: exact.depth, spr: exact.spr, src: 'Novig' };
+  if (!SHIFT) return null;
+  const near = liq.slice().sort((a, b) => Math.abs(a.k - line) - Math.abs(b.k - line))[0];
+  const sh = _shiftFair(SHIFT, mk, near.mid, near.k, line);
+  return sh != null ? { over: Math.round(sh * 1000) / 1000, depth: near.depth, spr: near.spr, shifted: true, src: 'Novig' } : null;
+}
+export function sharpFairFor(KP, name, mk, line, NV = null, SHIFT = null) {
+  const kf = _kalshiFairFor(KP, name, mk, line);
+  const nf = _novigFairFor(NV, SHIFT, name, mk, line);
+  if (nf && kf) {
+    return {
+      over: Math.round(((nf.over + kf.over) / 2) * 1000) / 1000,
+      oi: kf.oi, depth: nf.depth, spr: Math.min(nf.spr ?? 1, kf.spr ?? 1), src: 'Novig + Kalshi',
+    };
+  }
+  return nf || kf || null;
 }
 
 /* ── score every prop ──────────────────────────────────────────────────── */
-function scoreProps(feed, PM, KP) {
+function scoreProps(feed, PM, KP, NV = null, SHIFT = null) {
   const props = feed.vegas_player_props || {};
   const cands = [], dump = [];
   let scored = 0, gated = 0, preskip = 0;
@@ -690,7 +786,8 @@ function scoreProps(feed, PM, KP) {
       for (const q of priced) { const L = num(q.line); if (L == null) continue; if (!byLine.has(L)) byLine.set(L, []); byLine.get(L).push(q); }
       for (const [line, lq] of byLine) {
         if (lq.length < 2) continue;                       // need ≥2 books AT this exact line
-        const v = anchorToMarket(fairProbOver(PM, p.name, mk, line, role, matchupAdjFor(ctx, p, mk)), mk, lq);
+        const sharp = sharpFairFor(KP, p.name, mk, line, NV, SHIFT);   // Novig + Kalshi exchange fair (Sharp Money hierarchy)
+        const v = anchorToMarket(fairProbOver(PM, p.name, mk, line, role, matchupAdjFor(ctx, p, mk)), mk, lq, sharp);
         if (!v || v.games < MIN_GAMES) continue;
         scored++;
         const g = vaultGrade(v.over, v.under, v.games);
@@ -716,7 +813,6 @@ function scoreProps(feed, PM, KP) {
         // Gate 3: sharp-anchor disagreement. Compare our side's confidence-
         // adjusted prob to the exchange's fair for the same side; a liquid,
         // strike-matched market that disagrees by ≥SHARP_GAP caps the grade.
-        const sharp = sharpFairFor(KP, p.name, mk, line);   // {over,oi,spr} or null
         const sharpSide = sharp ? (side === 'over' ? sharp.over : 1 - sharp.over) : null;
         const sharpGap = sharpSide != null ? round(g.padj - sharpSide, 3) : null;   // + = we're higher than sharp
         const sharpDisagree = sharpSide != null && Math.abs(g.padj - sharpSide) >= SHARP_GAP;
@@ -1144,6 +1240,8 @@ function gameLeans(feed) {
   let qbTeams = {};
   try { qbTeams = JSON.parse(readFileSync(resolve(ROOT, 'data/qb_status.json'), 'utf8')).teams || {}; } catch (e) { /* none */ }
   const qbM = num(gm.qb && gm.qb.margin) || 0, qbT = num(gm.qb && gm.qb.total) || 0;
+  const cx = gm.context || {}, upcoming = gm.upcoming || {};
+  const wxGames = (() => { try { return JSON.parse(readFileSync(resolve(ROOT, 'data/weather.json'), 'utf8')).games || []; } catch { return []; } })();
   // Slate gate (same rule as scoreProps): vegas_games runs weeks ahead, so
   // in-season a lean only counts for an unstarted game on the served week.
   // Without it an Oct-4 game headlined the Week 3 tile.
@@ -1159,11 +1257,19 @@ function gameLeans(feed) {
     }
     const home = GM_ALIAS[g.home] || g.home, away = GM_ALIAS[g.away] || g.away;   // feed says LAR, model says LA
     const H = teams[home], A = teams[away]; if (!H || !A) continue;
-    const gHfa = (gm.neutral || []).includes(`${away}@${home}`) ? 0 : hfa;   // international games: no home field
+    const key = `${away}@${home}`;
+    const gHfa = (gm.neutral || []).includes(key) ? 0 : hfa;   // international games: no home field
     const hb = qbTeams[home] ? 1 : 0, ab = qbTeams[away] ? 1 : 0;
-    const projMargin = (num(H.rate) - num(A.rate)) + gHfa - qbM * (hb - ab);   // home minus away
+    const up = upcoming[key] || {};
+    const restAdj = (cx.rest_per_day || 0) * (up.rest_diff || 0);
+    const isDome = up.dome ? 1 : 0;
+    const wxg = wxGames.find(x => x && (GM_ALIAS[x.away] || x.away) === away && (GM_ALIAS[x.home] || x.home) === home);
+    const windMph = (isDome || !wxg || /^(dome|closed|indoor)/i.test(wxg.roof || '')) ? 0 : (num(wxg.wind_mph) || 0);
+    const windEx = Math.max(0, windMph - (cx.wind_knot != null ? cx.wind_knot : 8));
+    const wxTot = (cx.dome_pts || 0) * (isDome - (cx.dome_mean || 0)) + (cx.wind_per_mph || 0) * (windEx - (cx.wind_mean || 0));
+    const projMargin = (num(H.rate) - num(A.rate)) + gHfa - qbM * (hb - ab) + restAdj;   // home minus away
     // def is points PREVENTED (positive = good defense), so it comes off the total
-    const projTotal = 2 * base + num(H.off) + num(A.off) - num(H.def) - num(A.def) - qbT * (hb + ab);
+    const projTotal = 2 * base + num(H.off) + num(A.off) - num(H.def) - num(A.def) - qbT * (hb + ab) + wxTot;
     const mktSpreadHome = g.spread && g.spread.cons ? num(g.spread.cons.home) : null;   // home line (neg = favored)
     const mktTotal = g.total ? num(g.total.cons) : null;
     // spread lean: model's home margin vs the market's implied home margin (−spread)
@@ -1198,8 +1304,10 @@ const IS_MAIN = !!process.argv[1] && import.meta.url === pathToFileURL(resolve(p
     if (!PM.markets) { log('prop_model.json has no markets — skipping'); process.exit(0); }
 
     const KP = loadKalshiProps();   // sharp anchor — null-safe, no-ops if the file isn't there yet
-    log(KP ? `sharp anchor: kalshi_props.json (${KP.count} markets)` : 'sharp anchor: none (kalshi_props.json missing) — agreement gate off');
-    const props = scoreProps(feed, PM, KP);
+    const NV = loadNovigProps();    // Sharp Money primary exchange anchor (null-safe)
+    const SHIFT = loadLineShift();  // line-shift converter for nearby Novig strikes
+    log(`sharp anchor: kalshi=${KP ? KP.count : 0} markets, novig=${NV ? (NV.count || 0) : 0} books${SHIFT ? ', shift=on' : ''}`);
+    const props = scoreProps(feed, PM, KP, NV, SHIFT);
     const leans = gameLeans(feed);
     log(`props: ${props.total} qualified of ${props.scored} scored (${props.gated} gated, ${props.offslate} off-slate, ${props.benchskip} benched, ${props.roleskip} role-unconfirmed, ${props.sharpskip} sharp-disagree, ${props.weakskip} thin-edge-market, ${props.rechold} early-rec-hold, ${props.projskip} proj-blowout, ${props.countskip} count-under-phantom, ${props.dfsskip} dfs-only) → top ${props.list.length}`);
     log(`game leans: ${leans.gated ? leans.gated : props.total >= 0 ? leans.list.length : 0}${leans.gated ? ' (empty)' : ` (${leans.offslate} off-slate)`}`);
