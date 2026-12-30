@@ -153,18 +153,30 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     # The most the bot pays (price + fee): the play's stored model fair plus cfg fair_buffer when it has one (owner's rules: Dec 21 2026, buy up to fair even
     # above the sportsbook price the play was logged at; Dec 22, allow a small buffer over it), else the logged price as before. Never an invented number.
     f = play.get('first') or {}
-    fair = f['fair'] if f.get('fair') is not None else (f['m6Fair'] if f.get('m6Fair') is not None else f.get('fairMean'))
-    sharp_fair = f.get('fairMean')
-    if isinstance(fair, (int, float)) and isinstance(sharp_fair, (int, float)) and 0 < sharp_fair < fair:
-        fair = sharp_fair
-    base_fair, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
     tc = (cfg.get('triggers') or {}).get(trg) or {}
-    raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)
-    buf = C.buffer_of(raw_buf) if ceiling_src == 'fair' else 0.0
-    min_edge = C.buffer_of(tc.get('min_edge', 0.0)) if ceiling_src == 'fair' else 0.0
-    if play.get('first_order') and ceiling_src == 'fair' and night_of(play['start']) in FIRST_ORDER_NIGHTS:
-        buf, min_edge, ceiling_src = FIRST_ORDER_OVER, 0.0, FIRST_ORDER
-    ceiling = min(max(0.0, base_fair + buf - min_edge), 1.0)
+    if trg == 'nba_steam' and isinstance(play.get('_steam_ex'), (int, float)) and 0 < play['_steam_ex'] < 1:
+        base_fair = float(play['_steam_ex'])
+        ceiling_src = 'steam'
+        buf = C.buffer_of(tc.get('max_slip', 0.015))
+        min_edge = 0.0
+        max_px = float(tc.get('max_price', 0.70))
+        ceiling = min(base_fair + buf, max_px + 0.02, 1.0)
+    else:
+        if isinstance(play.get('_pin_fair'), (int, float)) and 0 < play['_pin_fair'] < 1:
+            fair = float(play['_pin_fair'])
+        else:
+            fair = f['fair'] if f.get('fair') is not None else (f['m6Fair'] if f.get('m6Fair') is not None else f.get('fairMean'))
+            sharp_fair = f.get('fairMean')
+            if isinstance(fair, (int, float)) and isinstance(sharp_fair, (int, float)) and 0 < sharp_fair < fair:
+                fair = sharp_fair
+        base_fair, ceiling_src = (float(fair), 'fair') if isinstance(fair, (int, float)) and 0 < fair < 1 else (p_logged, 'logged')
+        raw_buf = tc['fair_buffer'] if 'fair_buffer' in tc else cfg.get('fair_buffer', 0.0)
+        buf = C.buffer_of(raw_buf) if ceiling_src == 'fair' else 0.0
+        raw_min = play['_min_edge'] if play.get('_min_edge') is not None else tc.get('min_edge', 0.0)
+        min_edge = C.buffer_of(raw_min) if ceiling_src == 'fair' else 0.0
+        if play.get('first_order') and ceiling_src == 'fair' and night_of(play['start']) in FIRST_ORDER_NIGHTS:
+            buf, min_edge, ceiling_src = FIRST_ORDER_OVER, 0.0, FIRST_ORDER
+        ceiling = min(max(0.0, base_fair + buf - min_edge), 1.0)
     if night_of(play['start']) in ANY_PRICE_NIGHTS:     # owner's execution test: buy whatever the price (still min/max_price and the $ caps)
         ceiling, ceiling_src = 1.0, 'any price (test night)'
     row.update(market_id=mk['marketId'], event_id=ev['eventId'], outcome_id=buy, p_logged=p_logged, p_ceiling=round(ceiling, 4),
@@ -506,7 +518,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
     best = getattr(args, 'pool', None) is not None and cfg['pick'] == 'best_price'
     if best:                                             # price every qualifier first, then buy in tip order, IOC before PO, biggest edge against fair first
         quoted = []
-        for play, trg in P.plays(args.pool, cfg):
+        for play, trg in P.plays(args.pool, cfg, mode=mode):
             try:
                 row = decide(play, trg, cfg, led, cat, now, mode, halted)
             except Exception as e:
@@ -533,6 +545,7 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         if official is None:
             print('could not compute the official Plays set (node + sharp-money/v2/gates.js). Trading nothing.', file=sys.stderr)
         queue = [(play, trg, None) for play, trg in feed.open_plays(doc, cfg, now, official)]
+    open_orders_map = None
     for play, trg, quote in queue:
         why = P.full(led, mode, play, quote['event_id']) if best else None
         if why:
@@ -562,7 +575,9 @@ def run(args, fetch=get_json, now=None, post=None, official_fn=play_set.official
         prev_attempts = (led['rows'].get(key) or {}).get('attempts', 0)
         try:
             prior = reader.outcome_fills(row['outcome_id'])
-            open_same = _open_by_outcome(reader).get(row['outcome_id']) or []
+            if open_orders_map is None:
+                open_orders_map = _open_by_outcome(reader)
+            open_same = open_orders_map.get(row['outcome_id']) or []
         except Exception as e:                       # cannot tell whether this outcome already filled or rests: do not risk a second order
             out[-1] = dict(row, action='skip', why='could not check Novig fills: %s' % safe_error(e))
             if reader.blocked:

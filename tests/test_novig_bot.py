@@ -325,7 +325,8 @@ class Decide(unittest.TestCase):
         keep = CFG
         try:
             CFG = C.load('novig-bot/config.json', {})
-            self.assertTrue(CFG['maker']['enabled'])
+            self.assertFalse(CFG['maker']['enabled'])
+            CFG['maker']['enabled'] = True
             self.assertEqual(CFG['triggers']['m6_edge']['min_edge'], 0.02)
             self.assertEqual(CFG['maker']['max_over_ceiling'], 0.04)
             self.assertEqual(CFG['maker']['min_edge'], 0.01)
@@ -362,10 +363,10 @@ class Decide(unittest.TestCase):
             CFG = C.load('novig-bot/config.json', {})
             fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
             bk = {'m1': book(under_bids=[('0.510', 100000)])}  # ask 0.490 + fee 0.0075 = 0.4975
-            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (IOC ceiling 0.460, PO maker_cap 0.470): refuses IOC at 0.4975, rests PO at 0.470 (+1% zero-fee under sharp!)
+            # Model says 0.544, but sharp exchange fairMean says 0.480 -> capped at 0.480 (IOC ceiling 0.460): refuses IOC at 0.4975 and skips (IOC-only, maker off)
             p = play(p=0.50); p['first']['fair'] = 0.544; p['first']['fairMean'] = 0.480
             r = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
-            self.assertEqual((r['action'], r['tif'], r['price'], r['p_ceiling']), ('order', 'PO', '0.470', 0.47))
+            self.assertEqual((r['action'], r['p_ceiling']), ('skip', 0.46))
             # When sharp fairMean agrees (0.560 >= 0.544), model fair 0.544 stands -> IOC order!
             p['first']['fairMean'] = 0.560
             r_ok = self._decide(p, [market(fee=fee)], bk, trg='m6_edge')
@@ -435,9 +436,13 @@ class Decide(unittest.TestCase):
     def test_nfl_props_and_game_lines(self):
         from scripts.novig_bot import pool as P
         cfg = C.load('novig-bot/config.json', {})
+        self.assertTrue(cfg['triggers']['nba_steam']['enabled'])
         self.assertTrue(cfg['triggers']['nfl_prop']['enabled'])
         self.assertTrue(cfg['triggers']['cbb_book']['enabled'])
-        self.assertTrue(cfg['triggers']['nba_book']['enabled'])
+        self.assertTrue(cfg['triggers']['cfb_book']['enabled'])
+        self.assertFalse(cfg['triggers']['nba_book']['enabled'])
+        self.assertFalse(cfg['triggers']['m6_edge']['live_enabled'])
+        self.assertFalse(cfg['triggers']['preset7']['live_enabled'])
         fee = {'preGame': {'coefficient': '0.03', 'makerCredit': '0'}}
         now = START - 3600
         # 1) NFL prop (pass_td) using fairMean + league=NFL
@@ -494,7 +499,7 @@ class Decide(unittest.TestCase):
         # pool.extra_plays selects NFL props + CBB/NBA game lines and skips NFL game lines
         skip_nfl_book = {'id': 'nfl-b', 'sport': 'nfl', 'kind': 'book', 'start': START, 'status': 'open'}
         ext = P.extra_plays({'plays': {'a': nfl_p, 'b': cbb_p, 'c': nba_p, 'd': skip_nfl_book}}, cfg, now)
-        self.assertEqual(sorted(p['id'] for p in ext), ['cbb-1', 'nba-1', 'nfl-1'])
+        self.assertEqual(sorted(p['id'] for p in ext), ['cbb-1', 'nfl-1'])
         self.assertIsNone(P.full(led, 'dry', cbb_p, 'ev-cbb'))
 
     def test_edge_tiered_sizing(self):
@@ -1172,6 +1177,49 @@ class LiveConfirm(unittest.TestCase):
             (row,) = led['rows'].values()
             self.assertEqual(row['tif'], 'PO')
             self.assertGreaterEqual(row['cost_usd'], 9.0)
+
+    def test_nba_steam_and_passed_pinnacle_sourcing(self):
+        from scripts.novig_bot import pool as P
+        cfg = C.load('novig-bot/config.json', {})
+        now = START - 3600
+        # 1) NBA Over Steam in v2_passed: Exchange 0.52 vs Pinnacle 0.46 (+6% steam >= 4%) -> qualifies as nba_steam
+        steam_over = {'id': 'p|nba|steam', 'sport': 'nba', 'kind': 'prop', 'status': 'open', 'start': START,
+                      'prop': {'name': 'Jamal Murray', 'mkt': 'pts', 'line': 24.5, 'side': 'over'},
+                      'first': {'price': {'p': 0.50}, 'refs': [{'n': 'Exchange', 'p': 0.52}, {'n': 'Pinnacle', 'p': 0.46}]}}
+        # 2) NBA Under with Ex > Pin -> must NOT qualify as nba_steam (Overs only)
+        steam_under = {'id': 'p|nba|under', 'sport': 'nba', 'kind': 'prop', 'status': 'open', 'start': START,
+                       'prop': {'name': 'Jamal Murray', 'mkt': 'pts', 'line': 24.5, 'side': 'under'},
+                       'first': {'price': {'p': 0.50}, 'refs': [{'n': 'Exchange', 'p': 0.52}, {'n': 'Pinnacle', 'p': 0.46}]}}
+        # 3) CBB Total in v2_passed with Pinnacle 0.56 -> qualifies as cbb_book with _pin_fair = 0.56
+        cbb_tot = {'id': 'b|cbb|tot', 'sport': 'cbb', 'kind': 'book', 'status': 'open', 'start': START,
+                   'game': {'gk': 'cbb:9', 'away': 'DUKE', 'home': 'UNC', 'm': 'tot', 'side': 'under', 'line': 145.5},
+                   'first': {'price': {'p': 0.52}, 'refs': [{'n': 'Pinnacle', 'p': 0.56}, {'n': 'Exchange', 'p': 0.53}]}}
+        # 4) NFL rec_yd Over in v2_passed with Pinnacle 0.58 -> qualifies as nfl_prop with _min_edge=0.025
+        nfl_rec = {'id': 'p|nfl|recyd', 'sport': 'nfl', 'kind': 'prop', 'status': 'open', 'start': START,
+                   'prop': {'name': 'Mike Evans', 'mkt': 'rec_yd', 'line': 65.5, 'side': 'over'},
+                   'first': {'price': {'p': 0.53}, 'refs': [{'n': 'Pinnacle', 'p': 0.58}]}}
+        # 5) NFL rush_yd Over in v2_passed -> filtered out (only Unders + rec_yd/pass_yd from v2_passed)
+        nfl_rush = {'id': 'p|nfl|rush', 'sport': 'nfl', 'kind': 'prop', 'status': 'open', 'start': START,
+                    'prop': {'name': 'Bucky Irving', 'mkt': 'rush_yd', 'line': 65.5, 'side': 'over'},
+                    'first': {'price': {'p': 0.53}, 'refs': [{'n': 'Pinnacle', 'p': 0.58}]}}
+        passed_doc = {'plays': {x['id']: x for x in (steam_over, steam_under, cbb_tot, nfl_rec, nfl_rush)}}
+        extra = P.extra_plays({'plays': {}}, cfg, now, passed_doc=passed_doc)
+        ids = {p['id']: p for p in extra}
+        self.assertEqual(set(ids.keys()), {'p|nba|steam', 'b|cbb|tot', 'p|nfl|recyd'})
+        self.assertEqual(P.trigger_of(ids['p|nba|steam']), 'nba_steam')
+        self.assertEqual(ids['b|cbb|tot']['_pin_fair'], 0.56)
+        self.assertEqual(ids['p|nfl|recyd']['_min_edge'], 0.025)
+        # Verify nba_steam IOC executes up to ex + max_slip (0.52 + 0.015 = 0.535) and skips if ask > 0.535
+        mks = [market()]
+        bks = {'m1': book(under_bids=[('0.475', 10000)])}     # best ask = 0.525 (+fee ~0.5325 <= 0.535) -> IOC order!
+        cat = engine.Catalog(engine.C.PAPER, fetch=fetcher(mks, bks), pace=0.0)
+        row = engine.decide(ids['p|nba|steam'], 'nba_steam', cfg, {'rows': {}}, cat, now, 'dry', None)
+        self.assertEqual((row['action'], row['trigger'], row['tif'], row['ceiling_src']), ('order', 'nba_steam', 'IOC', 'steam'))
+        self.assertAlmostEqual(row['p_ceiling'], 0.535, places=4)
+        # If ask already ran to 0.545 (> 0.535 ceiling), refuse to chase (skip, no PO)
+        cat_hi = engine.Catalog(engine.C.PAPER, fetch=fetcher(mks, {'m1': book(under_bids=[('0.455', 10000)])}), pace=0.0)
+        row_hi = engine.decide(ids['p|nba|steam'], 'nba_steam', cfg, {'rows': {}}, cat_hi, now, 'dry', None)
+        self.assertEqual(row_hi['action'], 'skip')
 
 
 class Settle(unittest.TestCase):
