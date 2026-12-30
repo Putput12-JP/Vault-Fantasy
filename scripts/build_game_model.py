@@ -33,6 +33,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "data", "game_model.json")
 GAMES_URL = "https://raw.githubusercontent.com/nflverse/nfldata/master/data/games.csv"
+TEAM_WEEK_URL = "https://github.com/nflverse/nflverse-data/releases/download/stats_team/stats_team_week_{year}.csv"
+TEAM_WEEK_CACHE = "/tmp/nfl_team_stats"
 
 # fitted online-learning rates (flat RMSE plateau across the grid; these sit at
 # the minimum). HFA and the sd's are measured from the walk-forward below.
@@ -49,6 +51,22 @@ RIDGE = 0.05          # pull scoring ratings toward 0 each update
 BASE_PTS = 22.7       # league avg points per team per game
 TRAIN_FROM = 2006     # ratings warm up from here
 TEST_FROM = 2014      # backtest window (fully warmed ratings)
+WIND_KNOT = 8.0       # outdoor wind speed (mph) above which totals drop
+
+# Walk-forward gated situational, weather, and nflverse EPA terms (fit in main()).
+CTX_NONE = {
+    "rest_per_day": 0.0,
+    "dome_pts": 0.0,
+    "wind_per_mph": 0.0,
+    "dome_mean": 0.0,
+    "wind_mean": 0.0,
+    "em_cap": None,
+    "epa_total_alpha": 0.0,
+    "epa_total_slope": 0.582,
+    "epa_total_mean": 1.76,
+}
+CTX = dict(CTX_NONE)
+TEAM_EPA = {}         # (season, week, team) -> off_epa (passing_epa + rushing_epa)
 
 # nflverse uses current team codes; map any legacy codes the live feed might send.
 ALIAS = {"OAK": "LV", "SD": "LAC", "STL": "LA", "LAR": "LA", "WSH": "WAS"}
@@ -59,17 +77,63 @@ def norm_team(t):
     return ALIAS.get(t, t)
 
 
-def fetch_games():
-    """games.csv → list of completed-game dicts. requests in CI, urllib locally."""
-    text = None
+def _fetch_text(url, timeout=90):
     try:
         import requests
-        text = requests.get(GAMES_URL, headers={"User-Agent": "Mozilla/5.0"}, timeout=90).text
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=timeout)
+        r.raise_for_status()
+        return r.text
     except Exception:
         import urllib.request
         ctx = ssl.create_default_context(); ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
-        req = urllib.request.Request(GAMES_URL, headers={"User-Agent": "Mozilla/5.0"})
-        text = urllib.request.urlopen(req, timeout=90, context=ctx).read().decode("utf-8", "replace")
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        return urllib.request.urlopen(req, timeout=timeout, context=ctx).read().decode("utf-8", "replace")
+
+
+def fetch_team_epa(max_season):
+    """Load nflverse stats_team_week (2016..max_season) for EPA-blended scoring updates.
+    Caches CSVs under /tmp/nfl_team_stats; returns empty dict gracefully if offline."""
+    out = {}
+    os.makedirs(TEAM_WEEK_CACHE, exist_ok=True)
+    def f(x):
+        try: return float(x)
+        except (TypeError, ValueError): return 0.0
+    for yr in range(2016, max_season + 1):
+        cache = os.path.join(TEAM_WEEK_CACHE, f"stats_team_week_{yr}.csv")
+        text = None
+        # Refresh current season cache if older than 6 hours; keep historical seasons cached
+        stale = yr == max_season and os.path.exists(cache) and (
+            (__import__("time").time() - os.path.getmtime(cache)) > 6 * 3600
+        )
+        if os.path.exists(cache) and not stale:
+            try:
+                text = open(cache, encoding="utf-8").read()
+            except Exception:
+                text = None
+        if text is None:
+            try:
+                text = _fetch_text(TEAM_WEEK_URL.format(year=yr), timeout=45)
+                if text and "passing_epa" in text[:400]:
+                    with open(cache, "w", encoding="utf-8") as fh:
+                        fh.write(text)
+                else:
+                    text = None
+            except Exception:
+                text = None
+        if not text:
+            continue
+        for r in csv.DictReader(io.StringIO(text)):
+            t = norm_team(r.get("team"))
+            wk = int(r["week"]) if (r.get("week") or "").isdigit() else None
+            if not t or wk is None:
+                continue
+            out[(yr, wk, t)] = f(r.get("passing_epa")) + f(r.get("rushing_epa"))
+    return out
+
+
+def fetch_games():
+    """games.csv → list of completed-game dicts. requests in CI, urllib locally."""
+    text = _fetch_text(GAMES_URL, timeout=90)
 
     def f(x):
         try:
@@ -84,13 +148,22 @@ def fetch_games():
         if season is None or season < TRAIN_FROM:
             continue
         wk = int(r["week"]) if r.get("week", "").isdigit() else 99
+        hr, ar = f(r.get("home_rest")), f(r.get("away_rest"))
+        rdiff = max(-7.0, min(7.0, hr - ar)) if (hr is not None and ar is not None) else 0.0
+        roof = (r.get("roof") or "").strip().lower()
+        is_dome = 1.0 if roof in ("dome", "closed") else 0.0
+        is_out = roof in ("outdoors", "open")
+        w = f(r.get("wind"))
+        wind_ex = max(0.0, w - WIND_KNOT) if (is_out and w is not None) else 0.0
         rec = {"season": season, "week": wk, "ht": norm_team(r["home_team"]), "at": norm_team(r["away_team"]),
                "hs": hs, "as_": as_, "spread": f(r.get("spread_line")), "total_line": f(r.get("total_line")),
                "played": hs is not None and as_ is not None,
                # starting QBs (nflverse fills the expected starter for upcoming games)
                "hq": (r.get("home_qb_id") or "").strip() or None, "aq": (r.get("away_qb_id") or "").strip() or None,
                # international games / Super Bowls: nobody is home, so no HFA
-               "neutral": (r.get("location") or "").strip().lower() == "neutral"}
+               "neutral": (r.get("location") or "").strip().lower() == "neutral",
+               # situational & venue/weather context from nflverse games.csv
+               "rest_diff": rdiff, "dome": is_dome, "wind_ex": wind_ex, "roof": roof}
         for k in ("home", "away"):
             qid = (r.get(f"{k}_qb_id") or "").strip()
             if qid: QB_NAMES[qid] = (r.get(f"{k}_qb_name") or "").strip()
@@ -130,17 +203,29 @@ def backup_start(recent, g, tk, qk, season_starts):
     return 1 if q and prim and q != prim and season_starts[(g["season"], g[tk])].get(prim) else 0
 
 
-def run(games, collect_from=None, qb=None):
+def run(games, collect_from=None, qb=None, ctx=None):
     """
     Walk the games in order, predicting each BEFORE updating (so predictions are
     out-of-sample), mean-reverting ratings each new season. Returns final ratings
     and the list of prediction records from `collect_from` onward.
     qb: backup-QB adjustment {margin, total} in points per backup start (see
     fit_qb); None = off.
+    ctx: situational/weather/EPA context dict (see fit_context); None = uses global CTX.
     Ratings update against the ADJUSTED prediction, so a loss with the backup
-    in does not drag down the team's rating with its starter.
+    in or a high-wind blizzard does not drag down the team's true strength rating.
     """
     qb = qb or QB_NONE
+    cx = CTX if ctx is None else ctx
+    rest_c = cx.get("rest_per_day") or 0.0
+    dome_c = cx.get("dome_pts") or 0.0
+    wind_c = cx.get("wind_per_mph") or 0.0
+    dome_mu = cx.get("dome_mean") or 0.0
+    wind_mu = cx.get("wind_mean") or 0.0
+    em_cap = cx.get("em_cap")
+    epa_ta = cx.get("epa_total_alpha") or 0.0
+    epa_ts = cx.get("epa_total_slope") or 0.582
+    epa_tm = cx.get("epa_total_mean") or 1.76
+
     rate = defaultdict(float)                 # net margin rating
     off = defaultdict(float); dff = defaultdict(float)  # scoring ratings (pts vs avg)
     recent = defaultdict(list)                          # team -> starter ids, last QB_WINDOW games
@@ -155,12 +240,14 @@ def run(games, collect_from=None, qb=None):
             cur = g["season"]
         hb, ab = backup_start(recent, g, "ht", "hq", season_starts), backup_start(recent, g, "at", "aq", season_starts)
         hfa = 0.0 if g["neutral"] else HFA
-        pm = rate[g["ht"]] - rate[g["at"]] + hfa - qb["margin"] * (hb - ab)
+        rdiff = g.get("rest_diff") or 0.0
+        wx_tot = dome_c * ((g.get("dome") or 0.0) - dome_mu) + wind_c * ((g.get("wind_ex") or 0.0) - wind_mu)
+        pm = rate[g["ht"]] - rate[g["at"]] + hfa - qb["margin"] * (hb - ab) + rest_c * rdiff
         # a backup start moves that team's points by -(total+margin)/2 and the
         # opponent's by (margin-total)/2: margin -margin, total -total
         own, opp = (qb["total"] + qb["margin"]) / 2, (qb["margin"] - qb["total"]) / 2
-        ph = BASE_PTS + off[g["ht"]] - dff[g["at"]] + hfa / 2 - own * hb + opp * ab
-        pa = BASE_PTS + off[g["at"]] - dff[g["ht"]] - hfa / 2 - own * ab + opp * hb
+        ph = BASE_PTS + off[g["ht"]] - dff[g["at"]] + hfa / 2 - own * hb + opp * ab + wx_tot / 2
+        pa = BASE_PTS + off[g["at"]] - dff[g["ht"]] - hfa / 2 - own * ab + opp * hb + wx_tot / 2
         pt = ph + pa
         if not g["played"]:
             continue
@@ -175,8 +262,17 @@ def run(games, collect_from=None, qb=None):
                           "season": g["season"]})
         # updates
         em = (g["hs"] - g["as_"]) - pm
+        if em_cap is not None:
+            em = max(-em_cap, min(em_cap, em))
         rate[g["ht"]] += K_MARGIN * em; rate[g["at"]] -= K_MARGIN * em
-        eh = g["hs"] - ph; ea = g["as_"] - pa
+        th_s, ta_s = g["hs"], g["as_"]
+        if epa_ta > 0 and TEAM_EPA:
+            he = TEAM_EPA.get((g["season"], g["week"], g["ht"]))
+            ae = TEAM_EPA.get((g["season"], g["week"], g["at"]))
+            if he is not None and ae is not None:
+                th_s = (1.0 - epa_ta) * th_s + epa_ta * (BASE_PTS + epa_ts * (he - epa_tm / 2.0))
+                ta_s = (1.0 - epa_ta) * ta_s + epa_ta * (BASE_PTS + epa_ts * (ae - epa_tm / 2.0))
+        eh = th_s - ph; ea = ta_s - pa
         off[g["ht"]] += K_SCORE * (eh - RIDGE * off[g["ht"]]); dff[g["at"]] -= K_SCORE * (eh - RIDGE * dff[g["at"]])
         off[g["at"]] += K_SCORE * (ea - RIDGE * off[g["at"]]); dff[g["ht"]] -= K_SCORE * (ea - RIDGE * dff[g["ht"]])
         # market learning (nflverse spread_line = closing expected HOME margin,
@@ -314,6 +410,100 @@ def fit_qb(games):
     return fitted, out
 
 
+def fit_context(games):
+    """Fit & walk-forward gate situational/weather/EPA context terms.
+    - rest_per_day (margin): OLS on TRAIN_FROM+2..TEST_FROM-1, gated on TEST_FROM+
+    - dome_pts & wind_per_mph (total, centered): joint OLS on TRAIN_FROM+2..TEST_FROM-1, gated on TEST_FROM+
+    - em_cap (margin blowout cap): grid on TRAIN_FROM+2..TEST_FROM-1, gated on TEST_FROM+
+    - epa_total_alpha (nflverse stats_team_week EPA-blended scoring target):
+      slope & alpha fit on 2016..2021, gated strictly out-of-sample on 2022+."""
+    tr_g = [g for g in games if g["played"] and TRAIN_FROM + 2 <= g["season"] < TEST_FROM]
+    dome_mu = statistics.fmean(g["dome"] for g in tr_g) if tr_g else 0.0
+    wind_mu = statistics.fmean(g["wind_ex"] for g in tr_g) if tr_g else 0.0
+    ctx = dict(CTX_NONE, dome_mean=round(dome_mu, 4), wind_mean=round(wind_mu, 4))
+    meta = {}
+
+    def rmse_of(c, lo, hi, key):
+        _, _, _, ps, _, _ = run(games, collect_from=lo, qb=QB, ctx=c)
+        ps = [p for p in ps if p["season"] < hi]
+        mk, rk = ("pm", "result") if key == "margin" else ("pt", "total")
+        return math.sqrt(statistics.fmean([(p[mk] - p[rk]) ** 2 for p in ps]))
+
+    # Baseline residuals on train (< TEST_FROM)
+    _, _, _, tr_p, _, _ = run(games, collect_from=TRAIN_FROM + 2, qb=QB, ctx=ctx)
+    tr_p = [p for p in tr_p if p["season"] < TEST_FROM]
+
+    # 1) Rest differential (margin)
+    r_xs = [g["rest_diff"] for g in tr_g]
+    r_ys = [p["result"] - p["pm"] for p in tr_p]
+    r_den = sum(x * x for x in r_xs)
+    rest_raw = sum(x * y for x, y in zip(r_xs, r_ys)) / r_den if r_den else 0.0
+    base_m = rmse_of(ctx, TEST_FROM, 9999, "margin")
+    cand = dict(ctx, rest_per_day=rest_raw)
+    adj_m = rmse_of(cand, TEST_FROM, 9999, "margin")
+    ok_r = adj_m < base_m
+    meta["rest"] = {"fit": round(rest_raw, 4), "rmse_test": round(adj_m, 4), "rmse_test_without": round(base_m, 4), "gate": "passed" if ok_r else "failed"}
+    if ok_r:
+        ctx["rest_per_day"] = round(rest_raw, 4)
+
+    # 2) Margin blowout cap
+    cap_grid = [None, 18.0, 21.0, 24.0, 28.0]
+    best_cap = min(cap_grid, key=lambda v: rmse_of(dict(ctx, em_cap=v), TRAIN_FROM + 2, TEST_FROM, "margin"))
+    base_m = rmse_of(ctx, TEST_FROM, 9999, "margin")
+    adj_m = rmse_of(dict(ctx, em_cap=best_cap), TEST_FROM, 9999, "margin")
+    ok_cap = best_cap is not None and adj_m < base_m
+    meta["em_cap"] = {"fit": best_cap, "rmse_test": round(adj_m, 4), "rmse_test_without": round(base_m, 4), "gate": "passed" if ok_cap else "failed"}
+    if ok_cap:
+        ctx["em_cap"] = best_cap
+
+    # 3) Centered dome + outdoor wind (>8mph) on totals
+    X = [[g["dome"] - dome_mu, g["wind_ex"] - wind_mu] for g in tr_g]
+    Y = [p["total"] - p["pt"] for p in tr_p]
+    s00 = sum(x[0] * x[0] for x in X); s01 = sum(x[0] * x[1] for x in X); s11 = sum(x[1] * x[1] for x in X)
+    sy0 = sum(x[0] * y for x, y in zip(X, Y)); sy1 = sum(x[1] * y for x, y in zip(X, Y))
+    det = s00 * s11 - s01 * s01
+    dome_raw = (s11 * sy0 - s01 * sy1) / det if abs(det) > 1e-9 else 0.0
+    wind_raw = (-s01 * sy0 + s00 * sy1) / det if abs(det) > 1e-9 else 0.0
+    base_t = rmse_of(ctx, TEST_FROM, 9999, "total")
+    cand_w = dict(ctx, dome_pts=dome_raw, wind_per_mph=wind_raw)
+    adj_t = rmse_of(cand_w, TEST_FROM, 9999, "total")
+    ok_w = adj_t < base_t
+    meta["weather_totals"] = {"dome_fit": round(dome_raw, 4), "wind_fit": round(wind_raw, 4),
+                              "rmse_test": round(adj_t, 4), "rmse_test_without": round(base_t, 4),
+                              "gate": "passed" if ok_w else "failed"}
+    if ok_w:
+        ctx["dome_pts"] = round(dome_raw, 4)
+        ctx["wind_per_mph"] = round(wind_raw, 4)
+
+    # 4) nflverse stats_team_week EPA-blended scoring updates (fit 2016..2021, gate 2022+)
+    if TEAM_EPA:
+        ep_pairs = []
+        for g in games:
+            if g["played"] and 2016 <= g["season"] <= 2021:
+                he = TEAM_EPA.get((g["season"], g["week"], g["ht"]))
+                ae = TEAM_EPA.get((g["season"], g["week"], g["at"]))
+                if he is not None and ae is not None:
+                    ep_pairs.append((he + ae, g["hs"] + g["as_"]))
+        if len(ep_pairs) >= 200:
+            tx = statistics.fmean(x[0] for x in ep_pairs)
+            ty = statistics.fmean(x[1] for x in ep_pairs)
+            den = sum((x[0] - tx) ** 2 for x in ep_pairs)
+            slope = sum((x[0] - tx) * (x[1] - ty) for x in ep_pairs) / den if den else 0.582
+            ctx["epa_total_slope"] = round(slope, 4)
+            ctx["epa_total_mean"] = round(tx, 4)
+            agrid = [0.0, 0.2, 0.35, 0.5]
+            best_a = min(agrid, key=lambda a: rmse_of(dict(ctx, epa_total_alpha=a), 2017, 2022, "total"))
+            base_22 = rmse_of(ctx, 2022, 9999, "total")
+            adj_22 = rmse_of(dict(ctx, epa_total_alpha=best_a), 2022, 9999, "total")
+            ok_e = best_a > 0 and adj_22 < base_22
+            meta["epa_totals"] = {"alpha_fit": best_a, "slope": round(slope, 4),
+                                  "rmse_2022p": round(adj_22, 4), "rmse_2022p_without": round(base_22, 4),
+                                  "gate": "passed" if ok_e else "failed"}
+            if ok_e:
+                ctx["epa_total_alpha"] = best_a
+    return ctx, meta
+
+
 SD_MARGIN = 13.2   # provisional; re-fit below
 SD_TOTAL = 13.5
 
@@ -361,12 +551,16 @@ def main():
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--no-overlay", action="store_true", help="skip the in-season self-correction overlay (pure historical fit)")
     args = ap.parse_args()
-    global HFA, SD_MARGIN, SD_TOTAL, QB
+    global HFA, SD_MARGIN, SD_TOTAL, QB, CTX, TEAM_EPA
 
     print("[game-model] fetching nflverse games.csv …")
     games = fetch_games()
     played = [g for g in games if g["played"]]
     print(f"[game-model] {len(played)} completed games {games[0]['season']}–{played[-1]['season']}")
+
+    max_s = max(g["season"] for g in played)
+    TEAM_EPA = fetch_team_epa(max_s)
+    print(f"[game-model] nflverse stats_team_week EPA loaded: {len(TEAM_EPA)} team-games (2016–{max_s})")
 
     # fit HFA = mean home margin over the last 3 completed seasons (true home
     # games only — a neutral-site "home" team has no crowd or travel edge)
@@ -378,6 +572,10 @@ def main():
     print(f"[game-model] market learning: margin w {mkt_w['margin']}, total w {mkt_w['total']} · {mkt_fit}")
     QB, qb_fit = fit_qb(games)   # refit the backup-QB points with market learning on
     print(f"[game-model] backup QB: margin -{QB['margin']} pts, total -{QB['total']} pts per backup start · {qb_fit}")
+
+    CTX, ctx_fit = fit_context(games)
+    print(f"[game-model] context terms (rest/dome/wind/cap/EPA): {CTX}")
+    print(f"             gates: {ctx_fit}")
 
     # fit the residual sd's from the walk-forward, then recompute metrics with them
     _, _, _, preds, _, _ = run(games, collect_from=TEST_FROM, qb=QB)
@@ -415,6 +613,13 @@ def main():
     # line (app, best bets, line snapshots) drops HFA for these.
     cur_season = max(g["season"] for g in games)
     neutral = sorted({f'{g["at"]}@{g["ht"]}' for g in games if g["neutral"] and g["season"] == cur_season})
+    # Upcoming unplayed games this season with rest & dome context for live serving
+    upcoming = {}
+    for g in games:
+        if g["season"] == cur_season and not g["played"]:
+            key = f'{g["at"]}@{g["ht"]}'
+            if key not in upcoming:
+                upcoming[key] = {"week": g["week"], "rest_diff": g["rest_diff"], "dome": bool(g["dome"])}
     teams = {t: {"rate": round(rate[t], 3), "off": round(off[t], 3), "def": round(dff[t], 3)}
              for t in sorted(set(list(rate) + list(off)))}
 
@@ -439,6 +644,20 @@ def main():
         "base_pts": served_base, "hfa": served_hfa, "sd_margin": served_sd, "sd_total": SD_TOTAL,
         "params": {"k_margin": K_MARGIN, "k_score": K_SCORE, "carry": CARRY, "ridge": RIDGE},
         "market_learning": {"w": dict(MKT), "fit": mkt_fit},
+        "context": {
+            "rest_per_day": CTX["rest_per_day"],
+            "dome_pts": CTX["dome_pts"],
+            "wind_per_mph": CTX["wind_per_mph"],
+            "wind_knot": WIND_KNOT,
+            "dome_mean": CTX["dome_mean"],
+            "wind_mean": CTX["wind_mean"],
+            "em_cap": CTX["em_cap"],
+            "epa_total_alpha": CTX["epa_total_alpha"],
+            "epa_total_slope": CTX["epa_total_slope"],
+            "epa_total_mean": CTX["epa_total_mean"],
+            "fit": ctx_fit,
+        },
+        "upcoming": upcoming,
         "teams": teams, "neutral": neutral, "backtest": m,
         # Headline "Vault line" = market fair line + w * (model - market fair).
         # w = 0 unless the walk-forward check beats the close (see fit_blend).

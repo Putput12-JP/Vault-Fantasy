@@ -110,6 +110,29 @@ window.VaultPropModel = (function () {
     return out;
   }
 
+  // Lazy nflverse_snaps_<season>.json cache for walk-forward gated snap_trend.
+  const _snaps = {};
+  function snapsFor(season) {
+    if (!(season in _snaps)) {
+      _snaps[season] = fetch(`${BASE}/nflverse_snaps_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    return _snaps[season];
+  }
+  function snapTrendMult(m, snapRec, weeks) {
+    const st = m && m.snap_trend;
+    if (!st || !(st.w > 0) || !snapRec || !Array.isArray(snapRec.weeks)) return 1;
+    const byWk = {};
+    for (const w of snapRec.weeks) { const v = num(w && w.off); if (w && w.wk != null && v != null) byWk[w.wk] = v; }
+    const hs = [];
+    for (const w of weeks) { const v = byWk[w.wk]; if (v != null) hs.push(v); }
+    if (hs.length < 4) return 1;
+    const [tr] = wmean(hs, m.half_life);
+    if (!tr || tr < 10) return 1;
+    const l2 = (hs[hs.length - 1] + hs[hs.length - 2]) / 2;
+    const lo = (st.clamp && st.clamp[0]) || 0.85, hi = (st.clamp && st.clamp[1]) || 1.15;
+    return clamp(1 + st.w * (l2 / tr - 1), lo, hi);
+  }
+
   // Point projection for one market from a player's ordered weeks. null if the
   // player has fewer than min_prior usable games (→ caller falls back).
   // role = { params, pos, rank } (optional). When present, the projection's
@@ -120,14 +143,15 @@ window.VaultPropModel = (function () {
   function projectFrom(weeks, m, minPrior, role) {
     weeks = gateWeeks(weeks, m);
     const anchor = (stat, level) => {
-      if (!role || m.kind === 'poisson') return level;
+      if (!role || m.kind === 'poisson' || !stat) return level;
       const rs = roleShift(role.params, stat, role.pos, role.rank, level);
       if (rs) { role.applied = rs; return level * rs.mult; }
       return level;
     };
     // Direct recency-shrunk projection UNLESS the market declares usage fields
-    // (vol + eff_num) — yards always, and rec_td (targets × TD-rate) opts in.
-    if (!(m.vol && m.eff_num) && (m.kind === 'count' || m.kind === 'poisson')) {
+    // (vol + eff_num) — covers counts, TDs, and direct combo yardage markets
+    // (rush_rec_yd, pass_rush_yd).
+    if (!(m.vol && m.eff_num)) {
       const s = m.stat_sum ? sumSeries(weeks, m.stat_sum) : series(weeks, m.stat);
       if (s.length < minPrior) return null;
       // for a direct-count market the stat IS the volume, so anchor it directly
@@ -273,6 +297,22 @@ window.VaultPropModel = (function () {
       ? { params: await roleParams(), pos: opts.pos, rank: num(opts.roleRank) } : null;
     let proj = projectFrom(weeks, m, minPrior, role);
     if (proj == null) return null;
+    // proj_adj: measured in-season projection-bias correction (mirrors index.html)
+    if (typeof m.proj_adj === 'number' && m.proj_adj > 0) proj *= m.proj_adj;
+    // Walk-forward gated snap-share momentum (nflverse_snaps_<cur>.json)
+    if (m.snap_trend && m.snap_trend.w > 0 && opts.pos !== 'QB') {
+      const curS = seasons[seasons.length - 1];
+      const sn = await snapsFor(curS);
+      if (sn) {
+        let srec = sn[name] || null;
+        if (!srec) {
+          for (const k in sn) { if (nkey(k) === key) { srec = sn[k]; break; } }
+        }
+        const curWks = (await window.VaultPropHistory.index(curS))?.[key]?.weeks || [];
+        const sortedCur = curWks.slice().sort((a, b) => (a.wk || 0) - (b.wk || 0));
+        proj *= snapTrendMult(m, srec, sortedCur);
+      }
+    }
     // scriptMult skews pass/rush VOLUME off the spread; folded into the product it
     // scales the VOLUME term only (proj = vol×eff ⇒ k·vol·eff), never efficiency.
     proj *= (num(opts.oppMult) ?? 1) * (num(opts.envMult) ?? 1) * (num(opts.scriptMult) ?? 1) * (num(opts.usageMult) ?? 1)   // usageMult = measured injury teammate-cascade

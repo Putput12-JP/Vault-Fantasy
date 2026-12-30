@@ -112,7 +112,7 @@ function flowHours(G, start, t) {
   for (const r of Object.values(rows)) { r.sharp = r.sharp.map(Math.round); r.other = r.other.map(Math.round); }
   return Object.keys(rows).length ? { t0, t1, bins: NB, rows } : null;
 }
-const SOFT = { 68: 'DraftKings', 69: 'FanDuel', 75: 'BetMGM', 71: 'BetRivers', 79: 'bet365' };
+const SOFT = { 68: 'DraftKings', 69: 'FanDuel', 75: 'BetMGM', 71: 'BetRivers', 79: 'bet365', 123: 'Caesars', 313: 'theScore Bet', 1903: 'Bally Bet', 2396: 'Fanatics' };
 const AN_BOOKS = [15, 30, ...Object.keys(SOFT).map(Number)];
 
 // ── helpers ─────────────────────────────────────────────────────────────

@@ -78,13 +78,16 @@ def find_game(gs, home, away, kick):
 
 
 def project(gm, qbs, home, away, neutral):
-    """the Vault line as a home margin, exactly as artifacts/game-breakdowns/build_data.py model() computes it; also whether either side starts a backup"""
+    """the Vault line as a home margin, matching build_game_model.py & index.html gmPredict(); also whether either side starts a backup"""
     T = gm['teams']; th, ta = T.get(home), T.get(away)
     if not th or not ta: return None
     qm = (gm.get('qb') or {}).get('margin') or 0
     hb, ab = (1 if qbs.get(home) else 0), (1 if qbs.get(away) else 0)
     hfa = 0.0 if neutral else gm['hfa']
-    return th['rate'] - ta['rate'] + hfa - qm * (hb - ab), bool(hb), bool(ab)
+    cx = gm.get('context') or {}
+    up = (gm.get('upcoming') or {}).get(f'{away}@{home}') or {}
+    rest_adj = (cx.get('rest_per_day') or 0.0) * (up.get('rest_diff') or 0.0)
+    return th['rate'] - ta['rate'] + hfa - qm * (hb - ab) + rest_adj, bool(hb), bool(ab)
 
 
 def grade(entry, gs):
@@ -108,14 +111,22 @@ def settle(entry, gs, fin):
     return dict(result=res, hs=int(sc[0]), as_=int(sc[1]), margin=int(margin), espn_close=None, clv=None, settled_by='feed')
 
 
+def _sync_bgm(bgm, gm):
+    bgm.HFA = gm['hfa'] - ((gm.get('inseason_overlay') or {}).get('hfa') or {}).get('delta', 0)
+    bgm.QB = {'margin': gm['qb']['margin'], 'total': gm['qb']['total']}
+    bgm.MKT = {'margin': gm['market_learning']['w']['margin'], 'total': gm['market_learning']['w']['total']}
+    if gm.get('context'):
+        bgm.CTX = dict(bgm.CTX_NONE, **{k: v for k, v in gm['context'].items() if k != 'fit'})
+        if bgm.CTX.get('epa_total_alpha'):
+            bgm.TEAM_EPA = bgm.fetch_team_epa(gm['through_season'])
+
+
 def backfill(gm, gs, pick_edge, store, now):
     """One-time (--backfill): the weeks of this season played before the page existed. Each game is projected by build_game_model's walk-forward (the
     ratings as they stood BEFORE that game) and entered at the CLOSING spread, because that is the only line stored for those games. It is flagged
     backfill: graded after the fact, a baseline, and no read on beating the close (the close is the line it is graded against)."""
     import build_game_model as bgm
-    bgm.HFA = gm['hfa'] - ((gm.get('inseason_overlay') or {}).get('hfa') or {}).get('delta', 0)
-    bgm.QB = {'margin': gm['qb']['margin'], 'total': gm['qb']['total']}
-    bgm.MKT = {'margin': gm['market_learning']['w']['margin'], 'total': gm['market_learning']['w']['total']}
+    _sync_bgm(bgm, gm)
     season = gm['through_season']
     games = bgm.fetch_games()
     _, _, _, preds, _, _ = bgm.run(games, collect_from=season, qb=bgm.QB)
@@ -139,9 +150,7 @@ def cmd_backtest(a):
     """Walk-forward picks vs the closing spread, from build_game_model's own run(): a prediction is made BEFORE each game updates the ratings."""
     import build_game_model as bgm
     gm = load('game_model.json')
-    bgm.HFA = gm['hfa'] - ((gm.get('inseason_overlay') or {}).get('hfa') or {}).get('delta', 0)      # the fitted home field, not the in-season served one
-    bgm.QB = {'margin': gm['qb']['margin'], 'total': gm['qb']['total']}
-    bgm.MKT = {'margin': gm['market_learning']['w']['margin'], 'total': gm['market_learning']['w']['total']}
+    _sync_bgm(bgm, gm)
     games = bgm.fetch_games()
     _, _, _, preds, _, _ = bgm.run(games, collect_from=bgm.TEST_FROM, qb=bgm.QB)
     mp = [p for p in preds if p['spread'] is not None]

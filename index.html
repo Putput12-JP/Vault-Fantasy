@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-29T20:15', tag:'Improved', title:'NFL Game & Player Prop model upgrades + Action Network multi-book odds', items:['Added live two-way NFL player prop odds from 8 major sportsbooks via Action Network (DraftKings, FanDuel, BetMGM, Caesars, bet365, BetRivers, Fanatics, and theScore Bet) — bringing over 4,000 fresh sportsbook quotes and live Anytime TD lines onto the Week 17 board.','Aligned NFL player prop anchoring with Sharp Money: tight, liquid exchange prices (Novig and Kalshi) and Pinnacle now anchor prop grades ahead of recreational books, with automatic line-shift conversion when strikes differ.','Upgraded the NFL Player Prop model through Week 16: added full modeled projections for Rush + Rec Yards and Pass + Rush Yards, fixed Receiving TD efficiency shrinkage, added snap-share trend adjustments for Rush Attempts, and synced projection bias corrections identically across the Props board and Best Bets.','Upgraded the NFL Game model through Week 16 with walk-forward validated rest differential (bye and short-week edges), dome vs. outdoor wind totals adjustments, and nflverse team EPA-blended scoring ratings — lowering historical totals error and lifting O/U accuracy.'] },
   { ts:'2026-12-29T19:00', tag:'New', title:'NFL Player Props redesign (NBA table style), updated nflverse data & Betting fixes', items:['NFL Player Props now matches the Vault NBA Player Props layout: underlined stat tabs, a horizontal game strip grouped by day with spreads and totals, one compact toolbar for Sort, Side, Position, Presets, player search (/ shortcut), Watching, Track Record, and Filters, plus a 5-cell summary bar at the bottom.','Each prop row now includes circular player headshots with team logo badges, Last 10 mini game-log sparkbars, segmented Win % bars, per-market Opponent Defense ranks from nflverse, and color-coded L5 / L10 / L20 / SZN hit-rate pills — all fitting cleanly on desktop without awkward side-to-side scrolling, with 4-row stacked cards on phones.','Updated the nflverse data pipeline to pull consolidated 2026 Next Gen Stats, team defense ranks by stat, and roster headshots, while purging 80 expired props and syncing the feed to the live Week 17 slate (restoring 609 live grades on Prop Outlook).','Fixed hit-rate tracking for Pass + Rush Yds, Rush + Rec Yds, and Anytime TD, excluded exact pushes from Over win rates, sorted merged box-score weeks chronologically, fixed live theme switching on embedded Public Record and Calculators pages, and fixed local data loading CORS errors.'] },
   { ts:'2026-12-29T18:05', tag:'New', title:'Trade Center & Taxi Manager refresh: Trade Finder, Trade History, Trade Calc bridge & Taxi alerts', items:['Trade Center is now a 3-tab workspace (Inbox, Trade Finder, and History) that works live across all your leagues even before connecting Sleeper write control.','New Cross-League Trade Finder automatically spots complementary Surplus-for-Need partners across your portfolio and proposes balanced swaps with one-click Open in Trade Calc and Send Offer buttons.','New Trade History tab grades your completed deals and all league trades in live market value with partner names, shareable cards, and Open in Trade Calc.','Upgraded the Trade Offer Composer with live roster search on both sides, a real-time market fairness bar, partner names on every trade card, and mobile-friendly stacking.','Taxi Manager now flags breakout taxi players ready to promote, sorts developmental bench stashes ahead of starters, shows active roster capacity warnings before promoting, checks live NFL week lock deadlines accurately, adds filter/search controls and Total Taxi Value, and adds one-click Clear Aged Out and Auto-Stash buttons.'] },
   { ts:'2026-12-29T17:15', tag:'New', title:'Lineup Command & Waiver Command refresh: exact optimizer, injury triage, cross-league targets & fixes', items:['Lineup Command now uses an exact lineup optimizer across all flex and IDP slots, locks players whose games already kicked off, flags injured (OUT / IR / Doubtful / Questionable), bye-week, and empty starter slots in a top Starter Alerts Triage bar, and adds Sleeper / Market / Consensus projection toggles, filter pills, a Full Optimal Lineup drawer with Vegas matchup tags, a Cross-League Start/Sit Exposure view, and a one-click Sunday Checklist copy button.','Waiver Command adds a Top Targets Across Portfolio tab showing which free agents are available across multiple leagues alongside live 24-hour Sleeper trending adds, smart Plug & Play / Dynasty Stash / Streamer tags, position and format filters, search, sorting, K/DEF streamer pools, one-click FAAB bid presets, net value impact previews, a Copy Plan button, and phone-friendly cards.','Fixed desktop sidebar routing so clicking Lineup Command opens the full multi-league Lineup Command view, fixed Light theme contrast across all Command views, stopped Waiver Command from suggesting your sole starting K or DEF as a drop, fixed ESPN/Yahoo scoring and false IR block flags, and fixed Re-scan and valuation switcher cache refreshes.'] },
@@ -47741,17 +47742,81 @@ window.VaultPropModel = (function () {
   // VOLUME is anchored toward the player's current depth-chart role; the applied
   // shift is written back onto role.applied for callers to explain. TD/poisson
   // markets are left alone (goal-line scoring doesn't track volume rank).
+  // Lazy nflverse_snaps_<season>.json + Sharp Money exchange anchor loaders
+  const _snaps = {};
+  function snapsFor(season) {
+    if (!(season in _snaps)) {
+      _snaps[season] = fetch(`${BASE}/nflverse_snaps_${season}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    }
+    return _snaps[season];
+  }
+  function snapTrendMult(m, snapRec, weeks) {
+    const st = m && m.snap_trend;
+    if (!st || !(st.w > 0) || !snapRec || !Array.isArray(snapRec.weeks)) return 1;
+    const byWk = {};
+    for (const w of snapRec.weeks) { const v = num(w && w.off); if (w && w.wk != null && v != null) byWk[w.wk] = v; }
+    const hs = [];
+    for (const w of weeks) { const v = byWk[w.wk]; if (v != null) hs.push(v); }
+    if (hs.length < 4) return 1;
+    const [tr] = wmean(hs, m.half_life);
+    if (!tr || tr < 10) return 1;
+    const l2 = (hs[hs.length - 1] + hs[hs.length - 2]) / 2;
+    const lo = (st.clamp && st.clamp[0]) || 0.85, hi = (st.clamp && st.clamp[1]) || 1.15;
+    return clamp(1 + st.w * (l2 / tr - 1), lo, hi);
+  }
+  let _exP = null;
+  function exchangeAnchors() {
+    if (!_exP) {
+      const jf = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      _exP = Promise.all([jf(`${BASE}/novig_props.json`), jf(`${BASE}/kalshi_props.json`), jf(`${BASE}/prop_line_shift.json`)])
+        .then(([nv, kp, sh]) => ({ nv: nv && nv.markets ? nv : null, kp: kp && kp.markets ? kp : null, sh: sh || null }));
+    }
+    return _exP;
+  }
+  function _shiftFair(sh, mk, pOver, from, to) {
+    if (pOver == null || from == null || to == null) return null;
+    if (Math.abs(from - to) < 1e-9) return pOver;
+    const m = sh && sh[mk];
+    if (!m || !(from > 0) || Math.abs(to - from) / from > 0.25) return null;
+    const s = m.c * Math.pow(from, m.b);
+    const p = clamp(pOver, 0.005, 0.995);
+    return clamp(1 / (1 + Math.exp(-(Math.log(p / (1 - p)) + (from - to) / s))), 0.03, 0.97);
+  }
+  function _exchangeProbOver(ex, key, mk, L) {
+    if (!ex || L == null) return null;
+    const xs = [];
+    if (ex.nv) {
+      const rows = (ex.nv.markets[mk] || {})[key] || [];
+      const liq = rows.filter(r => r && r.mid != null && (r.spr ?? 1) <= 0.06 && (r.depth ?? 0) >= 100);
+      if (liq.length) {
+        const exact = liq.find(r => Math.abs(r.k - L) <= 0.25);
+        if (exact) xs.push(exact.mid);
+        else if (ex.sh) {
+          const near = liq.slice().sort((a, b) => Math.abs(a.k - L) - Math.abs(b.k - L))[0];
+          const p = _shiftFair(ex.sh, mk, near.mid, near.k, L);
+          if (p != null) xs.push(p);
+        }
+      }
+    }
+    if (ex.kp) {
+      const rows = (ex.kp.markets[mk] || {})[key] || [];
+      const liq = rows.filter(r => r && r.fair != null && (r.oi ?? 0) >= 50 && (r.spr ?? 1) <= 0.06);
+      const exact = liq.find(r => Math.abs(r.k - L) <= 0.25);
+      if (exact) xs.push(exact.fair);
+    }
+    return xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null;
+  }
   function gateWeeks(weeks, m) { const g = m.gate; return g ? weeks.filter(w => (num(w[g[0]]) || 0) >= g[1]) : weeks; }  // starter gate: QB history = games with 15+ pass att
   function projectFrom(weeks, m, minPrior, role) {
     weeks = gateWeeks(weeks, m);
     const anchor = (stat, level) => {
-      if (!role || m.kind === 'poisson') return level;
+      if (!role || m.kind === 'poisson' || !stat) return level;
       const rs = roleShift(role.params, stat, role.pos, role.rank, level);
       if (rs) { role.applied = rs; return level * rs.mult; }
       return level;
     };
-    // Direct projection unless the market declares usage fields (vol+eff_num) — yards always, rec_td opts in (targets × TD-rate).
-    if (!(m.vol && m.eff_num) && (m.kind === 'count' || m.kind === 'poisson')) {
+    // Direct projection unless the market declares usage fields (vol+eff_num) — covers counts, TDs, and direct combo yardage markets (rush_rec_yd, pass_rush_yd).
+    if (!(m.vol && m.eff_num)) {
       const s = m.stat_sum ? sumSeries(weeks, m.stat_sum) : series(weeks, m.stat);
       if (s.length < minPrior) return null;
       // for a direct-count market the stat IS the volume, so anchor it directly
@@ -47833,10 +47898,15 @@ window.VaultPropModel = (function () {
                  (s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z]/g, ''));
     const key = nkey(name);
     let weeks = [];
+    let curWks = [];
     for (const s of seasons) {
       const idx = await window.VaultPropHistory.index(s);
       const p = idx && idx[key];
-      if (p && p.weeks) weeks = weeks.concat(p.weeks.slice().sort((a, b) => (a.wk || 0) - (b.wk || 0)));
+      if (p && p.weeks) {
+        const sw = p.weeks.slice().sort((a, b) => (a.wk || 0) - (b.wk || 0));
+        weeks = weeks.concat(sw);
+        if (s === seasons[seasons.length - 1]) curWks = sw;
+      }
     }
     if (!weeks.length) return null;
     // Role anchor: current depth rank (opts.roleRank, from the feed's vegas_depth)
@@ -47852,6 +47922,15 @@ window.VaultPropModel = (function () {
     // (no-op offseason). Applied to the mean BEFORE the inference multipliers so
     // the corrected number is what feeds both the distribution and the display.
     if (typeof m.proj_adj === 'number' && m.proj_adj > 0) proj *= m.proj_adj;
+    // Walk-forward gated snap-share momentum (nflverse_snaps_<cur>.json)
+    if (m.snap_trend && m.snap_trend.w > 0 && opts.pos !== 'QB' && curWks.length >= 4) {
+      const sn = await snapsFor(seasons[seasons.length - 1]);
+      if (sn) {
+        let srec = sn[name] || null;
+        if (!srec) { for (const k in sn) { if (nkey(k) === key) { srec = sn[k]; break; } } }
+        proj *= snapTrendMult(m, srec, curWks);
+      }
+    }
     // scriptMult skews pass/rush VOLUME off the spread; folded into the product,
     // it scales the VOLUME term only (proj = vol×eff ⇒ k·vol·eff), never efficiency.
     proj *= (num(opts.oppMult) ?? 1) * (num(opts.envMult) ?? 1) * (num(opts.scriptMult) ?? 1) * (num(opts.usageMult) ?? 1)   // usageMult = measured injury teammate-cascade
@@ -47869,13 +47948,18 @@ window.VaultPropModel = (function () {
               : dist === 'hurdle_lognormal' ? hurdleOver(m, proj, L)
               : rawOver(proj, sd, L, count);
     const cal0 = clamp(shrinkProb(clamp(calibrate(m.calib, raw), 0.01, 0.99), m.shrink), 0.01, 0.99);
-    const AW = await anchorWeights();
+    const [AW, EX] = await Promise.all([anchorWeights(), exchangeAnchors()]);
     const wA = AW && AW.markets ? ((AW.markets[marketKey] || {}).w ?? AW.pooled) : null;
+    // Sharp Money anchor hierarchy: tight/deep exchange mid (Novig + Kalshi)
+    // takes priority over sportsbook consensus when available at this line.
+    const exMpo = _exchangeProbOver(EX, key, marketKey, L);
+    const anchorMpo = exMpo != null ? exMpo : num(opts.marketProbOver);
     // Anchored grades: the walk-forward weight replaces the static blend_w (same
     // logit blend; the weight is refit weekly on settled lines).
-    const cal = blendToward(cal0, num(opts.marketProbOver), typeof wA === 'number' ? wA : m.blend_w);
+    const cal = blendToward(cal0, anchorMpo, typeof wA === 'number' ? wA : m.blend_w);
     return { proj: round(proj, 2), sd: round(sd, 2), over: round(cal, 4), under: round(1 - cal, 4),
              fairProb: round(cal, 4), raw: round(raw, 4), n: m.n, r2: m.r2, games: weeks.length,
+             anchorSrc: exMpo != null ? 'exchange' : (num(opts.marketProbOver) != null ? 'books' : null),
              role: role && role.applied ? { mult: round(role.applied.mult, 2), from: role.applied.from, to: role.applied.to } : null };
   }
   async function projectStat(name, marketKey, opts) { const r = await fairProbOver(name, marketKey, null, opts); return r ? r.proj : null; }
@@ -49385,15 +49469,26 @@ window.VaultMarketProj = (function () {
   // Sync prediction from the loaded model. { homeSpread, total, homeWinPct } or null.
   function gmPredict(away, home) {
     const M = _gmModel; if (!M || !M.teams) return null;
-    const th = M.teams[_gmTeam(home)], ta = M.teams[_gmTeam(away)];
+    const hKey = _gmTeam(home), aKey = _gmTeam(away);
+    const th = M.teams[hKey], ta = M.teams[aKey];
     if (!th || !ta) return null;
+    const gKey = aKey + '@' + hKey;
     const hfa = gmNeutral(away, home) ? 0 : M.hfa;            // international games: no home field
     // backup QB: margin moves qb.margin toward the opponent, total drops qb.total
-    const Q = M.qb || {}, qh = _gmQb[_gmTeam(home)] || null, qa = _gmQb[_gmTeam(away)] || null;
+    const Q = M.qb || {}, qh = _gmQb[hKey] || null, qa = _gmQb[aKey] || null;
     const hb = qh ? 1 : 0, ab = qa ? 1 : 0, qm = Q.margin || 0, qt = Q.total || 0;
     const own = (qt + qm) / 2, opp = (qm - qt) / 2;
-    const pm = th.rate - ta.rate + hfa - qm * (hb - ab);     // home margin (+ = home favored)
-    const ph = M.base_pts + th.off - ta.def + hfa / 2 - own * hb + opp * ab, pa = M.base_pts + ta.off - th.def - hfa / 2 - own * ab + opp * hb;
+    // Walk-forward gated situational & venue/weather context (build_game_model.py)
+    const cx = M.context || {}, up = (M.upcoming || {})[gKey] || {};
+    const restAdj = (cx.rest_per_day || 0) * (up.rest_diff || 0);
+    const isDome = up.dome ? 1 : 0;
+    const wxg = (typeof _wxGame === 'function') ? _wxGame(home) : null;
+    const windMph = (isDome || !wxg || /^(dome|closed|indoor)/i.test(wxg.roof || '')) ? 0 : (Number(wxg.wind_mph) || 0);
+    const windEx = Math.max(0, windMph - (cx.wind_knot != null ? cx.wind_knot : 8));
+    const wxTot = (cx.dome_pts || 0) * (isDome - (cx.dome_mean || 0)) + (cx.wind_per_mph || 0) * (windEx - (cx.wind_mean || 0));
+    const pm = th.rate - ta.rate + hfa - qm * (hb - ab) + restAdj;     // home margin (+ = home favored)
+    const ph = M.base_pts + th.off - ta.def + hfa / 2 - own * hb + opp * ab + wxTot / 2;
+    const pa = M.base_pts + ta.off - th.def - hfa / 2 - own * ab + opp * hb + wxTot / 2;
     return { margin: +pm.toFixed(1), homeSpread: +(-pm).toFixed(1), total: +(ph + pa).toFixed(1),
              homePts: +ph.toFixed(1), awayPts: +pa.toFixed(1), homeWinPct: Math.round(_gmPhi(pm / M.sd_margin) * 100),
              qb: (qh || qa) ? { home: qh, away: qa, margin: qm, total: qt } : null };

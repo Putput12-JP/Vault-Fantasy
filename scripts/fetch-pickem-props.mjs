@@ -69,6 +69,7 @@ const NO_UD    = !!ARG['no-underdog'];
 const NO_PP    = !!ARG['no-prizepicks'];
 const NO_SL    = !!ARG['no-sleeper'];
 const NO_PIN   = !!ARG['no-pinnacle'];
+const NO_AN    = !!ARG['no-action-network'];
 const PIN_FIX  = ARG['pin-fixture'] || null;      // {matchups:[...], markets:[...]} saved from the guest API
 
 // api.prizepicks.com/projections is Cloudflare-blocked (403) for keyless
@@ -814,6 +815,174 @@ function buildPinnacle(pin, sl) {
   return { props: out, stats: { players: Object.keys(out).length, unmatched, lines: count } };
 }
 
+/* ── Action Network (multi-book US sportsbooks) ──────────────────────────
+   Action Network's public keyless v2 API serves two-way NFL player-prop odds
+   across DraftKings, FanDuel, BetMGM, Caesars, BetRivers, bet365, Fanatics,
+   theScore Bet, and Bally Bet. We first pull /leagues/1/projections/available
+   for the upcoming game list + player_id -> full_name directory, then query
+   /games/{gid}/markets per core prop type to get full two-way Over/Under quotes
+   per book (not just the single headline side). Non-alt, pregame lines only. */
+const AN_BASE = 'https://api.actionnetwork.com/web/v2';
+const AN_BOOKS = {
+  68: 'DraftKings', 69: 'FanDuel', 71: 'BetRivers', 75: 'BetMGM', 79: 'bet365',
+  123: 'Caesars', 313: 'theScore Bet', 1903: 'Bally Bet', 2396: 'Fanatics',
+};
+const AN_BOOK_IDS = Object.keys(AN_BOOKS).join(',');
+const AN_MARKETS = [
+  ['core_bet_type_9_passing_yards', 'pass_yd'],
+  ['core_bet_type_10_pass_completions', 'pass_cmp'],
+  ['core_bet_type_11_passing_tds', 'pass_td'],
+  ['core_bet_type_12_rushing_yards', 'rush_yd'],
+  ['core_bet_type_15_receptions', 'rec'],
+  ['core_bet_type_16_receiving_yards', 'rec_yd'],
+  ['core_bet_type_18_rushing_attempts', 'rush_att'],
+  ['core_bet_type_30_passing_attempts', 'pass_att'],
+  ['core_bet_type_43_kicking_points', 'kick_pts'],
+  ['core_bet_type_62_anytime_touchdown_scorer', 'anytime_td'],
+  ['core_bet_type_65_interceptions', 'pass_int'],
+];
+
+async function anFetch(path) {
+  const headers = { 'User-Agent': UA, Accept: 'application/json' };
+  let last;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(`${AN_BASE}${path}`, { headers, signal: AbortSignal.timeout(20000) });
+      if (r.status === 429) { await new Promise(s => setTimeout(s, 1000 * (i + 1))); continue; }
+      if (!r.ok) { last = `HTTP ${r.status}`; continue; }
+      return await r.json();
+    } catch (e) { last = e.message; }
+  }
+  throw new Error(`actionnetwork ${path}: ${last}`);
+}
+
+const _amProb = o => (o == null || !Number.isFinite(+o) || +o === 0) ? null : (+o < 0 ? -o / (-o + 100) : 100 / (+o + 100));
+
+async function loadActionNetwork() {
+  const dir = await anFetch(`/leagues/1/projections/available?bookIds=${AN_BOOK_IDS}&limit=2000`);
+  const playersById = {};
+  for (const p of (dir.players || [])) {
+    if (p && p.id != null) playersById[String(p.id)] = { name: p.full_name || p.abbr || '', pos: p.position || p.primary_position || null, teamId: p.team_id };
+  }
+  const nowMs = Date.now();
+  const games = [];
+  for (const g of (dir.games || [])) {
+    const startMs = Date.parse(g.start_time || '');
+    if (!Number.isFinite(startMs) || startMs < nowMs - 3600e3) continue;
+    const tmap = Object.fromEntries((g.teams || []).map(t => [t.id, teamKey(t.abbr)]));
+    const home = tmap[g.home_team_id], away = tmap[g.away_team_id];
+    if (!home || !away) continue;
+    games.push({ id: g.id, home, away, start: g.start_time, tmap });
+  }
+  if (!games.length) return { byBook: {}, games: 0 };
+
+  // Build (game, anType, vaultMkt) jobs and run with bounded concurrency
+  const jobs = [];
+  for (const g of games) for (const [anType, mk] of AN_MARKETS) jobs.push({ g, anType, mk });
+  const byBook = {};  // bookName -> [{ name, pos, market, line, over, under, prob, game, team }]
+  let idx = 0;
+  const worker = async () => {
+    while (idx < jobs.length) {
+      const { g, anType, mk } = jobs[idx++];
+      let resp;
+      try { resp = await anFetch(`/games/${g.id}/markets?bookIds=${AN_BOOK_IDS}&customPickTypes=${anType}`); }
+      catch { continue; }
+      for (const [bid, bdata] of Object.entries(resp || {})) {
+        const book = AN_BOOKS[bid];
+        if (!book) continue;
+        const outs = (bdata && bdata.event && bdata.event[anType]) || [];
+        if (!outs.length) continue;
+        // Group outcomes by (player_id, value) to pair Over + Under on the book's main line
+        const grp = {};
+        for (const o of outs) {
+          if (!o || o.is_alt_market || o.is_live || o.line_status === 'disabled') continue;
+          const pid = o.player_id != null ? String(o.player_id) : null;
+          if (!pid) continue;
+          const odds = Number(o.odds);
+          if (!Number.isFinite(odds) || odds === 0) continue;
+          if (mk === 'anytime_td') {
+            if (o.side === 'under') continue;
+            const slot = grp[pid] || (grp[pid] = { pid, line: null, over: null, under: null });
+            if (slot.over == null) slot.over = odds;
+          } else {
+            const val = Number(o.value);
+            if (!Number.isFinite(val)) continue;
+            const k = pid + '|' + val;
+            const slot = grp[k] || (grp[k] = { pid, line: val, over: null, under: null });
+            if (o.side === 'over') slot.over = odds;
+            else if (o.side === 'under') slot.under = odds;
+          }
+        }
+        // Pick ONE main line per player (closest over/under price balance)
+        const bestByPid = {};
+        for (const slot of Object.values(grp)) {
+          if (mk !== 'anytime_td' && (slot.over == null || slot.under == null)) continue;
+          const gap = mk === 'anytime_td' ? 0 : Math.abs(slot.over - slot.under);
+          const prev = bestByPid[slot.pid];
+          if (!prev || gap < prev.gap) bestByPid[slot.pid] = { ...slot, gap };
+        }
+        for (const slot of Object.values(bestByPid)) {
+          const pinfo = playersById[slot.pid];
+          if (!pinfo || !pinfo.name) continue;
+          const team = g.tmap[pinfo.teamId] || null;
+          const prob = mk === 'anytime_td' ? (_amProb(slot.over) != null ? Math.round(_amProb(slot.over) * 1000) / 1000 : null) : null;
+          (byBook[book] ||= []).push({
+            name: pinfo.name, pos: pinfo.pos, team, market: mk,
+            line: slot.line, over: slot.over, under: slot.under, prob, game: g,
+          });
+        }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+  return { byBook, games: games.length };
+}
+
+function buildActionNetwork(an, sl) {
+  const sources = [];
+  let totalLines = 0, totalUnmatched = 0;
+  for (const [book, rows] of Object.entries(an.byBook || {})) {
+    const out = {};
+    let count = 0;
+    for (const row of rows) {
+      const g = row.game, key = normName(row.name);
+      const hit = (row.team && sl.byNameTeam[key + ':' + row.team])
+               || sl.byNameTeam[key + ':' + g.home]
+               || sl.byNameTeam[key + ':' + g.away]
+               || sl.map[key]
+               || null;
+      if (!hit) { totalUnmatched++; continue; }
+      const id = hit.id;
+      const tm = hit.team || row.team;
+      const home = tm === g.home;
+      if (!out[id]) out[id] = {
+        name: row.name, team: tm, pos: hit.pos || row.pos || null, lines: {},
+        opp: home ? g.away : g.home, ha: home ? 'home' : 'away', commence: g.start,
+      };
+      if (out[id].lines[row.market]) continue;
+      if (row.market === 'anytime_td') {
+        const q = { book, line: null, over: row.over, under: null, prob: row.prob };
+        out[id].lines.anytime_td = {
+          prob: row.prob, over: row.over, book, quotes: [q],
+          best: { over: { book, price: row.over, line: null } },
+        };
+      } else {
+        const q = { book, line: row.line, over: row.over, under: row.under };
+        out[id].lines[row.market] = {
+          line: row.line, over: row.over, under: row.under, book, quotes: [q],
+          best: {
+            over: { book, price: row.over, line: row.line },
+            under: { book, price: row.under, line: row.line },
+          },
+        };
+      }
+      count++; totalLines++;
+    }
+    if (count) sources.push({ props: out, book, count });
+  }
+  return { sources, stats: { books: sources.length, lines: totalLines, unmatched: totalUnmatched } };
+}
+
 /* line-first best price for a side (mirrors src-vegas.mjs bestSide): a lower
    line is strictly better for an OVER, a higher line for an UNDER; price only
    breaks a tie. Recomputed after upserting a keyless quote. */
@@ -849,6 +1018,7 @@ function bestSide(quotes, side) {
 function upsertQuote(cell, fresh, book) {
   cell.quotes = cell.quotes || [];
   const q = { book, line: fresh.line ?? null, over: fresh.over ?? null, under: fresh.under ?? null };
+  if (fresh.prob != null) q.prob = fresh.prob;
   const i = cell.quotes.findIndex(x => x.book === book);
   if (i >= 0) cell.quotes[i] = q; else cell.quotes.push(q);
   // headline book is this book → its direct line is authoritative
@@ -860,6 +1030,10 @@ function upsertQuote(cell, fresh, book) {
     cell.line = fresh.line;
     cell.over = fresh.over ?? null;
     cell.under = fresh.under ?? null;
+  }
+  if (fresh.prob != null) {
+    const ps = cell.quotes.map(x => x.prob).filter(v => v != null && Number.isFinite(v)).sort((a, b) => a - b);
+    if (ps.length) cell.prob = ps[ps.length >> 1];
   }
   cell.best = cell.best || {};
   cell.best.over  = bestSide(cell.quotes, 'over');
@@ -1173,6 +1347,20 @@ function mergeFeed(sources, stats, sl) {
         sources.push({ props, book: 'Pinnacle' });
         totalPlayers += stats.players;
       } catch (e) { log('pinnacle skipped:', e.message); }
+    }
+
+    // Action Network — live two-way US sportsbooks (DK, FD, BetMGM, Caesars, BetRivers, bet365, Fanatics, theScore Bet, Bally Bet).
+    if (!NO_AN) {
+      try {
+        const an = await loadActionNetwork();
+        const { sources: anSources, stats } = buildActionNetwork(an, sl);
+        log(`actionnetwork: ${an.games} games → ${stats.books} books, ${stats.lines} lines, ${stats.unmatched} unmatched`);
+        for (const s of anSources) {
+          log(`  → ${s.book}: ${Object.keys(s.props).length} players, ${s.count} lines`);
+          sources.push({ props: s.props, book: s.book });
+          totalPlayers += Object.keys(s.props).length;
+        }
+      } catch (e) { log('actionnetwork skipped:', e.message); }
     }
 
     mergeFeed(sources, { players: totalPlayers }, sl);

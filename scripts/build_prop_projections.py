@@ -84,6 +84,11 @@ MARKETS = {
     # opportunity adds no OOS lift and worsens the tail — docs/prop-td-redzone-plan.md);
     # dropping the overfit calibration is what actually un-held these markets.
     "rush_rec_td": {"kind": "poisson", "stat_sum": ["rtds", "rectds"], "pos": ["RB", "WR", "TE"], "no_calib": True},
+    # Combo scrimmage / total-yardage markets (validated 2016-2026 walk-forward:
+    # direct sum beats vol×eff because carries/targets and pass/rush have distinct
+    # yards-per-opportunity; pass_int tested and rejected at R² = -0.001).
+    "rush_rec_yd": {"kind": "yards", "stat_sum": ["ryds", "recyds"], "pos": ["RB", "WR", "TE"]},
+    "pass_rush_yd": {"kind": "yards", "stat_sum": ["pyds", "ryds"], "pos": ["QB"], "gate": ["att", 15]},
 }
 # STARTER GATE (2026-10-05): QB history counts only games with 15+ pass attempts.
 # Lines are posted for the starter, but the pooled history included cameos and
@@ -238,9 +243,19 @@ def eval_market_starters(mkt, spec, seq, half_life, k_vol, k_eff, priors):
                        project_series(es, priors[mkt + "|eff"], half_life, k_eff)
                 b = statistics.fmean([num(x.get(spec["eff_num"])) for x in hist[-4:] if num(x.get(spec["eff_num"])) is not None] or [proj])
             else:
-                stat = spec["stat"]
-                actual = num(r.get(stat))
-                vals = [num(x.get(stat)) for x in hist if num(x.get(stat)) is not None]
+                if spec.get("stat_sum"):
+                    keys = spec["stat_sum"]
+                    av = [num(r.get(k)) for k in keys]
+                    actual = None if all(v is None for v in av) else sum(v or 0 for v in av)
+                    vals = []
+                    for x in hist:
+                        xv = [num(x.get(k)) for k in keys]
+                        if not all(v is None for v in xv):
+                            vals.append(sum(v or 0 for v in xv))
+                else:
+                    stat = spec["stat"]
+                    actual = num(r.get(stat))
+                    vals = [num(x.get(stat)) for x in hist if num(x.get(stat)) is not None]
                 if actual is None or len(vals) < MIN_PRIOR:
                     continue
                 proj = project_series(vals, priors[mkt], half_life, k_vol)
@@ -900,6 +915,111 @@ def apply_inseason_overlay(model):
         print(f"[prop-model] projection-bias corrections published: {', '.join(projadj)}")
 
 
+def _nkey(s):
+    import re
+    return re.sub(r"[^a-z]", "", str(s or "").lower())
+
+
+def load_snaps():
+    """Load data/nflverse_snaps_<yr>.json → {(yr, nkey): {wk: off_pct}}."""
+    out = {}
+    for fn in os.listdir(DATA):
+        if not (fn.startswith("nflverse_snaps_") and fn.endswith(".json")):
+            continue
+        tag = fn[len("nflverse_snaps_"):-len(".json")]
+        if not tag.isdigit():
+            continue
+        yr = int(tag)
+        try:
+            blob = json.load(open(os.path.join(DATA, fn)))
+        except Exception:
+            continue
+        for name, rec in blob.items():
+            wks = rec.get("weeks") if isinstance(rec, dict) else None
+            if not wks:
+                continue
+            m = {int(w["wk"]): num(w.get("off")) for w in wks if w.get("wk") is not None and num(w.get("off")) is not None}
+            if m:
+                out[(yr, _nkey(name))] = m
+    return out
+
+
+def fit_snap_trend(mkt, spec, seq, snaps, hl, kv, ke, priors):
+    """Walk-forward fit & gate snap-share momentum (L2 snap% / trailing snap%)
+    for non-QB volume/yardage markets. Only ships when OOS paired t >= 2.0 on
+    2023-2026 snaps (grid chosen on 2023-2024, gated on 2025-2026 + pooled)."""
+    if not snaps or spec.get("kind") == "poisson" or spec.get("gate") or spec["pos"] == ["QB"]:
+        return None
+    obs = []  # (yr, base_proj, snap_ratio_m1, actual)
+    for (name, pos, yr), rows in seq.items():
+        if pos not in spec["pos"] or pos == "QB":
+            continue
+        sm = snaps.get((yr, _nkey(name)))
+        if not sm:
+            continue
+        for i in range(len(rows)):
+            wk, r = rows[i]
+            hist = rows[:i]
+            if len(hist) < max(MIN_PRIOR, 4):
+                continue
+            if is_usage(spec):
+                actual = num(r.get(spec["eff_num"]))
+                vs = [num(x[1].get(spec["vol"])) for x in hist if num(x[1].get(spec["vol"])) is not None]
+                es = [num(x[1].get(spec["eff_num"])) / num(x[1].get(spec["vol"])) for x in hist
+                      if num(x[1].get(spec["vol"])) and num(x[1].get(spec["eff_num"])) is not None]
+                if actual is None or len(vs) < MIN_PRIOR or len(es) < MIN_PRIOR:
+                    continue
+                base_p = project_series(vs, priors[mkt + "|vol"], hl, kv) * project_series(es, priors[mkt + "|eff"], hl, ke)
+            else:
+                if spec.get("stat_sum"):
+                    keys = spec["stat_sum"]
+                    av = [num(r.get(k)) for k in keys]
+                    actual = None if all(v is None for v in av) else sum(v or 0 for v in av)
+                    vals = [sum((num(x[1].get(k)) or 0) for k in keys) for x in hist
+                            if not all(num(x[1].get(k)) is None for k in keys)]
+                else:
+                    actual = num(r.get(spec["stat"]))
+                    vals = [num(x[1].get(spec["stat"])) for x in hist if num(x[1].get(spec["stat"])) is not None]
+                if actual is None or len(vals) < MIN_PRIOR:
+                    continue
+                base_p = project_series(vals, priors[mkt], hl, kv)
+            hs = [sm.get(int(x[0])) for x in hist if sm.get(int(x[0])) is not None]
+            if len(hs) < 4:
+                continue
+            tr_s, _ = weighted_mean(hs, hl)
+            if not tr_s or tr_s < 10.0:
+                continue
+            l2_s = statistics.fmean(hs[-2:])
+            obs.append((yr, base_p, l2_s / tr_s - 1.0, actual))
+    tr = [o for o in obs if o[0] <= 2024]
+    te = [o for o in obs if o[0] >= 2025]
+    if len(tr) < 400 or len(te) < 400:
+        return None
+
+    def score_w(rows, w):
+        e0, e1 = [], []
+        for _, bp, dr, act in rows:
+            m = max(0.85, min(1.15, 1.0 + w * dr))
+            e0.append((bp - act) ** 2)
+            e1.append((bp * m - act) ** 2)
+        dd = [a - b for a, b in zip(e0, e1)]
+        sd = statistics.stdev(dd) if len(dd) > 1 else 0.0
+        t = statistics.fmean(dd) / (sd / math.sqrt(len(dd))) if sd > 1e-12 else 0.0
+        return math.sqrt(statistics.fmean(e0)), math.sqrt(statistics.fmean(e1)), t
+
+    grid = [0.0, 0.15, 0.25, 0.35, 0.50]
+    best_w = min(grid, key=lambda w: score_w(tr, w)[1])
+    if best_w <= 0:
+        return None
+    r0_te, r1_te, t_te = score_w(te, best_w)
+    r0_all, r1_all, t_all = score_w(obs, best_w)
+    if r1_te < r0_te and t_te >= 2.0:
+        return {"w": best_w, "clamp": [0.85, 1.15], "rmse_test": round(r1_te, 4),
+                "rmse_test_base": round(r0_te, 4), "t_test": round(t_te, 2),
+                "t_all": round(t_all, 2), "n_test": len(te)}
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", type=int, default=2016)
@@ -911,21 +1031,24 @@ def main():
     seq = {}
     for yr, players in seasons.items():
         seq.update(player_games(players, yr))
-    print(f"[prop-model] {len(seasons)} seasons · {len(seq)} player-seasons")
+    snaps = load_snaps()
+    print(f"[prop-model] {len(seasons)} seasons · {len(seq)} player-seasons · {len(snaps)} snap logs")
 
     priors = compute_priors(seq)
 
     # hyperparameter grid (small — a few knobs, fit out-of-sample)
     half_lives = [2.5, 4, 6, 9]
     k_vols = [2, 4, 8]
-    k_effs = [6, 12, 24]
+    k_effs = [6, 12, 24, 40]
 
     model = {"markets": {}, "meta": {"since": args.since, "min_prior": MIN_PRIOR}}
     for mkt, spec in MARKETS.items():
         best = None
         for hl in half_lives:
             for kv in k_vols:
-                keffs = k_effs if spec["kind"] == "yards" else [0]
+                # Fix: check is_usage(spec) so usage-modeled non-yardage markets
+                # (like rec_td = tgt × rectds/tgt) actually shrink efficiency!
+                keffs = k_effs if is_usage(spec) else [0]
                 for ke in keffs:
                     resid, preds, actuals, base = eval_market(mkt, spec, seq, hl, kv, ke, priors)
                     if len(preds) < MIN_POINTS:
@@ -951,6 +1074,10 @@ def main():
             "rmse": round(best["rmse"], 3), "r2": round(best["r2"], 4), "n": best["n"],
             "base_rmse": round(best["base_rmse"], 3),
         }
+        snap_fit = fit_snap_trend(mkt, spec, seq, snaps, best["hl"], best["k_vol"], best["k_eff"], priors)
+        if snap_fit:
+            entry["snap_trend"] = snap_fit
+            print(f"[prop-model] {mkt:11s} snap_trend PASSED: w={snap_fit['w']} test RMSE {snap_fit['rmse_test_base']}->{snap_fit['rmse_test']} (t={snap_fit['t_test']:+.2f}, n={snap_fit['n_test']})")
         # #4: pick the distribution that fits this market's tape best out-of-
         # sample (bake-off), fit its params, then calibrate + shrink under it.
         dist, extra = choose_dist(spec, best["preds"], best["actuals"])
@@ -984,7 +1111,7 @@ def main():
         calib = entry["calib"]
         lift = (best["base_rmse"] - best["rmse"]) / best["base_rmse"] * 100 if best["base_rmse"] else 0
         held = " [HELD]" if mkt in HOLD else (" [RAW — no calib]" if spec.get("no_calib") else "")
-        print(f"[prop-model] {mkt:9s} n={best['n']:6d} hl={best['hl']} kv={best['k_vol']} ke={best['k_eff']} "
+        print(f"[prop-model] {mkt:11s} n={best['n']:6d} hl={best['hl']} kv={best['k_vol']} ke={best['k_eff']} "
               f"| RMSE {best['rmse']:.2f} vs base {best['base_rmse']:.2f} ({lift:+.1f}%) | R2 {best['r2']:.3f} "
               f"| {dist_desc} | calib {len(calib)}pt | shrink {entry['shrink']}{held}")
         if mkt in HOLD:

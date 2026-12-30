@@ -57,8 +57,14 @@ const GM = readJSON(resolve(HERE, '..', 'data', 'game_model.json'));
 // Rams game silently banks a null model line (and so never settles). Same map
 // the builders + settle_bets.py use.
 const QBS = ((readJSON(resolve(HERE, '..', 'data', 'qb_status.json')) || {}).teams) || {};
+const WX_GAMES = ((readJSON(resolve(HERE, '..', 'data', 'weather.json')) || {}).games) || [];
 const TEAM_ALIAS = { OAK: 'LV', LVR: 'LV', SD: 'LAC', STL: 'LA', LAR: 'LA', WSH: 'WAS' };
 const teamGm = t => TEAM_ALIAS[t] || t;
+function wxWindFor(away, home) {
+  const g = WX_GAMES.find(x => x && teamGm(x.away) === away && teamGm(x.home) === home);
+  if (!g || g.wind_mph == null) return 0;
+  return /^(dome|closed|indoor)/i.test(g.roof || '') ? 0 : Number(g.wind_mph) || 0;
+}
 function vaultLine(away, home) {
   away = teamGm(away); home = teamGm(home);
   // Bank the model line whenever the ratings map both teams — INCLUDING when the
@@ -69,12 +75,19 @@ function vaultLine(away, home) {
   if (!GM || !GM.teams) return null;
   const A = GM.teams[away], H = GM.teams[home];
   if (!A || !H) return null;
-  const neutral = (GM.neutral || []).includes(`${away}@${home}`);  // international games: no home field
+  const key = `${away}@${home}`;
+  const neutral = (GM.neutral || []).includes(key);  // international games: no home field
   const hfa = neutral ? 0 : (GM.hfa || 0), base = GM.base_pts || 0;
   // backup QB (qb_status.json, hourly from Sleeper): fitted points off
   const hb = QBS[home] ? 1 : 0, ab = QBS[away] ? 1 : 0, Q = GM.qb || {};
-  const margin = H.rate - A.rate + hfa - (Q.margin || 0) * (hb - ab);        // home margin
-  const total = 2 * base + (H.off + A.off) - (A.def + H.def) - (Q.total || 0) * (hb + ab); // hfa/2 terms cancel
+  const cx = GM.context || {}, up = (GM.upcoming || {})[key] || {};
+  const restAdj = (cx.rest_per_day || 0) * (up.rest_diff || 0);
+  const isDome = up.dome ? 1 : 0;
+  const knot = cx.wind_knot != null ? cx.wind_knot : 8;
+  const windEx = isDome ? 0 : Math.max(0, wxWindFor(away, home) - knot);
+  const wxTot = (cx.dome_pts || 0) * (isDome - (cx.dome_mean || 0)) + (cx.wind_per_mph || 0) * (windEx - (cx.wind_mean || 0));
+  const margin = H.rate - A.rate + hfa - (Q.margin || 0) * (hb - ab) + restAdj;        // home margin
+  const total = 2 * base + (H.off + A.off) - (A.def + H.def) - (Q.total || 0) * (hb + ab) + wxTot; // hfa/2 terms cancel
   return { spread: num(-margin), total: num(total), winHome: num(normCdf(margin / (GM.sd_margin || 13.2))), off: GM.offseason ? 1 : 0 };
 }
 
