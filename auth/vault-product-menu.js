@@ -174,30 +174,60 @@
   document.addEventListener('pointerdown', function(e){ if (menu && menu.classList.contains('open') && !menu.contains(e.target) && !(e.target.closest && e.target.closest('.vps'))) close(); }, true);
   window.addEventListener('resize', function(){ close(); });
 
+  var NFL_COLORS = {
+    ARI:'#97233F', ATL:'#A71930', BAL:'#241773', BUF:'#00338D',
+    CAR:'#0085CA', CHI:'#C83803', CIN:'#FB4F14', CLE:'#FF3C00',
+    DAL:'#041E42', DEN:'#FB4F14', DET:'#0076B6', GB:'#203731',
+    HOU:'#03202F', IND:'#002C5F', JAX:'#006778', KC:'#E31837',
+    LAC:'#0080C6', LAR:'#003594', LV:'#A5ACAF',  MIA:'#008E97',
+    MIN:'#4F2683', NE:'#002244',  NO:'#D3BC8D',  NYG:'#0B2265',
+    NYJ:'#125740', PHI:'#004C54', PIT:'#FFB612', SEA:'#69BE28',
+    SF:'#AA0000',  TB:'#D50A0A',  TEN:'#4B92DB', WAS:'#5A1414'
+  };
+  var NFL_ESPN_SLUG = { WAS:'wsh' };
+  function footballBrand(){
+    var b = window.__vaultFootballBrand;
+    if (b && b.logo) return {src: b.logo, alt: b.name || b.team || '', color: b.color || (b.team && NFL_COLORS[b.team]) || ''};
+    try {
+      var code = (localStorage.getItem('vault-nfl-team') || '').trim().toUpperCase();
+      if (code && NFL_COLORS[code]) {
+        var slug = (NFL_ESPN_SLUG[code] || code).toLowerCase();
+        return {src: 'https://a.espncdn.com/i/teamlogos/nfl/500/' + slug + '.png', alt: code, color: NFL_COLORS[code]};
+      }
+    } catch (e) {}
+    return {src: '', alt: '', color: ''};
+  }
   function nbaBrand(h){
-    var b = window.__vaultBrand;
-    if (b && b.logo) return {src: b.logo, alt: b.name || b.team || ''};
-    if (here === 'nba' && h){
-      var img = h.querySelector(':scope > button > img[src]');
-      if (img && img.getAttribute('src')) return {src: img.getAttribute('src'), alt: img.alt || ''};
+    if (here === 'nba') {
+      var b = window.__vaultBrand;
+      if (b && b.logo) return {src: b.logo, alt: b.name || b.team || '', color: b.color || ''};
+      if (h) {
+        var img = h.querySelector(':scope > button > img[src]');
+        if (img && img.getAttribute('src')) return {src: img.getAttribute('src'), alt: img.alt || '', color: ''};
+      }
     }
     try {
       var raw = localStorage.getItem('nba-profile');
       var p = raw ? JSON.parse(raw) : null;
-      if (p && p.team && /^[A-Z]{2,4}$/.test(p.team)) return {src: root + 'nba/img/logos/' + p.team + '.png', alt: p.team};
+      if (p && p.team && /^[A-Z]{2,4}$/.test(p.team)) return {src: root + 'nba/img/logos/' + p.team + '.png', alt: p.team, color: ''};
     } catch (e) {}
-    return {src: '', alt: ''};
+    return {src: '', alt: '', color: ''};
   }
   function paintLogo(el, b, iconId, imgSize, svgSize){
     if (!el) return;
     var cur = el.getAttribute('data-logo') || '';
-    if (b.src === cur) return;
+    var curCol = el.getAttribute('data-logo-color') || '';
+    var nextCol = (b && b.src && b.color) ? b.color : '';
+    if (b.src === cur && nextCol === curCol) return;
     el.setAttribute('data-logo', b.src);
+    el.setAttribute('data-logo-color', nextCol);
+    if (nextCol) el.style.setProperty('--fav', nextCol);
+    else el.style.removeProperty('--fav');
     if (b.src){
       el.classList.add('vps-logo');
       var im = document.createElement('img');
       im.src = b.src; im.alt = b.alt; im.width = imgSize; im.height = imgSize;
-      im.onerror = function(){ el.setAttribute('data-logo', ''); el.classList.remove('vps-logo'); el.innerHTML = SV(IC[iconId], svgSize); };
+      im.onerror = function(){ el.setAttribute('data-logo', ''); el.setAttribute('data-logo-color', ''); el.style.removeProperty('--fav'); el.classList.remove('vps-logo'); el.innerHTML = SV(IC[iconId], svgSize); };
       el.textContent = ''; el.appendChild(im);
     } else {
       el.classList.remove('vps-logo');
@@ -205,9 +235,14 @@
     }
   }
   function syncTile(h, w){
-    var b = nbaBrand(h);
-    if (here === 'nba' && w) paintLogo(w.querySelector('.vps-tile'), b, CUR.id, 22, 18);
-    if (menu) paintLogo(menu.querySelector('a[data-vpt="nba"] .vps-mt'), b, 'nba', 20, 16);
+    var nb = nbaBrand(h);
+    var fb = footballBrand();
+    if (here === 'nba' && w) paintLogo(w.querySelector('.vps-tile'), nb, CUR.id, 22, 18);
+    if (here === 'football' && w) paintLogo(w.querySelector('.vps-tile'), fb, CUR.id, 22, 18);
+    if (menu) {
+      paintLogo(menu.querySelector('a[data-vpt="nba"] .vps-mt'), nb, 'nba', 20, 16);
+      paintLogo(menu.querySelector('a[data-vpt="football"] .vps-mt'), fb, 'football', 20, 16);
+    }
   }
   function sync(){
     var h = headOf(), w = document.querySelector('.vps'); if (!h || !w) return;
@@ -278,6 +313,7 @@
     .then(function(){ markLocked(); var g = GATE_ID[here]; if (window.VaultGate && g) return window.VaultGate.check(g).then(markLocked); })
     .then(null, function(){});
   window.addEventListener('resize', sync);
+  window.addEventListener('storage', function(e){ if (!e || e.key === 'vault-nfl-team' || e.key === 'nba-profile') sync(); });
   window.addEventListener('scroll', function(){ paintCap(); }, {passive:true});
   decorate();
   new MutationObserver(function(rs){ for (var i=0;i<rs.length;i++){ var t=rs[i].target; if (!(t.closest && t.closest('.vps, .vps-menu, .vrl-cap'))) { decorate(); return; } } }).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class','style']});

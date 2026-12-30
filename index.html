@@ -1166,7 +1166,7 @@ header{
 #page-portfolio #portfolio-owned, #page-portfolio #portfolio-signals{padding:24px!important;border-radius:14px!important}
 
 /* ===== Bundle B: Settings Drawer ===== */
-.settings-drawer{position:absolute;top:0;right:0;height:100%;width:420px;max-width:90vw;background:#0e1730;border-left:1px solid var(--border2);box-shadow:-8px 0 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;animation:sdSlideIn 240ms var(--ease-out)}
+.settings-drawer{position:absolute;top:0;right:0;height:100%;width:420px;max-width:90vw;background:var(--s1);border-left:1px solid var(--border2);box-shadow:-8px 0 40px rgba(0,0,0,0.5);display:flex;flex-direction:column;animation:sdSlideIn 240ms var(--ease-out)}
 @keyframes sdSlideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
 .sd-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 18px;border-bottom:1px solid var(--border)}
 .sd-title{font-size:20px;font-weight:800;color:var(--text);letter-spacing:-0.02em;font-family:var(--font-sans)}
@@ -1184,6 +1184,20 @@ header{
 .sd-control:hover{border-color:var(--accent2);color:var(--text)}
 .sd-toggle{padding:7px 16px;border-radius:8px;background:var(--s2);border:1px solid var(--border2);color:var(--muted);font-family:var(--font-mono);font-size:11px;font-weight:700;letter-spacing:.05em;cursor:pointer;min-width:62px;transition:background 120ms ease,border-color 120ms ease,color 120ms ease,box-shadow 120ms ease,transform 120ms ease,opacity 120ms ease}
 .sd-toggle.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border-color:transparent}
+.sd-team-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.sd-team-cur{display:flex;align-items:center;gap:11px;min-width:0}
+.sd-team-badge{width:38px;height:38px;border-radius:10px;flex:none;display:grid;place-items:center;background:var(--s2);border:1px solid var(--border2);color:var(--text2);overflow:hidden;box-sizing:border-box}
+.sd-team-badge.has-logo{background:color-mix(in srgb,var(--tc,var(--accent2)) 16%,var(--s2));border-color:color-mix(in srgb,var(--tc,var(--accent2)) 42%,var(--border2))}
+.sd-team-badge img{width:26px;height:26px;object-fit:contain;display:block}
+.sd-team-meta{min-width:0}
+.sd-team-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;max-height:236px;overflow-y:auto;padding:2px 2px 4px;scrollbar-width:thin}
+.sd-team-btn{appearance:none;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:9px 4px 7px;border-radius:10px;border:1px solid var(--border);background:var(--s2);color:var(--text2);transition:border-color .14s ease,background-color .14s ease,transform .12s ease}
+.sd-team-btn:hover{border-color:var(--border3);color:var(--text)}
+.sd-team-btn:active{transform:scale(.96)}
+.sd-team-btn:focus-visible{outline:2px solid var(--accent2);outline-offset:1px}
+.sd-team-btn[aria-pressed="true"]{border-color:var(--tc,var(--accent2));background:color-mix(in srgb,var(--tc,var(--accent2)) 18%,var(--s2));color:var(--text);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tc,var(--accent2)) 35%,transparent)}
+.sd-team-btn img{width:26px;height:26px;object-fit:contain;display:block}
+.sd-team-btn b{font-family:var(--font-mono);font-size:10.5px;font-weight:700;letter-spacing:.03em;line-height:1}
 .sd-info-row{display:flex;gap:12px;padding:9px 0}
 .sd-info-badge{flex-shrink:0;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:800;font-size:11px}
 .sd-badge-fc{background:rgba(250,204,21,0.18);color:var(--gold)}
@@ -3666,6 +3680,24 @@ h1,h2,h3 { font-family:var(--font-sans)!important; letter-spacing:-0.02em!import
             <div class="sd-row-hint">Cycle Onyx · Dark · Light</div>
           </div>
           <button class="sd-control" id="sd-theme-btn" onclick="toggleTheme();_sdRefreshTheme()">Dark</button>
+        </div>
+      </div>
+
+      <!-- My Team (NFL product icon) section -->
+      <div class="sd-section" id="sd-my-team-section">
+        <div class="sd-section-title">My Team</div>
+        <div class="sd-team-bar">
+          <div class="sd-team-cur">
+            <span class="sd-team-badge" id="sd-team-badge" aria-hidden="true"></span>
+            <div class="sd-team-meta">
+              <div class="sd-row-name" id="sd-team-name">Default Football Icon</div>
+              <div class="sd-row-hint">Shows as your Vault Football product icon</div>
+            </div>
+          </div>
+          <button type="button" class="sd-control" id="sd-team-clear" onclick="setNflMyTeam('')" style="display:none">Clear</button>
+        </div>
+        <div class="sd-team-grid" id="sd-team-grid" role="group" aria-label="Pick your NFL team">
+          <!-- populated by _sdRenderMyTeamPicker() -->
         </div>
       </div>
 
@@ -13429,11 +13461,106 @@ function updateColumnHdrIndicators(activeCol){
 }
 
 // ===== Bundle B: Settings Drawer =====
+const VAULT_NFL_TEAMS = [
+  { abbr:'ARI', name:'Arizona Cardinals',     color:'#97233F' },
+  { abbr:'ATL', name:'Atlanta Falcons',       color:'#A71930' },
+  { abbr:'BAL', name:'Baltimore Ravens',      color:'#241773' },
+  { abbr:'BUF', name:'Buffalo Bills',         color:'#00338D' },
+  { abbr:'CAR', name:'Carolina Panthers',     color:'#0085CA' },
+  { abbr:'CHI', name:'Chicago Bears',         color:'#C83803' },
+  { abbr:'CIN', name:'Cincinnati Bengals',    color:'#FB4F14' },
+  { abbr:'CLE', name:'Cleveland Browns',      color:'#FF3C00' },
+  { abbr:'DAL', name:'Dallas Cowboys',        color:'#041E42' },
+  { abbr:'DEN', name:'Denver Broncos',        color:'#FB4F14' },
+  { abbr:'DET', name:'Detroit Lions',         color:'#0076B6' },
+  { abbr:'GB',  name:'Green Bay Packers',     color:'#203731' },
+  { abbr:'HOU', name:'Houston Texans',        color:'#03202F' },
+  { abbr:'IND', name:'Indianapolis Colts',    color:'#002C5F' },
+  { abbr:'JAX', name:'Jacksonville Jaguars',  color:'#006778' },
+  { abbr:'KC',  name:'Kansas City Chiefs',    color:'#E31837' },
+  { abbr:'LAC', name:'Los Angeles Chargers',  color:'#0080C6' },
+  { abbr:'LAR', name:'Los Angeles Rams',      color:'#003594' },
+  { abbr:'LV',  name:'Las Vegas Raiders',     color:'#A5ACAF' },
+  { abbr:'MIA', name:'Miami Dolphins',        color:'#008E97' },
+  { abbr:'MIN', name:'Minnesota Vikings',     color:'#4F2683' },
+  { abbr:'NE',  name:'New England Patriots',  color:'#002244' },
+  { abbr:'NO',  name:'New Orleans Saints',    color:'#D3BC8D' },
+  { abbr:'NYG', name:'New York Giants',       color:'#0B2265' },
+  { abbr:'NYJ', name:'New York Jets',         color:'#125740' },
+  { abbr:'PHI', name:'Philadelphia Eagles',   color:'#004C54' },
+  { abbr:'PIT', name:'Pittsburgh Steelers',   color:'#FFB612' },
+  { abbr:'SEA', name:'Seattle Seahawks',      color:'#69BE28' },
+  { abbr:'SF',  name:'San Francisco 49ers',   color:'#AA0000' },
+  { abbr:'TB',  name:'Tampa Bay Buccaneers',  color:'#D50A0A' },
+  { abbr:'TEN', name:'Tennessee Titans',      color:'#4B92DB' },
+  { abbr:'WAS', name:'Washington Commanders', color:'#5A1414' }
+];
+const _VAULT_NFL_TEAM_MAP = Object.fromEntries(VAULT_NFL_TEAMS.map(t => [t.abbr, t]));
+const _SD_FOOTBALL_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 12h6M10.5 10v4M13.5 10v4"/></svg>';
+
+function _sdGetMyTeam(){
+  try {
+    const code = (localStorage.getItem('vault-nfl-team') || '').trim().toUpperCase();
+    return _VAULT_NFL_TEAM_MAP[code] ? code : '';
+  } catch(e) { return ''; }
+}
+function _applyNflMyTeam(code){
+  const t = code ? _VAULT_NFL_TEAM_MAP[String(code).trim().toUpperCase()] : null;
+  if (t) {
+    window.__vaultFootballBrand = { team: t.abbr, name: t.name, logo: vaultTeamLogo(t.abbr), color: t.color };
+  } else {
+    window.__vaultFootballBrand = null;
+  }
+  if (typeof window.__vaultProductMenuSync === 'function') {
+    try { window.__vaultProductMenuSync(); } catch(e){}
+  }
+}
+function setNflMyTeam(code){
+  const clean = String(code || '').trim().toUpperCase();
+  const cur = _sdGetMyTeam();
+  const next = (clean && _VAULT_NFL_TEAM_MAP[clean] && clean !== cur) ? clean : '';
+  try {
+    if (next) localStorage.setItem('vault-nfl-team', next);
+    else localStorage.removeItem('vault-nfl-team');
+  } catch(e){}
+  _applyNflMyTeam(next);
+  _sdRenderMyTeamPicker();
+}
+function _sdRenderMyTeamPicker(){
+  const cur = _sdGetMyTeam();
+  const team = cur ? _VAULT_NFL_TEAM_MAP[cur] : null;
+  const badge = document.getElementById('sd-team-badge');
+  const nameEl = document.getElementById('sd-team-name');
+  const clearBtn = document.getElementById('sd-team-clear');
+  const grid = document.getElementById('sd-team-grid');
+  if (badge) {
+    if (team) {
+      badge.classList.add('has-logo');
+      badge.style.setProperty('--tc', team.color);
+      badge.innerHTML = `<img src="${vaultTeamLogo(team.abbr)}" alt="${team.name} logo" width="26" height="26">`;
+    } else {
+      badge.classList.remove('has-logo');
+      badge.style.removeProperty('--tc');
+      badge.innerHTML = _SD_FOOTBALL_SVG;
+    }
+  }
+  if (nameEl) nameEl.textContent = team ? team.name : 'Default Football Icon';
+  if (clearBtn) clearBtn.style.display = team ? '' : 'none';
+  if (grid) {
+    grid.innerHTML = VAULT_NFL_TEAMS.map(t => {
+      const on = t.abbr === cur;
+      return `<button type="button" class="sd-team-btn" data-nfl-team="${t.abbr}" aria-pressed="${on}" title="${t.name}" style="--tc:${t.color}" onclick="setNflMyTeam('${t.abbr}')"><img src="${vaultTeamLogo(t.abbr)}" alt="" width="26" height="26" loading="lazy"><b>${t.abbr}</b></button>`;
+    }).join('');
+  }
+}
+_applyNflMyTeam(_sdGetMyTeam());
+
 function openSettingsDrawer(){
   const ov = document.getElementById('settings-drawer-overlay');
   if (!ov) return;
   ov.style.display = 'block';
   _sdRefreshTheme();
+  _sdRenderMyTeamPicker();
   _sdRefreshBehaviorToggles();
   _sdRefreshAges();
   _sdRenderAdpPicker();
@@ -13513,6 +13640,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T15:30', tag:'New', title:'Vault Football sidebar: pick your NFL team logo as the product icon', items:['Open Settings and pick any of the 32 NFL teams under My Team to display its logo inside a subtle team-tinted tile at the top of the Vault Football sidebar and in the Switch Product menu.','Switch or clear your team anytime and the product icon updates right away — falling back to the default football icon when no team is selected.','Also fixed the Settings drawer background in Light mode so every control stays crisp and readable.'] },
   { ts:'2026-12-30T14:55', tag:'Fixed', title:'Consistent theme styling across every Vault Football search bar', items:['Fixed search bars across Mock Drafts, Draft Vault, Trade Center, Waiver Command, Taxi Manager, Trade Calculator, Research (Advanced Stats, Ask the Data, Player Comparison, Game Logs), Betting, and League Setup so they always match your active theme (Onyx, Vapor, or Light) instead of showing a dark-navy box or crimson focus ring.'] },
   { ts:'2026-12-30T11:45', tag:'Improved', title:'Season Sim overhaul: real playoff BYEs, ESPN/Yahoo & Mock Draft support, and two-way trade sim', items:['Fixed the Season Sim playoff bracket across 4-, 6-, and 8-team formats: top seeds now receive true Round-1 BYEs (for example, #1 and #2 skip Round 1 in 6-team brackets while #3 plays #6 and #4 plays #5) with full re-seeding each round, and added 1st-Round BYE % and Finals % to the KPI cards and Standings Forecast table.','Added full ESPN, Yahoo, and one-click Mock Draft support to Season Sim: finish any built-in Mock Draft and click Simulate Season to immediately play out 1,000 seasons on your drafted league, or switch cleanly between your Mock Draft and connected league right from the Season Sim header.','Upgraded Win-Now Trade Targets to a true two-way simulator that recalculates optimal starting lineups (including Superflex and Flex slots) for both your team and your trade partner across paired 500-season runs, showing partner playoff odds impact alongside your Playoff and Title lift.','Fixed preseason Week 1 being falsely marked as played when no points were scored yet, fixed postseason weeks stretching past the regular season on the Odds Trajectory chart, added automatic balanced round-robin schedules for preseason and mock leagues, and fixed apostrophes in team names breaking Copy Forecast.'] },
   { ts:'2026-12-30T11:20', tag:'New', title:'Built-in Mock Draft Simulator, live VORP & Survival %, and Draft Room fixes', items:['Added a built-in Mock Draft Simulator under Draft Vault (accessible from the sidebar, Draft Vault tabs, and the Draft Room header) — draft 8-, 10-, 12-, or 14-team Redraft (PPR, Half PPR, Standard, Superflex), Dynasty (1QB or Superflex), or 4-round Rookie mocks with Snake, 3rd-Round Reversal, or Linear order against realistic Sleeper-ADP AI opponents.','Added live Positional Scarcity, dynamic VORP (Value Over Replacement Starter), Pick Survival % (exact odds a player makes it back to your next pick), and a Live Redraft Strategy Archetype tracker comparing your build to the best historical archetype for your draft slot — both inside Mock Drafts and on the live Draft Room board.','Mock Drafts include Queue, Auto-Pick, Pause/Resume, Sim to My Pick, Undo, Finish Draft, full Draft Board and All Rosters tabs, and an instant post-draft Recap with A+–F grades, Best Value Pick, Biggest Reach, Copy Roster, and a one-click Simulate Season handoff.','Fixed apostrophe escaping on the Draft Room board (so starring or editing notes on Ja’Marr Chase, De’Von Achane, and other apostrophe names works), fixed live ESPN drafts hiding the Draft Board section, stopped suffixed players (Jr., Sr., II, III) from double-counting in Sleeper draft rosters and pick totals, and fixed Light-mode tooltip contrast plus offline local fallback in My Rankings.'] },
@@ -63032,7 +63160,7 @@ function vpLpSkip(){
 <script src="/vault-record.js?v=20261230b"></script>
 <script src="/vault-mock-draft.js?v=20261230d"></script>
 <script src="/vault-season-sim.js?v=20261230a"></script>
-<script src="/auth/vault-product-menu.js?v=14" defer></script>
+<script src="/auth/vault-product-menu.js?v=15" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */
 .mth-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px;padding:10px 14px;background:var(--s1);border:1px solid var(--border2);border-radius:14px}
