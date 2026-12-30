@@ -6,16 +6,17 @@
   "equity_unit_pct": 0.03,
   "fair_buffer": 0.0,
   "edge_sizing": {"enabled": true, "t15": 0.03, "t20": 0.05, "max_mult": 2.0, "overlap_min_edge": 0.015, "clv_gate_min_n": 30, "clv_gate_min_clv": 0.015, "require_sharp_confirm": true},
-  "maker": {"enabled": true, "max_over_ceiling": 0.04, "cancel_before_start_s": 120, "min_ttl_s": 60, "min_edge": 0.01},
+  "maker": {"enabled": false, "max_over_ceiling": 0.04, "cancel_before_start_s": 120, "min_ttl_s": 60, "min_edge": 0.01},
   "caps_units": {"per_play": 2.0, "per_market": 2.0, "per_night": 10.0, "per_night_profit_max": 15.0, "open": 10.0},
   "triggers": {
     "rule_c": {"enabled": false, "markets": ["pts", "pra"], "weight": 1},
-    "m6_edge": {"enabled": true, "markets": ["pts", "reb", "3pm"], "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "m6_edge": {"enabled": true, "live_enabled": false, "markets": ["pts", "reb", "3pm"], "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
     "reb_a": {"enabled": false, "weight": 1},
-    "preset7": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "preset7": {"enabled": true, "live_enabled": false, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "nba_steam": {"enabled": true, "weight": 1, "min_steam": 0.04, "max_slip": 0.015, "max_price": 0.70},
     "nfl_prop": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
-    "cbb_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
-    "nba_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
+    "cbb_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.015},
+    "nba_book": {"enabled": false, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02},
     "cfb_book": {"enabled": true, "weight": 1, "fair_buffer": 0.0, "min_edge": 0.02}
   }
 }

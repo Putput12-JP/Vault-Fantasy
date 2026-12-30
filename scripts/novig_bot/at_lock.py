@@ -143,7 +143,7 @@ def keep_skips(led, poll_t):
             del log[pid]
 
 
-def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.1, live_env=None, http=None, live_check=None, pool=None):
+def run(plays_path, poll_t, state_path, config=None, fetch=get_json, official_fn=None, now=None, pace=0.0, live_env=None, http=None, live_check=None, pool=None):
     """One pass over the Plays ledger at plays_path, dry unless live_env (the key and switches) is given. Returns a short status line.
     pool: the frozen qualifiers (pool.freeze) to pick from by best price; None = the page's Plays list.
     Raises only on a bug in the caller's paths."""
@@ -490,9 +490,33 @@ def maintain_live(data_root, config=None, now=None, environ=None, http=None, del
         _running.release()
 
 
+PASSED_URL = engine.PLAYS_URL.replace('v2_plays.json', 'v2_passed.json')
+_ETAG_CACHE = {}
+
+
+def _etag_get(url):
+    """Fetch JSON with If-None-Match ETag caching: 304 Not Modified returns cached doc in ~50ms with zero download."""
+    import urllib.error
+    import urllib.request
+    ent = _ETAG_CACHE.get(url)
+    hdrs = {'User-Agent': 'Vault-NovigBot/1.0'}
+    if ent and ent.get('etag'):
+        hdrs['If-None-Match'] = ent['etag']
+    req = urllib.request.Request(url, headers=hdrs)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as r:
+            doc = json.loads(r.read().decode('utf-8'))
+            _ETAG_CACHE[url] = {'etag': r.headers.get('ETag'), 'doc': doc}
+            return doc
+    except urllib.error.HTTPError as e:
+        if e.code == 304 and ent:
+            return ent['doc']
+        raise
+
+
 def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
-    """Between NBA locks: trade any open NFL props or CBB/NBA game lines from v2_plays.json when live is on.
-    Zero Novig API calls when no unhandled multi-sport plays exist in the active window."""
+    """Between NBA locks (and every 60s in fast_poll): trade open NBA Over Steam, CBB/CFB game lines, and NFL props from v2_plays.json + v2_passed.json.
+    Uses ETag caching so unchanged polls take ~50ms and zero Novig API calls."""
     e = os.environ if environ is None else environ
     if not data_root or not live_wanted(e):
         return None
@@ -504,20 +528,29 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         from . import config as C
         cfg_path = config if config and os.path.isfile(config) else None
         cfg = C.load(cfg_path, e)
-        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nfl_prop', 'cbb_book', 'nba_book', 'cfb_book')):
+        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nba_steam', 'nfl_prop', 'cbb_book', 'nba_book', 'cfb_book')):
             return None
         st = S.read_remote(data_root)
         if st is None or not st['live']:
             return None
-        doc = (fetch or engine.get_json)(engine.PLAYS_URL)
+        getter = fetch or _etag_get
+        doc = getter(engine.PLAYS_URL)
+        try:
+            passed_doc = getter(PASSED_URL) if fetch is None else (fetch(PASSED_URL) if PASSED_URL else None)
+        except Exception:
+            passed_doc = None
+        if passed_doc is doc:
+            passed_doc = None
         live_state = os.path.join(data_root, LIVE_LEDGER)
         led = L.load(live_state) if os.path.isfile(live_state) else {'rows': {}}
         settled = 0
         if os.path.isfile(live_state) and any(r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('settled') and not r.get('failed') for r in led['rows'].values()):
             settled = L.settle(led, doc, 'live')
+            if passed_doc:
+                settled += L.settle(led, passed_doc, 'live')
             if settled:
                 L.save(live_state, led)
-        extra = P.extra_plays(doc, cfg, t)
+        extra = P.extra_plays(doc, cfg, t, passed_doc=passed_doc)
         if not extra:
             return ('novig settle: %d settled' % settled) if settled else None
         todo = []
@@ -535,6 +568,9 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         snap = os.path.join(tmp, 'v2_plays.json')
         with open(snap, 'w') as f:
             json.dump(doc, f, separators=(',', ':'))
+        if passed_doc:
+            with open(os.path.join(tmp, 'v2_passed.json'), 'w') as f:
+                json.dump(passed_doc, f, separators=(',', ':'))
         config_live = live_config(cfg_path, tmp, S.unit_of(st, S.read_firestore()), data_root=data_root)
         lenv = _live_env_for(e, _key_file(e['NOVIG_KEY_PEM'], tmp), st['t'])
         return run(snap, t, live_state, config_live, live_env=lenv, pool=todo)

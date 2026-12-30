@@ -16750,8 +16750,8 @@ const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all |
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
 // paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
-const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book', cfb_book: 'cfb-book'};
-const NV_EXTRA_RULES = [['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines'], ['cfb-book', 'CFB Lines']];
+const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nba_steam: 'nba-steam', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book', cfb_book: 'cfb-book'};
+const NV_EXTRA_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines'], ['cfb-book', 'CFB Lines']];
 function nvBought(){
   const P = nvPlays();
   return nvLiveRows().filter(r => r.filled > 0 && !r.failed && !r.unconfirmed).map(r => {

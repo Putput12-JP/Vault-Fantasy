@@ -78,34 +78,93 @@ def restore(path, ledger_dir, now, days=3):
 EXTRA_TRIGGERS = {('nfl', 'prop'): 'nfl_prop', ('cbb', 'book'): 'cbb_book', ('nba', 'book'): 'nba_book', ('cfb', 'book'): 'cfb_book'}
 
 
+def _refs_map(p):
+    return {r.get('n'): float(r['p']) for r in ((p.get('first') or {}).get('refs') or [])
+            if isinstance(r, dict) and r.get('n') and isinstance(r.get('p'), (int, float)) and 0 < r['p'] < 1}
+
+
 def trigger_of(p):
-    """Trigger name for a play dict: NBA prop rule trigger or multi-sport (sport, kind) trigger."""
+    """Trigger name for a play dict: explicit _trigger (e.g. nba_steam), NBA prop rule trigger, or multi-sport (sport, kind) trigger."""
+    if p.get('_trigger'):
+        return p['_trigger']
     trg = RULE_TRIGGER.get(p.get('rule'))
     if trg in ('m6_edge', 'preset7'):
         return trg
     return EXTRA_TRIGGERS.get((p.get('sport'), p.get('kind')))
 
 
-def extra_plays(doc, cfg, now):
-    """Open multi-sport plays (NFL props, CBB/NBA game lines) from v2_plays.json whose triggers are enabled."""
-    out = []
+def extra_plays(doc, cfg, now, passed_doc=None):
+    """Open multi-sport plays (NFL props, CBB/CFB/NBA game lines) and NBA Over Steam plays from v2_plays.json + v2_passed.json whose triggers are enabled."""
+    trgs = cfg.get('triggers') or {}
+    out, seen = [], set()
+
+    def add(p, extra_fields=None):
+        pid = p.get('id')
+        if pid and pid in seen:
+            return
+        if pid:
+            seen.add(pid)
+        out.append(dict(p, **(extra_fields or {})) if extra_fields else p)
+
+    # 1) Official v2_plays.json multi-sport plays
     for p in ((doc or {}).get('plays') or {}).values():
         if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
             continue
         trg = EXTRA_TRIGGERS.get((p.get('sport'), p.get('kind')))
-        tc = (cfg.get('triggers') or {}).get(trg) or {}
+        tc = trgs.get(trg) or {}
         if trg and tc.get('enabled'):
-            out.append(p)
+            add(p)
+
+    # 2) NBA Over Steam (from v2_plays + v2_passed): Novig steamed >= min_steam (4%) ABOVE Pinnacle on an NBA prop Over
+    steam_tc = trgs.get('nba_steam') or {}
+    if steam_tc.get('enabled'):
+        min_steam = float(steam_tc.get('min_steam', 0.04))
+        max_px = float(steam_tc.get('max_price', 0.70))
+        for src in (doc, passed_doc):
+            for p in ((src or {}).get('plays') or {}).values():
+                if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
+                    continue
+                if p.get('sport') != 'nba' or p.get('kind') != 'prop' or (p.get('prop') or {}).get('side') != 'over':
+                    continue
+                refs = _refs_map(p)
+                ex, pin = refs.get('Exchange'), refs.get('Pinnacle')
+                if ex is None or pin is None or not (0.15 <= ex <= max_px):
+                    continue
+                if ex - pin >= min_steam - 1e-9:
+                    add(p, {'_trigger': 'nba_steam', '_steam_ex': ex, '_steam_pin': pin})
+
+    # 3) Pinnacle-vs-Novig plays from v2_passed.json (CBB/CFB game lines + NFL prop Unders / rec_yd / pass_yd)
+    if passed_doc:
+        for p in ((passed_doc or {}).get('plays') or {}).values():
+            if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
+                continue
+            trg = EXTRA_TRIGGERS.get((p.get('sport'), p.get('kind')))
+            tc = trgs.get(trg) or {}
+            if not (trg and tc.get('enabled')) or trg == 'nba_book':
+                continue
+            refs = _refs_map(p)
+            pin = refs.get('Pinnacle')
+            if pin is None:
+                continue
+            if trg == 'nfl_prop':
+                pr = p.get('prop') or {}
+                if pr.get('side') != 'under' and pr.get('mkt') not in ('rec_yd', 'pass_yd'):
+                    continue
+                add(p, {'_pin_fair': pin, '_min_edge': max(float(tc.get('min_edge', 0.02)), 0.025)})
+            else:
+                add(p, {'_pin_fair': pin})
     return out
 
 
-def plays(rows, cfg):
-    """[(play, trigger)] for the triggers that are on."""
+def plays(rows, cfg, mode='dry'):
+    """[(play, trigger)] for the triggers that are on (respecting live_enabled when mode == 'live')."""
     out = []
     for p in rows:
         trg = trigger_of(p)
         tc = (cfg.get('triggers') or {}).get(trg) or {}
         if not (trg and tc.get('enabled')):
+            continue
+        if mode == 'live' and tc.get('live_enabled') is False:
             continue
         mkt = (p.get('prop') or {}).get('mkt') if p.get('prop') else (p.get('game') or {}).get('m')
         if not tc.get('markets') or mkt in tc['markets']:

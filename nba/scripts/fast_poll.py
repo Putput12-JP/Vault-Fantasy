@@ -201,4 +201,14 @@ def sleep_polling(root, until, interval=INTERVAL_S, get=curl):
                 print(f"  fast poll  {p['q']} quotes, {p['tr']} new $1k+ tickets, qok {p['qok']} tok {p['tok']}" + (f", median delay {p['lat']}s" if p['lat'] is not None else ''), flush=True)
         except Exception as e:                                    # keep the recorder alive; the poll log shows the gap
             print(f'  fast poll failed: {e}', flush=True)
+        try:
+            ws = os.path.abspath(os.path.join(HERE, '..', '..'))
+            if ws not in sys.path:
+                sys.path.insert(0, ws)
+            from scripts.novig_bot import at_lock
+            eout = at_lock.trade_extra(root, config=os.path.join(ws, 'novig-bot', 'config.json'))
+            if eout:
+                print('  fast novig:', eout, flush=True)
+        except Exception as e:
+            print(f'  fast novig failed: {type(e).__name__}', flush=True)
         time.sleep(max(1, min(interval, until - time.time())))
