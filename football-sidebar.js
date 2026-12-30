@@ -48,6 +48,7 @@
   {after:'portfolio',id:'trades',label:'Trade Center',ic:'swap',par:'portfolio',src:'.lc-mt-item[data-pfview="trades"]'},
   {after:'portfolio',id:'waivers',label:'Waiver Command',ic:'target',par:'portfolio',src:'.lc-mt-item[data-pfview="waivers"]'},
   {after:'portfolio',id:'taxi',label:'Taxi Manager',ic:'box',par:'portfolio',src:'.lc-mt-item[data-pfview="taxi"]'},
+  {after:'draft',id:'mock',label:'Mock Draft',ic:'bolt',par:'draft',src:'#dv-dd-menu .lc-mt-item[data-go="mock-draft"]'},
   {after:'draft',id:'adp',label:'ADP Explorer',ic:'chart',par:'draft',src:'#dv-dd-menu .lc-mt-item[data-go="adp-explorer"]'},
   {after:'draft',id:'strategy',label:'Redraft Strategy',ic:'flask',par:'draft',src:'#dv-dd-menu .lc-mt-item[data-go="redraft-strategy"]'},
   {after:'draft',id:'seasonsim',label:'Season Sim',ic:'globe',page:'seasonsim'},
@@ -136,6 +137,7 @@
     window._rdvForceMatchup=false;
    }
    if(typeof showPage==='function') showPage(p);
+   if(p==='draft' && typeof window.dvShowBoard==='function') window.dvShowBoard();
    if(v){ curView=v; var tries=0; (function go(){var t=document.querySelector('.lc-mt-item[data-view="'+v+'"]'); if(t){t.click()} else if(tries++<20) setTimeout(go,150)})(); }
    setActive(); if(innerWidth<=900) close();
   });

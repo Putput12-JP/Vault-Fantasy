@@ -5457,11 +5457,12 @@ function pgsOpen(name, pos, team){
     if(!page || document.getElementById('dv-secnav')) return;
     var nav=document.createElement('div'); nav.id='dv-secnav'; nav.className='vcaps';
     [
-      {k:'rank', label:'Rankings', go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('plist'); }},
-      {k:'board',label:'Board',    go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('ld-board-section'); }},
-      {k:'adp',  label:'ADP',      go:function(){ try{dvShowADP()}catch(e){}   window.scrollTo({top:0,behavior:'instant'}); }},
-      {k:'sum',  label:'Summary',  go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('draft-summary'); }},
-      {k:'strat',label:'Strategy',  go:function(){ try{dvShowStrategy()}catch(e){} window.scrollTo({top:0,behavior:'instant'}); }}
+      {k:'rank', label:'Rankings',   go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('plist'); }},
+      {k:'board',label:'Board',      go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('ld-board-section'); }},
+      {k:'mock', label:'Mock Draft', go:function(){ try{dvShowMock()}catch(e){}  window.scrollTo({top:0,behavior:'instant'}); }},
+      {k:'adp',  label:'ADP',        go:function(){ try{dvShowADP()}catch(e){}   window.scrollTo({top:0,behavior:'instant'}); }},
+      {k:'sum',  label:'Summary',    go:function(){ try{dvShowBoard()}catch(e){} dvScrollTo('draft-summary'); }},
+      {k:'strat',label:'Strategy',   go:function(){ try{dvShowStrategy()}catch(e){} window.scrollTo({top:0,behavior:'instant'}); }}
     ].forEach(function(d,i){
       var b=document.createElement('button');
       b.className='vcap'+(i===0?' on':''); b.dataset.k=d.k; b.textContent=d.label;
@@ -5493,10 +5494,9 @@ function pgsOpen(name, pos, team){
       if(_pinTick) return; _pinTick=true;
       requestAnimationFrame(_pinCheck);
     }, {passive:true});
-    /* external entries into ADP mode (Command sheet tile, desktop menu)
-       should light the ADP capsule; leaving it resets to Rankings */
-    var _capKey={dvShowADP:'adp', dvShowBoard:'rank', dvShowStrategy:'strat'};
-    ['dvShowADP','dvShowBoard','dvShowStrategy'].forEach(function(fn){
+    /* external entries into ADP/Mock/Strategy modes should light the matching capsule */
+    var _capKey={dvShowADP:'adp', dvShowBoard:'rank', dvShowStrategy:'strat', dvShowMock:'mock'};
+    ['dvShowADP','dvShowBoard','dvShowStrategy','dvShowMock'].forEach(function(fn){
       var orig=window[fn];
       if(typeof orig!=='function'||orig._capHooked) return;
       var wrapped=function(){ var r=orig.apply(this,arguments); setDvActive(_capKey[fn]); return r; };
@@ -5907,16 +5907,22 @@ function pgsOpen(name, pos, team){
     </div>
   </div>
 
+  <!-- MOCK DRAFT SIMULATOR VIEW (mounted by vault-mock-draft.js when mock-mode is active) -->
+  <div id="dv-mock-view" aria-label="Mock Draft Simulator"></div>
+
   <!-- CONNECT BAR, shown when browsing rankings with no live draft connected -->
   <div id="draft-connect-bar" class="dconn-bar" style="display:none">
     <div class="dconn-bar-main">
       <span class="dconn-dot"></span>
       <div class="dconn-bar-txt">
         <div class="dconn-title">Browsing rankings, no live draft connected</div>
-        <div class="dconn-sub">Connect a Sleeper draft to sync picks in real time and light up the board.</div>
+        <div class="dconn-sub">Connect a Sleeper or ESPN draft to sync picks live, or launch a built-in Mock Draft.</div>
       </div>
     </div>
-    <button class="dconn-btn" onclick="openDraftConnect()">Connect a draft</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button class="dconn-mock-btn" style="padding:8px 14px;border-radius:9px;background:var(--s2);color:var(--text);border:1px solid var(--border2);font-family:var(--font-sans);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap" onclick="dvShowMock()">⚡ Start Mock Draft</button>
+      <button class="dconn-btn" onclick="openDraftConnect()">Connect a draft</button>
+    </div>
   </div>
   <!-- DRAFT SUMMARY HEADER (StatChasers-style), shown only when an active draft is loaded -->
   <div id="draft-summary" class="draft-summary" style="display:none">
@@ -10648,9 +10654,8 @@ async function syncSleeper() {
       }
 
       if(player){
+        if(player.name !== fullName) pickData.rawName = fullName;
         newState[player.name]=pickData;
-        
-        if(player.name !== fullName) newState[fullName]=pickData;
       } else {
         newState[fullName]=pickData;
       }
@@ -11077,7 +11082,10 @@ function saveNote(name, text){
 
 function _rebuildCaches(){
   _normDraftCache={};
-  Object.entries(draftState).forEach(([k,v])=>{ _normDraftCache[normName(k)]=v; });
+  Object.entries(draftState).forEach(([k,v])=>{
+    _normDraftCache[normName(k)]=v;
+    if(v && v.rawName) _normDraftCache[normName(v.rawName)]=v;
+  });
   _normOverrideCache={};
   Object.entries(manualOverrides).forEach(([k,v])=>{ _normOverrideCache[normName(k)]=v; });
 }
@@ -13506,6 +13514,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T11:20', tag:'New', title:'Built-in Mock Draft Simulator, live VORP & Survival %, and Draft Room fixes', items:['Added a built-in Mock Draft Simulator under Draft Vault (accessible from the sidebar, Draft Vault tabs, and the Draft Room header) — draft 8-, 10-, 12-, or 14-team Redraft (PPR, Half PPR, Standard, Superflex), Dynasty (1QB or Superflex), or 4-round Rookie mocks with Snake, 3rd-Round Reversal, or Linear order against realistic Sleeper-ADP AI opponents.','Added live Positional Scarcity, dynamic VORP (Value Over Replacement Starter), Pick Survival % (exact odds a player makes it back to your next pick), and a Live Redraft Strategy Archetype tracker comparing your build to the best historical archetype for your draft slot — both inside Mock Drafts and on the live Draft Room board.','Mock Drafts include Queue, Auto-Pick, Pause/Resume, Sim to My Pick, Undo, Finish Draft, full Draft Board and All Rosters tabs, and an instant post-draft Recap with A+–F grades, Best Value Pick, Biggest Reach, Copy Roster, and a one-click Simulate Season handoff.','Fixed apostrophe escaping on the Draft Room board (so starring or editing notes on Ja’Marr Chase, De’Von Achane, and other apostrophe names works), fixed live ESPN drafts hiding the Draft Board section, stopped suffixed players (Jr., Sr., II, III) from double-counting in Sleeper draft rosters and pick totals, and fixed Light-mode tooltip contrast plus offline local fallback in My Rankings.'] },
   { ts:'2026-12-30T10:35', tag:'New', title:'ADP Explorer 160-day history sparklines, Redraft Superflex & Redraft Strategy Slot Optimizer', items:['ADP Explorer now adds Redraft Superflex alongside Dynasty Superflex (backed by 13,000+ real Sleeper Redraft SF drafts), 160-day Sleeper ADP history sparklines in every row, a VS MKT column spotting Sleeper discounts and reaches against market value, pick range volatility (±σ) tooltips, and position filter chips (QB / RB / WR / TE) in both List and Box views.','Cleaned 380 veterans out of the Sleeper Rookie Draft ADP board so it shows 100% incoming rookies, filtered out ESPN’s placeholder 170.0 undrafted ADP values that were skewing top-10 players, fixed initial Sleeper sort order, and rolled the Sleeper ADP and Redraft Strategy crawlers forward for 2026/2027 seasons.','Redraft Strategy adds an interactive Best Build by Draft Slot optimizer across 8-, 10-, 12-, 14-, and 16-team leagues (tap any 1.01–1.16 pick to see its playoff rate and top-performing build), adds a Standard scoring toggle, adds a 2026 / 2025 / 2024 season picker to the Sleeper League Decoder, and fixes Light-mode contrast on the heatmap and strategy bars.'] },
   { ts:'2026-12-30T05:20', tag:'Improved', title:'Game Markets, Sharp Betting Calculators, Unified Public Record & Prop Outlook refresh', items:['Game Markets now shows live open-to-current line movement (Steam, Sharp, and RLM tags), dome, wind, and rest-advantage chips, NFL key-number badges (3, 6, 7, 10, 14), and a one-click Calc button to send any game straight into the calculators.','Fixed Away Moneyline win percentages on Game Plays, aligned the Model vs. Market card and Biggest Gap sort with the live game model, fixed the 18-sportsbook Compare Books drawer so every book wraps cleanly without crushing on phones, and synced exchange fee-adjusted best-price highlights.','Rebuilt Betting Calculators natively inside the app (no iframe scroll glitches) with 7 tabbed sharp tools: Power / Multiplicative / Additive / Worst-Case No-Vig + Sharp-to-Soft EV, EV & Kelly sizing, 2-Way Arbitrage & Live Hedge, Bonus Bet (SNR) & Profit Boost, Correlated Parlay, Power & Flex Pick’em (PrizePicks & Underdog), CLV, and a 5-way Odds Converter with iPhone-friendly +/− sign toggles.','Unified Public Record, Track Record, and in-app Vault Record onto one scoring engine — always showing Total Units and ROI% separately, adding a cumulative P&L equity chart and filters, fixing 196 Week 1–2 anchor flips and 2,051 opposite-side CLV records on Track Record, and capping Rushing Yards props at Grade C after the 16-week audit.','Upgraded Prop Outlook with clickable summary filter cards, real home/away matchups, sportsbook and Over/Under labels on odds pills, sortable headers, cleaner laptop responsiveness, and synced sidebar highlights across every Betting view.'] },
   { ts:'2026-12-29T20:15', tag:'Improved', title:'NFL Game & Player Prop model upgrades + Action Network multi-book odds', items:['Added live two-way NFL player prop odds from 8 major sportsbooks via Action Network (DraftKings, FanDuel, BetMGM, Caesars, bet365, BetRivers, Fanatics, and theScore Bet) — bringing over 4,000 fresh sportsbook quotes and live Anytime TD lines onto the Week 17 board.','Aligned NFL player prop anchoring with Sharp Money: tight, liquid exchange prices (Novig and Kalshi) and Pinnacle now anchor prop grades ahead of recreational books, with automatic line-shift conversion when strikes differ.','Upgraded the NFL Player Prop model through Week 16: added full modeled projections for Rush + Rec Yards and Pass + Rush Yards, fixed Receiving TD efficiency shrinkage, added snap-share trend adjustments for Rush Attempts, and synced projection bias corrections identically across the Props board and Best Bets.','Upgraded the NFL Game model through Week 16 with walk-forward validated rest differential (bye and short-week edges), dome vs. outdoor wind totals adjustments, and nflverse team EPA-blended scoring ratings — lowering historical totals error and lifting O/U accuracy.'] },
@@ -16265,7 +16274,7 @@ function showPage(p, opts){
         // suppress the prompt for the rest of the session once the user did open
         // the board.
         var pd = document.getElementById('page-draft');
-        if (pd && (pd.classList.contains('strategy-mode') || pd.classList.contains('adp-mode'))) return;
+        if (pd && (pd.classList.contains('strategy-mode') || pd.classList.contains('adp-mode') || pd.classList.contains('mock-mode'))) return;
         try { openDraftConnect(true); } catch(e){}   // auto-entry → skip to rankings if nothing live/upcoming
       }, 120);
     }
@@ -18736,6 +18745,19 @@ function renderList(){
   const _posRankMap = {}; const _posCtr = {};
   PLAYERS.filter(p => p.pos !== 'PICK').slice().sort((a,b)=>_valForPos(b)-_valForPos(a))
     .forEach(p => { _posCtr[p.pos] = (_posCtr[p.pos]||0)+1; _posRankMap[normName(p.name)] = _posCtr[p.pos]; });
+  // Dynamic positional VORP (Value Over Replacement Starter) via shared VaultDraftIntel engine
+  let _vorpMap = {};
+  try {
+    if (window.VaultDraftIntel && typeof window.VaultDraftIntel.computeVorp === 'function') {
+      const _sfNow = (typeof _dvIsSuperflex === 'function') ? _dvIsSuperflex() : !!window._draftIsSuperflex;
+      const _vPool = PLAYERS.filter(p => p.pos !== 'PICK').map(p => ({ name: p.name, pos: p.pos, value: _valForPos(p) }));
+      _vorpMap = window.VaultDraftIntel.computeVorp(_vPool, { teams: NUM_TEAMS || 12, isSuperflex: _sfNow }).byPlayer || {};
+    }
+  } catch(e){}
+  const _liveDraftConnected = !!(sleeperDraftId || espnDraftLid);
+  const _liveOverallPick = (window._activeDraft && window._activeDraft.picksCount)
+    ? (window._activeDraft.picksCount + 1)
+    : (Object.keys(draftState).length + 1);
   let _rowRk = 0; // sequential RK for the leftmost column, always 1,2,3… in current display order
   // Published so the suggestion strip can quote the SAME row number the user sees
   // in the RK column — it tracks the active sort, position filter and hide-drafted
@@ -18840,7 +18862,7 @@ function renderList(){
       ownerHtml=`<span class="otag" style="color:${c}">${ti===myTeam?'✦ MINE':TEAMS[ti].slice(0,10)}</span>`;
     } else if(isDrafted) ownerHtml=`<span class="otag" style="color:var(--muted)">drafted</span>`;
 
-    const sn=p.name.replace(/'/g,"\'");
+    const sn=p.name.replace(/'/g,"\\'");
     const acts=''; 
 
     const hsUrl = getPlayerHeadshotUrl(p.name);
@@ -18942,9 +18964,25 @@ function renderList(){
           :                       `Value-based ADP rank ${Math.round(e.adp)}`;
         // Every source is an overall pick number → one consistent round.pick,
         // so no bare integer can leak into the column.
-        adpHtml = `<span style="color:var(--violet)" title="${title}">${_dvPickStr(e.adp, e.teams)}</span>`;
+        let survSub = '';
+        if (_liveDraftConnected && !isDrafted && overallPick < 999 && window.VaultDraftIntel && typeof window.VaultDraftIntel.survivalProb === 'function') {
+          const sp = window.VaultDraftIntel.survivalProb(e.adp, overallPick, e.stdev, _liveOverallPick);
+          if (sp && sp.pct != null) {
+            const sCol = sp.band === 'safe' ? 'var(--rb)' : sp.band === 'tossup' ? 'var(--te)' : sp.band === 'risk' ? '#f59e0b' : 'var(--qb)';
+            survSub = `<span style="display:block;font-size:9px;font-weight:700;color:${sCol};margin-top:1px" title="${sp.pct}% chance ${p.name.replace(/"/g,'&quot;')} survives to your next pick (#${overallPick})">${sp.pct}% surv</span>`;
+          }
+        }
+        adpHtml = `<span style="color:var(--violet)" title="${title}">${_dvPickStr(e.adp, e.teams)}</span>${survSub}`;
       }
     }
+
+    // Dynamic positional VORP tag (shown inline on player meta line)
+    const _vInfo = (p.pos !== 'PICK' && _vorpMap)
+      ? (_vorpMap[p.name] || _vorpMap[nn] || (window.VaultDraftIntel ? _vorpMap[window.VaultDraftIntel.normName(p.name)] : null))
+      : null;
+    const _vorpChip = (_vInfo && _vInfo.vorp > 0)
+      ? `<span class="dvrow-vorp" style="font-size:9.5px;font-family:var(--font-mono);font-weight:700;color:var(--rb);opacity:.9" title="Value Over Replacement ${p.pos} (+${_vInfo.vorp.toLocaleString()} above replacement starter)">VORP +${_vInfo.vorp >= 1000 ? (_vInfo.vorp/1000).toFixed(1).replace(/\.0$/,'')+'k' : _vInfo.vorp}</span>`
+      : '';
 
     // ===== MINE columns: one per selected ranking set (value + rank + Δ vs market) =====
     const _mineCols = (typeof dvGetMineCols==='function') ? dvGetMineCols() : [];
@@ -18986,7 +19024,7 @@ function renderList(){
           ${hs.replace('pimg-wrap','dv-rowav pimg-wrap')}
           <span class="dvrow-txt">
             <span class="pname">${p.name}${playerNotes[p.name] ? ` <span class="dvrow-note" onclick="event.stopPropagation();openNote('${sn}')" title="Edit note">🗒</span>` : ''}</span>
-            <span class="dvrow-meta"><span class="ppill ${p.pos}">${p.pos}${_posRankMap[nn]||''}</span><span class="dvrow-team">${p.team}</span></span>
+            <span class="dvrow-meta"><span class="ppill ${p.pos}">${p.pos}${_posRankMap[nn]||''}</span><span class="dvrow-team">${p.team}</span>${_vorpChip}</span>
           </span>
         </div>
       </td>
@@ -19740,12 +19778,13 @@ function syncDraftToLeague(leagueObj){
 function ldShowBoard() {
   const section = document.getElementById('ld-board-section');
   const board = document.getElementById('ld-board-wrap');
-  if (section) section.style.display = sleeperDraftId ? 'block' : 'none';
+  const connected = !!(sleeperDraftId || espnDraftLid);
+  if (section) section.style.display = connected ? 'block' : 'none';
   if (board) board.style.display = 'block';
 }
 
 function ldInitPage() {
-  if (sleeperDraftId) {
+  if (sleeperDraftId || espnDraftLid) {
     ldShowBoard();
     renderBoard();
   } else {
@@ -23513,15 +23552,8 @@ function getBoardPressure() {
 // each synced pick), so it moves with the whole room, not just your picks.
 function renderIntelBar() {
   const bar = document.getElementById('intel-bar');
-  // ── Intel strip SHELVED (2026-07-15) ──
-  // Even personalized (need-sorted chips, best-remaining grades) it didn't earn
-  // its row during a live draft. Keeping the full pipeline (getScarcity,
-  // detectRuns, needs sort, collapse toggle) intact — flip this flag to bring
-  // it back when we rethink what makes it decision-useful.
-  const INTEL_SHELVED = true;
-  if (INTEL_SHELVED) { if (bar) bar.style.display = 'none'; return; }
   const chips = document.getElementById('intel-chips');
-  const connected = (typeof _dvDraftPlatform==='function' && _dvDraftPlatform());
+  const connected = (typeof _dvDraftPlatform==='function' && _dvDraftPlatform()) || !!(sleeperDraftId || espnDraftLid);
   if (!bar || !chips || !connected) { if(bar) bar.style.display='none'; return; }
   const posColors = {QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)'};
 
@@ -23531,11 +23563,6 @@ function renderIntelBar() {
   let scar; try { scar = getScarcity(); } catch(e){ scar = []; }
   if (!scar.length) { bar.style.display='none'; return; }
 
-  // ── Personalize to YOUR roster ──
-  // Raw room-wide counts answer "what's happening", not "what should I do".
-  // Fold in paMyNeeds (1 = open starter slot, .8 = superflex QB, .5 = open flex)
-  // so the leftmost chip is the position that should change YOUR next pick:
-  // urgency = do-I-need-it (dominant) + how-fast-it's-vanishing + active run.
   let myNeeds = null;
   try { if (typeof myTeam !== 'undefined' && myTeam !== null) myNeeds = paMyNeeds(); } catch(e){}
   scar.forEach(s => { s.need = myNeeds ? (myNeeds[s.pos] || 0) : null; });
@@ -23544,16 +23571,11 @@ function renderIntelBar() {
 
   const chipHtml = scar.map(({pos, available, pct, recent, bestGrade, need}) => {
     const c = posColors[pos];
-    const state = pct>=75 ? 'var(--red)' : pct>=50 ? 'var(--gold)' : 'var(--rb)';  // green→amber→red
-    const run = runsByPos[pos] && available > 0;   // no "run" once the tier is exhausted
+    const state = pct>=75 ? 'var(--red)' : pct>=50 ? 'var(--gold)' : 'var(--rb)';
+    const run = runsByPos[pos] && available > 0;
     const mom = (recent>=2 && available>0) ? `<span style="color:${state};font-weight:800">↓${recent}</span>` : '';
     const runTag = run ? `<span style="font-weight:800;letter-spacing:.06em">RUN</span>` : '';
-    // Quality of what's left, not just how much — same letter scale as the
-    // Draft Grade card, so a thin-but-elite position doesn't read the same as
-    // a thin-and-replaceable one.
     const gradeTag = (bestGrade && available>0) ? `<span style="opacity:.5">·</span><span style="color:${bestGrade.color};font-weight:800">best ${bestGrade.letter}</span>` : '';
-    // Your-roster read: open starter slot = NEED, open flex/superflex = FLEX,
-    // filled = whole chip dims so the eye skips what doesn't concern you.
     const filled = need !== null && need === 0;
     const needTag = need >= 1 ? `<span style="font-weight:800;letter-spacing:.06em;padding:1px 5px;border-radius:4px;background:${c};color:var(--bg)" title="You have an open ${pos} starter slot">NEED</span>`
                   : need > 0 ? `<span style="font-weight:800;letter-spacing:.06em;opacity:.85" title="${pos==='QB'?'Open superflex slot':'Open flex slot'}">FLEX</span>` : '';
@@ -23562,6 +23584,33 @@ function renderIntelBar() {
       <b style="font-weight:800">${pos}</b>${needTag}<span style="opacity:.9">${available} left</span>${mom}${runTag}${gradeTag}
     </span>`;
   }).join('');
+
+  // Live Redraft Strategy Archetype + Slot Optimizer overlay (redraft leagues)
+  let stratChip = '';
+  try {
+    const isRedraft = (window._dvMode === 'redraft') || (window._draftIsDynasty === false);
+    if (isRedraft && myTeam !== null && window.VaultDraftIntel && typeof window.VaultDraftIntel.classifyBuild === 'function') {
+      const myR = getMyRoster();
+      const build = window.VaultDraftIntel.classifyBuild(myR);
+      const slotNum = myTeam + 1;
+      let optStr = '';
+      if (window._dvSlotStratCache) {
+        const sc = (typeof fcActiveCtx === 'function' && fcActiveCtx()?.ppr != null)
+          ? (fcActiveCtx().ppr >= 0.75 ? 'ppr' : fcActiveCtx().ppr >= 0.25 ? 'half' : 'std')
+          : 'ppr';
+        const fmtKey = sc + '|' + (window._draftIsSuperflex ? 'sf' : '1qb') + '|' + (NUM_TEAMS || 12);
+        const sInfo = window._dvSlotStratCache[fmtKey] && window._dvSlotStratCache[fmtKey][String(slotNum)];
+        if (sInfo && sInfo.bestArchetype) {
+          optStr = ` · 1.${String(slotNum).padStart(2,'0')} best: <b style="color:var(--rb)">${sInfo.bestArchetype.arch}</b> (${(sInfo.bestArchetype.playoffRate*100).toFixed(1)}%)`;
+        }
+      } else if (!window._dvSlotStratLoading && window.VaultMockDraft && typeof window.VaultMockDraft.loadSlotStrategy === 'function') {
+        window._dvSlotStratLoading = true;
+        window.VaultMockDraft.loadSlotStrategy().then(d => { window._dvSlotStratCache = d || {}; try { renderIntelBar(); } catch(e){} });
+      }
+      const ovTxt = build.overlays.length ? ` (${build.overlays.join(', ')})` : '';
+      stratChip = `<span class="intel-chip" style="font-size:10px;font-family:var(--font-mono);padding:3px 9px;border-radius:7px;background:var(--s2);color:var(--text2);border:1px solid var(--border2);white-space:nowrap">Build: <b style="color:var(--text)">${build.arch}</b>${ovTxt}${optStr}</span>`;
+    }
+  } catch(e){}
 
   // "At risk" — startable players likely gone before your next pick (slot-aware).
   let riskChip = '';
@@ -23573,7 +23622,7 @@ function renderIntelBar() {
     }
   } catch(e){}
 
-  chips.innerHTML = chipHtml + riskChip;
+  chips.innerHTML = chipHtml + stratChip + riskChip;
 
   // Compact one-line summary shown when the bar is collapsed (same
   // urgency-to-you order as the chips; NEED flagged, filled positions dimmed)
@@ -34816,6 +34865,21 @@ window.VaultGradeCal = (function () {
             ? await _fcFetchJson(_scoreUrl(f, ppr))
             : await (await fetch(_scoreUrl(f, ppr))).json();
         } catch(e){}
+        if (!rows || !rows.length) {
+          // Local repo fallback so Half PPR / Standard boards still populate if FC API is unreachable
+          try {
+            const localPath = f === 'dynasty'
+              ? 'data/adp_dynasty_sf_12team.json'
+              : (sc === 'half' ? 'data/adp_halfppr_12team.json' : 'data/adp_standard_12team.json');
+            const localData = await fetch(localPath).then(r=>r.ok?r.json():null).catch(()=>null);
+            if (localData && Array.isArray(localData.players) && localData.players.length) {
+              rows = localData.players.map(pl => ({
+                player: { name: pl.name, position: pl.pos, maybeTeam: pl.team, maybeAge: pl.age },
+                value: pl.value || pl.redraftValue || 0
+              }));
+            }
+          } catch(e){}
+        }
         delete _scoreInflight[slot];
         if (!rows || !rows.length){ console.warn('MyRankings score fetch failed:', slot); return; }
         _scoreRows[slot] = rows.map(it=>{ const p=it.player||{}; return {
@@ -35272,7 +35336,7 @@ window.VaultGradeCal = (function () {
 #P .mr-tipwrap{position:relative;display:inline-flex}
 #P .mr-info{width:23px;height:23px;border-radius:50%;border:1px solid var(--border2);background:var(--s2);color:var(--muted);font-size:var(--t-secondary);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;line-height:1;padding:0}
 #P .mr-info:hover{color:var(--accent3);border-color:var(--accent2)}
-#P .mr-tip{display:none;position:absolute;top:30px;left:0;z-index:50;width:420px;max-width:78vw;background:#0e1730;border:1px solid var(--border2);border-radius:12px;box-shadow:0 18px 50px -16px rgba(0,0,0,.7);padding:15px 16px}
+#P .mr-tip{display:none;position:absolute;top:30px;left:0;z-index:50;width:420px;max-width:78vw;background:var(--s1);border:1px solid var(--border2);border-radius:12px;box-shadow:0 18px 50px -16px rgba(0,0,0,.35);padding:15px 16px}
 #P .mr-tipwrap:hover .mr-tip,#P .mr-tipwrap.open .mr-tip{display:block}
 #P .mr-tip .tt{font-family:var(--font-mono);font-size:var(--t-micro);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent3);margin-bottom:8px}
 #P .mr-tip p{font-size:var(--t-secondary);line-height:1.6;color:var(--text2);margin:0}
@@ -56556,20 +56620,36 @@ window.vaultLeaguePosFilter = function () {
   return pos => _adpPosAllowed(pos, needs);
 };
 
-/* ── board / ADP toggle ── */
+/* ── board / Mock / ADP toggle ── */
 window.dvShowBoard = function() {
-  document.getElementById('page-draft').classList.remove('adp-mode', 'strategy-mode');
-  document.body.classList.remove('rs-mode');
+  document.getElementById('page-draft').classList.remove('adp-mode', 'strategy-mode', 'mock-mode');
+  document.body.classList.remove('rs-mode', 'mock-mode');
   document.querySelectorAll('#dv-dd-menu .lc-mt-item').forEach(it => it.classList.toggle('active', it.dataset.go === 'draft'));
+  try { if (typeof window._sbSetActive === 'function') window._sbSetActive(); } catch(e){}
 };
 window.dvShowADP = function() {
-  document.getElementById('page-draft').classList.remove('strategy-mode');
-  document.body.classList.remove('rs-mode');
+  document.getElementById('page-draft').classList.remove('strategy-mode', 'mock-mode');
+  document.body.classList.remove('rs-mode', 'mock-mode');
   document.getElementById('page-draft').classList.add('adp-mode');
   document.querySelectorAll('#dv-dd-menu .lc-mt-item').forEach(it => it.classList.toggle('active', it.dataset.go === 'adp-explorer'));
   _adpApplyLeagueDefaults();   // 2QB league → default to Superflex ADP
   _adpLoad();
   _adpLoadSleeperStats();
+  try { if (typeof window._sbSetActive === 'function') window._sbSetActive(); } catch(e){}
+};
+window.dvShowMock = function() {
+  var page = document.getElementById('page-draft');
+  if (!page) return;
+  page.classList.remove('adp-mode', 'strategy-mode');
+  document.body.classList.remove('rs-mode');
+  page.classList.add('mock-mode');
+  document.body.classList.add('mock-mode');
+  document.querySelectorAll('#dv-dd-menu .lc-mt-item').forEach(it => it.classList.toggle('active', it.dataset.go === 'mock-draft'));
+  var host = document.getElementById('dv-mock-view');
+  if (host && window.VaultMockDraft && typeof window.VaultMockDraft.mount === 'function') {
+    window.VaultMockDraft.mount(host);
+  }
+  try { if (typeof window._sbSetActive === 'function') window._sbSetActive(); } catch(e){}
 };
 
 /* Sleeper real-draft corpus stats → the provenance strip + connectivity funnel. */
@@ -56645,6 +56725,7 @@ function _adpLoadSleeperStats() {
     menu.id = 'dv-dd-menu';
     menu.innerHTML =
       '<button class="lc-mt-item active" data-go="draft"><span class="ic">🏈</span><span><b>Draft Board</b><small>Rankings · live draft sync</small></span></button>' +
+      '<button class="lc-mt-item" data-go="mock-draft"><span class="ic">⚡</span><span><b>Mock Draft</b><small>Practice vs AI · live grades</small></span></button>' +
       '<button class="lc-mt-item" data-go="adp-explorer"><span class="ic"><span data-reicon="chart" data-rsize="17"></span></span><span><b>ADP Explorer</b><small>Market data · ADP trends</small></span></button>' +
       '<button class="lc-mt-item" data-go="redraft-strategy"><span class="ic"><span data-reicon="flask" data-rsize="17"></span></span><span><b>Redraft Strategy</b><small>Which builds actually win</small></span></button>';
     document.body.appendChild(menu);
@@ -56664,7 +56745,10 @@ function _adpLoadSleeperStats() {
       var it = e.target.closest('.lc-mt-item');
       if (!it) return;
       menu.classList.remove('show');
-      if (it.dataset.go === 'adp-explorer') {
+      if (it.dataset.go === 'mock-draft') {
+        window.showPage('draft');
+        window.dvShowMock();
+      } else if (it.dataset.go === 'adp-explorer') {
         window.showPage('draft');
         window.dvShowADP();
       } else if (it.dataset.go === 'redraft-strategy') {
@@ -56677,7 +56761,7 @@ function _adpLoadSleeperStats() {
     });
   }
 
-  /* hook showPage so .on tracks both draft sub-views */
+  /* hook showPage so .on tracks all draft sub-views and clears body mode flags */
   function hookShowPage() {
     var orig = window.showPage;
     if (typeof orig !== 'function') return false;
@@ -56686,6 +56770,7 @@ function _adpLoadSleeperStats() {
     window.showPage = function(p) {
       orig.apply(this, arguments);
       var onDraft = (p === 'draft' || p === 'adp-explorer');
+      if (!onDraft) { document.body.classList.remove('mock-mode', 'rs-mode'); }
       var nb = document.getElementById('nb-draft');
       if (nb) nb.classList.toggle('on', onDraft);
     };
@@ -60280,12 +60365,16 @@ else { _ssInjectPage();_ssInjectNav(); }
    Specificity (3 ids) clears `#page-draft #sbar.pa-clock{display:flex!important}`,
    and !important also beats the inline display JS sets on some of these. */
 #page-draft.strategy-mode > *:not(#rs-view):not(#dv-secnav){display:none!important}
+#page-draft.mock-mode > *:not(#dv-mock-view):not(#dv-secnav){display:none!important}
 /* The roster bar lives OUTSIDE #page-draft and showPage() sets its display
    inline, so it needs a body-level hook plus !important to beat the inline style. */
-body.rs-mode #global-rbar{display:none!important}
+body.rs-mode #global-rbar,body.mock-mode #global-rbar{display:none!important}
 
 #rs-view{display:none;max-width:1760px;margin:0 auto;padding:0 24px 120px;box-sizing:border-box}
 #page-draft.strategy-mode #rs-view{display:block}
+#dv-mock-view{display:none;max-width:1760px;margin:0 auto;padding:0 24px 120px;box-sizing:border-box}
+#page-draft.mock-mode #dv-mock-view{display:block}
+@media(max-width:700px){#dv-mock-view{padding:0 12px 96px}}
 
 .rs-scope{--rs-gap:26px}
 /* Title and filters share one row BY DESIGN — the divider belongs to the header
@@ -61451,7 +61540,8 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     var page = document.getElementById('page-draft');
     if (!page) return;
     ensureView();
-    page.classList.remove('adp-mode');
+    page.classList.remove('adp-mode', 'mock-mode');
+    document.body.classList.remove('mock-mode');
     page.classList.add('strategy-mode');
     document.body.classList.add('rs-mode');
     document.querySelectorAll('#dv-dd-menu .lc-mt-item').forEach(function(it){
@@ -61459,6 +61549,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     });
     load();
     try { if (window.reIconHydrate) window.reIconHydrate(); } catch(e){}
+    try { if (typeof window._sbSetActive === 'function') window._sbSetActive(); } catch(e){}
   };
 })();
 </script>
@@ -62816,9 +62907,10 @@ function vpLpSkip(){
   var s=document.getElementById('setup'); if (s) s.classList.add('gone');
 }
 </script>
-<script src="/football-sidebar.js?v=9"></script>
+<script src="/football-sidebar.js?v=10"></script>
 <script src="/vault-calculators.js?v=20261230a"></script>
 <script src="/vault-record.js?v=20261230a"></script>
+<script src="/vault-mock-draft.js?v=20261230b"></script>
 <script src="/auth/vault-product-menu.js?v=14" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */
