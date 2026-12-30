@@ -80,3 +80,29 @@ class Fast(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PublishNovigTests(unittest.TestCase):
+    def test_commits_and_pushes_only_novig(self):
+        import tempfile, os, subprocess, types
+        fp = F
+        calls = []
+        def run(cmd, **kw):
+            calls.append(cmd)
+            return types.SimpleNamespace(returncode=1 if 'diff' in cmd else 0)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(fp.publish_novig(d, run=run), 'no novig folder, nothing to publish')
+            os.mkdir(os.path.join(d, 'novig'))
+            self.assertTrue(fp.publish_novig(d, run=run))
+        flat = [' '.join(c) for c in calls]
+        self.assertTrue(any(c.endswith('add -A novig') for c in flat))
+        self.assertTrue(any(' commit ' in c for c in flat) and any(c.endswith('push -q') for c in flat))
+
+    def test_push_failure_never_raises(self):
+        import tempfile, os, types
+        fp = F
+        def run(cmd, **kw):
+            return types.SimpleNamespace(returncode=1 if ('diff' in cmd or 'push' in cmd) else 0)
+        with tempfile.TemporaryDirectory() as d:
+            os.mkdir(os.path.join(d, 'novig'))
+            self.assertFalse(fp.publish_novig(d, run=run))

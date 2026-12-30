@@ -187,6 +187,27 @@ def cycle(st, now=None, get=curl):
     return poll
 
 
+def publish_novig(root, run=subprocess.run):
+    """Commit and push novig/ right after a fast-poll order, so the Plays page sees the buy in about a minute instead of at the next recorder commit (10 to 15 minutes).
+    Only the novig/ folder is added. A failed push never raises: the regular commit still carries the ledger."""
+    git = ['git', '-C', root]
+    try:
+        if not os.path.isdir(os.path.join(root, 'novig')):
+            return False
+        run(git + ['add', '-A', 'novig'], check=True, capture_output=True)
+        if run(git + ['diff', '--cached', '--quiet']).returncode == 0:
+            return False
+        run(git + ['commit', '-q', '-m', 'novig bot orders [skip ci]'], check=True, capture_output=True)
+        for _ in range(3):
+            if run(git + ['push', '-q'], capture_output=True).returncode == 0:
+                print('  fast novig: published ledger', flush=True)
+                return True
+            run(git + ['pull', '-q', '--rebase'], capture_output=True)
+    except Exception as e:
+        print(f'  fast novig publish failed: {type(e).__name__}', flush=True)
+    return False
+
+
 def sleep_polling(root, until, interval=INTERVAL_S, get=curl):
     """Stand in for time.sleep(until - now) in the recorder's loop. A failed cycle never ends the sleep early or raises."""
     st = None
@@ -209,6 +230,8 @@ def sleep_polling(root, until, interval=INTERVAL_S, get=curl):
             eout = at_lock.trade_extra(root, config=os.path.join(ws, 'novig-bot', 'config.json'))
             if eout:
                 print('  fast novig:', eout, flush=True)
+                if not str(eout).startswith('novig extra skipped'):
+                    publish_novig(root)
         except Exception as e:
             print(f'  fast novig failed: {type(e).__name__}', flush=True)
         time.sleep(max(1, min(interval, until - time.time())))
