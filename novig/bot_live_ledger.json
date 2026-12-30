@@ -124,42 +124,15 @@
  "geo": {
   "code": null,
   "expiresAt": "2027-01-02T17:50:35.940Z",
-  "read_at": 1798660029
+  "read_at": 1798660121
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798660029,
+ "last_run": 1798660121,
  "last_skips": [
   {
    "action": "skip",
-   "ceiling_src": "steam",
-   "espnId": 3917376,
-   "event_id": "01a2ba79-1261-7b70-8b72-7f3ecf9fc3fe",
-   "fair_buffer": 0.015,
-   "fee_coef": 0.03,
-   "gid": "401910223",
-   "kind": "prop",
-   "line": 1.5,
-   "market_id": "01a2c69b-3097-7e10-a71e-075b99ceab69",
-   "min_edge": 0.0,
-   "mkt": "3pm",
-   "mode": "live",
-   "name": "Jaylen Brown",
-   "outcome_id": "01a2c69b-3097-7e10-a71e-076a3ed19fe9",
-   "p_ceiling": 0.41,
-   "p_logged": 0.3937,
-   "play_id": "p|1798682400|nba:3917376|3pm|1.5|over",
-   "rule": null,
-   "side": "over",
-   "sport": "nba",
-   "start": 1798682400,
-   "t": 1798660029,
-   "team": "PHI",
-   "trigger": "nba_steam",
-   "why": "cap reached"
-  },
-  {
-   "action": "skip",
+   "best_ask": 0.475,
    "ceiling_src": "steam",
    "espnId": 4433627,
    "event_id": "01a2ba79-12c8-7241-90bc-3e098e3abfed",
@@ -181,14 +154,15 @@
    "side": "over",
    "sport": "nba",
    "start": 1798682400,
-   "t": 1798660029,
+   "t": 1798660121,
    "team": "UTAH",
    "trigger": "nba_steam",
-   "why": "cap reached"
+   "why": "no ask at or under the logged price"
   },
   {
    "action": "skip",
    "away": "SMU",
+   "best_ask": 0.635,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -211,13 +185,14 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cfb_book",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
    "away": "SMU",
+   "best_ask": 0.745,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -240,13 +215,14 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cfb_book",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
    "away": "SMU",
+   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -269,38 +245,9 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cfb_book",
-   "why": "cap reached"
-  },
-  {
-   "action": "skip",
-   "away": "MIA",
-   "ceiling_src": "fair",
-   "event_id": "01a29263-c5a6-7093-adfc-c9c17bd6d324",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cfb:310686",
-   "gk": "cfb:310686",
-   "home": "UTAH",
-   "kind": "book",
-   "line": 61.5,
-   "market_id": "01a29263-c634-7e53-9b13-febef122dfc2",
-   "min_edge": 0.02,
-   "mkt": "tot",
-   "mode": "live",
-   "name": "Over 61.5",
-   "outcome_id": "01a29263-c634-7e53-9b13-fecfeb830cbd",
-   "p_ceiling": 0.508,
-   "p_logged": 0.5169,
-   "play_id": "b|cfb:310686|tot|over|Over 61.5",
-   "rule": null,
-   "side": "over",
-   "sport": "cfb",
-   "start": 1798677000,
-   "t": 1798660029,
-   "trigger": "cfb_book",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
@@ -322,6 +269,7 @@
   {
    "action": "skip",
    "away": "MILW",
+   "best_ask": 0.42,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7347-7b61-bd46-fde815476fe6",
    "fair_buffer": 0.0,
@@ -344,13 +292,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "URI",
+   "best_ask": 0.715,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-728a-71a1-9659-7eb368308dc6",
    "fair_buffer": 0.0,
@@ -373,13 +322,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "RICH",
+   "best_ask": 0.595,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-6fee-70a1-8c25-1dbc9c781a7f",
    "fair_buffer": 0.0,
@@ -402,13 +352,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "CSU",
+   "best_ask": 0.56,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-8870-7e73-9c2f-3e066f351de0",
    "fair_buffer": 0.0,
@@ -431,13 +382,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "CAL",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a93f-75b0-83e4-5c6a35f24aac",
    "fair_buffer": 0.0,
@@ -460,13 +412,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "MORE",
+   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a2ba79-3e6a-7730-9fe1-b07f40244192",
    "fair_buffer": 0.0,
@@ -489,13 +442,14 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798682400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "URI",
+   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-728a-71a1-9659-7eb368308dc6",
    "fair_buffer": 0.0,
@@ -518,13 +472,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "VCU",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-89a6-7590-9105-165b57cbdab0",
    "fair_buffer": 0.0,
@@ -547,13 +502,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "DAV",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-75f6-70d1-b875-9609c3fbf4b8",
    "fair_buffer": 0.0,
@@ -576,13 +532,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "SJU",
+   "best_ask": 0.4,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-81f5-7862-a3e6-3572eeeecedd",
    "fair_buffer": 0.0,
@@ -605,13 +562,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "XAV",
+   "best_ask": 0.48,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-8915-7572-abd3-f34bad67ee58",
    "fair_buffer": 0.0,
@@ -634,13 +592,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "FUR",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-817f-7f33-b084-707cd56425fa",
    "fair_buffer": 0.0,
@@ -663,13 +622,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "DUKE",
+   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a2ba26-d3a1-7632-8b22-d5504ba815c1",
    "fair_buffer": 0.0,
@@ -692,13 +652,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798677000,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "MIA",
+   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29263-c5a6-7093-adfc-c9c17bd6d324",
    "fair_buffer": 0.0,
@@ -721,13 +682,14 @@
    "side": "under",
    "sport": "cfb",
    "start": 1798677000,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cfb_book",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
    "away": "COLG",
+   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7501-7c71-8551-29369d85f8ec",
    "fair_buffer": 0.0,
@@ -750,13 +712,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "TNTC",
+   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-80fa-7ae1-a6c0-0920711c8d80",
    "fair_buffer": 0.0,
@@ -779,13 +742,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "STET",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-86ae-7d41-a716-75d3a07d7094",
    "fair_buffer": 0.0,
@@ -808,13 +772,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "LAF",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a88d-7ac3-9592-d4301c352dba",
    "fair_buffer": 0.0,
@@ -837,9 +802,9 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
@@ -861,6 +826,7 @@
   {
    "action": "skip",
    "away": "TNTC",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-80fa-7ae1-a6c0-0920711c8d80",
    "fair_buffer": 0.0,
@@ -883,13 +849,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "MILW",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7347-7b61-bd46-fde815476fe6",
    "fair_buffer": 0.0,
@@ -912,13 +879,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "LAF",
+   "best_ask": 0.515,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a88d-7ac3-9592-d4301c352dba",
    "fair_buffer": 0.0,
@@ -941,13 +909,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "TULN",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a2ba26-d333-7ba0-81f0-e165cff15508",
    "fair_buffer": 0.0,
@@ -970,13 +939,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798677000,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "AMER",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2b982-2476-72f3-aefa-cdbc4a3ad6ea",
    "fair_buffer": 0.0,
@@ -999,13 +969,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798666200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "FUR",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-817f-7f33-b084-707cd56425fa",
    "fair_buffer": 0.0,
@@ -1028,13 +999,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "ORE",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a2b966-aa47-7cb1-9bc4-240a25c53b71",
    "fair_buffer": 0.0,
@@ -1057,13 +1029,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "CAL",
+   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a93f-75b0-83e4-5c6a35f24aac",
    "fair_buffer": 0.0,
@@ -1086,13 +1059,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "COLG",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7501-7c71-8551-29369d85f8ec",
    "fair_buffer": 0.0,
@@ -1115,13 +1089,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "HALL",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a9bb-78e0-a5ea-da5915b80677",
    "fair_buffer": 0.0,
@@ -1144,9 +1119,9 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
@@ -1168,6 +1143,7 @@
   {
    "action": "skip",
    "away": "FUR",
+   "best_ask": 0.29,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-817f-7f33-b084-707cd56425fa",
    "fair_buffer": 0.0,
@@ -1190,13 +1166,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "TULN",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a2ba26-d333-7ba0-81f0-e165cff15508",
    "fair_buffer": 0.0,
@@ -1219,13 +1196,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798677000,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "ECU",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a2ba94-af9e-7c70-be57-b6321e7960a1",
    "fair_buffer": 0.0,
@@ -1248,13 +1226,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798684200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "DAV",
+   "best_ask": 0.645,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-75f6-70d1-b875-9609c3fbf4b8",
    "fair_buffer": 0.0,
@@ -1277,13 +1256,14 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "CAL",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2b966-a93f-75b0-83e4-5c6a35f24aac",
    "fair_buffer": 0.0,
@@ -1306,9 +1286,9 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798664400,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
@@ -1330,6 +1310,7 @@
   {
    "action": "skip",
    "away": "LAS",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-70f3-70e1-af97-14c61398f571",
    "fair_buffer": 0.0,
@@ -1352,13 +1333,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "AKR",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2b4e4-f5c8-75c0-a999-8f542c83bb5d",
    "fair_buffer": 0.0,
@@ -1381,13 +1363,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "MIA",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29263-c5a6-7093-adfc-c9c17bd6d324",
    "fair_buffer": 0.0,
@@ -1410,13 +1393,14 @@
    "side": "over",
    "sport": "cfb",
    "start": 1798677000,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cfb_book",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
    "away": "COLG",
+   "best_ask": 0.42,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7501-7c71-8551-29369d85f8ec",
    "fair_buffer": 0.0,
@@ -1439,13 +1423,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "COLG",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-7501-7c71-8551-29369d85f8ec",
    "fair_buffer": 0.0,
@@ -1468,13 +1453,14 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "SJU",
+   "best_ask": 0.59,
    "ceiling_src": "fair",
    "event_id": "01a2b9d4-81f5-7862-a3e6-3572eeeecedd",
    "fair_buffer": 0.0,
@@ -1497,13 +1483,14 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798671600,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "DAV",
+   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a2ba0b-75f6-70d1-b875-9609c3fbf4b8",
    "fair_buffer": 0.0,
@@ -1526,13 +1513,14 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798675200,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "USF",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-8734-7fa3-a709-7381457be636",
    "fair_buffer": 0.0,
@@ -1555,13 +1543,14 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
   },
   {
    "action": "skip",
    "away": "VCU",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a2ba42-89a6-7590-9105-165b57cbdab0",
    "fair_buffer": 0.0,
@@ -1584,9 +1573,86 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798678800,
-   "t": 1798660029,
+   "t": 1798660121,
    "trigger": "cbb_book",
-   "why": "cap reached"
+   "why": "no ask at least 1.5 pt under fair"
+  },
+  {
+   "action": "skip",
+   "avg_fee": 0.0075,
+   "avg_px": 0.495,
+   "away": "MIA",
+   "best_ask": "0.495",
+   "ceiling_src": "fair",
+   "cost_usd": 1.2,
+   "event_id": "01a29263-c5a6-7093-adfc-c9c17bd6d324",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cfb:310686",
+   "gk": "cfb:310686",
+   "home": "UTAH",
+   "kind": "book",
+   "limit": 0.495,
+   "line": 61.5,
+   "market_id": "01a29263-c634-7e53-9b13-febef122dfc2",
+   "min_edge": 0.02,
+   "mkt": "tot",
+   "mode": "live",
+   "name": "Over 61.5",
+   "net": 0.0255,
+   "outcome_id": "01a29263-c634-7e53-9b13-fecfeb830cbd",
+   "p_ceiling": 0.508,
+   "p_logged": 0.5169,
+   "play_id": "b|cfb:310686|tot|over|Over 61.5",
+   "price": "0.495",
+   "qty": 238,
+   "rule": null,
+   "side": "over",
+   "size_mult": 1.0,
+   "sport": "cfb",
+   "start": 1798677000,
+   "t": 1798660121,
+   "tif": "IOC",
+   "trigger": "cfb_book",
+   "why": "already at 10 plays tonight"
+  },
+  {
+   "action": "skip",
+   "avg_fee": 0.0071,
+   "avg_px": 0.385,
+   "best_ask": "0.385",
+   "ceiling_src": "steam",
+   "cost_usd": 1.2,
+   "espnId": 3917376,
+   "event_id": "01a2ba79-1261-7b70-8b72-7f3ecf9fc3fe",
+   "fair_buffer": 0.015,
+   "fee_coef": 0.03,
+   "gid": "401910223",
+   "kind": "prop",
+   "limit": 0.385,
+   "line": 1.5,
+   "market_id": "01a2c69b-3097-7e10-a71e-075b99ceab69",
+   "min_edge": 0.0,
+   "mkt": "3pm",
+   "mode": "live",
+   "name": "Jaylen Brown",
+   "net": 0.0029,
+   "outcome_id": "01a2c69b-3097-7e10-a71e-076a3ed19fe9",
+   "p_ceiling": 0.41,
+   "p_logged": 0.3937,
+   "play_id": "p|1798682400|nba:3917376|3pm|1.5|over",
+   "price": "0.385",
+   "qty": 306,
+   "rule": null,
+   "side": "over",
+   "size_mult": 1.0,
+   "sport": "nba",
+   "start": 1798682400,
+   "t": 1798660121,
+   "team": "PHI",
+   "tif": "IOC",
+   "trigger": "nba_steam",
+   "why": "already bought another prop on this player tonight"
   }
  ],
  "rows": {
@@ -5484,7 +5550,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798652613,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 152.5,
    "mkt": "tot",
    "name": "Over 152.5",
@@ -5515,7 +5581,7 @@
    "best_ask": 0.56,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -9.5,
    "mkt": "sp",
    "name": "Wisconsin -9.5",
@@ -5528,10 +5594,10 @@
    ]
   },
   "b|cbb:298582|tot|over|Over 153.5": {
-   "best_ask": 0.545,
+   "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 153.5,
    "mkt": "tot",
    "name": "Over 153.5",
@@ -5547,7 +5613,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798651320,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 156.5,
    "mkt": "tot",
    "name": "Under 156.5",
@@ -5563,7 +5629,7 @@
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798645453,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 157.5,
    "mkt": "tot",
    "name": "Under 157.5",
@@ -5579,7 +5645,7 @@
    "best_ask": 0.42,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Detroit to win",
@@ -5595,7 +5661,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 152.5,
    "mkt": "tot",
    "name": "Over 152.5",
@@ -5689,7 +5755,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 2.5,
    "mkt": "sp",
    "name": "Lehigh +2.5",
@@ -5705,7 +5771,7 @@
    "best_ask": 0.42,
    "fair_buffer": 0.0,
    "first_t": 1798652613,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Bucknell to win",
@@ -5721,7 +5787,7 @@
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798652613,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 3.5,
    "mkt": "sp",
    "name": "Bucknell +3.5",
@@ -5737,7 +5803,7 @@
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 136.5,
    "mkt": "tot",
    "name": "Over 136.5",
@@ -5753,7 +5819,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798645453,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 137.5,
    "mkt": "tot",
    "name": "Over 137.5",
@@ -5769,7 +5835,7 @@
    "best_ask": 0.515,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Navy to win",
@@ -5785,7 +5851,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 1.5,
    "mkt": "sp",
    "name": "Navy +1.5",
@@ -5801,7 +5867,7 @@
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -11.5,
    "mkt": "sp",
    "name": "Morehead St +11.5",
@@ -5832,7 +5898,7 @@
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 20.5,
    "mkt": "sp",
    "name": "G Tech +20.5",
@@ -5845,10 +5911,10 @@
    ]
   },
   "b|cbb:298603|sp|home|Ark-Little Rock -7.5": {
-   "best_ask": 0.545,
+   "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -7.5,
    "mkt": "sp",
    "name": "Ark-Little Rock -7.5",
@@ -5862,7 +5928,7 @@
   },
   "b|cbb:298603|tot|under|Under 157.5": {
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 157.5,
    "mkt": "tot",
    "name": "Under 157.5",
@@ -5876,7 +5942,7 @@
    "best_ask": 0.29,
    "fair_buffer": 0.0,
    "first_t": 1798647198,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "VMI to win",
@@ -5892,7 +5958,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 7.5,
    "mkt": "sp",
    "name": "VMI +7.5",
@@ -5908,7 +5974,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 153.5,
    "mkt": "tot",
    "name": "Over 153.5",
@@ -5921,10 +5987,10 @@
    ]
   },
   "b|cbb:298606|sp|home|Wofford +11.5": {
-   "best_ask": 0.565,
+   "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 11.5,
    "mkt": "sp",
    "name": "Wofford +11.5",
@@ -5940,7 +6006,7 @@
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 174.5,
    "mkt": "tot",
    "name": "Under 174.5",
@@ -5953,10 +6019,10 @@
    ]
   },
   "b|cbb:301333|tot|under|Under 130.5": {
-   "best_ask": 0.54,
+   "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798645453,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 130.5,
    "mkt": "tot",
    "name": "Under 130.5",
@@ -5972,7 +6038,7 @@
    "best_ask": 0.48,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Georgetown to win",
@@ -5985,10 +6051,10 @@
    ]
   },
   "b|cbb:301335|ml|home|Providence to win": {
-   "best_ask": 0.395,
+   "best_ask": 0.4,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Providence to win",
@@ -6001,9 +6067,10 @@
    ]
   },
   "b|cbb:301335|tot|over|Over 152.5": {
+   "best_ask": 0.59,
    "fair_buffer": 0.0,
    "first_t": 1798660027,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 152.5,
    "mkt": "tot",
    "name": "Over 152.5",
@@ -6011,7 +6078,8 @@
    "side": "over",
    "start": 1798671600,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "no ask at least 1.5 pt under fair"
    ]
   },
   "b|cbb:301335|tot|under|Under 154.5": {
@@ -6033,7 +6101,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -8.5,
    "mkt": "sp",
    "name": "Ohio State -8.5",
@@ -6077,7 +6145,7 @@
   },
   "b|cbb:301582|sp|home|Purdue -1.5": {
    "first_t": 1798651320,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -1.5,
    "mkt": "sp",
    "name": "Purdue -1.5",
@@ -6091,7 +6159,7 @@
    "best_ask": 0.715,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Saint Joe's to win",
@@ -6104,10 +6172,10 @@
    ]
   },
   "b|cbb:302681|tot|under|Under 144.5": {
-   "best_ask": 0.59,
+   "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 144.5,
    "mkt": "tot",
    "name": "Under 144.5",
@@ -6120,10 +6188,10 @@
    ]
   },
   "b|cbb:302683|sp|home|St. Bonaventure +6.5": {
-   "best_ask": 0.535,
+   "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 6.5,
    "mkt": "sp",
    "name": "St. Bonaventure +6.5",
@@ -6136,9 +6204,10 @@
    ]
   },
   "b|cbb:302683|tot|over|Over 146.5": {
+   "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798660027,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 146.5,
    "mkt": "tot",
    "name": "Over 146.5",
@@ -6146,14 +6215,15 @@
    "side": "over",
    "start": 1798678800,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "no ask at least 1.5 pt under fair"
    ]
   },
   "b|cbb:302685|sp|home|George Mason -6.5": {
    "best_ask": 0.595,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -6.5,
    "mkt": "sp",
    "name": "George Mason -6.5",
@@ -6167,7 +6237,7 @@
   },
   "b|cbb:302685|tot|over|Over 142.5": {
    "first_t": 1798645453,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 142.5,
    "mkt": "tot",
    "name": "Over 142.5",
@@ -6181,7 +6251,7 @@
    "best_ask": 0.645,
    "fair_buffer": 0.0,
    "first_t": 1798647198,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "Davidson to win",
@@ -6194,9 +6264,10 @@
    ]
   },
   "b|cbb:302686|sp|away|Davidson -2.5": {
+   "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798660027,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 2.5,
    "mkt": "sp",
    "name": "Davidson -2.5",
@@ -6204,14 +6275,15 @@
    "side": "away",
    "start": 1798675200,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "no ask at least 1.5 pt under fair"
    ]
   },
   "b|cbb:302686|tot|under|Under 137.5": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 137.5,
    "mkt": "tot",
    "name": "Under 137.5",
@@ -6227,7 +6299,7 @@
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798647198,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 158.5,
    "mkt": "tot",
    "name": "Under 158.5",
@@ -6240,9 +6312,10 @@
    ]
   },
   "b|cbb:302888|tot|under|Under 159.5": {
+   "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798660027,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 159.5,
    "mkt": "tot",
    "name": "Under 159.5",
@@ -6250,14 +6323,15 @@
    "side": "under",
    "start": 1798678800,
    "whys": [
-    "cap reached"
+    "cap reached",
+    "no ask at least 1.5 pt under fair"
    ]
   },
   "b|cbb:302890|tot|over|Over 149.5": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 149.5,
    "mkt": "tot",
    "name": "Over 149.5",
@@ -6270,10 +6344,10 @@
    ]
   },
   "b|cbb:302890|tot|under|Under 150.5": {
-   "best_ask": 0.545,
+   "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798647198,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 150.5,
    "mkt": "tot",
    "name": "Under 150.5",
@@ -6289,7 +6363,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798651320,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 143.5,
    "mkt": "tot",
    "name": "Over 143.5",
@@ -6303,7 +6377,7 @@
   },
   "b|cfb:310338|sp|away|Penn State +4": {
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -4,
    "mkt": "sp",
    "name": "Penn State +4",
@@ -6332,7 +6406,7 @@
    "best_ask": 0.745,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": null,
    "mkt": "ml",
    "name": "UCLA to win",
@@ -6348,7 +6422,7 @@
    "best_ask": 0.635,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -4.5,
    "mkt": "sp",
    "name": "UCLA -4.5",
@@ -6364,7 +6438,7 @@
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": -5.5,
    "mkt": "sp",
    "name": "UCLA -5.5",
@@ -6394,7 +6468,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798652613,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 60.5,
    "mkt": "tot",
    "name": "Over 60.5",
@@ -6410,7 +6484,7 @@
    "best_ask": "0.495",
    "fair_buffer": 0.0,
    "first_t": 1798636820,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 61.5,
    "mkt": "tot",
    "name": "Over 61.5",
@@ -6428,7 +6502,7 @@
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798643558,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 63.5,
    "mkt": "tot",
    "name": "Under 63.5",
@@ -6878,7 +6952,7 @@
    "best_ask": "0.385",
    "fair_buffer": 0.015,
    "first_t": 1798645453,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Jaylen Brown",
@@ -6910,7 +6984,7 @@
    "best_ask": 0.475,
    "fair_buffer": 0.015,
    "first_t": 1798647198,
-   "last_t": 1798660027,
+   "last_t": 1798660119,
    "line": 2.5,
    "mkt": "3pm",
    "name": "Keyonte George",
@@ -6937,7 +7011,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798660080,
+  "at": 1798660170,
   "cash_usd": 274.19,
   "open_exposure_usd": 84.06,
   "open_positions": 9,
