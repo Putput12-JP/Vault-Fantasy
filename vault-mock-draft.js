@@ -1169,6 +1169,7 @@
         teams: teams
       };
       try { sessionStorage.setItem('vault-mock-sim-payload', JSON.stringify(window._vaultMockSimPayload)); } catch (e) {}
+      window._vaultMockSimAutoRun = true;
       if (typeof window.showPage === 'function') {
         window.showPage('seasonsim');
       }
