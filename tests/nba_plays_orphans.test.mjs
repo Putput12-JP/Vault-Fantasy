@@ -13,7 +13,7 @@ for (const f of ['ui/projections.template.html', 'projections.html']) {
     const ctx = { nvLiveRows: () => rows, NV_TRG: { nba_steam: 'nba-steam', cbb_book: 'cbb-book' } };
     vm.createContext(ctx); vm.runInContext(h.slice(a, b) + ';this.f=npcBoughtOrphans', ctx);
     const o = ctx.f([{ id: 'known' }]);
-    assert.deepEqual(o.map(p => p.id), ['p1', 'b1']);
+    assert.equal(o.map(p => p.id).join(), 'p1,b1');
     assert.equal(o[0].rule, 'nba-steam'); assert.equal(o[0].prop.name, 'Jaylen Brown'); assert.equal(o[1].kind, 'book'); assert.equal(o[1].first.title, 'Under 154.5');
   });
 }
