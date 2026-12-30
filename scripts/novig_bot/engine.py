@@ -108,8 +108,22 @@ def decide(play, trg, cfg, led, cat, now, mode, halted):
     is_book, name, mkt, line, side, gid, key_obj = _row_meta(play)
     row = {'play_id': pid, 'trigger': trg, 'mode': mode, 'sport': sport, 'kind': 'book' if is_book else 'prop',
            'name': name, 'mkt': mkt, 'line': line, 'side': side, 'start': play['start']}
-    if is_book and key_obj.get('gk'):
-        row['gk'] = key_obj['gk']
+    if is_book:
+        if key_obj.get('gk'):
+            row['gk'] = key_obj['gk']
+        gm = play.get('game') or {}
+        if gm.get('away'):
+            row['away'] = gm['away']
+        if gm.get('home'):
+            row['home'] = gm['home']
+    else:
+        pr = play.get('prop') or {}
+        if pr.get('gid'):
+            row['gid'] = pr['gid']
+        if pr.get('espnId') is not None:
+            row['espnId'] = pr['espnId']
+        if pr.get('team'):
+            row['team'] = pr['team']
     prev = led['rows'].get(L.key(mode, key_obj, play['start']))
     if prev and (mode == 'dry' or prev.get('unconfirmed') or prev.get('settled') or prev.get('filled')
                  or prev.get('attempts', 0) >= cfg['max_attempts_per_play']):
