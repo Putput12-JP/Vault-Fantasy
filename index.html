@@ -13501,6 +13501,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T05:20', tag:'Improved', title:'Game Markets, Sharp Betting Calculators, Unified Public Record & Prop Outlook refresh', items:['Game Markets now shows live open-to-current line movement (Steam, Sharp, and RLM tags), dome, wind, and rest-advantage chips, NFL key-number badges (3, 6, 7, 10, 14), and a one-click Calc button to send any game straight into the calculators.','Fixed Away Moneyline win percentages on Game Plays, aligned the Model vs. Market card and Biggest Gap sort with the live game model, fixed the 18-sportsbook Compare Books drawer so every book wraps cleanly without crushing on phones, and synced exchange fee-adjusted best-price highlights.','Rebuilt Betting Calculators natively inside the app (no iframe scroll glitches) with 7 tabbed sharp tools: Power / Multiplicative / Additive / Worst-Case No-Vig + Sharp-to-Soft EV, EV & Kelly sizing, 2-Way Arbitrage & Live Hedge, Bonus Bet (SNR) & Profit Boost, Correlated Parlay, Power & Flex Pick’em (PrizePicks & Underdog), CLV, and a 5-way Odds Converter with iPhone-friendly +/− sign toggles.','Unified Public Record, Track Record, and in-app Vault Record onto one scoring engine — always showing Total Units and ROI% separately, adding a cumulative P&L equity chart and filters, fixing 196 Week 1–2 anchor flips and 2,051 opposite-side CLV records on Track Record, and capping Rushing Yards props at Grade C after the 16-week audit.','Upgraded Prop Outlook with clickable summary filter cards, real home/away matchups, sportsbook and Over/Under labels on odds pills, sortable headers, cleaner laptop responsiveness, and synced sidebar highlights across every Betting view.'] },
   { ts:'2026-12-29T20:15', tag:'Improved', title:'NFL Game & Player Prop model upgrades + Action Network multi-book odds', items:['Added live two-way NFL player prop odds from 8 major sportsbooks via Action Network (DraftKings, FanDuel, BetMGM, Caesars, bet365, BetRivers, Fanatics, and theScore Bet) — bringing over 4,000 fresh sportsbook quotes and live Anytime TD lines onto the Week 17 board.','Aligned NFL player prop anchoring with Sharp Money: tight, liquid exchange prices (Novig and Kalshi) and Pinnacle now anchor prop grades ahead of recreational books, with automatic line-shift conversion when strikes differ.','Upgraded the NFL Player Prop model through Week 16: added full modeled projections for Rush + Rec Yards and Pass + Rush Yards, fixed Receiving TD efficiency shrinkage, added snap-share trend adjustments for Rush Attempts, and synced projection bias corrections identically across the Props board and Best Bets.','Upgraded the NFL Game model through Week 16 with walk-forward validated rest differential (bye and short-week edges), dome vs. outdoor wind totals adjustments, and nflverse team EPA-blended scoring ratings — lowering historical totals error and lifting O/U accuracy.'] },
   { ts:'2026-12-29T19:00', tag:'New', title:'NFL Player Props redesign (NBA table style), updated nflverse data & Betting fixes', items:['NFL Player Props now matches the Vault NBA Player Props layout: underlined stat tabs, a horizontal game strip grouped by day with spreads and totals, one compact toolbar for Sort, Side, Position, Presets, player search (/ shortcut), Watching, Track Record, and Filters, plus a 5-cell summary bar at the bottom.','Each prop row now includes circular player headshots with team logo badges, Last 10 mini game-log sparkbars, segmented Win % bars, per-market Opponent Defense ranks from nflverse, and color-coded L5 / L10 / L20 / SZN hit-rate pills — all fitting cleanly on desktop without awkward side-to-side scrolling, with 4-row stacked cards on phones.','Updated the nflverse data pipeline to pull consolidated 2026 Next Gen Stats, team defense ranks by stat, and roster headshots, while purging 80 expired props and syncing the feed to the live Week 17 slate (restoring 609 live grades on Prop Outlook).','Fixed hit-rate tracking for Pass + Rush Yds, Rush + Rec Yds, and Anytime TD, excluded exact pushes from Over win rates, sorted merged box-score weeks chronologically, fixed live theme switching on embedded Public Record and Calculators pages, and fixed local data loading CORS errors.'] },
   { ts:'2026-12-29T18:05', tag:'New', title:'Trade Center & Taxi Manager refresh: Trade Finder, Trade History, Trade Calc bridge & Taxi alerts', items:['Trade Center is now a 3-tab workspace (Inbox, Trade Finder, and History) that works live across all your leagues even before connecting Sleeper write control.','New Cross-League Trade Finder automatically spots complementary Surplus-for-Need partners across your portfolio and proposes balanced swaps with one-click Open in Trade Calc and Send Offer buttons.','New Trade History tab grades your completed deals and all league trades in live market value with partner names, shareable cards, and Open in Trade Calc.','Upgraded the Trade Offer Composer with live roster search on both sides, a real-time market fairness bar, partner names on every trade card, and mobile-friendly stacking.','Taxi Manager now flags breakout taxi players ready to promote, sorts developmental bench stashes ahead of starters, shows active roster capacity warnings before promoting, checks live NFL week lock deadlines accurately, adds filter/search controls and Total Taxi Value, and adds one-click Clear Aged Out and Auto-Stash buttons.'] },
@@ -48350,7 +48351,7 @@ window.VaultMarketProj = (function () {
 #page-betting .bt-props-ctl .eb-filtersbtn{white-space:nowrap;flex:none}
 @media (max-width:767px){#page-betting .bt-props-ctl{flex-wrap:wrap;max-width:100%;row-gap:8px}}
 #page-betting .bt-props-ctl .eb-be{display:inline-flex;align-items:center;gap:7px;font-family:var(--bt-mono);font-size:var(--t-micro);letter-spacing:.04em;text-transform:uppercase;color:var(--bt-muted);white-space:nowrap}
-#page-betting .bt-tag{font-family:var(--bt-mono);font-size:var(--t-nano);letter-spacing:.1em;text-transform:uppercase;color:var(--bt-gold);border:1px solid rgba(245,200,66,.3);background:rgba(245,200,66,.08);padding:5px 10px;border-radius:7px}
+#page-betting .bt-tag{font-family:var(--bt-mono);font-size:var(--t-nano);letter-spacing:.1em;text-transform:uppercase;color:var(--bt-gold);border:1px solid color-mix(in srgb,var(--bt-gold) 32%,transparent);background:color-mix(in srgb,var(--bt-gold) 10%,transparent);padding:5px 10px;border-radius:7px}
 #page-betting .bt-spacer{flex:1}
 #page-betting .bt-pos{display:inline-flex;gap:4px}
 #page-betting .bt-pos button{font-family:var(--bt-mono);font-size:var(--t-secondary);font-weight:700;color:var(--bt-muted);background:var(--bt-s1);border:1px solid var(--bt-border);padding:8px 15px;border-radius:9px;cursor:pointer}
@@ -48375,7 +48376,7 @@ window.VaultMarketProj = (function () {
 #page-betting select.bt-mkt option{font-family:var(--font-sans);color:var(--bt-text);background:var(--bt-s1)}
 #page-betting #bt-mktwrap{display:inline-flex}
 #page-betting .bt-selwrap{display:inline-flex}
-#page-betting .bt-info{position:relative;display:inline-flex;align-items:center;gap:5px;font-family:var(--bt-mono);font-size:var(--t-micro);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bt-gold);border:1px solid rgba(245,200,66,.32);background:rgba(245,200,66,.08);padding:5px 10px;border-radius:7px;cursor:help;white-space:nowrap}
+#page-betting .bt-info{position:relative;display:inline-flex;align-items:center;gap:5px;font-family:var(--bt-mono);font-size:var(--t-micro);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--bt-gold);border:1px solid color-mix(in srgb,var(--bt-gold) 34%,transparent);background:color-mix(in srgb,var(--bt-gold) 10%,transparent);padding:5px 10px;border-radius:7px;cursor:help;white-space:nowrap}
 #page-betting .bt-info .tip{display:none;position:absolute;top:calc(100% + 8px);right:0;z-index:40;width:min(300px,78vw);font-family:var(--font-sans);font-weight:400;font-size:var(--t-label);letter-spacing:0;line-height:1.5;text-transform:none;color:var(--bt-text2);background:var(--bt-s2);border:1px solid var(--bt-border2);border-radius:11px;padding:11px 13px;box-shadow:0 16px 38px -12px rgba(0,0,0,.7)}
 #page-betting .bt-info:hover .tip,#page-betting .bt-info:focus .tip,#page-betting .bt-info:focus-within .tip{display:block}
 /* Provenance / sourcing trust chip — green sibling of .bt-info. Says how the
@@ -48391,14 +48392,14 @@ window.VaultMarketProj = (function () {
 #page-betting select.bt-in{cursor:pointer}
 #page-betting .bt-count{display:none}
 #page-betting .bt-view{display:none}#page-betting .bt-view.on{display:block}
-#page-betting .bt-banner{display:flex;align-items:center;gap:10px;background:rgba(245,200,66,.07);border:1px solid rgba(245,200,66,.25);border-radius:11px;padding:11px 15px;margin-bottom:14px;font-size:var(--t-secondary);color:var(--bt-text2);line-height:1.5}
-#page-betting .bt-banner b.lab{color:var(--bt-gold);font-family:var(--bt-mono);font-size:var(--t-micro);letter-spacing:.08em;text-transform:uppercase;border:1px solid rgba(245,200,66,.3);padding:3px 7px;border-radius:6px;white-space:nowrap}
+#page-betting .bt-banner{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--bt-gold) 8%,transparent);border:1px solid color-mix(in srgb,var(--bt-gold) 28%,transparent);border-radius:11px;padding:11px 15px;margin-bottom:14px;font-size:var(--t-secondary);color:var(--bt-text2);line-height:1.5}
+#page-betting .bt-banner b.lab{color:var(--bt-gold);font-family:var(--bt-mono);font-size:var(--t-micro);letter-spacing:.08em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--bt-gold) 32%,transparent);padding:3px 7px;border-radius:6px;white-space:nowrap}
 #page-betting .bt-wrap{overflow:auto;max-height:calc(100dvh - 272px);border:1px solid var(--bt-border);border-radius:14px;background:var(--bt-s1)}
 #page-betting table.bt-t{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content}
 #page-betting .bt-t thead th{position:sticky;top:0;z-index:5;background:var(--bt-s2);font-family:var(--bt-mono);font-size:var(--t-micro);letter-spacing:.04em;color:var(--bt-muted);font-weight:600;text-align:right;padding:11px 14px;white-space:nowrap;border-bottom:1px solid var(--bt-border2)}
 #page-betting .bt-t thead th.s{cursor:pointer;user-select:none}
 #page-betting .bt-t thead th.s:hover{color:var(--bt-text)}
-#page-betting .bt-t thead th.on{color:#fff}
+#page-betting .bt-t thead th.on{color:var(--bt-text)}
 #page-betting .bt-t thead th.lft{text-align:left;padding-left:18px}
 #page-betting .bt-t thead th.ctr{text-align:center}
 #page-betting .bt-car{color:var(--bt-faint);font-size:var(--t-nano);margin-left:4px}
@@ -49175,18 +49176,18 @@ window.VaultMarketProj = (function () {
 }
 /* ── Game Markets desktop board (gmx-): per game, a projection card beside
    best prices + Vault-vs-market, under a matchup divider. ─────────────── */
-#page-betting .gmx{--gmx-r:18px}
+#page-betting .gmx{--gmx-r:var(--radius-lg,16px)}
 #page-betting .gmx-hero{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end;margin:4px 0 0}
 #page-betting .gmx-kick{font:700 11px var(--bt-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--bt-accent2)}
 #page-betting .gmx-h1{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1;margin:10px 0 10px;color:var(--bt-text)}
 #page-betting .gmx-meta{color:var(--bt-muted);font:600 12px var(--bt-mono);letter-spacing:.04em}
 #page-betting .gmx-stats{display:flex;gap:8px}
-#page-betting .gmx-stat{background:var(--bt-s1);border:1px solid var(--bt-border2);border-radius:12px;padding:9px 14px;min-width:92px;text-align:right;font-family:inherit;color:inherit}
+#page-betting .gmx-stat{background:var(--bt-s1);border:1px solid var(--bt-border2);border-radius:var(--radius-md,10px);padding:9px 14px;min-width:92px;text-align:right;font-family:inherit;color:inherit}
 #page-betting .gmx-stat .k{font:700 9.5px var(--bt-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--bt-muted)}
 #page-betting .gmx-stat .v{font:800 22px var(--bt-mono);letter-spacing:-.02em;color:var(--bt-text)}
 #page-betting .gmx-stat .v.g{color:var(--bt-green)}
 #page-betting .gmx-stat.link{cursor:pointer}
-#page-betting .gmx-record{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;margin:22px 0 0;padding:12px 16px;border:1px solid var(--bt-border);border-radius:12px;background:var(--bt-s1);color:var(--bt-muted);font-size:13px}
+#page-betting .gmx-record{display:flex;gap:22px;flex-wrap:wrap;align-items:baseline;margin:22px 0 0;padding:12px 16px;border:1px solid var(--bt-border);border-radius:var(--radius-md,10px);background:var(--bt-s1);color:var(--bt-muted);font-size:13px}
 #page-betting .gmx-record b{font:800 14px var(--bt-mono);color:var(--bt-text)}
 #page-betting .gmx-rlink{appearance:none;background:none;border:0;padding:0;margin-left:auto;color:var(--bt-accent2);font:700 12.5px var(--font-sans);cursor:pointer}
 #page-betting .gmx-sechd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:30px 0 12px}
@@ -49198,7 +49199,7 @@ window.VaultMarketProj = (function () {
 #page-betting .gmx-gaps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,280px);justify-content:start;gap:10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 #page-betting .gmx-gaps.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
 #page-betting .gmx-gaps::-webkit-scrollbar{display:none}
-#page-betting .gmx-gap{appearance:none;text-align:left;font-family:inherit;color:inherit;background:var(--bt-s1);border:1px solid var(--bt-border);border-radius:14px;padding:12px 14px;cursor:pointer;transition:transform var(--dur-release) var(--ease-spring),border-color .15s ease}
+#page-betting .gmx-gap{appearance:none;text-align:left;font-family:inherit;color:inherit;background:var(--bt-s1);border:1px solid var(--bt-border);border-radius:var(--radius-md,10px);padding:12px 14px;cursor:pointer;transition:transform var(--dur-release) var(--ease-spring),border-color .15s ease}
 /* keep the .press asymmetry: these rules re-declare transition, so restate the snap-down */
 #page-betting .gmx-track:active,#page-betting .gmx-cmp:active,#page-betting .gmx-gap:active{transition:transform var(--dur-press) ease-out}
 #page-betting .gmx-gap:hover{border-color:var(--bt-border3)}
@@ -49244,6 +49245,19 @@ window.VaultMarketProj = (function () {
 #page-betting .gmx-tag.qb{color:var(--bt-gold);border-color:color-mix(in srgb,var(--bt-gold) 45%,transparent);background:color-mix(in srgb,var(--bt-gold) 10%,transparent)}
 #page-betting .gmx-tag.hot{color:var(--bt-red);border-color:color-mix(in srgb,var(--bt-red) 40%,transparent);background:color-mix(in srgb,var(--bt-red) 9%,transparent)}
 #page-betting .gmx-tag.arb{color:var(--bt-green);border-color:color-mix(in srgb,var(--bt-green) 40%,transparent);background:color-mix(in srgb,var(--bt-green) 10%,transparent)}
+#page-betting .gmx-tag.wx{color:var(--bt-accent2);border-color:color-mix(in srgb,var(--bt-accent2) 38%,transparent);background:color-mix(in srgb,var(--bt-accent2) 9%,transparent)}
+#page-betting .gmx-tag.key{color:var(--bt-gold);border-color:color-mix(in srgb,var(--bt-gold) 38%,transparent);background:color-mix(in srgb,var(--bt-gold) 9%,transparent)}
+#page-betting .gmx-mvstrip{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 18px 8px;border-top:1px solid var(--bt-border);background:color-mix(in srgb,var(--bt-s2) 55%,transparent);font:600 11px var(--bt-mono);color:var(--bt-muted)}
+#page-betting .gmx-mvstrip .mvl{font:700 9.5px var(--bt-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--bt-muted)}
+#page-betting .gmx-mvchip{display:inline-flex;align-items:center;gap:5px;padding:2px 7px;border-radius:6px;background:var(--bt-s1);border:1px solid var(--bt-border);color:var(--bt-text2);font:600 10.5px var(--bt-mono)}
+#page-betting .gmx-mvchip b{color:var(--bt-text)}
+#page-betting .gmx-mvchip .mvb{font:800 9px var(--bt-mono);letter-spacing:.05em;padding:1px 4px;border-radius:4px}
+#page-betting .gmx-mvchip .mvb.steam{color:var(--bt-red);background:color-mix(in srgb,var(--bt-red) 14%,transparent)}
+#page-betting .gmx-mvchip .mvb.sharp{color:var(--bt-accent2);background:color-mix(in srgb,var(--bt-accent2) 15%,transparent)}
+#page-betting .gmx-mvchip .mvb.flat{color:var(--bt-muted);background:var(--bt-s3)}
+#page-betting .gmx-keybadge{font:800 8.5px var(--bt-mono);letter-spacing:.04em;color:var(--bt-gold);background:color-mix(in srgb,var(--bt-gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--bt-gold) 32%,transparent);border-radius:4px;padding:0 4px;line-height:15px}
+#page-betting .gmx-calcbtn{appearance:none;background:var(--bt-s2);border:1px solid var(--bt-border2);color:var(--bt-text2);font:700 10.5px var(--bt-mono);border-radius:999px;padding:3px 9px;cursor:pointer;margin-left:auto;transition:border-color .15s ease,color .15s ease}
+#page-betting .gmx-calcbtn:hover{border-color:var(--bt-border3);color:var(--bt-text)}
 #page-betting .gmx-proj{padding:12px 18px 18px;flex:1;display:flex;flex-direction:column;justify-content:center}
 #page-betting .gmx-plab{display:flex;justify-content:space-between;padding:4px 0}
 #page-betting .gmx-tr{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:16px;padding:10px 0}
@@ -49491,7 +49505,8 @@ window.VaultMarketProj = (function () {
     const pa = M.base_pts + ta.off - th.def - hfa / 2 - own * ab + opp * hb + wxTot / 2;
     return { margin: +pm.toFixed(1), homeSpread: +(-pm).toFixed(1), total: +(ph + pa).toFixed(1),
              homePts: +ph.toFixed(1), awayPts: +pa.toFixed(1), homeWinPct: Math.round(_gmPhi(pm / M.sd_margin) * 100),
-             qb: (qh || qa) ? { home: qh, away: qa, margin: qm, total: qt } : null };
+             qb: (qh || qa) ? { home: qh, away: qa, margin: qm, total: qt } : null,
+             ctx: { dome: !!isDome || !!(wxg && /^(dome|closed|indoor)/i.test(wxg.roof || '')), windMph: Math.round(windMph), restDiff: up.rest_diff || 0, tempF: (wxg && wxg.temp_f != null) ? Math.round(Number(wxg.temp_f)) : null } };
   }
 
   // Served "Vault line": see gmLine below. The team-rating model is refit off
@@ -49609,7 +49624,7 @@ window.VaultMarketProj = (function () {
     const bestAt = list => { let bp = null, bk = null; list.forEach(x => { const px = BM.netAmerican(x.book, x.p); if (px != null && (bp == null || px > bp)) { bp = px; bk = x.book; } }); return bp == null ? null : { price: bp, book: bk }; };
     let sides, pairs;
     if (market === 'total') {
-      const ln = M.cons, qs = (M.quotes || []).filter(q => ln == null || q.line == null || q.line === ln);
+      const ln = M.cons != null ? round05(M.cons) : null, qs = (M.quotes || []).filter(q => ln == null || q.line == null || round05(q.line) === ln);
       sides = [{ lab: 'Over ' + (ln ?? ''), cons: med(qs.map(q => q.over)), best: bestAt(qs.map(q => ({ p: q.over, book: q.book }))) },
                { lab: 'Under ' + (ln ?? ''), cons: med(qs.map(q => q.under)), best: bestAt(qs.map(q => ({ p: q.under, book: q.book }))) }];
       pairs = qs.map(q => ({ book: q.book, a: q.over, b: q.under }));
@@ -49720,9 +49735,10 @@ window.VaultMarketProj = (function () {
     // +3.5) is flagged .off and can't masquerade as the gold "best price".
     let sides;
     if (gm === 'total') {
-      const cf = v => v == null ? '' : ('' + v);
-      sides = [{ lab: 'Over', priceOf: q => q.over, lineOf: q => q.line, consLine: M.cons != null ? M.cons : null, lnFmt: cf, consFmt: cf(M.cons) },
-               { lab: 'Under', priceOf: q => q.under, lineOf: q => q.line, consLine: M.cons != null ? M.cons : null, lnFmt: cf, consFmt: cf(M.cons) }];
+      const cf = v => v == null ? '' : ('' + round05(v));
+      const tCons = M.cons != null ? round05(M.cons) : null;
+      sides = [{ lab: 'Over', priceOf: q => q.over, lineOf: q => q.line, consLine: tCons, lnFmt: cf, consFmt: cf(tCons) },
+               { lab: 'Under', priceOf: q => q.under, lineOf: q => q.line, consLine: tCons, lnFmt: cf, consFmt: cf(tCons) }];
     } else if (gm === 'spread') {
       const sa = M.cons ? round05(M.cons.away) : null, sh = M.cons ? round05(M.cons.home) : null;
       const sf = v => v == null ? '' : sline(round05(v));
@@ -49732,13 +49748,14 @@ window.VaultMarketProj = (function () {
       sides = [{ lab: g.away + ' ML', priceOf: q => q.away, lineOf: null, consLine: null, lnFmt: null, consFmt: '' },
                { lab: g.home + ' ML', priceOf: q => q.home, lineOf: null, consLine: null, lnFmt: null, consFmt: '' }];
     }
-    // Best = highest American price among books ON the consensus line, so a
-    // different-line outlier never wins the gold. Only when no line exists
-    // (moneyline) does it fall back to the best price across all books.
+    // Best = highest net-of-fee American price (matching gameBets) among books ON
+    // the consensus line, so a different-line outlier never wins the gold.
+    const BM = window.VaultBettingMath;
+    const netPx = (b, p) => (BM && BM.netAmerican) ? BM.netAmerican(b, p) : p;
     const uiBest = s => {
       let bk = null, bp = -Infinity;
-      books.forEach(b => { const q = qBy[b]; if (!q) return; const p = s.priceOf(q); if (p == null) return; const ln = s.lineOf ? s.lineOf(q) : null; if (s.consLine != null && ln != null && round05(ln) !== s.consLine) return; if (p > bp) { bp = p; bk = b; } });
-      if (bk == null && s.consLine == null) books.forEach(b => { const q = qBy[b]; if (!q) return; const p = s.priceOf(q); if (p != null && p > bp) { bp = p; bk = b; } });
+      books.forEach(b => { const q = qBy[b]; if (!q) return; const raw = s.priceOf(q); if (raw == null) return; const p = netPx(b, raw); if (p == null) return; const ln = s.lineOf ? s.lineOf(q) : null; if (s.consLine != null && ln != null && round05(ln) !== s.consLine) return; if (p > bp) { bp = p; bk = b; } });
+      if (bk == null && s.consLine == null) books.forEach(b => { const q = qBy[b]; if (!q) return; const raw = s.priceOf(q); if (raw == null) return; const p = netPx(b, raw); if (p != null && p > bp) { bp = p; bk = b; } });
       return { book: bk, price: bp === -Infinity ? null : bp };
     };
     sides.forEach(s => s._best = uiBest(s));
@@ -50079,9 +50096,10 @@ window.VaultMarketProj = (function () {
     const gmxSp = (g, h) => h == null ? '–' : Math.abs(h) < 0.05 ? 'PK' : (h < 0 ? g.home + ' ' + sline(+h.toFixed(1)) : g.away + ' ' + sline(+(-h).toFixed(1)));
     const gmxMkSp = g => (g.spread && g.spread.cons && g.spread.cons.home != null) ? round05(g.spread.cons.home) : null;
     const gmxMkT = g => (g.total && g.total.cons != null) ? g.total.cons : null;
-    const gmxGap = g => { const gp = (_gmModel && seasonReg) ? gmLine(g) : null; if (!gp) return 0; const s = gmxMkSp(g), t = gmxMkT(g); return Math.max(s != null ? Math.abs(gp.homeSpread - s) : 0, t != null ? Math.abs(gp.total - t) : 0); };
+    const gmxGap = g => { const vp = (_gmModel && seasonReg) ? gmPredict(g.away, g.home) : null; if (!vp) return 0; const s = gmxMkSp(g), t = gmxMkT(g); return Math.max(s != null ? Math.abs(vp.homeSpread - s) : 0, t != null ? Math.abs(vp.total - t) : 0); };
     const gmxEv = g => Math.max(-99, ...['spread', 'total', 'ml'].flatMap(mk => gameBets(g, mk).map(b => b.ev == null ? -99 : b.ev)));
     const gmxVol = g => { const P = _polymarket && _polymarket[g.away + '@' + g.home]; return P && P.flow ? (P.flow.vol || 0) : 0; };
+    const NFL_KEYS = new Set([3, 6, 7, 10, 14]);
     const gmxCell = (bet, kind) => {
       if (!bet) return '<div class="gmx-cell"><span class="gmx-na">–</span></div>';
       let ln = '';
@@ -50093,18 +50111,14 @@ window.VaultMarketProj = (function () {
     const gmxGameH = (x) => {
       const m = gmMeta(x), g = m.g, key = m.key, id = 'gmx-' + key.replace('@', '-');
       const gp = (_gmModel && seasonReg) ? gmLine(g) : null;
+      const vp = (_gmModel && seasonReg) ? gmPredict(g.away, g.home) : null;
       const neutral = !!(gp && gmNeutral(g.away, g.home));
-      // Projected score: Vault's OWN model (team ratings + backup-QB
-      // adjustment, gmPredict), not the served line, which is the market fair
-      // line while the model's weight is gated at 0. The market's score sits
-      // underneath for comparison. No model yet → market implied.
+      // Projected score: Vault's OWN model (team ratings + backup-QB + weather/rest
+      // context, gmPredict). The market's no-vig score sits underneath for comparison.
       let ptsA = null, ptsH = null, hw = m.impH, projLab = 'Vault projection', mktLine = '';
-      const vp = gp ? gmPredict(g.away, g.home) : null;
       if (vp) {
-        // split the model's total by its MARGIN (not the separate off/def
-        // points ratings), so score, spread and win% all tell one story
         ptsH = (vp.total + vp.margin) / 2; ptsA = (vp.total - vp.margin) / 2; hw = vp.homeWinPct;
-        if (gp.fair && gp.fair.homeSpread != null && gp.fair.total != null) {
+        if (gp && gp.fair && gp.fair.homeSpread != null && gp.fair.total != null) {
           const fm = -gp.fair.homeSpread, fh = (gp.fair.total + fm) / 2, fa = (gp.fair.total - fm) / 2, fw = gp.fair.homeWin;
           mktLine = '<div class="gmx-mkline">Market: ' + g.away + ' ' + fa.toFixed(1) + ' · ' + g.home + ' ' + fh.toFixed(1)
             + (fw != null ? ' · ' + (fw >= .5 ? g.home + ' ' + Math.round(fw * 100) : g.away + ' ' + Math.round((1 - fw) * 100)) + '% to win' : '') + '</div>';
@@ -50116,16 +50130,28 @@ window.VaultMarketProj = (function () {
       const aw = hw != null ? 100 - hw : null;
       const wbar = hw != null ? '<div class="gmx-wp"><div class="gmx-wpbar"><i class="' + (aw > hw ? 'fav' : '') + '" style="width:' + aw + '%"></i><i class="' + (hw >= aw ? 'fav' : '') + '" style="width:' + hw + '%"></i></div>'
         + '<div class="gmx-wplab"><span>' + g.away + ' <b>' + aw + '%</b></span><span>win chance</span><span><b>' + hw + '%</b> ' + g.home + '</span></div></div>' : '';
-      // Tags: neutral site, heavy real-money action.
+      // Tags: backup QB, big lookahead move, neutral site, weather/dome/rest context, hot flow.
       const P = _polymarket && _polymarket[key];
       const hot = !!(P && P.flow && pmSlate && P.flow.vol24 > 0 && P.flow.vol24 >= pmSlate.hot24);
-      // Backup QB: the model takes its measured points off (gmPredict); say so.
-      const qbi = gp ? (gmPredict(g.away, g.home) || {}).qb : null;
+      const qbi = vp ? vp.qb : null;
       const qbTag = qbi ? [[g.away, qbi.away], [g.home, qbi.home]].filter(([, q]) => q).map(([t, q]) =>
         '<span class="gmx-tag qb" title="' + (q.starter ? q.starter + ' starts for ' : 'A backup starts for ') + q.established + ' (' + (q.reason === 'benched' ? 'benched' : 'out') + '). Vault’s model takes ' + qbi.margin + ' pts off ' + t + '’s margin and ' + qbi.total + ' off the total, measured from past backup starts.">' + t + ' backup QB</span>').join('') : '';
       const nw = gmNews(g), sgn = v => (v > 0 ? '+' : '') + v;
       const newsTag = nw ? '<span class="gmx-tag qb" title="' + [nw.spread ? 'The spread moved from ' + g.home + ' ' + sgn(nw.spread.from) + ' to ' + g.home + ' ' + sgn(nw.spread.to) : '', nw.total ? 'The total moved from ' + nw.total.from + ' to ' + nw.total.to : ''].filter(Boolean).join('. ') + ' since the lookahead line, 10 days before kickoff. A move that big almost always means news, like a QB injury. Vault holds its Game Plays here until its model catches up.">Big line move</span>' : '';
-      const tags = qbTag + newsTag + (neutral ? '<span class="gmx-tag neu" title="International / neutral-site game: no home-field edge">Neutral site</span>' : '') + (hot ? '<span class="gmx-tag hot" title="Top-quartile 24h Polymarket volume on this week’s slate">Heating up</span>' : '');
+      const cx = vp && vp.ctx;
+      let wxTag = '', restTag = '';
+      if (cx) {
+        if (cx.dome) wxTag = '<span class="gmx-tag wx" title="Indoor / dome venue — no wind impact (+0.77 pts centered total boost in game model)">Dome</span>';
+        else if (cx.windMph >= 10) wxTag = '<span class="gmx-tag wx" title="Forecast kickoff wind ' + cx.windMph + ' mph' + (cx.tempF != null ? ', ' + cx.tempF + '°F' : '') + ' — outdoor wind above 8 mph pulls total down (-0.33 pts/mph)">Wind ' + cx.windMph + ' mph</span>';
+        else if (cx.tempF != null && cx.tempF <= 35) wxTag = '<span class="gmx-tag wx" title="Cold outdoor kickoff (' + cx.tempF + '°F)">' + cx.tempF + '°F</span>';
+        if (Math.abs(cx.restDiff) >= 2) {
+          const adv = cx.restDiff > 0 ? g.home : g.away;
+          restTag = '<span class="gmx-tag wx" title="' + adv + ' has +' + Math.abs(cx.restDiff) + ' extra days of rest (+0.25 pts/day in game model)">' + adv + ' +' + Math.abs(cx.restDiff) + 'd rest</span>';
+        }
+      }
+      const mkSpVal = gmxMkSp(g);
+      const keyTag = (mkSpVal != null && NFL_KEYS.has(Math.abs(mkSpVal))) ? '<span class="gmx-keybadge" title="NFL key number (' + Math.abs(mkSpVal) + '): check Compare books for ±0.5 alt value">KEY ' + Math.abs(mkSpVal) + '</span>' : '';
+      const tags = qbTag + newsTag + (neutral ? '<span class="gmx-tag neu" title="International / neutral-site game: no home-field edge">Neutral site</span>' : '') + wxTag + restTag + (hot ? '<span class="gmx-tag hot" title="Top-quartile 24h Polymarket volume on this week’s slate">Heating up</span>' : '');
       const tm = _trackMap[key], lean = tm && tm.lean;
       let trk = '';
       if (lean) { const on = gamePickLogged(g, lean); trk = '<button class="gmx-track press press-btn' + (on ? ' on' : '') + '" data-track="' + key + '" title="' + (on ? 'Tracking in your record. Tap to stop' : 'Track Vault’s best bet: ' + lean.label) + '"><span class="st">' + (on ? '★' : '☆') + '</span>' + (on ? 'Tracking ' : 'Track ') + lean.label + '</button>'; }
@@ -50133,18 +50159,26 @@ window.VaultMarketProj = (function () {
         + (tags ? '<div class="gmx-tags">' + tags + '</div>' : '')
         + '<div class="gmx-proj"><div class="gmx-plab"><span>' + (neutral ? 'Neutral site' : 'Away / home') + '</span><span>pts</span></div>'
         + row(g.away, ptsA, !homeWins, neutral ? g.away : 'Away') + row(g.home, ptsH, homeWins, neutral ? g.home : 'Home') + wbar + mktLine + '</div></article>';
-      // Best prices (+ arb flag + real money + the per-book drawer toggle).
+      // Best prices (+ key number badge + arb flag + line movement strip + real money + per-book drawer toggle).
       const arbs = [['spread', 'Spread'], ['total', 'Total'], ['ml', 'Moneyline']].map(([mk, l]) => { const b = gameBets(g, mk)[0]; return b && b.arb > 0 ? '<span class="gmx-tag arb" title="Guaranteed cross-venue arbitrage with Kalshi">ARB ' + b.arb + '% · ' + l + '</span>' : ''; }).join('');
+      let mvStrip = '';
+      if (_lineHist) {
+        const mvItems = [['spread', 'Spread'], ['total', 'Total'], ['ml', 'ML']].map(([mk, l]) => {
+          const mt = moveTag(key, mk); if (!mt) return '';
+          return '<span class="gmx-mvchip" title="' + l + ' line movement since open">' + l + ' <b>' + mt.from + '→' + mt.to + '</b>' + (mt.tag !== '·' ? '<span class="mvb ' + mt.cls + '">' + mt.tag + '</span>' : '') + '</span>';
+        }).filter(Boolean).join('');
+        if (mvItems) mvStrip = '<div class="gmx-mvstrip"><span class="mvl">Line move</span>' + mvItems + '</div>';
+      }
       let money = '<span class="gmx-money na">No exchange market yet</span>';
       if (P && P.flow && P.flow.vol) {
         const tk = P.taker, side = tk && tk.n >= 15 && Math.abs(tk.net) >= 2500 ? (tk.net >= 0 ? g.home : g.away) : null;
         money = '<span class="gmx-money" title="Real money traded on Polymarket. The 24h figure is net taker (aggressor) money, the side bettors actively bought into."><b>' + dc(P.flow.vol) + '</b> traded on Polymarket' + (side ? ' · <b>' + dc(Math.abs(tk.net)) + '</b> net into <span class="tm">' + side + '</span> (24h)' : ' · no clear side yet') + '</span>';
       }
-      // Where the Polymarket money is, per market (fetch-polymarket.mjs
-      // markets{}): total $ on each, the busiest line, and which side the last
-      // 24h of aggressor money bought (shown only past the same n>=15 /
-      // $2.5k bar as the moneyline read). One row under the price grid, lined
-      // up with its Spread / Total / Moneyline columns.
+      // Kalshi real-money flow note if Polymarket absent or as a companion signal
+      const K = _kalshi && _kalshi[key];
+      if ((!P || !P.flow || !P.flow.vol) && K && K.flow && K.flow.vol) {
+        money = '<span class="gmx-money" title="Real-money contract volume on Kalshi"><b>' + kc(K.flow.vol) + '</b> contracts on Kalshi' + (K.flow.vol24 ? ' · ' + kc(K.flow.vol24) + ' (24h)' : '') + '</span>';
+      }
       let moneyRow = '';
       const PM = P && P.markets;
       if (PM && P.flow && P.flow.vol) {
@@ -50162,41 +50196,44 @@ window.VaultMarketProj = (function () {
           + cell(to.vol, tt ? 'Most on ' + tt.line + ' · ' + dc(tt.vol) : '', toSide, to.taker && to.taker.net)
           + cell((PM.ml || {}).vol, P.ml ? (P.ml.home >= .5 ? g.home + ' ' + Math.round(P.ml.home * 100) : g.away + ' ' + Math.round(P.ml.away * 100)) + '% to win' : '', mlSide, tk && Math.abs(tk.net));
         money = '<span class="gmx-money" title="Real money traded on Polymarket across every market on this game."><b>' + dc(P.flow.vol) + '</b> traded on Polymarket'
-          + (PM.other && PM.other.vol >= 1000 ? ' · ' + dc(PM.other.vol) + ' on halves, quarters and team totals' : '') + '</span>';
+          + (PM.other && PM.other.vol >= 1000 ? ' · ' + dc(PM.other.vol) + ' on halves, quarters and team totals' : '')
+          + (K && K.flow && K.flow.vol ? ' · Kalshi ' + kc(K.flow.vol) : '') + '</span>';
       }
-      const mc = '<article class="gmx-card gmx-mc"><div class="gmx-chd"><span>Best prices</span>' + arbs + '</div>'
+      const calcBtn = (m.mlA && m.mlH) ? '<button class="gmx-calcbtn" data-gcalc="' + key + '" title="Open No-Vig / EV / Arb calculator prefilled with this game’s best two-way moneyline odds">Calc ↗</button>' : '';
+      const mc = '<article class="gmx-card gmx-mc"><div class="gmx-chd"><span>Best prices</span>' + keyTag + arbs + calcBtn + '</div>'
         + '<div class="gmx-mgrid"><div></div><div class="h">Spread</div><div class="h">Total</div><div class="h">Moneyline</div>'
         + '<div class="t">' + g.away + '</div>' + gmxCell(m.spA, 'spread') + gmxCell(m.toO, 'over') + gmxCell(m.mlA, 'ml')
         + '<div class="t">' + g.home + '</div>' + gmxCell(m.spH, 'spread') + gmxCell(m.toU, 'under') + gmxCell(m.mlH, 'ml') + moneyRow + '</div>'
+        + mvStrip
         + '<div class="gmx-mfoot"><span class="gmx-flab">Real money</span>' + money + '<button class="gmx-cmp press press-btn" data-tgl="' + key + '">' + (m.open ? 'Hide books ▴' : 'Compare books ▾') + '</button></div></article>';
-      // Vault line vs market — the SERVED (market-anchored) line, lean bars as the old table.
+      // Vault model vs market fair — compares Vault's raw model (vp, matching the
+      // projection card on the left) against the no-vig market fair line so the two
+      // cards always tell one coherent story.
       let vbody;
-      if (gp) {
+      if (vp) {
         const mkSp = gmxMkSp(g), mkT = gmxMkT(g);
-        // Each comparison is a tiny aligned grid: source | team | line, one row
-        // for Vault and one for the market. v / mk are [team, value]; a null team
-        // (the total) drops the team column.
+        const mkTNorm = mkT != null ? round05(mkT) : null;
         const col = (lab, v, mk, tilt, even, valHead) => {
           const hasTeam = v[0] != null;
           const r = (src, x, cls) => '<span class="src">' + src + '</span>' + (hasTeam ? '<b class="tm' + cls + '">' + x[0] + '</b>' : '') + '<b class="val' + cls + '">' + x[1] + '</b>';
           return '<div><div class="gmx-flab">' + lab + '</div><div class="gmx-cmp2' + (hasTeam ? '' : ' nt') + '"><span></span>' + (hasTeam ? '<span class="hd">Team</span>' : '') + '<span class="hd">' + valHead + '</span>'
-            + r('Vault', v, ' v') + r('Market', mk, '') + '</div><div class="gmx-tilt' + (even ? ' even' : '') + '">' + tilt + '</div></div>';
+            + r('Model', v, ' v') + r('Market', mk, '') + '</div><div class="gmx-tilt' + (even ? ' even' : '') + '">' + tilt + '</div></div>';
         };
         const spParts = h => { const t = gmxSp(g, h); const i = t.lastIndexOf(' '); return i < 0 ? ['', t] : [t.slice(0, i), t.slice(i + 1)]; };
-        const dS = mkSp != null ? gp.homeSpread - mkSp : 0, dT = mkT != null ? gp.total - mkT : 0;
-        const spT = Math.abs(dS) >= 1 ? 'Vault leans <b>' + (dS < 0 ? g.home : g.away) + '</b> by ' + Math.abs(dS).toFixed(1) : 'In line with the market';
-        const toT = Math.abs(dT) >= 1.5 ? 'Vault leans <b>' + (dT > 0 ? 'higher' : 'lower') + '</b> by ' + Math.abs(dT).toFixed(1) : 'In line with the market';
-        const fav = gp.homeWinPct >= 50 ? g.home : g.away, vf = gp.homeWinPct >= 50 ? gp.homeWinPct : 100 - gp.homeWinPct;
+        const dS = mkSp != null ? vp.homeSpread - mkSp : 0, dT = mkTNorm != null ? vp.total - mkTNorm : 0;
+        const spT = Math.abs(dS) >= 1 ? 'Model leans <b>' + (dS < 0 ? g.home : g.away) + '</b> by ' + Math.abs(dS).toFixed(1) : 'In line with the market';
+        const toT = Math.abs(dT) >= 1.5 ? 'Model leans <b>' + (dT > 0 ? 'higher' : 'lower') + '</b> by ' + Math.abs(dT).toFixed(1) : 'In line with the market';
+        const fav = vp.homeWinPct >= 50 ? g.home : g.away, vf = vp.homeWinPct >= 50 ? vp.homeWinPct : 100 - vp.homeWinPct;
         const mf = m.impH == null ? null : (fav === g.home ? m.impH : 100 - m.impH), dW = mf == null ? 0 : vf - mf;
-        const wT = Math.abs(dW) >= 6 ? 'Vault ' + (dW > 0 ? 'higher' : 'lower') + ' on <b>' + fav + '</b> by ' + Math.abs(dW) + ' pts' : 'In line with the market';
+        const wT = Math.abs(dW) >= 6 ? 'Model ' + (dW > 0 ? 'higher' : 'lower') + ' on <b>' + fav + '</b> by ' + Math.abs(dW) + ' pts' : 'In line with the market';
         vbody = '<div class="gmx-vrow">'
-          + col('Spread', spParts(gp.homeSpread), mkSp != null ? spParts(mkSp) : ['', '–'], spT, Math.abs(dS) < 1, 'Line')
-          + col('Total', [null, gp.total.toFixed(1)], [null, mkT != null ? round05(mkT) : '–'], toT, Math.abs(dT) < 1.5, 'Line')
+          + col('Spread', spParts(vp.homeSpread), mkSp != null ? spParts(mkSp) : ['', '–'], spT, Math.abs(dS) < 1, 'Line')
+          + col('Total', [null, vp.total.toFixed(1)], [null, mkTNorm != null ? mkTNorm.toFixed(1) : '–'], toT, Math.abs(dT) < 1.5, 'Line')
           + col('Win chance', [fav, vf + '%'], [fav, mf != null ? mf + '%' : '–'], wT, Math.abs(dW) < 6, 'Win %') + '</div>';
       } else {
-        vbody = '<div class="gmx-vnote">' + (seasonReg ? 'Vault’s line appears once the model loads.' : 'Vault’s line switches on in the regular season.') + '</div>';
+        vbody = '<div class="gmx-vnote">' + (seasonReg ? 'Vault’s model appears once the model loads.' : 'Vault’s model switches on in the regular season.') + '</div>';
       }
-      const vc = '<article class="gmx-card gmx-vc"><div class="gmx-chd"><span title="Vault’s line is the sportsbooks’ fair line: every book’s number with its margin removed, then the median. Vault’s team-rating model only nudges it when it has proven it beats the market season after season, and today it hasn’t. Context, not a bet edge.">Vault line vs market</span></div>' + vbody + '</article>';
+      const vc = '<article class="gmx-card gmx-vc"><div class="gmx-chd"><span title="Compares Vault’s raw team-rating model (with rest, dome, wind & backup-QB adjustments) against the sportsbook consensus. The model runs roughly level with the closing market overall, so treat divergences as context unless a play clears the Game Plays gate.">Vault model vs market</span></div>' + vbody + '</article>';
       const wk = multiWk && g.week != null ? '<span class="gmx-wk">Wk ' + g.week + '</span>' : '';
       return '<div class="gmx-game" id="' + id + '">'
         + '<div class="gmx-ghead"><span class="bt-logo" data-logo="' + g.away + '"></span><span class="gmx-at">' + (neutral ? 'vs' : '@') + '</span><span class="bt-logo" data-logo="' + g.home + '"></span><b>' + gmxNick(g.away) + (neutral ? ' vs ' : ' at ') + gmxNick(g.home) + '</b><span class="gmx-gt">' + gmxTime(g) + '</span>' + wk + '</div>'
@@ -50263,10 +50300,19 @@ window.VaultMarketProj = (function () {
     inner.querySelectorAll('[data-tgl]').forEach(b => b.onclick = () => { const k = b.dataset.tgl; gExpanded.has(k) ? gExpanded.delete(k) : gExpanded.add(k); renderGamesBoard(); });
     { const gg = inner.querySelector('.gmx-gaps'); if (gg) gg.classList.toggle('more', gg.scrollWidth > gg.clientWidth + 1); }
     inner.querySelectorAll('[data-track]').forEach(b => b.onclick = e => { e.stopPropagation(); const m = _trackMap[b.dataset.track]; if (m && m.lean) { toggleGamePick(m.g, m.lean); renderGamesBoard(); } });
+    inner.querySelectorAll('[data-gcalc]').forEach(b => b.onclick = () => {
+      const k = b.dataset.gcalc;
+      const hit = withBets.find(x => (x.g.away + '@' + x.g.home) === k);
+      if (!hit) return;
+      const ml = gameBets(hit.g, 'ml');
+      if (ml.length >= 2 && typeof window.vaultOpenCalc === 'function') {
+        window.vaultOpenCalc({ tab: 'novig', sideA: ml[0].bestPrice, sideB: ml[1].bestPrice, label: hit.g.away + ' @ ' + hit.g.home + ' Moneyline' });
+      } else { setView('calc'); }
+    });
     const mvOpen = inner.querySelector('#bx-mv-open'); if (mvOpen) mvOpen.onclick = () => { view = 'props'; propsView = 'results'; resultsTab = 'mine'; setView('props'); };
     const trOpen = inner.querySelector('#bx-open-tr'); if (trOpen) trOpen.onclick = () => { view = 'props'; propsView = 'results'; resultsTab = 'mine'; setView('props'); };
     inner.querySelectorAll('[data-dmkt]').forEach(b => b.onclick = () => { gDrawerMkt[b.dataset.dkey] = b.dataset.dmkt; renderGamesBoard(); });
-    const gbTgl = inner.querySelector('.gb-bkstoggle'); if (gbTgl) gbTgl.onclick = () => { gbBooksOpen = !gbBooksOpen; renderGamesBoard(); };
+    inner.querySelectorAll('.gb-bkstoggle').forEach(gbTgl => { gbTgl.onclick = () => { gbBooksOpen = !gbBooksOpen; renderGamesBoard(); }; });
     inner.querySelectorAll('[data-gday]').forEach(b => b.onclick = () => { gmxDay = b.dataset.gday; renderGamesBoard(); });
     inner.querySelectorAll('[data-gsort]').forEach(b => b.onclick = () => { gmxSort = b.dataset.gsort; renderGamesBoard(); });
     inner.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const el = document.getElementById(b.dataset.go); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
@@ -50552,7 +50598,7 @@ window.VaultMarketProj = (function () {
         const home = mlHome, b = (g.ml && g.ml.best) || {}, bb = home ? b.home : b.away;
         cands.push({ market: 'ml', side: home ? 'home' : 'away', team: home ? g.home : g.away, line: null,
           price: bb ? bb.price : null, book: bb ? bb.book : null,
-          label: (home ? g.home : g.away) + ' ML', vault: (home ? g.home : g.away) + ' ' + gp.homeWinPct + '% win',
+          label: (home ? g.home : g.away) + ' ML', vault: (home ? g.home : g.away) + ' ' + (home ? gp.homeWinPct : 100 - gp.homeWinPct) + '% win',
           diff: Math.round(d), unit: 'pt%', score: d / 6, band: gmBand('ml', d) });
       }
     }
@@ -50601,7 +50647,11 @@ window.VaultMarketProj = (function () {
   function settleGamePicks(ledger) {
     const rows = (ledger && ledger.games) || []; if (!rows.length) return false;
     const byKey = {};
-    rows.forEach(r => { const gk = (r.away && r.home) ? r.away + '@' + r.home : (r.game || ''); byKey[gk + ':' + (r.season || '') + 'w' + (r.week || '')] = r; });
+    rows.forEach(r => {
+      const gk = (r.away && r.home) ? r.away + '@' + r.home : (r.game || '');
+      const k = gk + ':' + (r.season || '') + 'w' + (r.week || '');
+      if (!byKey[k] || (r.home_score != null && r.away_score != null)) byKey[k] = r;
+    });
     const picks = gamePicksLoad(); let changed = false;
     picks.forEach(p => {
       if (p.result) return;
@@ -52171,37 +52221,41 @@ window.VaultMarketProj = (function () {
 
   // Record + break-even units, then the four splits the record breaks down by.
   function _pkAgg(rows) {
-    // Profit per 1-unit bet: at the price you actually logged when there is one
-    // (a +145 win pays 1.45u, a -130 win 0.77u), else at the break-even bar.
-    const profit = r => {
-      const px = Number(r.price);
-      const winPays = (r.price != null && Number.isFinite(px) && px !== 0) ? (px > 0 ? px / 100 : 100 / -px) : (1 / betBE - 1);
-      return r.res === 'W' ? winPays : -1;
-    };
-    const roiOf = list => list.length ? list.reduce((t, r) => t + profit(r), 0) / list.length : null;
+    // Cumulative 1u profit + ROI%: when any settled row has a logged/closing price,
+    // score only priced rows at their real odds (matching VaultRecord / record.html);
+    // only fall back to betBE when zero rows carry odds.
     const settled = rows.filter(r => r.res === 'W' || r.res === 'L');
+    const hasPx = settled.some(r => r.price != null && Number.isFinite(Number(r.price)) && Number(r.price) !== 0);
+    const calcSlice = list => {
+      let u = 0, n = 0;
+      list.forEach(r => {
+        const px = Number(r.price);
+        const ok = r.price != null && Number.isFinite(px) && px !== 0;
+        if (hasPx && !ok) return;
+        const winPays = ok ? (px > 0 ? px / 100 : 100 / -px) : (1 / betBE - 1);
+        u += r.res === 'W' ? winPays : -1;
+        n++;
+      });
+      return { units: n ? u : null, roi: n ? u / n : null, priced: n };
+    };
+    const tot = calcSlice(settled);
     const W = settled.filter(r => r.res === 'W').length, L = settled.length - W;
     const group = (keyFn, order) => {
       const m = {};
       settled.forEach(r => { const k = keyFn(r); if (k == null) return; (m[k] = m[k] || []).push(r); });
       const keys = (order || Object.keys(m).sort()).filter(k => m[k]);
-      return keys.map(k => { const s = m[k], w = s.filter(x => x.res === 'W').length;
-        return { k, n: s.length, w, l: s.length - w, wr: w / s.length, roi: roiOf(s) }; });
+      return keys.map(k => { const s = m[k], w = s.filter(x => x.res === 'W').length, c = calcSlice(s);
+        return { k, n: s.length, w, l: s.length - w, wr: w / s.length, roi: c.units, roiPct: c.roi }; });
     };
     const clvRows = rows.filter(r => r.clv && r.clv.v != null);
-    // Break-even the scored prices imply (a -110 needs 52.4%, a +120 45.5%), so
-    // "need X% to profit" matches the units beside it; unpriced rows use betBE.
+    const beRows = hasPx ? settled.filter(r => r.price != null && Number.isFinite(Number(r.price)) && Number(r.price) !== 0) : settled;
     const beOf = r => { const px = Number(r.price); return (r.price != null && Number.isFinite(px) && px !== 0) ? (px > 0 ? 100 / (px + 100) : -px / (-px + 100)) : betBE; };
     return {
       W, L, push: rows.filter(r => r.res === 'P').length, pend: rows.filter(r => !r.res).length,
-      n: settled.length, wr: settled.length ? W / settled.length : null, units: roiOf(settled),
-      be: settled.some(r => r.price != null) ? settled.reduce((t, r) => t + beOf(r), 0) / settled.length : null,
-      priced: settled.filter(r => r.price != null).length,
+      n: settled.length, wr: settled.length ? W / settled.length : null, units: tot.units, roiPct: tot.roi,
+      be: beRows.length ? beRows.reduce((t, r) => t + beOf(r), 0) / beRows.length : null,
+      priced: hasPx ? tot.priced : 0,
       clvN: clvRows.length, clvBeat: clvRows.length ? clvRows.filter(r => r.clv.v > 0).length / clvRows.length : null,
-      // Ungraded picks (count markets with no Vault model → grade null) are
-      // excluded here rather than dumped into F: they were never graded A–F, so
-      // counting them as F inflates the bucket and drags its win rate with
-      // coin-flips. group() skips null keys, so returning null omits them.
       byGrade: group(r => r.grade || null, ['A', 'B', 'C', 'D', 'F']),
       bySide: group(r => r.side === 'under' ? 'Under' : 'Over', ['Over', 'Under']),
       byMarket: group(r => _mkLabel(r.market)).sort((a, b) => b.n - a.n),
@@ -52329,18 +52383,19 @@ window.VaultMarketProj = (function () {
     const dec = a => a == null ? null : (a > 0 ? 1 + a / 100 : 1 + 100 / Math.abs(a));
     const settled = rows.filter(r => r.res === 'W' || r.res === 'L');
     const W = settled.filter(r => r.res === 'W').length, L = settled.length - W;
-    const unitsOf = s => { let u = 0, h = false; s.forEach(r => { const d = dec(r.price); if (d == null) return; h = true; u += r.res === 'W' ? (d - 1) : -1; }); return h && s.length ? u / s.length : null; };
+    const calcU = s => { let u = 0, n = 0; s.forEach(r => { const d = dec(r.price); if (d == null) return; n++; u += r.res === 'W' ? (d - 1) : -1; }); return { units: n ? u : null, roi: n ? u / n : null }; };
     const clvOf = s => { const c = s.filter(r => r.beat != null); return c.length ? c.filter(r => r.beat === 1).length / c.length : null; };
     const group = (keyFn, order) => {
       const m = {};
       settled.forEach(r => { const k = keyFn(r); if (k == null) return; (m[k] = m[k] || []).push(r); });
       const keys = (order || Object.keys(m).sort()).filter(k => m[k]);
-      return keys.map(k => { const s = m[k], w = s.filter(x => x.res === 'W').length;
-        return { k, n: s.length, w, l: s.length - w, wr: w / s.length, roi: unitsOf(s) }; });
+      return keys.map(k => { const s = m[k], w = s.filter(x => x.res === 'W').length, c = calcU(s);
+        return { k, n: s.length, w, l: s.length - w, wr: w / s.length, roi: c.units, roiPct: c.roi }; });
     };
+    const tot = calcU(settled);
     return {
       W, L, push: rows.filter(r => r.res === 'P').length, pend: rows.filter(r => !r.res).length,
-      n: settled.length, wr: settled.length ? W / settled.length : null, units: unitsOf(settled), clv: clvOf(settled),
+      n: settled.length, wr: settled.length ? W / settled.length : null, units: tot.units, roiPct: tot.roi, clv: clvOf(settled),
       byMarket: group(r => _GVMKL[r.market] || r.market, ['Spread', 'Total', 'Moneyline']),
       bySide: group(_gvSide, ['Home', 'Away', 'Over', 'Under']),
     };
@@ -52362,6 +52417,7 @@ window.VaultMarketProj = (function () {
       + body + '</div>';
   }
   function _gameVaultHero(a, ctx) {
+    const roiSub = a.roiPct != null ? ((a.roiPct >= 0 ? '+' : '') + (a.roiPct * 100).toFixed(1) + '% ROI at closing price') : 'at closing price';
     return '<div class="tr-hero">'
       + '<div class="tr-h-main"><div class="tr-h-rec">' + a.W + '–' + a.L + (a.push ? '–' + a.push : '') + '</div>'
       + '<div class="tr-h-sub">' + (a.n ? a.n.toLocaleString() + ' settled' : 'nothing settled yet')
@@ -52369,7 +52425,7 @@ window.VaultMarketProj = (function () {
       + '<div class="tr-h-kpis">'
       + '<div class="tr-kpi"><div class="tr-kl">Win rate</div><div class="tr-kv ' + (a.wr != null && a.wr >= 0.5 ? 'good' : '') + '">' + _trPct(a.wr) + '</div><div class="tr-kt">vs the closing line</div></div>'
       + '<div class="tr-kpi"><div class="tr-kl">CLV beat</div><div class="tr-kv ' + (a.clv != null && a.clv >= 0.5 ? 'good' : '') + '">' + _trPct(a.clv) + '</div><div class="tr-kt">closed better than we took</div></div>'
-      + '<div class="tr-kpi"><div class="tr-kl">Units</div><div class="tr-kv ' + _trUC(a.units) + '">' + _trU(a.units) + '</div><div class="tr-kt">per bet at price</div></div>'
+      + '<div class="tr-kpi"><div class="tr-kl">Total Units</div><div class="tr-kv ' + _trUC(a.units) + '">' + _trU(a.units) + '</div><div class="tr-kt">' + roiSub + '</div></div>'
       + '</div></div>';
   }
   function _trVaultGameList(rows) {
@@ -52410,14 +52466,15 @@ window.VaultMarketProj = (function () {
       + '<div class="tr-tabbar">' + tabs + '</div>' + body + '</div></div>';
   }
   function _trHero(a, ctx) {
+    const roiTag = a.roiPct != null ? ((a.roiPct >= 0 ? '+' : '') + (a.roiPct * 100).toFixed(1) + '% ROI · ') : '';
     return '<div class="tr-hero">'
       + '<div class="tr-h-main"><div class="tr-h-rec">' + a.W + '–' + a.L + (a.push ? '–' + a.push : '') + '</div>'
       + '<div class="tr-h-sub">' + (a.n ? a.n.toLocaleString() + ' settled' : 'nothing settled yet')
       + (a.pend ? ' · ' + a.pend.toLocaleString() + ' pending' : '') + (ctx ? ' · ' + ctx : '') + '</div></div>'
       + '<div class="tr-h-kpis">'
       + '<div class="tr-kpi"><div class="tr-kl">Win rate</div><div class="tr-kv ' + (a.wr != null && a.wr >= (a.be != null ? a.be : betBE) ? 'good' : '') + '">' + _trPct(a.wr) + '</div><div class="tr-kt">need ' + Math.round((a.be != null ? a.be : betBE) * 100) + '% to profit</div></div>'
-      + '<div class="tr-kpi"><div class="tr-kl">Units</div><div class="tr-kv ' + _trUC(a.units) + '">' + _trU(a.units) + '</div><div class="tr-kt">'
-      + (a.unitsLbl ? a.unitsLbl : a.n && a.priced === a.n ? 'at the prices you took' : a.priced ? 'at your price where logged' : 'at your break-even') + '</div></div>'
+      + '<div class="tr-kpi"><div class="tr-kl">Total Units</div><div class="tr-kv ' + _trUC(a.units) + '">' + _trU(a.units) + '</div><div class="tr-kt">'
+      + roiTag + (a.unitsLbl ? a.unitsLbl : a.n && a.priced === a.n ? 'at price' : a.priced ? a.priced + ' priced' : 'at break-even') + '</div></div>'
       + (a.clvN ? '<div class="tr-kpi" title="Closing-line value: how often the market moved your way after you took the pick. Sharp bettors beat the close more often than not, even through losing weeks."><div class="tr-kl">Beat the close</div><div class="tr-kv ' + (a.clvBeat > 0.5 ? 'good' : a.clvBeat < 0.5 ? 'bad' : '') + '">' + _trPct(a.clvBeat) + '</div><div class="tr-kt">of ' + a.clvN + ' picks with a closing line</div></div>' : '')
       + '</div></div>';
   }
@@ -52710,9 +52767,9 @@ window.VaultMarketProj = (function () {
         gchips.push('<span class="tr-mk" title="How far Vault’s line diverged from the market number you took">' + p.diff + u + ' off market</span>'); }
       const gmeta = gchips.length ? '<div class="tr-pk-meta">' + gchips.join('') + '</div>' : '';
       return '<div class="tr-pk ' + (p.result ? ({ W: 'w', L: 'l', P: 'pend' })[p.result] : 'pend') + '">'
-        + '<div class="tr-pk-l"><span class="tr-gp-mk">' + (_GMKL[p.market] || p.market) + '</span><div class="tr-pk-nm"><b>' + p.label + '</b>' + px
-        + '<span>' + p.away + ' @ ' + p.home + ' · Wk ' + (p.week || '?') + '</span>' + gmeta + '</div></div>'
-        + '<div class="tr-pk-r">' + sc + res + '<button class="mp-gdel" data-k="' + p.k + '" title="Remove">✕</button></div></div>';
+        + '<div class="tr-pk-l"><span class="tr-gp-mk">' + _trEsc(_GMKL[p.market] || p.market) + '</span><div class="tr-pk-nm"><b>' + _trEsc(p.label) + '</b>' + px
+        + '<span>' + _trEsc(p.away) + ' @ ' + _trEsc(p.home) + ' · Wk ' + _trEsc(p.week || '?') + '</span>' + gmeta + '</div></div>'
+        + '<div class="tr-pk-r">' + sc + res + '<button class="mp-gdel" data-k="' + _trEsc(p.k) + '" title="Remove">✕</button></div></div>';
     }).join('');
     return '<div class="tr-gamesec"><div class="tr-gt">Game bets <span class="tr-gtn">· Vault’s leans you’re tracking</span></div>'
       + rec + '<div class="tr-listwrap">' + list + '</div></div>';
@@ -52741,10 +52798,10 @@ window.VaultMarketProj = (function () {
       } else {
         const list = rows.slice().sort((x, y) => (y.ts || 0) - (x.ts || 0)).map(p => {
           const res = p.res === 'W' ? '<span class="mp-res w">WON</span>' : p.res === 'L' ? '<span class="mp-res l">LOST</span>' : '<span class="mp-res pend">pending</span>';
-          const gl = p.grade ? '<span class="eb-grade ' + p.grade.toLowerCase() + '"><span class="eb-gside">' + (p.side === 'over' ? 'O' : 'U') + '</span>' + p.grade + '</span>' : '<span class="tr-nog">—</span>';
+          const gl = p.grade ? '<span class="eb-grade ' + p.grade.toLowerCase() + '"><span class="eb-gside">' + (p.side === 'over' ? 'O' : 'U') + '</span>' + _trEsc(p.grade) + '</span>' : '<span class="tr-nog">—</span>';
           // Matchup orientation (vs / @) when we captured it, else a neutral "vs".
-          const matchup = p.team ? (p.team + ' ' + (p.ha === 'away' ? '@' : 'vs') + ' ' + (p.opp || '')) : '';
-          const posTag = p.pos ? '<span class="tr-pk-pos">' + p.pos + '</span>' : '';
+          const matchup = p.team ? (_trEsc(p.team) + ' ' + (p.ha === 'away' ? '@' : 'vs') + ' ' + _trEsc(p.opp || '')) : '';
+          const posTag = p.pos ? '<span class="tr-pk-pos">' + _trEsc(p.pos) + '</span>' : '';
           // Context captured when the pick was tracked: Vault's edge, its own
           // projection vs the line, and the odds/book you took. Only rendered when
           // present, so older picks (logged before capture) just show less.
@@ -52752,17 +52809,17 @@ window.VaultMarketProj = (function () {
           if (p.vaultEV != null) chips.push('<span class="tr-mk ' + (p.vaultEV > 0 ? 'pos' : 'neg') + '" title="Vault’s edge on this pick when you tracked it">' + (p.vaultEV > 0 ? '+' : '') + p.vaultEV + '% edge</span>');
           if (p.proj != null) { const beats = p.line != null && (p.side === 'over' ? p.proj > p.line : p.proj < p.line);
             chips.push('<span class="tr-mk ' + (beats ? 'pos' : '') + '" title="Vault’s projection vs the ' + p.line + ' line">proj ' + p.proj + '</span>'); }
-          if (p.price != null) chips.push('<span class="tr-mk tr-mk-px" title="Best price when you tracked it' + (p.book ? ' · ' + p.book : '') + '">' + F().fmtOdds(p.price) + (p.book ? bookChip(p.book) : '') + '</span>');
+          if (p.price != null) chips.push('<span class="tr-mk tr-mk-px" title="Best price when you tracked it' + (p.book ? ' · ' + _trEsc(p.book) : '') + '">' + F().fmtOdds(p.price) + (p.book ? bookChip(p.book) : '') + '</span>');
           if (p.clv) chips.push(p.clv.kind === 'prob'
             ? '<span class="tr-mk ' + (p.clv.v > 0 ? 'pos' : p.clv.v < 0 ? 'neg' : '') + '" title="Closing-line value: the no-vig closing chance of your side minus what your price implied">' + (p.clv.v > 0 ? '+' : '') + p.clv.v + '% CLV</span>'
             : '<span class="tr-mk ' + (p.clv.v > 0 ? 'pos' : p.clv.v < 0 ? 'neg' : '') + '" title="The line closed at ' + p.clv.close + ', ' + Math.abs(p.clv.v) + ' ' + (p.clv.v >= 0 ? 'in your favour' : 'against you') + '">' + (p.clv.v > 0 ? '+' : '') + p.clv.v + ' line CLV</span>');
           const meta = chips.length ? '<div class="tr-pk-meta">' + chips.join('') + '</div>' : '';
           return '<div class="tr-pk ' + (p.res ? p.res.toLowerCase() : 'pend') + '">'
-            + '<div class="tr-pk-l">' + gl + '<div class="tr-pk-nm"><b>' + p.name + posTag + '</b>'
-            + '<span>' + (p.side === 'over' ? 'Over' : 'Under') + ' ' + p.line + ' ' + p.marketLabel + (matchup ? ' · ' + matchup : '') + ' · Wk ' + (p.week || '?') + '</span>'
+            + '<div class="tr-pk-l">' + gl + '<div class="tr-pk-nm"><b>' + _trEsc(p.name) + posTag + '</b>'
+            + '<span>' + (p.side === 'over' ? 'Over' : 'Under') + ' ' + _trEsc(p.line) + ' ' + _trEsc(p.marketLabel) + (matchup ? ' · ' + matchup : '') + ' · Wk ' + _trEsc(p.week || '?') + '</span>'
             + meta + '</div></div>'
-            + '<div class="tr-pk-r">' + (p.actual != null ? '<span class="tr-pk-act" title="Actual result">' + p.actual + '</span>' : '') + res
-            + '<button class="mp-del" data-k="' + p.k + '" title="Remove">✕</button></div></div>';
+            + '<div class="tr-pk-r">' + (p.actual != null ? '<span class="tr-pk-act" title="Actual result">' + _trEsc(p.actual) + '</span>' : '') + res
+            + '<button class="mp-del" data-k="' + _trEsc(p.k) + '" title="Remove">✕</button></div></div>';
         }).join('');
         const propsPart = all.length
           ? (_trHero(a) + _trChips() + _trBreak(a)
@@ -53216,6 +53273,7 @@ window.VaultMarketProj = (function () {
   // Featured detail: player header + prop switcher + game-log chart (persistent
   // panel). Chart + hit-rate windows load once history lands.
   function renderPropDetail(r, refresh) {
+    if (!r) return;
     // `refresh` re-renders whatever host this detail lives in after a state change
     // (watch/track toggle). Defaults to the Player Props board; the Prop Outlook
     // inline panel passes its own so it refreshes in place instead.
@@ -53411,7 +53469,8 @@ window.VaultMarketProj = (function () {
   // walk-forward against the no-vig market, the model's opinion earns 0 weight on
   // all three QB volume markets, and A/B pass-attempt picks went 9-14. Keep this
   // list identical to build_best_bets.mjs WEAK_MK and settle_bets.py WEAK_MK.
-  const WEAK_MK = { pass_yd: 1, pass_cmp: 1, pass_int: 1, rush_rec_yd: 1, pass_att: 1, rush_att: 1 };
+  // rush_yd joined after Week 16 audit (47.8%, -121.5u, log-loss skill -5.6%, z=-4.7, w_fit=0.0292).
+  const WEAK_MK = { pass_yd: 1, pass_cmp: 1, pass_int: 1, rush_rec_yd: 1, pass_att: 1, rush_att: 1, rush_yd: 1 };
   // Projection-vs-line blowout, as a standalone flag: purely |proj − line|/line,
   // so it does NOT depend on which side leads or the sign of the market-side EV.
   // That matters for VAULT-LED rows — the cache scores edgeCaution on the MARKET
@@ -54487,7 +54546,12 @@ window.VaultMarketProj = (function () {
 
   const isMobile = () => window.matchMedia('(max-width:700px)').matches;
   function selHTML(id, opts, cur) { return '<select id="' + id + '" class="bt-mkt">' + opts.map(o => '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>').join('') + '</select>'; }
-  function setView(v) { if (v === 'record' && !(window.VaultAdmin && VaultAdmin.is())) v = 'games'; view = v; render(); }
+  function setView(v) {
+    if ((v === 'record' || v === 'grades') && !(window.VaultAdmin && VaultAdmin.is())) v = 'games';
+    view = v;
+    try { window.dispatchEvent(new CustomEvent('vault-bet-view', { detail: view })); } catch (e) {}
+    render();
+  }
   function renderViewSel() {
     const w = document.getElementById('bt-viewseg');
     // Desktop switches views from the nav dropdown (Betting → Game Markets /
@@ -54912,15 +54976,39 @@ window.VaultMarketProj = (function () {
   }
   window.vaultRenderBlueprint = function () { const h = document.getElementById('bp-host'); if (h) renderBlueprint(h); };
 
-  // Public Record + Calculators are standalone pages (record.html /
-  // calculators.html: shareable, indexable, no sign-in) shown here in a frame
-  // with ?embed=1, so the page and the tab are one source. The frame reports its
-  // height (vaultEmbedH) and asks for view switches (vaultBetView) by message.
+  // Public Record + Calculators share single-source modules (vault-record.js /
+  // vault-calculators.js) with standalone record.html / calculators.html and mount
+  // natively here (no iframe height-shrink bugs, instant theme sync, deep-link prefill).
   const EMBED = { record: { src: 'record.html', title: 'Vault public betting record' }, calc: { src: 'calculators.html', title: 'Betting calculators' } };
+  let _calcApi = null, _recApi = null, _pendingCalc = null;
   function renderEmbed(v) {
     const host = document.getElementById('bt-v-' + v); if (!host) return;
+    if (v === 'calc') {
+      if (!_calcApi && window.VaultCalculators) {
+        host.innerHTML = '';
+        _calcApi = window.VaultCalculators.mount(host, { prefix: 'vcn' });
+      }
+      if (_calcApi) {
+        if (_pendingCalc) { _calcApi.open(_pendingCalc); _pendingCalc = null; }
+        return;
+      }
+    }
+    if (v === 'record') {
+      if (!_recApi && window.VaultRecord) {
+        host.innerHTML = '';
+        const base = (typeof NFLVERSE_BASE !== 'undefined' && NFLVERSE_BASE) ? NFLVERSE_BASE : 'data';
+        _recApi = window.VaultRecord.mount(host, { dataBase: base });
+      }
+      if (_recApi) return;
+    }
     if (!host.querySelector('iframe')) host.innerHTML = '<iframe class="bt-embed" src="' + EMBED[v].src + '?embed=1" title="' + EMBED[v].title + '" loading="lazy"></iframe>';
   }
+  window.vaultOpenCalc = function (payload) {
+    _pendingCalc = payload || null;
+    if (typeof showPage === 'function') showPage('betting');
+    setView('calc');
+    if (_calcApi && _pendingCalc) { _calcApi.open(_pendingCalc); _pendingCalc = null; }
+  };
   window.addEventListener('message', e => {
     if (e.origin !== location.origin || !e.data) return;
     const fr = [...document.querySelectorAll('#page-betting iframe.bt-embed')].find(f => f.contentWindow === e.source);
@@ -54945,6 +55033,8 @@ window.VaultMarketProj = (function () {
     Object.keys(EMBED).forEach(k => { const el = document.getElementById('bt-v-' + k); if (el) el.classList.toggle('on', view === k); });
     if (isEmb) {
       const ctl0 = document.getElementById('bt-controls'); if (ctl0) ctl0.style.display = 'none';
+      const cnt0 = document.getElementById('bt-count'); if (cnt0) cnt0.textContent = '';
+      const inf0 = document.getElementById('bt-infochip'); if (inf0) inf0.innerHTML = '';
       const tf0 = document.getElementById('bt-tftag'); if (tf0) { tf0.style.display = ''; tf0.textContent = view === 'record' ? 'PUBLIC RECORD' : 'CALCULATORS'; }
       renderViewSel(); renderBestBets(); renderEmbed(view);
       const note0 = document.getElementById('bt-note'); if (note0) note0.innerHTML = '';
@@ -54954,9 +55044,10 @@ window.VaultMarketProj = (function () {
     // filter chrome, so the shared market/pos/search bar only shows for Games.
     const hideCtl = isGr || view === 'props';
     const ctl = document.getElementById('bt-controls'); if (ctl) ctl.style.display = hideCtl ? 'none' : '';
+    if (isGr) { const cntG = document.getElementById('bt-count'); if (cntG) cntG.textContent = ''; }
     const tfEl = document.getElementById('bt-tftag');
     tfEl.style.display = isGr ? 'none' : '';
-    tfEl.textContent = isGr ? '' : (view === 'games' ? 'GAME MARKETS · ' + GM_TABS.find(t => t[0] === curGM)[1].toUpperCase()
+    tfEl.textContent = isGr ? '' : (view === 'games' ? ('GAME MARKETS' + (MODEL.week ? ' · WEEK ' + MODEL.week : ''))
       : 'WEEK ' + (MODEL.week || '') + ' · ' + (MODEL.hasLiveProps ? 'LIVE LINES' : 'PROJECTED'));
     renderViewSel();
     if (!hideCtl) { renderPosSeg(); renderMkts(); renderFilters(); }
@@ -55372,10 +55463,10 @@ window.VaultMarketProj = (function () {
 #page-betting .eb-bks-h{font-family:var(--bt-mono);font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--bt-muted);margin-bottom:10px}
 #page-betting .eb-bks-h .mut{color:var(--bt-faint)}
 #page-betting .eb-bks{display:flex;gap:7px;flex-wrap:wrap}
-/* Game drawer: every book on ONE row per side (equal-width, no wrap). */
-#page-betting .gb-bkside .eb-bks{flex-wrap:nowrap;gap:6px}
-#page-betting .gb-bkside .eb-bk{flex:1 1 0;min-width:0;padding:7px 6px}
-#page-betting .gb-bkside .eb-bk .bk{max-width:none}
+/* Game drawer: wrap sportsbooks cleanly into readable chips across all viewports. */
+#page-betting .gb-bkside .eb-bks{flex-wrap:wrap;gap:6px}
+#page-betting .gb-bkside .eb-bk{flex:0 0 auto;min-width:86px;padding:7px 9px}
+#page-betting .gb-bkside .eb-bk .bk{max-width:110px}
 #page-betting .gb-bkside .eb-bk .ln{font-family:var(--bt-mono);font-size:8.5px;letter-spacing:.04em;color:var(--bt-faint);margin-top:2px}
 #page-betting .eb-bk{min-width:82px;flex:0 0 auto;background:var(--bt-s1);border:1px solid var(--bt-border);border-radius:9px;padding:7px 10px;text-align:center}
 #page-betting .eb-bk .bk{font-family:var(--bt-mono);font-size:9.5px;color:var(--bt-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
@@ -55634,7 +55725,7 @@ window.VaultMarketProj = (function () {
   let GRADES = null, GRADES_PROMISE = null;
   // Filter state for the grades board. Persists while the tab stays mounted.
   const GR = { chip: 'all', pos: 'all', mkt: 'all', q: '', strength: 'all', conf: 'all',
-    min: 0, fades: 'all', sort: 'grade', group: 'player', more: true, info: false, _focus: false };
+    min: 0, fades: 'all', sort: 'grade', group: 'player', more: false, info: false, _focus: false };
   function loadGrades() {
     if (!GRADES_PROMISE) GRADES_PROMISE = fetch(`${GBASE}/market_grades.json`)
       .then(r => (r.ok ? r.json() : null)).catch(() => null);
@@ -55785,7 +55876,16 @@ window.VaultMarketProj = (function () {
 #page-betting .mg-row.mg-open{background:var(--bt-s2);box-shadow:inset 2px 0 0 var(--bt-accent2)}
 #page-betting .mg-ghd.mg-open{box-shadow:inset 2px 0 0 var(--bt-accent2)}
 #page-betting .mg-empty{padding:60px 20px;text-align:center;color:var(--bt-muted);font-size:13px}
-@media (max-width:820px){
+#page-betting .mg-stat{cursor:pointer;text-align:left;transition:border-color .15s ease,background .15s ease}
+#page-betting .mg-stat:hover{border-color:var(--bt-border3);background:var(--bt-s2)}
+#page-betting .mg-stat.on{border-color:var(--bt-accent2);background:color-mix(in srgb,var(--bt-accent2) 10%,var(--bt-s1))}
+#page-betting .mg-thead .s{cursor:pointer;user-select:none}
+#page-betting .mg-thead .s:hover,#page-betting .mg-thead .s.on{color:var(--bt-text)}
+#page-betting .mg-odds{flex-direction:column;align-items:flex-start;gap:2px;padding:6px 10px}
+#page-betting .mg-odds .top{display:flex;align-items:baseline;gap:6px;width:100%}
+#page-betting .mg-odds .sd{font-family:var(--bt-mono);font-size:10px;font-weight:800;color:var(--bt-muted)}
+#page-betting .mg-odds .bk{font-family:var(--bt-mono);font-size:9.5px;color:var(--bt-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media (max-width:1120px){
   #page-betting .mg-thead{display:none}
   #page-betting .mg-row{grid-template-columns:1.4fr 1fr;gap:10px 14px}
   #page-betting .mg-mu{grid-row:1;justify-self:end}
@@ -55797,7 +55897,7 @@ window.VaultMarketProj = (function () {
   function renderGrades() {
     injectGradesStyles();
     const host = document.getElementById('bt-v-grades'); if (!host) return;
-    if (GRADES === null && GRADES_PROMISE === null) {
+    if (GRADES === null) {
       host.innerHTML = '<div class="mg-empty"><span class="spinner md"></span><div style="margin-top:10px">Loading market grades…</div></div>';
       loadGrades().then(j => { GRADES = j || { grades: [], counts: {} }; if (view === 'grades') renderGrades(); });
       return;
@@ -55816,6 +55916,15 @@ window.VaultMarketProj = (function () {
     }
     const strengthOf = d => (d && d.indexOf('strong') >= 0) ? 'strong' : (d === 'no_edge' ? 'neutral' : 'lean');
     const confRank = { high: 3, medium: 2, low: 1 };
+
+    // Resolve true home/away matchup from MODEL.games so we never fabricate `@` or
+    // sort away/home alphabetically.
+    const teamSched = {};
+    ((MODEL && MODEL.games) || []).forEach(g => {
+      if (!g || !g.away || !g.home) return;
+      teamSched[g.away] = { away: g.away, home: g.home, isHome: false };
+      teamSched[g.home] = { away: g.away, home: g.home, isHome: true };
+    });
 
     // market options present in the feed
     const mkSeen = new Map();
@@ -55841,8 +55950,12 @@ window.VaultMarketProj = (function () {
     const sortVal = r => GR.sort === 'confidence' ? (confRank[r.confidence] * 1000 + r.grade)
       : GR.sort === 'grade' ? r.grade : ((r.pillars && r.pillars[GR.sort] != null) ? r.pillars[GR.sort] : 0);
 
-    // group (by player or by game)
-    const gameKey = r => [r.team, r.opp || '?'].sort().join(' @ ');
+    // group (by player or by real scheduled game)
+    const gameKey = r => {
+      const sc = teamSched[r.team] || teamSched[r.opp];
+      if (sc) return sc.away + ' @ ' + sc.home;
+      return [r.team, r.opp || '?'].sort().join(' vs ');
+    };
     const groups = new Map();
     list.forEach(r => { const k = GR.group === 'game' ? gameKey(r) : (r.pid || r.name); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
     const ordered = [...groups.entries()].map(([k, g]) => {
@@ -55859,16 +55972,19 @@ window.VaultMarketProj = (function () {
     const rowHtml = r => {
       const [dcls, dlab] = GR_DIR[r.direction] || ['hold', ''];
       const [ccls, clab] = GR_CONF[r.confidence] || ['low', 'Low'];
-      // build resolves the leaned side's best real price (r.price); fall back to raw sides.
-      const price = r.price != null ? r.price : (r.direction && r.direction.indexOf('under') >= 0 ? r.under : r.over);
+      const isUnder = r.direction && r.direction.indexOf('under') >= 0;
+      const sideTag = r.direction === 'no_edge' ? 'O' : (isUnder ? 'U' : 'O');
+      const price = r.price != null ? r.price : (isUnder ? r.under : r.over);
       const lineTxt = r.line == null ? '—' : (+r.line).toString();
       const hs = r.headshot ? ' data-hs="' + esc(r.headshot) + '"' : '';
+      const sc = teamSched[r.team];
+      const sep = sc ? (sc.isHome ? 'vs' : '@') : 'vs';
       return '<div class="mg-row" data-oname="' + esc(r.name) + '" data-opos="' + esc(r.pos) + '" data-omkt="' + esc(r.market) + '">'
         + '<div class="mg-pl"><div class="mg-ava bt-hs"' + hs + '>' + esc(grInit(r.name)) + '</div>'
         +   '<div style="min-width:0"><div class="n">' + esc(r.name) + '</div><div class="s">' + esc(r.pos) + ' · ' + esc(r.team) + '</div></div></div>'
-        + '<div class="mg-mu"><span>' + esc(r.team) + '</span> <span class="a">@</span> <span>' + esc(r.opp || '—') + '</span></div>'
+        + '<div class="mg-mu"><span>' + esc(r.team) + '</span> <span class="a">' + sep + '</span> <span>' + esc(r.opp || '—') + '</span></div>'
         + '<div class="mg-mk"><span class="m">' + esc(r.marketLabel || r.market) + '</span><span class="mg-tag ' + r.chip + '">' + r.chip + '</span></div>'
-        + '<div class="mg-odds"><span class="l">' + lineTxt + '</span><span class="p">' + (price == null ? '—' : sline(price)) + '</span></div>'
+        + '<div class="mg-odds"><div class="top"><span class="sd">' + sideTag + '</span><span class="l">' + lineTxt + '</span><span class="p">' + (price == null ? '—' : sline(price)) + '</span></div>' + (r.book ? '<div class="bk">' + esc(r.book) + '</div>' : '') + '</div>'
         + '<div class="mg-gr ' + dcls + '"><div class="top"><span class="num">' + r.grade + '</span><span class="dir">' + dlab + '</span></div>'
         +   '<div class="bar"><i style="width:' + r.grade + '%"></i></div></div>'
         + '<div class="mg-conf ' + ccls + '">' + clab + '</div>'
@@ -55880,9 +55996,10 @@ window.VaultMarketProj = (function () {
       const lead = g[0];
       let head;
       if (GR.group === 'game') {
-        const [a, b] = k.split(' @ ');
+        const isAt = k.indexOf(' @ ') >= 0;
+        const [a, b] = k.split(isAt ? ' @ ' : ' vs ');
         head = '<span class="badge" data-logo="' + esc(a) + '" title="' + esc(a) + '"></span>'
-          + '<span class="gvs"><span class="a">@</span></span>'
+          + '<span class="gvs">' + esc(a) + ' <span class="a">' + (isAt ? '@' : 'vs') + '</span> ' + esc(b) + '</span>'
           + '<span class="badge" data-logo="' + esc(b) + '" title="' + esc(b) + '"></span>';
       } else {
         head = '<span class="badge" data-logo="' + esc(lead.team) + '" title="' + esc(lead.team) + '"></span>'
@@ -55923,8 +56040,19 @@ window.VaultMarketProj = (function () {
     if (GR.q) pills.push(['q', '“' + GR.q + '”']);
     const pillHtml = pills.map(p => '<span class="mg-fpill">' + esc(p[1]) + ' <span class="x" data-mgclr="' + p[0] + '">✕</span></span>').join('');
 
+    const heroHtml =
+      '<div class="mg-hero">'
+      + '<p class="mg-blurb"><b>Prop Outlook</b> fuses Opportunity, Quality, Matchup, and Game Environment into a 0–100 rating without consulting the betting line — <span class="g">Good</span> spots highlight favorable setups and <span class="r">Fades</span> flag tough spots.</p>'
+      + '<div class="mg-stats">'
+      +   '<button type="button" class="mg-stat' + (GR.chip === 'all' && GR.strength === 'all' && GR.fades === 'all' ? ' on' : '') + '" data-mgkpi="all"><div class="k">Graded</div><div class="v">' + rows.length + '</div></button>'
+      +   '<button type="button" class="mg-stat good' + (GR.chip === 'good' ? ' on' : '') + '" data-mgkpi="good"><div class="k">Good spots</div><div class="v">' + (c.good != null ? c.good : rows.filter(r => r.chip === 'good').length) + '</div></button>'
+      +   '<button type="button" class="mg-stat strong' + (GR.strength === 'strong' ? ' on' : '') + '" data-mgkpi="strong"><div class="k">Strong</div><div class="v">' + (c.strong != null ? c.strong : rows.filter(r => strengthOf(r.direction) === 'strong').length) + '</div></button>'
+      +   '<button type="button" class="mg-stat fade' + (GR.fades === 'only' ? ' on' : '') + '" data-mgkpi="fade"><div class="k">Fades</div><div class="v">' + (c.fades != null ? c.fades : rows.filter(r => r.fade).length) + '</div></button>'
+      + '</div></div>';
+
     host.innerHTML =
-      '<div class="mg-controls' + (GR.more ? ' hasdrawer' : '') + '">'
+      heroHtml
+      + '<div class="mg-controls' + (GR.more ? ' hasdrawer' : '') + '">'
       +   selHTML('mg-mkt', mkOpts, GR.mkt)
       +   '<span class="bt-seg mg-chipseg">' + chipSeg + '</span>'
       +   '<span class="bt-seg mg-posseg">' + posSeg + '</span>'
@@ -55952,7 +56080,7 @@ window.VaultMarketProj = (function () {
       +     '<span class="mg-sortsel"><span class="lab">Sort</span><select id="mg-sort">' + sortOpts + '</select></span>'
       +   '</span>'
       + '</div>'
-      + '<div class="mg-thead"><div>Player</div><div>Team → Opp</div><div>Market</div><div>Odds</div><div>Grade</div><div>Confidence</div><div>Pillars</div></div>'
+      + '<div class="mg-thead"><div>Player</div><div>Matchup</div><div>Market</div><div>Odds</div><div class="s' + (GR.sort === 'grade' ? ' on' : '') + '" data-mgsort="grade">Grade' + (GR.sort === 'grade' ? ' ↓' : '') + '</div><div class="s' + (GR.sort === 'confidence' ? ' on' : '') + '" data-mgsort="confidence">Confidence' + (GR.sort === 'confidence' ? ' ↓' : '') + '</div><div class="s' + (GR.sort === 'opportunity' ? ' on' : '') + '" data-mgsort="opportunity">Pillars' + (GR.sort === 'opportunity' ? ' ↓' : '') + '</div></div>'
       + (ordered.length ? ordered.map(grpHtml).join('') : '<div class="mg-empty">No grades match these filters.</div>');
 
     // hydrate real team logos + player photos
@@ -55997,6 +56125,15 @@ window.VaultMarketProj = (function () {
 
     // ── wire ──
     const rerender = () => renderGrades();
+    host.querySelectorAll('[data-mgkpi]').forEach(b => b.onclick = () => {
+      const k = b.getAttribute('data-mgkpi');
+      if (k === 'all') { GR.chip = 'all'; GR.strength = 'all'; GR.fades = 'all'; }
+      else if (k === 'good') { GR.chip = GR.chip === 'good' ? 'all' : 'good'; }
+      else if (k === 'strong') { GR.strength = GR.strength === 'strong' ? 'all' : 'strong'; }
+      else if (k === 'fade') { GR.fades = GR.fades === 'only' ? 'all' : 'only'; }
+      rerender();
+    });
+    host.querySelectorAll('[data-mgsort]').forEach(b => b.onclick = () => { GR.sort = b.getAttribute('data-mgsort'); rerender(); });
     host.querySelectorAll('[data-mgpos]').forEach(b => b.onclick = () => { GR.pos = b.getAttribute('data-mgpos'); rerender(); });
     host.querySelectorAll('[data-mgchip]').forEach(b => b.onclick = () => { GR.chip = b.getAttribute('data-mgchip'); rerender(); });
     host.querySelectorAll('[data-mgstr]').forEach(b => b.onclick = () => { GR.strength = b.getAttribute('data-mgstr'); rerender(); });
@@ -56054,8 +56191,9 @@ window.VaultMarketProj = (function () {
      re-render immediately. */
   window.vaultBettingView = function (v) {
     if (v !== 'games' && v !== 'props' && v !== 'grades' && v !== 'record' && v !== 'calc') return;
-    if (v === 'record' && !(window.VaultAdmin && VaultAdmin.is())) v = 'games';
+    if ((v === 'record' || v === 'grades') && !(window.VaultAdmin && VaultAdmin.is())) v = 'games';
     view = v;
+    try { window.dispatchEvent(new CustomEvent('vault-bet-view', { detail: view })); } catch (e) {}
     if (BOOTED) { try { setView(v); } catch (e) {} }
   };
 })();
@@ -62507,6 +62645,8 @@ function vpLpSkip(){
 }
 </script>
 <script src="/football-sidebar.js?v=9"></script>
+<script src="/vault-calculators.js?v=20261230a"></script>
+<script src="/vault-record.js?v=20261230a"></script>
 <script src="/auth/vault-product-menu.js?v=14" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */

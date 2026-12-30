@@ -16,6 +16,8 @@ const r = await build({
 });
 const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 const html = `<meta charset="utf-8">
+<script src="/auth/vault-admin.js"></script><script>VaultAdmin.requireAdmin()</script>
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vault Track Record</title>
 <style>html,body{margin:0;background:#1a1a1a;color-scheme:dark}body{-webkit-font-smoothing:antialiased}*{box-sizing:border-box}</style>
