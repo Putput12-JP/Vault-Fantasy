@@ -79,13 +79,11 @@ _PICKVALS = {}          # "sea|pid" -> {"nm","pos","n","sumov","minov"}
 
 # ---- what we ingest ------------------------------------------------------
 REDRAFT_TYPE = 0                                  # league.settings.type: 0 redraft, 1 keeper, 2 dynasty
-SEASONS = {"2023", "2024", "2025"}                # completed seasons we keep
-# 2025 is last season — the most relevant board to a 2026 drafter — so the crawl is
-# ordered to reach it first. Sleeper league_ids are time-ordered, so seeding the
-# frontier newest-first lands on 2026 leagues, whose `previous_league_id` IS the
-# 2025 instance; those parents jump a priority queue so chains resolve immediately
-# instead of queueing behind 14k seed ids (that ordering is why run #1 was all 2024).
-SEASON_RANK = {"2025": 0, "2024": 1, "2023": 2}
+SEASONS = {"2023", "2024", "2025", "2026"}        # completed seasons we keep
+# Most recent completed season first — Sleeper league_ids are time-ordered, so
+# seeding the frontier newest-first lands on current leagues whose
+# `previous_league_id` chains back to prior completed seasons.
+SEASON_RANK = {"2026": 0, "2025": 1, "2024": 2, "2023": 3}
 OPENING_LEN = 4                                   # picks in an "opening" sequence
 TEAMS_MIN, TEAMS_MAX = 8, 16
 STARTUP_MIN_ROUNDS = 10                           # a real full draft (skip 3-round keeper drafts etc.)

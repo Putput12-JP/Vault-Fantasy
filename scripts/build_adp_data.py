@@ -36,14 +36,15 @@ API_BASE = "https://api.fantasycalc.com/values/current"
 # Frontend format key -> (display label, isDynasty, numQbs, ppr, output basename)
 # These map to the existing 6 buttons in the Vault frontend, so no changes needed there.
 FORMATS = {
-    'standard':  ('Standard',        False, 1, 0,   'standard'),
-    'ppr':       ('PPR',             False, 1, 1,   'ppr'),
-    'halfppr':   ('Half-PPR',        False, 1, 0.5, 'halfppr'),
-    'superflex': ('Superflex / 2QB', False, 2, 1,   'superflex'),
-    'dynasty':   ('Dynasty Startup', True,  1, 1,   'dynasty'),
+    'standard':   ('Standard',                False, 1, 0,   'standard'),
+    'ppr':        ('PPR',                     False, 1, 1,   'ppr'),
+    'halfppr':    ('Half-PPR',                False, 1, 0.5, 'halfppr'),
+    'superflex':  ('Redraft Superflex / 2QB', False, 2, 1,   'superflex'),
+    'dynasty':    ('Dynasty Startup (1QB)',   True,  1, 1,   'dynasty'),
+    'dynasty_sf': ('Dynasty Startup (SF)',    True,  2, 1,   'dynasty_sf'),
     # FantasyCalc's "dynasty" already factors rookies into the same set.
     # For dynasty rookie-only view, we filter from the dynasty SF list to keep only rookies (years_of_experience == 0).
-    'rookie':    ('Dynasty Rookie',  True,  2, 1,   'rookie'),
+    'rookie':     ('Dynasty Rookie',          True,  2, 1,   'rookie'),
 }
 
 TEAM_SIZES = [8, 10, 12, 14]
@@ -237,14 +238,22 @@ def enrich_ffc(transformed, format_key, teams):
 # so half-PPR reuses the PPR draft pool.
 ESPN_API = ("https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/"
             "seasons/{year}/segments/0/leaguedefaults/{league}?view=kona_player_info")
-ESPN_FMT = {'standard': 1, 'ppr': 3, 'halfppr': 3}
+# format_key -> (espn_league_default_id, draftRanksByRankType key)
+ESPN_FMT = {
+    'standard':  (1, 'STANDARD'),
+    'ppr':       (3, 'PPR'),
+    'halfppr':   (3, 'PPR'),
+    'superflex': (3, 'SUPERFLEX'),
+}
 
 
-def fetch_espn(league_id, year, timeout=60):
+def fetch_espn(league_id, year, rank_type='PPR', timeout=60):
     url = ESPN_API.format(year=year, league=league_id)
     print(f"  GET {url}", flush=True)
+    # Sort by ESPN draft ranks so we always pull the top 400 fantasy-relevant
+    # players even when ESPN resets averageDraftPosition to 170.0 post-draft.
     filt = json.dumps({'players': {'limit': 400,
-                                   'sortAdp': {'sortPriority': 1, 'sortAsc': True}}})
+                                   'sortDraftRanks': {'sortPriority': 1, 'sortAsc': True, 'value': rank_type}}})
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT,
                                                'x-fantasy-filter': filt,
                                                'Accept': 'application/json'})
@@ -252,37 +261,61 @@ def fetch_espn(league_id, year, timeout=60):
         return json.loads(resp.read().decode('utf-8'))
 
 
-_espn_cache = {}  # league_id -> name index (ESPN ADP is team-count independent)
+_espn_cache = {}  # (league_id, rank_type) -> (name_index, mode_label)
+
+
+ESPN_SENTINEL_ADP = 169.95  # ESPN resets averageDraftPosition to 170.0 outside draft season
+ESPN_MIN_VALID_PLAYERS = 50
 
 
 def enrich_espn(transformed, format_key):
-    """Merge ESPN live draft ADP into a redraft file. Adds adpEspn (fractional
-    overall pick) per matched player. Returns match count (0 = skipped)."""
-    league = ESPN_FMT.get(format_key)
-    if not league:
+    """Merge ESPN live draft ADP (or official ESPN draft rank when ESPN resets
+    averageDraftPosition to 170.0 outside draft season) into redraft files.
+    Adds adpEspn per matched player. Returns match count (0 = skipped)."""
+    spec = ESPN_FMT.get(format_key)
+    if not spec:
         return 0
-    idx = _espn_cache.get(league)
-    if idx is None:
+    league, rank_type = spec
+    cached = _espn_cache.get(spec)
+    if cached is None:
         year = datetime.date.today().year
-        data = None
-        for y in (year, year - 1):  # current season, fall back to last
+        idx = {}
+        mode = 'live draft ADP'
+        for y in (year, year - 1):  # current season, fall back to last if empty
             try:
-                d = fetch_espn(league, y)
-                if d.get('players'):
-                    data = d
+                d = fetch_espn(league, y, rank_type=rank_type)
+                players = (d or {}).get('players') or []
+                live_adp = {}
+                draft_rk = {}
+                for entry in players:
+                    pl = entry.get('player') or {}
+                    name = (pl.get('fullName') or '').strip()
+                    if not name:
+                        continue
+                    k = normalize_name(name)
+                    adp = (pl.get('ownership') or {}).get('averageDraftPosition')
+                    if adp and 0 < adp < ESPN_SENTINEL_ADP:
+                        if k not in live_adp or adp < live_adp[k]:
+                            live_adp[k] = float(adp)
+                    rk = ((pl.get('draftRanksByRankType') or {}).get(rank_type) or {}).get('rank')
+                    if rk and 0 < rk < 500:
+                        if k not in draft_rk or rk < draft_rk[k]:
+                            draft_rk[k] = float(rk)
+                if len(live_adp) >= ESPN_MIN_VALID_PLAYERS and rank_type != 'SUPERFLEX':
+                    idx = live_adp
+                    mode = f'live draft ADP ({y})'
+                    break
+                if len(draft_rk) >= ESPN_MIN_VALID_PLAYERS:
+                    idx = draft_rk
+                    mode = f'ESPN {rank_type} draft ranks ({y})'
                     break
             except Exception as e:
                 print(f"  → ESPN league {league} {y} err: {e}", file=sys.stderr, flush=True)
-        if not data:
+        if not idx:
             return 0
-        idx = {}
-        for entry in data['players']:
-            pl = entry.get('player') or {}
-            adp = (pl.get('ownership') or {}).get('averageDraftPosition')
-            name = (pl.get('fullName') or '').strip()
-            if name and adp:
-                idx[normalize_name(name)] = adp
-        _espn_cache[league] = idx
+        cached = (idx, mode)
+        _espn_cache[spec] = cached
+    idx, mode = cached
     matched = 0
     for p in transformed['players']:
         adp = idx.get(normalize_name(p['name']))
@@ -290,7 +323,7 @@ def enrich_espn(transformed, format_key):
             continue
         p['adpEspn'] = round(adp, 1)
         matched += 1
-    transformed['adp_espn_source'] = f"espn.com fantasy · live draft ADP · {len(idx)} players"
+    transformed['adp_espn_source'] = f"espn.com fantasy · {mode} · {len(idx)} players"
     return matched
 
 

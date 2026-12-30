@@ -70,7 +70,9 @@ USER_AGENT = "Vault-Fantasy/1.0 (+https://putput12-jp.github.io/Vault-Fantasy)"
 
 # ---- seed / crawl config -------------------------------------------------
 DEFAULT_SEED = "972151901896687616"          # Sleeper user "Putput"
-SEASONS = ["2024", "2025", "2026"]            # seasons to look for startups in
+# Rolling 4-season window ending next calendar year so new-year startups (e.g. 2027) are picked up automatically.
+_CUR_YEAR = dt.date.today().year
+SEASONS = [str(y) for y in range(_CUR_YEAR - 2, _CUR_YEAR + 2)]
 DYNASTY_TYPE = 2                              # league.settings.type: 0 redraft,1 keeper,2 dynasty
 REDRAFT_TYPE = 0
 
@@ -464,13 +466,19 @@ def compute_adp(corpus, mode, fmt, meta):
             continue
         if not is_eligible(pid, meta):
             continue
-        arr.sort()
-        mean = sum(arr) / n
-        var = sum((x - mean) ** 2 for x in arr) / n
         # live DB wins over the pick's frozen snapshot (a player traded since the
         # draft should read with his current team); fall back if the DB is thin.
         live = meta.get(pid, {})
         stale = players.get(pid, {})
+        exp = live.get("exp") if live.get("exp") is not None else stale.get("exp")
+        # Rookie boards are classified by draft round count (2-7 rounds), which also
+        # catches short dynasty supplemental/orphan drafts containing veterans. Gate
+        # rookie output strictly to incoming rookies (years_exp == 0).
+        if mode == "rookie" and exp != 0:
+            continue
+        arr.sort()
+        mean = sum(arr) / n
+        var = sum((x - mean) ** 2 for x in arr) / n
         name = live.get("n") or stale.get("n") or pid
         row = {
             "name": name,
