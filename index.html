@@ -5751,7 +5751,7 @@ function pgsOpen(name, pos, team){
     <!-- hero -->
     <div class="adp-hero">
       <h2>ADP Explorer</h2>
-      <p>FantasyCalc market data, updated daily.</p>
+      <p>Real Sleeper drafts, Fantasy Football Calculator, ESPN, and FantasyCalc market data — updated daily with 160-day history.</p>
     </div>
 
     <!-- Sleeper real-draft corpus: live-pool headline + connectivity funnel (Users → Leagues → Drafts → Picks) -->
@@ -5804,12 +5804,13 @@ function pgsOpen(name, pos, team){
           <select class="adp-sel" id="adp-sel-type" onchange="adpSelChange()">
             <optgroup label="Dynasty">
               <option value="dynasty">Dynasty, 1QB</option>
-              <option value="superflex">Dynasty, Superflex</option>
+              <option value="dynasty_sf">Dynasty, Superflex</option>
             </optgroup>
             <optgroup label="Redraft">
-              <option value="halfppr">Redraft, ½ PPR</option>
               <option value="ppr" selected>Redraft, Full PPR</option>
+              <option value="halfppr">Redraft, ½ PPR</option>
               <option value="standard">Redraft, Standard</option>
+              <option value="superflex">Redraft, Superflex</option>
             </optgroup>
             <optgroup label="Rookie">
               <option value="rookie">Rookie Draft</option>
@@ -5852,20 +5853,22 @@ function pgsOpen(name, pos, team){
             <button data-order="ffc" id="adp-order-ffc" onclick="adpSetOrder('ffc')" title="Real draft ADP from thousands of live drafts (Fantasy Football Calculator) — matches the Draft Vault board">FFC</button>
             <button data-order="fc" onclick="adpSetOrder('fc')" title="FantasyCalc — market value rank from real Sleeper/MFL/Fleaflicker trades">FC</button>
             <button data-order="espn" id="adp-order-espn" onclick="adpSetOrder('espn')" title="ESPN live draft ADP — where players actually go in ESPN drafts">ESPN</button>
-            <button class="on" data-order="sl" id="adp-order-sl" onclick="adpSetOrder('sl')" title="Real ADP aggregated from thousands of live Sleeper drafts (dynasty + redraft)">Sleeper</button>
+            <button class="on" data-order="sl" id="adp-order-sl" onclick="adpSetOrder('sl')" title="Real ADP aggregated from thousands of live Sleeper drafts (dynasty + redraft + rookie)">Sleeper</button>
             <button data-order="my" id="adp-order-my" onclick="adpSetOrder('my')" title="Your imported My Rankings order">Mine</button>
           </div>
         </div>
       </div>
-      <div class="adp-board-controls">
-        <div class="adp-seg-group">
-          <span class="adp-seg-label">Order</span>
-          <div class="adp-seg" role="tablist" title="ADP: lay the board out by current draft position. Movers: biggest risers first for the selected change window.">
-            <button class="on" data-bdsort="adp" onclick="adpBoardSort('adp')">ADP</button>
-            <button data-bdsort="mover" onclick="adpBoardSort('mover')">Movers</button>
+      <div class="adp-viewbar-right">
+        <div class="adp-board-controls">
+          <div class="adp-seg-group">
+            <span class="adp-seg-label">Order</span>
+            <div class="adp-seg" role="tablist" title="ADP: lay the board out by current draft position. Movers: biggest risers first for the selected change window.">
+              <button class="on" data-bdsort="adp" onclick="adpBoardSort('adp')">ADP</button>
+              <button data-bdsort="mover" onclick="adpBoardSort('mover')">Movers</button>
+            </div>
           </div>
         </div>
-        <div class="adp-poschips" id="adp-poschips">
+        <div class="adp-poschips" id="adp-poschips" aria-label="Filter by position">
           <button data-pos="QB" onclick="adpBoardPos('QB')">QB</button>
           <button data-pos="RB" onclick="adpBoardPos('RB')">RB</button>
           <button data-pos="WR" onclick="adpBoardPos('WR')">WR</button>
@@ -5875,7 +5878,7 @@ function pgsOpen(name, pos, team){
     </div>
 
     <!-- draft type label + table -->
-    <div class="adp-draft-type">VIEWING <b id="adp-draft-type-label">12-team · Dynasty 1QB</b><span id="adp-live-badge" class="adp-live-badge" style="display:none"><span class="adp-live-dot"></span>LIVE DRAFT · drafted players dimmed</span></div>
+    <div class="adp-draft-type">VIEWING <b id="adp-draft-type-label">12-team · Redraft, Full PPR</b><span id="adp-live-badge" class="adp-live-badge" style="display:none"><span class="adp-live-dot"></span>LIVE DRAFT · drafted players dimmed</span></div>
     <div class="adp-board-note" id="adp-list-note"></div>
     <div class="adp-table-wrap">
       <table class="adp-tbl">
@@ -5884,12 +5887,14 @@ function pgsOpen(name, pos, team){
             <th class="r" data-sort="adp" id="adp-th-rk" onclick="adpSortPrimary()">RK ↕</th>
             <th data-sort="name" onclick="adpSetSort('name')">PLAYER ↕</th>
             <th class="r" data-sort="posrk" onclick="adpSetSort('posrk')">POSRK ↕</th>
-            <th class="r sorted" data-sort="adp" id="adp-th-adp" onclick="adpSetSort(_adpSource==='ffc'?'ffcadp':_adpSource==='espn'?'espnadp':_adpSource==='sl'?'sladp':_adpSource==='my'?'myrank':'adp')"><span id="adp-th-adp-lbl">FC ADP</span> ↕</th>
-            <th class="r" data-sort="trend" id="adp-th-change" onclick="adpSetSort('trend')">30D ↕</th>
+            <th class="r sorted" data-sort="sladp" id="adp-th-adp" onclick="adpSetSort(_adpSource==='ffc'?'ffcadp':_adpSource==='espn'?'espnadp':_adpSource==='sl'?'sladp':_adpSource==='my'?'myrank':'adp')"><span id="adp-th-adp-lbl">SLEEPER ADP</span> ↕</th>
+            <th class="r adp-col-spread" title="Difference between active ADP source and FantasyCalc market rank (+ means discount / goes later than value)">VS MKT</th>
+            <th class="r adp-col-spark" title="Sleeper real-draft ADP trajectory over up to 160 days (higher = drafted earlier)">HISTORY</th>
+            <th class="r" data-sort="trend" id="adp-th-change" onclick="adpSetSort('trend')">14D ↕</th>
           </tr>
         </thead>
         <tbody id="adp-tbody">
-          <tr><td colspan="5" class="adp-empty">Select a format to load ADP data.</td></tr>
+          <tr><td colspan="7" class="adp-empty">Select a format to load ADP data.</td></tr>
         </tbody>
       </table>
     </div>
@@ -13501,6 +13506,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T10:35', tag:'New', title:'ADP Explorer 160-day history sparklines, Redraft Superflex & Redraft Strategy Slot Optimizer', items:['ADP Explorer now adds Redraft Superflex alongside Dynasty Superflex (backed by 13,000+ real Sleeper Redraft SF drafts), 160-day Sleeper ADP history sparklines in every row, a VS MKT column spotting Sleeper discounts and reaches against market value, pick range volatility (±σ) tooltips, and position filter chips (QB / RB / WR / TE) in both List and Box views.','Cleaned 380 veterans out of the Sleeper Rookie Draft ADP board so it shows 100% incoming rookies, filtered out ESPN’s placeholder 170.0 undrafted ADP values that were skewing top-10 players, fixed initial Sleeper sort order, and rolled the Sleeper ADP and Redraft Strategy crawlers forward for 2026/2027 seasons.','Redraft Strategy adds an interactive Best Build by Draft Slot optimizer across 8-, 10-, 12-, 14-, and 16-team leagues (tap any 1.01–1.16 pick to see its playoff rate and top-performing build), adds a Standard scoring toggle, adds a 2026 / 2025 / 2024 season picker to the Sleeper League Decoder, and fixes Light-mode contrast on the heatmap and strategy bars.'] },
   { ts:'2026-12-30T05:20', tag:'Improved', title:'Game Markets, Sharp Betting Calculators, Unified Public Record & Prop Outlook refresh', items:['Game Markets now shows live open-to-current line movement (Steam, Sharp, and RLM tags), dome, wind, and rest-advantage chips, NFL key-number badges (3, 6, 7, 10, 14), and a one-click Calc button to send any game straight into the calculators.','Fixed Away Moneyline win percentages on Game Plays, aligned the Model vs. Market card and Biggest Gap sort with the live game model, fixed the 18-sportsbook Compare Books drawer so every book wraps cleanly without crushing on phones, and synced exchange fee-adjusted best-price highlights.','Rebuilt Betting Calculators natively inside the app (no iframe scroll glitches) with 7 tabbed sharp tools: Power / Multiplicative / Additive / Worst-Case No-Vig + Sharp-to-Soft EV, EV & Kelly sizing, 2-Way Arbitrage & Live Hedge, Bonus Bet (SNR) & Profit Boost, Correlated Parlay, Power & Flex Pick’em (PrizePicks & Underdog), CLV, and a 5-way Odds Converter with iPhone-friendly +/− sign toggles.','Unified Public Record, Track Record, and in-app Vault Record onto one scoring engine — always showing Total Units and ROI% separately, adding a cumulative P&L equity chart and filters, fixing 196 Week 1–2 anchor flips and 2,051 opposite-side CLV records on Track Record, and capping Rushing Yards props at Grade C after the 16-week audit.','Upgraded Prop Outlook with clickable summary filter cards, real home/away matchups, sportsbook and Over/Under labels on odds pills, sortable headers, cleaner laptop responsiveness, and synced sidebar highlights across every Betting view.'] },
   { ts:'2026-12-29T20:15', tag:'Improved', title:'NFL Game & Player Prop model upgrades + Action Network multi-book odds', items:['Added live two-way NFL player prop odds from 8 major sportsbooks via Action Network (DraftKings, FanDuel, BetMGM, Caesars, bet365, BetRivers, Fanatics, and theScore Bet) — bringing over 4,000 fresh sportsbook quotes and live Anytime TD lines onto the Week 17 board.','Aligned NFL player prop anchoring with Sharp Money: tight, liquid exchange prices (Novig and Kalshi) and Pinnacle now anchor prop grades ahead of recreational books, with automatic line-shift conversion when strikes differ.','Upgraded the NFL Player Prop model through Week 16: added full modeled projections for Rush + Rec Yards and Pass + Rush Yards, fixed Receiving TD efficiency shrinkage, added snap-share trend adjustments for Rush Attempts, and synced projection bias corrections identically across the Props board and Best Bets.','Upgraded the NFL Game model through Week 16 with walk-forward validated rest differential (bye and short-week edges), dome vs. outdoor wind totals adjustments, and nflverse team EPA-blended scoring ratings — lowering historical totals error and lifting O/U accuracy.'] },
   { ts:'2026-12-29T19:00', tag:'New', title:'NFL Player Props redesign (NBA table style), updated nflverse data & Betting fixes', items:['NFL Player Props now matches the Vault NBA Player Props layout: underlined stat tabs, a horizontal game strip grouped by day with spreads and totals, one compact toolbar for Sort, Side, Position, Presets, player search (/ shortcut), Watching, Track Record, and Filters, plus a 5-cell summary bar at the bottom.','Each prop row now includes circular player headshots with team logo badges, Last 10 mini game-log sparkbars, segmented Win % bars, per-market Opponent Defense ranks from nflverse, and color-coded L5 / L10 / L20 / SZN hit-rate pills — all fitting cleanly on desktop without awkward side-to-side scrolling, with 4-row stacked cards on phones.','Updated the nflverse data pipeline to pull consolidated 2026 Next Gen Stats, team defense ranks by stat, and roster headshots, while purging 80 expired props and syncing the feed to the live Week 17 slate (restoring 609 live grades on Prop Outlook).','Fixed hit-rate tracking for Pass + Rush Yds, Rush + Rec Yds, and Anytime TD, excluded exact pushes from Over win rates, sorted merged box-score weeks chronologically, fixed live theme switching on embedded Public Record and Calculators pages, and fixed local data loading CORS errors.'] },
@@ -56295,7 +56301,7 @@ window.VaultMarketProj = (function () {
 .adp-tbl thead th.sorted{color:var(--accent2)}
 .adp-tbl thead th.r{text-align:right}
 .adp-tbl tbody tr{border-bottom:1px solid var(--border);transition:background .1s}
-.adp-tbl tbody tr:hover td{background:rgba(255,255,255,.03)}
+.adp-tbl tbody tr:hover td{background:color-mix(in srgb,var(--text) 4%,transparent)}
 .adp-tbl tbody td{padding:10px 10px;vertical-align:middle}
 .adp-tbl tbody td.r{text-align:right;font-family:var(--font-mono);color:var(--text2)}
 .adp-rk{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--muted);width:32px}
@@ -56315,6 +56321,12 @@ window.VaultMarketProj = (function () {
 .adp-trend.up{color:var(--rb)}
 .adp-trend.dn{color:var(--red)}
 .adp-trend.flat{color:var(--muted)}
+.adp-sd{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.adp-spread{display:inline-block;font-family:var(--font-mono);font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:6px;white-space:nowrap}
+.adp-spread.val{color:var(--rb);background:color-mix(in srgb,var(--rb) 13%,transparent)}
+.adp-spread.rch{color:var(--red2,var(--red));background:color-mix(in srgb,var(--red) 12%,transparent)}
+.adp-spread.neu{color:var(--muted);background:var(--s2)}
+.adp-spark{display:inline-block;vertical-align:middle;overflow:visible}
 .adp-empty{text-align:center;padding:60px 20px;color:var(--muted);font-size:13px}
 .adp-loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:60px;color:var(--muted);font-family:var(--font-mono);font-size:12px}
 @keyframes adp-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -56323,6 +56335,7 @@ window.VaultMarketProj = (function () {
 /* ── view / range / order controls ── */
 .adp-viewbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:4px 2px 12px}
 .adp-viewbar-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.adp-viewbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .adp-seg-group{display:flex;align-items:center;gap:8px}
 .adp-seg-label{font-family:var(--font-mono);font-size:9px;font-weight:700;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
 /* ADP's pill-radius box + accent fill → the shared .vseg (vault-ds.css §20). */
@@ -56334,7 +56347,7 @@ window.VaultMarketProj = (function () {
 .adp-poschips button[data-pos="RB"].on{background:rgba(61,204,122,.15);border-color:var(--rb);color:var(--rb)}
 .adp-poschips button[data-pos="WR"].on{background:rgba(123,208,255,.15);border-color:var(--wr);color:var(--wr)}
 .adp-poschips button[data-pos="TE"].on{background:rgba(245,200,66,.15);border-color:var(--te);color:var(--te)}
-/* board-only controls hidden until Box view is active */
+/* board-only Order toggle hidden until Box view is active (position chips stay visible in both List and Box) */
 .adp-board-controls{display:none}
 .adp-viewbar.board-active .adp-board-controls{display:flex}
 
@@ -56400,6 +56413,7 @@ window.VaultMarketProj = (function () {
   .adp-tbl thead th,.adp-tbl tbody td{padding:8px 6px}
   .adp-pl-name{font-size:13px}
   .adp-controls{gap:7px}
+  .adp-col-spread,.adp-col-spark{display:none}
 }
 
 /* Intel bar: liquid-glass strip instead of a flat slab. color-mix over theme
@@ -56493,9 +56507,9 @@ window.VaultMarketProj = (function () {
 'use strict';
 
 /* ── state ── */
-let _adpScoring = 'ppr';     // dynasty|superflex|halfppr|ppr|standard|rookie — unconnected default is Redraft Full PPR
+let _adpScoring = 'ppr';     // dynasty|dynasty_sf|halfppr|ppr|standard|superflex|rookie — unconnected default is Redraft Full PPR
 let _adpTeams   = 12;
-let _adpSort    = 'adp';
+let _adpSort    = 'sladp';
 let _adpSortDir = 1;
 let _adpSearch  = '';
 let _adpData    = [];
@@ -56508,7 +56522,8 @@ let _adpFlashDeltas = false; // transient: pulse the board's change badges on th
 let _adpSource  = 'sl';    // fc (FantasyCalc value-rank) | ffc (real ADP) | espn (ESPN ADP) | sl (Sleeper real-draft ADP) | my (My Rankings) — unconnected default is Sleeper
 let _adpSourceUserSet = false; // true once the user clicks a source button — stops the live-draft platform default from overriding their choice
 let _adpScoringUserSet = false; // true once the user picks a format — stops the league-based Superflex default from overriding it
-let _adpBoardPos= '';      // '' | QB | RB | WR | TE  (board highlight)
+let _adpBoardPos= '';      // '' | QB | RB | WR | TE  (list filter + board highlight)
+const _adpValidEspn = v => v != null && Number.isFinite(+v) && +v > 0 && +v < 500;
 
 // K / team-defense / IDP appear in the ADP tool only when the connected league
 // actually starts them; skill positions (QB/RB/WR/TE) always show. No league info
@@ -56743,39 +56758,85 @@ function _adpFile(scoring, teams) {
   return `data/adp_${scoring}_${teams}team.json`;
 }
 
-/* ── Sleeper real-draft ADP overlay ──
-   Aggregated from real Sleeper dynasty startup drafts (scripts/build_sleeper_adp.py).
-   Dynasty-only (the inverse of FFC/ESPN which are redraft-only): superflex→sf,
-   dynasty→1qb, everything else has no Sleeper overlay. Merged onto the shared rows
-   as p.adpSleeper so it behaves like any other source. */
+/* ── Sleeper real-draft ADP overlay + 160-day history sparklines ── */
 let _adpSleeperCache = {};
+let _adpSleeperHistCache = {};
+let _adpSleeperHistLoading = {};
 let _adpSleeperExtra = [];   // Sleeper players outside the main file's universe (source='sl' only)
 function _adpSleeperKey() {
-  // The Explorer's 'superflex'/'dynasty' options are both DYNASTY; ppr/half/standard are REDRAFT.
-  if (_adpScoring === 'dynasty')   return 'dynasty_1qb';
-  if (_adpScoring === 'superflex') return 'dynasty_sf';
+  if (_adpScoring === 'dynasty')    return 'dynasty_1qb';
+  if (_adpScoring === 'dynasty_sf') return 'dynasty_sf';
+  if (_adpScoring === 'superflex')  return 'redraft_sf';
   if (_adpScoring === 'ppr' || _adpScoring === 'halfppr' || _adpScoring === 'standard') return 'redraft_1qb';
-  if (_adpScoring === 'rookie') return 'rookie';
+  if (_adpScoring === 'rookie')     return 'rookie';
   return null;
 }
-// Copy the served 7/30/90-day deltas off a Sleeper row onto a player. Each window
-// is null until enough history has accrued (90D fills in last); the frontend's
-// range toggle reads the matching adpSleeperDelta<range>.
+// Lazy-load 160-day daily Sleeper ADP history for sparklines (cached per bucket).
+function _adpLoadSleeperHist(k) {
+  if (!k || _adpSleeperHistCache[k] || _adpSleeperHistLoading[k]) return;
+  _adpSleeperHistLoading[k] = true;
+  fetch(`data/sleeper_adp_history_${k}.json`)
+    .then(r => r.ok ? r.json() : null)
+    .then(j => {
+      _adpSleeperHistLoading[k] = false;
+      _adpSleeperHistCache[k] = (j && j.dates && j.adp) ? j : { dates: [], adp: {} };
+      if (_adpSleeperKey() === k && _adpData.length && _adpView === 'list') _adpRenderTable(_adpData);
+    })
+    .catch(() => { _adpSleeperHistLoading[k] = false; _adpSleeperHistCache[k] = { dates: [], adp: {} }; });
+}
+function _adpSparkSVG(p) {
+  const k = _adpSleeperKey();
+  const h = k && _adpSleeperHistCache[k];
+  const sid = p && p.sleeperId ? String(p.sleeperId) : '';
+  if (!h || !sid || !h.adp || !h.adp[sid]) return '<span style="color:var(--muted)">—</span>';
+  const ser = h.adp[sid];
+  const pts = [];
+  for (let i = 0; i < h.dates.length; i++) {
+    const v = ser[h.dates[i]];
+    if (v != null && Number.isFinite(v)) pts.push([h.dates[i], v]);
+  }
+  if (pts.length < 3) return '<span style="color:var(--muted)">—</span>';
+  // Sample at most 36 evenly spaced points so SVG stays crisp and lightweight
+  const step = pts.length > 36 ? (pts.length - 1) / 35 : 1;
+  const sub = [];
+  for (let idx = 0; idx < (pts.length > 36 ? 36 : pts.length); idx++) {
+    sub.push(pts[Math.round(idx * step)]);
+  }
+  const vals = sub.map(x => x[1]);
+  const lo = Math.min(...vals), hi = Math.max(...vals);
+  const span = Math.max(1.5, hi - lo);
+  const W = 68, H = 22, pad = 2.5;
+  // Invert Y so moving UP the draft board (lower pick #) rises visually
+  const coords = sub.map((x, i) => {
+    const px = pad + (i / (sub.length - 1)) * (W - pad * 2);
+    const py = pad + ((x[1] - lo) / span) * (H - pad * 2);
+    return px.toFixed(1) + ',' + py.toFixed(1);
+  });
+  const first = vals[0], last = vals[vals.length - 1];
+  const diff = first - last; // + = rose up the board
+  const col = diff > 1.0 ? 'var(--rb)' : diff < -1.0 ? 'var(--red2,var(--red))' : 'var(--muted)';
+  const tip = `${sub[0][0]} (${_adpPickFmt(first)}) → ${sub[sub.length - 1][0]} (${_adpPickFmt(last)}) · ${pts.length}d`;
+  const lastXY = coords[coords.length - 1].split(',');
+  return `<svg class="adp-spark" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-label="${tip}"><title>${tip}</title><polyline fill="none" stroke="${col}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" points="${coords.join(' ')}"/><circle cx="${lastXY[0]}" cy="${lastXY[1]}" r="2.1" fill="${col}"/></svg>`;
+}
+// Copy the served 7/14/30-day deltas + volatility range off a Sleeper row onto a player.
 function _slApplyDeltas(p, s) {
   p.adpSleeperDelta7  = (s && s.adpDelta7  != null) ? s.adpDelta7  : null;
   p.adpSleeperDelta14 = (s && s.adpDelta14 != null) ? s.adpDelta14 : null;
   p.adpSleeperDelta30 = (s && s.adpDelta30 != null) ? s.adpDelta30 : null;
+  p.adpSleeperSd      = (s && s.stdev != null) ? s.stdev : null;
+  p.adpSleeperHi      = (s && s.hi != null) ? s.hi : null;
+  p.adpSleeperLo      = (s && s.lo != null) ? s.lo : null;
 }
 function _adpMergeSleeper(cb) {
   const k = _adpSleeperKey();
   const nn = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const clear = () => { _adpData.forEach(p => { p.adpSleeper = undefined; p.adpSleeperN = undefined; _slApplyDeltas(p, null); }); _adpSleeperExtra = []; };
   if (!k) { clear(); cb(); return; }
+  _adpLoadSleeperHist(k);
   const apply = (rows) => {
     const byId = {}, byName = {};
     rows.forEach(s => { if (s.sleeperId) byId[String(s.sleeperId)] = s; byName[nn(s.name)] = s; });
-    // `aka` = the other source's spelling (see _slFetchAdp). Register it only where
-    // no real row already owns that key, so an alias can never shadow a player.
     rows.forEach(s => { if (s.aka && !byName[nn(s.aka)]) byName[nn(s.aka)] = s; });
     const haveId = new Set(), haveName = new Set();
     _adpData.forEach(p => {
@@ -56785,8 +56846,6 @@ function _adpMergeSleeper(cb) {
       if (s) { p.adpSleeper = s.adp; p.adpSleeperN = s.n; _slApplyDeltas(p, s); }
       else   { p.adpSleeper = undefined; p.adpSleeperN = undefined; _slApplyDeltas(p, null); }
     });
-    // Widen the universe: Sleeper players the main file (top ~200) never included.
-    // Rendered only when the Sleeper source is active (see _adpActiveList).
     _adpSleeperExtra = rows
       .filter(s => !(s.sleeperId && haveId.has(String(s.sleeperId))) && !haveName.has(nn(s.name)))
       .map(s => ({
@@ -56794,6 +56853,9 @@ function _adpMergeSleeper(cb) {
         years_of_experience: s.years_exp, positionRank: s.positionRank,
         adp: undefined, value: 0,
         adpSleeper: s.adp, adpSleeperN: s.n,
+        adpSleeperSd: s.stdev != null ? s.stdev : null,
+        adpSleeperHi: s.hi != null ? s.hi : null,
+        adpSleeperLo: s.lo != null ? s.lo : null,
         adpSleeperDelta7:  (s.adpDelta7  != null ? s.adpDelta7  : null),
         adpSleeperDelta14: (s.adpDelta14 != null ? s.adpDelta14 : null),
         adpSleeperDelta30: (s.adpDelta30 != null ? s.adpDelta30 : null),
@@ -56808,11 +56870,7 @@ function _adpMergeSleeper(cb) {
     .catch(() => { _adpSleeperCache[k] = []; apply([]); });
 }
 /* A rookie draft (dynasty) drafts only the incoming class, so the Rookie Draft
-   format must show only rookies — years of experience 0. The Sleeper real-draft
-   corpus is classified by round count (2–7 round dynasty drafts), which also
-   sweeps in short startup/orphan drafts full of veterans; filtering to yoe 0 on
-   render keeps the tool honest regardless of that noise. FC/main rows use
-   `years_of_experience`; Sleeper-only extra rows carry it mapped from `years_exp`. */
+   format must show only rookies — years of experience 0. */
 const _ADP_ROOKIE_ROUNDS = 4;   // a dynasty rookie draft is 4 rounds
 function _adpIsRookiePlayer(p) {
   const y = (p.years_of_experience != null) ? p.years_of_experience
@@ -56826,19 +56884,16 @@ function _adpActiveList(base) {
   const full = (_adpSource === 'sl' && _adpSleeperExtra.length) ? base.concat(_adpSleeperExtra) : base;
   const needs = _adpLeagueNeeds();
   const rookieOnly = _adpScoring === 'rookie';
-  return full.filter(p => _adpPosAllowed(p.pos, needs)          // hide K/DEF/IDP the league doesn't start
-    && (!rookieOnly || _adpIsRookiePlayer(p)));                 // Rookie Draft → incoming class only
+  return full.filter(p => _adpPosAllowed(p.pos, needs)
+    && (!rookieOnly || _adpIsRookiePlayer(p)));
 }
 
 // Default the ADP format to the connected league. Unconnected, the state default
-// (Redraft Full PPR) stands — that's the browsing default. Once a draft is
-// connected, open on the league's actual shape: any Superflex → Superflex,
-// 1QB dynasty → Dynasty, 1QB redraft → Full PPR. Applies once, until the user
-// picks a format themselves.
+// (Redraft Full PPR) stands — that's the browsing default.
 function _adpApplyLeagueDefaults() {
   if (_adpScoringUserSet) return;
-  if (!_adpDraftConnected()) return;   // no league → keep the Redraft Full PPR browsing default
-  const fmt = window._draftIsSuperflex ? 'superflex'
+  if (!_adpDraftConnected()) return;
+  const fmt = window._draftIsSuperflex ? (window._draftIsDynasty ? 'dynasty_sf' : 'superflex')
             : window._draftIsDynasty   ? 'dynasty'
             : 'ppr';
   if (fmt !== _adpScoring) {
@@ -56854,7 +56909,12 @@ function _adpLoad() {
   if (_adpCache[key]) { _adpData = _adpCache[key]; _adpMergeSleeper(_adpRender); return; }
   _adpRenderLoading();
   fetch(key)
-    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(r => {
+      if (r.ok) return r.json();
+      // Graceful fallback while adp_dynasty_sf_* is awaiting its first cron run: use dynasty 1QB FC base + real Sleeper Dynasty SF overlay.
+      if (_adpScoring === 'dynasty_sf') return fetch(_adpFile('dynasty', _adpTeams)).then(r2 => { if (!r2.ok) throw new Error(r2.status); return r2.json(); });
+      throw new Error(r.status);
+    })
     .then(json => {
       _adpCache[key] = json.players || [];
       _adpData = _adpCache[key];
@@ -56862,7 +56922,7 @@ function _adpLoad() {
     })
     .catch(() => {
       document.getElementById('adp-tbody').innerHTML =
-        '<tr><td colspan="5" class="adp-empty">Couldn\'t load ADP data. Make sure the data files are in the repo.</td></tr>';
+        '<tr><td colspan="7" class="adp-empty">Couldn\'t load ADP data. Make sure the data files are in the repo.</td></tr>';
     });
 }
 
@@ -56890,10 +56950,10 @@ function _adpPickFmt(adp) {
 
 /* ── render movers ──
    Basis, best available first:
-   1. FFC real draft ADP movement from daily snapshots ("5.12 → 5.06")
-   2. FantasyCalc market-rank movement from daily snapshots ("#58 → #51")
-   3. While history is still collecting: estimated rank movement from FC's
-      30-day value trend (strip the trend, re-rank, diff). */
+   1. Sleeper real draft ADP movement from daily snapshots
+   2. FFC real draft ADP movement from daily snapshots ("5.12 → 5.06")
+   3. FantasyCalc market-rank movement from daily snapshots ("#58 → #51")
+   4. While history is still collecting: estimated rank movement from FC's 30-day value trend. */
 function _adpRenderMovers(players) {
   players = _adpActiveList(players);
   const range = _adpRange;
@@ -56901,8 +56961,6 @@ function _adpRenderMovers(players) {
 
   let mode, deltaOf, headNote;
   if (_adpSource === 'sl' && pool.some(p => p['adpSleeperDelta' + range] != null)) {
-    // Real Sleeper draft-pick movement from our daily snapshots, on the selected
-    // 7/30/90 window. adpDelta<range> is new−old; negate so + = earlier pick (riser).
     mode = 'sl';
     deltaOf = p => { const d = p['adpSleeperDelta' + range]; return d != null ? -d : 0; };
     headNote = `Sleeper real draft ADP · past ${range} days`;
@@ -56926,8 +56984,6 @@ function _adpRenderMovers(players) {
   const lbl = document.getElementById('adp-movers-note');
   if (lbl) lbl.textContent = headNote;
 
-  // only surface movement inside the draftable range (~15 rounds) — deep-roster
-  // ranks swing wildly and would otherwise drown out the picks that matter
   const lim = (_adpTeams || 12) * 15;
   const inRange = p => {
     const cur = (mode === 'ffc' ? p.adpReal : mode === 'sl' ? p.adpSleeper : p.adp) || 9999;
@@ -56970,22 +57026,21 @@ function _adpRenderMovers(players) {
 
 /* ── render table ── */
 function _adpRenderTable(players) {
-  players = _adpActiveList(players);   // widen to the full Sleeper universe when Sleeper is the source
+  players = _adpActiveList(players);
   const q = _adpSearch.toLowerCase();
   let rows = q ? players.filter(p => p.name.toLowerCase().includes(q) || (p.team||'').toLowerCase().includes(q) || (p.pos||'').toLowerCase().includes(q)) : players;
+  if (_adpBoardPos) rows = rows.filter(p => p.pos === _adpBoardPos);
 
-  // my-rank lookup (players you haven't ranked sink to the bottom, ordered by market ADP)
   const _norm = s => String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const myMap = _adpMyRankMap();
   const myRankOf = p => { const r = myMap[_norm(p.name)]; return r != null ? r : 100000 + (p.adp||999); };
   const draftConnected = _adpDraftConnected();
 
-  // sort
   rows = [...rows].sort((a,b) => {
     let av, bv;
     if (_adpSort === 'adp')  { av = a.adp||999; bv = b.adp||999; }
     else if (_adpSort === 'ffcadp') { av = a.adpReal!=null?a.adpReal:9999; bv = b.adpReal!=null?b.adpReal:9999; }
-    else if (_adpSort === 'espnadp') { av = a.adpEspn!=null?a.adpEspn:9999; bv = b.adpEspn!=null?b.adpEspn:9999; }
+    else if (_adpSort === 'espnadp') { av = _adpValidEspn(a.adpEspn)?a.adpEspn:9999; bv = _adpValidEspn(b.adpEspn)?b.adpEspn:9999; }
     else if (_adpSort === 'sladp') { av = a.adpSleeper!=null?a.adpSleeper:9999; bv = b.adpSleeper!=null?b.adpSleeper:9999; }
     else if (_adpSort === 'myrank') { av = myRankOf(a); bv = myRankOf(b); }
     else if (_adpSort === 'posrk') { av = a.positionRank||999; bv = b.positionRank||999; }
@@ -56995,12 +57050,8 @@ function _adpRenderTable(players) {
     return _adpSortDir*(av-bv);
   });
 
-  // Rookie Draft is a 4-round dynasty draft — show only the picks that get made
-  // (teams × 4). Skip the cap while searching so a deep-rookie name lookup still
-  // resolves anywhere in the class.
-  if (_adpScoring === 'rookie' && !q) rows = rows.slice(0, (_adpTeams || 12) * _ADP_ROOKIE_ROUNDS);
+  if (_adpScoring === 'rookie' && !q && !_adpBoardPos) rows = rows.slice(0, (_adpTeams || 12) * _ADP_ROOKIE_ROUNDS);
 
-  // collecting-history hint for the change column
   const listNote = document.getElementById('adp-list-note');
   if (listNote) {
     const hasDelta = players.some(p => _adpDeltaVal(p) != null);
@@ -57009,7 +57060,7 @@ function _adpRenderTable(players) {
   }
 
   if (!rows.length) {
-    document.getElementById('adp-tbody').innerHTML = '<tr><td colspan="6" class="adp-empty">No players match your search.</td></tr>';
+    document.getElementById('adp-tbody').innerHTML = '<tr><td colspan="7" class="adp-empty">No players match your filters.</td></tr>';
     return;
   }
 
@@ -57020,6 +57071,43 @@ function _adpRenderTable(players) {
     const trendStr = (dv == null || dv === 0) ? '—' : dv > 0 ? `▲${dv.toFixed(1)}` : `▾${Math.abs(dv).toFixed(1)}`;
     const age = p.age ? `${p.age}` : '';
     const drafted = draftConnected && _adpIsDrafted(p);
+    const activeVal = _adpSource === 'ffc' ? p.adpReal
+                    : _adpSource === 'espn' ? (_adpValidEspn(p.adpEspn) ? p.adpEspn : null)
+                    : _adpSource === 'sl' ? p.adpSleeper
+                    : _adpSource === 'my' ? (myMap[_norm(p.name)] ?? null)
+                    : p.adp;
+    // Cross-source spread vs FantasyCalc (or vs Sleeper when FC is active): + means goes LATER than benchmark (potential value)
+    let spreadHTML = '<span style="color:var(--muted)">—</span>';
+    const bench = _adpSource === 'fc' ? p.adpSleeper : p.adp;
+    if (activeVal != null && bench != null && Number.isFinite(activeVal) && Number.isFinite(bench)) {
+      const gap = activeVal - bench;
+      if (Math.abs(gap) >= 0.5) {
+        const cls = gap >= 3 ? 'val' : gap <= -3 ? 'rch' : 'neu';
+        const lbl = (gap > 0 ? '+' : '−') + Math.abs(gap).toFixed(1);
+        const tip = _adpSource === 'fc'
+          ? `FC #${activeVal.toFixed(0)} vs Sleeper ${_adpPickFmt(bench)} (${bench.toFixed(1)})`
+          : `${lbl} picks vs FantasyCalc #${Math.round(bench)}${gap >= 3 ? ' (goes later = value)' : gap <= -3 ? ' (goes earlier = reach)' : ''}`;
+        spreadHTML = `<span class="adp-spread ${cls}" title="${tip}">${lbl}</span>`;
+      } else {
+        spreadHTML = `<span class="adp-spread neu" title="Aligned with benchmark">0.0</span>`;
+      }
+    }
+    let adpCell = '—';
+    let adpTip = '';
+    if (_adpSource === 'ffc') adpCell = p.adpFmt || (p.adpReal!=null?p.adpReal.toFixed(1):'<span style="color:var(--muted)">—</span>');
+    else if (_adpSource === 'espn') adpCell = _adpValidEspn(p.adpEspn) ? _adpPickFmt(p.adpEspn) : '<span style="color:var(--muted)">—</span>';
+    else if (_adpSource === 'sl') {
+      if (p.adpSleeper != null) {
+        const sd = p.adpSleeperSd != null ? `<span class="adp-sd">±${p.adpSleeperSd.toFixed(1)}</span>` : '';
+        adpCell = _adpPickFmt(p.adpSleeper) + sd;
+        if (p.adpSleeperHi != null && p.adpSleeperLo != null) {
+          adpTip = `Sleeper ADP ${p.adpSleeper.toFixed(1)} · Hi ${_adpPickFmt(p.adpSleeperHi)} · Lo ${_adpPickFmt(p.adpSleeperLo)}` + (p.adpSleeperN ? ` · ${p.adpSleeperN.toLocaleString()} drafts` : '');
+        }
+      } else adpCell = '<span style="color:var(--muted)">—</span>';
+    }
+    else if (_adpSource === 'my') { const mr = myMap[_norm(p.name)]; adpCell = mr!=null ? '#'+mr : '<span style="color:var(--muted)">—</span>'; }
+    else adpCell = p.adp != null ? p.adp.toFixed(1) : '—';
+
     return `<tr class="${drafted?'drafted':''}"${drafted?' title="Drafted"':''}>
       <td class="adp-rk">${i+1}</td>
       <td>
@@ -57035,13 +57123,9 @@ function _adpRenderTable(players) {
         </div>
       </td>
       <td class="r">${p.positionRank ? `<span style="font-size:11px;color:${posC};font-family:var(--font-mono);font-weight:700">${p.pos}${p.positionRank}</span>` : '—'}</td>
-      <td class="r" style="font-weight:700;color:var(--text)">${(()=>{
-        if (_adpSource==='ffc') return p.adpFmt || (p.adpReal!=null?p.adpReal.toFixed(1):null) || '<span style="color:var(--muted)">—</span>';
-        if (_adpSource==='espn') return p.adpEspn!=null ? _adpPickFmt(p.adpEspn) : '<span style="color:var(--muted)">—</span>';
-        if (_adpSource==='sl') return p.adpSleeper!=null ? _adpPickFmt(p.adpSleeper) : '<span style="color:var(--muted)">—</span>';
-        if (_adpSource==='my') { const mr = myMap[_norm(p.name)]; return mr!=null ? '#'+mr : '<span style="color:var(--muted)">—</span>'; }
-        return p.adp?.toFixed(1) || '—';
-      })()}</td>
+      <td class="r" style="font-weight:700;color:var(--text)"${adpTip?` title="${adpTip}"`:''}>${adpCell}</td>
+      <td class="r adp-col-spread">${spreadHTML}</td>
+      <td class="r adp-col-spark">${_adpSparkSVG(p)}</td>
       <td class="r"><span class="adp-trend ${trendCls}">${trendStr}</span></td>
     </tr>`;
   }).join('');
@@ -57050,13 +57134,13 @@ function _adpRenderTable(players) {
 /* ── render loading ── */
 function _adpRenderLoading() {
   document.getElementById('adp-tbody').innerHTML =
-    '<tr><td colspan="6" class="adp-loading"><span class="spinner sm"></span> Loading ADP data…</td></tr>';
+    '<tr><td colspan="7" class="adp-loading"><span class="spinner sm"></span> Loading ADP data…</td></tr>';
 }
 
 /* ── my-rankings helpers (source = the My Rankings board module) ── */
 // Map the ADP scoring format to the two My Rankings boards (dynasty | redraft).
 function _adpMyFormat() {
-  return (_adpScoring === 'halfppr' || _adpScoring === 'ppr' || _adpScoring === 'standard')
+  return (_adpScoring === 'halfppr' || _adpScoring === 'ppr' || _adpScoring === 'standard' || _adpScoring === 'superflex')
     ? 'redraft' : 'dynasty';
 }
 function _adpHasMyRankings() {
@@ -57165,11 +57249,12 @@ function _adpRenderBoard() {
       return va - vb;
     });
   } else if (useFfc || useEspn || useSleeper) {
-    // real draft ADP order — players the source hasn't seen sink below, in FC order
-    const k = useFfc ? 'adpReal' : useEspn ? 'adpEspn' : 'adpSleeper';
+    // real draft ADP order — players the source hasn't seen (or ESPN 170.0 sentinels) sink below, in FC order
+    const getV = p => useFfc ? p.adpReal : useEspn ? (_adpValidEspn(p.adpEspn) ? p.adpEspn : null) : p.adpSleeper;
     list = [...list].sort((a,b) => {
-      const va = a[k] != null ? a[k] : 100000 + (a.adp||999);
-      const vb = b[k] != null ? b[k] : 100000 + (b.adp||999);
+      const av = getV(a), bv = getV(b);
+      const va = av != null ? av : 100000 + (a.adp||999);
+      const vb = bv != null ? bv : 100000 + (b.adp||999);
       return va - vb;
     });
   } else {
@@ -57177,7 +57262,7 @@ function _adpRenderBoard() {
   }
 
   // current-ADP value for the active source (used for pick labels in mover mode)
-  const curAdpVal = p => (useFfc ? p.adpReal : useEspn ? p.adpEspn : useSleeper ? p.adpSleeper : p.adp);
+  const curAdpVal = p => (useFfc ? p.adpReal : useEspn ? (_adpValidEspn(p.adpEspn) ? p.adpEspn : null) : useSleeper ? p.adpSleeper : p.adp);
 
   // Movers layout: re-order the board by the selected window's change, biggest
   // riser first, then fallers, then everyone the window hasn't moved (in ADP
@@ -57322,9 +57407,10 @@ function _adpRender() {
   _adpRenderMovers(_adpData);
   _adpApplyMoversState();
   const fmtLabel = {
-    dynasty:'Dynasty, 1QB', superflex:'Dynasty, Superflex',
+    dynasty:'Dynasty, 1QB', dynasty_sf:'Dynasty, Superflex',
     halfppr:'Redraft, ½ PPR', ppr:'Redraft, Full PPR',
-    standard:'Redraft, Standard', rookie:'Rookie Draft'
+    standard:'Redraft, Standard', superflex:'Redraft, Superflex',
+    rookie:'Rookie Draft'
   }[_adpScoring] || _adpScoring;
   const lbl = document.getElementById('adp-draft-type-label');
   if (lbl) lbl.textContent = `${_adpTeams}-team · ${fmtLabel}`;
@@ -57340,7 +57426,7 @@ function _adpRender() {
     ffcBtn.style.opacity = ffcOk ? '' : '.4';
     ffcBtn.style.cursor = ffcOk ? '' : 'not-allowed';
     ffcBtn.title = ffcOk ? 'Real draft ADP from thousands of live drafts (Fantasy Football Calculator) — matches the Draft Vault board'
-                         : 'FFC real ADP is redraft-only — pick a Redraft format above';
+                         : 'FFC real ADP is redraft 1QB only — pick a Redraft 1QB format above';
   }
   const espnBtn = document.getElementById('adp-order-espn');
   const espnOk = _adpEspnHasData();
@@ -57349,9 +57435,8 @@ function _adpRender() {
     espnBtn.style.opacity = espnOk ? '' : '.4';
     espnBtn.style.cursor = espnOk ? '' : 'not-allowed';
     espnBtn.title = espnOk ? 'ESPN live draft ADP — where players actually go in ESPN drafts'
-                           : 'ESPN ADP is redraft-only — pick a Redraft format above';
+                           : 'ESPN ADP is redraft 1QB only — pick a Redraft 1QB format above';
   }
-  // Sleeper real-draft ADP is dynasty-only — disable (and fall back) on redraft formats.
   const slBtn = document.getElementById('adp-order-sl');
   const slOk = _adpSleeperHasData();
   if (slBtn) {
@@ -57366,6 +57451,8 @@ function _adpRender() {
   document.querySelectorAll('.adp-seg button[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === _adpSource));
   const _al = document.getElementById('adp-th-adp-lbl');
   if (_al) _al.textContent = (_adpSource === 'my') ? 'MY RANK' : (_adpSource === 'ffc') ? 'FFC ADP' : (_adpSource === 'espn') ? 'ESPN ADP' : (_adpSource === 'sl') ? 'SLEEPER ADP' : 'FC ADP';
+  const _adpTh = document.getElementById('adp-th-adp');
+  if (_adpTh) _adpTh.dataset.sort = (_adpSource === 'my') ? 'myrank' : (_adpSource === 'ffc') ? 'ffcadp' : (_adpSource === 'espn') ? 'espnadp' : (_adpSource === 'sl') ? 'sladp' : 'adp';
   const liveBadge = document.getElementById('adp-live-badge');
   if (liveBadge) liveBadge.style.display = _adpDraftConnected() ? 'inline-flex' : 'none';
   _adpUpdateChangeHeader();
@@ -57387,12 +57474,15 @@ window.adpSetSort = function(col) {
   else { _adpSort = col; _adpSortDir = 1; }
   document.querySelectorAll('.adp-tbl thead th').forEach(th => th.classList.toggle('sorted', th.dataset.sort === col));
   const rkTh = document.getElementById('adp-th-rk');
-  if (rkTh) rkTh.classList.toggle('sorted', col === 'myrank' || col === 'adp');
+  if (rkTh) rkTh.classList.toggle('sorted', col === 'myrank' || col === 'adp' || col === 'sladp' || col === 'ffcadp' || col === 'espnadp');
   _adpRenderTable(_adpData);
 };
 
-/* RK-column click sorts by the current primary order (market ADP, or your rank) */
-window.adpSortPrimary = function() { window.adpSetSort(_adpOrder === 'my' ? 'myrank' : 'adp'); };
+/* RK-column click sorts by the currently active source order */
+window.adpSortPrimary = function() {
+  const col = _adpSource === 'my' ? 'myrank' : _adpSource === 'ffc' ? 'ffcadp' : _adpSource === 'espn' ? 'espnadp' : _adpSource === 'sl' ? 'sladp' : 'adp';
+  window.adpSetSort(col);
+};
 
 window.adpSearch = function(val) {
   _adpSearch = val;
@@ -57424,47 +57514,39 @@ window.adpSetRange = function(r) {
 
 function _adpUpdateChangeHeader() {
   const th = document.getElementById('adp-th-change');
-  // Sleeper movement is a fixed 14-day snapshot window, not the 7/30/90 toggle.
   if (th) th.textContent = `${_adpRange}D ↕`;
 }
 
 window.adpSetOrder = function(o) {
-  // FFC / ESPN (redraft-only) and Sleeper (dynasty-only) lack data in some formats — ignore the click there.
   if (o === 'ffc' && !_adpFfcHasData()) return;
   if (o === 'espn' && !_adpEspnHasData()) return;
   if (o === 'sl' && !_adpSleeperHasData()) return;
-  _adpSourceUserSet = true;   // manual choice — stop the live-draft platform default from overriding it
+  _adpSourceUserSet = true;
   _adpSource = o;
   _adpOrder = (o === 'my') ? 'my' : 'adp';
   document.querySelectorAll('.adp-seg button[data-order]').forEach(b => b.classList.toggle('on', b.dataset.order === o));
-  // sort key follows the source
   _adpSort = (o === 'my') ? 'myrank' : (o === 'ffc') ? 'ffcadp' : (o === 'espn') ? 'espnadp' : (o === 'sl') ? 'sladp' : 'adp';
   _adpSortDir = 1;
   const rkTh = document.getElementById('adp-th-rk');
   if (rkTh) rkTh.textContent = (o === 'my') ? 'MY ↕' : 'RK ↕';
-  // ADP value column header reflects the source
   const adpLbl = document.getElementById('adp-th-adp-lbl');
   if (adpLbl) adpLbl.textContent = (o === 'my') ? 'MY RANK' : (o === 'ffc') ? 'FFC ADP' : (o === 'espn') ? 'ESPN ADP' : (o === 'sl') ? 'SLEEPER ADP' : 'FC ADP';
-  // change column + movers follow the source (Sleeper = its own 14-day window)
+  const adpTh = document.getElementById('adp-th-adp');
+  if (adpTh) adpTh.dataset.sort = _adpSort;
   _adpUpdateChangeHeader();
   if (_adpData.length) _adpRenderMovers(_adpData);
   if (_adpView === 'board') { _adpRenderBoard(); return; }
   document.querySelectorAll('.adp-tbl thead th').forEach(th => th.classList.toggle('sorted', th.dataset.sort === _adpSort));
   _adpRenderTable(_adpData);
 };
-// FFC real ADP is only present in redraft files (has adpFmt on matched players).
 function _adpFfcHasData() { return _adpData.some(p => p.adpFmt); }
-// ESPN ADP likewise only merges into redraft files.
-function _adpEspnHasData() { return _adpData.some(p => p.adpEspn != null); }
-// change value for the current range, matched to the active source:
-// FFC → real-ADP spots moved; ESPN → ESPN spots; FC / Mine → FantasyCalc rank spots.
+function _adpEspnHasData() { return _adpData.some(p => _adpValidEspn(p.adpEspn)); }
 function _adpDeltaVal(p) {
   if (_adpSource === 'ffc')  return p['adpRealDelta' + _adpRange];
   if (_adpSource === 'espn') return p['adpEspnDelta' + _adpRange];
   if (_adpSource === 'sl')   { const d = p['adpSleeperDelta' + _adpRange]; return d != null ? -d : null; }   // negate so + = riser
   return p['adpDelta' + _adpRange];
 }
-// Sleeper real-draft ADP only exists for dynasty/superflex formats (adpSleeper on matched players).
 function _adpSleeperHasData() { return _adpData.some(p => p.adpSleeper != null); }
 
 /* re-render when a live-draft pick lands so drafted players grey out in real time */
@@ -57487,7 +57569,9 @@ window.adpBoardSort = function(s) {
 window.adpBoardPos = function(pos) {
   _adpBoardPos = (_adpBoardPos === pos) ? '' : pos;
   document.querySelectorAll('.adp-poschips button[data-pos]').forEach(b => b.classList.toggle('on', b.dataset.pos === _adpBoardPos));
+  if (!_adpData.length) return;
   if (_adpView === 'board') _adpRenderBoard();
+  else _adpRenderTable(_adpData);
 };
 
 window.adpToggleMovers = function() {
@@ -60247,14 +60331,15 @@ body.rs-mode #global-rbar{display:none!important}
 .rs-rlab{font-size:13px;font-weight:600;text-align:right;color:var(--text2)}
 .rs-klab{display:block;font-family:var(--font-mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-top:2px;cursor:help}
 .rs-rtrack{position:relative;height:34px}
-.rs-rfill{position:absolute;top:0;bottom:0;left:0;border-radius:4px;display:flex;align-items:center;justify-content:flex-end;padding-right:9px;transition:width .5s cubic-bezier(.16,1,.3,1)}
-.rs-rfill.pos{background:linear-gradient(90deg,rgba(95,224,154,.45),rgba(95,224,154,.85))}
-.rs-rfill.neg{background:linear-gradient(90deg,rgba(226,58,78,.85),rgba(226,58,78,.45))}
-.rs-rfill.mid{background:linear-gradient(90deg,rgba(143,180,224,.35),rgba(143,180,224,.62))}
-.rs-rfig{font-family:var(--font-mono);font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);line-height:1.1;text-align:right}
-.rs-rfig small{display:block;font-size:9px;opacity:.85;font-weight:700}
+.rs-rfill{position:absolute;top:0;bottom:0;left:0;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;transition:width .5s cubic-bezier(.16,1,.3,1);min-width:64px}
+.rs-rfill.pos{background:linear-gradient(90deg,color-mix(in srgb,var(--rb) 42%,var(--s2)),color-mix(in srgb,var(--rb) 82%,var(--s1)))}
+.rs-rfill.neg{background:linear-gradient(90deg,color-mix(in srgb,var(--red2,var(--red)) 80%,var(--s1)),color-mix(in srgb,var(--red2,var(--red)) 42%,var(--s2)))}
+.rs-rfill.mid{background:linear-gradient(90deg,color-mix(in srgb,var(--accent2) 34%,var(--s2)),color-mix(in srgb,var(--accent2) 64%,var(--s1)))}
+.rs-rfig{font-family:var(--font-mono);font-size:12.5px;font-weight:800;color:var(--on-primary,#0b1118);line-height:1.1;text-align:right}
+.rs-rfill.neg .rs-rfig{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.rs-rfig small{display:block;font-size:9px;opacity:.88;font-weight:700}
 .rs-ravg{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--text);opacity:.85;z-index:3;border-radius:2px}
-.rs-ravg::before{content:attr(data-l);position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;
+.rs-ravg[data-l]::before{content:attr(data-l);position:absolute;top:-26px;left:50%;transform:translateX(-50%);white-space:nowrap;
   font-family:var(--font-mono);font-size:9px;font-weight:700;background:var(--s4);border:1px solid var(--border2);
   color:var(--text);padding:3px 8px;border-radius:5px}
 .rs-raxis{display:grid;grid-template-columns:104px 1fr;gap:14px;margin-top:6px}
@@ -60279,6 +60364,24 @@ body.rs-mode #global-rbar{display:none!important}
 .rs-bst .v{font-family:var(--font-mono);font-size:16px;font-weight:700;display:block;color:var(--text)}
 .rs-bst .k{font-family:var(--font-mono);font-size:8px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:block;margin-top:3px}
 .rs-up{color:var(--rb)}.rs-dn{color:var(--red2)}
+
+/* draft slot optimizer */
+.rs-slotgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.rs-slot{appearance:none;text-align:left;background:var(--s2);border:1px solid var(--border2);border-radius:12px;padding:11px 12px;cursor:pointer;display:flex;flex-direction:column;gap:5px;transition:border-color .15s ease,transform .15s ease,background .15s ease}
+.rs-slot:hover{border-color:var(--border3);transform:translateY(-1px);background:var(--s3)}
+.rs-slot.sel{border-color:var(--accent2);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent2) 22%,transparent)}
+.rs-slot.best{border-color:color-mix(in srgb,var(--rb) 48%,var(--border2))}
+.rs-slot-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.rs-slot-pk{font-family:var(--font-mono);font-size:12px;font-weight:800;color:var(--text)}
+.rs-slot-lift{font-family:var(--font-mono);font-size:10px;font-weight:700}
+.rs-slot-rate{font-family:var(--font-mono);font-size:20px;font-weight:800;color:var(--text);line-height:1.05}
+.rs-slot-bar{height:4px;border-radius:999px;background:var(--s3);overflow:hidden;margin:2px 0}
+.rs-slot-bar i{display:block;height:100%;border-radius:999px}
+.rs-slot-arch{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rs-slot-arch i{width:7px;height:7px;border-radius:50%;flex:none}
+.rs-slot-sub{font-family:var(--font-mono);font-size:9.5px;color:var(--muted)}
+.rs-slot-plan{margin-top:14px;padding:12px 15px;border-radius:12px;background:var(--s2);border:1px solid var(--border2);border-left:3px solid var(--accent2);font-size:13px;color:var(--text2);line-height:1.5}
+.rs-slot-plan b{color:var(--text)}
 
 /* glossary */
 .rs-glossbtn{display:flex;align-items:center;gap:11px;background:var(--s1);border:1px solid var(--border2);border-radius:10px;
@@ -60329,20 +60432,19 @@ table.rs-hm td.rowh{font-family:var(--font-mono);font-size:11px;font-weight:700;
 .rs-pdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:middle}
 .rs-cell{border-radius:6px;text-align:center;padding:8px 4px;border:1px solid var(--border);min-width:44px}
 .rs-cell .cv{font-family:var(--font-mono);font-size:12px;font-weight:700;display:block;line-height:1;color:var(--text)}
-.rs-cell .cn{font-family:var(--font-mono);font-size:9px;color:rgba(255,255,255,.58);display:block;margin-top:3px}
+.rs-cell .cn{font-family:var(--font-mono);font-size:9px;color:var(--text2);opacity:.78;display:block;margin-top:3px}
 .rs-cell.empty{background:var(--s2);opacity:.32}
 
 /* year review */
 .rs-dec{background:linear-gradient(135deg,var(--s2),var(--s1));border:1px solid var(--border2);border-radius:20px;padding:22px;margin-top:26px}
-.rs-decform{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-/* A global `input[type="text"]{background:rgba(1,15,31,.7)!important}` hardcodes a
-   Vapor-Sky navy on every text field and ignores the active theme, so this needs
-   both the higher specificity and !important to hold the onyx tokens. */
+.rs-decform{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center}
 .rs-decform input[type="text"]{flex:1;min-width:200px;border-radius:10px;
   padding:11px 14px;font-family:var(--font-sans);font-size:15px;
   background:var(--bg)!important;border:1px solid var(--border2)!important;color:var(--text)!important}
+.rs-decform select{border-radius:10px;padding:11px 14px;font-family:var(--font-mono);font-size:13px;font-weight:700;
+  background:var(--bg)!important;border:1px solid var(--border2)!important;color:var(--text)!important;cursor:pointer}
 .rs-decform input[type="text"]::placeholder{color:var(--muted)}
-.rs-decform input[type="text"]:focus{outline:2px solid var(--accent2);outline-offset:1px;border-color:transparent!important}
+.rs-decform input[type="text"]:focus,.rs-decform select:focus{outline:2px solid var(--accent2);outline-offset:1px;border-color:transparent!important}
 .rs-decform button{background:var(--accent2);color:var(--on-primary,#0b1420);border:0;border-radius:10px;padding:11px 22px;
   font-family:var(--font-sans);font-weight:800;font-size:15px;cursor:pointer}
 .rs-decform button:disabled{opacity:.55;cursor:default}
@@ -60381,6 +60483,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
   .rs-rlab{font-size:12px}
   .rs-brow{grid-template-columns:26px 1fr;gap:10px}
   .rs-bstats{grid-column:1/-1;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid var(--border)}
+  .rs-slotgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* ════ MOTION · sliding tab indicator ════════════════════════════════
@@ -60785,7 +60888,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
    ══════════════════════════════════════════════════════════════════════ */
 (function(){
   var RS = null, RS_LOADING = false;
-  var st = { season:'2025', sc:'ppr', fmt:'1qb', metric:'playoff' };
+  var st = { season:'2025', sc:'ppr', fmt:'1qb', metric:'playoff', teams:'12', slot:null, decYear:'2026' };
 
   var COLOR = {
     'Robust RB':'var(--rb)','Hero RB':'var(--wr)','Zero RB':'var(--qb)','WR Heavy':'var(--te)','Balanced':'var(--accent2)',
@@ -60818,7 +60921,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
         '<div class="adp-seg-group"><span class="adp-seg-label">Season</span>',
           '<div class="adp-seg" id="rs-seg-season"><button data-v="all">All</button><button data-v="2023">2023</button><button data-v="2024">2024</button><button data-v="2025" class="on">2025</button></div></div>',
         '<div class="adp-seg-group"><span class="adp-seg-label">Scoring</span>',
-          '<div class="adp-seg" id="rs-seg-sc"><button data-v="ppr" class="on">PPR</button><button data-v="half">Half</button></div></div>',
+          '<div class="adp-seg" id="rs-seg-sc"><button data-v="ppr" class="on">PPR</button><button data-v="half">Half</button><button data-v="std">Standard</button></div></div>',
         '<div class="adp-seg-group"><span class="adp-seg-label">Format</span>',
           '<div class="adp-seg" id="rs-seg-fmt"><button data-v="1qb" class="on">1QB</button><button data-v="sf">Superflex</button></div></div>',
       '</div>',
@@ -60856,6 +60959,11 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     '</section>',
     '<section class="rs-sec"><div class="rs-sech"><div><h3>The winning builds</h3><p class="rs-cap">Core strategies ranked by playoff rate — read the trust badge before the number.</p></div></div>',
       '<div class="rs-box" id="rs-board"></div></section>',
+    '<section class="rs-sec"><div class="rs-sech">',
+      '<div><h3>Best build by draft slot</h3><p class="rs-cap" id="rs-slotcap">Playoff rate and winning archetype from every first-round pick across completed Sleeper leagues. Tap any slot to inspect its draft plan.</p></div>',
+      '<div class="adp-seg-group"><span class="adp-seg-label">League Size</span>',
+        '<div class="adp-seg" id="rs-seg-teams"><button data-v="8">8T</button><button data-v="10">10T</button><button data-v="12" class="on">12T</button><button data-v="14">14T</button><button data-v="16">16T</button></div></div>',
+    '</div><div class="rs-box"><div class="rs-slotgrid" id="rs-slots"></div><div id="rs-slotplan"></div></div></section>',
     '<section class="rs-sec"><div class="rs-grid2">',
       '<div><div class="rs-sech"><div><h3>The openings</h3><p class="rs-cap" id="rs-opcap"></p></div></div><div id="rs-openings"></div></div>',
       '<div><div class="rs-sech"><div><h3>How many is too many</h3><p class="rs-cap">Playoff rate by how many of each position a team took in the first six rounds.</p></div></div>',
@@ -60866,8 +60974,8 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     '<section class="rs-dec">',
       '<span class="rs-kick">Your leagues</span>',
       '<h3 style="font-size:19px;font-weight:800;letter-spacing:-.02em;margin:8px 0 0;color:var(--text)">How your league was actually won</h3>',
-      '<p class="rs-cap">Pull your completed <b>2025</b> redraft leagues, rebuild every manager\'s draft, and check the winning build against the corpus above.</p>',
-      '<form class="rs-decform" id="rs-decform"><input id="rs-decuser" type="text" placeholder="Sleeper username" autocomplete="off" spellcheck="false" aria-label="Sleeper username"><button type="submit" id="rs-decgo">Decode my 2025</button></form>',
+      '<p class="rs-cap">Pull your completed redraft leagues, rebuild every manager\'s draft, and check the winning build against the corpus above.</p>',
+      '<form class="rs-decform" id="rs-decform"><input id="rs-decuser" type="text" placeholder="Sleeper username" autocomplete="off" spellcheck="false" aria-label="Sleeper username"><select id="rs-decyear" aria-label="Season"><option value="2026" selected>2026</option><option value="2025">2025</option><option value="2024">2024</option></select><button type="submit" id="rs-decgo">Decode my leagues</button></form>',
       '<span class="rs-status" id="rs-decstatus"></span><div id="rs-decout"></div>',
     '</section>',
     '</div>'
@@ -60884,16 +60992,29 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     wire();
   }
 
+  function syncSeasonButtons(){
+    var el = document.getElementById('rs-seg-season');
+    if (!el || !RS || !RS.stats || !Array.isArray(RS.stats.seasons)) return;
+    var seasons = RS.stats.seasons.slice().sort();
+    if (!seasons.length) return;
+    if (st.season !== 'all' && seasons.indexOf(st.season) < 0) st.season = seasons[seasons.length - 1];
+    el.innerHTML = ['all'].concat(seasons).map(function(v){
+      var on = v === st.season;
+      return '<button data-v="'+v+'"'+(on?' class="on"':'')+' aria-pressed="'+on+'">'+(v==='all'?'All':v)+'</button>';
+    }).join('');
+  }
+
   function load(){
     if (RS || RS_LOADING) { render(); return; }
     RS_LOADING = true;
-    var files = ['archetypes','openings','curves','position_rounds','stats'];
+    var files = ['archetypes','openings','curves','position_rounds','stats','by_slot'];
     Promise.all(files.map(function(f){
       return fetch('data/redraft_strategy_'+f+'.json').then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; });
     })).then(function(res){
       RS_LOADING = false;
       if (!res[0]) { fail(); return; }
-      RS = { arch:res[0].data, op:res[1]&&res[1].data, cv:res[2]&&res[2].data, pr:res[3]&&res[3].data, stats:res[4]||{} };
+      RS = { arch:res[0].data, op:res[1]&&res[1].data, cv:res[2]&&res[2].data, pr:res[3]&&res[3].data, stats:res[4]||{}, slots:res[5]&&res[5].data };
+      syncSeasonButtons();
       render();
     }).catch(function(){ RS_LOADING = false; fail(); });
   }
@@ -61055,20 +61176,63 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     }).join('');
   }
 
+  function renderSlots(){
+    var host = document.getElementById('rs-slots'), plan = document.getElementById('rs-slotplan'), cap = document.getElementById('rs-slotcap');
+    if (!host) return;
+    var blk = RS.slots && RS.slots[st.sc+'|'+st.fmt+'|'+st.teams];
+    var d = rootSlice();
+    var base = d && d.baseline ? d.baseline.playoffRate : 0.5;
+    if (!blk || !Object.keys(blk).length) {
+      host.innerHTML = '<p class="rs-cap">Not enough completed '+st.teams+'-team leagues for '+({ppr:'PPR',half:'Half-PPR',std:'Standard'})[st.sc]+' '+(st.fmt==='sf'?'Superflex':'1QB')+' yet. Try 12T or 10T.</p>';
+      if (plan) plan.innerHTML = '';
+      return;
+    }
+    var keys = Object.keys(blk).map(Number).filter(function(n){ return Number.isFinite(n); }).sort(function(a,b){ return a-b; });
+    var rates = keys.map(function(k){ return blk[k].playoffRate || 0; });
+    var bestRate = Math.max.apply(null, rates), minRate = Math.min.apply(null, rates);
+    var bestSlot = keys.find(function(k){ return blk[k].playoffRate === bestRate; });
+    var worstSlot = keys.find(function(k){ return blk[k].playoffRate === minRate; });
+    if (st.slot == null || !blk[st.slot]) st.slot = bestSlot;
+    if (cap) {
+      var fmtLbl = ({ppr:'PPR',half:'Half-PPR',std:'Standard'})[st.sc] + ' ' + (st.fmt==='sf'?'Superflex':'1QB');
+      cap.innerHTML = 'Playoff rate and winning archetype by draft slot ('+st.teams+'-team '+fmtLbl+'). Strongest slot: <b style="color:var(--rb)">1.'+String(bestSlot).padStart(2,'0')+' ('+pct(bestRate)+')</b> · Toughest: <b>1.'+String(worstSlot).padStart(2,'0')+' ('+pct(minRate)+')</b>.';
+    }
+    host.innerHTML = keys.map(function(k){
+      var s = blk[k], ba = s.bestArchetype;
+      var lift = s.playoffRate - base;
+      var isBest = k === bestSlot, isSel = k === st.slot;
+      var bw = Math.max(12, Math.min(100, ((s.playoffRate - 0.30) / 0.35) * 100));
+      var ac = (ba && COLOR[ba.arch]) || 'var(--accent2)';
+      return '<button type="button" class="rs-slot'+(isBest?' best':'')+(isSel?' sel':'')+'" data-slot="'+k+'">'+
+        '<div class="rs-slot-top"><span class="rs-slot-pk">1.'+String(k).padStart(2,'0')+'</span><span class="rs-slot-lift '+(lift>=0?'rs-up':'rs-dn')+'">'+pp(lift)+'</span></div>'+
+        '<div class="rs-slot-rate">'+pct(s.playoffRate)+'</div>'+
+        '<div class="rs-slot-bar"><i style="width:'+bw.toFixed(0)+'%;background:'+(lift>=0?'var(--rb)':'var(--red2,var(--red))')+'"></i></div>'+
+        (ba ? '<div class="rs-slot-arch"><i style="background:'+ac+'"></i><span>'+ba.arch+' · '+pct0(ba.playoffRate)+'</span></div>' : '<div class="rs-slot-arch"><span>—</span></div>')+
+        '<div class="rs-slot-sub">'+Number(s.n||0).toLocaleString()+' teams</div>'+
+      '</button>';
+    }).join('');
+    host.querySelectorAll('[data-slot]').forEach(function(b){
+      b.onclick = function(){ st.slot = Number(b.dataset.slot); renderSlots(); };
+    });
+    if (plan && st.slot != null && blk[st.slot]) {
+      var sel = blk[st.slot], ba = sel.bestArchetype;
+      var fmtLbl2 = st.teams+'-team '+({ppr:'PPR',half:'Half-PPR',std:'Standard'})[st.sc]+' '+(st.fmt==='sf'?'Superflex':'1QB');
+      plan.innerHTML = '<div class="rs-slot-plan"><b>Pick 1.'+String(st.slot).padStart(2,'0')+' ('+fmtLbl2+'):</b> Baseline playoff rate is <b>'+pct(sel.playoffRate)+'</b> ('+pp(sel.playoffRate - base)+' vs field across '+Number(sel.n||0).toLocaleString()+' teams).'
+        + (ba ? ' Top-performing build from this slot is <b>'+ba.arch+'</b> at <b>'+pct(ba.playoffRate)+'</b> ('+pp(ba.playoffRate - sel.playoffRate)+' above slot baseline across '+Number(ba.n||0).toLocaleString()+' teams).' : '')
+        + '</div>';
+    }
+  }
+
   function renderHeat(){
     var host = document.getElementById('rs-hm'), cap = document.getElementById('rs-hmcap');
     if (!host) return;
-    /* The heatmap is built across every season, so it has to be coloured
-       against the ALL-SEASON baseline — slice() would compare all-season cells
-       to one season's field rate, which now matters because 2025 is the
-       default selection rather than an opt-in. */
     var block = RS.pr && RS.pr[st.sc+'|'+st.fmt], d = rootSlice();
     if (!block) { host.innerHTML=''; return; }
     var base = d ? d.baseline.playoffRate : 0.5;
     var style = function(rate){
-      var t = Math.max(-1,Math.min(1,(rate-base)/0.12)), a = 0.10+0.50*Math.abs(t);
-      return t>=0 ? 'background:rgba(95,224,154,'+a.toFixed(3)+');border-color:rgba(95,224,154,'+(a+0.15).toFixed(3)+')'
-                  : 'background:rgba(226,58,78,'+a.toFixed(3)+');border-color:rgba(226,58,78,'+(a+0.15).toFixed(3)+')';
+      var t = Math.max(-1,Math.min(1,(rate-base)/0.12)), p = Math.round(12 + 44*Math.abs(t)), bp = Math.min(72, p + 16);
+      var tok = t >= 0 ? 'var(--rb)' : 'var(--red2,var(--red))';
+      return 'background:color-mix(in srgb,'+tok+' '+p+'%,var(--s1));border-color:color-mix(in srgb,'+tok+' '+bp+'%,var(--border))';
     };
     var head = '<thead><tr><th></th>';
     for (var r=1;r<=12;r++) head += '<th>R'+r+'</th>';
@@ -61089,7 +61253,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
 
   function render(){
     if (!RS) return;
-    renderReadout(); renderRank(); renderBoard(); renderOpenings(); renderCurves(); renderHeat();
+    renderReadout(); renderRank(); renderBoard(); renderSlots(); renderOpenings(); renderCurves(); renderHeat();
   }
 
   /* ── wiring ── */
@@ -61109,16 +61273,21 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
   function wire(){
     seg('rs-seg-season','season'); seg('rs-seg-sc','sc');
     seg('rs-seg-fmt','fmt'); seg('rs-seg-metric','metric', renderRank);
+    seg('rs-seg-teams','teams', function(){ st.slot = null; renderSlots(); });
     var gb = document.getElementById('rs-glossbtn'), gx = document.getElementById('rs-gloss');
     if (gb && gx) gb.addEventListener('click', function(){
       var open = gx.classList.toggle('on');
       gb.setAttribute('aria-expanded', String(open));
     });
+    var yrSel = document.getElementById('rs-decyear');
+    if (yrSel) yrSel.addEventListener('change', function(){ st.decYear = yrSel.value; });
     var f = document.getElementById('rs-decform');
     if (f) f.addEventListener('submit', function(e){
       e.preventDefault();
       var v = document.getElementById('rs-decuser').value.trim();
-      if (v) decode(v);
+      var y = (document.getElementById('rs-decyear') && document.getElementById('rs-decyear').value) || st.decYear || '2026';
+      st.decYear = y;
+      if (v) decode(v, y);
     });
     /* prefill from the connected Sleeper account when there is one */
     try {
@@ -61151,16 +61320,18 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
   }
   var ordinal = function(n){ return n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th'); };
 
-  function archVerdict(arch, sc, fmt){
+  function archVerdict(arch, sc, fmt, year){
     var root = RS.arch[sc+'|'+fmt]; if (!root) return null;
-    var y = (root.bySeasonSlice||{})['2025'];
+    var yr = year || st.decYear || '2025';
+    var y = (root.bySeasonSlice||{})[yr] || (root.bySeasonSlice||{})['2025'];
     var src = y || root;
     var row = (src.archetypes||[]).filter(function(a){ return a.arch===arch && !a.insufficient; })[0];
     if (!row) return null;
-    return { lift: row.playoffRate - src.baseline.playoffRate, from: y?'2025':'2023–2025', trust: trust(row) };
+    var usedYr = (root.bySeasonSlice||{})[yr] ? yr : ((root.bySeasonSlice||{})['2025'] ? '2025' : '2023–2025');
+    return { lift: row.playoffRate - src.baseline.playoffRate, from: usedYr, trust: trust(row) };
   }
 
-  function analyzeLeague(lg, uid){
+  function analyzeLeague(lg, uid, year){
     var lid = lg.league_id;
     return Promise.all([sGet('league/'+lid+'/users'), sGet('league/'+lid+'/rosters'),
                         sGet('league/'+lid+'/winners_bracket'), sGet('league/'+lid+'/drafts')])
@@ -61194,7 +61365,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
         teams.sort(function(a,b){ return (b.wins-a.wins)||(b.pf-a.pf); });
         var rp = lg.roster_positions||[];
         var rec = parseFloat((lg.scoring_settings||{}).rec)||0;
-        return { name:lg.name, teams:rosters.length, rows:teams,
+        return { name:lg.name, year:year, teams:rosters.length, rows:teams,
           sc: rec>=0.75?'ppr':(rec>=0.25?'half':'std'),
           fmt: (rp.indexOf('SUPER_FLEX')>=0 || rp.filter(function(x){return x==='QB';}).length>=2)?'sf':'1qb' };
       });
@@ -61204,17 +61375,17 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
   function renderLeague(L){
     var champ = L.rows.filter(function(r){ return r.champ; })[0];
     var you = L.rows.filter(function(r){ return r.isYou; })[0];
-    var label = ({ppr:'PPR',half:'Half-PPR',std:'Standard'})[L.sc]+' · '+(L.fmt==='sf'?'Superflex':'1QB');
+    var label = (L.year?L.year+' · ':'')+({ppr:'PPR',half:'Half-PPR',std:'Standard'})[L.sc]+' · '+(L.fmt==='sf'?'Superflex':'1QB');
     var v = '';
     if (champ){
-      var a = archVerdict(champ.arch, L.sc, L.fmt);
+      var a = archVerdict(champ.arch, L.sc, L.fmt, L.year);
       v = '<div class="rs-vline"><b>'+champ.manager+'</b> won it from the <b>'+(champ.slot?ordinal(champ.slot):'?')+
         '</b> slot on a <b>'+champ.arch+'</b> build — opened '+champ.picks.join(', ')+'.'+
         (a?' League-wide in '+a.from+', <b>'+champ.arch+'</b> ran '+pp(a.lift)+' versus the field — '+a.trust.t.toLowerCase()+'.':'')+'</div>';
     }
     var mine = '';
     if (you){
-      var b = archVerdict(you.arch, L.sc, L.fmt);
+      var b = archVerdict(you.arch, L.sc, L.fmt, L.year);
       mine = '<div class="rs-vline you"><b>You</b> finished '+you.wins+'-'+you.losses+' on a <b>'+you.arch+'</b> build from the '+
         (you.slot?ordinal(you.slot):'?')+' slot'+(you.champ?' — and won the whole thing.':'.')+
         (b?' That build was '+pp(b.lift)+' versus the field league-wide in '+b.from+'.':'')+'</div>';
@@ -61234,19 +61405,20 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
     '<div class="rs-skel" style="width:100%;margin-top:14px;height:44px"></div>'+
     '<div class="rs-skel" style="width:100%;margin-top:10px;height:110px"></div></div>';
 
-  function decode(username){
+  function decode(username, year){
+    var yr = String(year || st.decYear || '2026');
     var status=document.getElementById('rs-decstatus'), out=document.getElementById('rs-decout'), btn=document.getElementById('rs-decgo');
     out.innerHTML=''; status.className='rs-status'; btn.disabled=true;
     status.textContent='Looking up user…';
     sGet('user/'+encodeURIComponent(username)).then(function(user){
       if (!user || !user.user_id){ status.className='rs-status err'; status.textContent='No Sleeper user “'+username+'”.'; btn.disabled=false; return; }
-      status.textContent='Finding your 2025 leagues…';
-      return sGet('user/'+user.user_id+'/leagues/nfl/2025').then(function(lgs){
+      status.textContent='Finding your '+yr+' leagues…';
+      return sGet('user/'+user.user_id+'/leagues/nfl/'+yr).then(function(lgs){
         lgs = lgs || [];
         var rd = lgs.filter(function(l){ return (l.settings||{}).type===0 && l.status==='complete'; });
         if (!rd.length){
           status.className='rs-status err';
-          status.textContent=user.display_name+' had '+lgs.length+' league(s) in 2025, but no completed redraft ones.';
+          status.textContent=user.display_name+' had '+lgs.length+' league(s) in '+yr+', but no completed redraft ones.';
           btn.disabled=false; return;
         }
         status.textContent='Rebuilding '+rd.length+' league'+(rd.length>1?'s':'')+'…';
@@ -61254,7 +61426,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
         var res=[], chain=Promise.resolve();
         rd.forEach(function(lg){
           chain = chain.then(function(){
-            return analyzeLeague(lg, user.user_id).then(function(L){
+            return analyzeLeague(lg, user.user_id, yr).then(function(L){
               if (L) res.push(L);
               out.innerHTML = res.map(renderLeague).join('') + (res.length<rd.length ? SKEL : '');
             });
@@ -61263,7 +61435,7 @@ table.rs-std tr.champ{background:color-mix(in srgb,var(--te) 8%,transparent)}
         return chain.then(function(){
           out.innerHTML = res.map(renderLeague).join('');
           status.textContent = res.length
-            ? user.display_name+' · '+res.length+' completed 2025 redraft league'+(res.length>1?'s':'')+' decoded.'
+            ? user.display_name+' · '+res.length+' completed '+yr+' redraft league'+(res.length>1?'s':'')+' decoded.'
             : 'Those leagues drafted offline — Sleeper has no picks to rebuild.';
           btn.disabled=false;
         });
