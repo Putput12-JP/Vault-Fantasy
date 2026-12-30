@@ -14191,7 +14191,8 @@ function renderPlays(){
   nplChart(rs);
   nplRail(NPL.railGo); NPL.railGo = false;
   npcRail(); npcFocus(fid, fat);
-  if (!NPV.timer) npvTick();
+  const tNow = Date.now() / 1000, needLive = !NPV.busy && npcAll().some(p => npvOn(p, tNow) && p.start < tNow + 600 && !npvGameObj(p) && !NPV.tried[(p.prop && p.sport !== 'nfl') ? p.prop.gid : 'sb:' + (p.sport || 'nba') + ':' + npvYmd(p.start)]);
+  if (!NPV.timer || needLive) npvTick();
   $('nplfoot').hidden = false;
   $('nplfoot').innerHTML = `<div><b>Plays</b> are the NBA props on the Sharp Money Plays page, the same set the Summary counts. Game and exchange plays stay on those pages. <b>Track record</b>, By rule and By day count only bets the bot bought on Novig and that Novig confirmed, in dollars at the price and fee it paid. The Summary and Sharp Money pages count every pick, so their records differ from this one. Units, in the Plays table and in Every pick, are flat 1u at the price each play was logged at, which since Dec 22 is Novig's price plus its fee. Retired rules sit in Archived rules under Every pick.</div>`;
 }
