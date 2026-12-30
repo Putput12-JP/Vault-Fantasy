@@ -13514,6 +13514,7 @@ function _sdSetAdp(bucket, field, value){
    The "New" badge in Settings is driven by the newest entry's ts vs. the last
    ts the user has seen (stored in localStorage 'vault-changelog-seen'). */
 const VAULT_CHANGELOG = [
+  { ts:'2026-12-30T11:45', tag:'Improved', title:'Season Sim overhaul: real playoff BYEs, ESPN/Yahoo & Mock Draft support, and two-way trade sim', items:['Fixed the Season Sim playoff bracket across 4-, 6-, and 8-team formats: top seeds now receive true Round-1 BYEs (for example, #1 and #2 skip Round 1 in 6-team brackets while #3 plays #6 and #4 plays #5) with full re-seeding each round, and added 1st-Round BYE % and Finals % to the KPI cards and Standings Forecast table.','Added full ESPN, Yahoo, and one-click Mock Draft support to Season Sim: finish any built-in Mock Draft and click Simulate Season to immediately play out 1,000 seasons on your drafted league, or switch cleanly between your Mock Draft and connected league right from the Season Sim header.','Upgraded Win-Now Trade Targets to a true two-way simulator that recalculates optimal starting lineups (including Superflex and Flex slots) for both your team and your trade partner across paired 500-season runs, showing partner playoff odds impact alongside your Playoff and Title lift.','Fixed preseason Week 1 being falsely marked as played when no points were scored yet, fixed postseason weeks stretching past the regular season on the Odds Trajectory chart, added automatic balanced round-robin schedules for preseason and mock leagues, and fixed apostrophes in team names breaking Copy Forecast.'] },
   { ts:'2026-12-30T11:20', tag:'New', title:'Built-in Mock Draft Simulator, live VORP & Survival %, and Draft Room fixes', items:['Added a built-in Mock Draft Simulator under Draft Vault (accessible from the sidebar, Draft Vault tabs, and the Draft Room header) — draft 8-, 10-, 12-, or 14-team Redraft (PPR, Half PPR, Standard, Superflex), Dynasty (1QB or Superflex), or 4-round Rookie mocks with Snake, 3rd-Round Reversal, or Linear order against realistic Sleeper-ADP AI opponents.','Added live Positional Scarcity, dynamic VORP (Value Over Replacement Starter), Pick Survival % (exact odds a player makes it back to your next pick), and a Live Redraft Strategy Archetype tracker comparing your build to the best historical archetype for your draft slot — both inside Mock Drafts and on the live Draft Room board.','Mock Drafts include Queue, Auto-Pick, Pause/Resume, Sim to My Pick, Undo, Finish Draft, full Draft Board and All Rosters tabs, and an instant post-draft Recap with A+–F grades, Best Value Pick, Biggest Reach, Copy Roster, and a one-click Simulate Season handoff.','Fixed apostrophe escaping on the Draft Room board (so starring or editing notes on Ja’Marr Chase, De’Von Achane, and other apostrophe names works), fixed live ESPN drafts hiding the Draft Board section, stopped suffixed players (Jr., Sr., II, III) from double-counting in Sleeper draft rosters and pick totals, and fixed Light-mode tooltip contrast plus offline local fallback in My Rankings.'] },
   { ts:'2026-12-30T10:35', tag:'New', title:'ADP Explorer 160-day history sparklines, Redraft Superflex & Redraft Strategy Slot Optimizer', items:['ADP Explorer now adds Redraft Superflex alongside Dynasty Superflex (backed by 13,000+ real Sleeper Redraft SF drafts), 160-day Sleeper ADP history sparklines in every row, a VS MKT column spotting Sleeper discounts and reaches against market value, pick range volatility (±σ) tooltips, and position filter chips (QB / RB / WR / TE) in both List and Box views.','Cleaned 380 veterans out of the Sleeper Rookie Draft ADP board so it shows 100% incoming rookies, filtered out ESPN’s placeholder 170.0 undrafted ADP values that were skewing top-10 players, fixed initial Sleeper sort order, and rolled the Sleeper ADP and Redraft Strategy crawlers forward for 2026/2027 seasons.','Redraft Strategy adds an interactive Best Build by Draft Slot optimizer across 8-, 10-, 12-, 14-, and 16-team leagues (tap any 1.01–1.16 pick to see its playoff rate and top-performing build), adds a Standard scoring toggle, adds a 2026 / 2025 / 2024 season picker to the Sleeper League Decoder, and fixes Light-mode contrast on the heatmap and strategy bars.'] },
   { ts:'2026-12-30T05:20', tag:'Improved', title:'Game Markets, Sharp Betting Calculators, Unified Public Record & Prop Outlook refresh', items:['Game Markets now shows live open-to-current line movement (Steam, Sharp, and RLM tags), dome, wind, and rest-advantage chips, NFL key-number badges (3, 6, 7, 10, 14), and a one-click Calc button to send any game straight into the calculators.','Fixed Away Moneyline win percentages on Game Plays, aligned the Model vs. Market card and Biggest Gap sort with the live game model, fixed the 18-sportsbook Compare Books drawer so every book wraps cleanly without crushing on phones, and synced exchange fee-adjusted best-price highlights.','Rebuilt Betting Calculators natively inside the app (no iframe scroll glitches) with 7 tabbed sharp tools: Power / Multiplicative / Additive / Worst-Case No-Vig + Sharp-to-Soft EV, EV & Kelly sizing, 2-Way Arbitrage & Live Hedge, Bonus Bet (SNR) & Profit Boost, Correlated Parlay, Power & Flex Pick’em (PrizePicks & Underdog), CLV, and a 5-way Odds Converter with iPhone-friendly +/− sign toggles.','Unified Public Record, Track Record, and in-app Vault Record onto one scoring engine — always showing Total Units and ROI% separately, adding a cumulative P&L equity chart and filters, fixing 196 Week 1–2 anchor flips and 2,051 opposite-side CLV records on Track Record, and capping Rushing Yards props at Grade C after the 16-week audit.','Upgraded Prop Outlook with clickable summary filter cards, real home/away matchups, sportsbook and Over/Under labels on odds pills, sortable headers, cleaner laptop responsiveness, and synced sidebar highlights across every Betting view.'] },
@@ -16233,8 +16234,14 @@ function showPage(p, opts){
   // results (and trade ideas) are stale, recompute against the new roster set.
   // _ssResults etc. are private to the Season Sim scope, so go through the
   // window-exposed helper rather than referencing them here (would ReferenceError).
-  if(p==='seasonsim' && window._ssStaleForLeague && window._ssStaleForLeague() && typeof ssRun==='function'){
-    ssRun();
+  if(p==='seasonsim'){
+    try { if(typeof window._ssRefreshBriefing==='function') window._ssRefreshBriefing(); } catch(e){}
+    if(window._vaultMockSimAutoRun && typeof ssRun==='function'){
+      window._vaultMockSimAutoRun = false;
+      setTimeout(()=>ssRun('mock'), 40);
+    } else if(window._ssStaleForLeague && window._ssStaleForLeague() && typeof ssRun==='function'){
+      ssRun();
+    }
   }
   if(p==='draft'){
     if (!PLAYERS.length || (usingDefaultRankings && !window._rankingsFetched)) {
@@ -57935,6 +57942,7 @@ function _adpApplyMoversState() {
 .ad-title{font-size:30px;font-weight:900;letter-spacing:-.035em;margin:8px 0 22px;color:var(--text)}
 .btn-run{display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border:none;border-radius:var(--radius-md);background:linear-gradient(135deg,var(--accent),var(--accent2));color:#06101f;font-family:var(--font-sans);font-size:13px;font-weight:800;letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 30px -12px rgba(123,208,255,.55);transition:opacity .15s,transform .08s}
 .btn-run:hover{opacity:.92} .btn-run:active{transform:scale(var(--press-btn))} .btn-run:disabled{opacity:.5;cursor:not-allowed}
+[data-theme="light"] .btn-run{color:#fff}
 
 .ad-filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
 .ad-fpill{display:inline-flex;align-items:center;gap:9px;padding:10px 15px;border-radius:var(--radius-md);background:var(--s2);border:1px solid var(--border2);font-size:var(--t-secondary);font-weight:600;color:var(--text2)}
@@ -58123,11 +58131,32 @@ let _ssWeekResults=null, _ssCurrentWeek=0, _ssTotalWeeks=0;
 let _ssProjMap=null, _ssScoring=1, _ssProjLive=false; // Sleeper weekly projections for the lineup optimizer
 let _ssResults=null, _ssLoading=false, _ssRanLeagueId=null;
 let _ssTnCache=null, _ssTnOpen=null;
+let _ssSourceMode='league', _ssPlatform='sleeper', _ssIsPreseason=false, _ssIsPostseason=false;
 const _SS_POS_HEX={QB:'var(--qb)',RB:'var(--rb)',WR:'var(--wr)',TE:'var(--te)'};
 window.ssTnToggle=function(pos){ _ssTnOpen=_ssTnOpen===pos?null:pos; _ssRenderTradeRoom(true); };
+function _ssGetMockPayload(){
+  if(window._vaultMockSimPayload && Array.isArray(window._vaultMockSimPayload.teams) && window._vaultMockSimPayload.teams.length) return window._vaultMockSimPayload;
+  try {
+    const raw=sessionStorage.getItem('vault-mock-sim-payload');
+    if(raw){ const p=JSON.parse(raw); if(p && Array.isArray(p.teams) && p.teams.length){ window._vaultMockSimPayload=p; return p; } }
+  } catch(e){}
+  return null;
+}
+window._ssRefreshBriefing=function(){
+  const mBtn=$ss('ss-mock-btn');
+  if(!mBtn) return;
+  const mp=_ssGetMockPayload();
+  if(mp){
+    mBtn.textContent=`⚡ Simulate Mock (${mp.teamsCount||mp.teams.length}T ${mp.formatLabel||'PPR'})`;
+    mBtn.onclick=()=>ssRun('mock');
+  } else {
+    mBtn.textContent='⚡ Launch Mock Draft →';
+    mBtn.onclick=()=>{ if(typeof showPage==='function') showPage('draft'); if(typeof dvShowMock==='function') dvShowMock(); };
+  }
+};
 // Exposed so global functions (showPage, switchGlobalLeague) can read/clear Season Sim
 // state without referencing these closure-private variables directly (which would throw).
-window._ssStaleForLeague=function(){ try{ return !!(_ssResults && _ssRanLeagueId && _ssRanLeagueId!==_ssGetLid() && !_ssLoading); }catch(e){ return false; } };
+window._ssStaleForLeague=function(){ try{ return !!(_ssSourceMode==='league' && _ssResults && _ssRanLeagueId && _ssRanLeagueId!==_ssGetLid() && !_ssLoading); }catch(e){ return false; } };
 window._ssInvalidate=function(){ try{ _ssResults=null; _ssRanLeagueId=null; _ssTnCache=null; _ssTnOpen=null; _ssHist=null; }catch(e){} };
 
 function $ss(id){ return document.getElementById(id); }
@@ -58192,8 +58221,19 @@ function _ssGetLid(){
 }
 function _ssGetMyRosterId(rosters, users){
   const lid = _ssGetLid();
+  // ESPN selected team check first when ESPN rosters are loaded
+  try {
+    const lg = (typeof myTeamsData!=='undefined' ? myTeamsData : []).find(l=>l && l.league_id===lid);
+    if(lg && typeof vpPlat==='function' && vpPlat(lg)==='espn' && typeof espnSelectedTeam==='function'){
+      const sel = espnSelectedTeam(lid);
+      if(sel){ const r = rosters.find(x=>String(x.roster_id)===String(sel)); if(r) return r.roster_id; }
+    }
+    if(lg && typeof vpPlat==='function' && vpPlat(lg)==='yahoo'){
+      const yr = rosters.find(x=>x._isMyTeam || x.is_owned_by_current_login);
+      if(yr) return yr.roster_id;
+    }
+  } catch(e){}
   // 1. Most reliable: the connected Sleeper user_id, matched against THIS league's rosters.
-  //    myTeamsUserId is a bare module-scope let, not a window prop, read it directly.
   let myUid=null; try{ if(typeof myTeamsUserId!=='undefined') myUid=myTeamsUserId; }catch(e){}
   myUid = myUid || window.myTeamsUserId;
   if(myUid){
@@ -58213,67 +58253,195 @@ function _ssGetMyRosterId(rosters, users){
   return null;
 }
 
-async function _ssLoad(){
+async function _ssLoad(forceMode){
+  await VaultSeasonSimCal.load();
+  const mockPayload = _ssGetMockPayload();
   const lid = _ssGetLid();
-  if(!lid) throw new Error('No league connected, use My Team to connect Sleeper first.');
 
-  const [lg, rosters, users] = await Promise.all([
-    fetch(`${SLEEPER_API}/league/${lid}`).then(r=>r.json()),
-    fetch(`${SLEEPER_API}/league/${lid}/rosters`).then(r=>r.json()),
-    fetch(`${SLEEPER_API}/league/${lid}/users`).then(r=>r.json()),
-    VaultSeasonSimCal.load(), // fitted strength band; result read via .band() below
-  ]);
+  // ── 1. Mock Draft mode (explicit or auto-fallback when no connected league) ──
+  if (forceMode === 'mock' || (!lid && mockPayload)) {
+    if (!mockPayload) throw new Error('Run a Mock Draft first, or connect a Sleeper / ESPN / Yahoo league.');
+    const calBand = VaultSeasonSimCal.band(!!mockPayload.isSuperflex, mockPayload.teams.length) || {floor:92, ceil:118};
+    const ctx = window.VaultSeasonSim.buildMockDraftContext(mockPayload, calBand);
+    if (!ctx) throw new Error('Could not build season simulation from mock draft.');
+    // Register mock PIDs into globalPidToName so Trade Targets & Optimizer resolve every drafted player
+    if (typeof globalPidToName !== 'undefined') {
+      (ctx.pidNamePairs||[]).forEach(([pid, nm])=>{ if(pid && nm && !globalPidToName[pid]) globalPidToName[pid]=nm; });
+    }
+    _ssSourceMode = 'mock';
+    _ssPlatform = 'mock';
+    _ssLeagueInfo = ctx.leagueInfo;
+    _ssRosters = ctx.rosters;
+    _ssUsers = ctx.users;
+    _ssTeams = ctx.teams;
+    _ssSchedule = ctx.schedule;
+    _ssWeekResults = ctx.weekResults;
+    _ssMyRosterId = ctx.myRosterId;
+    _ssCurrentWeek = ctx.completedWeek;
+    _ssTotalWeeks = ctx.totalWeeks;
+    _ssIsPreseason = true;
+    _ssIsPostseason = false;
+    return { currentWeek: 0, playoffStart: ctx.playoffStart, totalWeeks: ctx.totalWeeks, playoffTeams: ctx.playoffTeams };
+  }
+
+  if(!lid) throw new Error('No league connected — connect Sleeper, ESPN, or Yahoo in My Team, or launch a Mock Draft.');
+  _ssSourceMode = 'league';
+
+  const savedLg = (typeof myTeamsData !== 'undefined' && Array.isArray(myTeamsData))
+    ? myTeamsData.find(l => l && l.league_id === lid) : null;
+  const plat = (savedLg && typeof vpPlat === 'function') ? vpPlat(savedLg) : 'sleeper';
+  _ssPlatform = plat;
+
+  let lg = null, rosters = [], users = [];
+  let playoffStart = 15, lastScoredLeg = 0, totalWeeks = 14, playoffTeams = 6;
+  const teamScores = {};
+  const weekScoresByWeek = {};
+  let rawSchedule = [];
+
+  if (plat === 'espn' && typeof buildEspnContext === 'function') {
+    // ── 2. ESPN League Loader ──
+    const [ctx, raw] = await Promise.all([
+      buildEspnContext(lid),
+      typeof loadEspnLeagueRaw === 'function' ? loadEspnLeagueRaw(lid, ['mMatchup','mMatchupScore','mSettings']) : Promise.resolve(null),
+    ]);
+    if (!ctx || !ctx.rosters?.length) throw new Error('Could not load ESPN league rosters.');
+    rosters = ctx.rosters;
+    users = ctx.users;
+    const schSet = raw?.settings?.scheduleSettings || {};
+    totalWeeks = Number(schSet.matchupPeriodCount) || 14;
+    playoffStart = totalWeeks + 1;
+    playoffTeams = Number(schSet.playoffTeamCount) || (rosters.length >= 10 ? 6 : 4);
+    lastScoredLeg = Number(raw?.scoringPeriodId || raw?.status?.currentMatchupPeriod || 0);
+    const recPts = raw?.settings?.scoringSettings?.scoringItems?.['53'];
+    lg = {
+      league_id: lid, name: savedLg?.name || raw?.settings?.name || 'ESPN League',
+      platform: 'espn',
+      roster_positions: savedLg?.roster_positions || ['QB','RB','RB','WR','WR','TE','FLEX','FLEX'],
+      scoring_settings: { rec: recPts != null ? Number(recPts) : 1 },
+      settings: { playoff_week_start: playoffStart, playoff_teams: playoffTeams, last_scored_leg: lastScoredLeg },
+    };
+    const byWeek = {};
+    (raw?.schedule || []).forEach(m => {
+      const w = Number(m.matchupPeriodId || 0);
+      if (w < 1 || w > totalWeeks || !m.home || !m.away) return;
+      if (!byWeek[w]) byWeek[w] = { pairs: [], pts: {} };
+      byWeek[w].pairs.push([m.home.teamId, m.away.teamId]);
+      const hp = Number(m.home.totalPoints || 0), ap = Number(m.away.totalPoints || 0);
+      byWeek[w].pts[m.home.teamId] = hp;
+      byWeek[w].pts[m.away.teamId] = ap;
+    });
+    for (let w = 1; w <= totalWeeks; w++) {
+      if (byWeek[w] && byWeek[w].pairs.length) {
+        weekScoresByWeek[w] = byWeek[w].pts;
+        rawSchedule.push({ week: w, pairs: byWeek[w].pairs, played: false });
+      }
+    }
+  } else if (plat === 'yahoo' && typeof buildYahooContext === 'function') {
+    // ── 3. Yahoo League Loader ──
+    const ctx = await buildYahooContext(lid);
+    if (!ctx || !ctx.rosters?.length) throw new Error('Could not load Yahoo league rosters.');
+    rosters = ctx.rosters;
+    users = ctx.users;
+    playoffStart = Number(savedLg?.settings?.playoff_week_start) || 15;
+    totalWeeks = Math.max(1, playoffStart - 1);
+    playoffTeams = Number(savedLg?.settings?.playoff_teams) || (rosters.length >= 10 ? 6 : 4);
+    const maxGames = rosters.reduce((m, r) => Math.max(m, (r.settings?.wins||0) + (r.settings?.losses||0) + (r.settings?.ties||0)), 0);
+    lastScoredLeg = maxGames;
+    lg = {
+      league_id: lid, name: savedLg?.name || 'Yahoo League',
+      platform: 'yahoo',
+      roster_positions: savedLg?.roster_positions || ['QB','RB','RB','WR','WR','TE','FLEX','FLEX'],
+      scoring_settings: savedLg?.scoring_settings || { rec: 0.5 },
+      settings: { playoff_week_start: playoffStart, playoff_teams: playoffTeams, last_scored_leg: lastScoredLeg },
+    };
+    // Yahoo context doesn't expose full weekly pairings → generate balanced remaining schedule
+    const allSched = window.VaultSeasonSim.generateRoundRobinSchedule(rosters.map(r=>r.roster_id), totalWeeks);
+    rawSchedule = allSched.map(wk => ({ week: wk.week, pairs: wk.pairs, played: wk.week <= maxGames }));
+  } else {
+    // ── 4. Sleeper League Loader ──
+    const [_lg, _rosters, _users] = await Promise.all([
+      fetch(`${SLEEPER_API}/league/${lid}`).then(r=>r.json()),
+      fetch(`${SLEEPER_API}/league/${lid}/rosters`).then(r=>r.json()),
+      fetch(`${SLEEPER_API}/league/${lid}/users`).then(r=>r.json()),
+    ]);
+    if (!_lg || !Array.isArray(_rosters)) throw new Error('Could not load Sleeper league data.');
+    lg = _lg; rosters = _rosters; users = Array.isArray(_users) ? _users : [];
+    playoffStart = lg.settings?.playoff_week_start || 15;
+    lastScoredLeg = lg.settings?.last_scored_leg || 0;
+    totalWeeks = Math.max(1, playoffStart - 1);
+    playoffTeams = lg.settings?.playoff_teams || (rosters.length >= 10 ? 6 : 4);
+
+    const weekNums = Array.from({length:totalWeeks},(_,i)=>i+1);
+    const allWk = await Promise.all(
+      weekNums.map(w=>fetch(`${SLEEPER_API}/league/${lid}/matchups/${w}`).then(r=>r.ok?r.json():[]).catch(()=>[]))
+    );
+    weekNums.forEach((w,wi)=>{
+      const wm = allWk[wi]||[];
+      if(!wm.length) return;
+      const byMid = {};
+      wm.forEach(r=>{ if(!r.matchup_id) return; (byMid[r.matchup_id]=byMid[r.matchup_id]||[]).push(r); });
+      const pairs = [];
+      const wkPts = {};
+      Object.values(byMid).forEach(pair=>{
+        if(pair.length!==2) return;
+        pairs.push([pair[0].roster_id, pair[1].roster_id]);
+        pair.forEach(r=>{ wkPts[r.roster_id]=Number(r.points||0); });
+      });
+      if(pairs.length){
+        weekScoresByWeek[w] = wkPts;
+        rawSchedule.push({week:w, pairs, played:false});
+      }
+    });
+  }
+
   _ssLeagueInfo=lg; _ssRosters=rosters; _ssUsers=users;
 
-  const playoffStart = lg.settings?.playoff_week_start || 15;
-  const currentWeek  = lg.settings?.last_scored_leg    || 1;
-  const totalWeeks   = playoffStart - 1;
-  const playoffTeams = lg.settings?.playoff_teams || 4;
+  // Detect real completed weeks (fixes preseason W1 marked played with 0 pts & postseason > totalWeeks)
+  const wkInfo = (plat === 'yahoo')
+    ? { completedWeek: Math.min(lastScoredLeg, totalWeeks), isPreseason: lastScoredLeg === 0, isPostseason: lastScoredLeg >= totalWeeks, displayWeek: Math.min(lastScoredLeg, totalWeeks) }
+    : window.VaultSeasonSim.detectCompletedWeek(weekScoresByWeek, lastScoredLeg, totalWeeks);
+  const completedWeek = wkInfo.completedWeek;
+  _ssIsPreseason = wkInfo.isPreseason;
+  _ssIsPostseason = wkInfo.isPostseason;
+
+  // Fallback to balanced round-robin schedule if league hasn't generated matchups yet (preseason)
+  if (!rawSchedule.length) {
+    rawSchedule = window.VaultSeasonSim.generateRoundRobinSchedule(rosters.map(r=>r.roster_id), totalWeeks);
+  }
+  _ssSchedule = rawSchedule.map(wk => ({ week: wk.week, pairs: wk.pairs, played: wk.week <= completedWeek }));
+  _ssWeekResults = [];
+  for (let w = 1; w <= completedWeek; w++) {
+    const pts = weekScoresByWeek[w];
+    if (pts && Object.keys(pts).length) {
+      _ssWeekResults.push({ week: w, pts });
+      Object.entries(pts).forEach(([rid, val]) => {
+        if (val > 0) (teamScores[rid] = teamScores[rid] || []).push(val);
+      });
+    }
+  }
 
   const userMap = {};
   users.forEach(u=>{ userMap[u.user_id]={ name:u.metadata?.team_name||u.display_name||'Team', avatar:u.avatar }; });
-
-  const weekNums = Array.from({length:totalWeeks},(_,i)=>i+1);
-  const allWk = await Promise.all(
-    weekNums.map(w=>fetch(`${SLEEPER_API}/league/${lid}/matchups/${w}`).then(r=>r.ok?r.json():[]).catch(()=>[]))
-  );
-
-  const teamScores = {};
-  _ssSchedule = [];
-  _ssWeekResults = []; // [{week, pts:{rosterId:points}}] for completed weeks, powers odds trajectory
-  weekNums.forEach((w,wi)=>{
-    const wm = allWk[wi]||[];
-    if(!wm.length) return;
-    const byMid = {};
-    wm.forEach(r=>{ if(!r.matchup_id) return; (byMid[r.matchup_id]=byMid[r.matchup_id]||[]).push(r); });
-    const pairs = [];
-    const wkPts = {};
-    Object.values(byMid).forEach(pair=>{
-      if(pair.length!==2) return;
-      pairs.push([pair[0].roster_id, pair[1].roster_id]);
-      if(w<=currentWeek) pair.forEach(r=>{ (teamScores[r.roster_id]=teamScores[r.roster_id]||[]).push(r.points||0); wkPts[r.roster_id]=r.points||0; });
-    });
-    if(w<=currentWeek && Object.keys(wkPts).length) _ssWeekResults.push({week:w, pts:wkPts});
-    _ssSchedule.push({week:w, pairs, played:w<=currentWeek});
-  });
 
   // build teams with historical scores
   _ssTeams = rosters.map(r=>{
     const u = userMap[r.owner_id]||{};
     const scores = (teamScores[r.roster_id]||[]).filter(s=>s>0);
-    const histMean = _mean(scores)||0;
+    const gamesPlayed = (r.settings?.wins||0) + (r.settings?.losses||0) + (r.settings?.ties||0);
+    const pf = parseFloat(r.settings?.fpts||0) + parseFloat(r.settings?.fpts_decimal||0)/100;
+    const histMean = _mean(scores) || (gamesPlayed > 0 && pf > 0 ? pf / gamesPlayed : 0);
     return {
       rosterId:r.roster_id, ownerId:r.owner_id,
       name: u.name||`Team ${r.roster_id}`,
-      wins:r.settings?.wins||0, losses:r.settings?.losses||0,
-      pf: parseFloat(r.settings?.fpts||0) + parseFloat(r.settings?.fpts_decimal||0)/100,
-      scores, histMean, mean:histMean||100, sigma:_sigma(scores, histMean||100),
+      wins: _ssIsPreseason ? 0 : (r.settings?.wins||0),
+      losses: _ssIsPreseason ? 0 : (r.settings?.losses||0),
+      pf: _ssIsPreseason ? 0 : pf,
+      scores, histMean, mean:histMean||105, sigma:_sigma(scores, histMean||105),
       rosterVal:0, valRank:0,
     };
   });
 
   // Team-strength band, fitted per (format x size) from real Sleeper seasons.
-  // Falls back to the old hand-picked [88,122] until the calibration file lands.
   const _ssBand = (window.VaultSeasonSimCal && VaultSeasonSimCal.band(
     (lg.roster_positions||[]).includes('SUPER_FLEX'), rosters.length)) || {floor:88, ceil:122};
 
@@ -58287,7 +58455,6 @@ async function _ssLoad(){
       t.rosterVal = pids.reduce((s,pid)=>{ const nm=globalPidToName[pid]; return s+(nm?getPlayerValue(nm)||0:0); }, 0);
     });
 
-    // rank by value → differentiated projections
     const sorted = [..._ssTeams].sort((a,b)=>b.rosterVal-a.rosterVal);
     const n = sorted.length;
     const SCORE_FLOOR=_ssBand.floor, SCORE_CEIL=_ssBand.ceil;
@@ -58295,14 +58462,13 @@ async function _ssLoad(){
       t.valRank = idx+1;
       const valPct = n>1 ? 1-idx/(n-1) : 0.5;
       const valMean = SCORE_FLOOR + valPct*(SCORE_CEIL-SCORE_FLOOR);
-      t._valMean = valMean; // stored so the odds-trajectory can re-blend mean as-of any week
-      // blend: more history → trust history more; early season → trust value more
-      const hw = t.scores.length>=8?0.65:t.scores.length>=4?0.45:t.scores.length>=1?0.2:0;
+      t._valMean = valMean;
+      const nSc = t.scores.length || (t.wins + t.losses);
+      const hw = nSc>=8?0.65:nSc>=4?0.45:nSc>=1?0.2:0;
       t.mean = hw*t.histMean + (1-hw)*valMean;
       t.sigma = Math.max(_sigma(t.scores, t.mean), 14);
     });
   } else {
-    // no value data: spread teams based on current record as proxy
     const sorted = [..._ssTeams].sort((a,b)=>b.wins-a.wins||b.pf-a.pf);
     const n = sorted.length;
     sorted.forEach((t,idx)=>{
@@ -58315,87 +58481,21 @@ async function _ssLoad(){
     });
   }
 
-  // identify my roster
   _ssMyRosterId = _ssGetMyRosterId(rosters, users);
-  // mark isMe
   _ssTeams.forEach(t=>{ t.isMe = t.rosterId===_ssMyRosterId; });
-  // fallback: if still null, pick first
   if(!_ssMyRosterId && _ssTeams.length) _ssMyRosterId = _ssTeams[0].rosterId;
 
-  _ssCurrentWeek = currentWeek; _ssTotalWeeks = totalWeeks;
-  return {currentWeek, playoffStart, totalWeeks, playoffTeams};
+  _ssCurrentWeek = completedWeek; _ssTotalWeeks = totalWeeks;
+  return {currentWeek: completedWeek, playoffStart, totalWeeks, playoffTeams};
 }
 
-function _ssSim(n, playoffTeams){
-  const totals={};
-  const nTeams=_ssTeams.length;
-  _ssTeams.forEach(t=>{ totals[t.rosterId]={playoff:0,champ:0,finSum:0,winSum:0,champSeedSum:0,champBeatenNames:[],finDist:new Array(nTeams).fill(0),winDist:{}}; });
-
-  for(let i=0;i<n;i++){
-    const rec={};
-    _ssTeams.forEach(t=>{ rec[t.rosterId]={wins:t.wins,losses:t.losses,pf:t.pf}; });
-
-    _ssSchedule.forEach(wk=>{
-      if(wk.played) return;
-      wk.pairs.forEach(([a,b])=>{
-        const ta=_ssTeams.find(t=>t.rosterId===a), tb=_ssTeams.find(t=>t.rosterId===b);
-        if(!ta||!tb) return;
-        const sa=_sample(ta.mean,ta.sigma), sb=_sample(tb.mean,tb.sigma);
-        if(sa>=sb){ rec[a].wins++;rec[a].pf+=sa;rec[b].losses++;rec[b].pf+=sb; }
-        else { rec[b].wins++;rec[b].pf+=sb;rec[a].losses++;rec[a].pf+=sa; }
-      });
+function _ssSim(n, playoffTeams, seed){
+  if (window.VaultSeasonSim && typeof window.VaultSeasonSim.runMonteCarlo === 'function') {
+    return window.VaultSeasonSim.runMonteCarlo(_ssTeams, _ssSchedule, {
+      n, playoffTeams, myRosterId: _ssMyRosterId, seed
     });
-
-    const sorted=Object.entries(rec).map(([rid,r])=>({rid:Number(rid),...r})).sort((a,b)=>b.wins-a.wins||b.pf-a.pf);
-    sorted.forEach((t,idx)=>{ const T=totals[t.rid]; T.finSum+=idx+1; T.winSum+=t.wins; if(idx<nTeams) T.finDist[idx]++; const wk=Math.round(t.wins); T.winDist[wk]=(T.winDist[wk]||0)+1; if(idx<playoffTeams) T.playoff++; });
-
-    // single-elim bracket, track seed and beaten opponents for my team
-    const pfSeeds = sorted.slice(0,playoffTeams).map((t,i)=>({rid:t.rid,seed:i+1}));
-    let bracket = pfSeeds.map(s=>s.rid);
-    const mySeed = pfSeeds.find(s=>s.rid===_ssMyRosterId)?.seed || null;
-    const beatenThisSim = [];
-    while(bracket.length>1){
-      const next=[];
-      for(let k=0;k<bracket.length;k+=2){
-        const aRid=bracket[k], bRid=bracket[k+1];
-        if(bRid==null){next.push(aRid);continue;}
-        const ta=_ssTeams.find(t=>t.rosterId===aRid), tb=_ssTeams.find(t=>t.rosterId===bRid);
-        const winner=_sample(ta?.mean||95,ta?.sigma||18)>=_sample(tb?.mean||95,tb?.sigma||18)?aRid:bRid;
-        const loser=winner===aRid?bRid:aRid;
-        if(winner===_ssMyRosterId){ const lt=_ssTeams.find(t=>t.rosterId===loser); if(lt) beatenThisSim.push(lt.name); }
-        next.push(winner);
-      }
-      bracket=next;
-    }
-    const champ=bracket[0];
-    if(champ){
-      totals[champ].champ++;
-      if(champ===_ssMyRosterId && mySeed){
-        totals[champ].champSeedSum+=mySeed;
-        beatenThisSim.forEach(nm=>{ totals[champ].champBeatenNames.push(nm); });
-      }
-    }
   }
-
-  const out={};
-  _ssTeams.forEach(t=>{
-    const r=totals[t.rosterId];
-    // most common team beaten in championship runs
-    const beatMap={};
-    r.champBeatenNames.forEach(nm=>{ beatMap[nm]=(beatMap[nm]||0)+1; });
-    const topBeaten=Object.entries(beatMap).sort((a,b)=>b[1]-a[1])[0]?.[0]||null;
-    const avgChampSeed=r.champ>0?(r.champSeedSum/r.champ).toFixed(1):null;
-    out[t.rosterId]={
-      playoffPct:Math.round(r.playoff/n*100),
-      champPct:Math.round(r.champ/n*100),
-      avgWins:(r.winSum/n).toFixed(1),
-      avgFinish:(r.finSum/n).toFixed(1),
-      finishDist:r.finDist.map(c=>c/n),
-      winDist:r.winDist, simN:n,
-      topBeaten, avgChampSeed,
-    };
-  });
-  return out;
+  return {};
 }
 
 function _ssWinProb(me, opp, nSim=400){
@@ -58437,12 +58537,12 @@ function _ssSimAsOf(w, n, playoffTeams){
   return res;
 }
 
-// Build [{week, playoff, champ}] from preseason (week 0) through the current week.
+// Build [{week, playoff, champ}] from preseason (week 0) through the completed regular-season week.
 function _ssBuildOddsHistory(currentWeek, playoffTeams){
   const pts=[];
-  const last=Math.max(0, currentWeek||0);
+  const last=Math.max(0, Math.min(currentWeek||0, _ssTotalWeeks||14));
   for(let w=0; w<=last; w++){
-    const res = (w===currentWeek && _ssResults) ? _ssResults : _ssSimAsOf(w, 200, playoffTeams);
+    const res = (w===last && _ssResults) ? _ssResults : _ssSimAsOf(w, 200, playoffTeams);
     const r=res?.[_ssMyRosterId]; if(!r) continue;
     pts.push({week:w, playoff:r.playoffPct, champ:r.champPct});
   }
@@ -58450,14 +58550,13 @@ function _ssBuildOddsHistory(currentWeek, playoffTeams){
 }
 
 // Per-week history capturing my playoff%, champ%, projected wins, league rank, and
-// league-average playoff%, reuses one _ssSimAsOf pass per week (no extra sim cost
-// beyond the odds chart) and powers the stat-card sparklines + the trajectory chart.
+// league-average playoff%, capped cleanly at the end of the regular season.
 let _ssHist=null;
 function _ssBuildFullHistory(currentWeek, playoffTeams){
   const out=[];
-  const last=Math.max(0, currentWeek||0);
+  const last=Math.max(0, Math.min(currentWeek||0, _ssTotalWeeks||14));
   for(let w=0; w<=last; w++){
-    const res = (w===currentWeek && _ssResults) ? _ssResults : _ssSimAsOf(w, 200, playoffTeams);
+    const res = (w===last && _ssResults) ? _ssResults : _ssSimAsOf(w, 200, playoffTeams);
     const r=res?.[_ssMyRosterId]; if(!r) continue;
     const ranked=Object.entries(res).map(([rid,v])=>({rid:Number(rid),po:v.playoffPct,ch:v.champPct})).sort((a,b)=>b.po-a.po||b.ch-a.ch);
     const rank=ranked.findIndex(x=>x.rid===_ssMyRosterId)+1;
@@ -58495,13 +58594,26 @@ function _ssRenderHero(currentWeek, playoffStart){
   const nT=_ssTeams.length;
   const rec=_ssLeagueInfo?.scoring_settings?.rec;
   const fmt=rec>=1?'PPR':rec>0?'Half-PPR':'Standard';
+  const pfT=parseInt(_ssLeagueInfo?.settings?.playoff_teams||4);
+  const pow2=Math.pow(2, Math.ceil(Math.log2(Math.max(2, pfT))));
+  const byes=pow2-pfT;
+  const platLbl=_ssPlatform==='mock'?'Mock Draft':_ssPlatform==='espn'?'ESPN':_ssPlatform==='yahoo'?'Yahoo':'Sleeper';
+  const wkLbl=_ssIsPreseason?'Preseason (W1–'+_ssTotalWeeks+')':_ssIsPostseason?'Regular season final':'Through Week '+currentWeek;
+  const hasMock=!!_ssGetMockPayload(), hasLid=!!_ssGetLid();
+  const switchBtn=(hasMock && hasLid)
+    ? (_ssSourceMode==='mock'
+        ? `<button type="button" class="ad-fpill" style="cursor:pointer;border-color:var(--accent2);color:var(--accent3)" onclick="ssRun('league')">⇄ Switch to Connected League</button>`
+        : `<button type="button" class="ad-fpill" style="cursor:pointer;border-color:var(--accent2);color:var(--accent3)" onclick="ssRun('mock')">⇄ Switch to Mock Draft</button>`)
+    : '';
   const fil=$ss('ss-filters');
   if(fil) fil.innerHTML=[
     `<div class="ad-fpill"><span class="ic">▤</span> ${me.name}</div>`,
+    `<div class="ad-fpill"><span class="ic">◈</span> ${platLbl}</div>`,
     `<div class="ad-fpill"><span class="ic">⚄</span> ${SS_N.toLocaleString()} sims</div>`,
-    `<div class="ad-fpill"><span class="ic">◷</span> Through Week ${currentWeek}</div>`,
-    `<div class="ad-fpill"><span class="ic">▦</span> ${nT}-team ${fmt}</div>`,
-  ].join('');
+    `<div class="ad-fpill"><span class="ic">◷</span> ${wkLbl}</div>`,
+    `<div class="ad-fpill"><span class="ic">▦</span> ${nT}-team ${fmt} · ${pfT}-team bracket${byes?` (Top ${byes} BYE)`:''}</div>`,
+    switchBtn,
+  ].filter(Boolean).join('');
   const st=$ss('ss-status');
   if(st) st.innerHTML=`<span class="ad-dot-live"></span>MONTE CARLO · ${SS_N.toLocaleString()} SEASONS · <span class="live">COMPLETE</span>`;
 }
@@ -58522,21 +58634,13 @@ function _ssRenderMyCard(currentWeek){
   const res=_ssResults?.[_ssMyRosterId];
   if(!me||!res) return;
   const nT=_ssTeams.length;
+  const pfT=parseInt(_ssLeagueInfo?.settings?.playoff_teams||4);
+  const hasByes=(Math.pow(2, Math.ceil(Math.log2(Math.max(2, pfT)))) - pfT) > 0;
   const hist=(_ssHist&&_ssHist.length)?_ssHist:[{playoff:res.playoffPct,champ:res.champPct,wins:parseFloat(res.avgWins),rank:me.valRank||Math.round(nT/2)}];
   const pre=hist[0], cur=hist[hist.length-1];
   const pwrRank=cur.rank||me.valRank||Math.round(nT/2);
 
-  const IC_BARS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-11"/></svg>';
-  const IC_TROPHY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12M8 4v4a4 4 0 008 0V4M12 12v4M9 20h6M5 4a3 3 0 003 3M19 4a3 3 0 01-3 3"/></svg>';
-  const IC_TREND='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l5-5 4 3 7-9"/><path d="M20 9V5h-4"/></svg>';
-  const IC_STAR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 2l2.5 6.5L21 9l-5 4.5L17.5 21 12 17l-5.5 4L8 13.5 3 9l6.5-.5z"/></svg>';
-
-  const dTag=(d,unit,goodUp=true)=>{
-    const cls=d===0?'flat':(goodUp?d>0:d<0)?'up':'dn';
-    const arrow=d>0?'▲':d<0?'▼':'■';
-    return `<span class="ad-tag-sm ${cls}">${arrow} ${Math.abs(d)}${unit}</span>`;
-  };
-  const projL=(_ssTotalWeeks-parseFloat(res.avgWins)).toFixed(1);
+  const projL=Math.max(0, _ssTotalWeeks-parseFloat(res.avgWins)).toFixed(1);
   const dPlayoff=Math.round(res.playoffPct-(pre.playoff||0));
   const dChamp=Math.round(res.champPct-(pre.champ||0));
   const dWins=+(parseFloat(res.avgWins)-(pre.wins||0)).toFixed(1);
@@ -58553,22 +58657,22 @@ function _ssRenderMyCard(currentWeek){
     <div class="o1-cell">
       <div class="o1-lbl"><i style="background:var(--accent2)"></i>Playoff Odds</div>
       <div class="o1-val" style="color:var(--accent2)">${res.playoffPct}%</div>
-      <div class="o1-foot">${dtag2(dPlayoff,' pts')} vs preseason</div>
+      <div class="o1-foot">${_ssIsPreseason?'Preseason projection':`${dtag2(dPlayoff,' pts')} vs preseason`}</div>
+    </div>
+    <div class="o1-cell">
+      <div class="o1-lbl"><i style="background:var(--rb)"></i>${hasByes?'1st-Rd BYE':'Finals Odds'}</div>
+      <div class="o1-val" style="color:var(--rb)">${hasByes?(res.byePct??0):(res.finalsPct??0)}%</div>
+      <div class="o1-foot">${hasByes?`Finals ${res.finalsPct??0}% · re-seeded`:`Top-2 finish in bracket`}</div>
     </div>
     <div class="o1-cell">
       <div class="o1-lbl"><i style="background:var(--gold)"></i>Championship</div>
       <div class="o1-val" style="color:var(--gold)">${res.champPct}%</div>
-      <div class="o1-foot">${dtag2(dChamp,' pts')} vs preseason</div>
+      <div class="o1-foot">${_ssIsPreseason?'Re-seeded playoff bracket':`${dtag2(dChamp,' pts')} vs preseason`}</div>
     </div>
     <div class="o1-cell">
-      <div class="o1-lbl"><i style="background:var(--rb)"></i>Proj. Record</div>
+      <div class="o1-lbl"><i style="background:var(--wr)"></i>Proj. Record</div>
       <div class="o1-val">${res.avgWins}<small>–${projL}</small></div>
-      <div class="o1-foot">${dtag2(dWins,' W')} ${dWins>=0?'over':'under'} pace</div>
-    </div>
-    <div class="o1-cell">
-      <div class="o1-lbl"><i style="background:var(--red2)"></i>Power Rank</div>
-      <div class="o1-val">#${pwrRank}<small>/${nT}</small></div>
-      <div class="o1-foot">${dtag2(dRank,'')} ${Math.abs(dRank)===1?'spot':'spots'} since W1</div>
+      <div class="o1-foot">${_ssIsPreseason?`Power Rank #${pwrRank}/${nT}`:`${dtag2(dWins,' W')} · Rank #${pwrRank}/${nT}`}</div>
     </div>
   </div>`;
 
@@ -58581,8 +58685,9 @@ function _ssRenderMyCard(currentWeek){
   }
   const archEl=$ss('ss-archetype');
   const dlines=_ssDispatchLines(currentWeek);
+  const dispatchLbl=_ssIsPreseason?'📰 Preseason GM Dispatch':`📰 Week ${currentWeek} GM Dispatch`;
   const dispatchHtml=dlines.length?`<div class="ss-arch-dispatch">
-      <div class="ss-arch-dispatch-lbl">📰 Week ${currentWeek} GM Dispatch</div>
+      <div class="ss-arch-dispatch-lbl">${dispatchLbl}</div>
       ${dlines.map((l,i)=>`<p class="ss-arch-dispatch-p${i===0?' lead':''}">${l}</p>`).join('')}
     </div>`:'';
   if(archEl) archEl.innerHTML=`<div class="ss-arch-banner ${arch.cls}" style="margin-bottom:16px">
@@ -58600,9 +58705,11 @@ function _ssRenderTable(){
   const me=_ssTeams.find(t=>t.rosterId===_ssMyRosterId);
   const myRes=_ssResults?.[_ssMyRosterId];
   const nT=_ssTeams.length;
+  const pfTeams=parseInt(_ssLeagueInfo?.settings?.playoff_teams||4);
+  const hasByes=(Math.pow(2, Math.ceil(Math.log2(Math.max(2, pfTeams)))) - pfTeams) > 0;
   const sorted=[..._ssTeams].sort((a,b)=>{
     const ra=_ssResults?.[a.rosterId], rb=_ssResults?.[b.rosterId];
-    if(ra&&rb) return rb.playoffPct-ra.playoffPct||b.wins-a.wins||b.pf-a.pf;
+    if(ra&&rb) return rb.playoffPct-ra.playoffPct||rb.champPct-ra.champPct||b.wins-a.wins||b.pf-a.pf;
     return b.wins-a.wins||b.pf-a.pf;
   });
 
@@ -58610,15 +58717,18 @@ function _ssRenderTable(){
     const res=_ssResults?.[t.rosterId]||{};
     const isMy=t.rosterId===_ssMyRosterId;
     const po=res.playoffPct||0;
+    const midVal=hasByes?res.byePct:res.finalsPct;
     const barCol=isMy?'var(--accent2)':'rgba(123,208,255,.4)';
+    const recTxt=_ssIsPreseason?`${res.avgWins||'—'} W`:`${t.wins}–${t.losses}`;
     return `<tr class="${isMy?'me':''}">
       <td class="ad-rk">${i+1}</td>
       <td>
         <span class="ad-tm">${t.name}</span>${isMy?'<span class="ad-mebadge">YOU</span>':''}
         <div class="ad-mini-bar"><i style="width:${po}%;background:${barCol}"></i></div>
       </td>
-      <td class="r ad-rk">${t.wins}–${t.losses}</td>
+      <td class="r ad-rk">${recTxt}</td>
       <td class="r"><span class="ad-pctnum" style="color:${isMy?'var(--accent2)':'var(--text)'}">${res.playoffPct!=null?res.playoffPct+'%':'—'}</span></td>
+      <td class="r"><span class="ad-pctnum" style="color:var(--rb)">${midVal!=null?midVal+'%':'—'}</span></td>
       <td class="r"><span class="ad-pctnum" style="color:var(--gold)">${res.champPct!=null?res.champPct+'%':'—'}</span></td>
     </tr>`;
   }).join('');
@@ -58627,7 +58737,6 @@ function _ssRenderTable(){
   const dist=myRes?.finishDist||[];
   const maxP=Math.max(...dist,0.01);
   const mlIdx=dist.indexOf(Math.max(...dist));
-  const pfTeams=parseInt(_ssLeagueInfo?.settings?.playoff_teams||4);
   const W=460,H=200,bw=(W-20)/Math.max(nT,1);
   const bars=dist.map((p,i)=>{
     const h=p/maxP*(H-44);const x=10+i*bw;const hot=i===mlIdx;const inPf=(i+1)<=pfTeams;
@@ -58642,7 +58751,7 @@ function _ssRenderTable(){
   let recosHtml='';
   if(dist.length && myRes){
     const po=myRes.playoffPct, ch=myRes.champPct;
-    const byeOdds=Math.round(dist.slice(0,2).reduce((a,b)=>a+b,0)*100);
+    const byeOdds=hasByes?(myRes.byePct??0):0;
     const items=[];
     if(po>=85) items.push(['grn','🔒','Playoffs all but locked',`At ${po}% you can manage for seeding, not survival.`]);
     else if(po>=60) items.push(['grn','↗','You control your spot',`A ${po}% bid, hold serve and you're in.`]);
@@ -58655,7 +58764,7 @@ function _ssRenderTable(){
     if(ch>0 && myRes.topBeaten) titleD+=` Most title runs go through ${myRes.topBeaten}.`;
     items.push(['gold','🏆', ch>=6?'Live title threat':'Getting in is the goal', titleD]);
     let proj=`Most likely you finish ${_ordinal(mlIdx+1)} (${mlPct}%).`;
-    if(byeOdds>0) proj+=` ${byeOdds}% of sims earn a top-2 bye.`;
+    if(byeOdds>0) proj+=` ${byeOdds}% of sims earn a Round-1 BYE.`;
     items.push(['blue','◎','Projected outcome',proj]);
     recosHtml=`<div class="ss-reco">
       <div class="ss-reco-lbl">What the model suggests</div>
@@ -58673,7 +58782,7 @@ function _ssRenderTable(){
     <div class="ad-panel">
       <div class="ss-section-label" style="margin:0 0 6px">League standings forecast</div>
       <table class="ad-tbl">
-        <thead><tr><th>RK</th><th>TEAM</th><th class="r">REC</th><th class="r">PLAYOFF</th><th class="r">CHAMP</th></tr></thead>
+        <thead><tr><th>RK</th><th>TEAM</th><th class="r">${_ssIsPreseason?'PROJ W':'REC'}</th><th class="r">PLAYOFF</th><th class="r">${hasByes?'BYE':'FINALS'}</th><th class="r">CHAMP</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
     </div>
@@ -59151,10 +59260,12 @@ function _ssRenderOddsChart(currentWeek, totalWeeks, playoffTeams){
   if(!hist||!hist.length){ try { hist=_ssBuildOddsHistory(currentWeek, playoffTeams).map(h=>({...h,avg:50})); } catch(e){ hist=null; } }
   if(!hist||!hist.length){ el.innerHTML=''; return; }
 
-  const TW=Math.max(totalWeeks||14, currentWeek+1, 2);
+  // Cap chart X-axis strictly to the regular season (never stretch into W16-W18 during playoffs)
+  const TW=Math.max(totalWeeks||14, 2);
+  const plotWeek=Math.max(0, Math.min(currentWeek||0, TW));
   const W=1040, H=300, padL=34, padR=14, padT=16, padB=30;
   const ix=W-padL-padR, iy=H-padT-padB;
-  const xFor=wk=>padL + (TW>0?(wk/TW):0)*ix;
+  const xFor=wk=>padL + (TW>0?(Math.min(wk,TW)/TW):0)*ix;
   const yFor=pct=>padT + (1-Math.max(0,Math.min(100,pct))/100)*iy;
 
   const smooth=p=>{ if(p.length<2) return p.length?`M${p[0].x},${p[0].y}`:''; let d=`M${p[0].x},${p[0].y}`;
@@ -59167,7 +59278,7 @@ function _ssRenderOddsChart(currentWeek, totalWeeks, playoffTeams){
   const avP=hist.map(h=>({x:xFor(h.week),y:yFor(h.avg!=null?h.avg:50)}));
   const cur=hist[hist.length-1];
   const baseY=yFor(0);
-  const areaPath=p=>{ if(p.length<1) return ''; return smooth(p)+` L${p[p.length-1].x.toFixed(1)},${baseY} L${p[0].x.toFixed(1)},${baseY} Z`; };
+  const areaPath=p=>{ if(p.length<2) return ''; return smooth(p)+` L${p[p.length-1].x.toFixed(1)},${baseY} L${p[0].x.toFixed(1)},${baseY} Z`; };
 
   const grid=[0,25,50,75,100].map(v=>{ const y=yFor(v); return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W-padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" opacity="0.55"/><text x="${padL-6}" y="${(y-4).toFixed(1)}" text-anchor="start" font-size="10" fill="var(--muted)" font-family="var(--font-mono)">${v}%</text>`; }).join('');
 
@@ -59177,33 +59288,35 @@ function _ssRenderOddsChart(currentWeek, totalWeeks, playoffTeams){
 
   // future projection band + dashed holds
   let future='';
-  if(currentWeek<TW){
-    const x1=xFor(currentWeek), x2=xFor(TW);
+  if(plotWeek<TW){
+    const x1=xFor(plotWeek), x2=xFor(TW);
     future=`<rect x="${x1.toFixed(1)}" y="${padT}" width="${(x2-x1).toFixed(1)}" height="${(baseY-padT).toFixed(1)}" fill="rgba(123,170,240,.05)"/>`+
-           `<line x1="${x1.toFixed(1)}" y1="${yFor(cur.playoff).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yFor(cur.playoff).toFixed(1)}" stroke="var(--accent2)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.5"/>`+
-           `<line x1="${x1.toFixed(1)}" y1="${yFor(cur.champ).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yFor(cur.champ).toFixed(1)}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.5"/>`;
+           `<line x1="${x1.toFixed(1)}" y1="${yFor(cur.playoff).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yFor(cur.playoff).toFixed(1)}" stroke="var(--accent2)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.55"/>`+
+           `<line x1="${x1.toFixed(1)}" y1="${yFor(cur.champ).toFixed(1)}" x2="${x2.toFixed(1)}" y2="${yFor(cur.champ).toFixed(1)}" stroke="var(--gold)" stroke-width="1.5" stroke-dasharray="3 4" opacity="0.55"/>`;
   }
 
-  const nowX=xFor(currentWeek);
+  const nowX=xFor(plotWeek);
   const nowMarker=`<line x1="${nowX.toFixed(1)}" y1="${padT}" x2="${nowX.toFixed(1)}" y2="${baseY}" stroke="var(--accent2)" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>`;
   const dot=(p,color)=>p.length?`<circle cx="${p[p.length-1].x.toFixed(1)}" cy="${p[p.length-1].y.toFixed(1)}" r="5" fill="${color}" stroke="var(--surface)" stroke-width="3"/>`:'';
 
-  // tooltip popover at current week (flips left near right edge)
-  const tw=176, th=80, left=nowX>W*0.6;
+  const tw=188, th=80, left=nowX>W*0.6;
   const tx=left?nowX-tw-12:nowX+12;
   let ty=yFor(cur.playoff)-th-8; if(ty<padT) ty=padT+4;
+  const tipTitle=_ssIsPreseason?'Preseason · baseline':_ssIsPostseason?`W${TW} Final · Playoffs`:`Week ${plotWeek} · now`;
   const tip=`<g transform="translate(${tx.toFixed(1)},${ty.toFixed(1)})">
     <rect x="0" y="0" width="${tw}" height="${th}" rx="10" fill="var(--s2)" stroke="var(--border2)" stroke-width="1"/>
-    <text x="14" y="24" font-size="13" font-weight="700" fill="var(--text)" font-family="var(--font-sans)">Week ${currentWeek} · now</text>
+    <text x="14" y="24" font-size="12.5" font-weight="700" fill="var(--text)" font-family="var(--font-sans)">${tipTitle}</text>
     <circle cx="18" cy="44" r="4" fill="var(--accent2)"/><text x="30" y="48" font-size="12" fill="var(--text2)" font-family="var(--font-sans)">Playoff</text>
     <text x="${tw-14}" y="48" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" font-family="var(--font-mono)">${cur.playoff}%</text>
     <circle cx="18" cy="64" r="4" fill="var(--gold)"/><text x="30" y="68" font-size="12" fill="var(--text2)" font-family="var(--font-sans)">Champ</text>
     <text x="${tw-14}" y="68" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" font-family="var(--font-mono)">${cur.champ}%</text>
   </g>`;
 
-  const note = currentWeek<=1
-    ? `Preseason baseline, refines as real results post each week`
-    : `Live through Week ${currentWeek} · dashed = current projection held to season's end`;
+  const note = _ssIsPreseason
+    ? `Preseason projection · updates automatically once Week 1 scores post`
+    : _ssIsPostseason
+      ? `Regular season complete (W1–W${TW}) · Playoff bracket active`
+      : `Live through Week ${plotWeek} · dashed = current projection held through W${TW}`;
 
   el.innerHTML=`<div class="ad-big">
       <div class="ad-big-head">
@@ -59242,11 +59355,13 @@ function _ssRenderShareCard(){
   const nT=_ssTeams.length;
   const arch=_ssArchetype(myRes.playoffPct,myRes.champPct,me.valRank||Math.round(nT/2),nT);
   const pwrRank=me.valRank||Math.round(nT/2);
+  const shareTxt=`${me.name} | ${arch.icon} ${arch.label} | ${myRes.playoffPct}% playoff odds · ${myRes.champPct}% champ odds · Proj finish #${Math.round(parseFloat(myRes.avgFinish))} — powered by Vault Fantasy`;
+  const escAttr=s=>String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
   el.innerHTML=`<div class="ss-section-label">${reIcon('send',{size:14})} MY VAULT FORECAST</div>
     <div class="ss-share-card">
       <div class="ss-share-left">
-        <div class="ss-share-team">${arch.icon} ${me.name}</div>
+        <div class="ss-share-team">${arch.icon} ${escAttr(me.name)}</div>
         <div class="ss-share-stats">
           <div class="ss-share-stat"><div class="ss-share-stat-val c-accent">${myRes.playoffPct}%</div><div class="ss-share-stat-lbl">Playoff</div></div>
           <div class="ss-share-stat"><div class="ss-share-stat-val champ">${myRes.champPct}%</div><div class="ss-share-stat-lbl">Champ</div></div>
@@ -59254,10 +59369,7 @@ function _ssRenderShareCard(){
           <div class="ss-share-stat"><div class="ss-share-stat-val">#${pwrRank}</div><div class="ss-share-stat-lbl">Power Rank</div></div>
         </div>
       </div>
-      <button class="ss-share-btn" onclick="(function(){
-        const txt='${me.name} | ${arch.icon} ${arch.label} | ${myRes.playoffPct}% playoff odds · ${myRes.champPct}% champ odds · Proj finish #${Math.round(parseFloat(myRes.avgFinish))}, powered by Vault Fantasy';
-        navigator.clipboard?.writeText(txt).then(()=>{ const b=document.querySelector('.ss-share-btn'); const orig=b.textContent; b.textContent='Copied!'; setTimeout(()=>b.textContent=orig,2000); });
-      })()">Copy Forecast</button>
+      <button class="ss-share-btn" data-share="${escAttr(shareTxt)}" onclick="navigator.clipboard&&navigator.clipboard.writeText(this.dataset.share).then(()=>{const o=this.textContent;this.textContent='Copied!';setTimeout(()=>this.textContent=o,2000);})">Copy Forecast</button>
     </div>`;
 }
 
@@ -59279,14 +59391,21 @@ function _ssBuildTradeGroups(me, myRes, playoffTeams){
   if(!myRosterObj) return {error:'noRoster'};
 
   const POS=['QB','RB','WR','TE'];
-  const STN={QB:1,RB:2,WR:3,TE:1};
   const myId=_ssMyRosterId;
+  const rosterSlots=_ssLeagueInfo?.roster_positions||['QB','RB','RB','WR','WR','TE','FLEX','FLEX'];
+  const isSF=rosterSlots.includes('SUPER_FLEX') || rosterSlots.filter(s=>s==='QB').length>1;
 
-  // build {name,pos,val} for any roster
+  // build {name,pos,val} for any roster (supports Mock Draft roster objects or Sleeper/ESPN/Yahoo PIDs)
+  const mockByRid={};
+  if(_ssSourceMode==='mock'){
+    const mp=_ssGetMockPayload();
+    (mp?.teams||[]).forEach((t,i)=>{ mockByRid[i+1]=(t.roster||[]).map(p=>({name:p.name,pos:p.pos,val:Number(p.value)||_ssVal(p.name)||0})); });
+  }
   const playersOf=(r)=>{
+    if(mockByRid[r.roster_id]) return mockByRid[r.roster_id].filter(p=>POS.includes(p.pos));
     const pids=[...(r.players||[])].map(String).filter(Boolean);
     return pids.map(pid=>{ const name=globalPidToName[pid]; if(!name) return null;
-      const pos=_ssPos(name); if(!pos||!STN[pos]) return null;
+      const pos=_ssPos(name); if(!pos||!POS.includes(pos)) return null;
       return {name,pos,val:_ssVal(name)};
     }).filter(Boolean);
   };
@@ -59296,18 +59415,20 @@ function _ssBuildTradeGroups(me, myRes, playoffTeams){
   const bestAt=(players,pos)=>{ const s=players.filter(p=>p.pos===pos).sort((a,b)=>b.val-a.val); return s[0]?s[0].val:0; };
   const myBest={}; POS.forEach(p=>myBest[p]=bestAt(myPlayers,p));
 
-  // league-average best-starter value per position (need = where I'm below league)
   const others=_ssRosters.filter(r=>r.roster_id!==myId).map(r=>({r,players:playersOf(r)}));
   const need=POS.map(pos=>{
     const avgBest=others.length?others.reduce((s,o)=>s+bestAt(o.players,pos),0)/others.length:0;
-    return {pos,deficit:avgBest-myBest[pos]};
+    const weight=(pos==='QB' && isSF)?1.25:1;
+    return {pos,deficit:(avgBest-myBest[pos])*weight};
   }).sort((a,b)=>b.deficit-a.deficit);
-  // consider every position, ranked by need, render any that yields an improving trade
   const ranked=need.slice();
 
-  // my tradeable pool: everyone except my single best at each position (protect starters)
+  // Protect top starter at each position (top 2 QBs in Superflex)
   const protectedNames=new Set();
-  POS.forEach(pos=>{ const top=myPlayers.filter(p=>p.pos===pos).sort((a,b)=>b.val-a.val)[0]; if(top) protectedNames.add(top.name); });
+  POS.forEach(pos=>{
+    const keep=(pos==='QB'&&isSF)?2:1;
+    myPlayers.filter(p=>p.pos===pos).sort((a,b)=>b.val-a.val).slice(0,keep).forEach(t=>protectedNames.add(t.name));
+  });
   const sendPool=myPlayers.filter(p=>!protectedNames.has(p.name)&&p.val>0).sort((a,b)=>b.val-a.val);
   const buildPackage=(tv)=>{
     const lo=tv*0.84,hi=tv*1.20;
@@ -59320,35 +59441,38 @@ function _ssBuildTradeGroups(me, myRes, playoffTeams){
     return under?[under]:null;
   };
 
-  // matched baseline at the same sim size used per-trade, so deltas aren't noise vs the 1000-run hero number
+  // Paired-seed two-way trade simulation (adjusts BOTH your team and the trade partner!)
   const SIM_N=500;
-  const base=_ssSim(SIM_N,playoffTeams);
-  const basePlayoff=base[myId].playoffPct, baseChamp=base[myId].champPct;
-  const origMean=me.mean;
+  const SEED=20261230;
+  const base=_ssSim(SIM_N,playoffTeams,SEED);
 
   let needRank=0;
   const groups=ranked.map((nd)=>{
-    // positions where I trail the league are "needs"; the rest are optional depth upgrades
     const label = nd.deficit>0 ? (['Primary Need','Secondary Need','Tertiary Need','Depth Need'][needRank++]||'Need') : 'Depth Upgrade';
     const ideas=[];
     others.forEach(({r,players})=>{
       if(ideas.length>=3) return;
       const theirBest=players.filter(p=>p.pos===nd.pos).sort((a,b)=>b.val-a.val)[0];
-      if(!theirBest||theirBest.val<=myBest[nd.pos]) return; // must be an upgrade
+      if(!theirBest||theirBest.val<=myBest[nd.pos]) return;
       const pkg=buildPackage(theirBest.val); if(!pkg||!pkg.length) return;
-      // starter-lineup gain → mean shift (starters score; bench depth I send out doesn't)
-      const gainVal=theirBest.val-myBest[nd.pos];
-      const meanShift=Math.min(5, Math.max(0.3, (gainVal/1000)*1.1));
-      me.mean=origMean+meanShift;
-      const alt=_ssSim(SIM_N,playoffTeams);
-      me.mean=origMean;
-      const playoffDelta=Math.round(alt[myId].playoffPct-basePlayoff);
-      const champDelta=Math.round(alt[myId].champPct-baseChamp);
-      if(playoffDelta>0||champDelta>0){
+      const evalRes=window.VaultSeasonSim.evaluateTwoWayTrade(
+        _ssTeams, _ssSchedule, myPlayers, players, pkg, [theirBest],
+        { myRosterId: myId, oppRosterId: r.roster_id, rosterPositions: rosterSlots, simN: SIM_N, seed: SEED, playoffTeams, baseResults: base }
+      );
+      if(evalRes.myStarterDelta>0 && (evalRes.playoffDelta>0 || evalRes.champDelta>0 || evalRes.byeDelta>0)){
         const oppTeam=_ssTeams.find(t=>t.rosterId===r.roster_id);
-        ideas.push({ target:theirBest.name, send:pkg.map(p=>({name:p.name,pos:p.pos})),
-          teamName:oppTeam?.name||('Team '+r.roster_id), teamColor:oppTeam?.color,
-          playoffDelta:Math.max(0,playoffDelta), champDelta });
+        ideas.push({
+          target:theirBest.name,
+          targetVal:theirBest.val,
+          send:pkg.map(p=>({name:p.name,pos:p.pos,val:p.val})),
+          teamName:oppTeam?.name||('Team '+r.roster_id),
+          teamColor:oppTeam?.color,
+          playoffDelta:evalRes.playoffDelta,
+          champDelta:evalRes.champDelta,
+          oppPlayoffDelta:evalRes.oppPlayoffDelta,
+          myStarterDelta:evalRes.myStarterDelta,
+          oppStarterDelta:evalRes.oppStarterDelta,
+        });
       }
     });
     return {pos:nd.pos,label,ideas};
@@ -59548,14 +59672,16 @@ function _ssRenderTradeRoom(skipCalc){
 
   const rows=top.map(({idea,pos},i)=>{
     const targetName=typeof idea.target==='string'?idea.target:idea.target?.name||'—';
-    const targetVal=Math.round(typeof idea.target==='object'&&idea.target?.val?idea.target.val:_ssVal(targetName));
-    const sendArr=idea.send?.length?idea.send:(idea.offer?[{name:idea.offer.name,pos:idea.offer.pos}]:[]);
+    const targetVal=Math.round(idea.targetVal||(typeof idea.target==='object'&&idea.target?.val?idea.target.val:_ssVal(targetName)));
+    const sendArr=idea.send?.length?idea.send:(idea.offer?[{name:idea.offer.name,pos:idea.offer.pos,val:idea.offer.val}]:[]);
     const sendText=sendArr.map(p=>p.name).join(' + ')||'—';
     const sendPos=sendArr.map(p=>p.pos).filter(Boolean).join('+')||'—';
-    const sendVal=Math.round(sendArr.reduce((s,p)=>s+_ssVal(p.name),0));
+    const sendVal=Math.round(sendArr.reduce((s,p)=>s+(p.val||_ssVal(p.name)),0));
     const teamName=idea.teamName||idea.oppTeam?.name||'a rival';
     const pd=Math.round(idea.playoffDelta), cd=Math.round(idea.champDelta);
+    const opd=idea.oppPlayoffDelta!=null?Math.round(idea.oppPlayoffDelta):null;
     const sign=v=>v>0?`+${v}`:`${v}`;
+    const partnerMeta=opd!=null?`<div style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:2px">Partner ${sign(opd)}% PO</div>`:'';
     return `<div class="ss-tr-row${i===0?' best':''}">
       <div class="ss-tr-rank">${i+1}</div>
       <div class="ss-tr-swap">
@@ -59563,16 +59689,16 @@ function _ssRenderTradeRoom(skipCalc){
         <div class="ss-tr-arrow">⇄</div>
         <div class="ss-tr-side"><div class="ss-tr-dir get">Get</div><div class="ss-tr-name">${targetName}</div><div class="ss-tr-meta">${pos} · ${targetVal.toLocaleString()}</div></div>
       </div>
-      <div class="ss-tr-opp"><div class="ss-tr-opp-lbl">From</div><div class="ss-tr-opp-name">${teamName}</div></div>
+      <div class="ss-tr-opp"><div class="ss-tr-opp-lbl">From</div><div class="ss-tr-opp-name">${teamName}</div>${partnerMeta}</div>
       <div class="ss-tr-lift">
-        <div class="ss-tr-lift-item"><div class="ss-tr-lift-num" style="color:var(--accent2)">${sign(pd)}</div><div class="ss-tr-lift-lbl">Playoff</div></div>
-        <div class="ss-tr-lift-item"><div class="ss-tr-lift-num" style="color:var(--gold)">${sign(cd)}</div><div class="ss-tr-lift-lbl">Title</div></div>
+        <div class="ss-tr-lift-item"><div class="ss-tr-lift-num" style="color:var(--accent2)">${sign(pd)}%</div><div class="ss-tr-lift-lbl">Playoff</div></div>
+        <div class="ss-tr-lift-item"><div class="ss-tr-lift-num" style="color:var(--gold)">${sign(cd)}%</div><div class="ss-tr-lift-lbl">Title</div></div>
       </div>
     </div>`;
   }).join('');
 
   el.innerHTML=`${secLabel}
-    <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin:-6px 0 14px">AI engine · each offer re-simulated across 500 seasons against your current ${basePo}% playoff / ${baseCh}% title odds</div>
+    <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);margin:-6px 0 14px">Two-way engine · adjusts both rosters' optimal starting lineups across 500 paired seasons against your ${basePo}% playoff / ${baseCh}% title odds</div>
     <div class="ss-tr-list">${rows}</div>`;
 }
 
@@ -59629,7 +59755,7 @@ function _ssRenderWaiver(){
     }).join('')}</div>`;
 }
 
-window.ssRun = async function(){
+window.ssRun = async function(forceMode){
   const prog=$ss('ss-progress'), fill=$ss('ss-progress-fill'), lbl=$ss('ss-progress-label');
   if(_ssLoading) return;
   const setBtn=(txt,dis)=>{ ['ss-run-btn','ss-rerun-btn'].forEach(id=>{ const b=$ss(id); if(b){ b.textContent=txt; b.disabled=dis; } }); };
@@ -59640,13 +59766,14 @@ window.ssRun = async function(){
   const stEl=$ss('ss-status'); if(stEl) stEl.innerHTML=`<span class="ad-dot-live ad-dot-run"></span>MONTE CARLO · LOADING LEAGUE…`;
   prog?.classList.add('show');
   try {
-    const {currentWeek,playoffStart,playoffTeams} = await _ssLoad();
+    const modeArg = (forceMode === 'rerun') ? _ssSourceMode : ((typeof forceMode === 'string') ? forceMode : undefined);
+    const {currentWeek,playoffStart,playoffTeams} = await _ssLoad(modeArg);
     // fetch live Sleeper weekly projections for the lineup optimizer (cached 15min by _rdvFetchProjections)
     _ssScoring = _ssLeagueInfo?.scoring_settings || 1;
     try {
       const season = window._rdvCtx?.season || window._ovSosCtx?.season || String(new Date().getFullYear());
-      _ssProjMap = (typeof _rdvFetchProjections==='function') ? await _rdvFetchProjections(season, currentWeek) : null;
-      // "live" only if the feed actually has projections this week, otherwise fall back to preseason estimates
+      const projWk = Math.max(1, currentWeek || 1);
+      _ssProjMap = (_ssSourceMode!=='mock' && typeof _rdvFetchProjections==='function') ? await _rdvFetchProjections(season, projWk) : null;
       _ssProjLive = !!_ssProjMap && Object.values(_ssProjMap).some(pm=>pm.stats && typeof _rdvProjPts==='function' && _rdvProjPts(pm.stats,_ssScoring)>0);
     } catch(e){ _ssProjMap=null; _ssProjLive=false; }
     setBtn('Simulating…',true);
@@ -59656,8 +59783,8 @@ window.ssRun = async function(){
     const tick=setInterval(()=>{ count=Math.min(count+25,SS_N); if(lbl)lbl.textContent=`Simulating ${count.toLocaleString()} of ${SS_N.toLocaleString()} seasons…`; if(fill)fill.style.width=(count/SS_N*100)+'%'; if(count>=SS_N)clearInterval(tick); },8);
     await new Promise(r=>setTimeout(r,0));
     _ssResults=_ssSim(SS_N, playoffTeams);
-    _ssRanLeagueId=_ssGetLid(); // stamp which league these results belong to
-    try{ window.vfTrack && window.vfTrack('season_sim_run', { sims: SS_N }); }catch(_){}
+    _ssRanLeagueId = _ssSourceMode==='mock' ? 'mock' : _ssGetLid();
+    try{ window.vfTrack && window.vfTrack('season_sim_run', { sims: SS_N, platform: _ssPlatform }); }catch(_){}
     try { _ssHist=_ssBuildFullHistory(currentWeek, playoffTeams); } catch(e){ _ssHist=null; }
     clearInterval(tick);
     if(lbl)lbl.textContent=`${SS_N.toLocaleString()} seasons simulated ✓`;
@@ -59669,7 +59796,7 @@ window.ssRun = async function(){
     _ssRenderHero(currentWeek, playoffStart);
     _ssRenderMyCard(currentWeek);
     _ssRenderOddsChart(currentWeek, _ssTotalWeeks, playoffTeams);
-    _ssRenderOptimizer(currentWeek);
+    _ssRenderOptimizer(Math.max(1, currentWeek||1));
     _ssRenderTable();
     _ssRenderTradeRoom();
     _ssRenderDispatch(currentWeek);
@@ -59696,29 +59823,32 @@ function _ssInjectPage(){
       <div class="ss-orb gld" style="width:300px;height:300px;bottom:40px;right:-100px"></div>
       <div class="eb-grid">
         <div class="eb-left">
-          <div class="ad-kick"><span class="ad-dot-live"></span>MONTE CARLO ENGINE · v2.4</div>
+          <div class="ad-kick"><span class="ad-dot-live"></span>MONTE CARLO ENGINE · v3.0</div>
           <div class="eb-title">Find out how your season ends</div>
-          <div class="eb-sub">Vault plays your season out ${SS_N.toLocaleString()} times. Every matchup, every playoff bracket. Now you know your real shot at the title.</div>
+          <div class="eb-sub">Vault plays your season out ${SS_N.toLocaleString()} times across Sleeper, ESPN, Yahoo, or any Mock Draft — complete with real Round-1 BYEs, re-seeded playoff brackets, and two-way trade simulations.</div>
           <div class="eb-specs">
             <div class="eb-spec">
               <div class="eb-spec-l"><span class="eb-spec-ic">⚄</span><div><div class="eb-spec-k">Seasons played out</div><div class="eb-spec-sub">every game, every week</div></div></div>
               <div class="eb-spec-v">${SS_N.toLocaleString()}</div>
             </div>
             <div class="eb-spec">
-              <div class="eb-spec-l"><span class="eb-spec-ic"><span data-reicon="chart" data-rsize="18"></span></span><div><div class="eb-spec-k">Each team's scoring</div><div class="eb-spec-sub">averages + hot and cold streaks</div></div></div>
+              <div class="eb-spec-l"><span class="eb-spec-ic"><span data-reicon="chart" data-rsize="18"></span></span><div><div class="eb-spec-k">Multi-platform &amp; Mock</div><div class="eb-spec-sub">Sleeper · ESPN · Yahoo · Mock Draft</div></div></div>
               <div class="eb-spec-v">Live</div>
             </div>
             <div class="eb-spec">
-              <div class="eb-spec-l"><span class="eb-spec-ic">🗓</span><div><div class="eb-spec-k">Remaining schedule</div><div class="eb-spec-sub">strength-adjusted</div></div></div>
+              <div class="eb-spec-l"><span class="eb-spec-ic">🗓</span><div><div class="eb-spec-k">Remaining schedule</div><div class="eb-spec-sub">real matchups + round-robin</div></div></div>
               <div class="eb-spec-v">Auto</div>
             </div>
             <div class="eb-spec">
-              <div class="eb-spec-l"><span class="eb-spec-ic"><span data-reicon="trophy" data-rsize="18"></span></span><div><div class="eb-spec-k">Playoff bracket</div><div class="eb-spec-sub">single-elim, re-seeded</div></div></div>
+              <div class="eb-spec-l"><span class="eb-spec-ic"><span data-reicon="trophy" data-rsize="18"></span></span><div><div class="eb-spec-k">Playoff bracket</div><div class="eb-spec-sub">top-seed BYEs, re-seeded</div></div></div>
               <div class="eb-spec-v">Re-seeded</div>
             </div>
           </div>
           <div class="eb-run-wrap">
-            <button class="btn-run lg" id="ss-run-btn" onclick="ssRun()">⚡ Run my season</button>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <button class="btn-run lg" id="ss-run-btn" onclick="ssRun()">⚡ Run my season</button>
+              <button class="btn-run" id="ss-mock-btn" style="background:var(--s2);color:var(--text);border:1px solid var(--border2)" onclick="if(typeof showPage==='function')showPage('draft');if(typeof dvShowMock==='function')dvShowMock();">⚡ Launch Mock Draft →</button>
+            </div>
             <div class="eb-run-note" id="ss-run-note"><span class="ad-dot-live"></span>Takes about a second · re-run any time the standings change</div>
           </div>
           <div class="ss-progress" id="ss-progress">
@@ -59731,7 +59861,7 @@ function _ssInjectPage(){
           <div class="eb-list">
             <div class="eb-item">
               <div class="eb-item-ic eb-ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19V9M9 19V5M14 19v-7M19 19v-11"/></svg></div>
-              <div class="eb-item-body"><div class="eb-item-name">Playoff &amp; championship odds</div><div class="eb-item-desc">Four headline numbers with vs-preseason deltas</div></div>
+              <div class="eb-item-body"><div class="eb-item-name">Playoff, BYE &amp; championship odds</div><div class="eb-item-desc">Playoffs, Round-1 BYEs, Finals, and Title odds</div></div>
               <svg class="eb-item-prev" viewBox="0 0 84 40" preserveAspectRatio="none"><rect x="2" y="2" width="38" height="17" rx="3" fill="var(--accent2)" opacity=".22"/><rect x="44" y="2" width="38" height="17" rx="3" fill="var(--gold)" opacity=".22"/><rect x="2" y="22" width="38" height="17" rx="3" fill="var(--rb)" opacity=".22"/><rect x="44" y="22" width="38" height="17" rx="3" fill="var(--red2)" opacity=".22"/></svg>
             </div>
             <div class="eb-item">
@@ -59746,7 +59876,7 @@ function _ssInjectPage(){
             </div>
             <div class="eb-item">
               <div class="eb-item-ic eb-ic-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></div>
-              <div class="eb-item-body"><div class="eb-item-name">Win-now trade targets</div><div class="eb-item-desc">Each offer re-simulated, ranked by odds lift</div></div>
+              <div class="eb-item-body"><div class="eb-item-name">Two-way trade impact</div><div class="eb-item-desc">Each offer re-simulated for both teams, ranked by lift</div></div>
               <svg class="eb-item-prev" viewBox="0 0 84 40"><rect x="2" y="13" width="30" height="14" rx="3" fill="rgba(226,58,78,.25)"/><text x="42" y="25" fill="var(--muted)" font-size="13" text-anchor="middle">⇄</text><rect x="52" y="13" width="30" height="14" rx="3" fill="rgba(61,204,122,.28)"/></svg>
             </div>
             <div class="eb-item">
@@ -59762,7 +59892,7 @@ function _ssInjectPage(){
     <!-- ── POST-RUN: DASHBOARD ── -->
     <div id="ss-dashboard" style="display:none">
       <div class="ad-top" style="justify-content:flex-end">
-        <button class="btn-run" id="ss-rerun-btn" onclick="ssRun()">↻ Re-run simulation</button>
+        <button class="btn-run" id="ss-rerun-btn" onclick="ssRun('rerun')">↻ Re-run simulation</button>
       </div>
       <div class="ad-title">Season Simulation</div>
       <div class="ad-filters" id="ss-filters"></div>
@@ -59778,6 +59908,7 @@ function _ssInjectPage(){
     </div>
   </div>`;
   document.querySelector('.page')?.parentNode.appendChild(page);
+  try { window._ssRefreshBriefing(); } catch(e){}
 }
 
 function _ssInjectNav(){
@@ -62910,7 +63041,8 @@ function vpLpSkip(){
 <script src="/football-sidebar.js?v=10"></script>
 <script src="/vault-calculators.js?v=20261230a"></script>
 <script src="/vault-record.js?v=20261230a"></script>
-<script src="/vault-mock-draft.js?v=20261230b"></script>
+<script src="/vault-mock-draft.js?v=20261230c"></script>
+<script src="/vault-season-sim.js?v=20261230a"></script>
 <script src="/auth/vault-product-menu.js?v=14" defer></script>
 <style id="mth-refresh-styles">
 /* ── My Team Refresh: Command bar, Full Roster view, Inline actions, Recent Trades ── */
