@@ -514,6 +514,38 @@ def _etag_get(url):
         raise
 
 
+def _enrich_open_rows(led, *docs):
+    """Backfill away/home (book) and gid/espnId/team (prop) on open live rows missing them so Plays shows matchups and live-tracks."""
+    plays = {}
+    for d in docs:
+        if isinstance(d, dict):
+            plays.update(d.get('plays') or {})
+    if not plays:
+        return 0
+    changed = 0
+    for r in (led.get('rows') or {}).values():
+        if r.get('mode') != 'live' or not (r.get('filled') or 0) or r.get('failed') or r.get('settled'):
+            continue
+        p = plays.get(r.get('play_id'))
+        if not isinstance(p, dict):
+            continue
+        if r.get('kind') == 'book' and (not r.get('away') or not r.get('home')):
+            gm = p.get('game') or {}
+            if gm.get('away') and not r.get('away'):
+                r['away'] = gm['away']; changed += 1
+            if gm.get('home') and not r.get('home'):
+                r['home'] = gm['home']; changed += 1
+        elif r.get('kind') != 'book' and (not r.get('gid') or r.get('espnId') is None or not r.get('team')):
+            pr = p.get('prop') or {}
+            if pr.get('gid') and not r.get('gid'):
+                r['gid'] = pr['gid']; changed += 1
+            if pr.get('espnId') is not None and r.get('espnId') is None:
+                r['espnId'] = pr['espnId']; changed += 1
+            if pr.get('team') and not r.get('team'):
+                r['team'] = pr['team']; changed += 1
+    return changed
+
+
 def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
     """Between NBA locks (and every 60s in fast_poll): trade open NBA Over Steam, CBB/CFB game lines, and NFL props from v2_plays.json + v2_passed.json.
     Uses ETag caching so unchanged polls take ~50ms and zero Novig API calls."""
@@ -544,15 +576,18 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
         live_state = os.path.join(data_root, LIVE_LEDGER)
         led = L.load(live_state) if os.path.isfile(live_state) else {'rows': {}}
         settled = 0
-        if os.path.isfile(live_state) and any(r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('settled') and not r.get('failed') for r in led['rows'].values()):
-            settled = L.settle(led, doc, 'live')
-            if passed_doc:
-                settled += L.settle(led, passed_doc, 'live')
-            if settled:
+        enriched = 0
+        if os.path.isfile(live_state):
+            if any(r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('settled') and not r.get('failed') for r in led['rows'].values()):
+                settled = L.settle(led, doc, 'live')
+                if passed_doc:
+                    settled += L.settle(led, passed_doc, 'live')
+            enriched = _enrich_open_rows(led, doc, passed_doc)
+            if settled or enriched:
                 L.save(live_state, led)
         extra = P.extra_plays(doc, cfg, t, passed_doc=passed_doc)
         if not extra:
-            return ('novig settle: %d settled' % settled) if settled else None
+            return (('novig settle: %d settled' % settled) if settled else ('novig meta: %d enriched' % enriched)) if (settled or enriched) else None
         todo = []
         for p in extra:
             mins = (p['start'] - t) / 60
@@ -564,7 +599,7 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
                 continue
             todo.append(p)
         if not todo:
-            return ('novig settle: %d settled' % settled) if settled else None
+            return (('novig settle: %d settled' % settled) if settled else ('novig meta: %d enriched' % enriched)) if (settled or enriched) else None
         snap = os.path.join(tmp, 'v2_plays.json')
         with open(snap, 'w') as f:
             json.dump(doc, f, separators=(',', ':'))

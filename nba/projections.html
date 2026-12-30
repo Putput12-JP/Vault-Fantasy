@@ -17135,7 +17135,7 @@ const npcCost = p => p.first && p.first.price && p.first.price.p || null;
 const npcEdge = p => { const f = npcFair(p), c = npcCost(p); return f == null || c == null ? null : f - c; };
 const npcBook = p => { const b = p.first && p.first.price && p.first.price.book; return !b || b === 'lock' ? 'Price at lock' : b === 'Novig' ? 'Novig, with fee' : b; };
 const npcName = p => p.prop ? p.prop.name : ((p.first && p.first.title) || (p.game ? (p.game.away + ' @ ' + p.game.home) : ''));
-const npcTeam = p => p.prop ? (p.prop.team || '') : (p.game ? (p.game.away + ' @ ' + p.game.home) : '');
+const npcTeam = p => p.prop ? (p.prop.team || '') : (p.game ? (p.game.away && p.game.home ? p.game.away + ' @ ' + p.game.home : (p.game.away || p.game.home || '')) : '');
 const npcPlayTxt = p => p.prop ? nplTxt(p) : ((p.first && p.first.market) || (p.game && p.game.m ? String(p.game.m).toUpperCase() : 'Game line'));
 const npcFace = (p, s) => p.prop ? nplFace(p, s) : `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc((p.sport || '').toUpperCase().slice(0, 3))}</span></span>`;
 const npcRuleKey = p => (p.sport === 'nfl' && p.kind === 'prop') ? 'nfl-prop' : (p.sport === 'cbb' && p.kind === 'book') ? 'cbb-book' : (p.sport === 'nba' && p.kind === 'book') ? 'nba-book' : (p.sport === 'cfb' && p.kind === 'book') ? 'cfb-book' : nplRule(p);
