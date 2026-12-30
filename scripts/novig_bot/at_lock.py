@@ -546,7 +546,173 @@ def _enrich_open_rows(led, *docs):
     return changed
 
 
-def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
+_ESPN_SB = {
+    'nba': ('basketball/nba', ''),
+    'nfl': ('football/nfl', ''),
+    'cbb': ('basketball/mens-college-basketball', '&groups=50&limit=500'),
+    'cfb': ('football/college-football', '&groups=80&limit=200'),
+}
+_NBA_PARTS = {
+    'pts': ('points',), 'reb': ('rebounds',), 'ast': ('assists',),
+    '3pm': ('threePointFieldGoalsMade',), 'stl': ('steals',), 'blk': ('blocks',),
+    'pra': ('points', 'rebounds', 'assists'), 'pa': ('points', 'assists'),
+    'ra': ('rebounds', 'assists'), 'pr': ('points', 'rebounds'), 'sb': ('steals', 'blocks'),
+}
+
+
+def _norm_tm(s):
+    import re
+    s = re.sub(r'\b(jr|sr|ii|iii|iv|v)\b\.?', '', str(s or '').lower())
+    s = re.sub(r'[^a-z0-9]+', ' ', s)
+    return re.sub(r'\bst\b', 'state', s).strip()
+
+
+def _match_espn_team(comp, tok):
+    if not comp or not tok:
+        return False
+    tm = comp.get('team') or {}
+    ab = ''.join(ch for ch in str(tm.get('abbreviation') or '').upper() if ch.isalnum())
+    tk_ab = ''.join(ch for ch in str(tok).upper() if ch.isalnum())
+    if ab and tk_ab and ab == tk_ab:
+        return True
+    n = _norm_tm(tok)
+    if len(n) < 4:
+        return False
+    for f in ('location', 'shortDisplayName', 'displayName'):
+        y = _norm_tm(tm.get(f))
+        if y and (y == n or y.startswith(n + ' ') or n.startswith(y + ' ')):
+            return True
+    return False
+
+
+def _espn_ymd(ts):
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    return dt.datetime.fromtimestamp(ts, ZoneInfo('America/New_York')).strftime('%Y%m%d')
+
+
+def _apply_grade(r, st, now):
+    c, fee, px = r['filled'], r.get('avg_fee') or 0.0, r['avg_px']
+    pnl = (c * (1 - px) - c * fee) / 100 if st == 'won' else (-c * px - c * fee) / 100 if st == 'lost' else 0.0
+    r.update(settled=True, result=st, pnl_usd=round(pnl, 4), settled_at=int(now), settle_src='espn_fast')
+    if st == 'void':
+        r['pnl_unknown'] = True
+
+
+def _espn_get(url):
+    import urllib.request
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        return json.loads(r.read().decode('utf-8'))
+
+
+def _fast_settle_espn(led, now, fetch=None):
+    """Settle finished live bets directly from ESPN (within 60s of Final) so Plays doesn't wait 30-60m for Update Sharp Money."""
+    due = [r for r in (led.get('rows') or {}).values()
+           if r.get('mode') == 'live' and (r.get('filled') or 0) > 0 and not r.get('failed')
+           and not r.get('unconfirmed') and not r.get('settled')
+           and r.get('start') and now - r['start'] >= 5400]
+    if not due:
+        return 0
+    getter = fetch or _espn_get
+    sb_cache, nba_cache = {}, {}
+    n = 0
+    for r in due:
+        sp = r.get('sport') or 'nba'
+        if r.get('kind') == 'book' and sp in _ESPN_SB and (r.get('away') or r.get('home')):
+            ymd = _espn_ymd(r['start'])
+            key = (sp, ymd)
+            if key not in sb_cache:
+                path, q = _ESPN_SB[sp]
+                try:
+                    sb_cache[key] = getter('https://site.api.espn.com/apis/site/v2/sports/%s/scoreboard?dates=%s%s' % (path, ymd, q)) or {}
+                except Exception:
+                    sb_cache[key] = {}
+            ev = None
+            for cand in (sb_cache[key].get('events') or []):
+                cs = ((cand.get('competitions') or [{}])[0].get('competitors') or [])
+                away_c = next((c for c in cs if c.get('homeAway') == 'away'), None)
+                home_c = next((c for c in cs if c.get('homeAway') == 'home'), None)
+                if r.get('away') and r.get('home'):
+                    if _match_espn_team(away_c, r['away']) and _match_espn_team(home_c, r['home']):
+                        ev = cand; break
+                elif (r.get('away') and _match_espn_team(away_c, r['away'])) or (r.get('home') and _match_espn_team(home_c, r['home'])):
+                    ev = cand; break
+            if not ev:
+                continue
+            comp = (ev.get('competitions') or [{}])[0]
+            st_t = ((comp.get('status') or {}).get('type') or {})
+            if st_t.get('state') != 'post' or not st_t.get('completed'):
+                continue
+            cs = comp.get('competitors') or []
+            try:
+                away_s = int(next(c for c in cs if c.get('homeAway') == 'away')['score'])
+                home_s = int(next(c for c in cs if c.get('homeAway') == 'home')['score'])
+            except Exception:
+                continue
+            mkt, side, line = r.get('mkt'), r.get('side'), r.get('line')
+            res = None
+            if mkt == 'tot' and line is not None:
+                tot = away_s + home_s
+                res = 'void' if tot == line else ('won' if (tot > line) == (side == 'over') else 'lost')
+            elif mkt == 'sp' and line is not None:
+                my_s, opp_s = (home_s, away_s) if side == 'home' else (away_s, home_s)
+                my_line = line if side == 'home' else -line
+                m = round(my_s - opp_s + my_line, 4)
+                res = 'void' if m == 0 else ('won' if m > 0 else 'lost')
+            elif mkt == 'ml':
+                diff = (home_s - away_s) if side == 'home' else (away_s - home_s)
+                res = 'void' if diff == 0 else ('won' if diff > 0 else 'lost')
+            if res:
+                _apply_grade(r, res, now); n += 1
+        elif r.get('kind') != 'book' and sp == 'nba' and r.get('gid') and r.get('espnId') is not None and r.get('mkt') in _NBA_PARTS:
+            gid = str(r['gid'])
+            if gid not in nba_cache:
+                try:
+                    nba_cache[gid] = getter('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=%s' % gid) or {}
+                except Exception:
+                    nba_cache[gid] = {}
+            doc = nba_cache[gid]
+            st_t = ((((doc.get('header') or {}).get('competitions') or [{}])[0].get('status') or {}).get('type') or {})
+            if st_t.get('state') != 'post' or not st_t.get('completed'):
+                continue
+            ath, mins = {}, 0
+            for t_blk in ((doc.get('boxscore') or {}).get('players') or []):
+                for b in (t_blk.get('statistics') or []):
+                    keys = b.get('keys') or []
+                    for a in (b.get('athletes') or []):
+                        aid = str((a.get('athlete') or {}).get('id') or '')
+                        stats = a.get('stats') or []
+                        if a.get('didNotPlay') or not stats:
+                            ath[aid] = None; continue
+                        vals = {}
+                        for k_idx, k_name in enumerate(keys):
+                            if k_idx < len(stats):
+                                try:
+                                    vals[k_name] = int(stats[k_idx])
+                                except ValueError:
+                                    pass
+                        mins += vals.get('minutes', 0)
+                        ath[aid] = vals
+            if mins < 200:
+                continue
+            eid = str(r['espnId'])
+            if eid not in ath or ath[eid] is None:
+                _apply_grade(r, 'void', now); n += 1
+                continue
+            parts = _NBA_PARTS[r['mkt']]
+            if any(p not in ath[eid] for p in parts):
+                continue
+            cur = sum(ath[eid][p] for p in parts)
+            line, side = r.get('line'), r.get('side')
+            if line is None:
+                continue
+            res = 'void' if cur == line else ('won' if (cur > line) == (side == 'over') else 'lost')
+            _apply_grade(r, res, now); n += 1
+    return n
+
+
+def trade_extra(data_root, config=None, now=None, environ=None, fetch=None, espn_fetch=None):
     """Between NBA locks (and every 60s in fast_poll): trade open NBA Over Steam, CBB/CFB game lines, and NFL props from v2_plays.json + v2_passed.json.
     Uses ETag caching so unchanged polls take ~50ms and zero Novig API calls."""
     e = os.environ if environ is None else environ
@@ -583,6 +749,8 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None):
                 if passed_doc:
                     settled += L.settle(led, passed_doc, 'live')
             enriched = _enrich_open_rows(led, doc, passed_doc)
+            if fetch is None or espn_fetch is not None:
+                settled += _fast_settle_espn(led, t, fetch=espn_fetch)
             if settled or enriched:
                 L.save(live_state, led)
         extra = P.extra_plays(doc, cfg, t, passed_doc=passed_doc)

@@ -767,5 +767,62 @@ class RestingMaintenance(unittest.TestCase):
             (r2,) = L.load(live_state)['rows'].values()
             self.assertEqual((r2['filled'], r2.get('resting'), r2.get('unconfirmed')), (500, None, None))
 
-
-
+    def test_fast_settle_espn_books_and_nba_props(self):
+        env = {'NOVIG_LIVE': '1', 'NOVIG_KEY_ID': 'k', 'NOVIG_KEY_PEM': 'PEM\n', 'NOVIG_ALLOW_PRODUCTION': '1'}
+        def fake_espn(url):
+            if 'mens-college-basketball/scoreboard' in url:
+                return {'events': [{'competitions': [{
+                    'status': {'type': {'state': 'post', 'completed': True}},
+                    'competitors': [
+                        {'homeAway': 'away', 'score': '82', 'team': {'abbreviation': 'ORE', 'location': 'Oregon'}},
+                        {'homeAway': 'home', 'score': '88', 'team': {'abbreviation': 'OSU', 'location': 'Ohio State'}},
+                    ]
+                }]}]}
+            if 'college-football/scoreboard' in url:
+                return {'events': [{'competitions': [{
+                    'status': {'type': {'state': 'in', 'completed': False}},
+                    'competitors': [
+                        {'homeAway': 'away', 'score': '27', 'team': {'abbreviation': 'PSU', 'location': 'Penn State'}},
+                        {'homeAway': 'home', 'score': '20', 'team': {'abbreviation': 'UK', 'location': 'Kentucky'}},
+                    ]
+                }]}]}
+            if 'nba/summary?event=401910223' in url:
+                return {
+                    'header': {'competitions': [{'status': {'type': {'state': 'post', 'completed': True}}}]},
+                    'boxscore': {'players': [{'statistics': [{
+                        'keys': ['minutes', 'points', 'rebounds', 'assists'],
+                        'athletes': [
+                            {'athlete': {'id': '3917376'}, 'didNotPlay': False, 'stats': ['34', '28', '6', '5']},
+                            {'athlete': {'id': '1'}, 'didNotPlay': False, 'stats': ['180', '10', '5', '5']},
+                        ]
+                    }]}]}
+                }
+            return {}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, 'novig'))
+            live_state = os.path.join(d, at_lock.LIVE_LEDGER)
+            L.save(live_state, {'v': 1, 'rows': {
+                'live|2033-05-18|game|cbb:301581|tot|over': {
+                    'mode': 'live', 'play_id': 'b1', 'kind': 'book', 'sport': 'cbb', 'name': 'Over 160.5',
+                    'mkt': 'tot', 'line': 160.5, 'side': 'over', 'away': 'ORE', 'home': 'OSU',
+                    'start': START - 7200, 'filled': 2000, 'avg_px': 0.50, 'avg_fee': 0.0, 'cost_usd': 10.0
+                },
+                'live|2033-05-18|game|cfb:310338|ml|home': {
+                    'mode': 'live', 'play_id': 'b2', 'kind': 'book', 'sport': 'cfb', 'name': 'Kentucky to win',
+                    'mkt': 'ml', 'line': None, 'side': 'home', 'away': 'PSU', 'home': 'UK',
+                    'start': START - 7200, 'filled': 1900, 'avg_px': 0.55, 'avg_fee': 0.0, 'cost_usd': 10.45
+                },
+                'live|2033-05-18|jaylen brown|ast|3.5|over': {
+                    'mode': 'live', 'play_id': 'p1', 'kind': 'prop', 'sport': 'nba', 'name': 'Jaylen Brown',
+                    'mkt': 'ast', 'line': 3.5, 'side': 'over', 'gid': '401910223', 'espnId': 3917376,
+                    'start': START - 9000, 'filled': 2000, 'avg_px': 0.45, 'avg_fee': 0.0, 'cost_usd': 9.0
+                }
+            }})
+            with mock.patch.object(at_lock.S, 'read_remote', return_value={'live': True, 'unit_usd': 5.0, 't': 10}):
+                out = at_lock.trade_extra(d, config='novig-bot/config.json', now=START, environ=env,
+                                          fetch=lambda _: {'plays': {}}, espn_fetch=fake_espn)
+            self.assertEqual(out, 'novig settle: 2 settled')
+            rows = {r['play_id']: r for r in L.load(live_state)['rows'].values()}
+            self.assertEqual((rows['b1']['settled'], rows['b1']['result'], rows['b1']['pnl_usd']), (True, 'won', 10.0))
+            self.assertEqual((rows['p1']['settled'], rows['p1']['result'], rows['p1']['pnl_usd']), (True, 'won', 11.0))
+            self.assertIsNone(rows['b2'].get('settled'))
