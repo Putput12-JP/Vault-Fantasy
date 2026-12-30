@@ -17162,7 +17162,7 @@ const npvOld = g => !!g && !npvOver(g) && Date.now() / 1000 - g.at > NPV_STALE_S
 const npvHm = t => etFmt(t, {hour: 'numeric', minute: '2-digit'}) + ' ' + TZL;
 const npvOn = (p, now) => p.status === 'open' && p.start > now - NPV_OPEN_S;
 const npvAb = s => { const x = String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return NPV_AB_ALT[x] || x; };
-const npvNm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const npvNm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv|v)\b\.?/g, '').replace(/[^a-z0-9]+/g, ' ').replace(/\bst\b/g, 'state').trim();
 function npvYmd(t){
   try { return new Intl.DateTimeFormat('en-CA', {timeZone: 'America/New_York'}).format(new Date(t * 1000)).replace(/-/g, ''); }
   catch (e) { return new Date((t - 5 * 3600) * 1000).toISOString().slice(0, 10).replace(/-/g, ''); }
@@ -17446,14 +17446,29 @@ function npcDraw(){
 }
 // Bought orders whose play is not in v2_plays.json (NBA Steam and Pinnacle-backed plays from v2_passed) still get a row, so every bought bet shows in Plays.
 function npcBoughtOrphans(known){
-  const seen = new Set(known.map(p => p.id)), out = [];
-  nvLiveRows().forEach(r => {
+  const seen = new Set(known.map(p => p.id)), live = nvLiveRows(), byGk = new Map(), out = [];
+  const teamFromName = r => (r.mkt === 'sp' || r.mkt === 'ml') ? String(r.name || '').replace(/\s+(?:[+-]\d+(?:\.\d+)?|to win)$/i, '').trim() : '';
+  const putGk = (gk, away, home) => {
+    if (!gk || (!away && !home)) return;
+    const cur = byGk.get(gk) || {away: '', home: ''};
+    byGk.set(gk, {away: cur.away || away || '', home: cur.home || home || ''});
+  };
+  known.forEach(p => { if (p.game) putGk(p.game.gk, p.game.away, p.game.home); });
+  live.forEach(r => {
+    if (r.kind !== 'book' || !r.gk) return;
+    const t = teamFromName(r);
+    putGk(r.gk, r.away || (r.side === 'away' ? t : ''), r.home || (r.side === 'home' ? t : ''));
+  });
+  live.forEach(r => {
     if (!r.play_id || seen.has(r.play_id) || !(r.filled > 0) || r.failed || r.unconfirmed || !r.start) return;
     seen.add(r.play_id);
     const book = r.kind === 'book', st = r.status === 'won' || r.status === 'lost' || r.status === 'void' ? r.status : 'open';
+    const g = book ? (byGk.get(r.gk) || {}) : null, t = book ? teamFromName(r) : '';
+    const away = book ? (r.away || g.away || (r.side === 'away' ? t : '')) : '';
+    const home = book ? (r.home || g.home || (r.side === 'home' ? t : '')) : '';
     out.push({id: r.play_id, sport: r.sport || 'nba', kind: book ? 'book' : 'prop', status: st, start: r.start, rule: NV_TRG[r.trigger] || r.rule, units: 0, orphan: true,
-      prop: book ? null : {name: r.name, side: r.side, line: r.line, mkt: r.mkt, team: ''},
-      game: book ? {m: r.mkt, side: r.side, line: r.line, gk: r.gk, away: '', home: ''} : null,
+      prop: book ? null : {name: r.name, side: r.side, line: r.line, mkt: r.mkt, team: r.team || '', gid: r.gid || null, espnId: r.espnId != null ? r.espnId : null},
+      game: book ? {m: r.mkt, side: r.side, line: r.line, hline: r.mkt === 'sp' ? r.line : null, gk: r.gk, away, home} : null,
       first: {title: r.name, market: book ? String(r.mkt || '').toUpperCase() : null, price: {p: r.avg_px, book: 'Novig, with fee'}}});
   });
   return out;
