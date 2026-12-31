@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T23:19:53Z",
- "generated_ct": "Thu Dec 31, 5:19 PM CT",
+ "generated": "2026-12-31T23:29:48Z",
+ "generated_ct": "Thu Dec 31, 5:29 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11694,
- "pending": 480,
+ "ledger_rows": 11698,
+ "pending": 484,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 914,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7268,
-  "markets": 3634,
+  "rows": 7274,
+  "markets": 3637,
   "record": {
    "n": 3433,
    "w": 1755,
@@ -2173,6 +2173,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:9509|rush_att|2026w17|under",
+     "game": "Bijan Robinson (ATL RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_att",
+     "side": "under",
+     "side_label": "Under 17.5 Rush attempts",
+     "line": 17.5,
+     "book": "Fanatics",
+     "price": -120,
+     "fired_ct": "Thu Dec 31, 5:28 PM CT",
+     "fired_utc": "2026-12-31T23:28:09Z",
+     "hours_before": 66.53,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -2828,10 +2847,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 31, 5:18 PM CT",
-   "cfb": "Thu Dec 31, 5:18 PM CT",
-   "nba": "Thu Dec 31, 5:18 PM CT",
-   "nfl": "Thu Dec 31, 5:00 PM CT"
+   "cbb": "Thu Dec 31, 5:28 PM CT",
+   "cfb": "Thu Dec 31, 5:28 PM CT",
+   "nba": "Thu Dec 31, 5:28 PM CT",
+   "nfl": "Thu Dec 31, 5:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
