@@ -1,5 +1,5 @@
 {
- "generated": 1798683013,
+ "generated": 1798684796,
  "logged_counted": 114,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -9,7 +9,7 @@
  "over_control": {
   "beat_close": 0.66,
   "clv_ci95": [
-   0.51,
+   0.5,
    1.34
   ],
   "clv_mean_pts": 0.92,
@@ -24,7 +24,7 @@
   "roi": 0.1831,
   "roi_ci95": [
    -0.0834,
-   0.4188
+   0.4485
   ],
   "units": 9.157,
   "w": 31,
@@ -34,29 +34,29 @@
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.6034,
+  "beat_close": 0.6102,
   "clv_ci95": [
-   0.5,
-   1.3793
+   0.5424,
+   1.4068
   ],
-  "clv_mean_pts": 0.922,
-  "clv_n": 58,
-  "decided": 58,
-  "graded": 58,
+  "clv_mean_pts": 0.958,
+  "clv_n": 59,
+  "decided": 59,
+  "graded": 59,
   "h1_roi": 0.0583,
-  "h2_roi": -0.0796,
+  "h2_roi": -0.0475,
   "l": 28,
   "logged": 60,
   "p": 0,
-  "roi": -0.0107,
+  "roi": 0.0045,
   "roi_ci95": [
-   -0.2718,
-   0.2232
+   -0.2508,
+   0.2609
   ],
-  "units": -0.619,
-  "w": 30,
-  "win_rate": 0.5172,
-  "z_vs_price": -0.11
+  "units": 0.266,
+  "w": 31,
+  "win_rate": 0.5254,
+  "z_vs_price": 0.02
  },
  "under_by_move": {
   "1.5_to_2.0": {
@@ -76,8 +76,8 @@
    "p": 0,
    "roi": 0.024,
    "roi_ci95": [
-    -0.2475,
-    0.2938
+    -0.2832,
+    0.2936
    ],
    "units": 1.032,
    "w": 23,
@@ -85,29 +85,29 @@
    "z_vs_price": 0.15
   },
   "2.5_plus": {
-   "beat_close": 0.5333,
+   "beat_close": 0.5625,
    "clv_ci95": [
-    -0.1667,
-    1.8
+    -0.0312,
+    1.875
    ],
-   "clv_mean_pts": 0.733,
-   "clv_n": 15,
-   "decided": 15,
-   "graded": 15,
-   "h1_roi": -0.4545,
-   "h2_roi": 0.1912,
+   "clv_mean_pts": 0.875,
+   "clv_n": 16,
+   "decided": 16,
+   "graded": 16,
+   "h1_roi": -0.5227,
+   "h2_roi": 0.4269,
    "l": 8,
    "logged": 17,
    "p": 0,
-   "roi": -0.1101,
+   "roi": -0.0479,
    "roi_ci95": [
-    -0.6171,
-    0.3969
+    -0.5247,
+    0.4279
    ],
-   "units": -1.651,
-   "w": 7,
-   "win_rate": 0.4667,
-   "z_vs_price": -0.46
+   "units": -0.766,
+   "w": 8,
+   "win_rate": 0.5,
+   "z_vs_price": -0.21
   }
  }
 }
