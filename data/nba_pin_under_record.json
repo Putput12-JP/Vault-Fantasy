@@ -1,6 +1,6 @@
 {
- "generated": 1798747757,
- "logged_counted": 118,
+ "generated": 1798749570,
+ "logged_counted": 120,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
  "min_move_pts": 1.5,
@@ -9,8 +9,8 @@
  "over_control": {
   "beat_close": 0.6667,
   "clv_ci95": [
-   0.4815,
-   1.2685
+   0.4907,
+   1.2778
   ],
   "clv_mean_pts": 0.88,
   "clv_n": 54,
@@ -23,8 +23,8 @@
   "p": 0,
   "roi": 0.1309,
   "roi_ci95": [
-   -0.1168,
-   0.3787
+   -0.1181,
+   0.3794
   ],
   "units": 7.066,
   "w": 32,
@@ -34,61 +34,61 @@
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.6,
+  "beat_close": 0.5902,
   "clv_ci95": [
-   0.5333,
-   1.3833
+   0.5082,
+   1.377
   ],
-  "clv_mean_pts": 0.942,
-  "clv_n": 60,
-  "decided": 60,
-  "graded": 60,
+  "clv_mean_pts": 0.926,
+  "clv_n": 61,
+  "decided": 61,
+  "graded": 61,
   "h1_roi": 0.023,
-  "h2_roi": 0.0149,
-  "l": 28,
-  "logged": 63,
+  "h2_roi": -0.0179,
+  "l": 29,
+  "logged": 65,
   "p": 0,
-  "roi": 0.0189,
+  "roi": 0.0022,
   "roi_ci95": [
-   -0.2349,
-   0.2707
+   -0.2474,
+   0.2505
   ],
-  "units": 1.136,
+  "units": 0.136,
   "w": 32,
-  "win_rate": 0.5333,
-  "z_vs_price": 0.14
+  "win_rate": 0.5246,
+  "z_vs_price": 0.0
  },
  "under_by_move": {
   "1.5_to_2.0": {
-   "beat_close": 0.6279,
+   "beat_close": 0.6136,
    "clv_ci95": [
-    0.5116,
-    1.4884
+    0.5,
+    1.4432
    ],
-   "clv_mean_pts": 0.988,
-   "clv_n": 43,
-   "decided": 43,
-   "graded": 43,
-   "h1_roi": 0.2796,
+   "clv_mean_pts": 0.966,
+   "clv_n": 44,
+   "decided": 44,
+   "graded": 44,
+   "h1_roi": 0.2214,
    "h2_roi": -0.22,
-   "l": 20,
-   "logged": 46,
+   "l": 21,
+   "logged": 48,
    "p": 0,
-   "roi": 0.024,
+   "roi": 0.0007,
    "roi_ci95": [
-    -0.2483,
-    0.2937
+    -0.2653,
+    0.2651
    ],
-   "units": 1.032,
+   "units": 0.032,
    "w": 23,
-   "win_rate": 0.5349,
-   "z_vs_price": 0.15
+   "win_rate": 0.5227,
+   "z_vs_price": -0.01
   },
   "2.5_plus": {
    "beat_close": 0.5294,
    "clv_ci95": [
     -0.0294,
-    1.7941
+    1.7647
    ],
    "clv_mean_pts": 0.824,
    "clv_n": 17,
@@ -101,8 +101,8 @@
    "p": 0,
    "roi": 0.0061,
    "roi_ci95": [
-    -0.4422,
-    0.4539
+    -0.4423,
+    0.4533
    ],
    "units": 0.103,
    "w": 9,
