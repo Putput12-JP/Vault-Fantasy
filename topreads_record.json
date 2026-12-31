@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T22:44:40Z",
- "generated_ct": "Thu Dec 31, 4:44 PM CT",
+ "generated": "2026-12-31T22:54:19Z",
+ "generated_ct": "Thu Dec 31, 4:54 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11679,
- "pending": 477,
+ "ledger_rows": 11686,
+ "pending": 484,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 909,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7256,
-  "markets": 3628,
+  "rows": 7264,
+  "markets": 3632,
   "record": {
    "n": 3428,
    "w": 1752,
@@ -951,6 +951,25 @@
      "fired_ct": "Thu Dec 31, 4:38 PM CT",
      "fired_utc": "2026-12-31T22:38:08Z",
      "hours_before": 2.61,
+     "expires_ct": "Thu Dec 31, 7:15 PM CT",
+     "start_utc": "2027-01-01T01:15:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:4147|rush_yd|2026w17|under",
+     "game": "Samaje Perine (CIN RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_yd",
+     "side": "under",
+     "side_label": "Under 30.5 Rushing yards",
+     "line": 30.5,
+     "book": "BetMGM",
+     "price": -111,
+     "fired_ct": "Thu Dec 31, 4:54 PM CT",
+     "fired_utc": "2026-12-31T22:54:02Z",
+     "hours_before": 2.35,
      "expires_ct": "Thu Dec 31, 7:15 PM CT",
      "start_utc": "2027-01-01T01:15:00Z",
      "price_to_beat": 157
@@ -2116,6 +2135,44 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8138|rush_att|2026w17|under",
+     "game": "James Cook III (BUF RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_att",
+     "side": "under",
+     "side_label": "Under 19.5 Rush attempts",
+     "line": 19.5,
+     "book": "bet365",
+     "price": -125,
+     "fired_ct": "Thu Dec 31, 4:54 PM CT",
+     "fired_utc": "2026-12-31T22:54:02Z",
+     "hours_before": 67.1,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:5967|rec_yd|2026w17|under",
+     "game": "Tony Pollard (TEN RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec_yd",
+     "side": "under",
+     "side_label": "Under 21.5 Receiving yards",
+     "line": 21.5,
+     "book": "BetRivers",
+     "price": -117,
+     "fired_ct": "Thu Dec 31, 4:54 PM CT",
+     "fired_utc": "2026-12-31T22:54:02Z",
+     "hours_before": 67.1,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -2736,7 +2793,7 @@
    "cbb": "Thu Dec 31, 4:38 PM CT",
    "cfb": "Thu Dec 31, 4:38 PM CT",
    "nba": "Thu Dec 31, 4:38 PM CT",
-   "nfl": "Thu Dec 31, 4:20 PM CT"
+   "nfl": "Thu Dec 31, 4:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
