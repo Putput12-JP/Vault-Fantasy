@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T20:44:09Z",
- "generated_ct": "Thu Dec 31, 2:44 PM CT",
+ "generated": "2026-12-31T20:53:56Z",
+ "generated_ct": "Thu Dec 31, 2:53 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11638,
- "pending": 446,
+ "ledger_rows": 11641,
+ "pending": 449,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 908,
@@ -1907,6 +1907,44 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8138|rec|2026w17|under",
+     "game": "James Cook III (BUF RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 1.5 Receptions",
+     "line": 1.5,
+     "book": "bet365",
+     "price": 125,
+     "fired_ct": "Thu Dec 31, 2:53 PM CT",
+     "fired_utc": "2026-12-31T20:53:43Z",
+     "hours_before": 69.1,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:7553|rec|2026w17|under",
+     "game": "Kyle Pitts Sr. (ATL TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 3.5 Receptions",
+     "line": 3.5,
+     "book": "BetMGM",
+     "price": 100,
+     "fired_ct": "Thu Dec 31, 2:53 PM CT",
+     "fired_utc": "2026-12-31T20:53:43Z",
+     "hours_before": 69.1,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -2489,7 +2527,7 @@
    "cbb": "Thu Dec 31, 2:38 PM CT",
    "cfb": "Thu Dec 31, 2:38 PM CT",
    "nba": "Thu Dec 31, 2:38 PM CT",
-   "nfl": "Thu Dec 31, 2:20 PM CT"
+   "nfl": "Thu Dec 31, 2:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
