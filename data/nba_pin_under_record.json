@@ -1,5 +1,5 @@
 {
- "generated": 1798684796,
+ "generated": 1798686599,
  "logged_counted": 114,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -7,63 +7,63 @@
  "missed_price": 0,
  "note": "shadow / context only, not a bet signal",
  "over_control": {
-  "beat_close": 0.66,
+  "beat_close": 0.6471,
   "clv_ci95": [
-   0.5,
-   1.34
+   0.4706,
+   1.2941
   ],
-  "clv_mean_pts": 0.92,
-  "clv_n": 50,
-  "decided": 50,
-  "graded": 50,
+  "clv_mean_pts": 0.882,
+  "clv_n": 51,
+  "decided": 51,
+  "graded": 51,
   "h1_roi": 0.4496,
-  "h2_roi": -0.0834,
-  "l": 19,
+  "h2_roi": -0.1186,
+  "l": 20,
   "logged": 54,
   "p": 0,
-  "roi": 0.1831,
+  "roi": 0.1599,
   "roi_ci95": [
-   -0.0834,
-   0.4485
+   -0.1023,
+   0.4216
   ],
-  "units": 9.157,
+  "units": 8.157,
   "w": 31,
-  "win_rate": 0.62,
-  "z_vs_price": 1.35
+  "win_rate": 0.6078,
+  "z_vs_price": 1.19
  },
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.6102,
+  "beat_close": 0.6,
   "clv_ci95": [
-   0.5424,
-   1.4068
+   0.5333,
+   1.3833
   ],
-  "clv_mean_pts": 0.958,
-  "clv_n": 59,
-  "decided": 59,
-  "graded": 59,
-  "h1_roi": 0.0583,
-  "h2_roi": -0.0475,
+  "clv_mean_pts": 0.942,
+  "clv_n": 60,
+  "decided": 60,
+  "graded": 60,
+  "h1_roi": 0.023,
+  "h2_roi": 0.0149,
   "l": 28,
   "logged": 60,
   "p": 0,
-  "roi": 0.0045,
+  "roi": 0.0189,
   "roi_ci95": [
-   -0.2508,
-   0.2609
+   -0.2349,
+   0.2707
   ],
-  "units": 0.266,
-  "w": 31,
-  "win_rate": 0.5254,
-  "z_vs_price": 0.02
+  "units": 1.136,
+  "w": 32,
+  "win_rate": 0.5333,
+  "z_vs_price": 0.14
  },
  "under_by_move": {
   "1.5_to_2.0": {
    "beat_close": 0.6279,
    "clv_ci95": [
-    0.5,
-    1.4767
+    0.5116,
+    1.4884
    ],
    "clv_mean_pts": 0.988,
    "clv_n": 43,
@@ -76,8 +76,8 @@
    "p": 0,
    "roi": 0.024,
    "roi_ci95": [
-    -0.2832,
-    0.2936
+    -0.2483,
+    0.2937
    ],
    "units": 1.032,
    "w": 23,
@@ -85,29 +85,29 @@
    "z_vs_price": 0.15
   },
   "2.5_plus": {
-   "beat_close": 0.5625,
+   "beat_close": 0.5294,
    "clv_ci95": [
-    -0.0312,
-    1.875
+    -0.0294,
+    1.7941
    ],
-   "clv_mean_pts": 0.875,
-   "clv_n": 16,
-   "decided": 16,
-   "graded": 16,
+   "clv_mean_pts": 0.824,
+   "clv_n": 17,
+   "decided": 17,
+   "graded": 17,
    "h1_roi": -0.5227,
-   "h2_roi": 0.4269,
+   "h2_roi": 0.4761,
    "l": 8,
    "logged": 17,
    "p": 0,
-   "roi": -0.0479,
+   "roi": 0.0061,
    "roi_ci95": [
-    -0.5247,
-    0.4279
+    -0.4422,
+    0.4539
    ],
-   "units": -0.766,
-   "w": 8,
-   "win_rate": 0.5,
-   "z_vs_price": -0.21
+   "units": 0.103,
+   "w": 9,
+   "win_rate": 0.5294,
+   "z_vs_price": 0.02
   }
  }
 }
