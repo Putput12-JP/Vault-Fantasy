@@ -291,7 +291,7 @@ class Decide(unittest.TestCase):
         self.assertEqual(cfg['triggers']['m6_edge']['fair_buffer'], 0.0)
         self.assertEqual(cfg['triggers']['m6_edge']['markets'], ['pts', 'reb', '3pm'])
         self.assertEqual((cfg['triggers']['preset7']['fair_buffer'], cfg['triggers']['preset7']['min_edge']), (0.0, 0.02))
-        self.assertTrue(cfg['triggers']['cfb_book']['enabled'])
+        self.assertFalse(cfg['triggers']['cfb_book']['enabled'])
         self.assertEqual(cfg['equity_unit_pct'], 0.03)
         self.assertTrue(cfg['edge_sizing']['enabled'])
         self.assertEqual((cfg['edge_sizing']['clv_gate_min_n'], cfg['edge_sizing']['clv_gate_min_clv'], cfg['edge_sizing']['require_sharp_confirm']), (30, 0.015, True))
@@ -438,8 +438,8 @@ class Decide(unittest.TestCase):
         cfg = C.load('novig-bot/config.json', {})
         self.assertTrue(cfg['triggers']['nba_steam']['enabled'])
         self.assertTrue(cfg['triggers']['nfl_prop']['enabled'])
-        self.assertTrue(cfg['triggers']['cbb_book']['enabled'])
-        self.assertTrue(cfg['triggers']['cfb_book']['enabled'])
+        self.assertFalse(cfg['triggers']['cbb_book']['enabled'])
+        self.assertFalse(cfg['triggers']['cfb_book']['enabled'])
         self.assertFalse(cfg['triggers']['nba_book']['enabled'])
         self.assertFalse(cfg['triggers']['m6_edge']['live_enabled'])
         self.assertFalse(cfg['triggers']['preset7']['live_enabled'])
@@ -499,7 +499,7 @@ class Decide(unittest.TestCase):
         # pool.extra_plays selects NFL props + CBB/NBA game lines and skips NFL game lines
         skip_nfl_book = {'id': 'nfl-b', 'sport': 'nfl', 'kind': 'book', 'start': START, 'status': 'open'}
         ext = P.extra_plays({'plays': {'a': nfl_p, 'b': cbb_p, 'c': nba_p, 'd': skip_nfl_book}}, cfg, now)
-        self.assertEqual(sorted(p['id'] for p in ext), ['cbb-1', 'nfl-1'])
+        self.assertEqual(sorted(p['id'] for p in ext), ['nfl-1'])
         self.assertIsNone(P.full(led, 'dry', cbb_p, 'ev-cbb'))
 
     def test_edge_tiered_sizing(self):
@@ -1205,10 +1205,12 @@ class LiveConfirm(unittest.TestCase):
         passed_doc = {'plays': {x['id']: x for x in (steam_over, steam_under, cbb_tot, nfl_rec, nfl_rush)}}
         extra = P.extra_plays({'plays': {}}, cfg, now, passed_doc=passed_doc)
         ids = {p['id']: p for p in extra}
-        self.assertEqual(set(ids.keys()), {'p|nba|steam', 'b|cbb|tot', 'p|nfl|recyd'})
+        self.assertEqual(set(ids.keys()), {'p|nba|steam', 'p|nfl|recyd'})
         self.assertEqual(P.trigger_of(ids['p|nba|steam']), 'nba_steam')
-        self.assertEqual(ids['b|cbb|tot']['_pin_fair'], 0.56)
         self.assertEqual(ids['p|nfl|recyd']['_min_edge'], 0.025)
+        cfg_cbb = dict(cfg, triggers=dict(cfg['triggers'], cbb_book={'enabled': True, 'min_edge': 0.02}))
+        ids_cbb = {p['id']: p for p in P.extra_plays({'plays': {}}, cfg_cbb, now, passed_doc=passed_doc)}
+        self.assertEqual(ids_cbb['b|cbb|tot']['_pin_fair'], 0.56)
         # Verify nba_steam IOC executes up to ex + max_slip (0.52 + 0.015 = 0.535) and skips if ask > 0.535
         mks = [market()]
         bks = {'m1': book(under_bids=[('0.475', 10000)])}     # best ask = 0.525 (+fee ~0.5325 <= 0.535) -> IOC order!

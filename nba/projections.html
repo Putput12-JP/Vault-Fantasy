@@ -16675,15 +16675,15 @@ const NPL_ACTIVE = ['nba-m6-edge', 'nba-7preset'];
 const NPL_RULES = [['all', 'All plays'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']];
 const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus', 'A+'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
-const NV_ACTIVE_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['cfb-book', 'CFB Lines']];
-const NV_PAUSED_RULES = new Set(['nba-m6-edge', 'nba-7preset', 'nba-book']);
+const NV_ACTIVE_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props']];
+const NV_PAUSED_RULES = new Set(['nba-m6-edge', 'nba-7preset', 'nba-book', 'cbb-book', 'cfb-book']);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk', pass_td: 'Pass TD', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_yd: 'Pass Yds', rush_att: 'Rush Att', pass_att: 'Pass Att', pass_cmp: 'Pass Cmp', rush_rec: 'Rush + Rec Yds', pass_rush: 'Pass + Rush Yds', td: 'TD'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids and unconfirmed orders are left out. Active IOC-only streams (60s fast sniper, since Dec 30): NBA Steam (Over where Exchange - Pinnacle >= 4%), CBB Lines (2%+ edge vs Pinnacle), NFL Props (2%+ official / 2.5%+ Pinnacle Unders, Rec Yds, Pass Yds), and CFB Lines (2%+ vs Pinnacle). M6 Edge, 7 Presets, NBA Lines, and resting PO bids are paused. Flat 1.0u = 3% of live equity, up to 10u/night (15u on same-night profit), 2/game, 1/player.',
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids and unconfirmed orders are left out. Active IOC-only streams (60s fast sniper): NBA Steam (Over where Exchange - Pinnacle >= 4%) and NFL Props (2%+ official / 2.5%+ Pinnacle Unders, Rec Yds, Pass Yds). CBB Lines, CFB Lines, M6 Edge, 7 Presets, NBA Lines, and resting PO bids are paused. Flat 1.0u = 3% of live equity, up to 10u/night (15u on same-night profit), 2/game, 1/player.',
   'nba-steam': 'NBA Steam (active): NBA prop Overs where Novig Exchange steamed 4%+ above Pinnacle (0.15 to 0.70, IOC-only).',
   'nfl-prop': 'NFL Props (active): official NFL prop plays (2%+ edge) and Pinnacle-backed Unders / Rec Yds / Pass Yds (2.5%+ edge, IOC-only).',
-  'cbb-book': 'CBB Lines (active): CBB game lines at 2%+ net edge vs Pinnacle (IOC-only).',
-  'cfb-book': 'CFB Lines (active): CFB game lines at 2%+ net edge vs Pinnacle (IOC-only).',
+  'cbb-book': 'CBB Lines (paused Dec 31): historical real-money CBB game line bets.',
+  'cfb-book': 'CFB Lines (paused Dec 31): historical real-money CFB game line bets.',
   'nba-m6-edge': 'M6 Edge (paused live Dec 30): historical real-money bets the bot bought before switching to the 4-stream IOC system.',
   'nba-7preset': '7 Presets (paused live Dec 30): historical real-money bets the bot bought before switching to the 4-stream IOC system.',
   'nba-book': 'NBA Lines (paused live Dec 30): historical real-money NBA game line bets.'
@@ -17525,8 +17525,8 @@ function renderPlays(){
   const oth = SMP.other || [];
   const othStreams = [
     ['NFL Props', oth.filter(p => p.sport === 'nfl' && p.kind === 'prop')],
-    ['CBB Lines', oth.filter(p => p.sport === 'cbb' && p.kind === 'book')],
-    ['CFB Lines', oth.filter(p => p.sport === 'cfb' && p.kind === 'book')],
+    ['CBB Lines (paused)', oth.filter(p => p.sport === 'cbb' && p.kind === 'book')],
+    ['CFB Lines (paused)', oth.filter(p => p.sport === 'cfb' && p.kind === 'book')],
     ['NBA Lines (paused)', oth.filter(p => p.sport === 'nba' && p.kind === 'book')]
   ];
   const oS = nplStats(old), oLate = old.filter(p => p.backfill && (p.status === 'won' || p.status === 'lost')).length;
