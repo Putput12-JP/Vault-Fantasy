@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T03:10:17Z",
- "generated_ct": "Wed Dec 30, 9:10 PM CT",
+ "generated": "2026-12-31T03:39:45Z",
+ "generated_ct": "Wed Dec 30, 9:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11491,
- "pending": 337,
+ "ledger_rows": 11494,
+ "pending": 334,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 906,
@@ -65,24 +65,24 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7184,
-  "markets": 3592,
+  "rows": 7186,
+  "markets": 3593,
   "record": {
-   "n": 3404,
-   "w": 1740,
-   "l": 1642,
+   "n": 3408,
+   "w": 1742,
+   "l": 1644,
    "p": 22,
-   "units": -29.44,
-   "roi": -0.0086,
+   "units": -30.24,
+   "roi": -0.0089,
    "breakeven": 0.5176,
    "win": 0.5145,
    "wilson_lo": 0.4976,
    "wilson_hi": 0.5313,
    "game_days": 88,
-   "games": 1129,
-   "unpriced_n": 3619,
-   "unpriced_w": 1725,
-   "unpriced_l": 1807,
+   "games": 1130,
+   "unpriced_n": 3621,
+   "unpriced_w": 1726,
+   "unpriced_l": 1808,
    "meter": "Context only"
   }
  },
@@ -1466,23 +1466,23 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3225,
+  "rows": 3228,
   "record": {
-   "n": 1766,
-   "w": 875,
-   "l": 879,
+   "n": 1768,
+   "w": 876,
+   "l": 880,
    "p": 12,
-   "units": -82.68,
+   "units": -82.77,
    "roi": -0.0468,
    "breakeven": 0.5217,
    "win": 0.4989,
    "wilson_lo": 0.4755,
    "wilson_hi": 0.5222,
    "game_days": 73,
-   "games": 675,
-   "unpriced_n": 1317,
-   "unpriced_w": 648,
-   "unpriced_l": 647,
+   "games": 676,
+   "unpriced_n": 1321,
+   "unpriced_w": 650,
+   "unpriced_l": 649,
    "meter": "Context only"
   }
  },
@@ -1498,10 +1498,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Wed Dec 30, 9:09 PM CT",
-   "cfb": "Wed Dec 30, 9:09 PM CT",
-   "nba": "Wed Dec 30, 9:09 PM CT",
-   "nfl": "Wed Dec 30, 9:00 PM CT"
+   "cbb": "Wed Dec 30, 9:39 PM CT",
+   "cfb": "Wed Dec 30, 9:39 PM CT",
+   "nba": "Wed Dec 30, 9:39 PM CT",
+   "nfl": "Wed Dec 30, 9:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
