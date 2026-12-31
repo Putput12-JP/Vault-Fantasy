@@ -28,7 +28,7 @@ DEFAULTS = {
         'reb_a': {'enabled': False, 'markets': [], 'weight': 1.0},
         'preset7': {'enabled': True, 'markets': [], 'weight': 1.0},
         'nfl_prop': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
-        'cbb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.015},
+        'cbb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
         'nba_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
         'cfb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
         'nba_steam': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.0, 'min_steam': 0.04, 'max_slip': 0.015, 'max_price': 0.70},
