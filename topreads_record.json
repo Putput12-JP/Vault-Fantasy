@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T17:54:00Z",
- "generated_ct": "Thu Dec 31, 11:54 AM CT",
+ "generated": "2026-12-31T19:44:56Z",
+ "generated_ct": "Thu Dec 31, 1:44 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11602,
- "pending": 415,
+ "ledger_rows": 11613,
+ "pending": 426,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 908,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7218,
-  "markets": 3609,
+  "rows": 7228,
+  "markets": 3614,
   "record": {
    "n": 3422,
    "w": 1748,
@@ -2140,25 +2140,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "cfb:310356|sp|home",
-     "game": "SMU @ UCLA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "UCLA -4.5",
-     "line": -4.5,
-     "book": "BetRivers",
-     "price": -113,
-     "fired_ct": "Sat Dec 26, 10:06 AM CT",
-     "fired_utc": "2026-12-26T16:06:02Z",
-     "hours_before": 122.9,
-     "expires_ct": "Thu Dec 31, 1:00 PM CT",
-     "start_utc": "2026-12-31T19:00:00Z",
-     "price_to_beat": -100
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:310359|sp|away",
      "game": "MEM @ LT",
      "sport": "cfb",
@@ -2278,25 +2259,6 @@
    "today": [
     {
      "rule": "cfb_behind_spread_24h",
-     "key": "cfb:310356|sp|home",
-     "game": "SMU @ UCLA",
-     "sport": "cfb",
-     "market": "sp",
-     "prop": null,
-     "side": "home",
-     "side_label": "UCLA -4.5",
-     "line": -4.5,
-     "book": "BetRivers",
-     "price": -113,
-     "fired_ct": "Sat Dec 26, 10:06 AM CT",
-     "fired_utc": "2026-12-26T16:06:02Z",
-     "hours_before": 122.9,
-     "expires_ct": "Thu Dec 31, 1:00 PM CT",
-     "start_utc": "2026-12-31T19:00:00Z",
-     "price_to_beat": null
-    },
-    {
-     "rule": "cfb_behind_spread_24h",
      "key": "cfb:310359|sp|away",
      "game": "MEM @ LT",
      "sport": "cfb",
@@ -2340,7 +2302,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3271,
+  "rows": 3282,
   "record": {
    "n": 1786,
    "w": 885,
@@ -2372,10 +2334,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 31, 11:39 AM CT",
-   "cfb": "Thu Dec 31, 11:39 AM CT",
-   "nba": "Thu Dec 31, 11:39 AM CT",
-   "nfl": "Thu Dec 31, 11:40 AM CT"
+   "cbb": "Thu Dec 31, 1:39 PM CT",
+   "cfb": "Thu Dec 31, 1:39 PM CT",
+   "nba": "Thu Dec 31, 1:39 PM CT",
+   "nfl": "Thu Dec 31, 1:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
