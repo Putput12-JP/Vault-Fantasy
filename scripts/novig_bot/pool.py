@@ -172,14 +172,17 @@ def plays(rows, cfg, mode='dry'):
     return out
 
 
+MIN_SLOT_USD = 2.50
+
+
 def full(led, mode, play, event_id):
-    """Why this play has no slot left, or None. A bet holds its slot once it is filled, or sent with no answer yet; a refused order does not."""
+    """Why this play has no slot left, or None. A bet holds its slot once it is filled (at least MIN_SLOT_USD), or sent with no answer yet; a refused order or tiny partial fill does not."""
     night = night_of(play['start'])
     pr = play.get('prop') or {}
     name = norm_name(pr['name']) if pr.get('name') else None
     gid = pr.get('gid') or (play.get('game') or {}).get('gk')
     held = [r for r in led['rows'].values() if r.get('mode') == mode and r.get('start') and night_of(r['start']) == night
-            and (mode == 'dry' or r.get('filled') or r.get('unconfirmed'))]
+            and (mode == 'dry' or r.get('unconfirmed') or (r.get('filled') and (r.get('cost_usd') is None or r.get('cost_usd', 0) >= MIN_SLOT_USD)))]
     if name and any(r.get('kind') != 'book' and norm_name(r.get('name', '')) == name for r in held):
         return 'already bought another prop on this player tonight'
     if sum(1 for r in held if (gid and r.get('gid') == gid) or (event_id and r.get('event_id') == event_id)) >= GAME_MAX:

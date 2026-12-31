@@ -826,3 +826,21 @@ class RestingMaintenance(unittest.TestCase):
             self.assertEqual((rows['b1']['settled'], rows['b1']['result'], rows['b1']['pnl_usd']), (True, 'won', 10.0))
             self.assertEqual((rows['p1']['settled'], rows['p1']['result'], rows['p1']['pnl_usd']), (True, 'won', 11.0))
             self.assertIsNone(rows['b2'].get('settled'))
+
+    def test_small_partial_fill_does_not_take_slot(self):
+        led = {'rows': {
+            f'live|2033-05-18|g{i}|sp|home': {
+                'mode': 'live', 'kind': 'book', 'gid': f'g{i}', 'event_id': f'e{i}',
+                'start': START, 'filled': 2000, 'cost_usd': 10.0
+            } for i in range(at_lock.P.NIGHT_MAX - 1)
+        }}
+        led['rows']['live|2033-05-18|smu|tot|under'] = {
+            'mode': 'live', 'kind': 'book', 'gid': 'cfb:310356', 'event_id': 'ev-smu',
+            'start': START, 'filled': 263, 'cost_usd': 1.31
+        }
+        play = {'id': 'next', 'start': START, 'sport': 'nba', 'kind': 'prop',
+                'prop': {'name': 'New Player', 'gid': 'g-new', 'mkt': 'pts', 'line': 20.5, 'side': 'over'}}
+        self.assertIsNone(at_lock.P.full(led, 'live', play, 'ev-new'), '$1.31 partial fill must not fill the 10th nightly slot')
+        game_play = {'id': 'smu2', 'start': START, 'sport': 'cfb', 'kind': 'book',
+                     'game': {'gk': 'cfb:310356', 'm': 'sp', 'side': 'home', 'hline': -4.5}}
+        self.assertIsNone(at_lock.P.full(led, 'live', game_play, 'ev-smu'))
