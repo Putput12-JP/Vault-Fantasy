@@ -84,10 +84,10 @@ spread  FanDuel     n=138  toward  74 / away  50  avg move toward -0.01 pts ±0.
 total   Pinnacle    n= 46  toward  27 / away  16  avg move toward +0.21 pts ±0.15
 total   FanDuel     n=114  toward  73 / away  33  avg move toward +0.51 pts ±0.17
         -> too few games (46 of 50)
-props   Pinnacle    n=547  toward 302 / away  45  net share toward +0.47 ±0.04
-props   FanDuel     n=226  toward 111 / away  21  net share toward +0.40 ±0.06
-props   DraftKings  n=120  toward  39 / away  19  net share toward +0.17 ±0.09
-        -> NO-GO: not ahead of the controls (+0.07, z +1.0)
+props   Pinnacle    n=550  toward 299 / away  44  net share toward +0.46 ±0.04
+props   FanDuel     n=233  toward 115 / away  20  net share toward +0.41 ±0.06
+props   DraftKings  n=123  toward  42 / away  20  net share toward +0.18 ±0.09
+        -> NO-GO: not ahead of the controls (+0.06, z +0.8)
 ```
 
 ## Signals: Kalshi, Polymarket sharp accounts, withheld props
