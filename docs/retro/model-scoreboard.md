@@ -63,14 +63,14 @@ _Does fresh role news beat what the market already priced? Pre-game info only: a
 ```
 trigger                   OPEN: over hit vs market said     CLOSE: over hit vs market said
 mixed                     n= 485  48.2% vs  49.1%           n= 543  49.9% vs  49.1%
-no news                   n=3885  48.8% vs  49.3%           n=4191  49.1% vs  49.4%
+no news                   n=3880  48.7% vs  49.3%           n=4185  49.1% vs  49.4%
 usage down                n=1331  48.2% vs  49.3%           n=1498  49.3% vs  49.1%
-usage up / teammate out   n=5131  49.4% vs  49.7%           n=5468  49.2% vs  49.6%
+usage up / teammate out   n=5136  49.4% vs  49.7%           n=5474  49.2% vs  49.6%
 
 Vault vs market disagreements of 8+ pts (close):
-  against the news         n=1456  Vault's side won 725-731  skill -0.067 z -5.4
-  agrees with the news     n= 875  Vault's side won 458-417  skill -0.028 z -1.9
-  no news                  n=1355  Vault's side won 685-670  skill -0.041 z -3.3
+  against the news         n=1458  Vault's side won 725-733  skill -0.067 z -5.5
+  agrees with the news     n= 877  Vault's side won 458-419  skill -0.029 z -1.9
+  no news                  n=1351  Vault's side won 685-666  skill -0.040 z -3.2
 ```
 
 ## Sharp-book lead: does Pinnacle move first?
@@ -84,10 +84,10 @@ spread  FanDuel     n=138  toward  74 / away  50  avg move toward -0.01 pts ±0.
 total   Pinnacle    n= 46  toward  27 / away  16  avg move toward +0.21 pts ±0.15
 total   FanDuel     n=114  toward  73 / away  33  avg move toward +0.51 pts ±0.17
         -> too few games (46 of 50)
-props   Pinnacle    n=557  toward 302 / away  48  net share toward +0.46 ±0.04
-props   FanDuel     n=244  toward 118 / away  22  net share toward +0.39 ±0.06
-props   DraftKings  n=130  toward  44 / away  20  net share toward +0.18 ±0.09
-        -> NO-GO: not ahead of the controls (+0.06, z +0.9)
+props   Pinnacle    n=559  toward 302 / away  47  net share toward +0.46 ±0.04
+props   FanDuel     n=246  toward 117 / away  22  net share toward +0.39 ±0.06
+props   DraftKings  n=131  toward  45 / away  20  net share toward +0.19 ±0.09
+        -> NO-GO: not ahead of the controls (+0.07, z +1.0)
 ```
 
 ## Signals: Kalshi, Polymarket sharp accounts, withheld props
