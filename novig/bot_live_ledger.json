@@ -1,4 +1,9 @@
 {
+ "blocked": {
+  "at": 1798699881,
+  "code": "SYSTEM_LOCKED",
+  "run": "52916238564"
+ },
  "fills_checked": {
   "01a2511d-7a80-7251-a1fe-3a5598477c9c": "52754122570",
   "01a2511d-7a81-74d0-a9cf-a8459581830f": "52765181290",
@@ -200,17 +205,16 @@
   "01a2c8b3-515f-7123-8678-21ee144d6a61": "52912499573"
  },
  "geo": {
-  "code": null,
-  "expiresAt": "2027-01-03T04:03:01.304Z",
-  "read_at": 1798698106
+  "code": "READ_FAILED SYSTEM_LOCKED",
+  "expiresAt": null,
+  "read_at": 1798699881
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798698106,
+ "last_run": 1798699881,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -230,14 +234,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.675,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -257,10 +260,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
@@ -282,7 +285,6 @@
   {
    "action": "skip",
    "away": "SMU",
-   "best_ask": 0.68,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -305,14 +307,13 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "SMU",
-   "best_ask": 0.77,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -335,14 +336,13 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "SMU",
-   "best_ask": 0.66,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7b91-7fa2-8bd0-dd79955b4f1e",
    "fair_buffer": 0.0,
@@ -365,14 +365,13 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798743600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "USC",
-   "best_ask": 0.675,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7c53-7fe0-a9bd-4c5048ad0677",
    "fair_buffer": 0.0,
@@ -395,14 +394,13 @@
    "side": "over",
    "sport": "cfb",
    "start": 1798749900,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "USC",
-   "best_ask": 0.62,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7c53-7fe0-a9bd-4c5048ad0677",
    "fair_buffer": 0.0,
@@ -425,14 +423,13 @@
    "side": "over",
    "sport": "cfb",
    "start": 1798749900,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "USC",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7c53-7fe0-a9bd-4c5048ad0677",
    "fair_buffer": 0.0,
@@ -455,13 +452,12 @@
    "side": "home",
    "sport": "cfb",
    "start": 1798749900,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -481,15 +477,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "BAY",
-   "best_ask": 0.435,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7da6-7eb2-b4cb-351bcef2b670",
    "fair_buffer": 0.0,
@@ -512,13 +507,12 @@
    "side": "away",
    "sport": "cfb",
    "start": 1798763400,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.515,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -538,14 +532,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.695,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -565,14 +558,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.495,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -592,14 +584,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.47,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -619,14 +610,39 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
+   "ceiling_src": "fair",
+   "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "kind": "prop",
+   "line": 2.5,
+   "market_id": "01a2bac4-289c-7f52-a5da-57968c33bfae",
+   "min_edge": 0.025,
+   "mkt": "pass_td",
+   "mode": "live",
+   "name": "Joe Burrow",
+   "outcome_id": "01a2bac4-289c-7f52-a5da-57b367d6880b",
+   "p_ceiling": 0.5062,
+   "p_logged": 0.5192,
+   "play_id": "p|1798766160|6770|pass_td|2.5|under",
+   "rule": null,
+   "side": "under",
+   "sport": "nfl",
+   "start": 1798766160,
+   "t": 1798699881,
+   "team": "CIN",
+   "trigger": "nfl_prop",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -646,14 +662,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -673,14 +688,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -700,14 +714,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.56,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -727,14 +740,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.485,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -754,15 +766,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766160,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "BAY",
-   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a2511d-7da6-7eb2-b4cb-351bcef2b670",
    "fair_buffer": 0.0,
@@ -785,13 +796,12 @@
    "side": "away",
    "sport": "cfb",
    "start": 1798763400,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cfb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.41,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -811,14 +821,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.685,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -838,14 +847,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.745,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -865,14 +873,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -892,14 +899,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -919,14 +925,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -946,14 +951,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -973,14 +977,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1000,14 +1003,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1027,14 +1029,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.48,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1054,14 +1055,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1081,14 +1081,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.495,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1108,14 +1107,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1135,14 +1133,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.445,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1162,14 +1159,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "CIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.475,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1189,14 +1185,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
@@ -1216,15 +1211,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798766100,
-   "t": 1798698106,
+   "t": 1798699881,
    "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "PRST",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2be8d-358f-7f10-aa63-e7e8bece3c69",
    "fair_buffer": 0.0,
@@ -1247,14 +1241,42 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798750800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
+   "away": "USA",
+   "ceiling_src": "fair",
+   "event_id": "01a2be8d-32a9-77c1-9cea-3a7399b505d1",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cbb:298627",
+   "gk": "cbb:298627",
+   "home": "MRSH",
+   "kind": "book",
+   "line": 146.5,
+   "market_id": "01a2c8a6-b2b5-7b62-a021-9d9a597b47bb",
+   "min_edge": 0.02,
+   "mkt": "tot",
+   "mode": "live",
+   "name": "Under 146.5",
+   "outcome_id": "01a2c8a6-b2b5-7b62-a021-9db2b81d8dc7",
+   "p_ceiling": 0.525,
+   "p_logged": 0.5238,
+   "play_id": "b|cbb:298627|tot|under|Under 146.5",
+   "rule": null,
+   "side": "under",
+   "sport": "cbb",
+   "start": 1798750800,
+   "t": 1798699881,
+   "trigger": "cbb_book",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "TROY",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a2bde8-275f-7ba1-9854-a7918b250e17",
    "fair_buffer": 0.0,
@@ -1277,14 +1299,13 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798740000,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "ULM",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a2be1f-34cd-7f32-90a6-046273460298",
    "fair_buffer": 0.0,
@@ -1307,9 +1328,9 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798743600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
@@ -1331,7 +1352,6 @@
   {
    "action": "skip",
    "away": "NAU",
-   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a2be8d-3376-7cf1-b114-0cb8f82aa1e8",
    "fair_buffer": 0.0,
@@ -1354,14 +1374,13 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798750800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "UCSD",
-   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a2bec3-f97f-7110-ab14-bfbaf141824a",
    "fair_buffer": 0.0,
@@ -1384,14 +1403,13 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798754400,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "CONN",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a2bf31-ec0a-7440-b18c-994c459431e4",
    "fair_buffer": 0.0,
@@ -1414,14 +1432,13 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798761600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "NAU",
-   "best_ask": 0.63,
    "ceiling_src": "fair",
    "event_id": "01a2be8d-3376-7cf1-b114-0cb8f82aa1e8",
    "fair_buffer": 0.0,
@@ -1444,9 +1461,9 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798750800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
@@ -1468,7 +1485,6 @@
   {
    "action": "skip",
    "away": "UTU",
-   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a2bf9f-a24d-7d31-b5e9-a916160959f2",
    "fair_buffer": 0.0,
@@ -1491,14 +1507,13 @@
    "side": "under",
    "sport": "cbb",
    "start": 1798768800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "SUU",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a2bec3-fcc1-7680-a3a3-296926175efe",
    "fair_buffer": 0.0,
@@ -1521,14 +1536,13 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798754400,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "MONM",
-   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a2bde8-27e4-73d0-8f03-511c8e684f04",
    "fair_buffer": 0.0,
@@ -1551,14 +1565,13 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798740000,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
    "away": "NCAT",
-   "best_ask": 0.305,
    "ceiling_src": "fair",
    "event_id": "01a2be1f-36be-70f0-8180-932466e1fe34",
    "fair_buffer": 0.0,
@@ -1581,9 +1594,9 @@
    "side": "away",
    "sport": "cbb",
    "start": 1798743600,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
@@ -1622,7 +1635,6 @@
   {
    "action": "skip",
    "away": "NAU",
-   "best_ask": 0.39,
    "ceiling_src": "fair",
    "event_id": "01a2be8d-3376-7cf1-b114-0cb8f82aa1e8",
    "fair_buffer": 0.0,
@@ -1645,156 +1657,9 @@
    "side": "home",
    "sport": "cbb",
    "start": 1798750800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
-  },
-  {
-   "action": "skip",
-   "best_ask": 0.51,
-   "ceiling_src": "fair",
-   "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "kind": "prop",
-   "line": 7.5,
-   "market_id": "01a2bcd1-f8f0-76c1-b5a4-7d8643be222f",
-   "min_edge": 0.025,
-   "mkt": "rush_yd",
-   "mode": "live",
-   "name": "Jacoby Brissett",
-   "outcome_id": "01a2bcd1-f8f0-76c1-b5a4-7da780b8f4b6",
-   "p_ceiling": 0.5129,
-   "p_logged": 0.5238,
-   "play_id": "p|1798766100|3257|rush_yd|7.5|under",
-   "rule": null,
-   "side": "under",
-   "sport": "nfl",
-   "start": 1798766100,
-   "t": 1798698106,
-   "team": "BAL",
-   "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
-  },
-  {
-   "action": "skip",
-   "away": "CONN",
-   "best_ask": 0.545,
-   "ceiling_src": "fair",
-   "event_id": "01a2bf31-ec0a-7440-b18c-994c459431e4",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cbb:301337",
-   "gk": "cbb:301337",
-   "home": "BUT",
-   "kind": "book",
-   "line": 145.5,
-   "market_id": "01a2c852-cca3-7703-b3a2-34a3fabd9845",
-   "min_edge": 0.02,
-   "mkt": "tot",
-   "mode": "live",
-   "name": "Under 145.5",
-   "outcome_id": "01a2c852-cca3-7703-b3a2-34cfd234f54e",
-   "p_ceiling": 0.531,
-   "p_logged": 0.5238,
-   "play_id": "b|cbb:301337|tot|under|Under 145.5",
-   "rule": null,
-   "side": "under",
-   "sport": "cbb",
-   "start": 1798761600,
-   "t": 1798698106,
-   "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
-  },
-  {
-   "action": "skip",
-   "away": "TROY",
-   "best_ask": 0.54,
-   "ceiling_src": "fair",
-   "event_id": "01a2bde8-275f-7ba1-9854-a7918b250e17",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cbb:298608",
-   "gk": "cbb:298608",
-   "home": "APP",
-   "kind": "book",
-   "line": 134.5,
-   "market_id": "01a2c826-bb9c-7550-a707-3881d1fbbae6",
-   "min_edge": 0.02,
-   "mkt": "tot",
-   "mode": "live",
-   "name": "Over 134.5",
-   "outcome_id": "01a2c826-bb9c-7550-a707-3892861d7308",
-   "p_ceiling": 0.533,
-   "p_logged": 0.5349,
-   "play_id": "b|cbb:298608|tot|over|Over 134.5",
-   "rule": null,
-   "side": "over",
-   "sport": "cbb",
-   "start": 1798740000,
-   "t": 1798698106,
-   "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
-  },
-  {
-   "action": "skip",
-   "away": "MONM",
-   "best_ask": 0.255,
-   "ceiling_src": "fair",
-   "event_id": "01a2bde8-27e4-73d0-8f03-511c8e684f04",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cbb:298619",
-   "gk": "cbb:298619",
-   "home": "STON",
-   "kind": "book",
-   "line": null,
-   "market_id": "01a2bde8-2822-7ff2-8b91-fa3ca683e488",
-   "min_edge": 0.02,
-   "mkt": "ml",
-   "mode": "live",
-   "name": "Monmouth to win",
-   "outcome_id": "01a2bde8-2822-7ff2-8b91-fa570296be23",
-   "p_ceiling": 0.235,
-   "p_logged": 0.25,
-   "play_id": "b|cbb:298619|ml|away|Monmouth to win",
-   "rule": null,
-   "side": "away",
-   "sport": "cbb",
-   "start": 1798740000,
-   "t": 1798698106,
-   "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
-  },
-  {
-   "action": "skip",
-   "away": "NCAT",
-   "best_ask": 0.565,
-   "ceiling_src": "fair",
-   "event_id": "01a2be1f-36be-70f0-8180-932466e1fe34",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cbb:298617",
-   "gk": "cbb:298617",
-   "home": "ELON",
-   "kind": "book",
-   "line": -7.5,
-   "market_id": "01a2c89f-2779-7c80-ad8b-7a53983cbbc6",
-   "min_edge": 0.02,
-   "mkt": "sp",
-   "mode": "live",
-   "name": "NC A&T +7.5",
-   "outcome_id": "01a2c89f-2779-7c80-ad8b-7a7d75ca2c74",
-   "p_ceiling": 0.536,
-   "p_logged": 0.5238,
-   "play_id": "b|cbb:298617|sp|away|NC A&T +7.5",
-   "rule": null,
-   "side": "away",
-   "sport": "cbb",
-   "start": 1798743600,
-   "t": 1798698106,
-   "trigger": "cbb_book",
-   "why": "no ask at least 2 pt under fair"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
@@ -1821,74 +1686,151 @@
    "side": "over",
    "sport": "cbb",
    "start": 1798750800,
-   "t": 1798698106,
+   "t": 1798699881,
    "trigger": "cbb_book",
-   "why": "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   },
   {
    "action": "skip",
-   "away": "USA",
    "ceiling_src": "fair",
-   "event_id": "01a2be8d-32a9-77c1-9cea-3a7399b505d1",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
-   "gid": "cbb:298627",
-   "gk": "cbb:298627",
-   "home": "MRSH",
-   "kind": "book",
-   "line": 146.5,
-   "market_id": "01a2c8a6-b2b5-7b62-a021-9d9a597b47bb",
-   "min_edge": 0.02,
-   "mkt": "tot",
-   "mode": "live",
-   "name": "Under 146.5",
-   "outcome_id": "01a2c8a6-b2b5-7b62-a021-9db2b81d8dc7",
-   "p_ceiling": 0.525,
-   "p_logged": 0.5238,
-   "play_id": "b|cbb:298627|tot|under|Under 146.5",
-   "rule": null,
-   "side": "under",
-   "sport": "cbb",
-   "start": 1798750800,
-   "t": 1798698106,
-   "trigger": "cbb_book",
-   "why": "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED"
-  },
-  {
-   "action": "skip",
-   "avg_fee": 0.0075,
-   "avg_px": 0.495,
-   "best_ask": "0.495",
-   "ceiling_src": "fair",
-   "cost_usd": 10.35,
    "event_id": "01a29f7a-6820-7773-bd66-883c4c305f7d",
    "fair_buffer": 0.0,
    "fee_coef": 0.03,
    "kind": "prop",
-   "limit": 0.495,
-   "line": 2.5,
-   "market_id": "01a2bac4-289c-7f52-a5da-57968c33bfae",
+   "line": 7.5,
+   "market_id": "01a2bcd1-f8f0-76c1-b5a4-7d8643be222f",
    "min_edge": 0.025,
-   "mkt": "pass_td",
+   "mkt": "rush_yd",
    "mode": "live",
-   "name": "Joe Burrow",
-   "net": 0.0287,
-   "outcome_id": "01a2bac4-289c-7f52-a5da-57b367d6880b",
-   "p_ceiling": 0.5062,
-   "p_logged": 0.5192,
-   "play_id": "p|1798766160|6770|pass_td|2.5|under",
-   "price": "0.495",
-   "qty": 2059,
+   "name": "Jacoby Brissett",
+   "outcome_id": "01a2bcd1-f8f0-76c1-b5a4-7da780b8f4b6",
+   "p_ceiling": 0.5129,
+   "p_logged": 0.5238,
+   "play_id": "p|1798766100|3257|rush_yd|7.5|under",
    "rule": null,
    "side": "under",
-   "size_mult": 1.0,
    "sport": "nfl",
-   "start": 1798766160,
-   "t": 1798698106,
-   "team": "CIN",
-   "tif": "IOC",
+   "start": 1798766100,
+   "t": 1798699881,
+   "team": "BAL",
    "trigger": "nfl_prop",
-   "why": "2 plays already bought in this game"
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
+   "away": "CONN",
+   "ceiling_src": "fair",
+   "event_id": "01a2bf31-ec0a-7440-b18c-994c459431e4",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cbb:301337",
+   "gk": "cbb:301337",
+   "home": "BUT",
+   "kind": "book",
+   "line": 145.5,
+   "market_id": "01a2c852-cca3-7703-b3a2-34a3fabd9845",
+   "min_edge": 0.02,
+   "mkt": "tot",
+   "mode": "live",
+   "name": "Under 145.5",
+   "outcome_id": "01a2c852-cca3-7703-b3a2-34cfd234f54e",
+   "p_ceiling": 0.531,
+   "p_logged": 0.5238,
+   "play_id": "b|cbb:301337|tot|under|Under 145.5",
+   "rule": null,
+   "side": "under",
+   "sport": "cbb",
+   "start": 1798761600,
+   "t": 1798699881,
+   "trigger": "cbb_book",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
+   "away": "TROY",
+   "ceiling_src": "fair",
+   "event_id": "01a2bde8-275f-7ba1-9854-a7918b250e17",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cbb:298608",
+   "gk": "cbb:298608",
+   "home": "APP",
+   "kind": "book",
+   "line": 134.5,
+   "market_id": "01a2c826-bb9c-7550-a707-3881d1fbbae6",
+   "min_edge": 0.02,
+   "mkt": "tot",
+   "mode": "live",
+   "name": "Over 134.5",
+   "outcome_id": "01a2c826-bb9c-7550-a707-3892861d7308",
+   "p_ceiling": 0.533,
+   "p_logged": 0.5349,
+   "play_id": "b|cbb:298608|tot|over|Over 134.5",
+   "rule": null,
+   "side": "over",
+   "sport": "cbb",
+   "start": 1798740000,
+   "t": 1798699881,
+   "trigger": "cbb_book",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
+   "away": "MONM",
+   "ceiling_src": "fair",
+   "event_id": "01a2bde8-27e4-73d0-8f03-511c8e684f04",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cbb:298619",
+   "gk": "cbb:298619",
+   "home": "STON",
+   "kind": "book",
+   "line": null,
+   "market_id": "01a2bde8-2822-7ff2-8b91-fa3ca683e488",
+   "min_edge": 0.02,
+   "mkt": "ml",
+   "mode": "live",
+   "name": "Monmouth to win",
+   "outcome_id": "01a2bde8-2822-7ff2-8b91-fa570296be23",
+   "p_ceiling": 0.235,
+   "p_logged": 0.25,
+   "play_id": "b|cbb:298619|ml|away|Monmouth to win",
+   "rule": null,
+   "side": "away",
+   "sport": "cbb",
+   "start": 1798740000,
+   "t": 1798699881,
+   "trigger": "cbb_book",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
+  },
+  {
+   "action": "skip",
+   "away": "NCAT",
+   "ceiling_src": "fair",
+   "event_id": "01a2be1f-36be-70f0-8180-932466e1fe34",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "cbb:298617",
+   "gk": "cbb:298617",
+   "home": "ELON",
+   "kind": "book",
+   "line": -7.5,
+   "market_id": "01a2c89f-2779-7c80-ad8b-7a53983cbbc6",
+   "min_edge": 0.02,
+   "mkt": "sp",
+   "mode": "live",
+   "name": "NC A&T +7.5",
+   "outcome_id": "01a2c89f-2779-7c80-ad8b-7a7d75ca2c74",
+   "p_ceiling": 0.536,
+   "p_logged": 0.5238,
+   "play_id": "b|cbb:298617|sp|away|NC A&T +7.5",
+   "rule": null,
+   "side": "away",
+   "sport": "cbb",
+   "start": 1798743600,
+   "t": 1798699881,
+   "trigger": "cbb_book",
+   "why": "Novig blocked this server or account: SYSTEM_LOCKED"
   }
  ],
  "rows": {
@@ -6736,7 +6678,7 @@
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798685444,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -8.5,
    "mkt": "sp",
    "name": "App State -8.5",
@@ -6744,14 +6686,15 @@
    "side": "home",
    "start": 1798740000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298608|tot|over|Over 134.5": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798694434,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 134.5,
    "mkt": "tot",
    "name": "Over 134.5",
@@ -6759,14 +6702,15 @@
    "side": "over",
    "start": 1798740000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298609|sp|away|UL Monroe +14.5": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798688050,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -14.5,
    "mkt": "sp",
    "name": "UL Monroe +14.5",
@@ -6774,14 +6718,15 @@
    "side": "away",
    "start": 1798743600,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298613|sp|home|CS Fullerton -5.5": {
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -5.5,
    "mkt": "sp",
    "name": "CS Fullerton -5.5",
@@ -6789,14 +6734,15 @@
    "side": "home",
    "start": 1798754400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298617|ml|away|NC A&T to win": {
    "best_ask": 0.305,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "NC A&T to win",
@@ -6804,14 +6750,15 @@
    "side": "away",
    "start": 1798743600,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298617|sp|away|NC A&T +7.5": {
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798696278,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -7.5,
    "mkt": "sp",
    "name": "NC A&T +7.5",
@@ -6819,14 +6766,15 @@
    "side": "away",
    "start": 1798743600,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298619|ml|away|Monmouth to win": {
    "best_ask": 0.255,
    "fair_buffer": 0.0,
    "first_t": 1798694434,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "Monmouth to win",
@@ -6834,14 +6782,15 @@
    "side": "away",
    "start": 1798740000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298619|sp|away|Monmouth +8.5": {
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -8.5,
    "mkt": "sp",
    "name": "Monmouth +8.5",
@@ -6849,14 +6798,15 @@
    "side": "away",
    "start": 1798740000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298620|sp|away|Southern Utah +6.5": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -6.5,
    "mkt": "sp",
    "name": "Southern Utah +6.5",
@@ -6864,12 +6814,13 @@
    "side": "away",
    "start": 1798754400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298620|tot|under|Under 152.5": {
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 152.5,
    "mkt": "tot",
    "name": "Under 152.5",
@@ -6883,7 +6834,7 @@
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 155.5,
    "mkt": "tot",
    "name": "Under 155.5",
@@ -6891,14 +6842,15 @@
    "side": "under",
    "start": 1798768800,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298627|tot|under|Under 146.5": {
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798685444,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 146.5,
    "mkt": "tot",
    "name": "Under 146.5",
@@ -6907,14 +6859,15 @@
    "start": 1798750800,
    "whys": [
     "no ask at least 2 pt under fair",
-    "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED"
+    "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298633|ml|away|N. Arizona to win": {
    "best_ask": 0.63,
    "fair_buffer": 0.0,
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "N. Arizona to win",
@@ -6922,14 +6875,15 @@
    "side": "away",
    "start": 1798750800,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298633|ml|home|Weber State to win": {
    "best_ask": 0.39,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "Weber State to win",
@@ -6937,14 +6891,15 @@
    "side": "home",
    "start": 1798750800,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298633|sp|away|N. Arizona -2.5": {
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 2.5,
    "mkt": "sp",
    "name": "N. Arizona -2.5",
@@ -6952,12 +6907,13 @@
    "side": "away",
    "start": 1798750800,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:298637|ml|home|Montana St to win": {
    "first_t": 1798685122,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "Montana St to win",
@@ -6969,7 +6925,7 @@
   },
   "b|cbb:298637|sp|home|Montana St -6.5": {
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -6.5,
    "mkt": "sp",
    "name": "Montana St -6.5",
@@ -6983,7 +6939,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798685444,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 151.5,
    "mkt": "tot",
    "name": "Under 151.5",
@@ -6991,14 +6947,15 @@
    "side": "under",
    "start": 1798750800,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:299864|tot|over|Over 153.5": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 153.5,
    "mkt": "tot",
    "name": "Over 153.5",
@@ -7007,7 +6964,8 @@
    "start": 1798750800,
    "whys": [
     "no ask at least 2 pt under fair",
-    "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED"
+    "could not check Novig fills: ReadError: RATE_LIMIT_EXCEEDED",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:301333|tot|under|Under 130.5": {
@@ -7107,7 +7065,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798694434,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 145.5,
    "mkt": "tot",
    "name": "Under 145.5",
@@ -7115,14 +7073,15 @@
    "side": "under",
    "start": 1798761600,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:301337|tot|under|Under 147.5": {
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 147.5,
    "mkt": "tot",
    "name": "Under 147.5",
@@ -7130,12 +7089,13 @@
    "side": "under",
    "start": 1798761600,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cbb:301339|tot|under|Under 149.5": {
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 149.5,
    "mkt": "tot",
    "name": "Under 149.5",
@@ -7576,7 +7536,7 @@
   },
   "b|cbb:303014|tot|under|Under 167.5": {
    "first_t": 1798689669,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 167.5,
    "mkt": "tot",
    "name": "Under 167.5",
@@ -7636,7 +7596,7 @@
    "best_ask": 0.77,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "UCLA to win",
@@ -7645,14 +7605,15 @@
    "start": 1798743600,
    "whys": [
     "cap reached",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310356|sp|home|UCLA -4.5": {
    "best_ask": 0.68,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -4.5,
    "mkt": "sp",
    "name": "UCLA -4.5",
@@ -7661,14 +7622,15 @@
    "start": 1798743600,
    "whys": [
     "cap reached",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310356|sp|home|UCLA -5.5": {
    "best_ask": 0.66,
    "fair_buffer": 0.0,
    "first_t": 1798659122,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -5.5,
    "mkt": "sp",
    "name": "UCLA -5.5",
@@ -7677,7 +7639,8 @@
    "start": 1798743600,
    "whys": [
     "cap reached",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310356|tot|under|Under 48.5": {
@@ -7698,7 +7661,7 @@
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798663502,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "Ole Miss to win",
@@ -7706,14 +7669,15 @@
    "side": "home",
    "start": 1798749900,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310357|tot|over|Over 62.5": {
    "best_ask": 0.675,
    "fair_buffer": 0.0,
    "first_t": 1798663502,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 62.5,
    "mkt": "tot",
    "name": "Over 62.5",
@@ -7721,14 +7685,15 @@
    "side": "over",
    "start": 1798749900,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310357|tot|over|Over 64.5": {
    "best_ask": 0.62,
    "fair_buffer": 0.0,
    "first_t": 1798663502,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 64.5,
    "mkt": "tot",
    "name": "Over 64.5",
@@ -7736,14 +7701,15 @@
    "side": "over",
    "start": 1798749900,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310358|ml|away|Baylor to win": {
    "best_ask": 0.435,
    "fair_buffer": 0.0,
    "first_t": 1798677014,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": null,
    "mkt": "ml",
    "name": "Baylor to win",
@@ -7751,14 +7717,15 @@
    "side": "away",
    "start": 1798763400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310358|sp|away|Baylor +3.5": {
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798677014,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": -3.5,
    "mkt": "sp",
    "name": "Baylor +3.5",
@@ -7766,7 +7733,8 @@
    "side": "away",
    "start": 1798763400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "b|cfb:310686|tot|over|Over 60.5": {
@@ -8322,7 +8290,7 @@
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 1.5,
    "mkt": "rec",
    "name": "Jack Endries",
@@ -8330,14 +8298,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|13293|rec_yd|48.5|over": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 48.5,
    "mkt": "rec_yd",
    "name": "Ja'Kobi Lane",
@@ -8345,14 +8314,15 @@
    "side": "over",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|3198|rec_yd|8.5|under": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 8.5,
    "mkt": "rec_yd",
    "name": "Derrick Henry",
@@ -8360,14 +8330,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|3198|rush_att|11.5|under": {
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 11.5,
    "mkt": "rush_att",
    "name": "Derrick Henry",
@@ -8375,14 +8346,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|3257|pass_yd|236.5|over": {
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 236.5,
    "mkt": "pass_yd",
    "name": "Jacoby Brissett",
@@ -8390,14 +8362,15 @@
    "side": "over",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|3257|rush_yd|7.5|under": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798692770,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 7.5,
    "mkt": "rush_yd",
    "name": "Jacoby Brissett",
@@ -8407,14 +8380,15 @@
    "start": 1798766100,
    "whys": [
     "already bought another prop on this player tonight",
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4147|rec_yd|9.5|over": {
    "best_ask": 0.445,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 9.5,
    "mkt": "rec_yd",
    "name": "Samaje Perine",
@@ -8422,14 +8396,15 @@
    "side": "over",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4147|rec_yd|9.5|under": {
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 9.5,
    "mkt": "rec_yd",
    "name": "Samaje Perine",
@@ -8437,14 +8412,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4147|rec|1.5|under": {
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 1.5,
    "mkt": "rec",
    "name": "Samaje Perine",
@@ -8452,14 +8428,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4147|rush_yd|35.5|under": {
    "best_ask": 0.685,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 35.5,
    "mkt": "rush_yd",
    "name": "Samaje Perine",
@@ -8467,14 +8444,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4993|rec_yd|18.5|under": {
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 18.5,
    "mkt": "rec_yd",
    "name": "Mike Gesicki",
@@ -8482,14 +8460,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|4993|rec|1.5|under": {
    "best_ask": 0.41,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 1.5,
    "mkt": "rec",
    "name": "Mike Gesicki",
@@ -8497,14 +8476,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|5012|rec_yd|25.5|over": {
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 25.5,
    "mkt": "rec_yd",
    "name": "Mark Andrews",
@@ -8512,14 +8492,15 @@
    "side": "over",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|5995|rec_yd|16.5|over": {
    "best_ask": 0.745,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 16.5,
    "mkt": "rec_yd",
    "name": "Justice Hill",
@@ -8527,14 +8508,15 @@
    "side": "over",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|9224|rush_att|11.5|under": {
    "best_ask": 0.495,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 11.5,
    "mkt": "rush_att",
    "name": "Chase Brown",
@@ -8542,14 +8524,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|9224|rush_yd|43.5|under": {
    "best_ask": 0.48,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 43.5,
    "mkt": "rush_yd",
    "name": "Chase Brown",
@@ -8557,14 +8540,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766100|9997|rec|5.5|under": {
    "best_ask": 0.475,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 5.5,
    "mkt": "rec",
    "name": "Zay Flowers",
@@ -8572,14 +8556,15 @@
    "side": "under",
    "start": 1798766100,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|13293|rec|3.5|under": {
    "best_ask": 0.495,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 3.5,
    "mkt": "rec",
    "name": "Ja'Kobi Lane",
@@ -8587,14 +8572,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|3198|rush_att|12.5|under": {
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 12.5,
    "mkt": "rush_att",
    "name": "Derrick Henry",
@@ -8602,14 +8588,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|3198|rush_yd|47.5|under": {
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 47.5,
    "mkt": "rush_yd",
    "name": "Derrick Henry",
@@ -8617,14 +8604,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|3257|pass_cmp|20.5|under": {
    "best_ask": 0.515,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 20.5,
    "mkt": "pass_cmp",
    "name": "Jacoby Brissett",
@@ -8632,14 +8620,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|3257|pass_td|1.5|under": {
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798598339,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Jacoby Brissett",
@@ -8648,14 +8637,15 @@
    "start": 1798766160,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|4147|rush_att|9.5|under": {
    "best_ask": 0.56,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 9.5,
    "mkt": "rush_att",
    "name": "Samaje Perine",
@@ -8663,14 +8653,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|4993|rec_yd|22.5|under": {
    "best_ask": 0.695,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 22.5,
    "mkt": "rec_yd",
    "name": "Mike Gesicki",
@@ -8678,14 +8669,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|4993|rec|2.5|under": {
    "best_ask": 0.675,
    "fair_buffer": 0.0,
    "first_t": 1798673742,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 2.5,
    "mkt": "rec",
    "name": "Mike Gesicki",
@@ -8694,14 +8686,15 @@
    "start": 1798766160,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|5012|rec|3.5|under": {
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 3.5,
    "mkt": "rec",
    "name": "Mark Andrews",
@@ -8709,14 +8702,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|5995|rush_yd|36.5|under": {
    "best_ask": 0.47,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 36.5,
    "mkt": "rush_yd",
    "name": "Justice Hill",
@@ -8724,14 +8718,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|6770|pass_cmp|25.5|under": {
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 25.5,
    "mkt": "pass_cmp",
    "name": "Joe Burrow",
@@ -8739,14 +8734,15 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|6770|pass_td|2.5|under": {
    "best_ask": "0.495",
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 2.5,
    "mkt": "pass_td",
    "name": "Joe Burrow",
@@ -8756,14 +8752,15 @@
    "start": 1798766160,
    "whys": [
     "no ask at least 2.5 pt under fair",
-    "2 plays already bought in this game"
+    "2 plays already bought in this game",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   },
   "p|1798766160|6801|rec|4.5|under": {
    "best_ask": 0.485,
    "fair_buffer": 0.0,
    "first_t": 1798679913,
-   "last_t": 1798698104,
+   "last_t": 1798699879,
    "line": 4.5,
    "mkt": "rec",
    "name": "Tee Higgins",
@@ -8771,7 +8768,8 @@
    "side": "under",
    "start": 1798766160,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "Novig blocked this server or account: SYSTEM_LOCKED"
    ]
   }
  },
@@ -8779,7 +8777,7 @@
  "wallet": {
   "at": 1798691088,
   "cash_usd": 303.46,
-  "error": "ReadError: RATE_LIMIT_EXCEEDED",
+  "error": "ReadError: SYSTEM_LOCKED",
   "open_exposure_usd": 42.14,
   "open_positions": 5,
   "positions_value_usd": 41.7,
