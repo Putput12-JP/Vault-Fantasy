@@ -61,13 +61,15 @@ SIG_FWD = '2027-01-01'                      # the Signals & Grade v3 forward-tes
 # (ctx_am_l1, pts_am_lean_even, reb_un_am_strong, ra_un_am_pace) plus the combined '_mkt65' 7-preset union freeze 12/17.
 MPRESET_FWD = '2026-12-13'
 PRESET_FWD_BY = {
-    '3pm_un_a_soft': '2026-12-14',
-    'line_val_bp': '2026-12-16',
     'ctx_am_l1': '2026-12-17',
     'pts_am_lean_even': '2026-12-17',
     'reb_un_am_strong': '2026-12-17',
     'ra_un_am_pace': '2026-12-17',
-    '_mkt65': '2026-12-17',
+    '_mkt65': '2027-01-02',                     # the union changed membership 2027-01-02 (see docs/nba-7preset-prereg.md addendum)
+    'ra_un_am_strong': '2027-01-02',
+    'pts_am_soft_even': '2027-01-02',
+    'pra_un_am_lean': '2027-01-02',
+    'all_ap_un_val': '2027-01-02',
 }
 PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook blend (must match render_app.py pricing_base)
 # Mirror of MPRESETS in ui/props_board.js:
@@ -76,14 +78,18 @@ PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook
 # non-sportsbook Polymarket quote) has no edge and no odds, so it never meets an edge or odds gate.
 FAV, EVEN, WIDE, VAL_ODDS = (-250.0, -115.0), (-125.0, 125.0), (-150.0, 150.0), (-160.0, 115.0)
 PRESET_DEFS = (
+    # same order as MPRESETS in ui/props_board.js (market groups); the last four were added 2027-01-02 (in-sample only, forward from 2027-01-02)
+    ('all_ap_un_val',     None,  'u',  7, None,     0,  0, None, None, VAL_ODDS, 0, 0, 0),
     ('ctx_am_l1',         None,  None, 5, 'lean',   0, -1, None, None, VAL_ODDS, 0, 0, 0),
-    ('line_val_bp',       None,  None, 4, None,     0,  0, 0.01, None, VAL_ODDS, 0, 1, 0),
+    ('pts_am_soft_even',  'pts', None, 5, None,     0,  0, None, None, EVEN,     1, 0, 0),
     ('pts_am_lean_even',  'pts', None, 5, 'lean',   0,  0, None, None, EVEN,     0, 0, 0),
     ('reb_un_am_strong',  'reb', 'u',  5, 'strong', 0,  0, None, None, VAL_ODDS, 0, 0, 0),
-    ('3pm_un_a_soft',     '3pm', 'u',  6, None,     0,  0, None, None, None,     1, 0, 0),
+    ('pra_un_am_lean',    'pra', 'u',  5, 'lean',   0,  0, None, None, VAL_ODDS, 0, 0, 0),
     ('pra_3ag_even',      'pra', None, 0, None,     3,  0, None, None, EVEN,     0, 0, 0),
+    ('ra_un_am_strong',   'ra',  'u',  5, 'strong', 0,  0, None, None, VAL_ODDS, 0, 0, 0),
     ('ra_un_am_pace',     'ra',  'u',  5, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
 )
+# Retired 2027-01-02 (records rebuilt on v3 before retiring, docs/nba-7preset-prereg.md addendum): 3pm_un_a_soft, line_val_bp.
 # New presets on trial (docs/nba-new-presets-prereg.md): mirror of NPRESETS in ui/props_board.js. Kept OUT of PRESET_DEFS on purpose: that tuple is
 # the nba-7preset rule (Plays and the bots) and the combined '_mkt65' record, and these trial presets feed neither. Each has its own record, forward
 # from NEW_PRESET_FWD.

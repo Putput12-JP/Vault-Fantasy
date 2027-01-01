@@ -86,9 +86,9 @@ class NewPresets(unittest.TestCase):
 
     def test_never_in_the_7_preset_rule(self):
         suite = {d[0] for d in GR.PRESET_DEFS}
-        self.assertEqual(len(suite), 7)
+        self.assertEqual(len(suite), 9)
         self.assertFalse(suite & set(GR.NEW_IDS))
-        got = sides('reb', dict(ev(1, None, rank=3), use=self.USE), p=0.55, p_mkt=0.40)      # meets reb_un_bench and none of the 7
+        got = sides('reb', dict(ev(1, None, rank=3), use=self.USE), p=0.55, p_mkt=0.40)      # meets reb_un_bench and none of the 9
         self.assertEqual(got, {})
         row = {'stat': 'reb', 'line': 4.5, 'p': 0.55, 'p_mkt': 0.40, 'price': '-110', 'book': 'DraftKings'}
         e = dict(ev(1, None, rank=3), use=self.USE)
@@ -114,15 +114,6 @@ class EachPreset(unittest.TestCase):
         self.assertNotIn('o', sides('ast', ev(5, 'lean', lv=2)))                      # Props Sim above L1
         self.assertNotIn('o', sides('ast', ev(5, 'lean', lv=1), price='-200'))        # price outside -160..+115
 
-    def test_line_val_bp_needs_the_line_to_move_toward_the_side(self):
-        self.assertIn('line_val_bp', sides('ast', ev(4, None, lv=2), first_line=11.5)['o']['ids'])    # over, line fell 11.5 -> 10.5
-        self.assertNotIn('o', sides('ast', ev(4, None, lv=2), first_line=10.5))                        # flat
-        self.assertNotIn('o', sides('ast', ev(4, None, lv=2), first_line=9.5))                         # moved against
-        self.assertNotIn('o', sides('ast', ev(4, None, lv=2), first_line=None))                        # unknown counts as flat
-
-    def test_line_val_bp_needs_edge(self):
-        self.assertNotIn('o', sides('ast', ev(4, None, lv=2), first_line=11.5, p=0.52, p_mkt=0.50))   # fair 51% vs -110 = 52.4%: no edge
-
     def test_pts_am_lean_even(self):
         self.assertIn('pts_am_lean_even', sides('pts', ev(5, 'lean', lv=2))['o']['ids'])
         self.assertNotIn('pts_am_lean_even', (sides('reb', ev(5, 'lean', lv=2)).get('o') or {}).get('ids', []))   # other stat
@@ -133,11 +124,18 @@ class EachPreset(unittest.TestCase):
         self.assertNotIn('u', sides('reb', ev(-5, 'lean', lv=2), p=0.40, p_mkt=0.42))
         self.assertNotIn('reb_un_am_strong', (sides('reb', ev(5, 'strong', lv=2)).get('o') or {}).get('ids', []))   # over: the preset is under only
 
-    def test_3pm_un_a_soft_needs_no_price(self):
-        got = sides('3pm', ev(-6, None, lv=2, rank=4), price=None, book=None, p=0.40, p_mkt=0.42)
-        self.assertEqual(got['u']['ids'], ['3pm_un_a_soft'])
-        self.assertIsNone(got['u']['edge'])
-        self.assertNotIn('u', sides('3pm', ev(-6, None, lv=2, rank=15), price=None, book=None, p=0.40, p_mkt=0.42))    # matchup not soft
+    def test_retired_presets_are_gone(self):
+        ids = [d[0] for d in GR.PRESET_DEFS]
+        self.assertNotIn('3pm_un_a_soft', ids)
+        self.assertNotIn('line_val_bp', ids)
+
+    def test_ra_un_am_strong(self):
+        self.assertIn('ra_un_am_strong', sides('ra', ev(-5, 'strong', lv=2), p=0.40, p_mkt=0.42)['u']['ids'])
+        self.assertNotIn('ra_un_am_strong', (sides('ra', ev(-5, 'lean', lv=2), p=0.40, p_mkt=0.42).get('u') or {}).get('ids', []))
+
+    def test_all_ap_un_val_needs_a_plus_under(self):
+        self.assertIn('all_ap_un_val', sides('ast', ev(-7, None, lv=2), p=0.40, p_mkt=0.42)['u']['ids'])
+        self.assertNotIn('all_ap_un_val', (sides('ast', ev(-5, None, lv=2), p=0.40, p_mkt=0.42).get('u') or {}).get('ids', []))
 
     def test_pra_3ag_even(self):
         self.assertIn('pra_3ag_even', sides('pra', ev(2, None, lv=2, kf=3))['o']['ids'])

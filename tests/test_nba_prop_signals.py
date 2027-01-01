@@ -6,6 +6,11 @@ import build_prop_grades as G
 import lean_record as LR
 
 
+# retired presets kept as local tuples so the gates stay covered
+LINE_VAL = ('line_val_bp', None, None, 4, None, 0, 0, 0.01, None, (-160.0, 115.0), 0, 1, 0)
+SOFT_NOPRICE = ('3pm_un_a_soft', '3pm', 'u', 6, None, 0, 0, None, None, None, 1, 0, 0)
+
+
 class PropSignalsAndGrades(unittest.TestCase):
     def test_lock_drops_props_pulled_before_the_lock(self):
         # a prop whose last change at or before the lock is a removal (v null) gets no lock row and is listed as pulled
@@ -194,20 +199,19 @@ class PropSignalsAndGrades(unittest.TestCase):
         sm = G.side_metrics(row, ev)
         self.assertTrue(sm['u']['soft'])                       # rank 10 or better is soft for an Under
         self.assertFalse(sm['o']['soft'])
-        self.assertIsNone(G.preset_fail(G.PDEF['3pm_un_a_soft'], sm['u']))
+        self.assertIsNone(G.preset_fail(SOFT_NOPRICE, sm['u']))
         hard = G.side_metrics(row, dict(ev, rank=15))['u']
-        self.assertEqual(G.preset_fail(G.PDEF['3pm_un_a_soft'], hard), 'matchup not soft')
+        self.assertEqual(G.preset_fail(SOFT_NOPRICE, hard), 'matchup not soft')
         self.assertFalse(G.side_metrics(row, dict(ev, rank=None))['u']['soft'])
         self.assertTrue(G.side_metrics(row, dict(ev, rank=21))['o']['soft'])    # rank 21+ is soft for an Over
 
     def test_preset_forward_dates(self):
         self.assertEqual(G.preset_fwd('pra_3ag_even'), G.MPRESET_FWD)
-        self.assertEqual(G.preset_fwd('3pm_un_a_soft'), '2026-12-14')
-        self.assertEqual(G.preset_fwd('line_val_bp'), '2026-12-16')
-        self.assertEqual(G.preset_fwd('_mkt65'), '2026-12-17')
+        self.assertEqual(G.preset_fwd('pts_am_soft_even'), '2027-01-02')
+        self.assertEqual(G.preset_fwd('_mkt65'), '2027-01-02')
         self.assertEqual(G.preset_fwd('ctx_am_l1'), '2026-12-17')
         self.assertEqual(G.preset_fwd('ra_un_am_pace'), '2026-12-17')
-        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['ctx_am_l1', 'line_val_bp', 'pts_am_lean_even', 'reb_un_am_strong', '3pm_un_a_soft', 'pra_3ag_even', 'ra_un_am_pace'])
+        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['all_ap_un_val', 'ctx_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_un_am_pace'])
 
     def _sm(self, **kw):
         sm = {'stat': 'ra', 'side': 'u', 'gr_pts': 5, 'sig_on': True, 'tier': 'lean', 'kf': 2, 'lv': 1, 'edge': 0.03, 'am': -110.0, 'priced': True,
@@ -286,18 +290,18 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertFalse(sm_pm['priced'])
         self.assertIsNone(sm_pm['edge'])
         self.assertIsNone(sm_pm['am'])
-        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_pm), 'no stored price, so no edge or odds')
+        self.assertEqual(G.preset_fail(LINE_VAL, sm_pm), 'no stored price, so no edge or odds')
 
         dk_row = {'p_mkt': 0.50, 'p': 0.62, 'stat': 'pts', 'line': 24.5, 'price': '-105', 'book': 'DraftKings'}
         # Line fell 25.5 -> 24.5: moved toward Over (+1) -> passes line_val_bp
         sm_with = G.side_metrics(dk_row, ev, '2026-11-10', first_line=25.5)['o']
         self.assertEqual(sm_with['moved'], 1)
-        self.assertIsNone(G.preset_fail(G.PDEF['line_val_bp'], sm_with))
+        self.assertIsNone(G.preset_fail(LINE_VAL, sm_with))
         # Flat line (24.5 -> 24.5) or adverse move (23.5 -> 24.5) fails line_val_bp
         sm_flat = G.side_metrics(dk_row, ev, '2026-11-10', first_line=24.5)['o']
         sm_against = G.side_metrics(dk_row, ev, '2026-11-10', first_line=23.5)['o']
-        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_flat), 'line did not move toward this side')
-        self.assertEqual(G.preset_fail(G.PDEF['line_val_bp'], sm_against), 'line did not move toward this side')
+        self.assertEqual(G.preset_fail(LINE_VAL, sm_flat), 'line did not move toward this side')
+        self.assertEqual(G.preset_fail(LINE_VAL, sm_against), 'line did not move toward this side')
 
     def test_hybrid_lock_waits_for_both_starting_fives_up_to_t10_floor(self):
         import json
