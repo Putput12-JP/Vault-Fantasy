@@ -1,16 +1,19 @@
 {
  "fails": 0,
  "last": {
-  "due": 1,
+  "due": 3,
   "err": null,
-  "frozen": [],
+  "frozen": [
+   "cbb/frozen/2027-01-01/cbb-dxst-idaho-2026-12-31@1798768800.json",
+   "cbb/frozen/2027-01-01/cbb-uscb-cabap-2026-12-31@1798768800.json"
+  ],
   "n_miss": 0,
   "ok": true,
-  "read": 1,
-  "rows": 1,
-  "t": 1798767650,
+  "read": 3,
+  "rows": 6,
+  "t": 1798767929,
   "thin": 0
  },
- "last_ok": 1798767650,
+ "last_ok": 1798767929,
  "retry_after_at": 1795541193
 }
