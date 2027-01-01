@@ -64,6 +64,8 @@ jobs:
           CUR=$(( 10#$M >= 8 ? Y + 1 : Y ))
           echo "cur=$CUR" >> "$GITHUB_OUTPUT"
           echo "prior=$((CUR-1))" >> "$GITHUB_OUTPUT"
+          echo "p2=$((CUR-2))" >> "$GITHUB_OUTPUT"
+          echo "p3=$((CUR-3))" >> "$GITHUB_OUTPUT"
 
       - name: Cache last season's play-by-play (about 290 MB, never changes)
         uses: actions/cache@v4
@@ -71,10 +73,30 @@ jobs:
           path: nba/raw/hoopr/pbp_${{ steps.season.outputs.prior }}.csv
           key: nba-pbp-${{ steps.season.outputs.prior }}
 
-      # A failure here must not block the box score refresh: the page keeps the last diet_defense.json and its "through" date shows how old it is.
+      - name: Cache prior seasons' parsed 10-man stints (~20 MB total, never changes)
+        uses: actions/cache@v4
+        with:
+          path: |
+            nba/raw/granular_impact/stints_${{ steps.season.outputs.p3 }}.pkl
+            nba/raw/granular_impact/stints_${{ steps.season.outputs.p2 }}.pkl
+            nba/raw/granular_impact/stints_${{ steps.season.outputs.prior }}.pkl
+          key: nba-granular-stints-v1-${{ steps.season.outputs.p3 }}-${{ steps.season.outputs.p2 }}-${{ steps.season.outputs.prior }}
+
+      # A failure here must not block the box score refresh: the page keeps the last diet_defense.json / granular_impact.json and its "through" date shows how old it is.
       - name: Play-by-play (this season fresh, last season from cache)
         continue-on-error: true
-        run: python3 nba/scripts/fetch_hoopr.py --only-pbp ${{ steps.season.outputs.prior }} ${{ steps.season.outputs.cur }}
+        run: |
+          python3 nba/scripts/fetch_hoopr.py --only-pbp ${{ steps.season.outputs.prior }} ${{ steps.season.outputs.cur }}
+          # Only fetch older PBP CSVs on a cold stint-cache miss (parsed once into ~7 MB pickles, then cached)
+          for S in ${{ steps.season.outputs.p3 }} ${{ steps.season.outputs.p2 }}; do
+            if [ ! -f "nba/raw/granular_impact/stints_${S}.pkl" ]; then
+              python3 nba/scripts/fetch_hoopr.py --only-pbp "$S" || true
+            fi
+          done
+
+      - name: Python scientific libs for granular impact
+        continue-on-error: true
+        run: pip install --quiet numpy scipy pandas
 
       - name: Rosters and depth charts
         run: python3 nba/scripts/fetch_depth_charts.py
@@ -89,6 +111,7 @@ jobs:
           python3 nba/scripts/build_gamelogs.py
           python3 nba/scripts/build_matchups.py
           python3 nba/scripts/build_diet_defense.py || echo "diet/defense not rebuilt; keeping the last file"
+          python3 nba/scripts/build_granular_impact.py --seasons ${{ steps.season.outputs.p3 }} ${{ steps.season.outputs.p2 }} ${{ steps.season.outputs.prior }} ${{ steps.season.outputs.cur }} --decay 0.75 --no-cv --out nba/data/granular_impact.json || echo "granular impact not rebuilt; keeping the last file"
           python3 nba/scripts/build_model_state.py
           python3 nba/scripts/build_team_allowance.py || echo "team allowance not rebuilt; keeping the last file"
 

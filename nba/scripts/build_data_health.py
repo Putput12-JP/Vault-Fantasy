@@ -33,6 +33,7 @@ INPUTS = [
     ('gamelogs.json', 'Game logs (hit rates)', 'build_gamelogs.py', 2),
     ('model_state.json', 'Prop model v2 state (defense, pace, shooting)', 'build_model_state.py', 2),
     ('team_allowance.json', 'Team allowance for the matchup term (points, rebounds)', 'build_team_allowance.py', 2),
+    ('granular_terms.json', 'Granular impact prop projection slopes and cuts', 'build_granular_terms.py', 45),
     ('prop_model_v2.json', 'Prop model v2 fit and backtest', 'build_prop_model_v2.py', 45),
     ('minutes_model.json', 'Minutes model', 'build_minutes_model.py', 21),
     ('usage_cascade.json', 'Usage cascade', 'build_usage_cascade.py', 21),
@@ -78,6 +79,7 @@ def inputs():
         out.append({'file': f, 'what': what, 'script': script, 'stale_days': stale, 'generated': d.get('generated'),
                     'kb': os.path.getsize(path) // 1000})
     out.append(diet_input())
+    out.append(granular_input())
     return out
 
 
@@ -103,6 +105,22 @@ def diet_input():
     lag = (dt.date.fromisoformat(box[:10]) - dt.date.fromisoformat(through[:10])).days if box and through else 0
     gen = f'{through}T12:00Z' if lag > 2 else d.get('generated')            # lagging box scores: age it from the data's own date
     return {'file': 'diet_defense.json', 'what': f"Shot diet and zone defense, through {through} ({d.get('season')})", 'script': 'fetch_hoopr.py --only-pbp, build_diet_defense.py',
+            'stale_days': 3, 'generated': gen, 'kb': os.path.getsize(path) // 1000}
+
+
+def granular_input():
+    """10-man player granular impact (build_granular_impact.py): track its 'through' date against box scores like diet_defense.json."""
+    path = os.path.join(DATA, 'granular_impact.json')
+    if not os.path.exists(path):
+        return {'file': 'granular_impact.json', 'what': 'Granular 10-man player impact (play-by-play)', 'script': 'build_granular_impact.py', 'stale_days': 3, 'generated': None}
+    d = json.load(open(path))
+    through, box = d.get('through'), last_box_date()
+    lag = (dt.date.fromisoformat(box[:10]) - dt.date.fromisoformat(through[:10])).days if box and through else 0
+    gen = f'{through}T12:00Z' if lag > 2 else d.get('generated')
+    sz = d.get('seasons') or []
+    span = f'{sz[0]}-{sz[-1]}' if len(sz) >= 2 else (str(sz[0]) if sz else '')
+    return {'file': 'granular_impact.json', 'what': f'Granular 10-man player impact, through {through} ({span})',
+            'script': 'fetch_hoopr.py --only-pbp, build_granular_impact.py --no-cv',
             'stale_days': 3, 'generated': gen, 'kb': os.path.getsize(path) // 1000}
 
 

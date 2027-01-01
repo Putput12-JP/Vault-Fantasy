@@ -12,6 +12,7 @@ minutes, same-position players NB times more). The page does this for any team t
 """
 import json, math, os, re, sys
 import consensus as CE
+import granular_props as GP
 import minutes_gbm as MG
 import minutes_gp2 as GP2
 import rotation_minutes as RM
@@ -47,6 +48,8 @@ class Pricer:
             self.TA = json.load(open(os.path.join(DATA, 'team_allowance.json')))      # team-level indices for points and rebounds (build_team_allowance.py)
         except (OSError, ValueError):
             self.TA = None
+        self.GI = GP.load_gi()                         # factorized 10-man player impact (build_granular_impact.py)
+        self.GT = GP.load_gterms()                     # OOS-calibrated per-stat granular slopes (build_granular_terms.py)
         self.state = ms.get('example' if example else 'live') if ms else None
         if self.state and isinstance(self.state.get('players'), dict):
             # A null player record, or a null field in one, means "not known": the same as absent. Left in, one such player made every ledger poll
@@ -160,10 +163,50 @@ class Pricer:
         lo, hi = self.MT.get('clip', [0.7, 1.3])
         return mu * (min(hi, max(lo, 1 + x)) - 1)
 
+    def opp_gi_env(self, opp, outs=None, status=None, cache=None):
+        """5-man minutes-weighted active opponent granular environment (docs/granular-impact.md).
+        Excludes opponent players listed Out/Doubtful/Inactive and rebalances remaining rotation minutes via self.mins()."""
+        if not opp or not self.GI or opp not in (self.D.get('teams') or {}):
+            return None
+        out_set = set(outs.get(opp, ())) if isinstance(outs, dict) else set(outs or ())
+        if status:
+            tm_ids = {p['id'] for p in self.D['teams'][opp]['players']}
+            for pid, stt in status.items():
+                if pid in tm_ids and stt in ('Out', 'Doubtful', 'Inactive'):
+                    out_set.add(pid)
+        key = ('gi_env', opp, frozenset(out_set))
+        if cache is not None and key in cache:
+            return cache[key]
+        m = self.mins(opp, out_set)
+        env = GP.opp_env(self.GI['by_id'], m, env_mean=self.GI.get('env_mean'))
+        if cache is not None:
+            cache[key] = env
+        return env
+
+    def granular_idx(self, pid, opp, s, env=None, rate=None):
+        """Granular 10-man matchup index for (pid, opp, stat), positive = favors Over."""
+        if not self.GI or not opp:
+            return None
+        e = env if env is not None else self.opp_gi_env(opp)
+        if not e:
+            return None
+        dp = ((self.DDF or {}).get('players') or {}).get(str(pid))
+        return GP.granular_idx(s, e, diet_p=dp, rate=rate, lb=self.GI.get('lb'))
+
+    def granular_term(self, pid, opp, s, mu, env=None, rate=None):
+        """Stat-unit granular impact adjustment: mu * (clip(1 + beta * idx) - 1); 0 when example/off/undefined."""
+        if self.example or not self.GI or not self.GT or not self.GT.get('enabled') or not opp or not (mu > 0):
+            return 0.0
+        e = env if env is not None else self.opp_gi_env(opp)
+        if not e:
+            return 0.0
+        dp = ((self.DDF or {}).get('players') or {}).get(str(pid))
+        return GP.granular_term(s, mu, e, self.GT, diet_p=dp, rate=rate, lb=self.GI.get('lb'))
+
     def mu_extra(self, pid, stat, g, cache, outs, team, status, starters=None):
         """The extra-stat projection the xstat record logs (steals, turnovers): minutes tonight x the player's Minutes Lab rate for the stat, and the matchup term on it.
-        Returns {'min', 'mu0', 'mt'} or None. The page projects the extras through its own path; this is the number the forward read scores the term on."""
-        if stat not in ('stl', 'tov') or not team or not g:
+        Returns {'min', 'mu0', 'mt', 'gt'} or None. The page projects the extras through its own path; this is the number the forward read scores the term on."""
+        if stat not in ('stl', 'tov', 'blk') or not team or not g:
             return None
         gm = self.game_minutes(team, g, status or {}, cache, starters=starters) if self.MM else {}
         G = gm.get(pid)
@@ -173,16 +216,19 @@ class Pricer:
             return None
         mu0 = G['min'] * rate
         opp = g['away'] if team == g['home'] else g['home'] if team == g['away'] else None
-        return {'min': G['min'], 'mu0': mu0, 'mt': self.matchup_term(pid, opp, stat, mu0)}
+        env = self.opp_gi_env(opp, outs=outs, status=status, cache=cache)
+        return {'min': G['min'], 'mu0': mu0, 'mt': self.matchup_term(pid, opp, stat, mu0),
+                'gt': self.granular_term(pid, opp, stat, mu0, env=env)}
 
-    def v2_terms(self, team, p, s, mu, mn, g):
-        zero = {'opp': 0, 'pace': 0, 'market': 0, 'shooting': 0, 'season': 0, 'home': 0, 'b2b': 0, 'bias': 0, 'matchup': 0}
+    def v2_terms(self, team, p, s, mu, mn, g, opp_env=None):
+        zero = {'opp': 0, 'pace': 0, 'market': 0, 'shooting': 0, 'season': 0, 'home': 0, 'b2b': 0, 'bias': 0, 'matchup': 0, 'granular': 0}
         st = self.state
         if not self.PR.get('stacker') or not st or not g or not (mn > 0):
             return zero
         opp = g['away'] if team == g['home'] else g['home'] if team == g['away'] else None
-        if s not in self.PR['stacker']:                       # stats with no stacker (the extra markets): only the matchup term, where a registered test passed (docs/matchup-extras-wiring.md)
-            return dict(zero, matchup=self.matchup_term(p['id'], opp, s, mu))
+        gt = self.granular_term(p['id'], opp, s, mu, env=opp_env, rate=p.get('rate'))
+        if s not in self.PR['stacker']:                       # stats with no stacker (the extra markets): matchup + granular impact terms
+            return dict(zero, matchup=self.matchup_term(p['id'], opp, s, mu), granular=gt)
         T, O, P = st['teams'].get(team), opp and st['teams'].get(opp), st['players'].get(str(p['id'])) or {}
         home = 1 if team == g['home'] else 0
         b2b = 1 if T and T.get('last') and g['tip'] - T['last'] < 30 * 3600 else 0
@@ -199,7 +245,7 @@ class Pricer:
         f = [mu * (oppF - 1), mu * (pace - 1), mu * (mkt - 1), struct, season, mu * (home - .5), mu * b2b, mu, 1]
         c = [x * b for x, b in zip(f, self.PR['stacker'][s])]
         return {'opp': c[0], 'pace': c[1], 'market': c[2], 'shooting': c[3], 'season': c[4], 'home': c[5], 'b2b': c[6], 'bias': c[7] + c[8],
-                'matchup': self.matchup_term(p['id'], opp, s, mu)}
+                'matchup': self.matchup_term(p['id'], opp, s, mu), 'granular': gt}
 
     # ── tonight's minutes: minutes model v2 on the backtest's own state (build_prop_model_v2.walk) ─────────
     def game_minutes(self, team, g, status, cache, starters=None):
@@ -665,17 +711,20 @@ class Pricer:
             return None
         else:
             return self.mu_lab(pid, stat, g, cache, outs, team, p)
-        mu = mt = 0
+        opp = g['away'] if g and team == g['home'] else g['home'] if g and team == g['away'] else None
+        opp_env = self.opp_gi_env(opp, outs=outs, status=status, cache=cache)
+        mu = mt = gt = 0
         cut = max(0.0, G.get('min_pool', mn) - mn) / mn if mn > 0 and self.PROP_MIN_MODE == 'cap' else 0.0   # STRETCH_B applies only in 'cap' rollback mode
         for s in COMBO.get(stat, [stat]):
-            t = self.v2_terms(team, p, s, x[s], mn, g)
+            t = self.v2_terms(team, p, s, x[s], mn, g, opp_env=opp_env)
             full = x[s] + sum(t.values())
             mu += max(0, full + self.STRETCH_B.get(s, 0.0) * full * cut)    # stretch term: active only in 'cap' mode (docs/prop-minutes-fix.md)
             mt += t.get('matchup', 0)                                       # the shot-matchup term inside mu, logged so a forward read can take it out
+            gt += t.get('granular', 0)                                      # the granular 10-man impact term inside mu
         P = self.state['players'].get(str(pid)) if self.state else None
         sdm = P['sdm'] if P else 6
         rate = sum(p['rate'][s] for s in COMBO.get(stat, [stat]))
-        return {'mu': mu, 'min': mn, 'team': team, 'extra': (rate * sdm) ** 2, 'src': src, 'mt': mt}
+        return {'mu': mu, 'min': mn, 'team': team, 'extra': (rate * sdm) ** 2, 'src': src, 'mt': mt, 'gt': gt}
 
     def mu_lab(self, pid, stat, g, cache, outs, team, p):
         """Fallback for players with no minutes history on their current team (moved, rookies): Minutes Lab minutes
@@ -690,14 +739,17 @@ class Pricer:
             mn = snap['min']
             x = {s: mn * r for s, r in snap['rate'].items()}
             p = dict(p, rate=snap['rate'])
-        mu = 0
+        opp = g['away'] if g and team == g['home'] else g['home'] if g and team == g['away'] else None
+        opp_env = self.opp_gi_env(opp, outs=outs, cache=cache)
+        mu = gt = 0
         for s in COMBO.get(stat, [stat]):
-            t = self.v2_terms(team, p, s, x[s], mn, g)
+            t = self.v2_terms(team, p, s, x[s], mn, g, opp_env=opp_env)
             mu += max(0, x[s] + sum(t.values()))
+            gt += t.get('granular', 0)
         P = self.state['players'].get(str(pid)) if self.state else None
         sdm = P['sdm'] if P else 6
         rate = sum(p['rate'][s] for s in COMBO.get(stat, [stat]))
-        return {'mu': mu, 'min': mn, 'team': team, 'extra': (rate * sdm) ** 2, 'src': 'lab'}
+        return {'mu': mu, 'min': mn, 'team': team, 'extra': (rate * sdm) ** 2, 'src': 'lab', 'gt': gt}
 
     # ── distribution, calibration, blend ─────────────────────────────────────────────────────
     def p_over_raw(self, stat, mu, line, extra=0):

@@ -111,14 +111,14 @@ def live_pit_doc():
     return {'metrics': mk, 'through': '0000-00-00', 'days': {}, 'latest': latest} if latest else None
 
 
-def preset_sides(k, v, m, L, spreads, first_line, pit_doc):
+def preset_sides(k, v, m, L, spreads, first_line, pit_doc, opp_outs=None):
     """{'o'|'u': {'ids', 'pts', 'edge'}} for the sides of one lean that meet a preset, using the board's own preset code (build_prop_grades). {} when none or the lean is held."""
     if m.get('held') or v[3] is None or v[6] is None:
         return {}
     day = night(m['tip'])
     row = {'game': m['game'], 'pid': int(m['pid']), 'stat': m['stat'], 'team': m.get('team'), 'line': v[0], 'p': v[3], 'p_mkt': v[6], 'min': v[7],
            'starter': v[8] if len(v) > 8 else None, 'price': v[9] if len(v) > 9 else None, 'book': v[10] if len(v) > 10 else None}
-    ev = GR.grade_eval(row, day, {m['game']: [m.get('matchup') or '']}, L, spreads)
+    ev = GR.grade_eval(row, day, {m['game']: [m.get('matchup') or '']}, L, spreads, opp_outs=opp_outs)
     if ev is None:
         return {}
     day_s = (S.EPOCH + dt.timedelta(days=day)).isoformat()
@@ -147,9 +147,10 @@ def evaluate(lrows, lmeta, status, roster, L, spreads=None, first_lines=None, pi
         mt, team, pid, s_ = m.get('matchup') or '', m.get('team'), int(m['pid']), m['stat']
         a, h = (mt.split(' @ ') + [None])[:2] if ' @ ' in mt else (None, None)
         opp = h if team == a else a if team == h else None
+        opp_outs = [q for q, _ in roster.get(opp, []) if OUT_RE.search(status.get(q) or '')] if opp else []
         day = night(m['tip'])
         row = {'pid': pid, 'stat': s_, 'line': line, 'p': p, 'p_mkt': p_mkt, 'min': mins, '_day': day}
-        sg = S.signals(row, None, L, opp, None)
+        sg = S.signals(row, None, L, opp, None, opp_outs=opp_outs)
         ms = sg['model']
         sig5 = ('market', 'matchup', 'minutes', 'opp', 'form')     # frozen Sharp Money V2 nba-sig5 / nba-ast-a contract
         kf = sum(sg[c] == ms for c in sig5)
@@ -167,19 +168,21 @@ def evaluate(lrows, lmeta, status, roster, L, spreads=None, first_lines=None, pi
             mo = [mp for q, mp in roster.get(team, []) if q != pid and mp >= GR.MATE_MPG and OUT_RE.search(status.get(q) or '')]
             *_, total = GR.points_v1(rank, p, md, mo)
             gr, gs = (GR.grade_of(total), 'O' if total > 0 else 'U') if total else ('D', ms)
-            # Symmetric Grade v2 (docs/minutes-m6-signals-grades-v2.md) for nba-m6-edge
+            # Symmetric Grade v3 (incl. granular 10-man impact) for nba-m6-edge
             l10 = [S.gval(x, s_) for x in prev[:10]] if s_ in S.GI or s_ in S.COMBO else []
             form_hr = (sum(val > line for val in l10) / 10) if len(l10) == 10 and all(val is not None for val in l10) else None
             starter = v[8] if len(v) > 8 else None
             sf = GR.starter_flip(starter, prev)
             home_sp = spreads.get(str(m.get('game')))
             team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
-            *_, total2 = GR.points(rank, p, md, form_hr, sf, team_sp)
+            g_idx = L.granular_idx(pid, opp, s_, day=day, opp_outs=opp_outs) if hasattr(L, 'granular_idx') and opp else None
+            gi_pts = GR.GP.granular_grade_pts(s_, g_idx)
+            *_, total2 = GR.points(rank, p, md, form_hr, sf, team_sp, gi_pts=gi_pts)
             gr2, gs2 = (GR.grade_of(total2), 'O' if total2 > 0 else 'U') if total2 else ('D', ms)
         in_v1 = (kf == 5 or (gr == 'A+' and s_ in APLUS_STATS) or (s_ == 'reb' and gr in REB_GRADES and gs == ms)
                  or (s_ == 'ast' and gr == 'A-' and gs == 'O' and ms == 'O' and kf in AST_AGREE))
         in_m6 = (gr2 in M6_GRADES and gs2 == ms and p_cal >= M6_PCAL_FLOOR)
-        p7 = preset_sides(k, v, m, L, spreads, first_lines.get(k), pit_doc)
+        p7 = preset_sides(k, v, m, L, spreads, first_lines.get(k), pit_doc, opp_outs=opp_outs)
         if in_v1 or in_m6 or p7:
             edge = round((p - p_mkt) if ms == 'O' else (p_mkt - p), 4)   # model edge: the model's chance of its side minus the no-vig market's
             out[k] = [line, ms, kf, ka, gr, gs, edge, gr2, gs2, p_cal] + ([p7] if p7 else [])

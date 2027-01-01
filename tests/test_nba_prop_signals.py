@@ -96,7 +96,7 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(sp, {'g1': -5.0})
 
     def test_counted_and_context_checks(self):
-        self.assertEqual(P.COUNTED, ('market', 'matchup', 'minutes', 'form'))
+        self.assertEqual(P.COUNTED, ('market', 'matchup', 'minutes', 'form', 'impact'))
         self.assertEqual(P.CONTEXT, ('opp', 'move'))
         self.assertEqual(P.SIG_FWD, G.SIG_FWD)
 
@@ -144,13 +144,14 @@ class PropSignalsAndGrades(unittest.TestCase):
         n, w, e, se, pn, u = r.out()
         self.assertEqual((n, w, e, pn, u), (2, 1, 1.1, 2, 0.0))
 
-    def test_symmetric_grade_v2(self):
-        # Symmetric Over A+: rank 28 (+2), L4 Over (+3), +5 min (+2), form 0.8 (+1) = +8 -> A+
-        self.assertEqual(G.points(28, 0.68, 5.5, 0.8, 0, -2.0), (2, 3, 2, 1, 0, 8))
+    def test_symmetric_grade_v3(self):
+        # Symmetric Over A+: rank 28 (+2), L4 Over (+3), +5 min (+2), form 0.8 (+1), ctx 0, gi +1 = +9 -> A+
+        self.assertEqual(G.points(28, 0.68, 5.5, 0.8, 0, -2.0, 1), (2, 3, 2, 1, 0, 1, 9))
+        self.assertEqual(G.points(28, 0.68, 5.5, 0.8, 0, -2.0), (2, 3, 2, 1, 0, 0, 8))
         self.assertEqual(G.grade_of(8), 'A+')
-        # Symmetric Under A+: rank 3 (-2), L4 Under (-3), -5 min (-2), form 0.2 (-1), fav -6.5 (-1) = -9 -> A+
-        self.assertEqual(G.points(3, 0.32, -5.5, 0.2, 0, -6.5), (-2, -3, -2, -1, -1, -9))
-        self.assertEqual(G.grade_of(-9), 'A+')
+        # Symmetric Under A+: rank 3 (-2), L4 Under (-3), -5 min (-2), form 0.2 (-1), fav -6.5 (-1), gi -2 = -11 -> A+
+        self.assertEqual(G.points(3, 0.32, -5.5, 0.2, 0, -6.5, -2), (-2, -3, -2, -1, -1, -2, -11))
+        self.assertEqual(G.grade_of(-11), 'A+')
         # Fav -4.5..-8.5 gives -1, outside range gives 0
         self.assertEqual(G.points(15, 0.51, 0.0, 0.5, 0, -4.5)[4], -1)
         self.assertEqual(G.points(15, 0.51, 0.0, 0.5, 0, -8.5)[4], -1)

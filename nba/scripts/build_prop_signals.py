@@ -32,7 +32,8 @@ Pushes and voids are left out. h1 / h2 split the season's nights in half by date
 import datetime as dt, json, math, os, subprocess, sys, time
 from collections import defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import pricing as PX       # noqa: E402
+import granular_props as GP  # noqa: E402
+import pricing as PX         # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
@@ -48,14 +49,14 @@ RANK_SOFT, RANK_TOUGH, RANK_MIN_GAMES = 21, 10, 5
 MIN_DELTA = 2.0
 OPP_DELTA = 0.10
 FORM_HI, FORM_LO = 0.7, 0.3
-COUNTED = ('market', 'matchup', 'minutes', 'form')
+COUNTED = ('market', 'matchup', 'minutes', 'form', 'impact')
 CONTEXT = ('opp', 'move')
 
 GI = {'min': 5, 'pts': 6, 'reb': 7, 'ast': 8, '3pm': 9, 'stl': 10, 'blk': 11, 'tov': 12, 'fgm': 13, 'fga': 14, 'ftm': 15,
       'fta': 16, 'tpa': 17, 'oreb': 18, 'dreb': 19, 'pf': 20}
 COMBO = {'pra': ['pts', 'reb', 'ast'], 'pr': ['pts', 'reb'], 'pa': ['pts', 'ast'], 'ra': ['reb', 'ast'], 'sb': ['stl', 'blk']}
 OPP_STAT = {'pts': 'fga', 'pra': 'fga', 'pr': 'fga', 'pa': 'fga', 'fgm': 'fga', '3pm': 'tpa'}
-SIG_FWD = '2026-12-10'                                  # forward test freeze (4 clean checks on M6): nights before are rebuilt (rb), on/after are forward (fw)
+SIG_FWD = '2027-01-01'                                  # forward test freeze (5 counted checks incl. granular impact on M6): nights before are rebuilt (rb), on/after are forward (fw)
 RANK_STATS = ('pts', 'reb', 'ast', '3pm', 'stl', 'blk', 'tov', 'pra', 'pr', 'pa', 'ra', 'sb')
 
 
@@ -76,15 +77,30 @@ class Logs:
         self.p = {int(k): [r for r in v if not r[4]] for k, v in gl['players'].items()}      # newest first, no playoffs
         pp = json.load(open(os.path.join(DATA, 'player_projections.json')))
         self.grp = {pl['id']: pl.get('grp') or pl.get('pos') for t in pp['teams'].values() for pl in t['players']}
+        self.rates = {pl['id']: (pl.get('rate') or {}) for t in pp['teams'].values() for pl in t['players']}
+        self.team_roster = {
+            t: [(int(pl['id']), float(pl.get('min0') or pl.get('last_mpg') or 0.0), pl.get('grp'))
+                for pl in td['players']]
+            for t, td in (pp.get('teams') or {}).items()
+        }
+        self.nb = (pp.get('rebalance') or {}).get('same', 2.0) / max((pp.get('rebalance') or {}).get('other', 1.0), 1e-6)
+        self.gi = GP.load_gi()
+        self.gterms = GP.load_gterms()
+        try:
+            self.diet = (json.load(open(os.path.join(DATA, 'diet_defense.json'))) or {}).get('players') or {}
+        except (OSError, ValueError):
+            self.diet = {}
         self._rank = {}
+        self._env_cache = {}
+        self.played_on = defaultdict(set)          # day (int) -> set of pids who played that day
         # season games per (opponent team, day): who played against whom, for allowed-per-game ranks
         self.allow = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))   # (team) -> day -> key -> total
         for pid, rows in self.p.items():
             g = self.grp.get(pid)
-            if not g:
-                continue
             for r in rows:
-                if r[1] != self.cur:
+                if r[1] == self.cur:
+                    self.played_on[r[0]].add(pid)
+                if not g or r[1] != self.cur:
                     continue
                 t = self.teams[r[2]]
                 for s in RANK_STATS:
@@ -106,8 +122,62 @@ class Logs:
             self._rank[key] = {t: i + 1 for i, (t, _) in enumerate(sorted(per.items(), key=lambda z: z[1]))} if len(per) >= 20 else {}
         return self._rank[key].get(team)
 
+    def opp_env(self, opp, day=None, opp_outs=None):
+        """5-man minutes-weighted opponent granular environment.
+        Live: pass opp_outs (set of Out/Doubtful/Inactive player IDs on opp).
+        Historical rebuild: when opp_outs is None and `day` is in played_on, excludes rotation players who did not play that night."""
+        if not self.gi or not opp or opp not in self.team_roster:
+            return None
+        roster = self.team_roster[opp]
+        if opp_outs is not None:
+            outs = frozenset(int(x) for x in opp_outs)
+            key = ('live', opp, outs)
+        elif day is not None and day in self.played_on:
+            active = self.played_on[day]
+            # Check if this team actually played on `day` (at least 5 roster players appeared)
+            on_team = [pid for pid, _, _ in roster if pid in active]
+            outs = frozenset(pid for pid, _, _ in roster if pid not in active) if len(on_team) >= 5 else frozenset()
+            key = ('hist', opp, day)
+        else:
+            outs = frozenset()
+            key = ('base', opp)
+        if key in self._env_cache:
+            return self._env_cache[key]
+        # Rebalance out minutes via the Minutes Lab rule (identical to pricing.mins)
+        m = {pid: mn for pid, mn, _ in roster}
+        grp = {pid: g for pid, _, g in roster}
+        for pid in outs:
+            if pid not in m or m[pid] == 0:
+                continue
+            delta = m[pid]
+            m[pid] = 0.0
+            for _ in range(4):
+                if abs(delta) <= 0.05:
+                    break
+                pool = [q for q in m if q != pid and m[q] > 0 and (m[q] < 48 if delta > 0 else True)]
+                w = [m[q] * (self.nb if grp[q] == grp[pid] else 1.0) for q in pool]
+                W = sum(w)
+                if not W:
+                    break
+                moved = 0.0
+                for q, wi in zip(pool, w):
+                    nv = max(0.0, min(48.0, m[q] + delta * wi / W))
+                    moved += nv - m[q]
+                    m[q] = nv
+                delta -= moved
+        env = GP.opp_env(self.gi['by_id'], m, env_mean=self.gi.get('env_mean'))
+        self._env_cache[key] = env
+        return env
 
-def signals(row, C, logs, opp_team, first_line):
+    def granular_idx(self, pid, opp, stat, day=None, opp_outs=None):
+        """Player x active-opponent granular matchup index (positive = favors Over), or None."""
+        env = self.opp_env(opp, day=day, opp_outs=opp_outs)
+        if not env:
+            return None
+        return GP.granular_idx(stat, env, diet_p=self.diet.get(str(pid)), rate=self.rates.get(pid), lb=self.gi.get('lb'))
+
+
+def signals(row, C, logs, opp_team, first_line, opp_outs=None):
     """{name: 'O' | 'U' | None} for one lean row (dict by column)."""
     pid, s, line, day = row['pid'], row['stat'], row['line'], row['_day']
     prev = logs.before(pid, day)
@@ -135,6 +205,8 @@ def signals(row, C, logs, opp_team, first_line):
         out['form'] = 'O' if hr >= FORM_HI else 'U' if hr <= FORM_LO else None
     else:
         out['form'] = None
+    g_idx = logs.granular_idx(pid, opp_team, s, day=day, opp_outs=opp_outs) if hasattr(logs, 'granular_idx') and opp_team else None
+    out['impact'] = GP.granular_signal(s, g_idx)
     out['move'] = None if first_line is None or first_line == line else 'O' if line > first_line else 'U'
     return out
 

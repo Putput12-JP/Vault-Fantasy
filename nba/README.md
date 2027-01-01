@@ -60,6 +60,7 @@ python3 scripts/bankroll_combos.py                                # LOCAL ONLY: 
 python3 nba/scripts/fetch_hoopr.py --only-pbp 2026 2027            # ESPN play-by-play, ~290 MB a season (the daily job does this)
 python3 nba/scripts/build_diet_defense.py                        # shot diet by zone vs zone defense for the Slate page (daily; blends last season early in a new one); docs/courtai-teardown.md
 python3 nba/scripts/build_diet_test.py [--no-prior]                  # pre-registered: does the shot diet score beat v2 against the market? (NO; needs pbp 2024 to 2026 in raw/hoopr) docs/diet-test.md
+nba/.venv/bin/python nba/scripts/build_granular_impact.py --seasons 2024 2025 2026 2027 --no-cv --out nba/data/granular_impact.json  # factorized 10-man player impact (rim contest/deterrence, ORB%, TOV%, shot mix); docs/granular-impact.md
 ```
 
 ## Daily refresh (GitHub Actions)
