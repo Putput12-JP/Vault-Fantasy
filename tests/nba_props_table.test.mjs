@@ -55,12 +55,12 @@ test('every helper the page calls still exists: the full prop page needs the inj
 test('activating an either-side preset resets S.side to all, and toggling oppFav clears S.mPreset', () => {
   const T = load();
   T.S.side = 'u';
-  T.apply({ preset: 'ctx_am_l1' });
+  T.apply({ preset: 'pts_am_lean_even' });
   assert.equal(T.S.side, 'all');
-  assert.equal(T.S.mPreset, 'ctx_am_l1');
-  assert.ok(T.presetOn(T.ALL_PRESETS.ctx_am_l1));
+  assert.equal(T.S.mPreset, 'pts_am_lean_even');
+  assert.ok(T.presetOn(T.ALL_PRESETS.pts_am_lean_even));
   T.apply({ f: 'oppFav' });
   assert.equal(T.S.f.oppFav, true);
   assert.equal(T.S.mPreset, null);
-  assert.ok(!T.presetOn(T.ALL_PRESETS.ctx_am_l1));
+  assert.ok(!T.presetOn(T.ALL_PRESETS.pts_am_lean_even));
 });

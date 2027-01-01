@@ -35,3 +35,7 @@ Chosen after seeing these numbers, so none of this is a fair test. Only the Forw
 - Each has its own record on the Track Record page. The season columns are in-sample. Only the Forward column counts.
 - First look at 100 settled forward plays each. No change to any cutoff before then; a changed cutoff is a new preset with a new start date.
 - Keep as a 65% preset only if, at 100 or more forward plays, it has won 65%+ and beats the market's chance with positive ROI. Retire it if it is below the market's chance at that point.
+
+## Addendum 2027-01-02: `ra_un_bp_ast` retired
+
+Replaced by `ra_bp_ast_l3` (R+A either side, B+ or better, Props Sim L3+, opponent assists allowed top 6 for the side, -125 to +125), a new trial preset from 0-0 on 2027-01-02. It was retired early, at 48 forward plays (23-25, -11.2% ROI), by Jacob's choice and before the 100-play look above. See `docs/nba-7preset-prereg.md`, second addendum.

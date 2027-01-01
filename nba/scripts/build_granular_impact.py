@@ -1319,7 +1319,7 @@ def main():
                 by_id = {str(r['id']): r for r in res['rows']}
                 envs = []
                 for td in (pp_doc.get('teams') or {}).values():
-                    mins = {int(pl['id']): float(pl.get('min0') or pl.get('last_mpg') or 0.0) for pl in td.get('players') or []}
+                    mins = {int(pl['id']): float(pl.get('min0') or 0.0) for pl in td.get('players') or []}
                     e = GP.opp_env(by_id, mins)
                     if e:
                         envs.append(e)

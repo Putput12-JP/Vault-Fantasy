@@ -68,3 +68,19 @@ The suite is now nine presets and the name `nba-7preset` is kept for continuity.
 - **Kept frozen** (forward dates unchanged): `ctx_am_l1`, `pts_am_lean_even`, `reb_un_am_strong` (forward about 0% ROI, watch), `pra_3ag_even`, `ra_un_am_pace`.
 - `_mkt65` union changed membership, so its forward start moves to 2027-01-02.
 - Read gate and retire rule above are unchanged; each new preset is judged on its own forward plays from 2027-01-02.
+
+## Addendum 2027-01-02 (second): three presets replaced
+
+Jacob picked three of the suggestions in `docs/nba-preset-suggestions-2027-01-01.md`. Each is a new preset with a new id, starting at 0-0 on 2027-01-02. The ones they replace are retired and leave the board; their history is in git.
+
+| Retired | Replaced by | Definition (frozen) | Season before the start, in-sample |
+|---|---|---|---|
+| `ctx_am_l1` | `ctx_un_am_l1` | All markets, Under, A- or better, Lean or Strong, Props Sim L1, -160 to +115 | 175-96, +21.0% |
+| `ra_un_am_pace` | `ra_a_pace` | R+A either side, A or better, opponent L10 pace top 10 for the side, -160 to +115 | 54-17, +37.3% |
+| `ra_un_bp_ast` (trial) | `ra_bp_ast_l3` (trial) | R+A either side, B+ or better, Props Sim L3+, opponent assists allowed top 6 for the side, -125 to +125 | 83-47, +21.6% |
+
+- Chosen from a 17,226-filter search and after seeing every night through Dec 31, so the season numbers overstate. Only plays from 2027-01-02 count.
+- The first two join the nine-preset suite, so `nba-7preset` Plays and the bots' `preset7` trigger follow them. The third stays on trial and feeds neither.
+- The combined `_mkt65` record changes membership (in-sample 839-545, +11.3% to 801-502, +12.7%). Its start was already 2027-01-02, with no forward plays yet.
+- When they were retired, the old ones' forward records were `ctx_am_l1` 66-54 (+2.7%), `ra_un_am_pace` 18-13 (+5.9%) and `ra_un_bp_ast` 23-25 (-11.2%).
+- Read gate and retire rule are unchanged.

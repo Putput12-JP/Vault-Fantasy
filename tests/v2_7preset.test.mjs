@@ -37,21 +37,21 @@ const p7 = r => r.all.filter(c => /^P7 /.test(c.title) && c.tier === 'play' && c
 const all7 = r => r.all.filter(c => /^P7 /.test(c.title));
 
 test('a preset match makes an nba-7preset Play, tagged, with the presets kept on the candidate and on the logged row', () => {
-  const r = build(board([{ pid: 31, stat: 'pts', ids: ['pts_am_lean_even', 'ctx_am_l1'], pts: 6, edge: 0.03 }]));
+  const r = build(board([{ pid: 31, stat: 'pts', ids: ['pts_am_lean_even', 'ctx_un_am_l1'], pts: 6, edge: 0.03 }]));
   const [c] = p7(r);
   assert.ok(c, 'plays'); assert.deepEqual(c.rules, ['nba-7preset']); assert.equal(c.presetCount, 2);
   const L = { plays: {} };
   const ids = logPlays(L, r.cand, NOW, {});
   const row = L.plays[ids[0]];
-  assert.equal(row.rule, 'nba-7preset'); assert.deepEqual(row.presets, ['pts_am_lean_even', 'ctx_am_l1']); assert.equal(row.presetCount, 2);
+  assert.equal(row.rule, 'nba-7preset'); assert.deepEqual(row.presets, ['pts_am_lean_even', 'ctx_un_am_l1']); assert.equal(row.presetCount, 2);
   assert.equal(row.first.p7Pts, 6); assert.equal(row.first.p7Edge, 0.03);
 });
 
 test('only the matched side is a preset play, and a row with no preset block is not one', () => {
-  const N = board([{ pid: 31, stat: 'pts', ids: ['ctx_am_l1'], side: 'u' }]);
+  const N = board([{ pid: 31, stat: 'pts', ids: ['ctx_un_am_l1'], side: 'u' }]);
   const r = build(N);
   assert.deepEqual(p7(r).map(c => c.side), ['under'], 'only the side the presets matched plays; the over at the same line does not');
-  const N2 = board([{ pid: 32, stat: 'pts', ids: ['ctx_am_l1'] }]); N2.rules.rows['g1|32|pts'].length = 10;
+  const N2 = board([{ pid: 32, stat: 'pts', ids: ['ctx_un_am_l1'] }]); N2.rules.rows['g1|32|pts'].length = 10;
   assert.equal(p7(build(N2)).length, 0);
 });
 
@@ -59,7 +59,7 @@ test('forward-only: before NBA_7PRESET_SINCE nothing carries the tag, and an old
   const since = G.NBA_7PRESET_SINCE;
   try {
     G.NBA_7PRESET_SINCE = NOW + 1;
-    assert.equal(p7(build(board([{ pid: 31, stat: 'pts', ids: ['ctx_am_l1'] }]))).length, 0);
+    assert.equal(p7(build(board([{ pid: 31, stat: 'pts', ids: ['ctx_un_am_l1'] }]))).length, 0);
   } finally { G.NBA_7PRESET_SINCE = since }
   const old = { id: 'o', sport: 'nba', kind: 'prop', status: 'won', start: since - 86400, firstSeen: since - 86400 - 600, first: { price: { p: 0.52 }, refs: [] }, rule: 'nba-7preset' };
   assert.ok(gates.heldBack(old).includes('rule'), 'a row older than the start cannot be tagged');
@@ -68,7 +68,7 @@ test('forward-only: before NBA_7PRESET_SINCE nothing carries the tag, and an old
 
 test('chosen defaults: top 8 a night, 1 per player, -233 price cap (0.70)', () => {
   assert.equal(G.PRESET7_NIGHTLY_CAP, 8); assert.equal(G.PRESET7_MAX_PER_PLAYER, 1); assert.equal(G.PRESET7_MAX_PRICE_P, 0.70);
-  const specs = Array.from({ length: 12 }, (_, i) => ({ pid: 40 + i, stat: 'pts', ids: ['ctx_am_l1'] }));
+  const specs = Array.from({ length: 12 }, (_, i) => ({ pid: 40 + i, stat: 'pts', ids: ['ctx_un_am_l1'] }));
   assert.equal(p7(build(board(specs))).length, 8, 'twelve candidates, eight slots');
   withCaps(null, null, () => assert.equal(p7(build(board(specs))).length, 12, 'null still means no limit'));
   const two = [{ pid: 90, stat: 'pts', ids: ['a'] }, { pid: 90, stat: 'reb', ids: ['a', 'b'] }];

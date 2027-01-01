@@ -535,6 +535,7 @@ window.PBX = (() => {
   function giGradeCut(s){ const g = typeof GTERMS !== 'undefined' && GTERMS && GTERMS.grade_cuts; if (g && g[s]) return g[s]; const c = giSigCut(s); return c == null ? null : [c, +(c * 2).toFixed(4)]; }
   function giForRow(x){
     if (x._gi !== undefined) return x._gi;
+    if (typeof GTERMS === 'undefined' || !GTERMS || !GTERMS.enabled) return x._gi = null;      // the off switch: no projection term, no check, no grade point
     if (typeof GIMP === 'undefined' || !GIMP || typeof oppEnvFor !== 'function' || typeof granularIdx !== 'function' || !x.opp) return x._gi = null;
     const env = oppEnvFor(x.opp, null);
     if (!env) return x._gi = null;
@@ -821,7 +822,7 @@ window.PBX = (() => {
     const hTh = (a, b, c) => `<thead><tr><th class="l"></th><th colspan="3">${a}</th><th colspan="3">${b}</th><th colspan="3">${c}</th></tr><tr><th class="l"></th>${'<th>Props</th><th>Hit · vs mkt</th><th>ROI</th>'.repeat(3)}</tr></thead>`;
     const RB = G.rebuilt && G.rebuilt.presets;
     el.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Record</i>${seg('prwin', W, WINS)}</div></div>
-      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: only nights after each preset was frozen; each row shows its own start)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
+      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (nights after each preset was frozen; each row shows its own start. Grades and Signals gained the opponent impact check on Jan 1, so earlier nights are rebuilt with it, using only what was known that night)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
       <h3 class="sim-h">65%+ presets <small class="sg-hs">${esc(wM)} · each clears 65%+ with positive ROI in both halves · bar is the win rate, the tick is the market's chance</small></h3>
       <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${lad}</div>
       <h3 class="sim-h">New presets, untested <small class="sg-hs">${esc(wM)} · own records, not in the total above</small></h3>
@@ -1464,7 +1465,7 @@ window.PBX = (() => {
   const MPRESETS = {
     all: [
       {id: 'all_ap_un_val', mkt: 1, side: 'u', lbl: '★ Under · A+', tip: 'All markets · Under · Grade A+ · odds -160 to +115 · new 1/2, untested', f: {grade: 7, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
-      {id: 'ctx_am_l1', mkt: 1, lbl: '★ A- · Lean · Sim L1', tip: 'All markets · Grade A- or better · signals Lean or Strong · Props Sim level 1 only · odds -160 to +115', f: {grade: 5, sig: 'lean', agree: null, lvl: -1, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
+      {id: 'ctx_un_am_l1', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean · Sim L1', tip: 'All markets · Under · Grade A- or better · signals Lean or Strong · Props Sim level 1 only · odds -160 to +115 · new 1/2, untested', f: {grade: 5, sig: 'lean', agree: null, lvl: -1, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
     ],
     pts: [
       {id: 'pts_am_soft_even', mkt: 1, lbl: '★ A- · Soft matchup · -125 to +125', tip: 'PTS either side · Grade A- or better · soft matchup · odds -125 to +125 · new 1/2, untested', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: true, moved: 'any'}},
@@ -1479,7 +1480,7 @@ window.PBX = (() => {
     ],
     ra: [
       {id: 'ra_un_am_strong', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'R+A Under · Grade A- or better · signals Strong · odds -160 to +115 · new 1/2, untested', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
-      {id: 'ra_un_am_pace', mkt: 1, side: 'u', lbl: '★ Under · A- · Slow pace', tip: 'R+A Under · Grade A- or better · opponent L10 pace in the slowest 10 · odds -160 to +115', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
+      {id: 'ra_a_pace', mkt: 1, lbl: '★ A · Pace match', tip: 'R+A either side · Grade A or better · opponent L10 pace in the slowest 10 for an Under, the fastest 10 for an Over · odds -160 to +115 · new 1/2, untested', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
     ],
   };
   // New presets on trial, same ids and parameters as NEW_PRESET_DEFS in scripts/build_prop_grades.py (a test compares the two; docs/nba-new-presets-prereg.md).
@@ -1489,7 +1490,7 @@ window.PBX = (() => {
       {id: 'reb_un_bench', mkt: 1, isNew: 1, side: 'u', lbl: 'Bench Rebounds Under', tip: 'REB Under · soft matchup · market chance 55% to 68% · under has hit in 60%+ of his games this season · started 5 or fewer of his last 10 · new, untested', f: {oppFav: true, mktMin: 55, mktMax: 68, s0Min: 60, startMax: 50}},
     ],
     ra: [
-      {id: 'ra_un_bp_ast', mkt: 1, isNew: 1, side: 'u', lbl: 'R+A Under · B+ · Ast #1-6', tip: 'R+A Under · Grade B+ or better · opponent season assists allowed rank 1 to 6 · odds -160 to +115 · new, untested', f: {grade: 4, astAll: 6, oMin: '-160', oMax: '+115'}},
+      {id: 'ra_bp_ast_l3', mkt: 1, isNew: 1, lbl: 'R+A · B+ · Ast allowed · Sim L3+', tip: 'R+A either side · Grade B+ or better · Props Sim level 3 or 4 · opponent among the 6 that allow the fewest assists for an Under, the most for an Over · odds -125 to +125 · new, untested', f: {grade: 4, lvl: 3, astAll: 6, oMin: '-125', oMax: '+125'}},
     ],
     pr: [
       {id: 'pr_un_3ag', mkt: 1, isNew: 1, side: 'u', lbl: 'P+R Under · 3+ Sig', tip: 'P+R Under · 3+ of 5 signals agree · odds -160 to +115 · new, untested', f: {agree: 3, oMin: '-160', oMax: '+115'}},

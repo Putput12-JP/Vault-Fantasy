@@ -47,6 +47,36 @@ GRADE_CUTS = {
 }
 
 
+OUT_STATUS = ('Out', 'Doubtful', 'Inactive')     # who leaves the opponent's rotation: one rule for the page, the recorder and the record
+
+
+def rotation_minutes(players, outs, nb):
+    """{pid: minutes} with each ruled-out player's minutes handed to his teammates (the Minutes Lab rule, same result as pricing.Pricer.mins).
+    players: [(pid, min0, grp)]. A player with no projected minutes (min0 missing or 0) is not in the rotation and stays at 0."""
+    m = {pid: float(mn or 0.0) for pid, mn, _ in players}
+    grp = {pid: g for pid, _, g in players}
+    for pid in sorted(outs):
+        if not m.get(pid):
+            continue
+        delta = m[pid]
+        m[pid] = 0.0
+        for _ in range(4):
+            if abs(delta) <= 0.05:
+                break
+            pool = [q for q in m if q != pid and m[q] > 0 and (m[q] < 48 if delta > 0 else True)]
+            w = [m[q] * (nb if grp[q] == grp[pid] else 1.0) for q in pool]
+            W = sum(w)
+            if not W:
+                break
+            moved = 0.0
+            for q, wi in zip(pool, w):
+                nv = max(0.0, min(48.0, m[q] + delta * wi / W))
+                moved += nv - m[q]
+                m[q] = nv
+            delta -= moved
+    return m
+
+
 def load_gi(path=None):
     """Load nba/data/granular_impact.json -> {'by_id': {str(pid): row}, 'lb': league_base, 'raw': doc} or None."""
     p = path or os.path.join(DATA, 'granular_impact.json')

@@ -208,10 +208,11 @@ class PropSignalsAndGrades(unittest.TestCase):
     def test_preset_forward_dates(self):
         self.assertEqual(G.preset_fwd('pra_3ag_even'), G.MPRESET_FWD)
         self.assertEqual(G.preset_fwd('pts_am_soft_even'), '2027-01-02')
+        self.assertEqual(G.preset_fwd('reb_un_am_strong'), '2026-12-17')
         self.assertEqual(G.preset_fwd('_mkt65'), '2027-01-02')
-        self.assertEqual(G.preset_fwd('ctx_am_l1'), '2026-12-17')
-        self.assertEqual(G.preset_fwd('ra_un_am_pace'), '2026-12-17')
-        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['all_ap_un_val', 'ctx_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_un_am_pace'])
+        self.assertEqual(G.preset_fwd('ctx_un_am_l1'), '2027-01-02')
+        self.assertEqual(G.preset_fwd('ra_a_pace'), '2027-01-02')
+        self.assertEqual([d[0] for d in G.PRESET_DEFS], ['all_ap_un_val', 'ctx_un_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_a_pace'])
 
     def _sm(self, **kw):
         sm = {'stat': 'ra', 'side': 'u', 'gr_pts': 5, 'sig_on': True, 'tier': 'lean', 'kf': 2, 'lv': 1, 'edge': 0.03, 'am': -110.0, 'priced': True,
@@ -220,7 +221,7 @@ class PropSignalsAndGrades(unittest.TestCase):
         return sm
 
     def test_preset_fail_sim_l1_only(self):
-        d = G.PDEF['ctx_am_l1']
+        d = G.PDEF['ctx_un_am_l1']
         self.assertEqual(d[6], -1)
         self.assertIsNone(G.preset_fail(d, self._sm(lv=1)))
         self.assertEqual(G.preset_fail(d, self._sm(lv=2)), 'Props Sim above L1')
@@ -230,8 +231,10 @@ class PropSignalsAndGrades(unittest.TestCase):
         self.assertEqual(G.preset_fail(('t', None, None, 0, None, 0, 2, None, None, None, 0, 0, 0), self._sm(lv=1)), 'Props Sim fell below L2')   # lvl > 0 keeps >=
 
     def test_preset_fail_l10_pace_top_n_aligned(self):
-        d = G.PDEF['ra_un_am_pace']
+        d = G.PDEF['ra_a_pace']
         self.assertEqual(d[-1], 10)
+        self.assertEqual(G.preset_fail(d, self._sm(pace_l10=10)), 'grade fell below A')
+        d = (*d[:3], 5, *d[4:])
         self.assertIsNone(G.preset_fail(d, self._sm(side='u', pace_l10=10)))        # Under: slowest 10 (rank <= 10)
         self.assertIsNone(G.preset_fail(d, self._sm(side='u', pace_l10=1)))
         self.assertEqual(G.preset_fail(d, self._sm(side='u', pace_l10=11)), 'L10 pace outside top 10')

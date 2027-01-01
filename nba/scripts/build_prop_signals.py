@@ -18,7 +18,10 @@ the side it points to, so a check "works" only if its side won more often than t
   move      DraftKings line from first look to last look: up -> Over, down -> Under. CONTEXT ONLY: shown with its record,
             never counted in the agree total (market moves are context, the same rule as sharp money).
 
-Agree total = how many of the 4 counted checks (market, matchup, minutes, form) point the same way as the model.
+  impact    opponent's active rotation, play-by-play ratings weighted by projected minutes, for this player and stat (granular_props.py):
+            index at or above the stat's cut -> Over, at or below minus the cut -> Under. A past night reads the value stored for that night.
+
+Agree total = how many of the 5 counted checks (market, matchup, minutes, form, impact) point the same way as the model.
 
 Writes data/prop_signals.json:
   {"t", "through", "first", "n", "defs": {...cuts}, "sig": {name: {"all": rec, "o": rec, "u": rec, "h1": rec, "h2": rec}},
@@ -79,7 +82,7 @@ class Logs:
         self.grp = {pl['id']: pl.get('grp') or pl.get('pos') for t in pp['teams'].values() for pl in t['players']}
         self.rates = {pl['id']: (pl.get('rate') or {}) for t in pp['teams'].values() for pl in t['players']}
         self.team_roster = {
-            t: [(int(pl['id']), float(pl.get('min0') or pl.get('last_mpg') or 0.0), pl.get('grp'))
+            t: [(int(pl['id']), float(pl.get('min0') or 0.0), pl.get('grp'))        # min0 only, as pricing.py and the page: 0 = not in the rotation
                 for pl in td['players']]
             for t, td in (pp.get('teams') or {}).items()
         }
@@ -92,14 +95,15 @@ class Logs:
             self.diet = {}
         self._rank = {}
         self._env_cache = {}
-        self.played_on = defaultdict(set)          # day (int) -> set of pids who played that day
+        try:
+            self.pit = json.load(open(os.path.join(DATA, 'prop_impact_pit.json'))).get('days') or {}
+        except (OSError, ValueError):
+            self.pit = {}
         # season games per (opponent team, day): who played against whom, for allowed-per-game ranks
         self.allow = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))   # (team) -> day -> key -> total
         for pid, rows in self.p.items():
             g = self.grp.get(pid)
             for r in rows:
-                if r[1] == self.cur:
-                    self.played_on[r[0]].add(pid)
                 if not g or r[1] != self.cur:
                     continue
                 t = self.teams[r[2]]
@@ -122,59 +126,37 @@ class Logs:
             self._rank[key] = {t: i + 1 for i, (t, _) in enumerate(sorted(per.items(), key=lambda z: z[1]))} if len(per) >= 20 else {}
         return self._rank[key].get(team)
 
-    def opp_env(self, opp, day=None, opp_outs=None):
-        """5-man minutes-weighted opponent granular environment.
-        Live: pass opp_outs (set of Out/Doubtful/Inactive player IDs on opp).
-        Historical rebuild: when opp_outs is None and `day` is in played_on, excludes rotation players who did not play that night."""
+    def opp_env(self, opp, opp_outs=()):
+        """Tonight's 5-man minutes-weighted opponent environment. opp_outs: Out / Doubtful / Inactive player ids on opp. Live use only: a past
+        night is never recomputed from today's ratings and rosters, it reads the value stored for that night (impact_idx)."""
         if not self.gi or not opp or opp not in self.team_roster:
             return None
-        roster = self.team_roster[opp]
-        if opp_outs is not None:
-            outs = frozenset(int(x) for x in opp_outs)
-            key = ('live', opp, outs)
-        elif day is not None and day in self.played_on:
-            active = self.played_on[day]
-            # Check if this team actually played on `day` (at least 5 roster players appeared)
-            on_team = [pid for pid, _, _ in roster if pid in active]
-            outs = frozenset(pid for pid, _, _ in roster if pid not in active) if len(on_team) >= 5 else frozenset()
-            key = ('hist', opp, day)
-        else:
-            outs = frozenset()
-            key = ('base', opp)
-        if key in self._env_cache:
-            return self._env_cache[key]
-        # Rebalance out minutes via the Minutes Lab rule (identical to pricing.mins)
-        m = {pid: mn for pid, mn, _ in roster}
-        grp = {pid: g for pid, _, g in roster}
-        for pid in outs:
-            if pid not in m or m[pid] == 0:
-                continue
-            delta = m[pid]
-            m[pid] = 0.0
-            for _ in range(4):
-                if abs(delta) <= 0.05:
-                    break
-                pool = [q for q in m if q != pid and m[q] > 0 and (m[q] < 48 if delta > 0 else True)]
-                w = [m[q] * (self.nb if grp[q] == grp[pid] else 1.0) for q in pool]
-                W = sum(w)
-                if not W:
-                    break
-                moved = 0.0
-                for q, wi in zip(pool, w):
-                    nv = max(0.0, min(48.0, m[q] + delta * wi / W))
-                    moved += nv - m[q]
-                    m[q] = nv
-                delta -= moved
-        env = GP.opp_env(self.gi['by_id'], m, env_mean=self.gi.get('env_mean'))
-        self._env_cache[key] = env
-        return env
+        key = (opp, frozenset(int(x) for x in opp_outs or ()))
+        if key not in self._env_cache:
+            m = GP.rotation_minutes(self.team_roster[opp], key[1], self.nb)
+            self._env_cache[key] = GP.opp_env(self.gi['by_id'], m, env_mean=self.gi.get('env_mean'))
+        return self._env_cache[key]
 
-    def granular_idx(self, pid, opp, stat, day=None, opp_outs=None):
-        """Player x active-opponent granular matchup index (positive = favors Over), or None."""
-        env = self.opp_env(opp, day=day, opp_outs=opp_outs)
+    def granular_idx(self, pid, opp, stat, opp_outs=()):
+        """Tonight's player x active-opponent granular matchup index (positive = favors Over), or None."""
+        env = self.opp_env(opp, opp_outs)
         if not env:
             return None
         return GP.granular_idx(stat, env, diet_p=self.diet.get(str(pid)), rate=self.rates.get(pid), lb=self.gi.get('lb'))
+
+    def impact_idx(self, row, opp, day, opp_outs=None):
+        """The impact index the Signals check and the Grade point read, or None (also when granular_terms.json is switched off).
+          live (opp_outs given)   computed now, from tonight's ratings, minutes and injuries
+          a past night            the value the recorder logged at that look (row['gi']), else the one stored for the night in
+                                  data/prop_impact_pit.json (freeze_prop_impact.py). Neither: None, never a value built with later games."""
+        if not (self.gterms or {}).get('enabled'):
+            return None
+        if opp_outs is not None:
+            return self.granular_idx(row['pid'], opp, row['stat'], opp_outs) if opp else None
+        if row.get('gi') is not None:
+            return row['gi']
+        day_s = (EPOCH + dt.timedelta(days=day)).isoformat()
+        return ((self.pit.get(day_s) or {}).get(str(row['pid'])) or {}).get(row['stat'])
 
 
 def signals(row, C, logs, opp_team, first_line, opp_outs=None):
@@ -205,7 +187,7 @@ def signals(row, C, logs, opp_team, first_line, opp_outs=None):
         out['form'] = 'O' if hr >= FORM_HI else 'U' if hr <= FORM_LO else None
     else:
         out['form'] = None
-    g_idx = logs.granular_idx(pid, opp_team, s, day=day, opp_outs=opp_outs) if hasattr(logs, 'granular_idx') and opp_team else None
+    g_idx = logs.impact_idx(row, opp_team, day, opp_outs) if hasattr(logs, 'impact_idx') else None
     out['impact'] = GP.granular_signal(s, g_idx)
     out['move'] = None if first_line is None or first_line == line else 'O' if line > first_line else 'U'
     return out
@@ -357,7 +339,7 @@ def add_lock(days):
         d['game_locks'] = {gid: lk for gid, (lk, _) in locks.items()}
         d['game_poll_caps'] = {gid: cp for gid, (_, cp) in locks.items()}
         firsts = {(r[ix['game']], r[ix['pid']], r[ix['stat']]): r for r in d['rows'] if r[ix['clock']] == 'f'}
-        add, ok_at = [], {}
+        add, ok_at, gi_at = [], {}, {}
         for r in d['rows']:
             if r[ix['clock']] != 'c':
                 continue
@@ -371,6 +353,8 @@ def add_lock(days):
                     d.setdefault('pulled', []).append([r[ix['game']], r[ix['pid']], r[ix['stat']]])
                 continue
             line, mu, sd, p, side, pb, pm, mn, starter, price, book = pre[-1][:11]
+            if len(pre[-1]) > 13 and pre[-1][13] is not None:
+                gi_at[(gid, r[ix['pid']], r[ix['stat']])] = pre[-1][13]        # the impact index the recorder logged at the lock (from 2027-01-01)
             held = pre[-1][12] if len(pre[-1]) > 12 else r[ix['held']]     # the hold at the lock (logged per poll from 2026-12-15), else first-seen meta
             if poll_cap not in ok_at:          # each feed's last answer at or before this lock poll, in board['src_ok'] form
                 ok_at[poll_cap] = {s_: {'ok': max(t for t in ts if t <= poll_cap)} for s_, ts in answered.items() if any(t <= poll_cap for t in ts)}
@@ -387,6 +371,9 @@ def add_lock(days):
                 k[ix[c]] = v
             add.append(k)
         d['rows'].extend(add)
+        if gi_at:                                  # one more column, every clock of the prop reads the lock's value
+            d['cols'] = list(d['cols']) + ['gi']
+            d['rows'] = [list(r) + [gi_at.get((str(r[ix['game']]), r[ix['pid']], r[ix['stat']]))] for r in d['rows']]
     return days
 
 

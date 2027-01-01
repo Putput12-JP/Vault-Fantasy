@@ -172,12 +172,12 @@ class Pricer:
         if status:
             tm_ids = {p['id'] for p in self.D['teams'][opp]['players']}
             for pid, stt in status.items():
-                if pid in tm_ids and stt in ('Out', 'Doubtful', 'Inactive'):
+                if pid in tm_ids and stt in GP.OUT_STATUS:
                     out_set.add(pid)
         key = ('gi_env', opp, frozenset(out_set))
         if cache is not None and key in cache:
             return cache[key]
-        m = self.mins(opp, out_set)
+        m = self.mins(opp, sorted(out_set))                    # id order, as the page: the rebalance depends on it
         env = GP.opp_env(self.GI['by_id'], m, env_mean=self.GI.get('env_mean'))
         if cache is not None:
             cache[key] = env
