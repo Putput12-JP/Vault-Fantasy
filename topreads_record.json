@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2026-12-31T23:29:48Z",
- "generated_ct": "Thu Dec 31, 5:29 PM CT",
+ "generated": "2027-01-01T00:00:06Z",
+ "generated_ct": "Thu Dec 31, 6:00 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11698,
- "pending": 484,
+ "ledger_rows": 11706,
+ "pending": 492,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 914,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7274,
-  "markets": 3637,
+  "rows": 7276,
+  "markets": 3638,
   "record": {
    "n": 3433,
    "w": 1755,
@@ -970,6 +970,25 @@
      "fired_ct": "Thu Dec 31, 4:54 PM CT",
      "fired_utc": "2026-12-31T22:54:02Z",
      "hours_before": 2.35,
+     "expires_ct": "Thu Dec 31, 7:15 PM CT",
+     "start_utc": "2027-01-01T01:15:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13264|rec|2026w17|under",
+     "game": "Dohnte Meyers (CIN WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 0.5 Receptions",
+     "line": 0.5,
+     "book": "bet365",
+     "price": 150,
+     "fired_ct": "Thu Dec 31, 5:58 PM CT",
+     "fired_utc": "2026-12-31T23:58:22Z",
+     "hours_before": 1.28,
      "expires_ct": "Thu Dec 31, 7:15 PM CT",
      "start_utc": "2027-01-01T01:15:00Z",
      "price_to_beat": 157
@@ -2192,6 +2211,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11632|rec|2026w17|under",
+     "game": "Malik Nabers (NYG WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 6.5 Receptions",
+     "line": 6.5,
+     "book": "BetMGM",
+     "price": -125,
+     "fired_ct": "Thu Dec 31, 5:58 PM CT",
+     "fired_utc": "2026-12-31T23:58:22Z",
+     "hours_before": 66.03,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -2707,6 +2745,25 @@
      "expires_ct": "Sun Jan 3, 12:00 PM CT",
      "start_utc": "2027-01-03T18:00:00Z",
      "price_to_beat": -103
+    },
+    {
+     "rule": "behind_spread_24h",
+     "key": "nfl:291083|sp|away",
+     "game": "PHI @ SF",
+     "sport": "nfl",
+     "market": "sp",
+     "prop": null,
+     "side": "away",
+     "side_label": "PHI +16.5",
+     "line": 16.5,
+     "book": "BetRivers",
+     "price": 115,
+     "fired_ct": "Thu Dec 31, 5:55 PM CT",
+     "fired_utc": "2026-12-31T23:55:49Z",
+     "hours_before": 69.49,
+     "expires_ct": "Sun Jan 3, 3:25 PM CT",
+     "start_utc": "2027-01-03T21:25:00Z",
+     "price_to_beat": -103
     }
    ]
   },
@@ -2815,7 +2872,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3291,
+  "rows": 3293,
   "record": {
    "n": 1803,
    "w": 895,
@@ -2847,10 +2904,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 31, 5:28 PM CT",
-   "cfb": "Thu Dec 31, 5:28 PM CT",
-   "nba": "Thu Dec 31, 5:28 PM CT",
-   "nfl": "Thu Dec 31, 5:20 PM CT"
+   "cbb": "Thu Dec 31, 5:59 PM CT",
+   "cfb": "Thu Dec 31, 5:59 PM CT",
+   "nba": "Thu Dec 31, 5:59 PM CT",
+   "nfl": "Thu Dec 31, 5:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
