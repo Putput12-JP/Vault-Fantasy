@@ -1,12 +1,12 @@
 # Player-prop retro — week 17
 
-_56 graded props (56 with a projection to score)._
+_55 graded props (55 with a projection to score)._
 
 ## Headline
 
-- **Record:** 27-29 (48.2%) vs 52.4% break-even → below break-even
-- **CLV beat-rate:** 44.6% — how often we land on the right side of the closing line
-- **Model vs market log-loss:** 0.7040 vs 0.7063 → **model prices probability better** by 0.0024
+- **Record:** 27-28 (49.1%) vs 52.4% break-even → below break-even
+- **CLV beat-rate:** 43.6% — how often we land on the right side of the closing line
+- **Model vs market log-loss:** 0.6887 vs 0.7054 → **model prices probability better** by 0.0168
 
 The closing line is the sharpest number the market posts, so it is our stand-in for "industry tools." Beating it on CLV = real side-selection edge; a worse log-loss = our confidence numbers are still less calibrated than consensus.
 
@@ -15,7 +15,7 @@ The closing line is the sharpest number the market posts, so it is our stand-in 
 ```
 rec_yd         n=  15     11-4 73.3% | CLV 33.3% | MAE  20.7 bias -11.83 | edge +0.071
 rec            n=  15      7-8 46.7% | CLV 46.7% | MAE   1.5 bias -1.02 | edge +0.050
-rush_yd        n=   6      1-5 16.7% | CLV 66.7% | MAE  27.0 bias -0.53 | edge -0.223
+rush_yd        n=   5      1-4 20.0% | CLV 60.0% | MAE  24.7 bias +6.97 | edge -0.116
 rush_att       n=   5      1-4 20.0% | CLV 20.0% | MAE   2.6 bias +1.36 | edge -0.027
 rush_rec_yd    n=   3      2-1 66.7% | CLV 33.3% | MAE  22.2 bias -12.72 | edge +0.188
 pass_att       n=   2      1-1 50.0% | CLV 50.0% | MAE  12.8 bias -11.39 | edge -0.033
@@ -31,7 +31,7 @@ pass_yd        n=   2      1-1 50.0% | CLV 50.0% | MAE 110.8 bias -110.77 | edge
 ```
 QB     n=  16     5-11 31.2% | CLV 56.2% | MAE  29.2 bias -25.69 | edge -0.036
 RB     n=  15      6-9 40.0% | CLV 40.0% | MAE  15.6 bias -3.78 | edge -0.012
-WR     n=  15     10-5 66.7% | CLV 40.0% | MAE  15.4 bias -11.49 | edge +0.017
+WR     n=  14     10-4 71.4% | CLV 35.7% | MAE  13.8 bias -9.59 | edge +0.072
 TE     n=  10      6-4 60.0% | CLV 40.0% | MAE   8.3 bias -2.35 | edge +0.061
 ```
 
@@ -39,7 +39,7 @@ TE     n=  10      6-4 60.0% | CLV 40.0% | MAE   8.3 bias -2.35 | edge +0.061
 
 ```
 over   n=  33    21-12 63.6% | CLV 39.4% | MAE  19.2 bias -9.30 | edge +0.087
-under  n=  23     6-17 26.1% | CLV 52.2% | MAE  16.6 bias -15.50 | edge -0.122
+under  n=  22     6-16 27.3% | CLV 50.0% | MAE  15.7 bias -14.47 | edge -0.091
 ```
 
 ## Calibration (model P(over) → realized)
@@ -50,7 +50,7 @@ under  n=  23     6-17 26.1% | CLV 52.2% | MAE  16.6 bias -15.50 | edge -0.122
 0.55-0.60     11  0.577   0.636
 0.60-0.65     13  0.626   0.538  << overconfident
 0.65-0.70      2  0.690   0.500  << overconfident
-0.70-0.80      6  0.743   0.500  << overconfident
+0.70-0.80      5  0.736   0.600  << overconfident
 ```
 
 ## Best category

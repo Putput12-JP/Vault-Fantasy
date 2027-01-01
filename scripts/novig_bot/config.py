@@ -31,6 +31,7 @@ DEFAULTS = {
         'cbb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
         'nba_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
         'cfb_book': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02},
+        'm6_high': {'enabled': False, 'markets': ['pts', 'reb', '3pm'], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.02, 'min_m6_edge': 0.04},
         'nba_steam': {'enabled': False, 'markets': [], 'weight': 1.0, 'fair_buffer': 0.0, 'min_edge': 0.0, 'min_steam': 0.04, 'max_slip': 0.015, 'max_price': 0.70},
     },
     # The same caps the page and the Polymarket bot use (nba/scripts/preset7_config.py). Overriding them makes the bot trade a different set from the page.

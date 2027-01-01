@@ -120,11 +120,15 @@ def extra_plays(doc, cfg, now, passed_doc=None):
     if steam_tc.get('enabled'):
         min_steam = float(steam_tc.get('min_steam', 0.04))
         max_px = float(steam_tc.get('max_price', 0.70))
+        steam_mkts = set(steam_tc.get('markets') or ())
         for src in (doc, passed_doc):
             for p in ((src or {}).get('plays') or {}).values():
                 if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
                     continue
-                if p.get('sport') != 'nba' or p.get('kind') != 'prop' or (p.get('prop') or {}).get('side') != 'over':
+                pr = p.get('prop') or {}
+                if p.get('sport') != 'nba' or p.get('kind') != 'prop' or pr.get('side') != 'over':
+                    continue
+                if steam_mkts and pr.get('mkt') not in steam_mkts:
                     continue
                 refs = _refs_map(p)
                 ex, pin = refs.get('Exchange'), refs.get('Pinnacle')
@@ -132,6 +136,26 @@ def extra_plays(doc, cfg, now, passed_doc=None):
                     continue
                 if ex - pin >= min_steam - 1e-9:
                     add(p, {'_trigger': 'nba_steam', '_steam_ex': ex, '_steam_pin': pin})
+
+    # 2b) M6 High (from v2_plays + v2_passed): m6Edge >= 4% on core pts/reb/3pm
+    m6h_tc = trgs.get('m6_high') or {}
+    if m6h_tc.get('enabled'):
+        min_m6 = float(m6h_tc.get('min_m6_edge', 0.04))
+        m6_mkts = set(m6h_tc.get('markets') or ('pts', 'reb', '3pm'))
+        for src in (doc, passed_doc):
+            for p in ((src or {}).get('plays') or {}).values():
+                if not isinstance(p, dict) or p.get('status') != 'open' or (p.get('start') or 0) <= now:
+                    continue
+                pr = p.get('prop') or {}
+                if p.get('sport') != 'nba' or p.get('kind') != 'prop' or pr.get('mkt') not in m6_mkts:
+                    continue
+                f = p.get('first') or {}
+                if (f.get('m6Edge') or 0) < min_m6 - 1e-9:
+                    continue
+                mf = f.get('m6Fair')
+                if not isinstance(mf, (int, float)) or not (0 < mf < 1):
+                    continue
+                add(p, {'_trigger': 'm6_high'})
 
     # 3) Pinnacle-vs-Novig plays from v2_passed.json (CBB/CFB game lines + NFL prop Unders / rec_yd / pass_yd)
     if passed_doc:
