@@ -1,11 +1,11 @@
 {
- "generated": 1798819546,
+ "generated": 1798841689,
  "prereg": "docs/sharp-agree-prereg.md",
  "sports": {
   "nba": {
-   "derived": 1130,
+   "derived": 1143,
    "pending": 0,
-   "read_share": 0.896,
+   "read_share": 0.898,
    "no_verdict_data": false,
    "no_read_why": {
     "read_too_old": 60,
@@ -13,7 +13,7 @@
    },
    "cells": {
     "agree": {
-     "rows": 167,
+     "rows": 171,
      "plays": 1,
      "rows_clv": 113,
      "games_clv": 101,
@@ -22,16 +22,16 @@
      "roi": 0.04174
     },
     "against": {
-     "rows": 145,
+     "rows": 148,
      "plays": 1,
-     "rows_clv": 94,
-     "games_clv": 87,
-     "clv": -0.01672,
+     "rows_clv": 95,
+     "games_clv": 88,
+     "clv": -0.01593,
      "rows_roi": 142,
      "roi": 0.06781
     },
     "mixed": {
-     "rows": 86,
+     "rows": 87,
      "plays": 2,
      "rows_clv": 65,
      "games_clv": 53,
@@ -40,7 +40,7 @@
      "roi": -0.08679
     },
     "none": {
-     "rows": 615,
+     "rows": 620,
      "plays": 0,
      "rows_clv": 191,
      "games_clv": 139,
@@ -72,18 +72,18 @@
     "veto": {
      "contrast": "against minus none",
      "ci": {
-      "diff": -0.0127,
-      "lo": -0.04041,
-      "hi": 0.01539,
-      "lo95": -0.03454,
-      "hi95": 0.00913
+      "diff": -0.0119,
+      "lo": -0.03947,
+      "hi": 0.01646,
+      "lo95": -0.0331,
+      "hi95": 0.00976
      },
      "n": [
-      94,
+      95,
       191
      ],
      "games": [
-      87,
+      88,
       139
      ],
      "verdict": "underpowered"
@@ -143,10 +143,10 @@
      "contrast": "agree minus none",
      "ci": {
       "diff": -0.00439,
-      "lo": -0.04766,
-      "hi": 0.0369,
-      "lo95": -0.03729,
-      "hi95": 0.02794
+      "lo": -0.04728,
+      "hi": 0.03724,
+      "lo95": -0.03792,
+      "hi95": 0.0279
      },
      "n": [
       5,
@@ -162,10 +162,10 @@
      "contrast": "against minus none",
      "ci": {
       "diff": 0.00276,
-      "lo": -0.04542,
-      "hi": 0.0429,
-      "lo95": -0.03301,
-      "hi95": 0.03507
+      "lo": -0.04417,
+      "hi": 0.04524,
+      "lo95": -0.03411,
+      "hi95": 0.0352
      },
      "n": [
       12,
