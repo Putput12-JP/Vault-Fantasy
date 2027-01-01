@@ -1,7 +1,7 @@
 {
  "v": 1,
- "generated": "2027-01-01T01:19:35Z",
- "generated_ct": "Thu Dec 31, 7:19 PM CT",
+ "generated": "2027-01-01T01:29:36Z",
+ "generated_ct": "Thu Dec 31, 7:29 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 11721,
  "pending": 497,
@@ -2653,6 +2653,25 @@
     },
     {
      "rule": "behind_spread_24h",
+     "key": "nfl:291073|sp|away",
+     "game": "WAS @ JAC",
+     "sport": "nfl",
+     "market": "sp",
+     "prop": null,
+     "side": "away",
+     "side_label": "WAS +6.5",
+     "line": 6.5,
+     "book": "BetRivers",
+     "price": 106,
+     "fired_ct": "Thu Dec 31, 7:25 PM CT",
+     "fired_utc": "2027-01-01T01:25:40Z",
+     "hours_before": 44.07,
+     "expires_ct": "Sat Jan 2, 3:30 PM CT",
+     "start_utc": "2027-01-02T21:30:00Z",
+     "price_to_beat": -103
+    },
+    {
+     "rule": "behind_spread_24h",
      "key": "nfl:291075|sp|home",
      "game": "BUF @ MIA",
      "sport": "nfl",
@@ -2828,10 +2847,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 31, 7:18 PM CT",
-   "cfb": "Thu Dec 31, 7:18 PM CT",
-   "nba": "Thu Dec 31, 7:18 PM CT",
-   "nfl": "Thu Dec 31, 7:00 PM CT"
+   "cbb": "Thu Dec 31, 7:28 PM CT",
+   "cfb": "Thu Dec 31, 7:28 PM CT",
+   "nba": "Thu Dec 31, 7:28 PM CT",
+   "nfl": "Thu Dec 31, 7:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
