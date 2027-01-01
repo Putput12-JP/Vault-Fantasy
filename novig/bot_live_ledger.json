@@ -276,17 +276,48 @@
   "01a2c950-4e37-79b0-b0cd-0a2c12eb357b": "52998130513",
   "01a2c9ea-3853-7ce0-8121-3f1a5d094f7c": "52976263543",
   "01a2ca4a-b5c7-7500-af64-802570ebebd6": "52998130513",
-  "01a2cce6-6366-7743-bbab-74531bd0d9b1": "52998130513"
+  "01a2cce6-6366-7743-bbab-74531bd0d9b1": "52998130513",
+  "01a2cffd-26e4-73f3-94e6-ddb9d0c65930": "53143023256"
  },
  "geo": {
   "code": null,
-  "expiresAt": "2027-01-04T01:33:53.068Z",
-  "read_at": 1798768780
+  "expiresAt": "2027-01-04T12:55:14.708Z",
+  "read_at": 1798810373
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798768780,
- "last_skips": [],
+ "last_run": 1798810373,
+ "last_skips": [
+  {
+   "action": "skip",
+   "best_ask": 0.59,
+   "ceiling_src": "fair",
+   "espnId": 3913176,
+   "event_id": "01a2c473-ce59-7312-b615-b4ef530de866",
+   "fair_buffer": 0.0,
+   "fee_coef": 0.03,
+   "gid": "401910237",
+   "kind": "prop",
+   "line": 4.5,
+   "market_id": "01a2cffd-26e4-73f3-94e6-dd99ffd370cc",
+   "min_edge": 0.02,
+   "mkt": "reb",
+   "mode": "live",
+   "name": "Brandon Ingram",
+   "outcome_id": "01a2cffd-26e4-73f3-94e6-ddb9d0c65930",
+   "p_ceiling": 0.5439,
+   "p_logged": 0.5238,
+   "play_id": "p|1798849800|nba:3913176|reb|4.5|under",
+   "rule": null,
+   "side": "under",
+   "sport": "nba",
+   "start": 1798849800,
+   "t": 1798810373,
+   "team": "LAC",
+   "trigger": "m6_high",
+   "why": "no ask at least 2 pt under fair"
+  }
+ ],
  "rows": {
   "live|2026-12-21|max strus|pts|10.5|under": {
    "action": "order",
@@ -9380,17 +9411,32 @@
     "daily loss stop ($40.05 down tonight)",
     "daily loss stop ($50.03 down tonight)"
    ]
+  },
+  "p|1798849800|nba:3913176|reb|4.5|under": {
+   "best_ask": 0.59,
+   "fair_buffer": 0.0,
+   "first_t": 1798810371,
+   "last_t": 1798810371,
+   "line": 4.5,
+   "mkt": "reb",
+   "name": "Brandon Ingram",
+   "p_ceiling": 0.5439,
+   "side": "under",
+   "start": 1798849800,
+   "whys": [
+    "no ask at least 2 pt under fair"
+   ]
   }
  },
  "v": 1,
  "wallet": {
-  "at": 1798768782,
-  "cash_usd": 257.73,
-  "open_exposure_usd": 20.24,
-  "open_positions": 2,
-  "positions_value_usd": 19.58,
+  "at": 1798810373,
+  "cash_usd": 280.22,
+  "open_exposure_usd": 0.0,
+  "open_positions": 0,
+  "positions_value_usd": 0.0,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 277.3,
+  "total_equity_usd": 280.22,
   "wallet": "subaccount"
  }
 }
