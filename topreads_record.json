@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-01T00:39:53Z",
- "generated_ct": "Thu Dec 31, 6:39 PM CT",
+ "generated": "2027-01-01T00:54:30Z",
+ "generated_ct": "Thu Dec 31, 6:54 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11718,
- "pending": 494,
+ "ledger_rows": 11720,
+ "pending": 496,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 914,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7284,
-  "markets": 3642,
+  "rows": 7286,
+  "markets": 3643,
   "record": {
    "n": 3440,
    "w": 1758,
@@ -3005,7 +3005,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3295,
+  "rows": 3297,
   "record": {
    "n": 1809,
    "w": 899,
@@ -3040,7 +3040,7 @@
    "cbb": "Thu Dec 31, 6:38 PM CT",
    "cfb": "Thu Dec 31, 6:38 PM CT",
    "nba": "Thu Dec 31, 6:38 PM CT",
-   "nfl": "Thu Dec 31, 6:20 PM CT"
+   "nfl": "Thu Dec 31, 6:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
