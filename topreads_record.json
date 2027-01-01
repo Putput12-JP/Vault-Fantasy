@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-01T00:19:41Z",
- "generated_ct": "Thu Dec 31, 6:19 PM CT",
+ "generated": "2027-01-01T00:29:23Z",
+ "generated_ct": "Thu Dec 31, 6:29 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11716,
- "pending": 498,
+ "ledger_rows": 11718,
+ "pending": 500,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 914,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7282,
-  "markets": 3641,
+  "rows": 7284,
+  "markets": 3642,
   "record": {
    "n": 3435,
    "w": 1756,
@@ -2306,6 +2306,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:6865|rec|2026w17|under",
+     "game": "Colby Parkinson (LAR TE)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 3.5 Receptions",
+     "line": 3.5,
+     "book": "DraftKings",
+     "price": -113,
+     "fired_ct": "Thu Dec 31, 6:28 PM CT",
+     "fired_utc": "2027-01-01T00:28:11Z",
+     "hours_before": 65.53,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 157
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -3018,10 +3037,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Thu Dec 31, 6:18 PM CT",
-   "cfb": "Thu Dec 31, 6:18 PM CT",
-   "nba": "Thu Dec 31, 6:18 PM CT",
-   "nfl": "Thu Dec 31, 6:00 PM CT"
+   "cbb": "Thu Dec 31, 6:28 PM CT",
+   "cfb": "Thu Dec 31, 6:28 PM CT",
+   "nba": "Thu Dec 31, 6:28 PM CT",
+   "nfl": "Thu Dec 31, 6:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
