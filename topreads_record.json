@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-01T21:44:52Z",
- "generated_ct": "Fri Jan 1, 3:44 PM CT",
+ "generated": "2027-01-01T21:54:45Z",
+ "generated_ct": "Fri Jan 1, 3:54 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11864,
- "pending": 557,
+ "ledger_rows": 11869,
+ "pending": 562,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 925,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7352,
-  "markets": 3676,
+  "rows": 7356,
+  "markets": 3678,
   "record": {
    "n": 3473,
    "w": 1775,
@@ -2724,6 +2724,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:2306|pass_td|2026w17|under",
+     "game": "Jameis Winston (NYG QB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "pass_td",
+     "side": "under",
+     "side_label": "Under 1.5 Passing TDs",
+     "line": 1.5,
+     "book": "BetRivers",
+     "price": 112,
+     "fired_ct": "Fri Jan 1, 3:54 PM CT",
+     "fired_utc": "2027-01-01T21:54:30Z",
+     "hours_before": 44.09,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -2851,6 +2870,25 @@
      "fired_ct": "Fri Jan 1, 3:38 PM CT",
      "fired_utc": "2027-01-01T21:38:01Z",
      "hours_before": 47.45,
+     "expires_ct": "Sun Jan 3, 3:05 PM CT",
+     "start_utc": "2027-01-03T21:05:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:10213|rec|2026w17|under",
+     "game": "Tre Tucker (LV WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 2.5 Receptions",
+     "line": 2.5,
+     "book": "bet365",
+     "price": -125,
+     "fired_ct": "Fri Jan 1, 3:54 PM CT",
+     "fired_utc": "2027-01-01T21:54:30Z",
+     "hours_before": 47.17,
      "expires_ct": "Sun Jan 3, 3:05 PM CT",
      "start_utc": "2027-01-03T21:05:00Z",
      "price_to_beat": 148
@@ -3345,6 +3383,25 @@
      "fired_ct": "Fri Jan 1, 3:38 PM CT",
      "fired_utc": "2027-01-01T21:38:01Z",
      "hours_before": 51.7,
+     "expires_ct": "Sun Jan 3, 7:20 PM CT",
+     "start_utc": "2027-01-04T01:20:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12489|rush_att|2026w17|under",
+     "game": "RJ Harvey (DEN RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_att",
+     "side": "under",
+     "side_label": "Under 7.5 Rush attempts",
+     "line": 7.5,
+     "book": "Fanatics",
+     "price": -135,
+     "fired_ct": "Fri Jan 1, 3:54 PM CT",
+     "fired_utc": "2027-01-01T21:54:30Z",
+     "hours_before": 51.42,
      "expires_ct": "Sun Jan 3, 7:20 PM CT",
      "start_utc": "2027-01-04T01:20:00Z",
      "price_to_beat": 148
@@ -3917,7 +3974,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3337,
+  "rows": 3338,
   "record": {
    "n": 1831,
    "w": 910,
@@ -3952,7 +4009,7 @@
    "cbb": "Fri Jan 1, 3:38 PM CT",
    "cfb": "Fri Jan 1, 3:38 PM CT",
    "nba": "Fri Jan 1, 3:38 PM CT",
-   "nfl": "Fri Jan 1, 3:20 PM CT"
+   "nfl": "Fri Jan 1, 3:40 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
