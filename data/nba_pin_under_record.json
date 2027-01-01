@@ -1,5 +1,5 @@
 {
- "generated": 1798778350,
+ "generated": 1798778955,
  "logged_counted": 120,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -9,7 +9,7 @@
  "over_control": {
   "beat_close": 0.6727,
   "clv_ci95": [
-   0.4909,
+   0.5,
    1.2727
   ],
   "clv_mean_pts": 0.882,
@@ -23,8 +23,8 @@
   "p": 0,
   "roi": 0.1447,
   "roi_ci95": [
-   -0.0994,
-   0.3884
+   -0.0997,
+   0.3883
   ],
   "units": 7.959,
   "w": 33,
@@ -34,55 +34,55 @@
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.5938,
+  "beat_close": 0.5846,
   "clv_ci95": [
-   0.5391,
-   1.3516
+   0.5077,
+   1.3154
   ],
-  "clv_mean_pts": 0.938,
-  "clv_n": 64,
-  "decided": 64,
-  "graded": 64,
+  "clv_mean_pts": 0.9,
+  "clv_n": 65,
+  "decided": 65,
+  "graded": 65,
   "h1_roi": 0.0789,
-  "h2_roi": -0.1083,
-  "l": 31,
+  "h2_roi": -0.1353,
+  "l": 32,
   "logged": 65,
   "p": 0,
-  "roi": -0.0147,
+  "roi": -0.0298,
   "roi_ci95": [
-   -0.2537,
-   0.2245
+   -0.2653,
+   0.2052
   ],
-  "units": -0.939,
+  "units": -1.939,
   "w": 33,
-  "win_rate": 0.5156,
-  "z_vs_price": -0.14
+  "win_rate": 0.5077,
+  "z_vs_price": -0.27
  },
  "under_by_move": {
   "1.5_to_2.0": {
-   "beat_close": 0.617,
+   "beat_close": 0.6042,
    "clv_ci95": [
-    0.5426,
-    1.4255
+    0.4792,
+    1.3958
    ],
-   "clv_mean_pts": 0.979,
-   "clv_n": 47,
-   "decided": 47,
-   "graded": 47,
-   "h1_roi": 0.2528,
+   "clv_mean_pts": 0.927,
+   "clv_n": 48,
+   "decided": 48,
+   "graded": 48,
+   "h1_roi": 0.2006,
    "h2_roi": -0.2857,
-   "l": 23,
+   "l": 24,
    "logged": 48,
    "p": 0,
-   "roi": -0.0222,
+   "roi": -0.0425,
    "roi_ci95": [
-    -0.3045,
-    0.261
+    -0.3204,
+    0.2362
    ],
-   "units": -1.042,
+   "units": -2.042,
    "w": 24,
-   "win_rate": 0.5106,
-   "z_vs_price": -0.18
+   "win_rate": 0.5,
+   "z_vs_price": -0.33
   },
   "2.5_plus": {
    "beat_close": 0.5294,
@@ -101,8 +101,8 @@
    "p": 0,
    "roi": 0.0061,
    "roi_ci95": [
-    -0.4417,
-    0.4538
+    -0.4413,
+    0.4543
    ],
    "units": 0.103,
    "w": 9,
