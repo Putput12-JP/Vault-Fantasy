@@ -126,10 +126,10 @@ test('L10 pace top-N filter: Over needs rank >= 31 - N, Under needs rank <= N, a
   T.fClear('paceL10'); assert.equal(T.S.f.paceL10, null);
 });
 
-test('presets: 7 of them, preset keys include paceL10, presetOn toggles cleanly, no em dashes', () => {
+test('presets: 9 of them, preset keys include paceL10, presetOn toggles cleanly, no em dashes', () => {
   const T = loadPBX(null);
   const all = Object.values(T.MPRESETS).flat();
-  assert.deepEqual(all.map(p => p.id), ['ctx_am_l1', 'line_val_bp', 'pts_am_lean_even', 'reb_un_am_strong', '3pm_un_a_soft', 'pra_3ag_even', 'ra_un_am_pace']);
+  assert.deepEqual(all.map(p => p.id), ['all_ap_un_val', 'ctx_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_un_am_pace']);
   assert.ok(T.PKEYS.includes('paceL10') && T.PKEYS.includes('lvl'));
   for (const p of all) {
     assert.ok(T.PKEYS.every(k => k in p.f), `${p.id} sets every preset key`);

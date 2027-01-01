@@ -58,3 +58,13 @@ The presets were found and filtered on the 2026-27 season's lean ledger (65%+ se
 - Triggers: `rule_c` (markets configurable, `pts` and `pra` by default), `m6_edge`, `reb_a`, `preset7`. Retired `aplus`, `ast_a`, and `sig5` are gone. Dry run is the default and `live_allowed` stays `false`.
 - One order per (player, stat, line, side); if a prop appears under two triggers the order is `rule_c`, `m6_edge`, `reb_a`, `preset7`. Never double-staked.
 - Polymarket lists only some stats (`pts`, `pra`, `ast` are the verified market types). Plays on other stats are skipped with "no Polymarket market type"; add a type under `sports_market_types` once verified.
+
+## Addendum 2027-01-02: preset review on Grade v3 / 5-check Signals
+
+The suite is now nine presets and the name `nba-7preset` is kept for continuity. Per the rule above (a changed preset is a new preset with a new start date) nothing was edited in place.
+
+- **Retired:** `3pm_un_a_soft` (all -6.7% ROI, H2 -12.6%, forward n=84 -14.5%, market 62.8% so no edge) and `line_val_bp` (H2 -3.8%, forward n=57 -16.8%). Their old records leave the board; history is in git.
+- **Added** (forward start 2027-01-02, all in-sample before that): `ra_un_am_strong`, `pts_am_soft_even`, `pra_un_am_lean`, `all_ap_un_val`. Chosen from a scan that required positive H1, H2, all thirds and the forward window since 2026-12-17 on the rebuilt v3 data. The scan tried many filters, so expect the in-sample numbers to overstate.
+- **Kept frozen** (forward dates unchanged): `ctx_am_l1`, `pts_am_lean_even`, `reb_un_am_strong` (forward about 0% ROI, watch), `pra_3ag_even`, `ra_un_am_pace`.
+- `_mkt65` union changed membership, so its forward start moves to 2027-01-02.
+- Read gate and retire rule above are unchanged; each new preset is judged on its own forward plays from 2027-01-02.

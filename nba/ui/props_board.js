@@ -1463,22 +1463,22 @@ window.PBX = (() => {
   const MKT_NAME = {all: 'All markets', pts: 'PTS', reb: 'REB', ast: 'AST', '3pm': '3PM', pra: 'PRA', pr: 'P+R', pa: 'P+A', ra: 'R+A'};
   const MPRESETS = {
     all: [
+      {id: 'all_ap_un_val', mkt: 1, side: 'u', lbl: '★ Under · A+', tip: 'All markets · Under · Grade A+ · odds -160 to +115 · new 1/2, untested', f: {grade: 7, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
       {id: 'ctx_am_l1', mkt: 1, lbl: '★ A- · Lean · Sim L1', tip: 'All markets · Grade A- or better · signals Lean or Strong · Props Sim level 1 only · odds -160 to +115', f: {grade: 5, sig: 'lean', agree: null, lvl: -1, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
-      {id: 'line_val_bp', mkt: 1, lbl: '★ Line value · B+ · Edge 1%+', tip: 'All markets · Grade B+ or better · Edge 1%+ · line moved toward side · odds -160 to +115', f: {grade: 4, sig: 'any', agree: null, lvl: null, minEdge: 1, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'with'}},
     ],
     pts: [
+      {id: 'pts_am_soft_even', mkt: 1, lbl: '★ A- · Soft matchup · -125 to +125', tip: 'PTS either side · Grade A- or better · soft matchup · odds -125 to +125 · new 1/2, untested', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: true, moved: 'any'}},
       {id: 'pts_am_lean_even', mkt: 1, lbl: '★ A- · Lean · -125 to +125', tip: 'PTS either side · Grade A- or better · signals Lean or Strong · odds -125 to +125', f: {grade: 5, sig: 'lean', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
     ],
     reb: [
       {id: 'reb_un_am_strong', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'REB Under · Grade A- or better · signals Strong · odds -160 to +115', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
     ],
-    '3pm': [
-      {id: '3pm_un_a_soft', mkt: 1, side: 'u', lbl: '★ Under · A · Soft matchup', tip: '3PM Under · Grade A or better · soft matchup', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '', oMax: '', oppFav: true, moved: 'any'}},
-    ],
     pra: [
+      {id: 'pra_un_am_lean', mkt: 1, side: 'u', lbl: '★ Under · A- · Lean', tip: 'PRA Under · Grade A- or better · signals Lean or Strong · odds -160 to +115 · new 1/2, untested', f: {grade: 5, sig: 'lean', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
       {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 5 signals agree · odds -125 to +125', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
     ],
     ra: [
+      {id: 'ra_un_am_strong', mkt: 1, side: 'u', lbl: '★ Under · A- · Strong', tip: 'R+A Under · Grade A- or better · signals Strong · odds -160 to +115 · new 1/2, untested', f: {grade: 5, sig: 'strong', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any'}},
       {id: 'ra_un_am_pace', mkt: 1, side: 'u', lbl: '★ Under · A- · Slow pace', tip: 'R+A Under · Grade A- or better · opponent L10 pace in the slowest 10 · odds -160 to +115', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
     ],
   };
