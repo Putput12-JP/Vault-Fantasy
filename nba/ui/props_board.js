@@ -138,7 +138,7 @@ window.PBX = (() => {
     if (f.watch) o.push(['watch', 'Watching only']);
     if (f.sig !== 'any') o.push(['sig', {strong: 'Signals: Strong', lean: 'Signals: Lean or Strong', notag: 'Signals: not Against'}[f.sig] || 'Signals']);
     if (f.grade != null) o.push(['grade', f.grade >= 7 ? 'Grade A+' : `Grade ${grName(f.grade)} or better`]);
-    if (f.agree != null) o.push(['agree', f.agree === 4 ? 'All 4 checks agree' : `${f.agree}+ of 4 checks agree`]);
+    if (f.agree != null) o.push(['agree', f.agree === 5 ? 'All 5 checks agree' : `${f.agree}+ of 5 checks agree`]);
     if (f.lvl != null) o.push(['lvl', f.lvl === -1 ? 'Props Sim L1 only' : f.lvl === 4 ? 'Props Sim L4' : `Props Sim L${f.lvl}+`]);
     if (f.paceL10 != null) o.push(['paceL10', `Opponent L10 pace top ${f.paceL10}`]);
     if (f.astAll != null) o.push(['astAll', `Opponent assists allowed top ${f.astAll}`]);
@@ -233,8 +233,8 @@ window.PBX = (() => {
       <section class="fs"><h3>Best odds (American)</h3><div class="rng"><input data-fodds="oMin" placeholder="-200" value="${esc(f.oMin)}" aria-label="Shortest price">to<input data-fodds="oMax" placeholder="+200" value="${esc(f.oMax)}" aria-label="Longest price"></div></section>
       <section class="fs"><h3>Line move since open</h3><div>${o('moved', 'any', 'Any', f.moved === 'any')}${o('moved', 'with', 'Toward side', f.moved === 'with')}${o('moved', 'against', 'Against side', f.moved === 'against')}</div></section>
       <section class="fs"><h3>Prop signals (model's side)</h3><div>${o('sig', 'any', 'Any', f.sig === 'any')}${o('sig', 'strong', 'Strong', f.sig === 'strong')}${o('sig', 'lean', 'Lean or Strong', f.sig === 'lean')}${o('sig', 'notag', 'Not Against', f.sig === 'notag')}</div></section>
-      <section class="fs"><h3>Prop grade (v2)</h3><div>${o('grade', 'null', 'Any', f.grade == null)}${[4, 5, 6].map(v => o('grade', v, grName(v) + ' or better', f.grade === v)).join('')}${o('grade', 7, 'A+', f.grade === 7)}</div></section>
-      <section class="fs"><h3>Checks agreeing (of 4)</h3><div>${o('agree', 'null', 'Any', f.agree == null)}${[1, 2, 3].map(v => o('agree', v, v + '+', f.agree === v)).join('')}${o('agree', 4, 'All 4', f.agree === 4)}</div></section>
+      <section class="fs"><h3>Prop grade (v3)</h3><div>${o('grade', 'null', 'Any', f.grade == null)}${[4, 5, 6].map(v => o('grade', v, grName(v) + ' or better', f.grade === v)).join('')}${o('grade', 7, 'A+', f.grade === 7)}</div></section>
+      <section class="fs"><h3>Checks agreeing (of 5)</h3><div>${o('agree', 'null', 'Any', f.agree == null)}${[1, 2, 3, 4].map(v => o('agree', v, v + '+', f.agree === v)).join('')}${o('agree', 5, 'All 5', f.agree === 5)}</div></section>
       <section class="fs"><h3>Props Sim level (model's side)</h3><div>${o('lvl', 'null', 'Any', f.lvl == null)}${o('lvl', -1, 'L1 only', f.lvl === -1)}${[2, 3].map(v => o('lvl', v, `L${v}+`, f.lvl === v)).join('')}${o('lvl', 4, 'L4', f.lvl === 4)}</div></section>
       <section class="fs"><h3>Opponent rankings: L10 pace (top N for the side)</h3><div>${o('paceL10', 'null', 'Any', f.paceL10 == null)}${[5, 8, 10, 12].map(v => o('paceL10', v, 'Top ' + v, f.paceL10 === v)).join('')}</div></section>
       <section class="fs"><h3>Opponent rankings: assists allowed (top N for the side)</h3><div>${o('astAll', 'null', 'Any', f.astAll == null)}${[5, 6, 8, 10].map(v => o('astAll', v, 'Top ' + v, f.astAll === v)).join('')}</div></section>
@@ -524,11 +524,24 @@ window.PBX = (() => {
   // ── prop signals: fixed checks, each with this season's record (data/prop_signals.json, build_prop_signals.py) ──
   // The definitions below must match build_prop_signals.py exactly: that file rebuilt the records these checks are shown with.
   const PSIG = /*PSIG*/null;
-  const SIG_FWD = '2026-12-10';                       // forward test: 4 clean checks on M6 frozen Dec 10 2026; nights from here on are out of sample
+  const SIG_FWD = '2027-01-01';                       // forward test: 5 counted checks (incl. granular impact) on M6 frozen Jan 1 2027; nights from here on are out of sample
   const SIG_LEVEL = [0.0345, 0.0683, 0.1223], SIG_OPP = {pts: 'fga', pra: 'fga', pr: 'fga', pa: 'fga', fgm: 'fga', '3pm': 'tpa'};
   const SIG_RANKED = ['pts', 'reb', 'ast', '3pm', 'stl', 'blk', 'tov', 'pra', 'pr', 'pa', 'ra', 'sb'];
-  const SIG_COUNTED = ['market', 'matchup', 'minutes', 'form'];
-  const SIG_NAME = {model: 'Vault model', market: 'Market, no vig', matchup: 'Matchup', minutes: 'Minutes', opp: 'Shot volume', form: 'Form, last 10', move: 'Line move'};
+  const SIG_COUNTED = ['market', 'matchup', 'minutes', 'form', 'impact'];
+  const SIG_NAME = {model: 'Vault model', market: 'Market, no vig', matchup: 'Matchup', minutes: 'Minutes', opp: 'Shot volume', form: 'Form, last 10', impact: 'Granular impact', move: 'Line move'};
+  const GI_SIG_CUTS = {pts: 0.0329, reb: 0.0521, ast: 0.0306, '3pm': 0.0382, stl: 0.0573, blk: 0.0757, tov: 0.0620,
+    pra: 0.0328, pr: 0.0361, pa: 0.0270, ra: 0.0351, sb: 0.0565};
+  function giSigCut(s){ const g = typeof GTERMS !== 'undefined' && GTERMS && GTERMS.sig_cuts; return g && g[s] != null ? g[s] : GI_SIG_CUTS[s]; }
+  function giGradeCut(s){ const g = typeof GTERMS !== 'undefined' && GTERMS && GTERMS.grade_cuts; if (g && g[s]) return g[s]; const c = giSigCut(s); return c == null ? null : [c, +(c * 2).toFixed(4)]; }
+  function giForRow(x){
+    if (x._gi !== undefined) return x._gi;
+    if (typeof GIMP === 'undefined' || !GIMP || typeof oppEnvFor !== 'function' || typeof granularIdx !== 'function' || !x.opp) return x._gi = null;
+    const env = oppEnvFor(x.opp, null);
+    if (!env) return x._gi = null;
+    const pl = typeof PIDX !== 'undefined' && PIDX && PIDX[x.r.e.p] && PIDX[x.r.e.p].p;
+    const idx = granularIdx(GIMP, typeof DD !== 'undefined' ? DD : null, x.r.e.p, x.r.e.s, env, pl && pl.rate);
+    return x._gi = {env, idx};
+  }
   const TIER = {strong: ['Strong', 'Model level 3-4, three or more checks agree, none against'], lean: ['Lean', 'Two or more checks agree, more for than against'],
     split: ['Split', 'Checks are mixed, or nothing beyond the model'], against: ['Against', 'More checks disagree with the model than agree']};
   const sigLevel = p => 1 + SIG_LEVEL.filter(c => Math.abs(p - .5) >= c).length;
@@ -559,15 +572,22 @@ window.PBX = (() => {
     const l10 = all0.slice(0, 10);
     if (l10.length === 10){ const h = l10.filter(g => gval(g, s) > L).length; out.form = {side: h >= 7 ? 'O' : h <= 3 ? 'U' : null, v: `${h} of 10 over`, why: `Over ${L} in ${h} of his last 10`}; }
     else out.form = {side: null, v: 'Too few games', why: 'Needs 10 games'};
+    const giObj = giForRow(x), gCut = giSigCut(s);
+    if (!giObj || giObj.idx == null || gCut == null) out.impact = {side: null, v: 'No data', why: 'Not enough active opponent play-by-play data'};
+    else {
+      const gSide = giObj.idx >= gCut ? 'O' : giObj.idx <= -gCut ? 'U' : null, pct = giObj.idx * 100, D = giObj.env.def;
+      const bits = [`Rim FG ${sgn(D.rim_fg, 1)}%`, `Rim Frq ${sgn(D.rim_freq, 1)}%`, `Def ORB ${sgn(D.orb, 1)}%`, `Forced TOV ${sgn(D.tov, 1)}%`, `AB-3 ${sgn(D.ab3_freq, 1)}%`];
+      out.impact = {side: gSide, v: `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%`, why: `Active ${x.opp} 5-man matchup index ${pct >= 0 ? '+' : ''}${pct.toFixed(1)}% (${bits.join(', ')})`};
+    }
     const ser = hist && hist.state === 'ok' ? hist.ser : null, f0 = ser ? ser[0][1] : null;
     out.move = f0 == null ? {side: null, v: 'No history', why: 'No DraftKings history for this prop'} : f0 === L ? {side: null, v: `Flat at ${L}`, why: `DraftKings line unchanged at ${L}`}
       : {side: L > f0 ? 'O' : 'U', v: `${f0} → ${L}`, why: `DraftKings line moved from ${f0} to ${L}`};
     const ms = out.model.side, kf = SIG_COUNTED.filter(k => out[k].side === ms).length, ka = SIG_COUNTED.filter(k => out[k].side && out[k].side !== ms).length;
     return {c: out, ms, kf, ka, lv: sigLevel(r.pm), tier: sigTier(sigLevel(r.pm), kf, ka)};
   }
-  // ── prop grade (Symmetric Grade v2): matchup + projection + minutes + form L10 + context, A+ to D (data/prop_grades.json, build_prop_grades.py) ──
+  // ── prop grade (Symmetric Grade v3): matchup + projection + minutes + form L10 + context + granular impact, A+ to D (data/prop_grades.json, build_prop_grades.py) ──
   // The points and cuts below must match build_prop_grades.py exactly.
-  const GR_FWD = '2026-12-10';                        // forward test: Symmetric Grade v2 frozen Dec 10 2026; nights from here on are out of sample
+  const GR_FWD = '2027-01-01';                        // forward test: Symmetric Grade v3 (incl. granular impact) frozen Jan 1 2027; nights from here on are out of sample
   const grName = t => { t = Math.abs(t); return t >= 7 ? 'A+' : t === 6 ? 'A' : t === 5 ? 'A-' : t === 4 ? 'B+' : t === 3 ? 'B' : t === 2 ? 'C' : 'D'; };
   const grCls = n => ({'A+': 'ap', 'A': 'a', 'A-': 'am', 'B+': 'bp', 'B': 'b', 'C': 'c', 'D': 'd'})[n];
   let GRK = 0, GST = null, GOUT = {};                 // render counter, board status by player (reset each render)
@@ -595,8 +615,10 @@ window.PBX = (() => {
     }
     const teamSp = x.g && x.g.spread != null ? (r.team === x.g.home ? x.g.spread : -x.g.spread) : null;
     const fv = teamSp != null && teamSp >= -8.5 && teamSp <= -4.5 ? -1 : 0;
-    const cx = sf + fv, t = m + pr + mi + fm + cx;
-    return {t, g: t ? grName(t) : 'D', over: t ? t > 0 : r.pm > .5, m, pr, mi, fm, cx, sf, fv, lv, z, d, f10, teamSp};
+    const giObj = giForRow(x), gIdx = giObj ? giObj.idx : null, gCut = giSigCut(s);
+    const gi = gIdx == null || gCut == null ? 0 : gIdx >= gCut ? 1 : gIdx <= -gCut ? -1 : 0;
+    const cx = sf + fv, t = m + pr + mi + fm + cx + gi;
+    return {t, g: t ? grName(t) : 'D', over: t ? t > 0 : r.pm > .5, m, pr, mi, fm, cx, gi, gIdx, sf, fv, lv, z, d, f10, teamSp};
   }
   const rowGrade = x => x.r._gr && x.r._gr.k === GRK ? x.r._gr.v : (x.r._gr = {k: GRK, v: gradeOf(x)}).v;
   // the grade's hover text on the list: its parts, and how that letter has done
@@ -607,7 +629,8 @@ window.PBX = (() => {
     else if (g.sf < 0) ctxBits.push('newly benched');
     if (g.fv < 0) ctxBits.push(`fav ${g.teamSp}`);
     const why = [`Matchup ${sg(g.m)}${g.z && g.z[2] >= 5 ? ` (${x.opp} ${ordinal(g.z[0])} vs ${gw})` : ' (not ranked)'}`, `Projection ${sg(g.pr)} (level ${g.lv})`, `Minutes ${sg(g.mi)}${g.d == null ? '' : ` (${g.d >= 0 ? '+' : ''}${fmt(g.d)} vs last 5)`}`,
-      `Form ${sg(g.fm)}${g.f10 != null ? ` (${g.f10}/10 over)` : ''}`, `Context ${sg(g.cx)}${ctxBits.length ? ` (${ctxBits.join(', ')})` : ''}`].join(' · ');
+      `Form ${sg(g.fm)}${g.f10 != null ? ` (${g.f10}/10 over)` : ''}`, `Context ${sg(g.cx)}${ctxBits.length ? ` (${ctxBits.join(', ')})` : ''}`,
+      `Impact ${sg(g.gi || 0)}${g.gIdx != null ? ` (${g.gIdx >= 0 ? '+' : ''}${(g.gIdx * 100).toFixed(1)}%)` : ''}`].join(' · ');
     const lmG = (PSIG && PSIG.grade && PSIG.grade.lock_min) || 15, fbG = (PSIG && PSIG.grade && PSIG.grade.lock_fallback_min) || 10;
     const rec = rc && rc[0] ? ` This season, locked ${lmG}–${fbG} min before tip: ${rc[1]}-${rc[0] - rc[1]}, ${Math.round(rc[1] / rc[0] * 1000) / 10}% vs ${Math.round(rc[2] / rc[0] * 1000) / 10}% the market expected (${rc[0]} non-held props, in-sample).` : '';
     return `Grade ${g.g} for the ${sw}: ${sg(g.t * (g.over ? 1 : -1))} points. ${why}.${rec} Forward test from ${GR_FWD.slice(5).replace('-', '/')}.`; };
@@ -650,9 +673,10 @@ window.PBX = (() => {
     if (!PSIG) return `<section class="pbx-card2 pbx-sig">${head}<p class="note">Signal records are not in this build.</p></section>`;
     const sw = S.ms === 'O' ? 'over' : 'under', mine = (side === 'o' ? 'O' : 'U') === S.ms, T = TIER[S.tier], tr = PSIG.tier[S.tier];
     const hit = rc => rc && rc[0] ? `${(rc[1] / rc[0] * 100).toFixed(1)}%` : '-', roiT = rc => { const v = recRoi(rc); return v == null ? '-' : `${sgnPt(v)}%`; }, cls = v => v > 0 ? 'pos' : v < 0 ? 'neg' : '';
-    // meter: one segment per counted check (4), agreeing first
+    // meter: one segment per counted check (5), agreeing first
+    const nC = SIG_COUNTED.length;
     const seg = SIG_COUNTED.map(k => S.c[k].side == null ? 'n' : S.c[k].side === S.ms ? 'a' : 'd').sort((a, b) => 'adn'.indexOf(a) - 'adn'.indexOf(b));
-    const ladder = [1, 2, 3, 4].map(k => { const rc = agreeRec(k), roi = recRoi(rc);
+    const ladder = [1, 2, 3, 4, 5].map(k => { const rc = agreeRec(k), roi = recRoi(rc);
       return `<div class="${S.kf === k ? 'on' : ''}" title="${rc && rc[0] ? `${rc[1]}-${rc[0] - rc[1]}, market ${hit([rc[0], rc[2]])}, ROI on ${rc[4]} priced` : ''}"><small>${k} agree</small><b>${hit(rc)}</b><i class="${cls(roi)}">${roiT(rc)}</i><em>${rc ? rc[0].toLocaleString() : 0}</em></div>`; }).join('');
     const tile = k => { const c = S.c[k], rc = c.side && PSIG.sig[k] ? PSIG.sig[k][c.side === 'O' ? 'o' : 'u'] : null, lv = k === 'model' ? PSIG.level[String(S.lv)] : null, d = recDiff(lv || rc);
       const isCtx = k === 'move' || k === 'opp';
@@ -661,12 +685,12 @@ window.PBX = (() => {
     return `<section class="pbx-card2 pbx-sig">${head}
       <div class="pbx-sv ${S.tier}">
         <div class="h"><b>${T[0]}</b><span>${sw}${mine ? '' : ` · you are viewing the ${side === 'o' ? 'over' : 'under'}`}</span></div>
-        <div class="pbx-mtr" aria-label="${S.kf} of 4 checks agree, ${S.ka} against">${seg.map(z => `<i class="${z}"></i>`).join('')}<span>${S.kf} of 4 agree${S.ka ? ` · ${S.ka} against` : ''}</span></div>
+        <div class="pbx-mtr" aria-label="${S.kf} of ${nC} checks agree, ${S.ka} against">${seg.map(z => `<i class="${z}"></i>`).join('')}<span>${S.kf} of ${nC} agree${S.ka ? ` · ${S.ka} against` : ''}</span></div>
         <p class="hl">Props like this hit <b>${hit(tr)}</b> <span>(market ${tr && tr[0] ? hit([tr[0], tr[2]]) : '-'})</span> · ROI <b class="${cls(recRoi(tr))}">${roiT(tr)}</b></p>
       </div>
       <div class="pbx-lad">${ladder}</div>
-      <div class="pbx-sg">${['model', 'market', 'minutes', 'form', 'matchup', 'opp', 'move'].map(tile).join('')}</div>
-      <p class="note">This season, ${PSIG.n.toLocaleString()} non-held props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. 4 counted checks (market, matchup, minutes, form); shot volume and line move are context only. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
+      <div class="pbx-sg">${['model', 'market', 'minutes', 'form', 'matchup', 'impact', 'opp', 'move'].map(tile).join('')}</div>
+      <p class="note">This season, ${PSIG.n.toLocaleString()} non-held props${PSIG.through ? ` through ${PSIG.through.slice(5).replace('-', '/')}` : ''}. 5 counted checks (market, matchup, minutes, form, granular impact); shot volume and line move are context only. "vs market" is how much more often that side won than the no-vig price expected. ROI is after the book's cut. Forward test from ${SIG_FWD.slice(5).replace('-', '/')}. <a href="#track" data-go="track">Full record</a></p>
     </section>`;
   }
   // Latest settled night: "Yesterday" when it is yesterday in Central, else its date (never mislabel an older night)
@@ -694,15 +718,15 @@ window.PBX = (() => {
     const stats = [...new Set(Object.keys(G.stat || {}).map(k => k.split('|')[1]))].sort((x, y) => sumRec(GS.map(g => G.stat[`${g}|${y}`])).at(0) - sumRec(GS.map(g => G.stat[`${g}|${x}`])).at(0));
     const a3 = Object.entries(G.a3 || {}).sort((x, y) => y[1][0] - x[1][0]), a3t = sumRec(a3.map(z => z[1]));
     const rLbl = G.restated && G.restated.mode === 'gp2_m6' ? 'M6 minutes (80% GP2_soft50 + 20% v3)' : 'capped minutes';
-    el.innerHTML = `<p class="hint tplain">Every prop with 8+ games of history gets one grade (Symmetric Grade v2) from five signed parts for Over (+) or Under (−): matchup (opponent rank vs position, ±2), projection (M6 Props Sim level, ±1..3), minutes (M6 vs last 5, ±1..2), form (L10 hit rate ≥70% / ≤30%, ±1) and context (confirmed starter flip ±1; mid-favorite spread −4.5 to −8.5 → −1). The grade is the size of the total, on the side the points favour. Every prop locks ${lmG} minutes before tip once both starting fives confirm (${fbG} minutes at the latest), and the records count non-held props as the board showed them then: the line, the stored sportsbook price and the grade. The graded side is scored against the no-vig market's chance, and ROI is at that stored price when the graded side is also the model's side. Season ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props). The grade rules were chosen on this season, so these are in-sample. Forward test from ${GR_FWD.slice(5).replace('-', '/')}.</p>
+    el.innerHTML = `<p class="hint tplain">Every prop with 8+ games of history gets one grade (Symmetric Grade v3) from six signed parts for Over (+) or Under (−): matchup (opponent rank vs position, ±2), projection (M6 Props Sim level, ±1..3), minutes (M6 vs last 5, ±1..2), form (L10 hit rate ≥70% / ≤30%, ±1), context (confirmed starter flip ±1; mid-favorite spread −4.5 to −8.5 → −1) and granular impact (active 5-man opponent defense and offense matchup, ±1). The grade is the size of the total, on the side the points favour. Every prop locks ${lmG} minutes before tip once both starting fives confirm (${fbG} minutes at the latest), and the records count non-held props as the board showed them then: the line, the stored sportsbook price and the grade. The graded side is scored against the no-vig market's chance, and ROI is at that stored price when the graded side is also the model's side. Season ${G.first.slice(5).replace('-', '/')} to ${G.through.slice(5).replace('-', '/')} (${G.n.toLocaleString()} props). The grade rules were chosen on this season, so these are in-sample. Forward test from ${GR_FWD.slice(5).replace('-', '/')}.</p>
       <h3 class="sim-h">Forward, from ${GR_FWD.slice(5).replace('-', '/')} (the real test)</h3>
       ${has ? `<div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, fwd(g), {g, fwd: 1}, lastG(g))).join('')}</tbody></table></div>` : '<p class="hint">No settled props since the freeze yet. The first night lands after tonight\'s games settle.</p>'}
       <h3 class="sim-h">By grade, locked ${lmG}–${fbG} min before tip (in-sample)</h3>
       <div class="tablewrap"><table class="ht tsim">${REC_TH_L}<tbody>${GS.map(g => recRow(`${g}<small>${GD[g]}</small>`, G.grade[g], {g}, lastG(g))).join('')}</tbody></table></div>
       <h3 class="sim-h">By side the grade points to</h3>
       ${grid([['o', 'Over'], ['u', 'Under']], gl, (g, s) => G.side[`${g}|${s}`], 'Grade', (g, s) => ({g, side: s}))}
-      <h3 class="sim-h">By how many Signals checks agree with the model (of 4)</h3>
-      ${grid([0, 1, 2, 3, 4].map(k => [k, `${k} agree`]), gl, (g, k) => G.agree[`${g}|${k}`], 'Grade', (g, k) => ({g, k}))}
+      <h3 class="sim-h">By how many Signals checks agree with the model (of 5)</h3>
+      ${grid([0, 1, 2, 3, 4, 5].map(k => [k, `${k} agree`]), gl, (g, k) => G.agree[`${g}|${k}`], 'Grade', (g, k) => ({g, k}))}
       <h3 class="sim-h">A+ and A with exactly 3 agreeing, by stat</h3>
       <div class="tablewrap"><table class="ht tsim">${REC_TH}<tbody>${a3.map(([s, rc]) => recRow(esc(SLABEL[s] || s), rc, {gs: ['A+', 'A'], k: 3, stat: s})).join('')}${recRow('<b>All</b>', a3t, {gs: ['A+', 'A'], k: 3})}</tbody></table></div>
       <h3 class="sim-h">By stat, top three grades</h3>
@@ -1008,9 +1032,9 @@ window.PBX = (() => {
         <div class="sg-pair"><span><i>vs mkt</i><b class="${tone(d)}">${sgnPt(d)}</b></span><span><i>ROI</i><b class="${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</b></span><span><i>Props</i><b>${rc[0].toLocaleString()}</b></span></div>`
         : `<div class="sg-big muted">-</div><div class="sg-sub">No settled props since ${fwd}</div>`}
         <div class="sg-rb"><i>Rebuilt, in-sample</i> ${line(r2)}</div></div>`; };
-    const lad = [0, 1, 2, 3, 4].map(k => { const rc = agreeRec(k, mk, sd, gr, lv), d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null,
+    const lad = [0, 1, 2, 3, 4, 5].map(k => { const rc = agreeRec(k, mk, sd, gr, lv), d = recDiff(rc), roi = recRoi(rc), has = rc && rc[0], hit = has ? rc[1] / rc[0] * 100 : null, mkt = has ? rc[2] / rc[0] * 100 : null,
       X = v => Math.max(0, Math.min(100, (v - 35) / 40 * 100));
-      return `<div class="sg-lr"><span class="sg-lk">${k} of 4 agree</span><span class="sg-trk">${has ? `<i class="sg-fill ${tone(d)}" style="width:${X(hit).toFixed(1)}%"></i><i class="sg-mk" style="left:${X(mkt).toFixed(1)}%" title="Market chance ${mkt.toFixed(1)}%"></i>` : ''}</span>
+      return `<div class="sg-lr"><span class="sg-lk">${k} of 5 agree</span><span class="sg-trk">${has ? `<i class="sg-fill ${tone(d)}" style="width:${X(hit).toFixed(1)}%"></i><i class="sg-mk" style="left:${X(mkt).toFixed(1)}%" title="Market chance ${mkt.toFixed(1)}%"></i>` : ''}</span>
         <span class="sg-lv">${has ? `<b>${hit.toFixed(1)}%</b> <small>${rc[1]}-${rc[0] - rc[1]} · n ${rc[0].toLocaleString()}</small>` : '-'}</span><span class="sg-ld ${tone(d)}">${has ? sgnPt(d) : '-'}</span><span class="sg-lroi ${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</span></div>`; }).join('');
     const heat = (rc) => { if (!rc || !rc[0]) return '<td class="num">-</td><td class="num">-</td><td class="num">-</td>'; const d = recDiff(rc), roi = recRoi(rc), a = Math.min(.34, Math.abs(d) / 14 * .34);
       return `<td class="num">${rc[0].toLocaleString()}</td><td class="num sg-hc" style="background:${d >= 0 ? `rgba(95,207,140,${a})` : `rgba(236,127,127,${a})`}"><b>${pct1(rc[1], rc[0])}%</b> <small class="${tone(d)}">${sgnPt(d)}</small></td><td class="num ${tone(roi)}">${roi == null ? '-' : sgnPt(roi) + '%'}</td>`; };
@@ -1021,7 +1045,7 @@ window.PBX = (() => {
     el.innerHTML = `<div class="sg-bar">${GRL.length ? `<div class="sg-f"><i>Grade</i>${seg('siggr', gr, [['', 'All']].concat(GRL.map(g => [g, g])))}</div>` : ''}${split ? `<div class="sg-f"><i>Market</i>${seg('sigmk', mk, [['', 'All']].concat(mks.map(k => [k, SLABEL[k] || k])))}</div>
         <div class="sg-f"><i>Model side</i>${seg('sigsd', sd, [['', 'Both'], ['o', 'Over'], ['u', 'Under']])}</div>
         <div class="sg-f"><i>Sim level</i>${seg('siglv', lv, [['', 'All'], ['1', 'L1'], ['2', 'L2'], ['3', 'L3'], ['4', 'L4']])}</div>` : ''}</div>
-      <p class="hint tplain sg-note">Showing <b>${esc(scope)}</b>. Every prop gets 4 fixed counted checks (market, matchup, minutes, form; shot volume and line move are context only). The verdict counts how many back the model's side. Records use non-held props on the model's side at the lock (${lmS} min before tip once both starting fives confirm, ${fbS} min at the latest), against the no-vig market's chance and at the stored sportsbook price then. Season ${fmtD(PSIG.first)} to ${fmtD(PSIG.through)}. Forward test from ${fwd}.</p>
+      <p class="hint tplain sg-note">Showing <b>${esc(scope)}</b>. Every prop gets 5 fixed counted checks (market, matchup, minutes, form, granular impact; shot volume and line move are context only). The verdict counts how many back the model's side. Records use non-held props on the model's side at the lock (${lmS} min before tip once both starting fives confirm, ${fbS} min at the latest), against the no-vig market's chance and at the stored sportsbook price then. Season ${fmtD(PSIG.first)} to ${fmtD(PSIG.through)}. Forward test from ${fwd}.</p>
       <h3 class="sim-h">Verdict tiers <small class="sg-hs">forward from ${fwd} (the real test), with the in-sample rebuild beneath</small></h3>
       <div class="sg-tiles">${tiers.map(tile).join('')}</div>
       ${any ? '' : `<p class="hint">No settled props since the freeze for this cut yet. The first night lands after tonight's games settle.</p>`}
@@ -1045,10 +1069,10 @@ window.PBX = (() => {
     const r = x.r, s = r.e.s, side = x.side, sw = side === 'o' ? 'Over' : 'Under', ow = side === 'o' ? 'Under' : 'Over', mine = side === 'o' ? 'O' : 'U', sgv = side === 'o' ? 1 : -1;
     const sg = v => (v > 0 ? '+' : '') + v, tile = (k, lbl, aside, body, cls, title) => `<${k ? `button type="button" data-sum="${k}"` : 'div'} class="pbx-smt${cls ? ' ' + cls : ''}"${title ? ` title="${esc(title)}"` : ''}><small><span>${lbl}</span>${aside || ''}</small>${body}</${k ? 'button' : 'div'}>`;
     const out = [];
-    // grade: the letter and which side its points favour, with its four parts read for the viewed side
+    // grade: the letter and which side its points favour, with its six parts read for the viewed side
     const gr = rowGrade(x);
     if (!gr) out.push(tile('', 'Grade', '<em class="ut">Untested</em>', '<div class="big muted">-</div><p>No model price</p>'));
-    else { const onMine = gr.over === (side === 'o'), parts = [['Matchup', gr.m], ['Projection', gr.pr], ['Minutes', gr.mi], ['Form', gr.fm], ['Context', gr.cx]];
+    else { const onMine = gr.over === (side === 'o'), parts = [['Matchup', gr.m], ['Projection', gr.pr], ['Minutes', gr.mi], ['Form', gr.fm], ['Context', gr.cx], ['Impact', gr.gi || 0]];
       const why = parts.map(([l, v]) => `${l} ${sg(v)}`).join(' · ');
       out.push(tile('', 'Grade', '<em class="ut">Untested</em>', `<div class="big"><span class="pbx-gr ${onMine ? grCls(gr.g) : 'off'}"><b>${gr.g}</b></span><span class="gs">${onMine ? `on the <b>${sw}</b>` : `points favour<br><b class="neg">the ${ow}</b>`}</span></div>
         <div class="pts" aria-hidden="true">${parts.map(([, v]) => `<i class="${v * sgv > 0 ? 'a' : v * sgv < 0 ? 'd' : ''}"></i>`).join('')}</div>`, '',
@@ -1328,7 +1352,23 @@ window.PBX = (() => {
         <div class="pbx-rb">
         ${DS.rtab === 'matchup' ? (oppRows.length ? `<h5>${esc(x.opp)} defense vs ${grpW}</h5><table class="pbx-dt"><thead><tr><th>Stat</th><th>Per game</th><th>Rank</th></tr></thead><tbody>
             ${oppRows.map(([k, v]) => { const gd = oppGood(v[0], side); return `<tr class="${k === s ? 'on' : ''}"><td>${esc(SLABEL[k])}</td><td>${fmt(v[1])}</td><td><span class="pbx-opp ${gd > 0 ? 'h1' : gd < 0 ? 'l1' : ''}">${ord(v[0])}</span></td></tr>`; }).join('')}</tbody></table>
-            <p class="note">This season, ${oppRows[0][1][2]} games. 1st allows the fewest, 30th the most. Green favors the ${side === 'o' ? 'over' : 'under'}.</p>` : '<p class="muted">No position ranks yet.</p>') : ''}
+            <p class="note">This season, ${oppRows[0][1][2]} games. 1st allows the fewest, 30th the most. Green favors the ${side === 'o' ? 'over' : 'under'}.</p>` : '<p class="muted">No position ranks yet.</p>') + (() => {
+              const gi = giForRow(x); if (!gi) return '';
+              const D = gi.env.def, O = gi.env.off, sgv = side === 'o' ? 1 : -1;
+              const rows = [
+                ['Rim contest (FG%)', D.rim_fg, 1], ['Rim deterrence (Frq)', D.rim_freq, 1],
+                ['Def glass (ORB%)', D.orb, 1], ['Forced TOV%', D.tov, s === 'tov' ? 1 : -1],
+                ['Above-break 3 Frq', D.ab3_freq, 1], ['Corner 3 Frq', D.c3_freq, 1],
+              ];
+              if (s === 'reb' || s === 'pra' || s === 'pr' || s === 'ra') rows.push(['Opp Off ORB%', O.orb, -1]);
+              if (s === 'stl' || s === 'sb') rows.push(['Opp Off TOV%', O.tov, 1]);
+              if (s === 'blk' || s === 'sb') rows.push(['Opp Off Rim Frq', O.rim_freq, 1]);
+              const idxPct = gi.idx != null ? gi.idx * 100 : null, gCut = giSigCut(s), idxCls = idxPct == null || gCut == null ? '' : Math.abs(gi.idx) >= gCut ? (gi.idx * sgv > 0 ? 'h1' : 'l1') : '';
+              return `<h5 style="margin-top:14px">${esc(x.opp)} active 5-man impact</h5><table class="pbx-dt"><thead><tr><th>Factor</th><th>Delta</th><th>Lean</th></tr></thead><tbody>
+                ${rows.map(([l, v, dir]) => { const c = Math.abs(v) < 0.25 ? '' : v * dir * sgv > 0 ? 'h1' : 'l1'; return `<tr><td>${l}</td><td>${sgn(v, 2)}%</td><td><span class="pbx-opp ${c}">${Math.abs(v) < 0.25 ? 'Flat' : v * dir > 0 ? 'Over' : 'Under'}</span></td></tr>`; }).join('')}
+                ${idxPct != null ? `<tr class="on"><td><b>${esc(SLABEL[s])} index</b></td><td><b>${sgn(idxPct, 1)}%</b></td><td><span class="pbx-opp ${idxCls}">${idxPct >= 0 ? 'Over' : 'Under'}</span></td></tr>` : ''}
+                </tbody></table><p class="note">5-man minutes-weighted active ${esc(x.opp)} impact (${Math.round(gi.env.cov * 100)}% min cov). Updates live when defenders sit or minutes change.</p>`;
+            })() : ''}
         ${DS.rtab === 'inj' ? (injs.length ? injs.map(([n, t, st]) => `<div class="pbx-inj"><span>${esc(n)} <small>${t}</small></span><b class="${/out|inactive/i.test(st) ? 'neg' : 'warn'}">${esc(st)}</b></div>`).join('') : '<p class="muted">No one listed for either team.</p>') : ''}
         ${DS.rtab === 'game' && g ? `<div class="pbx-gc"><div><small>Tip</small><b>${clock(g.tip)} ${TZL}</b></div><div><small>Spread</small><b>${g.spread != null ? `${g.home} ${sgn(g.spread)}` : '-'}</b></div><div><small>Total</small><b>${g.total ?? '-'}</b></div><div><small>Kalshi, ${g.home} win</small><b>${kw != null ? pc(kw) : '-'}</b></div></div><p class="note">Game lines are context for the prop, not part of its edge.</p>` : ''}
         </div></section>
@@ -1436,7 +1476,7 @@ window.PBX = (() => {
       {id: '3pm_un_a_soft', mkt: 1, side: 'u', lbl: '★ Under · A · Soft matchup', tip: '3PM Under · Grade A or better · soft matchup', f: {grade: 6, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '', oMax: '', oppFav: true, moved: 'any'}},
     ],
     pra: [
-      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 4 signals agree · odds -125 to +125', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
+      {id: 'pra_3ag_even', mkt: 1, lbl: '★ 3+ Sig · -125 to +125', tip: 'PRA either side · 3+ of 5 signals agree · odds -125 to +125', f: {grade: null, sig: 'any', agree: 3, lvl: null, minEdge: null, maxEdge: null, oMin: '-125', oMax: '+125', oppFav: false, moved: 'any'}},
     ],
     ra: [
       {id: 'ra_un_am_pace', mkt: 1, side: 'u', lbl: '★ Under · A- · Slow pace', tip: 'R+A Under · Grade A- or better · opponent L10 pace in the slowest 10 · odds -160 to +115', f: {grade: 5, sig: 'any', agree: null, lvl: null, minEdge: null, maxEdge: null, oMin: '-160', oMax: '+115', oppFav: false, moved: 'any', paceL10: 10}},
@@ -1452,7 +1492,7 @@ window.PBX = (() => {
       {id: 'ra_un_bp_ast', mkt: 1, isNew: 1, side: 'u', lbl: 'R+A Under · B+ · Ast #1-6', tip: 'R+A Under · Grade B+ or better · opponent season assists allowed rank 1 to 6 · odds -160 to +115 · new, untested', f: {grade: 4, astAll: 6, oMin: '-160', oMax: '+115'}},
     ],
     pr: [
-      {id: 'pr_un_3ag', mkt: 1, isNew: 1, side: 'u', lbl: 'P+R Under · 3+ Sig', tip: 'P+R Under · 3+ of 4 signals agree · odds -160 to +115 · new, untested', f: {agree: 3, oMin: '-160', oMax: '+115'}},
+      {id: 'pr_un_3ag', mkt: 1, isNew: 1, side: 'u', lbl: 'P+R Under · 3+ Sig', tip: 'P+R Under · 3+ of 5 signals agree · odds -160 to +115 · new, untested', f: {agree: 3, oMin: '-160', oMax: '+115'}},
     ],
   };
   // every preset sets every preset key (a key it leaves out is the default), and knows its market
@@ -1662,7 +1702,7 @@ window.PBX = (() => {
     spark(x){ const s = x.r.e.s, v = xpGames(x.r, 'L10').slice(0, 10).reverse().map(g => gval(g, s)); if (!v.length) return none('No games logged yet');
       const top = Math.max(x.r.line * 1.2, 1, ...v), h = hits(x).L10;
       return `<span class="sp" role="img" aria-label="Last ${v.length} games, ${h ? h.h : 0} hit">${v.map(n => `<i class="${(x.side === 'o' ? n > x.r.line : n < x.r.line) ? 'h' : ''}" style="height:${Math.max(3, Math.round(n / top * 20))}px"></i>`).join('')}</span>`; },
-    sig: x => { const g = onModel(x); return g ? `<span class="pp ${g.tier}" role="img" aria-label="${g.kf} of 4 checks agree" title="${TIER[g.tier][0]}: ${g.kf} of 4 checks agree${g.ka ? `, ${g.ka} against` : ''}">${[1, 2, 3, 4].map(k => `<i${k <= g.kf ? ' class="f"' : ''}></i>`).join('')}</span>` : none(offModel(x)); },
+    sig: x => { const g = onModel(x); return g ? `<span class="pp ${g.tier}" role="img" aria-label="${g.kf} of 5 checks agree" title="${TIER[g.tier][0]}: ${g.kf} of 5 checks agree${g.ka ? `, ${g.ka} against` : ''}">${[1, 2, 3, 4, 5].map(k => `<i${k <= g.kf ? ' class="f"' : ''}></i>`).join('')}</span>` : none(offModel(x)); },
     grade: x => { const g = onGrade(x), n = rowGrade(x); return g ? tag(/^A/.test(g.g) ? 'g' : '', g.g, gradeTip(x, g)) : none(n ? `The grade favours the ${n.over ? 'over' : 'under'}` : 'Needs a model price and 8+ games of history'); },
     lvl: x => { const g = onModel(x); return g ? tag('s', 'L' + g.lv, `Props Sim level ${g.lv} of 4`) : none(offModel(x)); },
     opp: x => { const k = x.orank; if (!k) return none(); const gd = oppGood(k[0], x.side);

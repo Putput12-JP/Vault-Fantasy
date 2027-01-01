@@ -1,0 +1,260 @@
+{
+  "generated": "2027-01-01T14:40:31Z",
+  "enabled": true,
+  "clip": [
+    0.85,
+    1.15
+  ],
+  "fit_season": 2025,
+  "test_season": 2026,
+  "method": "Zero-leakage prior granular impact x active opponent rotation EWMA minutes; slope fit on 2024-25 residuals, validated OOS on 2025-26 against random-opponent placebo control.",
+  "kill_switch": "Set enabled to false to turn off granular impact projection adjustments immediately.",
+  "stats": {
+    "pts": {
+      "beta": 0.4876,
+      "fit_beta": 0.905,
+      "fit_t": 9.56,
+      "sd_fit": 0.0298,
+      "idx_sd": 0.0411,
+      "keep": true,
+      "oos_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 5.3729,
+        "rmse1": 5.3681,
+        "rmse_gain_pct": 0.088,
+        "t": 2.5,
+        "idx_sd": 0.0411
+      },
+      "ctrl_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 5.3729,
+        "rmse1": 5.3841,
+        "rmse_gain_pct": -0.208,
+        "t": -4.86,
+        "idx_sd": 0.0409
+      }
+    },
+    "reb": {
+      "beta": 0.2835,
+      "fit_beta": 0.3658,
+      "fit_t": 7.46,
+      "sd_fit": 0.0685,
+      "idx_sd": 0.0651,
+      "keep": true,
+      "oos_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 2.245,
+        "rmse1": 2.2386,
+        "rmse_gain_pct": 0.287,
+        "t": 6.82,
+        "idx_sd": 0.0651
+      },
+      "ctrl_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 2.245,
+        "rmse1": 2.2451,
+        "rmse_gain_pct": -0.004,
+        "t": -0.1,
+        "idx_sd": 0.0657
+      }
+    },
+    "ast": {
+      "beta": 0.7753,
+      "fit_beta": 1.1937,
+      "fit_t": 8.8,
+      "sd_fit": 0.0335,
+      "idx_sd": 0.0382,
+      "keep": true,
+      "oos_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 1.7813,
+        "rmse1": 1.778,
+        "rmse_gain_pct": 0.188,
+        "t": 3.55,
+        "idx_sd": 0.0382
+      },
+      "ctrl_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 1.7813,
+        "rmse1": 1.7853,
+        "rmse_gain_pct": -0.224,
+        "t": -4.24,
+        "idx_sd": 0.0378
+      }
+    },
+    "3pm": {
+      "beta": 0.2339,
+      "fit_beta": 0.2876,
+      "fit_t": 2.84,
+      "sd_fit": 0.059,
+      "idx_sd": 0.0477,
+      "keep": true,
+      "oos_2026": {
+        "n": 20128,
+        "games": 1232,
+        "rmse0": 1.2823,
+        "rmse1": 1.282,
+        "rmse_gain_pct": 0.023,
+        "t": 1.69,
+        "idx_sd": 0.0477
+      },
+      "ctrl_2026": {
+        "n": 20128,
+        "games": 1232,
+        "rmse0": 1.2823,
+        "rmse1": 1.2825,
+        "rmse_gain_pct": -0.013,
+        "t": -0.95,
+        "idx_sd": 0.0478
+      }
+    },
+    "stl": {
+      "beta": 0.4521,
+      "fit_beta": 0.5426,
+      "fit_t": 5.97,
+      "sd_fit": 0.0818,
+      "idx_sd": 0.0716,
+      "keep": true,
+      "oos_2026": {
+        "n": 21797,
+        "games": 1232,
+        "rmse0": 0.9604,
+        "rmse1": 0.9584,
+        "rmse_gain_pct": 0.215,
+        "t": 7.42,
+        "idx_sd": 0.0716
+      },
+      "ctrl_2026": {
+        "n": 21797,
+        "games": 1232,
+        "rmse0": 0.9604,
+        "rmse1": 0.9609,
+        "rmse_gain_pct": -0.049,
+        "t": -1.73,
+        "idx_sd": 0.0711
+      }
+    },
+    "blk": {
+      "beta": 0.3751,
+      "fit_beta": 0.5643,
+      "fit_t": 4.22,
+      "sd_fit": 0.0888,
+      "idx_sd": 0.0946,
+      "keep": true,
+      "oos_2026": {
+        "n": 21441,
+        "games": 1232,
+        "rmse0": 0.7511,
+        "rmse1": 0.7503,
+        "rmse_gain_pct": 0.105,
+        "t": 2.76,
+        "idx_sd": 0.0946
+      },
+      "ctrl_2026": {
+        "n": 21441,
+        "games": 1232,
+        "rmse0": 0.7511,
+        "rmse1": 0.7514,
+        "rmse_gain_pct": -0.042,
+        "t": -1.07,
+        "idx_sd": 0.095
+      }
+    },
+    "tov": {
+      "beta": 0.579,
+      "fit_beta": 0.7161,
+      "fit_t": 9.65,
+      "sd_fit": 0.0845,
+      "idx_sd": 0.0775,
+      "keep": true,
+      "oos_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 1.2089,
+        "rmse1": 1.2056,
+        "rmse_gain_pct": 0.266,
+        "t": 4.98,
+        "idx_sd": 0.0775
+      },
+      "ctrl_2026": {
+        "n": 21798,
+        "games": 1232,
+        "rmse0": 1.2089,
+        "rmse1": 1.2112,
+        "rmse_gain_pct": -0.191,
+        "t": -3.7,
+        "idx_sd": 0.0771
+      }
+    }
+  },
+  "sig_cuts": {
+    "pts": 0.0329,
+    "reb": 0.0521,
+    "ast": 0.0306,
+    "3pm": 0.0382,
+    "stl": 0.0573,
+    "blk": 0.0757,
+    "tov": 0.062,
+    "pra": 0.0328,
+    "pr": 0.0361,
+    "pa": 0.027,
+    "ra": 0.0351,
+    "sb": 0.0565
+  },
+  "grade_cuts": {
+    "pts": [
+      0.0329,
+      0.0658
+    ],
+    "reb": [
+      0.0521,
+      0.1042
+    ],
+    "ast": [
+      0.0306,
+      0.0611
+    ],
+    "3pm": [
+      0.0382,
+      0.0763
+    ],
+    "stl": [
+      0.0573,
+      0.1146
+    ],
+    "blk": [
+      0.0757,
+      0.1514
+    ],
+    "tov": [
+      0.062,
+      0.124
+    ],
+    "pra": [
+      0.0328,
+      0.0656
+    ],
+    "pr": [
+      0.0361,
+      0.0722
+    ],
+    "pa": [
+      0.027,
+      0.054
+    ],
+    "ra": [
+      0.0351,
+      0.0702
+    ],
+    "sb": [
+      0.0565,
+      0.113
+    ]
+  }
+}

@@ -40,6 +40,7 @@ from collections import defaultdict
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_prop_signals as S
+import granular_props as GP
 import pricing as PX
 
 OUT = os.path.join(S.DATA, 'prop_grades.json')
@@ -53,7 +54,7 @@ FORM_HI, FORM_LO = 0.7, 0.3
 FAV_LO, FAV_HI = -8.5, -4.5
 FLIP_ST_LO, FLIP_ST_HI = 0.35, 0.65
 START_I = 21                                # gamelogs.json column 21: 1 if started, 0 if bench
-SIG_FWD = '2026-12-10'                      # the Signals forward-test freeze: must match SIG_FWD in ui/props_board.js (the page ignores the grade filter if they differ)
+SIG_FWD = '2027-01-01'                      # the Signals & Grade v3 forward-test freeze (incl. granular impact): must match SIG_FWD in ui/props_board.js
 # #propboard quick-filter presets. Every preset clears a 65%+ season win rate AND beats the no-vig market with positive ROI across both halves
 # and all three thirds of the season under the Hybrid T-15 -> T-10 lock.
 # Forward tests: pra_3ag_even froze 12/13, 3pm_un_a_soft froze 12/14, line_val_bp froze 12/16, and the four presets added 12/16 evening
@@ -92,7 +93,7 @@ PRESET_DEFS = (
 #   start_max  highest share of his last 10 games he started (10+ games)
 #   mpg_max    highest minutes a game this season (5+ games)
 #   grade      minimum Symmetric Grade v2 points on this side (4 = B+)
-#   agree      minimum signals agreeing with the model on this side (of 4)
+#   agree      minimum signals agreeing with the model on this side (of 5)
 #   ast_all    opponent season assists-allowed rank aligned in the top N for the side (1..N for Under, 31-N..30 for Over; PIT)
 #   odds       inclusive American odds range at the stored sportsbook price
 NEW_PRESET_FWD = '2026-12-23'
@@ -133,15 +134,16 @@ def starter_flip(starter, prev):
     return 0
 
 
-def points(rank, p, mins_delta, form_hr, start_flip=0, team_spread=None):
-    """(matchup, projection, minutes, form, context, total): signed, positive = Over (Symmetric Grade v2)."""
+def points(rank, p, mins_delta, form_hr, start_flip=0, team_spread=None, gi_pts=0):
+    """(matchup, projection, minutes, form, context, impact, total): signed, positive = Over (Symmetric Grade v3)."""
     m = 0 if rank is None else 2 if rank >= 26 else 1 if rank >= 21 else -2 if rank <= 5 else -1 if rank <= 10 else 0
     pr = LEVEL_PTS[S.level(p)] * (1 if p > 0.5 else -1)
     mi = 0 if mins_delta is None else 2 if mins_delta >= 5 else 1 if mins_delta >= 2 else -2 if mins_delta <= -5 else -1 if mins_delta <= -2 else 0
     fm = 0 if form_hr is None else 1 if form_hr >= FORM_HI else -1 if form_hr <= FORM_LO else 0
     fv = -1 if team_spread is not None and FAV_LO <= team_spread <= FAV_HI else 0
     cx = int(start_flip) + fv
-    return m, pr, mi, fm, cx, m + pr + mi + fm + cx
+    gi = int(gi_pts)
+    return m, pr, mi, fm, cx, gi, m + pr + mi + fm + cx + gi
 
 
 def load_spreads():
@@ -267,7 +269,7 @@ def with_use(ev, row, day, logs):
     return ev
 
 
-def grade_eval(row, day, games, logs, spreads, min_prev=8):
+def grade_eval(row, day, games, logs, spreads, min_prev=8, opp_outs=None):
     """The grade and Signals of one lean row (no outcome used). None when the player has fewer than min_prev prior games."""
     pid, s_, team = row['pid'], row['stat'], row['team']
     prev = logs.before(pid, day)
@@ -285,18 +287,21 @@ def grade_eval(row, day, games, logs, spreads, min_prev=8):
     sf = starter_flip(row.get('starter'), prev)
     home_sp = spreads.get(str(row['game']))
     team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
-    *_, total = points(rank, row['p'], md, form_hr, sf, team_sp)
+    g_idx = logs.granular_idx(pid, opp, s_, day=day, opp_outs=opp_outs) if hasattr(logs, 'granular_idx') and opp else None
+    gi_pts = GP.granular_grade_pts(s_, g_idx)
+    *_, total = points(rank, row['p'], md, form_hr, sf, team_sp, gi_pts=gi_pts)
     if total == 0:
         gr, over_side = 'D', row['p'] > 0.5
     else:
         gr, over_side = grade_of(total), total > 0
     row['_day'] = day
-    sg = S.signals(row, None, logs, opp, None)
+    sg = S.signals(row, None, logs, opp, None, opp_outs=opp_outs)
     ms = sg['model']
     kf = sum(sg[c] == ms for c in S.COUNTED)
     ka = sum(sg[c] is not None and sg[c] != ms for c in S.COUNTED)
     lv_i = S.level(row['p'])
-    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka), 'rank': rank, 'opp': opp}
+    return {'gr': gr, 'over_side': over_side, 'total': total, 'ms': ms, 'kf': kf, 'ka': ka, 'lv': lv_i, 'tier': S.tier_of(lv_i, kf, ka),
+            'rank': rank, 'opp': opp, 'gi': gi_pts, 'g_idx': g_idx}
 
 
 def side_metrics(row, ev, day_s=None, first_line=None, pit_doc=None):

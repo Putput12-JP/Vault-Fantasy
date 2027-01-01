@@ -4927,12 +4927,14 @@ const GATE_LABEL = {go: 'GO', watch: 'WATCH', 'no-go': 'NO-GO'};
 
 // Prop model v2 in the page: the Minutes Lab projection (minutes x rate, usage cascade) is v1's base; the stacker
 // adds what the box score alone misses, each term in stat units, weights fit on 2024-25 (build_prop_model_v2.py).
-const PARTS = ['opp', 'pace', 'market', 'shooting', 'season', 'home', 'b2b', 'matchup'];
+const PARTS = ['opp', 'pace', 'market', 'shooting', 'season', 'home', 'b2b', 'matchup', 'granular'];
 const PART_LABEL = {base: 'Minutes × rate', opp: 'Opponent defense', pace: 'Pace', market: 'Game total', shooting: 'Shooting volume',
-                    season: 'Season form', home: 'Home / road', b2b: 'Back-to-back', matchup: 'Shot matchup', bias: 'Calibration'};
+                    season: 'Season form', home: 'Home / road', b2b: 'Back-to-back', matchup: 'Shot matchup', granular: 'Granular impact', bias: 'Calibration'};
 // Shot-diet matchup term (docs/matchup-live.md; scripts/pricing.py matchup_idx / matchup_term are the same arithmetic, check_matchup_js_parity.py proves it).
 const MT = /*MATCHUP*/null;
 const TA = /*TEAMALLOW*/null;                           // team allowance for points and rebounds (build_team_allowance.py)
+const GIMP = /*GRANULAR*/null;                          // factorized 10-man player impact (build_granular_impact.py)
+const GTERMS = /*GTERMS*/null;                          // OOS-calibrated per-stat granular slopes (build_granular_terms.py)
 // MATCHUP-IDX-START
 function matchupIdx(dd, mt, pid, opp, s){
   if (!dd || !mt || !mt.enabled || !mt.stats || !mt.stats[s] || !opp || (s !== '3pm' && s !== 'ast')) return null;
@@ -4966,11 +4968,135 @@ function matchupTerm(pid, opp, s, mu){
   return mu * (Math.min(c[1], Math.max(c[0], 1 + x)) - 1);
 }
 // MATCHUP-IDX-END
-function v2Terms(pl, s, mu, min, g, state){
-  const zero = {opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
+// GRANULAR-IDX-START
+const GI_DEF_KEYS = ['rim_fg', 'orb', 'rim_freq', 'ab3_freq', 'c3_freq', 'tov', 'smid_fg', 'lmid_fg', 'ft_trip_freq'];
+const GI_OFF_KEYS = ['rim_fg', 'orb', 'rim_freq', 'ab3_freq', 'c3_freq', 'tov'];
+const GI_COMBO = {pra: ['pts', 'reb', 'ast'], pr: ['pts', 'reb'], pa: ['pts', 'ast'], ra: ['reb', 'ast'], sb: ['stl', 'blk']};
+const GI_DEF_LB = {rim_fg: 61.82, orb: 30.19, rim_freq: 26.70, ab3_freq: 24.39, c3_freq: 8.26, tov: 13.70, smid_fg: 43.15, lmid_fg: 40.63, ft_trip_freq: 8.76};
+const GI_LG_SHOT = [0.34, 0.27, 0.10, 0.29];
+const GI_LG_AST = [0.35, 0.15, 0.08, 0.16, 0.26];
+function oppGiEnv(gi, oppMins){
+  if (!gi || !gi.p || !oppMins) return null;
+  let tot = 0, cov = 0;
+  const ds = {}, os = {};
+  for (const k of GI_DEF_KEYS) ds[k] = 0;
+  for (const k of GI_OFF_KEYS) os[k] = 0;
+  for (const [pid, m] of Object.entries(oppMins)){
+    const mf = +m;
+    if (!(mf > 0)) continue;
+    tot += mf;
+    const rec = gi.p[String(pid)];
+    if (rec){
+      cov += mf;
+      for (let i = 0; i < GI_DEF_KEYS.length; i++) ds[GI_DEF_KEYS[i]] += mf * (rec.d[i] || 0);
+      for (let i = 0; i < GI_OFF_KEYS.length; i++) os[GI_OFF_KEYS[i]] += mf * (rec.o[i] || 0);
+    }
+  }
+  if (tot < 120 || cov / tot < 0.50) return null;
+  const sc = 5 / tot, def = {}, off = {}, emD = gi.em && gi.em.d, emO = gi.em && gi.em.o;
+  for (let i = 0; i < GI_DEF_KEYS.length; i++){ const k = GI_DEF_KEYS[i]; def[k] = ds[k] * sc - (emD ? (emD[i] || 0) : 0); }
+  for (let i = 0; i < GI_OFF_KEYS.length; i++){ const k = GI_OFF_KEYS[i]; off[k] = os[k] * sc - (emO ? (emO[i] || 0) : 0); }
+  return {def, off, cov: cov / tot, tot_min: tot};
+}
+function giSingleIdx(s, env, dp, lb){
+  if (!env) return null;
+  const L = lb || GI_DEF_LB, D = env.def, O = env.off;
+  const dRimFg = D.rim_fg / L.rim_fg, dRimFr = D.rim_freq / L.rim_freq;
+  const dSmidFg = D.smid_fg / L.smid_fg, dLmidFg = D.lmid_fg / L.lmid_fg;
+  const dC3Fr = D.c3_freq / L.c3_freq, dAb3Fr = D.ab3_freq / L.ab3_freq;
+  const dFtFr = D.ft_trip_freq / L.ft_trip_freq, dTov = D.tov / L.tov, dOrb = D.orb / L.orb;
+  const oOrb = O.orb / L.orb, oTov = O.tov / L.tov, oRimFr = O.rim_freq / L.rim_freq, oRimFg = O.rim_fg / L.rim_fg;
+  if (s === 'pts'){
+    let [wRim, wMid, wC3, wAb3] = GI_LG_SHOT;
+    if (dp && dp.zone){
+      const fga = +(dp.fga || 0), w = Math.min(1, fga / 150), z = dp.zone;
+      const pRim = +(z.ra || 0) + 0.5 * +(z.paint || 0), pMid = 0.5 * +(z.paint || 0) + +(z.mid || 0);
+      const pC3 = +(z.c3 || 0), pAb3 = +(z.ab3 || 0), st = pRim + pMid + pC3 + pAb3;
+      if (st > 0.05){
+        wRim = w * (pRim / st) + (1 - w) * GI_LG_SHOT[0];
+        wMid = w * (pMid / st) + (1 - w) * GI_LG_SHOT[1];
+        wC3  = w * (pC3 / st)  + (1 - w) * GI_LG_SHOT[2];
+        wAb3 = w * (pAb3 / st) + (1 - w) * GI_LG_SHOT[3];
+      }
+    }
+    return wRim * (dRimFg + dRimFr) + wMid * (0.5 * (dSmidFg + dLmidFg)) + wC3 * dC3Fr + wAb3 * dAb3Fr + 0.10 * dFtFr - 0.15 * dTov;
+  }
+  if (s === '3pm'){
+    let sC3 = 0.25, sAb3 = 0.75;
+    if (dp && dp.zone){
+      const z = dp.zone, fga = +(dp.fga || 0), pC3 = +(z.c3 || 0), pAb3 = +(z.ab3 || 0), s3 = pC3 + pAb3;
+      if (fga > 0 && s3 > 0.05){
+        const n3 = fga * s3, w = n3 / (n3 + 50);
+        sC3 = w * (pC3 / s3) + (1 - w) * 0.25;
+        sAb3 = 1 - sC3;
+      }
+    }
+    return sC3 * dC3Fr + sAb3 * dAb3Fr;
+  }
+  if (s === 'reb') return 0.35 * dOrb - 0.65 * oOrb - 0.25 * oRimFg;
+  if (s === 'ast'){
+    let [aRim, aSmid, aLmid, aC3, aArc3] = GI_LG_AST;
+    if (dp && dp.ast_share){
+      const nAst = +(dp.ast || 0);
+      if (nAst > 0){
+        const w = nAst / (nAst + 40), sh = dp.ast_share;
+        aRim  = w * +(sh.rim || 0)  + (1 - w) * GI_LG_AST[0];
+        aSmid = w * +(sh.smid || 0) + (1 - w) * GI_LG_AST[1];
+        aLmid = w * +(sh.lmid || 0) + (1 - w) * GI_LG_AST[2];
+        aC3   = w * +(sh.c3 || 0)   + (1 - w) * GI_LG_AST[3];
+        aArc3 = w * +(sh.arc3 || 0) + (1 - w) * GI_LG_AST[4];
+      }
+    }
+    return aRim * (dRimFg + dRimFr) + aSmid * dSmidFg + aLmid * dLmidFg + aC3 * dC3Fr + aArc3 * dAb3Fr - 0.20 * dTov;
+  }
+  if (s === 'tov') return dTov;
+  if (s === 'stl') return oTov;
+  if (s === 'blk') return oRimFr;
+  return null;
+}
+function granularIdx(gi, dd, pid, s, env, rate){
+  if (!gi || !env) return null;
+  const dp = dd && dd.players ? dd.players[String(pid)] : null;
+  const lb = gi.lb || GI_DEF_LB;
+  if (GI_COMBO[s]){
+    const parts = GI_COMBO[s], vals = [], wts = [];
+    for (const c of parts){
+      const v = giSingleIdx(c, env, dp, lb);
+      if (v == null) return null;
+      vals.push(v);
+      wts.push(rate && rate[c] != null ? +rate[c] : 1);
+    }
+    let tot = wts.reduce((a, b) => a + b, 0);
+    if (!(tot > 0)){ for (let i = 0; i < wts.length; i++) wts[i] = 1; tot = parts.length; }
+    return vals.reduce((a, v, i) => a + v * wts[i], 0) / tot;
+  }
+  return giSingleIdx(s, env, dp, lb);
+}
+function granularTerm(gi, dd, gt, pid, s, mu, env, rate){
+  if (typeof PS !== 'undefined' && PS.mode === 'example') return 0;
+  if (!gi || !gt || !gt.enabled || !env || !(mu > 0)) return 0;
+  const cfg = gt.stats && gt.stats[s];
+  if (!cfg || !cfg.beta) return 0;
+  const idx = granularIdx(gi, dd, pid, s, env, rate);
+  if (idx == null) return 0;
+  const c = gt.clip || [0.85, 1.15];
+  return mu * (Math.min(c[1], Math.max(c[0], 1 + cfg.beta * idx)) - 1);
+}
+// GRANULAR-IDX-END
+function oppEnvFor(opp, cache){
+  if (!opp || !GIMP || !D || !D.teams || !D.teams[opp]) return null;
+  const k = '__gi_' + opp;
+  if (cache && k in cache) return cache[k];
+  const env = oppGiEnv(GIMP, propMins(opp));
+  if (cache) cache[k] = env;
+  return env;
+}
+function v2Terms(pl, s, mu, min, g, state, oppEnv){
+  const zero = {opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0, granular: 0};
   if (!PR.stacker || !state || !g || !(min > 0)) return zero;
   const team = pl.t, opp = team === g.home ? g.away : team === g.away ? g.home : null;
-  if (!PR.stacker[s]) return {...zero, matchup: matchupTerm(pl.p.id, opp, s, mu)};     // stats with no stacker (the extra markets): only the matchup term (scripts/pricing.py v2_terms)
+  const gt = granularTerm(GIMP, DD, GTERMS, pl.p.id, s, mu, oppEnv, pl.p.rate);
+  if (!PR.stacker[s]) return {...zero, matchup: matchupTerm(pl.p.id, opp, s, mu), granular: gt};     // stats with no stacker (the extra markets): matchup + granular terms
   const T = state.teams[team], O = opp && state.teams[opp], P = state.players[pl.p.id] || {};
   const home = team === g.home ? 1 : 0;
   const b2b = T && T.last && g.tip - T.last < 30 * 3600 ? 1 : 0;
@@ -4983,7 +5109,7 @@ function v2Terms(pl, s, mu, min, g, state){
   const z = P.szn, season = z && z.season === state.season && z.M > 0 ? min * ((z.S[s] + 200 * rate) / (z.M + 200) - rate) : 0;
   const f = [mu * (oppF - 1), mu * (pace - 1), mu * (mkt - 1), struct, season, mu * (home - .5), mu * b2b, mu, 1];
   const b = PR.stacker[s], c = f.map((x, i) => x * b[i]);
-  return {opp: c[0], pace: c[1], market: c[2], shooting: c[3], season: c[4], home: c[5], b2b: c[6], bias: c[7] + c[8], matchup: matchupTerm(pl.p.id, opp, s, mu)};
+  return {opp: c[0], pace: c[1], market: c[2], shooting: c[3], season: c[4], home: c[5], b2b: c[6], bias: c[7] + c[8], matchup: matchupTerm(pl.p.id, opp, s, mu), granular: gt};
 }
 // Tonight's minutes and base projection, exactly as the backtest ran them (scripts/pricing.py game_minutes;
 // check_minutes_parity.py proves the Python matches the backtest): minutes model v2 on the model's own state
@@ -5223,11 +5349,13 @@ function muFor(pid, stat, cache, g, bteam){
       const pl = {t: team0, p: {id: pid, grp: G.pos, rate: G.rate, min0: G.base}};
       const parts = COMBO[stat] || [stat];
       if (noRate(G.rate, parts)) return {mu: null, min: G.min, min0: G.base, team: team0, build: null, extra: null, v2: false, src: G.mine ? 'yours' : G.lab ? 'lab' : 'model'};
-      const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
+      const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0, granular: 0};
+      const opp0 = g ? (team0 === g.home ? g.away : team0 === g.away ? g.home : null) : null;
+      const oppEnv = typeof oppEnvFor === 'function' ? oppEnvFor(opp0, cache) : null;
       let mu = 0;
       const cut = G.min > 0 && G.min_pool != null && PROP_MIN_MODE === 'cap' ? Math.max(0, G.min_pool - G.min) / G.min : 0;      // pricing.py STRETCH_B: active only in 'cap' rollback mode
       for (const s of parts){
-        const t = v2Terms(pl, s, G.mu[s], G.min, g, state0);
+        const t = v2Terms(pl, s, G.mu[s], G.min, g, state0, oppEnv);
         build.base += G.mu[s];
         for (const k in t) build[k] += t[k];
         const full = G.mu[s] + Object.values(t).reduce((a, v) => a + v, 0);
@@ -5250,10 +5378,12 @@ function muFor(pid, stat, cache, g, bteam){
   }
   const parts = COMBO[stat] || [stat];
   if (noRate(pl.p.rate, parts) || noRate(x, parts)) return {mu: null, min, min0: pl.p.min0, team: pl.t, build: null, extra: null, v2: false, src: 'lab'};
-  const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0};
+  const build = {base: 0, opp: 0, pace: 0, market: 0, shooting: 0, season: 0, home: 0, b2b: 0, bias: 0, matchup: 0, granular: 0};
+  const opp1 = g ? (pl.t === g.home ? g.away : pl.t === g.away ? g.home : null) : null;
+  const oppEnv1 = typeof oppEnvFor === 'function' ? oppEnvFor(opp1, cache) : null;
   let mu = 0;
   for (const s of parts){
-    const t = v2Terms(pl, s, x[s], min, g, state);
+    const t = v2Terms(pl, s, x[s], min, g, state, oppEnv1);
     const adj = Object.values(t).reduce((a, v) => a + v, 0);
     const ms = Math.max(0, x[s] + adj);
     build.base += x[s];

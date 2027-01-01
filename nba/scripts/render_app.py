@@ -213,6 +213,16 @@ def cladder():
         return None
     return {'cuts': CL.CUTS, 'w': list(CL.COMB_W), 'b': CL.COMB_B, 'c': CL.COMB_C, 'phi': CL.MIN_PHI, 'q': q}
 
+def slim_granular():
+    """Compact granular_impact.json for the page (~120 KB vs 552 KB); None when missing."""
+    try:
+        sys.path.insert(0, HERE)
+        import granular_props as GP
+        return GP.slim_gi(GP.load_gi())
+    except Exception:
+        return None
+
+
 LAZY = {'logs': 'gamelogs.json', 'state': 'model_state_page.json', 'health': 'data_health.json'}   # key on window.__LZ -> file in nba/data
 
 
@@ -263,6 +273,8 @@ def render(full=False):
                .replace('/*MATCHUPS*/null', json.dumps(load('matchups.json'), separators=(',', ':')))
                .replace('/*DIETDEF*/null', json.dumps(load('diet_defense.json'), separators=(',', ':')))
                .replace('/*MATCHUP*/null', json.dumps(load('matchup_terms.json'), separators=(',', ':')))
+               .replace('/*GRANULAR*/null', json.dumps(slim_granular(), separators=(',', ':')))
+               .replace('/*GTERMS*/null', json.dumps(load('granular_terms.json'), separators=(',', ':')))
                .replace('/*TEAMALLOW*/null', json.dumps(load('team_allowance.json'), separators=(',', ':')))
                .replace('/*TEAMRANKS*/null', json.dumps(load('team_ranks.json'), separators=(',', ':')))
                .replace('/*COPULA*/null', json.dumps(copula(), separators=(',', ':')))
