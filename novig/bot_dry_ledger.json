@@ -1,7 +1,7 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798768546,
+ "last_run": 1798768777,
  "last_skips": [
   {
    "action": "skip",
@@ -18,7 +18,7 @@
    "start": 1798768800,
    "team": "PHX",
    "trigger": "preset7",
-   "why": "0 matching markets"
+   "why": "outside the time window (0 min to start)"
   }
  ],
  "rows": {
@@ -4497,14 +4497,15 @@
   },
   "p|1798768800|nba:5203685|pra|17.5|under": {
    "first_t": 1798768024,
-   "last_t": 1798768542,
+   "last_t": 1798768773,
    "line": 17.5,
    "mkt": "pra",
    "name": "Khaman Maluach",
    "side": "under",
    "start": 1798768800,
    "whys": [
-    "0 matching markets"
+    "0 matching markets",
+    "outside the time window"
    ]
   }
  },
