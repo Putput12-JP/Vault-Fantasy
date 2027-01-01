@@ -16907,23 +16907,40 @@ async function nplLoadBot(){
     if (!saved && NPLB.st.unit_usd > 0) NPL.unit = NPLB.st.unit_usd;
   } catch (e) { NPLB.st = null; }
   await nvLoadBot();
-  if (view === 'plays'){ renderPlays(); NPLB.timer = setTimeout(nplLoadBot, 60000); }
+  if (view === 'plays'){ renderPlays(); clearTimeout(NPLB.timer); NPLB.timer = setTimeout(nplLoadBot, 90000); }   // 90 s is 40 reads an hour, under GitHub's 60
 }
 // The Novig bot's local status (python3 -m scripts.novig_bot serve, read only, 127.0.0.1:8766). Same rules as the Polymarket bot above: it answers only
 // vaultfantasy.com and local dev sites, and no key, key id, signature or raw response ever comes back. This page never asks for, stores or sends a key.
 // ── Novig bot monitor: the recorder's own live record (novig/bot_live_ledger.json on nba-data, public), so it reads from any device with no local bot.
 // It holds every live order the recorder sent (price, size, Novig's answer, fill, result) and the bot wallet as of the last live pass. No key is in it.
-const NVL = {d: null, w: null, t: 0};
+const NVL = {d: null, w: null, t: 0, api: 0, hold: 0};
+// GitHub's raw file host keeps each copy for up to 5 minutes and ignores ?t= and no-cache, so a new buy showed up minutes late. GitHub's API is at most about a minute
+// behind, but allows 60 reads an hour without a login. So the order record is read from both and the newest pass wins; a refused or used-up API leaves the raw copy.
+const nvHidden = () => typeof document !== 'undefined' && document.hidden;
+const nvApiDue = () => !nvHidden() && Date.now() - NVL.api >= 60000 && Date.now() >= NVL.hold;
+async function nvApiLedger(repo, br){
+  NVL.api = Date.now();
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 6000);
+  try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/novig/bot_live_ledger.json?ref=${br}`, {cache: 'no-store', credentials: 'omit', headers: {Accept: 'application/vnd.github.raw+json'}, signal: ac.signal});
+    const left = r.headers.get('x-ratelimit-remaining'), reset = +r.headers.get('x-ratelimit-reset') * 1000;
+    if (r.status === 403 || r.status === 429 || (left != null && +left <= 5)) NVL.hold = reset > Date.now() ? reset : Date.now() + 15 * 60000;   // leave a few reads for the other pages
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; } finally { clearTimeout(t); }
+}
+// Newest pass wins, and a tie goes to the later entry: raw, what the page already has, then the API. An old cached copy can never take a bet back off the page.
+const nvNewest = ds => ds.filter(d => d && d.rows).reduce((a, d) => !a || (d.last_run || 0) >= (a.last_run || 0) ? d : a, null);
 async function nvLoadLive(){
-  if (NVL.d && Date.now() - NVL.t < 60000) return;
+  const due = nvApiDue();
+  if (NVL.d && Date.now() - NVL.t < 60000 && !due) return;
   try {
     const repo = (typeof H0 !== 'undefined' && H0 && H0.repo) || 'Putput12-JP/Vault-Fantasy', br = (typeof H0 !== 'undefined' && H0 && H0.branch) || 'nba-data';
     // wallet.json: the balance the recorder reads about every 15 minutes, with a short history. The ledger only has one as of the last lock.
     const get = f => fetch(`https://raw.githubusercontent.com/${repo}/${br}/novig/${f}?t=${Math.floor(Date.now() / 60000)}`, {cache: 'no-store'}).then(r => r.ok ? r.json() : null).catch(() => null);
-    const [d, w] = await Promise.all([get('bot_live_ledger.json'), get('wallet.json')]);
-    if (d) NVL.d = d;
-    if (w) NVL.w = w;
-    if (d || w) NVL.t = Date.now();
+    const [d, w, a] = await Promise.all([get('bot_live_ledger.json'), get('wallet.json'), due ? nvApiLedger(repo, br) : null]);
+    NVL.d = nvNewest([d, NVL.d, a]);
+    if (w && (!NVL.w || (w.at || 0) >= (NVL.w.at || 0))) NVL.w = w;
+    if (d || w || a) NVL.t = Date.now();
   } catch (e) {}
   NVL.tried = true;
 }
@@ -17538,7 +17555,7 @@ async function npvTick(){
   }
   if (open.some(p => !npvOver(npvGameObj(p)))) { clearTimeout(NPV.timer); NPV.timer = setTimeout(npvTick, (nbaGs.length || sbReqs.length) ? NPV.ms : 60000); }
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'plays') npvTick(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && view === 'plays'){ npvTick(); nplLoadBot(); } });   // back on the tab: read new buys now
 function npcList(all){
   const now = Date.now() / 1000, isOpen = p => npvOn(p, now), q = NPC.q.trim().toLowerCase();
   const tab = NPC.tab || (all.some(isOpen) ? 'open' : 'done'), got = new Set(nvBought().map(b => b.id));
