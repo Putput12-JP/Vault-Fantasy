@@ -284,12 +284,12 @@
  },
  "geo": {
   "code": null,
-  "expiresAt": "2027-01-04T16:33:03.566Z",
-  "read_at": 1798827061
+  "expiresAt": "2027-01-04T18:41:13.826Z",
+  "read_at": 1798827211
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798827061,
+ "last_run": 1798827211,
  "last_skips": [
   {
    "action": "skip",
@@ -315,7 +315,7 @@
    "side": "over",
    "sport": "nba",
    "start": 1798840800,
-   "t": 1798827061,
+   "t": 1798827211,
    "team": "SA",
    "trigger": "nba_steam",
    "why": "no ask at or under the logged price"
@@ -4930,9 +4930,10 @@
    "action": "order",
    "at": "lock",
    "attempts": 1,
-   "avg_fee": 0.0075,
+   "avg_fee": 0.007464,
    "avg_px": 0.535,
    "ceiling_src": "fair",
+   "confirmed": true,
    "cost_usd": 6.46,
    "espnId": 3913176,
    "event_id": "01a2c473-ce59-7312-b615-b4ef530de866",
@@ -4958,6 +4959,7 @@
     "tif": "IOC"
    },
    "order_id": "01a2d272-cde0-70d3-8dd0-7818169a398d",
+   "order_status": "FILLED",
    "outcome_id": "01a2cffd-26e4-73f3-94e6-ddb9d0c65930",
    "p_ceiling": 0.5439,
    "p_logged": 0.5238,
@@ -4979,16 +4981,16 @@
    "t": 1798827061,
    "team": "LAC",
    "tif": "IOC",
-   "trigger": "m6_high",
-   "unconfirmed": true
+   "trigger": "m6_high"
   },
   "live|2027-01-01|dylan harper|pts|20.5|over": {
    "action": "order",
    "at": "lock",
    "attempts": 1,
-   "avg_fee": 0.0074,
+   "avg_fee": 0.007354,
    "avg_px": 0.57,
    "ceiling_src": "steam",
+   "confirmed": true,
    "cost_usd": 8.39,
    "espnId": 5037871,
    "event_id": "01a2c3ea-8753-79a3-acb7-d7819931e0e6",
@@ -5014,6 +5016,7 @@
     "tif": "IOC"
    },
    "order_id": "01a2d272-bcc7-7163-a7f0-375409942c88",
+   "order_status": "FILLED",
    "outcome_id": "01a2d24a-f88f-7d73-bcb6-33d9765ea856",
    "p_ceiling": 0.605,
    "p_logged": 0.5122,
@@ -5035,8 +5038,7 @@
    "t": 1798827061,
    "team": "SA",
    "tif": "IOC",
-   "trigger": "nba_steam",
-   "unconfirmed": true
+   "trigger": "nba_steam"
   },
   "live|2027-01-01|jalen duren|pts|11.5|over": {
    "action": "order",
@@ -9588,7 +9590,7 @@
    "best_ask": 0.62,
    "fair_buffer": 0.015,
    "first_t": 1798827058,
-   "last_t": 1798827058,
+   "last_t": 1798827209,
    "line": 6.5,
    "mkt": "ast",
    "name": "Dylan Harper",
@@ -9632,13 +9634,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798827073,
+  "at": 1798827213,
   "cash_usd": 256.96,
   "open_exposure_usd": 22.94,
   "open_positions": 3,
-  "positions_value_usd": 22.71,
+  "positions_value_usd": 22.42,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 279.67,
+  "total_equity_usd": 279.38,
   "wallet": "subaccount"
  }
 }
