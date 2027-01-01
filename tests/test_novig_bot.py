@@ -1211,6 +1211,22 @@ class LiveConfirm(unittest.TestCase):
         cfg_cbb = dict(cfg, triggers=dict(cfg['triggers'], cbb_book={'enabled': True, 'min_edge': 0.02}))
         ids_cbb = {p['id']: p for p in P.extra_plays({'plays': {}}, cfg_cbb, now, passed_doc=passed_doc)}
         self.assertEqual(ids_cbb['b|cbb|tot']['_pin_fair'], 0.56)
+        # Rebounds excluded from nba_steam; m6_high selects m6Edge >= 4% on pts/reb/3pm only
+        steam_reb = {'id': 'p|nba|steam_reb', 'sport': 'nba', 'kind': 'prop', 'start': START, 'status': 'open',
+                     'prop': {'name': 'Player R', 'gid': 'g1', 'mkt': 'reb', 'line': 7.5, 'side': 'over'},
+                     'first': {'price': {'p': 0.50}, 'refs': [{'n': 'Exchange', 'p': 0.55}, {'n': 'Pinnacle', 'p': 0.49}]}}
+        m6h_pts = {'id': 'p|nba|m6h_pts', 'sport': 'nba', 'kind': 'prop', 'start': START, 'status': 'open',
+                   'prop': {'name': 'Player M', 'gid': 'g1', 'mkt': 'pts', 'line': 18.5, 'side': 'over'},
+                   'first': {'price': {'p': 0.50}, 'm6Edge': 0.045, 'm6Fair': 0.56, 'fairMean': 0.55, 'refs': []}}
+        m6h_ast = {'id': 'p|nba|m6h_ast', 'sport': 'nba', 'kind': 'prop', 'start': START, 'status': 'open',
+                   'prop': {'name': 'Player A', 'gid': 'g1', 'mkt': 'ast', 'line': 4.5, 'side': 'over'},
+                   'first': {'price': {'p': 0.50}, 'm6Edge': 0.06, 'm6Fair': 0.58, 'refs': []}}
+        m6h_low = {'id': 'p|nba|m6h_low', 'sport': 'nba', 'kind': 'prop', 'start': START, 'status': 'open',
+                   'prop': {'name': 'Player L', 'gid': 'g1', 'mkt': 'pts', 'line': 14.5, 'side': 'over'},
+                   'first': {'price': {'p': 0.50}, 'm6Edge': 0.03, 'm6Fair': 0.54, 'refs': []}}
+        extra2 = P.extra_plays({'plays': {}}, cfg, now, passed_doc={'plays': {x['id']: x for x in (steam_reb, m6h_pts, m6h_ast, m6h_low)}})
+        self.assertEqual([p['id'] for p in extra2], ['p|nba|m6h_pts'])
+        self.assertEqual(P.trigger_of(extra2[0]), 'm6_high')
         # Verify nba_steam IOC executes up to ex + max_slip (0.52 + 0.015 = 0.535) and skips if ask > 0.535
         mks = [market()]
         bks = {'m1': book(under_bids=[('0.475', 10000)])}     # best ask = 0.525 (+fee ~0.5325 <= 0.535) -> IOC order!

@@ -499,7 +499,7 @@ def _etag_get(url):
     import urllib.error
     import urllib.request
     ent = _ETAG_CACHE.get(url)
-    hdrs = {'User-Agent': 'Vault-NovigBot/1.0'}
+    hdrs = {'User-Agent': 'Vault-NovigBot/1.0', 'Cache-Control': 'no-cache', 'Pragma': 'no-cache'}
     if ent and ent.get('etag'):
         hdrs['If-None-Match'] = ent['etag']
     req = urllib.request.Request(url, headers=hdrs)
@@ -726,7 +726,7 @@ def trade_extra(data_root, config=None, now=None, environ=None, fetch=None, espn
         from . import config as C
         cfg_path = config if config and os.path.isfile(config) else None
         cfg = C.load(cfg_path, e)
-        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nba_steam', 'nfl_prop', 'cbb_book', 'nba_book', 'cfb_book')):
+        if cfg.get('kill_switch') or not any((cfg.get('triggers') or {}).get(k, {}).get('enabled') for k in ('nba_steam', 'm6_high', 'nfl_prop', 'cbb_book', 'nba_book', 'cfb_book')):
             return None
         st = S.read_remote(data_root)
         if st is None or not st['live']:
