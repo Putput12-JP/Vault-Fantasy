@@ -88,9 +88,9 @@ spread  FanDuel     n=139  toward  75 / away  50  avg move toward +0.01 pts ±0.
 total   Pinnacle    n= 46  toward  27 / away  16  avg move toward +0.21 pts ±0.15
 total   FanDuel     n=114  toward  73 / away  33  avg move toward +0.51 pts ±0.17
         -> too few games (46 of 50)
-props   Pinnacle    n=636  toward 340 / away  63  net share toward +0.44 ±0.04
-props   FanDuel     n=312  toward 170 / away  37  net share toward +0.43 ±0.05
-props   DraftKings  n=189  toward  65 / away  40  net share toward +0.13 ±0.07
+props   Pinnacle    n=642  toward 343 / away  66  net share toward +0.43 ±0.04
+props   FanDuel     n=320  toward 171 / away  37  net share toward +0.42 ±0.05
+props   DraftKings  n=193  toward  65 / away  47  net share toward +0.09 ±0.07
         -> NO-GO: not ahead of the controls (+0.01, z +0.2)
 ```
 
