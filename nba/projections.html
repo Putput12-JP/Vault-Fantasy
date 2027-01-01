@@ -16675,12 +16675,13 @@ const NPL_ACTIVE = ['nba-m6-edge', 'nba-7preset'];
 const NPL_RULES = [['all', 'All plays'], ['nba-m6-edge', 'M6 Edge'], ['nba-7preset', '7 Presets']];
 const NPL_ARCH = [['rule_c', 'Rule C'], ['nba-reb-a', 'Rebounds A'], ['nba-aplus', 'A+'], ['nba-sig5', '5/5 signal'], ['nba-ast-a', 'Assists A- over'], ['early', 'Before rule C']];
 const NPL_RN = Object.fromEntries(NPL_RULES.concat(NPL_ARCH));
-const NV_ACTIVE_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props']];
+const NV_ACTIVE_RULES = [['nba-steam', 'NBA Steam'], ['nba-m6-high', 'M6 High'], ['nfl-prop', 'NFL Props']];
 const NV_PAUSED_RULES = new Set(['nba-m6-edge', 'nba-7preset', 'nba-book', 'cbb-book', 'cfb-book']);
 const NPL_LBL = {pts: 'Pts', '3pm': '3PM', reb: 'Reb', ast: 'Ast', pra: 'Pts + Reb + Ast', pa: 'Pts + Ast', ra: 'Reb + Ast', pr: 'Pts + Reb', stl: 'Stl', blk: 'Blk', pass_td: 'Pass TD', rec: 'Rec', rec_yd: 'Rec Yds', rush_yd: 'Rush Yds', pass_yd: 'Pass Yds', rush_att: 'Rush Att', pass_att: 'Pass Att', pass_cmp: 'Pass Cmp', rush_rec: 'Rush + Rec Yds', pass_rush: 'Pass + Rush Yds', td: 'TD'};
 const NPL_NOTE = {
-  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids and unconfirmed orders are left out. Active IOC-only streams (60s fast sniper): NBA Steam (Over where Exchange - Pinnacle >= 4%) and NFL Props (2%+ official / 2.5%+ Pinnacle Unders, Rec Yds, Pass Yds). CBB Lines, CFB Lines, M6 Edge, 7 Presets, NBA Lines, and resting PO bids are paused. Flat 1.0u = 3% of live equity, up to 10u/night (15u on same-night profit), 2/game, 1/player.',
-  'nba-steam': 'NBA Steam (active): NBA prop Overs where Novig Exchange steamed 4%+ above Pinnacle (0.15 to 0.70, IOC-only).',
+  all: 'Only bets the bot bought on Novig, in real dollars at the price and fee it paid. Voids and unconfirmed orders are left out. Active IOC-only streams (60s fast sniper): NBA Steam (Over on Pts/Ast/3PM/PRA where Exchange - Pinnacle >= 4%), M6 High (m6Edge >= 4% on Pts/Reb/3PM), and NFL Props (2%+ official / 2.5%+ Pinnacle Unders, Rec Yds, Pass Yds). M6 Edge (2-4%), 7 Presets, CBB/CFB/NBA Lines, and resting PO bids are paused. Flat 1.0u = 3% of live equity, up to 10u/night (15u on same-night profit), 2/game, 1/player.',
+  'nba-steam': 'NBA Steam (active): NBA prop Overs (Pts, Ast, 3PM, PRA, Rebounds excluded) where Novig Exchange steamed 4%+ above Pinnacle (0.15 to 0.70, IOC-only).',
+  'nba-m6-high': 'M6 High (active): NBA props with m6Edge >= 4% on core Pts, Reb, and 3PM, capped at sharp consensus (IOC-only).',
   'nfl-prop': 'NFL Props (active): official NFL prop plays (2%+ edge) and Pinnacle-backed Unders / Rec Yds / Pass Yds (2.5%+ edge, IOC-only).',
   'cbb-book': 'CBB Lines (paused Dec 31): historical real-money CBB game line bets.',
   'cfb-book': 'CFB Lines (paused Dec 31): historical real-money CFB game line bets.',
@@ -16759,8 +16760,8 @@ const nvPlays = () => { const m = {}; if (typeof SMP !== 'undefined') (SMP.all |
 const nvLiveRows = () => { const P = nvPlays(); return Object.values((NVL.d && NVL.d.rows) || {}).filter(r => r.mode === 'live').map(r => { const x = nvGrade(r, P[r.play_id]); return Object.assign({}, x, {status: nvStat(x)}); }); };
 // The track record: live orders Novig confirmed as filled, nothing else. units holds dollars won or lost after the fee, cost the dollars paid.
 // paid is the average fill price plus the fee, per contract. toWin is the profit if it wins: each contract pays 1 cent, less what it cost.
-const NV_TRG = {m6_edge: 'nba-m6-edge', preset7: 'nba-7preset', nba_steam: 'nba-steam', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book', cfb_book: 'cfb-book'};
-const NV_EXTRA_RULES = [['nba-steam', 'NBA Steam'], ['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines'], ['cfb-book', 'CFB Lines']];
+const NV_TRG = {m6_edge: 'nba-m6-edge', m6_high: 'nba-m6-high', preset7: 'nba-7preset', nba_steam: 'nba-steam', nfl_prop: 'nfl-prop', cbb_book: 'cbb-book', nba_book: 'nba-book', cfb_book: 'cfb-book'};
+const NV_EXTRA_RULES = [['nba-steam', 'NBA Steam'], ['nba-m6-high', 'M6 High'], ['nfl-prop', 'NFL Props'], ['cbb-book', 'CBB Lines'], ['nba-book', 'NBA Lines'], ['cfb-book', 'CFB Lines']];
 function nvBought(){
   const P = nvPlays();
   return nvLiveRows().filter(r => r.filled > 0 && !r.failed && !r.unconfirmed).map(r => {
