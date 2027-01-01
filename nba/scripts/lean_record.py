@@ -22,6 +22,9 @@ here is a bet and nothing here changes a price.
                         src      'books' or 'pickem'
                         held     the hold's reason (roster guard / returning / preseason) at THIS poll, or null. Added 2026-12-15, so a
                                  change in hold status is logged as it happens; rows logged before then have 12 fields and the hold only in meta.
+                        gi       the granular impact index at this poll (granular_props.granular_idx), or null. Added 2027-01-01: the Signals check and
+                                 the Grade point of a settled night read this stored value, so later games can never change it
+                        gt       the impact term inside mu, in stat units (0 when off), so mu - gt is the projection without it. Added 2027-01-01
                       Two clocks come from the change log itself: the first row for a key is `first`, the last before tip is `close`.
                       meta carries 'held' as it stood when the key was first seen that day; the row's own `held` (above) is the status at
                       each poll and wins when present. Held leans are recorded and tagged, and the settle step decides what counts.
@@ -97,10 +100,14 @@ def log(board, now, mu_of=None):
             pb = PX.blend(bc, p_mkt, pm) if bc and p_mkt is not None else None
             five = fives.get(m['team'])
             price, book = best_price(e, line, side, board) if src == 'books' else (None, None)
+            opp = g['away'] if m['team'] == g['home'] else g['home'] if m['team'] == g['away'] else None
+            env = pr.opp_gi_env(opp, outs=outs, status=status, cache=cache) if opp else None
+            gi = pr.granular_idx(int(e['p']), opp, s, env=env, rate=((pr.pidx.get(int(e['p'])) or (None, {}))[1]).get('rate')) if env else None
             k = f"{e['g']}|{e['p']}|{s}"
             rows[k] = [line, round(mu, 3), round(sd, 3), round(pm, 4), side, None if pb is None else round(pb, 4),
                        None if p_mkt is None else round(p_mkt, 4), round(m['min'], 1),
-                       (1 if int(e['p']) in {int(x) for x in five} else 0) if five else None, price, book, src, hold['why'] if hold else None]
+                       (1 if int(e['p']) in {int(x) for x in five} else 0) if five else None, price, book, src, hold['why'] if hold else None,
+                       None if gi is None else round(gi, 4), round(m.get('gt') or 0.0, 3)]
             meta[k] = {'game': str(e['g']), 'tip': g['tip'], 'matchup': f"{g['away']} @ {g['home']}", 'pid': int(e['p']),
                        'player': P[0] if P else str(e['p']), 'team': m['team'], 'stat': s, 'kind': 'lean'}
             if hold:

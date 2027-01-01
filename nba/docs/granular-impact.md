@@ -69,6 +69,16 @@ Wired end-to-end across [`granular_props.py`](../scripts/granular_props.py), [`b
 - **Active-lineup 5-man opponent environment (`opp_env`):** Weights each active opponent player's defensive and offensive impact vectors by projected minutes (rebalancing Out/Doubtful/Inactive minutes identically in Python and JS via Minutes Lab rules) and subtracts the active 30-team baseline (`env_mean`, unsupervised) so an average 2026–27 opponent centers at `0.00%`. Reprices automatically when a key defender sits or minutes are edited.
 - **Exact Python/JS parity:** [`check_granular_js_parity.py`](../scripts/check_granular_js_parity.py) verifies `7,200` player × opponent (full + star-out) × stat checks to `1e-9` (`0` mismatches).
 
+### Fixes, 2027-01-01
+
+- **Look-ahead.** The Signals check and the Grade point for past nights were computed from ratings that had already seen those games, and from who played that night. Each settled prop now has a stored lock-time value: `data/prop_impact_pit.json` through 2026-12-31 (`freeze_prop_impact.py`: ratings from earlier games, that morning's rotation, injuries known at the lock) and the recorder's own `gi` field after that (`lean_record.py`). A night with neither has no impact check. Edge over the no-vig market this season: +1.71 points before, **+0.96 points** (standard error 0.59, n 19,219) without the leak.
+- **Double count.** Slopes were fit on a baseline with no opponent term, then added to a projection that already has one. The fit now includes it at the live stacker weight. Old to new: pts 0.4876 to 0.3466, reb 0.2835 to 0.2192, ast 0.7753 to 0.4180, 3pm 0.2339 to 0 (fails the keep rule, out-of-sample t 1.15). stl, blk and tov have no opponent term live and did not change. On this season's logged projections the new slopes beat the old ones on squared error: pts t +3.0, ast t +2.3, 3pm t +2.2, reb t +0.1. Against no term at all they are not yet proven (pts t -1.3, ast t -0.8, reb t +1.2 over the season; positive for pts and ast since Dec 24, about 600 props each).
+- **One rotation.** The recorder gave players with no projected minutes last season's minutes (Washington summed to 405 minutes), and the page kept Doubtful players that the recorder removed. Both now use `min0` only and drop Out, Doubtful and Inactive.
+- **Off switch.** `enabled: false` in `granular_terms.json` now also removes the Signals check and the Grade point.
+- **Tracking.** The recorder logs the index (`gi`) and the projection term (`gt`), so `mu - gt` is the projection without it.
+
+The tables below are the original fit; `granular_terms.json` holds the current one.
+
 ### 1. Out-of-Sample Prop Projection Slopes ([`granular_terms.json`](../data/granular_terms.json))
 
 Fit strictly on 2024–25 box scores using a 2023–24 impact prior, then evaluated out of sample on unseen 2025–26 box scores using a 2023–25 prior with unsupervised feature-SD scaling (`sd_fit / sd_oos * 0.75`) and `clip = [0.85, 1.15]`. All 7 atomic stats beat baseline RMSE out of sample and outperformed random-opponent placebo controls:

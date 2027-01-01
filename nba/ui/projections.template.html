@@ -5083,11 +5083,20 @@ function granularTerm(gi, dd, gt, pid, s, mu, env, rate){
   return mu * (Math.min(c[1], Math.max(c[0], 1 + cfg.beta * idx)) - 1);
 }
 // GRANULAR-IDX-END
+// The opponent's rotation for the impact index: Out, Doubtful and Inactive players leave it, the rule scripts/pricing.py (opp_gi_env) and the recorder use.
+// propMins keeps a Doubtful player's minutes, so the page used to read a different opponent than the record (fixed 2027-01-01). One pass, in id order.
+function oppMins(team){
+  const m = mins(team);
+  if (PS.mode === 'example' || edits[team] && Object.keys(edits[team]).length) return m;
+  const T = D.teams[team], st = PS.board ? statusFromBoard(PS.board) : {};
+  T.players.filter(p => m[p.id] > 0 && ['Out', 'Doubtful', 'Inactive'].includes(st[p.id])).sort((a, b) => a.id - b.id).forEach(p => rebalance(T, m, p, 0, true));
+  return m;
+}
 function oppEnvFor(opp, cache){
   if (!opp || !GIMP || !D || !D.teams || !D.teams[opp]) return null;
   const k = '__gi_' + opp;
   if (cache && k in cache) return cache[k];
-  const env = oppGiEnv(GIMP, propMins(opp));
+  const env = oppGiEnv(GIMP, oppMins(opp));
   if (cache) cache[k] = env;
   return env;
 }

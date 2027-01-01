@@ -52,3 +52,7 @@ What the change was chosen on, in-sample (Dec 10 to 19, 10 nights, replayed from
 - **Read gate:** **100 settled `nba-m6-edge` plays** or **2027-02-01**, whichever is later; before that, report counts only (`Untested rule`).
 - **Pass criteria:** Positive flat-1u ROI (`> 0`) and win rate clearly above implied price (`z >= 1.64` or positive vs no-vig market across both halves).
 - **Kill / hold rule:** If after 100 settled plays ROI is negative (`< 0`) and win rate trails implied price, retire `nba-m6-edge` freeze-forward.
+
+## Addendum 2027-01-01: the grade gate reads Grade v3
+
+Since [PR 865](https://github.com/Putput12-JP/Vault-Fantasy/pull/865) the B+ gate reads Symmetric Grade v3 (with the opponent impact point), not v2 as frozen above. It stays on v3. Plays locked from 2027-01-01 are v3 plays and should be read apart from the v2 plays before them. Every prop passing the grade gate alone this season, before the edge, price and cap rules: v2 3,673-2,833 (-0.2% ROI), v3 4,331-3,440 (-0.6%); since Dec 10: v2 -1.5%, v3 -0.8%. No clear difference either way.

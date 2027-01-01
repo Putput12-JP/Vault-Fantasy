@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Prop grades (Symmetric Grade v2, docs/minutes-m6-signals-grades-v2.md): one A+ to D grade per NBA prop from five symmetric parts
-(matchup, projection, minutes, form, context), and this season's record for every grade, rebuilt from the lean recorder
+Prop grades (Symmetric Grade v3, nba/docs/granular-impact.md): one A+ to D grade per NBA prop from six symmetric parts
+(matchup, projection, minutes, form, context, impact), and this season's record for every grade, rebuilt from the lean recorder
 (leans/<day>.json on the nba-data branch: every prop at its last look before tip).
 
 Points are signed: positive favours the Over, negative the Under. The grade is the size of the total, on the side it favours.
@@ -21,7 +21,7 @@ more often than the market's own chance said it would.
 
 Writes data/prop_grades.json:
   {"t", "first", "through", "n", "half", "cuts", "grade": {G: rec}, "side": {"G|o": rec, "G|u": rec}, "h1": {G: rec}, "h2": {G: rec},
-   "agree": {"G|k": rec}   grade by how many of the 4 Signals checks agree with the model (when the graded side is the model's side),
+   "agree": {"G|k": rec}   grade by how many of the 5 Signals checks agree with the model (when the graded side is the model's side),
    "stat": {"G|stat": rec} grade by stat, "a3": {stat: rec} A+ and A with exactly 3 agreeing, by stat,
    "grade_days": {day: {G: rec}},
    "cube_agree": {G: {stat: {"o"|"u": {"<Sim level 1-4>": {"<k>|<against>": rec}}}}}, "cube_tier": {G: {stat: {"o"|"u": {"<level>": {"rb"|"fw": {tier: rec}}}}}}, "sig_fwd"
@@ -293,7 +293,7 @@ def grade_eval(row, day, games, logs, spreads, min_prev=8, opp_outs=None):
     sf = starter_flip(row.get('starter'), prev)
     home_sp = spreads.get(str(row['game']))
     team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
-    g_idx = logs.granular_idx(pid, opp, s_, day=day, opp_outs=opp_outs) if hasattr(logs, 'granular_idx') and opp else None
+    g_idx = logs.impact_idx(row, opp, day, opp_outs) if hasattr(logs, 'impact_idx') else None
     gi_pts = GP.granular_grade_pts(s_, g_idx)
     *_, total = points(rank, row['p'], md, form_hr, sf, team_sp, gi_pts=gi_pts)
     if total == 0:

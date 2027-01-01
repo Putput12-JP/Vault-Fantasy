@@ -6,7 +6,10 @@ Fit window:  2024-25 player-games (using strictly 2023-24 granular impact prior)
 Holdout:     2025-26 player-games (using strictly 2023-25 granular impact prior)
 
 For each regular-season game:
-  - Baseline expected stat mu0 = actual_min * player_prior_ewma_rate (strictly earlier games)
+  - Baseline expected stat mu0 = actual_min * player_prior_ewma_rate (strictly earlier games) * the live model's own opponent term
+    (opponent vs position group, build_prop_model_v2.Context.opp_factor, at the stacker's weight). The live projection already carries that
+    term, so a slope fit without it counts part of the same matchup twice (fixed 2027-01-01). Steals, blocks and turnovers have no such
+    term live, so their baseline is the rate alone.
   - Opponent active-lineup environment uses ONLY opponent players who dressed weighted by
     their prior EWMA minutes (pregame rotation weights, zero in-game minutes leakage).
   - Fits slope beta_s on 2024-25 residuals: (y - mu0) ~ (mu0 * idx_s), then evaluates
@@ -31,6 +34,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_granular_impact as GI
 import granular_props as GP
+from build_minutes_model import group as pos_group
+from build_prop_model_v2 import A_DEF, DEF_N0
 
 RAW = os.path.join(HERE, '..', 'raw', 'hoopr')
 OUT = os.path.join(HERE, '..', 'data', 'granular_terms.json')
@@ -48,6 +53,30 @@ BOX_COL = {
 EWMA_DECAY = 0.97
 MIN_PRIOR_MIN = 150.0
 MIN_GAME_MIN = 10.0
+_V2 = os.path.join(HERE, '..', 'data', 'prop_model_v2.json')
+
+
+def opp_weights():
+    """{stat: the live stacker's weight on the opponent-vs-position term}; a stat with no stacker has none."""
+    return {s: float(v['beta'][0]) for s, v in json.load(open(_V2))['stacker'].items()}
+
+
+class OppFactor:
+    """Opponent vs position group, actual / expected, the same update and shrink as build_prop_model_v2.Context (opp_factor)."""
+    def __init__(self):
+        self.d = {}
+
+    def get(self, team, pos, s):
+        x = self.d.get((team, pos, s))
+        if not x or not x[1]:
+            return 1.0
+        return 1.0 + (x[0] / x[1] - 1.0) * x[2] / (x[2] + DEF_N0)
+
+    def update(self, team, pos, s, a, e):
+        if e <= 0.5:
+            return
+        x = self.d.get((team, pos, s))
+        self.d[(team, pos, s)] = [a, e, 1] if x is None else [x[0] + A_DEF * (a - x[0]), x[1] + A_DEF * (e - x[1]), x[2] + 1]
 
 
 def fit_prior_gi(seasons):
@@ -100,25 +129,40 @@ def collect_season_rows(season, prior_seasons, prior_gi, lb, prior_diet):
     ew_stat = {s: defaultdict(float) for s in STATS}
     ew_mpg_num = defaultdict(float)
     ew_mpg_den = defaultdict(float)
+    opp_w, opp_f = opp_weights(), OppFactor()
+
+    def feed_opp(day_df):
+        acc = defaultdict(lambda: [0.0, 0.0])
+        for r in day_df.itertuples(index=False):
+            pid = int(r.athlete_id)
+            if ew_min[pid] < 1.0:
+                continue
+            for s in opp_w:
+                c = acc[(int(r.game_id), int(r.opponent_team_id), pos_group(r.athlete_position_abbreviation), s)]
+                c[0] += float(getattr(r, BOX_COL[s]))
+                c[1] += ew_stat[s][pid] / ew_min[pid] * float(r.minutes)
+        for (_, tid, pos, s), (a, e) in acc.items():
+            opp_f.update(tid, pos, s, a, e)
 
     def load_box(yr):
         cols = ['season_type', 'game_id', 'game_date', 'team_id', 'opponent_team_id',
-                'athlete_id', 'minutes', 'did_not_play'] + list(BOX_COL.values())
+                'athlete_id', 'athlete_position_abbreviation', 'minutes', 'did_not_play'] + list(BOX_COL.values())
         df = pd.read_csv(os.path.join(RAW, f'player_box_{yr}.csv'), usecols=cols, low_memory=False)
         df = df[(df.season_type == 2) & df.athlete_id.notna() & df.minutes.notna() & (df.minutes > 0)].copy()
         return df.sort_values(['game_date', 'game_id'])
 
     for ps in sorted(prior_seasons):
-        dfp = load_box(ps)
-        for r in dfp.itertuples(index=False):
-            pid = int(r.athlete_id)
-            m = float(r.minutes)
-            ew_min[pid] = EWMA_DECAY * ew_min[pid] + m
-            ew_mpg_num[pid] = 0.92 * ew_mpg_num[pid] + m
-            ew_mpg_den[pid] = 0.92 * ew_mpg_den[pid] + 1.0
-            for s in STATS:
-                v = float(getattr(r, BOX_COL[s]))
-                ew_stat[s][pid] = EWMA_DECAY * ew_stat[s][pid] + v
+        for _, dfp in load_box(ps).groupby('game_date', sort=True):
+            feed_opp(dfp)
+            for r in dfp.itertuples(index=False):
+                pid = int(r.athlete_id)
+                m = float(r.minutes)
+                ew_min[pid] = EWMA_DECAY * ew_min[pid] + m
+                ew_mpg_num[pid] = 0.92 * ew_mpg_num[pid] + m
+                ew_mpg_den[pid] = 0.92 * ew_mpg_den[pid] + 1.0
+                for s in STATS:
+                    v = float(getattr(r, BOX_COL[s]))
+                    ew_stat[s][pid] = EWMA_DECAY * ew_stat[s][pid] + v
 
     df = load_box(season)
     rows_by_stat = {s: [] for s in STATS}
@@ -159,6 +203,8 @@ def collect_season_rows(season, prior_seasons, prior_gi, lb, prior_diet):
             for s in STATS:
                 rate = ew_stat[s][pid] / ew_min[pid]
                 mu0 = m * rate
+                if s in opp_w:
+                    mu0 *= 1.0 + opp_w[s] * (opp_f.get(opp_tid, pos_group(r.athlete_position_abbreviation), s) - 1.0)
                 if mu0 <= 0.05:
                     continue
                 idx = GP.granular_idx(s, env, diet_p=dp, lb=lb)
@@ -169,6 +215,7 @@ def collect_season_rows(season, prior_seasons, prior_gi, lb, prior_diet):
                 rows_by_stat[s].append((gid, y, mu0, idx, idx_c if idx_c is not None else 0.0))
 
         # Update EWMA state AFTER all games on `gdate` finish
+        feed_opp(day_df)
         for r in day_df.itertuples(index=False):
             pid = int(r.athlete_id)
             m = float(r.minutes)
@@ -276,20 +323,6 @@ def main():
             'ctrl_2026': ctrl,
         }
 
-    # Compute calibrated symmetric signal/grade cuts from OOS index SDs (~0.8 SD for +/-1, ~1.6 SD for +/-2)
-    sig_cuts = {}
-    grade_cuts = {}
-    for s in STATS:
-        sd = stats_out[s]['idx_sd']
-        c1 = round(max(0.025, 0.80 * sd), 4)
-        c2 = round(max(0.050, 1.60 * sd), 4)
-        sig_cuts[s] = c1
-        grade_cuts[s] = [c1, c2]
-    for c, parts in GP.COMBO.items():
-        c1 = round(sum(sig_cuts[p] for p in parts) / len(parts) * 0.85, 4)
-        sig_cuts[c] = c1
-        grade_cuts[c] = [c1, round(c1 * 2.0, 4)]
-
     payload = {
         'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
         'enabled': any(v['keep'] for v in stats_out.values()),
@@ -299,8 +332,8 @@ def main():
         'method': 'Zero-leakage prior granular impact x active opponent rotation EWMA minutes; slope fit on 2024-25 residuals, validated OOS on 2025-26 against random-opponent placebo control.',
         'kill_switch': 'Set enabled to false to turn off granular impact projection adjustments immediately.',
         'stats': stats_out,
-        'sig_cuts': sig_cuts,
-        'grade_cuts': grade_cuts,
+        'sig_cuts': GP.SIG_CUTS,                 # the frozen cuts Python reads: the page reads these, so a refit can never split the two
+        'grade_cuts': GP.GRADE_CUTS,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as fh:

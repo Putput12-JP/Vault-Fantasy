@@ -175,7 +175,7 @@ def evaluate(lrows, lmeta, status, roster, L, spreads=None, first_lines=None, pi
             sf = GR.starter_flip(starter, prev)
             home_sp = spreads.get(str(m.get('game')))
             team_sp = (home_sp if team == h else -home_sp) if home_sp is not None and h is not None else None
-            g_idx = L.granular_idx(pid, opp, s_, day=day, opp_outs=opp_outs) if hasattr(L, 'granular_idx') and opp else None
+            g_idx = L.impact_idx(row, opp, day, opp_outs) if hasattr(L, 'impact_idx') else None
             gi_pts = GR.GP.granular_grade_pts(s_, g_idx)
             *_, total2 = GR.points(rank, p, md, form_hr, sf, team_sp, gi_pts=gi_pts)
             gr2, gs2 = (GR.grade_of(total2), 'O' if total2 > 0 else 'U') if total2 else ('D', ms)

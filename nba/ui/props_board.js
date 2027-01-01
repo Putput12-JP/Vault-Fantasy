@@ -535,6 +535,7 @@ window.PBX = (() => {
   function giGradeCut(s){ const g = typeof GTERMS !== 'undefined' && GTERMS && GTERMS.grade_cuts; if (g && g[s]) return g[s]; const c = giSigCut(s); return c == null ? null : [c, +(c * 2).toFixed(4)]; }
   function giForRow(x){
     if (x._gi !== undefined) return x._gi;
+    if (typeof GTERMS === 'undefined' || !GTERMS || !GTERMS.enabled) return x._gi = null;      // the off switch: no projection term, no check, no grade point
     if (typeof GIMP === 'undefined' || !GIMP || typeof oppEnvFor !== 'function' || typeof granularIdx !== 'function' || !x.opp) return x._gi = null;
     const env = oppEnvFor(x.opp, null);
     if (!env) return x._gi = null;
@@ -821,7 +822,7 @@ window.PBX = (() => {
     const hTh = (a, b, c) => `<thead><tr><th class="l"></th><th colspan="3">${a}</th><th colspan="3">${b}</th><th colspan="3">${c}</th></tr><tr><th class="l"></th>${'<th>Props</th><th>Hit · vs mkt</th><th>ROI</th>'.repeat(3)}</tr></thead>`;
     const RB = G.rebuilt && G.rebuilt.presets;
     el.innerHTML = `<div class="sg-bar"><div class="sg-f"><i>Record</i>${seg('prwin', W, WINS)}</div></div>
-      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (the real test: only nights after each preset was frozen; each row shows its own start)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
+      <p class="hint tplain sg-note">Showing <b>${esc(wName)}</b>${inS ? ' (in-sample: the presets were chosen on this season)' : ' (nights after each preset was frozen; each row shows its own start. Grades and Signals gained the opponent impact check on Jan 1, so earlier nights are rebuilt with it, using only what was known that night)'}. Each preset is the exact quick-filter button on the <a href="#propboard" data-go="propboard">Props</a> board. Every prop locks ${lm} minutes before tip once both starting fives confirm (${fb} minutes at the latest) and counts as the board showed it then: line, stored sportsbook price and grade. Season ${fmtD(G.first)} to ${fmtD(G.through)}. Tap a preset to open it on the board.</p>
       <h3 class="sim-h">65%+ presets <small class="sg-hs">${esc(wM)} · each clears 65%+ with positive ROI in both halves · bar is the win rate, the tick is the market's chance</small></h3>
       <div class="sg-lad pr-lad"><div class="sg-lh"><span></span><span></span><span>Won-lost</span><span>vs mkt</span><span>ROI</span></div>${lad}</div>
       <h3 class="sim-h">New presets, untested <small class="sg-hs">${esc(wM)} · own records, not in the total above</small></h3>
