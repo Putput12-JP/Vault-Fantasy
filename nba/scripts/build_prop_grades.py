@@ -58,13 +58,14 @@ SIG_FWD = '2027-01-01'                      # the Signals & Grade v3 forward-tes
 # #propboard quick-filter presets. Every preset clears a 65%+ season win rate AND beats the no-vig market with positive ROI across both halves
 # and all three thirds of the season under the Hybrid T-15 -> T-10 lock.
 # Forward tests: pra_3ag_even froze 12/13, 3pm_un_a_soft froze 12/14, line_val_bp froze 12/16, and the four presets added 12/16 evening
-# (ctx_am_l1, pts_am_lean_even, reb_un_am_strong, ra_un_am_pace) plus the combined '_mkt65' 7-preset union freeze 12/17.
+# (two of them, pts_am_lean_even and reb_un_am_strong, are still here) froze 12/17. Everything dated 2027-01-02 starts its forward record at 0-0 that day.
 MPRESET_FWD = '2026-12-13'
 PRESET_FWD_BY = {
-    'ctx_am_l1': '2026-12-17',
+    'ctx_un_am_l1': '2027-01-02',               # replaced ctx_am_l1 (Unders only)
     'pts_am_lean_even': '2026-12-17',
     'reb_un_am_strong': '2026-12-17',
-    'ra_un_am_pace': '2026-12-17',
+    'ra_a_pace': '2027-01-02',                  # replaced ra_un_am_pace (A or better, both sides)
+    'ra_bp_ast_l3': '2027-01-02',               # trial preset, replaced ra_un_bp_ast
     '_mkt65': '2027-01-02',                     # the union changed membership 2027-01-02 (see docs/nba-7preset-prereg.md addendum)
     'ra_un_am_strong': '2027-01-02',
     'pts_am_soft_even': '2027-01-02',
@@ -78,34 +79,36 @@ PRESET_BLEND = {'a': 0.0, 'wm': 0.75, 'wp': 0.25}  # zero-fit closing sportsbook
 # non-sportsbook Polymarket quote) has no edge and no odds, so it never meets an edge or odds gate.
 FAV, EVEN, WIDE, VAL_ODDS = (-250.0, -115.0), (-125.0, 125.0), (-150.0, 150.0), (-160.0, 115.0)
 PRESET_DEFS = (
-    # same order as MPRESETS in ui/props_board.js (market groups); the last four were added 2027-01-02 (in-sample only, forward from 2027-01-02)
+    # same order as MPRESETS in ui/props_board.js (market groups); ids dated 2027-01-02 in PRESET_FWD_BY are in-sample only before that day
     ('all_ap_un_val',     None,  'u',  7, None,     0,  0, None, None, VAL_ODDS, 0, 0, 0),
-    ('ctx_am_l1',         None,  None, 5, 'lean',   0, -1, None, None, VAL_ODDS, 0, 0, 0),
+    ('ctx_un_am_l1',      None,  'u',  5, 'lean',   0, -1, None, None, VAL_ODDS, 0, 0, 0),
     ('pts_am_soft_even',  'pts', None, 5, None,     0,  0, None, None, EVEN,     1, 0, 0),
     ('pts_am_lean_even',  'pts', None, 5, 'lean',   0,  0, None, None, EVEN,     0, 0, 0),
     ('reb_un_am_strong',  'reb', 'u',  5, 'strong', 0,  0, None, None, VAL_ODDS, 0, 0, 0),
     ('pra_un_am_lean',    'pra', 'u',  5, 'lean',   0,  0, None, None, VAL_ODDS, 0, 0, 0),
     ('pra_3ag_even',      'pra', None, 0, None,     3,  0, None, None, EVEN,     0, 0, 0),
     ('ra_un_am_strong',   'ra',  'u',  5, 'strong', 0,  0, None, None, VAL_ODDS, 0, 0, 0),
-    ('ra_un_am_pace',     'ra',  'u',  5, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
+    ('ra_a_pace',         'ra',  None, 6, None,     0,  0, None, None, VAL_ODDS, 0, 0, 10),
 )
-# Retired 2027-01-02 (records rebuilt on v3 before retiring, docs/nba-7preset-prereg.md addendum): 3pm_un_a_soft, line_val_bp.
+# Retired 2027-01-02 (records rebuilt on v3 before retiring, docs/nba-7preset-prereg.md addenda): 3pm_un_a_soft, line_val_bp, ctx_am_l1, ra_un_am_pace, and the trial ra_un_bp_ast.
 # New presets on trial (docs/nba-new-presets-prereg.md): mirror of NPRESETS in ui/props_board.js. Kept OUT of PRESET_DEFS on purpose: that tuple is
 # the nba-7preset rule (Plays and the bots) and the combined '_mkt65' record, and these trial presets feed neither. Each has its own record, forward
-# from NEW_PRESET_FWD.
+# from NEW_PRESET_FWD unless PRESET_FWD_BY dates it.
 #   mkt        lowest no-vig market chance on this side (p_mkt)
 #   mkt_max    highest one. Stands in for the -233 price limit on market-only presets (the record stores a price for the model's side only)
 #   s0         lowest share of his games this season that finished on this side of tonight's line (5+ games; a tie is not a hit)
 #   start_max  highest share of his last 10 games he started (10+ games)
 #   mpg_max    highest minutes a game this season (5+ games)
 #   grade      minimum Symmetric Grade v2 points on this side (4 = B+)
+#   side       'u' or 'o'; None is either side
+#   lvl        minimum Props Sim level, on the model's side
 #   agree      minimum signals agreeing with the model on this side (of 5)
 #   ast_all    opponent season assists-allowed rank aligned in the top N for the side (1..N for Under, 31-N..30 for Over; PIT)
 #   odds       inclusive American odds range at the stored sportsbook price
 NEW_PRESET_FWD = '2026-12-23'
 NEW_PRESET_DEFS = (
     {'id': 'reb_un_bench', 'stat': 'reb', 'side': 'u', 'soft': 1, 'mkt': 0.55, 'mkt_max': 0.68, 's0': 0.60, 'start_max': 0.50},
-    {'id': 'ra_un_bp_ast', 'stat': 'ra',  'side': 'u', 'grade': 4, 'ast_all': 6, 'odds': VAL_ODDS},
+    {'id': 'ra_bp_ast_l3', 'stat': 'ra',  'side': None, 'grade': 4, 'lvl': 3, 'ast_all': 6, 'odds': EVEN},
     {'id': 'pr_un_3ag',    'stat': 'pr',  'side': 'u', 'agree': 3, 'odds': VAL_ODDS},
 )
 SEASON_MIN_GAMES = 5
@@ -217,7 +220,7 @@ ALL_PRESET_DEFS = PRESET_DEFS + NEW_PRESET_DEFS          # everything the Track 
 
 def preset_fwd(k):
     """The forward-test start of one preset id (or '_mkt65', the combined row)."""
-    return NEW_PRESET_FWD if k in NEW_IDS else PRESET_FWD_BY.get(k, MPRESET_FWD)
+    return PRESET_FWD_BY.get(k, NEW_PRESET_FWD if k in NEW_IDS else MPRESET_FWD)
 
 
 GRADE_NAME = {2: 'C', 3: 'B', 4: 'B+', 5: 'A-', 6: 'A', 7: 'A+'}
@@ -352,12 +355,14 @@ def new_preset_fail(d, sm):
     """preset_fail for one NEW_PRESET_DEFS entry. A number the build does not have (too few games, no market, unranked opp) fails."""
     if sm['stat'] != d['stat']:
         return 'other stat'
-    if sm['side'] != d['side']:
+    if d['side'] and sm['side'] != d['side']:
         return 'other side'
     if d.get('grade') and sm['gr_pts'] < d['grade']:
         return 'grade fell below ' + GRADE_NAME.get(d['grade'], str(d['grade']))
     if d.get('agree') and (not sm['sig_on'] or sm['kf'] < d['agree']):
         return f"fewer than {d['agree']} signals agree"
+    if d.get('lvl') and (not sm['sig_on'] or sm['lv'] < d['lvl']):
+        return f"Props Sim fell below L{d['lvl']}"
     if d.get('soft') and not sm['soft']:
         return 'matchup not soft'
     if d.get('ast_all'):

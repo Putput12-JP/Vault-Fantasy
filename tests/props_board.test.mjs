@@ -129,7 +129,7 @@ test('L10 pace top-N filter: Over needs rank >= 31 - N, Under needs rank <= N, a
 test('presets: 9 of them, preset keys include paceL10, presetOn toggles cleanly, no em dashes', () => {
   const T = loadPBX(null);
   const all = Object.values(T.MPRESETS).flat();
-  assert.deepEqual(all.map(p => p.id), ['all_ap_un_val', 'ctx_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_un_am_pace']);
+  assert.deepEqual(all.map(p => p.id), ['all_ap_un_val', 'ctx_un_am_l1', 'pts_am_soft_even', 'pts_am_lean_even', 'reb_un_am_strong', 'pra_un_am_lean', 'pra_3ag_even', 'ra_un_am_strong', 'ra_a_pace']);
   assert.ok(T.PKEYS.includes('paceL10') && T.PKEYS.includes('lvl'));
   for (const p of all) {
     assert.ok(T.PKEYS.every(k => k in p.f), `${p.id} sets every preset key`);
@@ -140,14 +140,14 @@ test('presets: 9 of them, preset keys include paceL10, presetOn toggles cleanly,
     T.S.f.paceL10 = T.S.f.paceL10 === 10 ? null : 10;
     assert.ok(!T.presetOn(p), `${p.id} goes off when the pace key changes`);
   }
-  assert.equal(T.ALL_PRESETS.ctx_am_l1.f.lvl, -1);
-  assert.equal(T.ALL_PRESETS.ra_un_am_pace.f.paceL10, 10);
+  assert.equal(T.ALL_PRESETS.ctx_un_am_l1.f.lvl, -1);
+  assert.equal(T.ALL_PRESETS.ra_a_pace.f.paceL10, 10);
 });
 
 test('pace and Sim L1 gates combine with the preset odds window through the board filter', () => {
   const T = loadPBX(trDoc());
   const row = (opp, price, lv) => { const x = mkRow('u', opp, sigL('U', lv)); x.fams.book.price = price; return x; };
-  const p = T.ALL_PRESETS.ra_un_am_pace.f, q = T.ALL_PRESETS.ctx_am_l1.f;
+  const p = T.ALL_PRESETS.ra_a_pace.f, q = T.ALL_PRESETS.ctx_un_am_l1.f;
   assert.ok(pass(T, { paceL10: p.paceL10, oMin: p.oMin, oMax: p.oMax }, row('OPP_SLOW', '-110', 1)));
   assert.ok(!pass(T, { paceL10: p.paceL10, oMin: p.oMin, oMax: p.oMax }, row('OPP_SLOW', '-200', 1)), 'outside -160 to +115');
   assert.ok(!pass(T, { paceL10: p.paceL10, oMin: p.oMin, oMax: p.oMax }, row('OPP_FAST', '-110', 1)));
@@ -180,11 +180,11 @@ test('NPRESETS mirror NEW_PRESET_DEFS and stay out of the 7-preset suite', () =>
   assert.deepEqual(js.map(p => p.id), defs.map(d => d.id));
   const pct = v => v == null ? null : Math.round(v * 100), am = n => n == null ? '' : (n > 0 ? '+' : '') + n;
   defs.forEach((d, i) => { const p = js[i];
-    assert.equal(p.st, d.stat); assert.equal(p.side, d.side); assert.ok(!suite.includes(p.id)); assert.ok(p.isNew); assert.match(p.tip, /untested/); assert.ok(!/—|–/.test(p.lbl + p.tip));
+    assert.equal(p.st, d.stat); assert.equal(p.side || null, d.side); assert.ok(!suite.includes(p.id)); assert.ok(p.isNew); assert.match(p.tip, /untested/); assert.ok(!/—|–/.test(p.lbl + p.tip));
     assert.deepEqual(JSON.parse(JSON.stringify(p.f)), { ...JSON.parse(JSON.stringify(Object.fromEntries(T.PKEYS.map(k => [k, T.FDEF[k]])))),
-      grade: d.grade ?? null, agree: d.agree ?? null, astAll: d.ast_all ?? null, oMin: d.odds ? am(d.odds[0]) : '', oMax: d.odds ? am(d.odds[1]) : '',
+      grade: d.grade ?? null, agree: d.agree ?? null, lvl: d.lvl ?? null, astAll: d.ast_all ?? null, oMin: d.odds ? am(d.odds[0]) : '', oMax: d.odds ? am(d.odds[1]) : '',
       oppFav: !!d.soft, mktMin: pct(d.mkt), mktMax: pct(d.mkt_max), s0Min: pct(d.s0), startMax: pct(d.start_max), mpgMax: d.mpg_max ?? null }, d.id + ' filters');
-    Object.assign(T.S.f, T.FDEF, p.f); T.S.stat = p.st; T.S.side = p.side; assert.ok(T.presetOn(p));
+    Object.assign(T.S.f, T.FDEF, p.f); T.S.stat = p.st; T.S.side = p.side || 'all'; assert.ok(T.presetOn(p));
     assert.equal(Object.values(T.ALL_PRESETS).filter(q => T.presetOn(q)).length, 1, d.id + ' lights only itself');
   });
 });
@@ -194,7 +194,7 @@ test('Opponent assists allowed filter and presetOn side / oppFav state handling'
   assert.ok(T.astAligned('OPP_TOUGH', 'u', 6)); assert.ok(!T.astAligned('OPP_MID', 'u', 6));
   assert.ok(T.astAligned('OPP_SOFT', 'o', 6)); assert.ok(!T.astAligned('OPP_MID', 'o', 6));
   assert.ok(!T.astAligned('MISSING', 'u', 6));
-  const ctx = T.ALL_PRESETS.ctx_am_l1;
+  const ctx = T.ALL_PRESETS.pts_am_lean_even;
   Object.assign(T.S.f, T.FDEF, ctx.f); T.S.stat = ctx.st; T.S.side = 'all';
   assert.ok(T.presetOn(ctx), 'either-side preset lights when S.side is all');
   T.S.side = 'u';

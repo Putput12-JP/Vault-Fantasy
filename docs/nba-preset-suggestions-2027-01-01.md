@@ -1,4 +1,6 @@
-# NBA preset suggestions, 2027-01-01 (not live)
+# NBA preset suggestions, 2027-01-01
+
+**Update:** Jacob chose 1, 2 and 3. They start at 0-0 on 2027-01-02 as `ctx_un_am_l1`, `ra_a_pace` and `ra_bp_ast_l3`. Number 4 was not added.
 
 Search on the fixed model (leak-free impact, `nba/docs/granular-impact.md`), stored lock prices, Oct 22 to Dec 31. 17,226 filters were scored on nights before a cut date only, then read on the nights after it. Three cut dates: Nov 25, Dec 10, Dec 17.
 
@@ -20,4 +22,4 @@ Records are won-lost, win rate, ROI at the stored price.
 
 Priced with the impact term in the projection, as plays are from now on, the suggested versions are 149-82 (+21.1%), 59-24 (+28.2%), 95-61 (+16.3%) and 135-71 (+16.2%).
 
-Rule from `docs/nba-7preset-prereg.md`: a changed preset is a new preset with a new start date. Any of these would start at 0-0.
+Rule from `docs/nba-7preset-prereg.md`: a changed preset is a new preset with a new start date. Each starts at 0-0.

@@ -45,7 +45,7 @@ def sides(stat, e, first_line=None, pit=None, **kw):
 
 
 class NewPresets(unittest.TestCase):
-    """reb_un_bench, ra_un_bp_ast and pr_un_3ag (docs/nba-new-presets-prereg.md): their own record, never the nba-7preset rule."""
+    """reb_un_bench, ra_bp_ast_l3 and pr_un_3ag (docs/nba-new-presets-prereg.md): their own record, never the nba-7preset rule."""
     USE = {'o': 0.4, 'u': 0.6, 'mpg': 24.0, 'st10': 0.5}
 
     def sm(self, stat, p_mkt=0.40, rank=10, use=None, total=1, p=0.55, kf=1, ast_all=None, price='-110', **kw):
@@ -70,13 +70,19 @@ class NewPresets(unittest.TestCase):
         for k in ('u', 'st10'):
             self.assertIsNotNone(self.why(0, 'reb', use={k: None}))                  # a missing number fails
 
-    def test_ra_under_ast_allowed(self):
-        self.assertIsNone(self.why(1, 'ra', total=-4, p=0.45, ast_all=6))
-        self.assertEqual(self.why(1, 'ra', total=-3, p=0.45, ast_all=6), 'grade fell below B+')
-        self.assertEqual(self.why(1, 'ra', total=-4, p=0.45, ast_all=7), 'opp assists allowed outside top 6')
-        self.assertEqual(self.why(1, 'ra', total=-4, p=0.45, ast_all=None), 'opp assists allowed outside top 6')
-        self.assertIn('price outside', self.why(1, 'ra', total=-4, p=0.45, ast_all=6, price='-170'))
-        self.assertEqual(self.why(1, 'ra', total=-4, p=0.55, ast_all=6), 'no stored price, so no edge or odds')
+    def test_ra_ast_allowed_sim_l3_either_side(self):
+        def why(side, **kw):
+            e = dict(ev(kw.pop('total'), None, lv=kw.pop('lv', 3)), ms=side.upper(), use=self.USE, ast_all=kw.pop('ast_all'))
+            row = {'stat': 'ra', 'line': 4.5, 'p': 0.55 if side == 'o' else 0.45, 'p_mkt': 0.5, 'price': kw.pop('price', '-110'), 'book': 'DraftKings'}
+            return GR.preset_fail(GR.NEW_PRESET_DEFS[1], GR.side_metrics(row, e)[side])
+        self.assertIsNone(why('u', total=-4, ast_all=6))
+        self.assertIsNone(why('o', total=4, ast_all=25))                             # an Over needs the 6 that allow the most
+        self.assertEqual(why('o', total=4, ast_all=24), 'opp assists allowed outside top 6')
+        self.assertEqual(why('u', total=-4, ast_all=7), 'opp assists allowed outside top 6')
+        self.assertEqual(why('u', total=-4, ast_all=None), 'opp assists allowed outside top 6')
+        self.assertEqual(why('u', total=-3, ast_all=6), 'grade fell below B+')
+        self.assertEqual(why('u', total=-4, ast_all=6, lv=2), 'Props Sim fell below L3')
+        self.assertIn('price outside', why('u', total=-4, ast_all=6, price='-130'))
 
     def test_pr_under_3ag(self):
         self.assertIsNone(self.why(2, 'pr', total=-1, p=0.45, kf=3))
@@ -94,8 +100,9 @@ class NewPresets(unittest.TestCase):
         e = dict(ev(1, None, rank=3), use=self.USE)
         ids = {m['side']: m['ids'] for m in GR.preset_matches(row, e, '2026-12-23', defs=GR.ALL_PRESET_DEFS)}
         self.assertEqual(ids['u'], ['reb_un_bench'])
-        for pid in ('reb_un_bench', 'ra_un_bp_ast', 'pr_un_3ag'):
+        for pid in ('reb_un_bench', 'pr_un_3ag'):
             self.assertEqual(GR.preset_fwd(pid), '2026-12-23')
+        self.assertEqual(GR.preset_fwd('ra_bp_ast_l3'), '2027-01-02')
 
     def test_prior_use_counts_only_this_season_and_no_ties(self):
         def g(reb, season=2027, start=0, mins=20.0):
@@ -109,10 +116,12 @@ class NewPresets(unittest.TestCase):
 
 
 class EachPreset(unittest.TestCase):
-    def test_ctx_am_l1(self):
-        self.assertIn('ctx_am_l1', sides('ast', ev(5, 'lean', lv=1))['o']['ids'])
-        self.assertNotIn('o', sides('ast', ev(5, 'lean', lv=2)))                      # Props Sim above L1
-        self.assertNotIn('o', sides('ast', ev(5, 'lean', lv=1), price='-200'))        # price outside -160..+115
+    def test_ctx_un_am_l1(self):
+        u = dict(p=0.40, p_mkt=0.42)
+        self.assertIn('ctx_un_am_l1', sides('ast', ev(-5, 'lean', lv=1), **u)['u']['ids'])
+        self.assertNotIn('o', sides('ast', ev(5, 'lean', lv=1)))                      # Unders only
+        self.assertNotIn('u', sides('ast', ev(-5, 'lean', lv=2), **u))                # Props Sim above L1
+        self.assertNotIn('u', sides('ast', ev(-5, 'lean', lv=1), price='-200', **u))  # price outside -160..+115
 
     def test_pts_am_lean_even(self):
         self.assertIn('pts_am_lean_even', sides('pts', ev(5, 'lean', lv=2))['o']['ids'])
@@ -128,6 +137,7 @@ class EachPreset(unittest.TestCase):
         ids = [d[0] for d in GR.PRESET_DEFS]
         self.assertNotIn('3pm_un_a_soft', ids)
         self.assertNotIn('line_val_bp', ids)
+        self.assertFalse({'ctx_am_l1', 'ra_un_am_pace', 'ra_un_bp_ast'} & {GR.pre_id(d) for d in GR.ALL_PRESET_DEFS})
 
     def test_ra_un_am_strong(self):
         self.assertIn('ra_un_am_strong', sides('ra', ev(-5, 'strong', lv=2), p=0.40, p_mkt=0.42)['u']['ids'])
@@ -141,12 +151,16 @@ class EachPreset(unittest.TestCase):
         self.assertIn('pra_3ag_even', sides('pra', ev(2, None, lv=2, kf=3))['o']['ids'])
         self.assertNotIn('o', sides('pra', ev(2, None, lv=2, kf=2)))
 
-    def test_ra_un_am_pace_uses_the_live_opponent_l10_pace_rank(self):
-        e = ev(-5, None, lv=2)
-        self.assertIn('ra_un_am_pace', sides('ra', e, pit=PIT, p=0.40, p_mkt=0.42)['u']['ids'])        # DET L10 pace rank 3: top 10 of the slowest
+    def test_ra_a_pace_uses_the_live_opponent_l10_pace_rank(self):
+        e, u = ev(-6, None, lv=2), dict(p=0.40, p_mkt=0.42)
+        self.assertIn('ra_a_pace', sides('ra', e, pit=PIT, **u)['u']['ids'])                           # DET L10 pace rank 3: top 10 of the slowest
+        self.assertNotIn('u', sides('ra', ev(-5, None, lv=2), pit=PIT, **u))                           # A- is not enough
         slow = json.loads(json.dumps(PIT)); slow['latest']['L10']['DET'][0] = 20
-        self.assertNotIn('u', sides('ra', e, pit=slow, p=0.40, p_mkt=0.42))
-        self.assertNotIn('u', sides('ra', e, pit=None, p=0.40, p_mkt=0.42))                            # no rank: no play
+        self.assertNotIn('u', sides('ra', e, pit=slow, **u))
+        self.assertNotIn('u', sides('ra', e, pit=None, **u))                                           # no rank: no play
+        self.assertNotIn('o', sides('ra', ev(6, None, lv=2), pit=PIT))                                 # a slow opponent never helps an Over
+        fast = json.loads(json.dumps(PIT)); fast['latest']['L10']['DET'][0] = 21
+        self.assertIn('ra_a_pace', sides('ra', ev(6, None, lv=2), pit=fast)['o']['ids'])
 
     def test_a_polymarket_price_never_meets_an_edge_or_odds_gate(self):
         self.assertNotIn('o', sides('pts', ev(5, 'lean', lv=1), book='Polymarket'))
