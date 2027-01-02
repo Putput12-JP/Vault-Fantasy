@@ -13459,7 +13459,10 @@ const nplUsd = x => (x > 0 ? '+' : x < 0 ? MINUS : '') + '$' + Math.abs(x).toFix
 const nplC = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
 const nplAm = a => a == null ? '' : String(a > 0 ? '+' + a : a).replace('-', MINUS);
 const nplTxt = p => (p.prop.side === 'over' ? 'Over ' : 'Under ') + p.prop.line + ' ' + (NPL_LBL[p.prop.mkt] || p.prop.label || p.prop.mkt);
-const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${p.prop.espnId == null ? '' : `<img src="${phSrc(p.prop.espnId)}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`}</span>`;
+// NBA plays carry an ESPN id. NFL plays carry the Sleeper player id as prop.pid; a bet known only from the bot's order record has it in its play id (p|start|pid|market|line|side).
+const nplNflPid = p => { const id = String(p.prop.pid || (/^p\|/.test(p.id || '') ? p.id.split('|')[2] : '') || ''); return /^\d+$/.test(id) ? id : ''; };
+const nplPhoto = p => { if (p.sport !== 'nfl') return p.prop.espnId == null ? '' : phSrc(p.prop.espnId); const id = nplNflPid(p); return id && `https://sleepercdn.com/content/nfl/players/thumb/${id}.jpg`; };
+const nplFace = (p, s) => `<span class="npl-face"${s ? ` style="width:${s}px;height:${s}px"` : ''}><span>${esc(initials(p.prop.name || ''))}</span>${!nplPhoto(p) ? '' : `<img src="${nplPhoto(p)}" alt="" loading="lazy" onload="this.previousElementSibling.style.visibility='hidden'" onerror="this.remove()">`}</span>`;
 const nplTag = p => { const r = nplRule(p); return `<span class="npl-tag ${r === 'rule_c' ? 'ok' : r === 'nba-aplus' ? 'ac' : r === 'early' ? '' : 'warn'}">${esc(NPL_RN[r] || r)}</span>`; };
 function nplStats(rs){
   const s = rs.filter(r => r.status === 'won' || r.status === 'lost'), w = s.filter(r => r.status === 'won').length, u = s.reduce((a, r) => a + (r.units || 0), 0);
