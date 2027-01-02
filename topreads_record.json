@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T16:49:39Z",
- "generated_ct": "Sat Jan 2, 10:49 AM CT",
+ "generated": "2027-01-02T16:59:59Z",
+ "generated_ct": "Sat Jan 2, 10:59 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11976,
- "pending": 627,
+ "ledger_rows": 11981,
+ "pending": 632,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 929,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7416,
-  "markets": 3708,
+  "rows": 7420,
+  "markets": 3710,
   "record": {
    "n": 3494,
    "w": 1789,
@@ -3959,6 +3959,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:11563|rush_yd|2026w17|under",
+     "game": "Bo Nix (DEN QB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_yd",
+     "side": "under",
+     "side_label": "Under 7.5 Rushing yards",
+     "line": 7.5,
+     "book": "BetRivers",
+     "price": -103,
+     "fired_ct": "Sat Jan 2, 10:58 AM CT",
+     "fired_utc": "2027-01-02T16:58:28Z",
+     "hours_before": 32.36,
+     "expires_ct": "Sun Jan 3, 7:20 PM CT",
+     "start_utc": "2027-01-04T01:20:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:6804|pass_td|2026w17|under",
      "game": "Jordan Love (GB QB)",
      "sport": "nfl",
@@ -4564,9 +4583,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Jan 2, 10:48 AM CT",
-   "cfb": "Sat Jan 2, 10:48 AM CT",
-   "nba": "Sat Jan 2, 10:48 AM CT",
+   "cbb": "Sat Jan 2, 10:59 AM CT",
+   "cfb": "Sat Jan 2, 10:59 AM CT",
+   "nba": "Sat Jan 2, 10:59 AM CT",
    "nfl": "Sat Jan 2, 10:40 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
