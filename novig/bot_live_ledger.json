@@ -1,26 +1,26 @@
 {
  "fills_checked": {
-  "01a2bc62-026c-7521-9698-f817aa3f5a91": "53322572268",
-  "01a2bc70-aa86-7dd0-9753-cbbe99d73dd7": "53322572268",
-  "01a2bc70-aa86-7dd0-9753-cc745b614995": "53322572268",
-  "01a2bc74-50e6-7363-9439-4c9581f029ea": "53322572268",
-  "01a2bc7b-a3b4-7401-9961-94eedc14fd66": "53322572268",
-  "01a2bc7b-a3e6-7191-9fc1-3b8b3a8ba97e": "53322572268",
-  "01a2bc7b-a3e7-75c1-9da5-a691ef420ca9": "53322572268",
-  "01a2bc7b-a3e7-75c1-9da5-a6fc7132d307": "53322572268",
-  "01a2bc7b-a3e7-75c1-9da5-a7458a9317f6": "53322572268",
-  "01a2bc7b-a3e7-75c1-9da5-a75b8323495e": "53322572268",
-  "01a2bcc9-3a16-7772-a906-ad03c08740b6": "53322572268",
-  "01a2bcc9-3a17-7172-bcca-2f3c2cba0227": "53322572268",
-  "01a2bd03-259b-7443-bc3c-c828d1f9b508": "53322572268",
-  "01a2bd03-25c1-71a1-8bed-5d4051c7450b": "53322572268",
-  "01a2bd29-9c94-70a2-9481-ce2e34d4d510": "53322572268",
-  "01a2bd29-9c94-70a2-9481-ce39723eecdf": "53322572268",
-  "01a2bd29-9c95-7e02-be1b-a36597ce96b9": "53322572268",
-  "01a2bd29-9c95-7e02-be1b-a3c8104c4b18": "53322572268",
   "01a2bd29-9c96-74b1-95d7-484be62f20a3": "53322572268",
   "01a2bd39-3afc-7772-a672-617f58821845": "53322572268",
   "01a2bd43-10bb-7c81-ad7f-be6b46c0d211": "53322572268",
+  "01a2bd43-7232-7e91-90f3-bbac18374583": "53322572268",
+  "01a2be7e-3b9a-7e91-bbb2-ca803b3bdddd": "53322572268",
+  "01a2be9f-35fd-7083-8335-499ce2e3cccb": "53322572268",
+  "01a2be9f-35fd-7083-8335-49f0ab8ace07": "53322572268",
+  "01a2be9f-35fd-7083-8335-4ab5c570d8ec": "53322572268",
+  "01a2beb1-7738-7792-acfb-debd578e2f67": "53322572268",
+  "01a2beb1-7738-7792-acfb-df1db41be902": "53322572268",
+  "01a2beb4-7280-7c83-a0b8-719ec6459e57": "53322572268",
+  "01a2beb8-aac6-7181-8955-c029096ea3cf": "53322572268",
+  "01a2bebe-51a6-71a3-bbfe-dc685341f0f6": "53322572268",
+  "01a2bebe-51a6-71a3-bbfe-dc9ab4d9b6fb": "53322572268",
+  "01a2bec8-8c96-78f2-82f5-051af234c902": "53322572268",
+  "01a2bece-cdf3-7092-9718-5d9bc927e2df": "53322572268",
+  "01a2bed1-8d13-7250-86dc-6e64516a1d9e": "53322572268",
+  "01a2bed1-8d13-7250-86dc-6e7b749a6cbc": "53322572268",
+  "01a2beec-1aaf-75f1-bf14-2be953ae8cbe": "53322572268",
+  "01a2c042-71cc-7831-9140-49aa2ce32de1": "53322572268",
+  "01a2c049-c1dc-76b3-a6f6-8239319951c9": "53322572268",
   "01a2c09e-1097-7f81-babe-14716885a91a": "52596888285",
   "01a2c25c-c762-7232-a907-db739afd77a7": "53322572268",
   "01a2c25c-c762-7232-a907-dc3cc438567e": "53322572268",
@@ -304,14 +304,15 @@
  "geo": {
   "code": null,
   "expiresAt": "2027-01-05T20:53:01.132Z",
-  "read_at": 1798921627
+  "read_at": 1798921798
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798921627,
+ "last_run": 1798921798,
  "last_skips": [
   {
    "action": "skip",
+   "best_ask": 0.605,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -331,13 +332,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -357,13 +359,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.605,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -383,13 +386,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.675,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -409,13 +413,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -435,13 +440,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.69,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -461,13 +467,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.69,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -487,13 +494,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -513,13 +521,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.7,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -539,13 +548,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -565,13 +575,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.605,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -591,13 +602,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -617,13 +629,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -643,13 +656,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -669,13 +683,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.635,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -695,13 +710,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.64,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -721,10 +737,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TEN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2 pt under fair"
   },
   {
    "action": "skip",
@@ -743,6 +759,7 @@
   },
   {
    "action": "skip",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -762,13 +779,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -788,13 +806,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.62,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -814,13 +833,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.49,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -840,13 +860,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.47,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -866,13 +887,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -892,13 +914,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.46,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -918,13 +941,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.44,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -944,13 +968,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.525,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -970,13 +995,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.62,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -996,13 +1022,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1022,13 +1049,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.44,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1048,13 +1076,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1074,13 +1103,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1100,13 +1130,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1126,13 +1157,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1152,13 +1184,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1178,13 +1211,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.46,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1204,13 +1238,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.46,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1230,13 +1265,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.485,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1256,13 +1292,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.435,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1282,13 +1319,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.45,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1308,13 +1346,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1334,13 +1373,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1360,13 +1400,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -1386,13 +1427,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.49,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1412,13 +1454,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1438,13 +1481,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.59,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1464,13 +1508,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.625,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1490,13 +1535,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1516,13 +1562,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.64,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1542,13 +1589,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1568,13 +1616,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.65,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1594,13 +1643,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1620,13 +1670,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1646,13 +1697,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1672,13 +1724,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1698,13 +1751,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1724,13 +1778,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1750,13 +1805,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.65,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1776,13 +1832,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1802,13 +1859,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1828,13 +1886,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1854,13 +1913,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1880,13 +1940,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1906,13 +1967,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.42,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -1932,13 +1994,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1958,13 +2021,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.71,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1984,13 +2048,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.47,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2010,13 +2075,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.62,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2036,13 +2102,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2062,13 +2129,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.665,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2088,13 +2156,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -2114,13 +2183,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2140,13 +2210,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TEN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -2166,10 +2237,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
@@ -2188,6 +2259,7 @@
   },
   {
    "action": "skip",
+   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2207,13 +2279,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2233,13 +2306,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2259,13 +2333,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.495,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2285,13 +2360,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2311,13 +2387,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2337,13 +2414,14 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.685,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2363,13 +2441,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.525,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2389,13 +2468,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2415,13 +2495,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.69,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2441,13 +2522,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.465,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2467,13 +2549,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -2493,13 +2576,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.74,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2519,13 +2603,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -2545,13 +2630,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.675,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2571,13 +2657,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.595,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2597,13 +2684,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYJ",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2623,13 +2711,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -2649,13 +2738,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2675,13 +2765,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.465,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2701,13 +2792,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.63,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2727,13 +2819,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2753,13 +2846,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.48,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2779,13 +2873,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.525,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2805,13 +2900,14 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
+   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2831,10 +2927,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   },
   {
    "action": "skip",
@@ -2853,6 +2949,7 @@
   },
   {
    "action": "skip",
+   "best_ask": 0.515,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2872,10 +2969,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798921627,
+   "t": 1798921798,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "cap reached"
+   "why": "no ask at least 2.5 pt under fair"
   }
  ],
  "rows": {
@@ -12694,10 +12791,10 @@
    ]
   },
   "p|1798925400|11566|pass_att|30.5|under": {
-   "best_ask": 0.515,
+   "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 30.5,
    "mkt": "pass_att",
    "name": "Jayden Daniels",
@@ -12713,7 +12810,7 @@
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "pass_cmp",
    "name": "Jayden Daniels",
@@ -12786,10 +12883,10 @@
    ]
   },
   "p|1798925400|12490|rush_att|14.5|under": {
-   "best_ask": 0.615,
+   "best_ask": 0.62,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 14.5,
    "mkt": "rush_att",
    "name": "Bhayshul Tuten",
@@ -12834,10 +12931,10 @@
    ]
   },
   "p|1798925400|12533|rec|0.5|over": {
-   "best_ask": 0.595,
+   "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798902826,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 0.5,
    "mkt": "rec",
    "name": "Jacory Croskey-Merritt",
@@ -12865,10 +12962,10 @@
    ]
   },
   "p|1798925400|12533|rush_att|14.5|under": {
-   "best_ask": 0.555,
+   "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 14.5,
    "mkt": "rush_att",
    "name": "Jacory Croskey-Merritt",
@@ -12881,10 +12978,10 @@
    ]
   },
   "p|1798925400|13301|rec_yd|49.5|over": {
-   "best_ask": 0.575,
+   "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 49.5,
    "mkt": "rec_yd",
    "name": "Antonio Williams",
@@ -12897,10 +12994,10 @@
    ]
   },
   "p|1798925400|13301|rec|4.5|under": {
-   "best_ask": 0.51,
+   "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Antonio Williams",
@@ -12916,7 +13013,7 @@
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Stefon Diggs",
@@ -12960,10 +13057,10 @@
    ]
   },
   "p|1798925400|5947|rec|4.5|under": {
-   "best_ask": 0.625,
+   "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Jakobi Meyers",
@@ -12976,10 +13073,10 @@
    ]
   },
   "p|1798925400|7523|pass_td|1.5|under": {
-   "best_ask": 0.505,
+   "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Trevor Lawrence",
@@ -13054,10 +13151,10 @@
    ]
   },
   "p|1798925400|9480|rec|3.5|under": {
-   "best_ask": 0.61,
+   "best_ask": 0.605,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Brenton Strange",
@@ -13073,7 +13170,7 @@
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 72.5,
    "mkt": "rec_yd",
    "name": "Parker Washington",
@@ -13086,10 +13183,10 @@
    ]
   },
   "p|1798925400|9487|rec|4.5|under": {
-   "best_ask": 0.45,
+   "best_ask": 0.44,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Parker Washington",
@@ -13103,7 +13200,7 @@
   },
   "p|1798925460|7523|pass_int|0.5|under": {
    "first_t": 1798839109,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 0.5,
    "mkt": "pass_int",
    "name": "Trevor Lawrence",
@@ -13117,7 +13214,7 @@
    "best_ask": 0.49,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Ladd McConkey",
@@ -13145,10 +13242,10 @@
    ]
   },
   "p|1798938000|12507|rec|1.5|under": {
-   "best_ask": 0.45,
+   "best_ask": 0.46,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Omarion Hampton",
@@ -13191,10 +13288,10 @@
    ]
   },
   "p|1798938000|13337|rec|1.5|under": {
-   "best_ask": 0.535,
+   "best_ask": 0.525,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Emmett Johnson",
@@ -13207,10 +13304,10 @@
    ]
   },
   "p|1798938000|13337|rush_att|4.5|under": {
-   "best_ask": 0.6,
+   "best_ask": 0.605,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rush_att",
    "name": "Emmett Johnson",
@@ -13224,10 +13321,10 @@
    ]
   },
   "p|1798938000|13413|rec_yd|18.5|over": {
-   "best_ask": 0.635,
+   "best_ask": 0.65,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 18.5,
    "mkt": "rec_yd",
    "name": "Cyrus Allen",
@@ -13240,10 +13337,10 @@
    ]
   },
   "p|1798938000|1466|rec|4.5|under": {
-   "best_ask": 0.485,
+   "best_ask": 0.47,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Travis Kelce",
@@ -13259,7 +13356,7 @@
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798852463,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 2.5,
    "mkt": "rec",
    "name": "David Njoku",
@@ -13303,7 +13400,7 @@
   },
   "p|1798938000|4046|pass_int|0.5|under": {
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 0.5,
    "mkt": "pass_int",
    "name": "Patrick Mahomes",
@@ -13317,7 +13414,7 @@
    "best_ask": 0.44,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Patrick Mahomes",
@@ -13345,10 +13442,10 @@
    ]
   },
   "p|1798938000|6797|pass_att|31.5|under": {
-   "best_ask": 0.61,
+   "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 31.5,
    "mkt": "pass_att",
    "name": "Justin Herbert",
@@ -13406,10 +13503,10 @@
    ]
   },
   "p|1798938000|8151|rush_att|19.5|under": {
-   "best_ask": 0.505,
+   "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Kenneth Walker III",
@@ -13422,10 +13519,10 @@
    ]
   },
   "p|1798938000|9500|rec_yd|35.5|over": {
-   "best_ask": 0.615,
+   "best_ask": 0.62,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 35.5,
    "mkt": "rec_yd",
    "name": "Josh Downs",
@@ -13438,10 +13535,10 @@
    ]
   },
   "p|1798938000|9500|rec|3.5|under": {
-   "best_ask": 0.57,
+   "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Josh Downs",
@@ -13472,7 +13569,7 @@
    "best_ask": 0.625,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 47.5,
    "mkt": "rec_yd",
    "name": "Quentin Johnston",
@@ -13488,7 +13585,7 @@
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Quentin Johnston",
@@ -13504,7 +13601,7 @@
    "best_ask": 0.7,
    "fair_buffer": 0.0,
    "first_t": 1798848346,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 8.5,
    "mkt": "rush_att",
    "name": "Emanuel Wilson",
@@ -13518,10 +13615,10 @@
    ]
   },
   "p|1798999200|11575|rush_yd|13.5|under": {
-   "best_ask": 0.575,
+   "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 13.5,
    "mkt": "rush_yd",
    "name": "Ray Davis",
@@ -13537,7 +13634,7 @@
    "best_ask": 0.65,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 7.5,
    "mkt": "rec_yd",
    "name": "Audric Estime",
@@ -13553,7 +13650,7 @@
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Audric Estime",
@@ -13566,10 +13663,10 @@
    ]
   },
   "p|1798999200|11579|rush_att|9.5|under": {
-   "best_ask": 0.525,
+   "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 9.5,
    "mkt": "rush_att",
    "name": "Audric Estime",
@@ -13582,10 +13679,10 @@
    ]
   },
   "p|1798999200|11579|rush_yd|38.5|under": {
-   "best_ask": 0.505,
+   "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 38.5,
    "mkt": "rush_yd",
    "name": "Audric Estime",
@@ -13601,7 +13698,7 @@
    "best_ask": 0.46,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Blake Corum",
@@ -13614,10 +13711,10 @@
    ]
   },
   "p|1798999200|11618|rec|1.5|under": {
-   "best_ask": 0.625,
+   "best_ask": 0.635,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Jalen McMillan",
@@ -13634,7 +13731,7 @@
    "best_ask": 0.42,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 5.5,
    "mkt": "rec",
    "name": "Malik Nabers",
@@ -13647,10 +13744,10 @@
    ]
   },
   "p|1798999200|11655|rush_att|9.5|under": {
-   "best_ask": 0.52,
+   "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 9.5,
    "mkt": "rush_att",
    "name": "Tyrone Tracy Jr.",
@@ -13666,7 +13763,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 34.5,
    "mkt": "pass_att",
    "name": "Kirk Cousins",
@@ -13679,10 +13776,10 @@
    ]
   },
   "p|1798999200|1166|pass_cmp|22.5|under": {
-   "best_ask": 0.61,
+   "best_ask": 0.63,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 22.5,
    "mkt": "pass_cmp",
    "name": "Kirk Cousins",
@@ -13698,7 +13795,7 @@
    "best_ask": 0.74,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 23.5,
    "mkt": "pass_cmp",
    "name": "Kirk Cousins",
@@ -13714,7 +13811,7 @@
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Kirk Cousins",
@@ -13731,7 +13828,7 @@
    "best_ask": 0.62,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Dylan Sampson",
@@ -13747,7 +13844,7 @@
    "best_ask": 0.515,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 12.5,
    "mkt": "rush_att",
    "name": "Cam Skattebo",
@@ -13760,10 +13857,10 @@
    ]
   },
   "p|1798999200|12494|pass_td|0.5|under": {
-   "best_ask": 0.43,
+   "best_ask": 0.435,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 0.5,
    "mkt": "pass_td",
    "name": "Kyle McCord",
@@ -13776,10 +13873,10 @@
    ]
   },
   "p|1798999200|12495|rush_att|13.5|under": {
-   "best_ask": 0.54,
+   "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 13.5,
    "mkt": "rush_att",
    "name": "Ollie Gordon II",
@@ -13795,7 +13892,7 @@
    "best_ask": 0.595,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 2.5,
    "mkt": "rec",
    "name": "Mason Taylor",
@@ -13811,7 +13908,7 @@
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Emeka Egbuka",
@@ -13827,7 +13924,7 @@
    "best_ask": 0.47,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Tyler Warren",
@@ -13843,7 +13940,7 @@
    "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 29.5,
    "mkt": "pass_att",
    "name": "Shedeur Sanders",
@@ -13859,7 +13956,7 @@
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "pass_cmp",
    "name": "Shedeur Sanders",
@@ -13875,7 +13972,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Konata Mumpfield",
@@ -13891,7 +13988,7 @@
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798911399,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Germie Bernard",
@@ -13908,7 +14005,7 @@
    "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Drew Allar",
@@ -13921,10 +14018,10 @@
    ]
   },
   "p|1798999200|13296|rec|4.5|under": {
-   "best_ask": 0.585,
+   "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 4.5,
    "mkt": "rec",
    "name": "Caleb Douglas",
@@ -13938,7 +14035,7 @@
   },
   "p|1798999200|13298|rec|3.5|under": {
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "KC Concepcion Jr.",
@@ -13949,10 +14046,10 @@
    ]
   },
   "p|1798999200|2306|pass_td|1.5|under": {
-   "best_ask": 0.49,
+   "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Jameis Winston",
@@ -13965,10 +14062,10 @@
    ]
   },
   "p|1798999200|2306|rush_yd|8.5|under": {
-   "best_ask": 0.705,
+   "best_ask": 0.675,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 8.5,
    "mkt": "rush_yd",
    "name": "Jameis Winston",
@@ -13984,7 +14081,7 @@
    "best_ask": 0.665,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 21.5,
    "mkt": "rec_yd",
    "name": "Laquon Treadwell",
@@ -13997,10 +14094,10 @@
    ]
   },
   "p|1798999200|3155|rec|1.5|under": {
-   "best_ask": 0.455,
+   "best_ask": 0.45,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Laquon Treadwell",
@@ -14013,10 +14110,10 @@
    ]
   },
   "p|1798999200|4035|rec|1.5|under": {
-   "best_ask": 0.69,
+   "best_ask": 0.675,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Alvin Kamara",
@@ -14033,7 +14130,7 @@
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 17.5,
    "mkt": "rec_yd",
    "name": "Cooper Kupp",
@@ -14049,7 +14146,7 @@
    "best_ask": 0.495,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 17.5,
    "mkt": "rec_yd",
    "name": "Cooper Kupp",
@@ -14062,10 +14159,10 @@
    ]
   },
   "p|1798999200|4199|rec|2.5|under": {
-   "best_ask": 0.55,
+   "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 2.5,
    "mkt": "rec",
    "name": "Aaron Jones Sr.",
@@ -14081,7 +14178,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Sam Darnold",
@@ -14097,7 +14194,7 @@
    "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798918428,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Calvin Ridley",
@@ -14113,7 +14210,7 @@
    "best_ask": 0.46,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Josh Allen",
@@ -14126,10 +14223,10 @@
    ]
   },
   "p|1798999200|4984|rush_att|5.5|under": {
-   "best_ask": 0.59,
+   "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 5.5,
    "mkt": "rush_att",
    "name": "Josh Allen",
@@ -14142,10 +14239,10 @@
    ]
   },
   "p|1798999200|4984|rush_yd|22.5|under": {
-   "best_ask": 0.63,
+   "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 22.5,
    "mkt": "rush_yd",
    "name": "Josh Allen",
@@ -14158,10 +14255,10 @@
    ]
   },
   "p|1798999200|5844|rec_yd|45.5|under": {
-   "best_ask": 0.5,
+   "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 45.5,
    "mkt": "rec_yd",
    "name": "T.J. Hockenson",
@@ -14174,10 +14271,10 @@
    ]
   },
   "p|1798999200|5844|rec_yd|49.5|under": {
-   "best_ask": 0.53,
+   "best_ask": 0.525,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 49.5,
    "mkt": "rec_yd",
    "name": "T.J. Hockenson",
@@ -14193,7 +14290,7 @@
    "best_ask": 0.48,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "DK Metcalf",
@@ -14206,10 +14303,10 @@
    ]
   },
   "p|1798999200|5870|pass_att|31.5|under": {
-   "best_ask": 0.55,
+   "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 31.5,
    "mkt": "pass_att",
    "name": "Daniel Jones",
@@ -14222,10 +14319,10 @@
    ]
   },
   "p|1798999200|5870|pass_td|1.5|under": {
-   "best_ask": 0.6,
+   "best_ask": 0.605,
    "fair_buffer": 0.0,
    "first_t": 1798848668,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Daniel Jones",
@@ -14242,7 +14339,7 @@
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Tony Pollard",
@@ -14258,7 +14355,7 @@
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Ashton Dulin",
@@ -14274,7 +14371,7 @@
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 80.5,
    "mkt": "rec_yd",
    "name": "Justin Jefferson",
@@ -14290,7 +14387,7 @@
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 6.5,
    "mkt": "rec",
    "name": "Justin Jefferson",
@@ -14306,7 +14403,7 @@
    "best_ask": 0.485,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 2.5,
    "mkt": "rec",
    "name": "Jonathan Taylor",
@@ -14322,7 +14419,7 @@
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 13.5,
    "mkt": "rush_att",
    "name": "Jonathan Taylor",
@@ -14335,10 +14432,10 @@
    ]
   },
   "p|1798999200|6865|rec_yd|30.5|under": {
-   "best_ask": 0.68,
+   "best_ask": 0.685,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 30.5,
    "mkt": "rec_yd",
    "name": "Colby Parkinson",
@@ -14351,10 +14448,10 @@
    ]
   },
   "p|1798999200|6865|rec|3.5|under": {
-   "best_ask": 0.53,
+   "best_ask": 0.525,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Colby Parkinson",
@@ -14367,10 +14464,10 @@
    ]
   },
   "p|1798999200|7090|rec|1.5|under": {
-   "best_ask": 0.71,
+   "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Darnell Mooney",
@@ -14384,10 +14481,10 @@
    ]
   },
   "p|1798999200|7543|rush_yd|41.5|under": {
-   "best_ask": 0.47,
+   "best_ask": 0.465,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 41.5,
    "mkt": "rush_yd",
    "name": "Travis Etienne Jr.",
@@ -14400,10 +14497,10 @@
    ]
   },
   "p|1798999200|7562|rec|1.5|under": {
-   "best_ask": 0.68,
+   "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 1.5,
    "mkt": "rec",
    "name": "Tutu Atwell",
@@ -14417,10 +14514,10 @@
    ]
   },
   "p|1798999200|7594|rec_yd|19.5|under": {
-   "best_ask": 0.615,
+   "best_ask": 0.59,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "rec_yd",
    "name": "Chuba Hubbard",
@@ -14433,10 +14530,10 @@
    ]
   },
   "p|1798999200|7594|rush_yd|70.5|under": {
-   "best_ask": 0.59,
+   "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 70.5,
    "mkt": "rush_yd",
    "name": "Chuba Hubbard",
@@ -14449,10 +14546,10 @@
    ]
   },
   "p|1798999200|8112|rec_yd|70.5|over": {
-   "best_ask": 0.56,
+   "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 70.5,
    "mkt": "rec_yd",
    "name": "Drake London",
@@ -14468,7 +14565,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 5.5,
    "mkt": "rec",
    "name": "Drake London",
@@ -14484,7 +14581,7 @@
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Kyren Williams",
@@ -14497,10 +14594,10 @@
    ]
   },
   "p|1798999200|8228|rec|2.5|under": {
-   "best_ask": 0.615,
+   "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 2.5,
    "mkt": "rec",
    "name": "Jaylen Warren",
@@ -14517,7 +14614,7 @@
    "best_ask": 0.465,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 0.5,
    "mkt": "rec",
    "name": "Jordan Mason",
@@ -14533,7 +14630,7 @@
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 12.5,
    "mkt": "rush_att",
    "name": "Jordan Mason",
@@ -14549,7 +14646,7 @@
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 21.5,
    "mkt": "pass_cmp",
    "name": "Bryce Young",
@@ -14562,10 +14659,10 @@
    ]
   },
   "p|1798999200|9228|pass_yd|240.5|under": {
-   "best_ask": 0.75,
+   "best_ask": 0.71,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 240.5,
    "mkt": "pass_yd",
    "name": "Bryce Young",
@@ -14581,7 +14678,7 @@
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 7.5,
    "mkt": "rec",
    "name": "Jaxon Smith-Njigba",
@@ -14597,7 +14694,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 7.5,
    "mkt": "rec_yd",
    "name": "Sean Tucker",
@@ -14613,7 +14710,7 @@
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Sean Tucker",
@@ -14626,10 +14723,10 @@
    ]
   },
   "p|1798999200|9756|rec|3.5|under": {
-   "best_ask": 0.505,
+   "best_ask": 0.49,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798921626,
+   "last_t": 1798921796,
    "line": 3.5,
    "mkt": "rec",
    "name": "Jordan Addison",
@@ -14716,13 +14813,13 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798921717,
+  "at": 1798921888,
   "cash_usd": 209.58,
   "open_exposure_usd": 86.25,
   "open_positions": 10,
-  "positions_value_usd": 85.97,
+  "positions_value_usd": 85.55,
   "resting_orders_usd": 0.0,
-  "total_equity_usd": 295.55,
+  "total_equity_usd": 295.13,
   "wallet": "subaccount"
  }
 }
