@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T05:09:17Z",
- "generated_ct": "Fri Jan 1, 11:09 PM CT",
+ "generated": "2027-01-02T05:39:36Z",
+ "generated_ct": "Fri Jan 1, 11:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
  "ledger_rows": 11915,
- "pending": 575,
+ "pending": 569,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 928,
@@ -68,21 +68,21 @@
   "rows": 7388,
   "markets": 3694,
   "record": {
-   "n": 3491,
-   "w": 1787,
-   "l": 1682,
+   "n": 3494,
+   "w": 1789,
+   "l": 1683,
    "p": 22,
-   "units": -26.66,
-   "roi": -0.0076,
+   "units": -26.34,
+   "roi": -0.0075,
    "breakeven": 0.5178,
-   "win": 0.5151,
-   "wilson_lo": 0.4985,
-   "wilson_hi": 0.5317,
+   "win": 0.5153,
+   "wilson_lo": 0.4986,
+   "wilson_hi": 0.5319,
    "game_days": 90,
-   "games": 1155,
-   "unpriced_n": 3676,
-   "unpriced_w": 1749,
-   "unpriced_l": 1836,
+   "games": 1156,
+   "unpriced_n": 3679,
+   "unpriced_w": 1750,
+   "unpriced_l": 1838,
    "meter": "Context only"
   }
  },
@@ -3738,27 +3738,34 @@
    "frozen_at": "2026-11-09T12:00:00-06:00",
    "rule_hash": "7f57606a96cad228b1f905bcfb335acd01e624b0238ffd38dbecc0fd3965a278",
    "read_note": "Lead from the Nov 9 edge hunt, not proven. Mined on games before Oct 26 and checked on Oct 26 to Nov 9; it did not clear review at a real price. Judge the win rate against the price it fired at.",
-   "stage": "watching",
+   "stage": "proving",
    "stage_checks": {
-    "n": false,
+    "n": true,
     "game_days": true,
     "units": true,
     "win_over_breakeven": true,
-    "best_day_share": false
+    "best_day_share": true,
+    "n_150": false,
+    "games_60": true,
+    "wilson_lo_over_breakeven": false,
+    "bootstrap_p_le_0": false,
+    "units_without_top5_games": true,
+    "units_without_top_book": true,
+    "bootstrap_p": 0.0105
    },
    "forward": {
-    "n": 74,
-    "w": 46,
+    "n": 75,
+    "w": 47,
     "l": 28,
     "p": 0,
-    "units": 14.5,
-    "roi": 0.1959,
-    "breakeven": 0.5224,
-    "win": 0.6216,
-    "wilson_lo": 0.5077,
-    "wilson_hi": 0.7235,
-    "game_days": 28,
-    "games": 71,
+    "units": 15.37,
+    "roi": 0.2049,
+    "breakeven": 0.5226,
+    "win": 0.6267,
+    "wilson_lo": 0.5135,
+    "wilson_hi": 0.7274,
+    "game_days": 29,
+    "games": 72,
     "unpriced_n": 0,
     "unpriced_w": 0,
     "unpriced_l": 0,
@@ -3785,9 +3792,9 @@
     "counts": false
    },
    "progress": {
-    "n": 74,
+    "n": 75,
     "need": 150,
-    "game_days": 28,
+    "game_days": 29,
     "need_days": 8
    },
    "today": [
@@ -3808,7 +3815,7 @@
      "hours_before": 143.9,
      "expires_ct": "Sat Jan 2, 2:30 PM CT",
      "start_utc": "2027-01-02T20:30:00Z",
-     "price_to_beat": -103
+     "price_to_beat": -105
     },
     {
      "rule": "behind_spread_24h",
@@ -3827,7 +3834,7 @@
      "hours_before": 124.95,
      "expires_ct": "Sat Jan 2, 2:30 PM CT",
      "start_utc": "2027-01-02T20:30:00Z",
-     "price_to_beat": -103
+     "price_to_beat": -105
     },
     {
      "rule": "behind_spread_24h",
@@ -3846,7 +3853,7 @@
      "hours_before": 44.07,
      "expires_ct": "Sat Jan 2, 3:30 PM CT",
      "start_utc": "2027-01-02T21:30:00Z",
-     "price_to_beat": -103
+     "price_to_beat": -105
     },
     {
      "rule": "behind_spread_24h",
@@ -3865,7 +3872,7 @@
      "hours_before": 94.4,
      "expires_ct": "Sun Jan 3, 12:00 PM CT",
      "start_utc": "2027-01-03T18:00:00Z",
-     "price_to_beat": -103
+     "price_to_beat": -105
     },
     {
      "rule": "behind_spread_24h",
@@ -3884,7 +3891,7 @@
      "hours_before": 69.49,
      "expires_ct": "Sun Jan 3, 3:25 PM CT",
      "start_utc": "2027-01-03T21:25:00Z",
-     "price_to_beat": -103
+     "price_to_beat": -105
     }
    ]
   },
@@ -3993,23 +4000,23 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3364,
+  "rows": 3365,
   "record": {
-   "n": 1847,
+   "n": 1849,
    "w": 917,
-   "l": 915,
+   "l": 917,
    "p": 15,
-   "units": -81.4,
-   "roi": -0.0441,
+   "units": -83.4,
+   "roi": -0.0451,
    "breakeven": 0.5214,
-   "win": 0.5005,
-   "wilson_lo": 0.4777,
-   "wilson_hi": 0.5234,
+   "win": 0.5,
+   "wilson_lo": 0.4771,
+   "wilson_hi": 0.5229,
    "game_days": 75,
-   "games": 702,
-   "unpriced_n": 1376,
-   "unpriced_w": 677,
-   "unpriced_l": 675,
+   "games": 703,
+   "unpriced_n": 1380,
+   "unpriced_w": 680,
+   "unpriced_l": 676,
    "meter": "Context only"
   }
  },
@@ -4025,10 +4032,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Jan 1, 11:08 PM CT",
-   "cfb": "Fri Jan 1, 11:08 PM CT",
-   "nba": "Fri Jan 1, 11:08 PM CT",
-   "nfl": "Fri Jan 1, 11:00 PM CT"
+   "cbb": "Fri Jan 1, 11:38 PM CT",
+   "cfb": "Fri Jan 1, 11:38 PM CT",
+   "nba": "Fri Jan 1, 11:38 PM CT",
+   "nfl": "Fri Jan 1, 11:20 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
