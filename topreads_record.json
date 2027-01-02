@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T02:24:47Z",
- "generated_ct": "Fri Jan 1, 8:24 PM CT",
+ "generated": "2027-01-02T02:39:30Z",
+ "generated_ct": "Fri Jan 1, 8:39 PM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11908,
- "pending": 589,
+ "ledger_rows": 11910,
+ "pending": 591,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 925,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7380,
-  "markets": 3690,
+  "rows": 7382,
+  "markets": 3691,
   "record": {
    "n": 3479,
    "w": 1779,
@@ -3793,25 +3793,6 @@
    "today": [
     {
      "rule": "behind_spread_24h",
-     "key": "nba:295692|sp|away",
-     "game": "BOS @ UTA",
-     "sport": "nba",
-     "market": "sp",
-     "prop": null,
-     "side": "away",
-     "side_label": "BOS -6.5",
-     "line": -6.5,
-     "book": "FanDuel",
-     "price": -115,
-     "fired_ct": "Thu Dec 31, 8:17 PM CT",
-     "fired_utc": "2027-01-01T02:17:14Z",
-     "hours_before": 24.21,
-     "expires_ct": "Fri Jan 1, 8:30 PM CT",
-     "start_utc": "2027-01-02T02:30:00Z",
-     "price_to_beat": -103
-    },
-    {
-     "rule": "behind_spread_24h",
      "key": "cfb:310359|sp|away",
      "game": "MEM @ LT",
      "sport": "cfb",
@@ -4044,10 +4025,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Fri Jan 1, 8:09 PM CT",
-   "cfb": "Fri Jan 1, 8:09 PM CT",
-   "nba": "Fri Jan 1, 8:09 PM CT",
-   "nfl": "Fri Jan 1, 8:00 PM CT"
+   "cbb": "Fri Jan 1, 8:38 PM CT",
+   "cfb": "Fri Jan 1, 8:38 PM CT",
+   "nba": "Fri Jan 1, 8:38 PM CT",
+   "nfl": "Fri Jan 1, 8:21 PM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
