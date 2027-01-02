@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-02T01:11:20.342Z",
+ "generated": "2027-01-02T02:11:09.468Z",
  "model_active": true,
  "games": [
   {
@@ -9,9 +9,9 @@
    "commence": "2027-01-02T21:30:00Z",
    "stadium": "EverBank Stadium",
    "roof": "outdoor",
-   "wind_mph": 5.1,
+   "wind_mph": 3.4,
    "gust_mph": 8,
-   "wind_dir": 283,
+   "wind_dir": 286,
    "temp_f": 58.2,
    "precip_pct": 0
   },
@@ -23,7 +23,7 @@
    "stadium": "State Farm Stadium",
    "roof": "retractable",
    "wind_mph": 3.7,
-   "gust_mph": 4,
+   "gust_mph": 3,
    "wind_dir": 148,
    "temp_f": 58.7,
    "precip_pct": 0
@@ -35,8 +35,8 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "Mercedes-Benz Stadium",
    "roof": "retractable",
-   "wind_mph": 8,
-   "gust_mph": 11.6,
+   "wind_mph": 7.9,
+   "gust_mph": 10,
    "wind_dir": 105,
    "temp_f": 52.7,
    "precip_pct": 0
@@ -48,9 +48,9 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "Bank of America Stadium",
    "roof": "outdoor",
-   "wind_mph": 5,
-   "gust_mph": 7.9,
-   "wind_dir": 26,
+   "wind_mph": 4.9,
+   "gust_mph": 8.5,
+   "wind_dir": 23,
    "temp_f": 48.5,
    "precip_pct": 0
   },
@@ -62,7 +62,7 @@
    "stadium": "Soldier Field",
    "roof": "outdoor",
    "wind_mph": 11.8,
-   "gust_mph": 32.2,
+   "gust_mph": 31,
    "wind_dir": 132,
    "temp_f": 42.5,
    "precip_pct": 0,
@@ -77,9 +77,9 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "Huntington Bank Field",
    "roof": "outdoor",
-   "wind_mph": 5.6,
-   "gust_mph": 9.8,
-   "wind_dir": 65,
+   "wind_mph": 5.8,
+   "gust_mph": 7.9,
+   "wind_dir": 64,
    "temp_f": 41,
    "precip_pct": 0
   },
@@ -90,11 +90,11 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "AT&T Stadium",
    "roof": "retractable",
-   "wind_mph": 10.1,
-   "gust_mph": 27.8,
-   "wind_dir": 178,
+   "wind_mph": 10.7,
+   "gust_mph": 21.3,
+   "wind_dir": 188,
    "temp_f": 61.6,
-   "precip_pct": 12
+   "precip_pct": 11
   },
   {
    "home": "LAC",
@@ -112,8 +112,8 @@
    "stadium": "Hard Rock Stadium",
    "roof": "outdoor",
    "wind_mph": 8.1,
-   "gust_mph": 9.3,
-   "wind_dir": 33,
+   "gust_mph": 8.8,
+   "wind_dir": 29,
    "temp_f": 73.7,
    "precip_pct": 0
   },
@@ -125,8 +125,8 @@
    "stadium": "MetLife Stadium",
    "roof": "outdoor",
    "wind_mph": 12.2,
-   "gust_mph": 18.9,
-   "wind_dir": 14,
+   "gust_mph": 21.3,
+   "wind_dir": 17,
    "temp_f": 40,
    "precip_pct": 0,
    "mult": {
@@ -141,7 +141,7 @@
    "stadium": "Levi's Stadium",
    "roof": "outdoor",
    "wind_mph": 5.4,
-   "gust_mph": 11.3,
+   "gust_mph": 10.7,
    "wind_dir": 176,
    "temp_f": 55,
    "precip_pct": 0
@@ -153,9 +153,9 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "Raymond James Stadium",
    "roof": "outdoor",
-   "wind_mph": 8.2,
-   "gust_mph": 9.6,
-   "wind_dir": 55,
+   "wind_mph": 8.3,
+   "gust_mph": 9.8,
+   "wind_dir": 56,
    "temp_f": 69.2,
    "precip_pct": 0
   },
@@ -166,9 +166,9 @@
    "commence": "2027-01-03T18:00:00Z",
    "stadium": "Nissan Stadium",
    "roof": "outdoor",
-   "wind_mph": 7.7,
-   "gust_mph": 13.3,
-   "wind_dir": 136,
+   "wind_mph": 7.6,
+   "gust_mph": 14.6,
+   "wind_dir": 140,
    "temp_f": 56,
    "precip_pct": 0
   },
@@ -180,7 +180,7 @@
    "stadium": "Gillette Stadium",
    "roof": "outdoor",
    "wind_mph": 9.7,
-   "gust_mph": 24.9,
+   "gust_mph": 26.9,
    "wind_dir": 10,
    "temp_f": 31.9,
    "precip_pct": 0
@@ -193,10 +193,13 @@
    "stadium": "Lambeau Field",
    "roof": "outdoor",
    "wind_mph": 16.1,
-   "gust_mph": 32.7,
+   "gust_mph": 32.6,
    "wind_dir": 160,
    "temp_f": 40.9,
-   "precip_pct": 7
+   "precip_pct": 7,
+   "mult": {
+    "pass_yd": 0.85
+   }
   }
  ]
 }
