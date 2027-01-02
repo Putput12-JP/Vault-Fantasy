@@ -1,65 +1,41 @@
 {
  "host": "https://api.novig.com",
  "last_mode": "dry",
- "last_run": 1798853056,
+ "last_run": 1798853346,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.615,
-   "ceiling_src": "fair",
    "espnId": 3202,
-   "event_id": "01a2c4aa-8188-71d2-b593-2bc6675ab05c",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
    "gid": "401910239",
    "kind": "prop",
    "line": 4.5,
-   "market_id": "01a2cea6-f3a8-7e53-ba04-5ddc0bcf0353",
-   "min_edge": 0.02,
    "mkt": "reb",
    "mode": "dry",
    "name": "Kevin Durant",
-   "outcome_id": "01a2cea6-f3a8-7e53-ba04-5dfac8fa8ddc",
-   "p_ceiling": 0.5436,
-   "p_logged": 0.5652,
    "play_id": "p|1798853400|nba:3202|reb|4.5|under",
-   "rule": "nba-7preset",
    "side": "under",
    "sport": "nba",
    "start": 1798853400,
-   "t": 1798853056,
    "team": "HOU",
    "trigger": "preset7",
-   "why": "no ask at least 2 pt under fair"
+   "why": "outside the time window (1 min to start)"
   },
   {
    "action": "skip",
-   "best_ask": 0.56,
-   "ceiling_src": "fair",
    "espnId": 5211175,
-   "event_id": "01a2c4aa-8188-71d2-b593-2bc6675ab05c",
-   "fair_buffer": 0.0,
-   "fee_coef": 0.03,
    "gid": "401910239",
    "kind": "prop",
    "line": 1.5,
-   "market_id": "01a2ceb0-17b1-7021-b83c-af5e0bc0bb9e",
-   "min_edge": 0.02,
    "mkt": "3pm",
    "mode": "dry",
    "name": "Zaccharie Risacher",
-   "outcome_id": "01a2ceb0-17b1-7021-b83c-af75a49b27e2",
-   "p_ceiling": 0.5291,
-   "p_logged": 0.5238,
    "play_id": "p|1798853400|nba:5211175|3pm|1.5|under",
-   "rule": "nba-m6-edge",
    "side": "under",
    "sport": "nba",
    "start": 1798853400,
-   "t": 1798853056,
    "team": "DAL",
    "trigger": "m6_edge",
-   "why": "no ask at least 2 pt under fair"
+   "why": "outside the time window (1 min to start)"
   }
  ],
  "rows": {
@@ -4833,7 +4809,7 @@
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798852758,
-   "last_t": 1798853054,
+   "last_t": 1798853342,
    "line": 4.5,
    "mkt": "reb",
    "name": "Kevin Durant",
@@ -4842,14 +4818,15 @@
    "side": "under",
    "start": 1798853400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "outside the time window"
    ]
   },
   "p|1798853400|nba:5211175|3pm|1.5|under": {
    "best_ask": 0.56,
    "fair_buffer": 0.0,
    "first_t": 1798852758,
-   "last_t": 1798853054,
+   "last_t": 1798853342,
    "line": 1.5,
    "mkt": "3pm",
    "name": "Zaccharie Risacher",
@@ -4858,7 +4835,8 @@
    "side": "under",
    "start": 1798853400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "outside the time window"
    ]
   }
  },
