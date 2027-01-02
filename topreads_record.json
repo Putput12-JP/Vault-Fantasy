@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T16:29:58Z",
- "generated_ct": "Sat Jan 2, 10:29 AM CT",
+ "generated": "2027-01-02T16:39:51Z",
+ "generated_ct": "Sat Jan 2, 10:39 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11972,
- "pending": 623,
+ "ledger_rows": 11973,
+ "pending": 624,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 929,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7412,
-  "markets": 3706,
+  "rows": 7414,
+  "markets": 3707,
   "record": {
    "n": 3494,
    "w": 1789,
@@ -3066,6 +3066,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:8408|rush_att|2026w17|under",
+     "game": "Jordan Mason (MIN RB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rush_att",
+     "side": "under",
+     "side_label": "Under 12.5 Rush attempts",
+     "line": 12.5,
+     "book": "DraftKings",
+     "price": -115,
+     "fired_ct": "Sat Jan 2, 10:38 AM CT",
+     "fired_utc": "2027-01-02T16:38:29Z",
+     "hours_before": 25.36,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -4456,7 +4475,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3386,
+  "rows": 3387,
   "record": {
    "n": 1849,
    "w": 917,
@@ -4488,9 +4507,9 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Jan 2, 10:29 AM CT",
-   "cfb": "Sat Jan 2, 10:29 AM CT",
-   "nba": "Sat Jan 2, 10:29 AM CT",
+   "cbb": "Sat Jan 2, 10:39 AM CT",
+   "cfb": "Sat Jan 2, 10:39 AM CT",
+   "nba": "Sat Jan 2, 10:39 AM CT",
    "nfl": "Sat Jan 2, 10:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
