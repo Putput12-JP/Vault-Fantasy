@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T16:39:51Z",
- "generated_ct": "Sat Jan 2, 10:39 AM CT",
+ "generated": "2027-01-02T16:49:39Z",
+ "generated_ct": "Sat Jan 2, 10:49 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11973,
- "pending": 624,
+ "ledger_rows": 11976,
+ "pending": 627,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 929,
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7414,
-  "markets": 3707,
+  "rows": 7416,
+  "markets": 3708,
   "record": {
    "n": 3494,
    "w": 1789,
@@ -3085,6 +3085,44 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:421|pass_att|2026w17|under",
+     "game": "Matthew Stafford (LAR QB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "pass_att",
+     "side": "under",
+     "side_label": "Under 32.5 Pass attempts",
+     "line": 32.5,
+     "book": "DraftKings",
+     "price": -125,
+     "fired_ct": "Sat Jan 2, 10:48 AM CT",
+     "fired_utc": "2027-01-02T16:48:24Z",
+     "hours_before": 25.19,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:12522|pass_td|2026w17|under",
+     "game": "Cam Ward (TEN QB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "pass_td",
+     "side": "under",
+     "side_label": "Under 0.5 Passing TDs",
+     "line": 0.5,
+     "book": "BetMGM",
+     "price": 210,
+     "fired_ct": "Sat Jan 2, 10:48 AM CT",
+     "fired_utc": "2027-01-02T16:48:24Z",
+     "hours_before": 25.19,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -3288,6 +3326,25 @@
      "fired_ct": "Sat Jan 2, 10:18 AM CT",
      "fired_utc": "2027-01-02T16:18:14Z",
      "hours_before": 28.78,
+     "expires_ct": "Sun Jan 3, 3:05 PM CT",
+     "start_utc": "2027-01-03T21:05:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13269|pass_att|2026w17|under",
+     "game": "Fernando Mendoza (LV QB)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "pass_att",
+     "side": "under",
+     "side_label": "Under 30.5 Pass attempts",
+     "line": 30.5,
+     "book": "bet365",
+     "price": -110,
+     "fired_ct": "Sat Jan 2, 10:48 AM CT",
+     "fired_utc": "2027-01-02T16:48:24Z",
+     "hours_before": 28.28,
      "expires_ct": "Sun Jan 3, 3:05 PM CT",
      "start_utc": "2027-01-03T21:05:00Z",
      "price_to_beat": 148
@@ -4475,7 +4532,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3387,
+  "rows": 3389,
   "record": {
    "n": 1849,
    "w": 917,
@@ -4507,10 +4564,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Jan 2, 10:39 AM CT",
-   "cfb": "Sat Jan 2, 10:39 AM CT",
-   "nba": "Sat Jan 2, 10:39 AM CT",
-   "nfl": "Sat Jan 2, 10:20 AM CT"
+   "cbb": "Sat Jan 2, 10:48 AM CT",
+   "cfb": "Sat Jan 2, 10:48 AM CT",
+   "nba": "Sat Jan 2, 10:48 AM CT",
+   "nfl": "Sat Jan 2, 10:40 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
