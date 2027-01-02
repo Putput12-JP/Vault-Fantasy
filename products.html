@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Vault: choose a product</title>
+<meta name="theme-color" content="#161616" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="description" content="Choose your Vault Fantasy product: Football, NBA or Sharp Money.">
 <meta name="robots" content="noindex, follow">
 <link rel="canonical" href="https://vaultfantasy.com/products.html">
@@ -17,93 +19,174 @@
 <meta name="twitter:image" content="https://vaultfantasy.com/og-image.png">
 <link rel="icon" href="/vault-favicon-shield-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <style>
-/* Product picker. The pictures are real screenshots of each product, so the
-   page looks like the apps it opens. Same neutrals as the apps themselves. */
+/* Product picker in the Vault NBA template: floating sidebar, pill header, flat cards with a hairline.
+   Colours are the NBA page's own tokens (nba/projections.html, #crm-css), and the Appearance panel is the shared one,
+   so a theme, palette or accent picked in Vault NBA or Sharp Money shows here too. */
 :root{
-  --bg:#0b0c0e;--panel:#131418;--panel2:#17191e;--line:#22252b;--line2:#2c3038;
-  --fg:#f3f4f6;--fg2:#9aa0ab;--fg3:#6e7380;
-  --sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',Menlo,monospace;
-  --ease:cubic-bezier(0.16,1,0.3,1);
+  --bg:#161616;--surface:#1c1e21;--surface2:#232427;--raised:#2a2a2a;--border:#232323;--border2:#393939;
+  --fg:#f9fbff;--fg2:#a9a9a9;--fg3:#8f8f8f;--nav-on:#333;--ink:255 255 255;--shc:0 0 0;
+  --k-primary:#4124fb;--k-primaryh:#4b30ff;--k-onp:#f9fbff;--k-focus:#8f80ff;
+  --font-sans:'Geist',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);--ease-out:cubic-bezier(.22,1,.36,1);
   color-scheme:dark
 }
+:root[data-theme="light"]{
+  --bg:#fff;--surface:#fafafb;--surface2:#f1f1f4;--raised:#eeeef1;--border:#e7e7ea;--border2:#d6d7db;
+  --fg:#17181b;--fg2:#565a63;--fg3:#666a73;--nav-on:#ececf0;--ink:20 22 30;--shc:30 36 60;--k-focus:#4124fb;
+  color-scheme:light
+}
+:root[data-palette="teal"][data-theme="dark"]{--bg:#080e0f;--surface:#101a1c;--surface2:#142022;--raised:#182529;--border:#223639;--border2:#384a4d;--fg:#eff7f7;--fg2:#9fb6b8;--fg3:#7c9396;--primary:#ff8f56;--on-primary:#220c01;--up:#6ee09a;--down:#ff6478;--btn:#182529;--btn-h:#263236;--chip:#142022;--chip-h:#182529;--seg-on:#142022;--ctl:#101a1c;--pop:#142022;--pop-b:#384a4d;--nav-on:#182529;--track:rgba(24,37,41,0.5)}
+:root[data-palette="teal"][data-theme="light"]{--bg:#eef5f5;--surface:#ffffff;--surface2:#e7f0f0;--raised:#e0ecec;--border:#dfeaeb;--border2:#d0e0e1;--fg:#0e1b1c;--fg2:#41585a;--fg3:#62797c;--primary:#bf4f10;--on-primary:#ffffff;--up:#12805a;--down:#c8283c;--btn:#e0ecec;--btn-h:#d7e3e3;--chip:#e7f0f0;--chip-h:#e0ecec;--seg-on:#ffffff;--ctl:#ffffff;--pop:#ffffff;--pop-b:#d0e0e1;--nav-on:#e0ecec}
+:root[data-palette="warm"][data-theme="dark"]{--bg:#0d0c0a;--surface:#171512;--surface2:#1c1a16;--raised:#221f1a;--border:#2e2a23;--border2:#433f39;--fg:#f6f3ee;--fg2:#b0a99c;--fg3:#8d8678;--primary:#8fb8ec;--on-primary:#0b1420;--up:#5fe09a;--down:#ff6478;--btn:#221f1a;--btn-h:#2f2c28;--chip:#1c1a16;--chip-h:#221f1a;--seg-on:#1c1a16;--ctl:#171512;--pop:#1c1a16;--pop-b:#433f39;--nav-on:#221f1a;--track:rgba(34,31,26,0.5)}
+:root[data-palette="warm"][data-theme="light"]{--bg:#f6f3ee;--surface:#ffffff;--surface2:#f1ede6;--raised:#ece7de;--border:#ebe6dd;--border2:#e0d9cc;--fg:#1c1812;--fg2:#58503f;--fg3:#7a7260;--primary:#2a62b5;--on-primary:#ffffff;--up:#12805a;--down:#c8283c;--btn:#ece7de;--btn-h:#e3ded5;--chip:#f1ede6;--chip-h:#ece7de;--seg-on:#ffffff;--ctl:#ffffff;--pop:#ffffff;--pop-b:#e0d9cc;--nav-on:#ece7de}
+:root[data-contrast="high"][data-theme]{--bg:#0b0c0e;--surface:#131418;--surface2:#191b20;--raised:#22252b;--fg:#fff;--fg2:#e6e8ed;--fg3:#c7cbd3;--border:#8b909b;--border2:#c7cbd3}
+:root[data-shade="charcoal"]{--bg:#131313}
+/* a palette or a picked accent keeps its own button colour, as on Vault NBA */
+:root:is([data-palette],[style*="--on-primary"]){--k-primary:var(--primary);--k-primaryh:color-mix(in srgb,var(--primary) 88%,var(--fg));--k-onp:var(--on-primary);--k-focus:var(--primary)}
+
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font:400 15px/1.5 var(--sans);-webkit-font-smoothing:antialiased;min-height:100dvh;display:flex;flex-direction:column}
-a{color:inherit}
-:focus-visible{outline:2px solid #8fa8d8;outline-offset:2px}
-.wrap{width:100%;max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+body{font:400 14px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--k-focus);outline-offset:2px}
+.press{transition:transform 500ms var(--ease-spring),background-color .15s ease,border-color .15s ease,color .15s ease}
+.press:active{transform:scale(var(--press,.975));transition:transform 80ms ease-out}
 
-/* top bar */
-.top{border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;text-decoration:none}
-.brand img{width:28px;height:28px}
-.who{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--fg2);min-width:0}
-#who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22ch}
-.badge{font:500 11px/1 var(--mono);border-radius:4px;padding:4px 6px;border:1px solid var(--line2);color:var(--fg2)}
-.badge.admin{background:var(--fg);border-color:var(--fg);color:var(--bg)}
-.out{background:none;border:1px solid var(--line2);color:var(--fg);font:500 13px var(--sans);cursor:pointer;height:32px;padding:0 12px;border-radius:6px;transition:background .15s}
-.out:hover{background:var(--panel2)}
+/* shell */
+.app{display:grid;grid-template-columns:248px minmax(0,1fr);column-gap:10px;margin-left:10px;min-height:100dvh}
+.sidebar{position:sticky;top:10px;height:calc(100dvh - 20px);margin:10px 0;padding:20px 12px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;background:color-mix(in srgb,var(--fg) 1%,var(--bg));border:1px solid color-mix(in srgb,var(--fg) 11%,transparent);border-radius:20px}
+.brand{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 7px;border-radius:12px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--fg) 14%,transparent)}
+.brand .tile{flex:none;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:#16171c}
+.brand img{width:24px;height:24px;display:block}
+.brand b{display:block;font-weight:600;font-size:14px;line-height:1.2}
+.brand small{display:block;margin-top:1px;font-size:11.5px;line-height:1.2;color:var(--fg2)}
+.grp{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 8px;font-size:13.5px;font-weight:500}
+.grp i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;background:var(--nav-on)}
+.grp svg{width:14px;height:14px}
+.navs{display:flex;flex-direction:column;gap:1px;margin:2px 0 0 16px}
+.nav{display:flex;align-items:center;gap:12px;width:100%;min-height:36px;padding:7px 10px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;font-size:13px;color:var(--fg2);cursor:pointer}
+.nav svg{width:16px;height:16px;flex:none}
+.nav span{flex:1;min-width:0}
+.nav:hover{background:rgb(var(--ink) / .05);color:var(--fg)}
+.nav.on{background:var(--nav-on);border-color:var(--border2);color:var(--fg);font-weight:500;box-shadow:inset 0 1px 0 rgb(var(--ink) / .06),0 1px 3px rgb(var(--shc) / .25)}
+.nav.locked{cursor:default;color:var(--fg3)}
+.nav .lk{width:14px;height:14px}
+.side-foot{margin-top:auto;padding:14px 8px 0;border-top:1px solid var(--border);font-size:12.5px;color:var(--fg3)}
+.side-foot a{color:var(--fg2)}.side-foot a:hover{color:var(--fg)}
 
-/* heading */
-.head{padding:clamp(32px,6vh,64px) 0 28px}
-.head h1{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em;font-weight:600;margin:0 0 8px}
-.head p{color:var(--fg2);margin:0;max-width:60ch;text-wrap:pretty}
+/* header */
+.bar{position:sticky;top:10px;z-index:20;display:flex;align-items:center;gap:10px;height:50px;margin:10px 10px 0 0;padding:0 9px 0 16px;border-radius:9999px;background:linear-gradient(180deg,color-mix(in srgb,var(--fg) 3.5%,transparent),transparent),var(--surface);border:1px solid var(--border2);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent),0 8px 24px -14px rgb(0 0 0 / .55)}
+.title{min-width:0;margin-right:auto}
+.title .ln{display:flex;align-items:baseline;gap:8px;line-height:1.25}
+.crumb{font-size:12.5px;color:var(--fg3)}
+.title h1{font-size:15.5px;font-weight:600;letter-spacing:-.015em}
+.title p{font-size:12.5px;line-height:1.3;color:var(--fg3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{display:inline-flex;align-items:center;height:32px;border-radius:9999px;border:1px solid var(--border2);background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));font-size:12px;color:var(--fg2);overflow:hidden;min-width:0}
+.who #who{padding:0 12px;max-width:26ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who #who:empty{display:none}
+.who .tier{display:flex;align-items:center;align-self:stretch;padding:0 11px;border-left:1px solid var(--border2);font-weight:500;color:var(--fg);white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--border2);border-radius:9999px;background:color-mix(in srgb,var(--fg) 3.5%,var(--bg));font-size:12.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;--press:.94}
+.btn:hover{background:var(--raised)}
+.btn.ic{width:32px;padding:0;flex:none;border-color:transparent;background:none;color:var(--fg2)}
+.btn.ic:hover{background:var(--raised);color:var(--fg)}
+.btn.ic svg{width:18px;height:18px}
+.btn.pri{height:36px;padding:0 16px;font-size:13px;border-color:transparent;background:var(--k-primary);color:var(--k-onp);box-shadow:0 1px 2px rgb(0 0 0 / .3),inset 0 1px 0 rgb(255 255 255 / .2)}
+.btn.pri:hover{background:var(--k-primaryh)}
+.btn.pri svg{width:14px;height:14px}
 
-/* picker: list on the left, screenshot on the right */
-.pick{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:56px}
-.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.row{display:block;position:relative;padding:16px 18px 16px;border-radius:10px;border:1px solid transparent;text-decoration:none;color:var(--fg2);transition:background .15s,border-color .15s}
-.row:hover,.row.on{background:var(--panel);border-color:var(--line)}
-.row.on{color:var(--fg)}
-.row:active{transform:scale(.99)}
-.row h2{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;letter-spacing:-.01em;margin:0 0 4px;color:var(--fg)}
-.row h2 svg{margin-left:auto;color:var(--fg3);transition:transform .2s var(--ease),color .15s}
-a.row:hover h2 svg{transform:translateX(2px);color:var(--fg)}
-.row p{margin:0 0 8px;font-size:14px;color:var(--fg2)}
-.row .secs{font-size:12.5px;color:var(--fg3)}
-.note{font:500 11px/1 var(--sans);color:var(--fg2);background:var(--panel2);border:1px solid var(--line2);border-radius:4px;padding:3px 6px}
-.row.locked h2,.row.locked p{color:var(--fg3)}
-.row.locked .note{color:var(--fg3)}
-.row .thumb{display:none}
-.row .go{display:none}
-
-.shot{margin:0;position:sticky;top:24px}
-.frame{position:relative;aspect-ratio:2000/1316;border-radius:12px;overflow:hidden;border:1px solid var(--line2);background:var(--panel);box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 24px 60px -24px rgba(0,0,0,.7)}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .2s ease}
+/* cards: preview on the left, the three products on the right (same split as the NBA Summary page) */
+main{padding:16px 16px 32px}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px;max-width:1500px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;min-width:0}
+.pv{display:flex;flex-direction:column;padding:18px 20px}
+.pv-h{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.pv-h .t{min-width:0;margin-right:auto}
+.k{display:block;font-size:12.5px;font-weight:500;color:var(--fg2)}
+.pv-h h2{font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em}
+.frame{position:relative;aspect-ratio:2000/1316;border-radius:10px;overflow:hidden;border:1px solid var(--border2);background:var(--surface2)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left top;opacity:0;transition:opacity .15s ease}
 .frame img.on{opacity:1}
-.shot figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;font-size:13px;color:var(--fg3)}
-.shot figcaption b{font-weight:500;color:var(--fg2)}
+.cap{margin-top:12px;font-size:12.5px;color:var(--fg3)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:9999px;border:1px solid var(--border2);background:var(--raised);font-size:11.5px;font-weight:400;letter-spacing:0;color:var(--fg2);white-space:nowrap}
+.list{list-style:none;margin:0;padding:0;display:grid;grid-auto-rows:1fr;gap:12px}
+.list li{display:grid}
+.row{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;cursor:pointer}
+.row:hover,.row.on{border-color:var(--border2)}
+.row.on{background:var(--surface2)}
+.row .ic{width:42px;height:42px;border-radius:10px;background:var(--surface2);display:grid;place-items:center}
+.row.on .ic{background:var(--raised)}
+.row .ic svg{width:20px;height:20px}
+.row h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:16px;font-weight:500;letter-spacing:-.01em}
+.row p{font-size:13px;color:var(--fg2)}
+.row .secs{margin-top:4px;font-size:12px;color:var(--fg3)}
+.row .go{width:16px;height:16px;color:var(--fg3)}
+.row:hover .go{color:var(--fg)}
+.row.locked{cursor:default}
+.row.locked :is(h2,p,.ic){color:var(--fg3)}
+.m-foot{display:none}
 
-.foot{margin-top:auto;border-top:1px solid var(--line)}
-.foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--fg3)}
-.foot a{color:var(--fg2);text-decoration:none}.foot a:hover{color:var(--fg)}
-
-/* phone and small tablet: one card per product, screenshot on top */
-@media (max-width:899px){
-  .pick{grid-template-columns:1fr}
-  .shot{display:none}
-  .list{gap:14px}
-  .row{padding:0 0 16px;background:var(--panel);border-color:var(--line);overflow:hidden;color:var(--fg2)}
-  .row .thumb{display:block;aspect-ratio:16/10;margin:0 0 14px;border-bottom:1px solid var(--line);background:var(--panel2) left top/cover no-repeat}
-  .row h2,.row p,.row .secs,.row .go{margin-left:16px;margin-right:16px}
-  .row h2 svg{display:none}
-  .row .go{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:14px;border-radius:8px;background:var(--fg);color:var(--bg);font-weight:600;font-size:14px}
-  .row.locked .go{background:none;border:1px solid var(--line2);color:var(--fg3)}
-  .row.locked .thumb{filter:grayscale(.8) brightness(.7)}
-  .row.locked .note{display:none}
+@media (max-width:1180px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .list{order:-1;grid-auto-rows:auto}
+}
+@media (max-width:900px){
+  .app{display:block;margin:0}
+  .sidebar{display:none}
+  .bar{position:static;height:auto;margin:0;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;border:0;border-radius:0;background:none;box-shadow:none;gap:6px}
+  .crumb{display:none}
+  .title h1{font-size:26px;line-height:1.2;letter-spacing:-.025em}
+  .who{display:none}
+  .btn{height:40px}.btn.ic{width:40px}.btn.pri{height:44px;padding:0 18px}
+  main{padding:14px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+  .pv{padding:16px}
+  .m-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin-top:16px;font-size:13px;color:var(--fg3)}
+  .m-foot>*{padding:10px 0}
+  .m-foot a{color:var(--fg2)}
 }
 @media (max-width:520px){
+  .title p{display:none}
+  .pv-h{flex-wrap:wrap}
+  .pv-h .btn{width:100%}
   .row .secs{display:none}
-  #who{max-width:12ch}
 }
 @media (prefers-reduced-motion:reduce){
-  .frame img,.row,.row h2 svg{transition:none}
-  .row:active{transform:none}
+  .press,.frame img{transition:none}
+  .press:active{transform:none}
 }
+.theme-fade *{transition:background-color .15s ease,color .15s ease,border-color .15s ease!important}
+/* sun in the dark, moon in the light (same icon as Vault NBA) */
+.tm-core,.tm-rays{transform-origin:12px 12px}
+:root[data-theme="light"] .tm-core{transform:scale(1.75)}
+:root[data-theme="light"] .tm-cut{transform:translate(-6px,6px)}
+:root[data-theme="light"] .tm-rays{opacity:0}
 </style>
+<script src="src/vault-appearance.js?v=1"></script>
+<script>
+/* Same choice as Vault NBA and Sharp Money (localStorage 'vault-appearance'); this only paints it here. */
+if (window.VaultAppearance) VaultAppearance.init({
+  charcoal: true,
+  legacy: function(){ try { return JSON.parse(localStorage.getItem('nba-theme')); } catch(e){} },
+  apply: function(S, c){
+    var r = document.documentElement, surf = ['--bg','--surface','--surface2','--raised','--nav-on'];
+    if (r.dataset.theme && r.dataset.theme !== c.resolved && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      r.classList.add('theme-fade'); setTimeout(function(){ r.classList.remove('theme-fade'); }, 220);
+    }
+    r.dataset.theme = c.resolved;
+    surf.concat(['--primary','--on-primary']).forEach(function(p){ r.style.removeProperty(p); });
+    if (c.tint > 0){
+      var cs = getComputedStyle(r);
+      surf.map(function(p){ return [p, cs.getPropertyValue(p).trim()]; }).forEach(function(x){ if (x[1]) r.style.setProperty(x[0], c.mix(x[1])); });
+    }
+    if (c.accent){ r.style.setProperty('--primary', c.accent); r.style.setProperty('--on-primary', c.ink); }
+  }
+});
+</script>
 <script src="auth/firebase-config.js"></script>
 <script src="auth/vault-appcheck.js"></script>
 <script src="auth/vault-auth.js"></script>
@@ -112,28 +195,35 @@ a.row:hover h2 svg{transform:translateX(2px);color:var(--fg)}
 <script>try{ if(window.VaultAuth) VaultAuth.guard(); }catch(e){}</script>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <a class="brand" href="products.html"><img src="/vault-favicon-shield-dark.png" width="28" height="28" alt="">Vault</a>
-    <div class="who"><span id="who"></span><span class="badge" id="tier" hidden></span><button class="out" id="out" type="button">Sign out</button></div>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="head">
-    <h1>Choose a product</h1>
-    <p>One account works in all three. You can switch later from the top of the sidebar on any page.</p>
-  </div>
-  <div class="pick">
-    <ul class="list" id="list"></ul>
-    <figure class="shot" aria-hidden="true">
-      <div class="frame" id="frame"></div>
-      <figcaption><span id="cap"></span><span>Screenshots from Dec 11, 2026</span></figcaption>
-    </figure>
-  </div>
-</main>
-
-<footer class="foot"><div class="wrap"><span>Vault Fantasy</span><a href="login.html">Not you? Sign in with another account</a></div></footer>
+<div class="app">
+<aside class="sidebar" aria-label="Vault">
+  <a class="brand press" href="products.html"><span class="tile"><img src="/vault-favicon-shield-dark.png" width="24" height="24" alt=""></span><span><b>Vault</b><small>All products</small></span></a>
+  <nav aria-label="Products">
+    <div class="grp"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></i>Products</div>
+    <div class="navs" id="nav"></div>
+  </nav>
+  <div class="side-foot">Not you? <a href="login.html">Use another account</a></div>
+</aside>
+<div class="inset">
+  <header class="bar">
+    <div class="title"><div class="ln"><span class="crumb" aria-hidden="true">Vault /</span><h1>Products</h1></div><p>One account works in all three</p></div>
+    <div class="who"><span id="who"></span><span class="tier" id="tier" hidden></span></div>
+    <button class="btn ic press" id="theme" type="button" aria-label="Appearance" title="Appearance"><svg class="tm" viewBox="0 0 24 24" aria-hidden="true"><mask id="thm"><rect width="24" height="24" fill="#fff"/><circle class="tm-cut" cx="24" cy="0" r="7" fill="#000"/></mask><circle class="tm-core" cx="12" cy="12" r="5" fill="currentColor" mask="url(#thm)"/><g class="tm-rays" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></svg></button>
+    <button class="btn press" id="out" type="button">Sign out</button>
+  </header>
+  <main>
+    <div class="hero">
+      <section class="card pv" aria-label="Preview">
+        <div class="pv-h"><div class="t"><span class="k" id="pv-k"></span><h2 id="pv-n"></h2></div><span id="pv-go"></span></div>
+        <div class="frame" id="frame" aria-hidden="true"></div>
+        <p class="cap" id="cap"></p>
+      </section>
+      <ul class="list" id="list"></ul>
+    </div>
+    <div class="m-foot"><span id="who-m"></span><a href="login.html">Use another account</a></div>
+  </main>
+</div>
+</div>
 
 <script src="auth/vault-switcher.js"></script>
 <script>
@@ -141,79 +231,91 @@ a.row:hover h2 svg{transform:translateX(2px);color:var(--fg)}
   // Words come from each product's own pages; the screenshots are real
   // captures (other managers' names in the Football one swapped for Team N).
   var PRODUCTS = [
-    { id:'football', name:'Fantasy Football', line:'Your Sleeper and ESPN leagues in one place.', secs:'My Team · League · Lineup Command · Trade Center · Draft Vault', page:'League Analyzer' },
-    { id:'nba', name:'Vault NBA', line:'Tonight’s slate, game picks and player props.', secs:'Summary · Slate · Game Picks · Player Props · Injury Wire', page:'Summary' },
-    { id:'sharp', name:'Sharp Money', line:'Prices that beat two independent fair prices.', secs:'Plays across NFL, CFB, NBA and CBB', page:'Plays' }
+    { id:'football', name:'Fantasy Football', line:'Your Sleeper and ESPN leagues in one place.', secs:'My Team · League · Lineup Command · Trade Center · Draft Vault', page:'League Analyzer', shot:'Dec 11, 2026',
+      ic:'<ellipse cx="12" cy="12" rx="10" ry="6" transform="rotate(-35 12 12)"/><path d="M9 12h6M10.5 10v4M13.5 10v4"/>' },
+    { id:'nba', name:'Vault NBA', line:'Tonight’s slate, game picks and player props.', secs:'Summary · Slate · Game Picks · Player Props · Injury Wire', page:'Summary', shot:'Jan 2, 2027', v:'?v=2',
+      ic:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c3 3 3 9.8 0 12.8M18.4 5.6c-3 3-3 9.8 0 12.8"/>' },
+    { id:'sharp', name:'Sharp Money', line:'Prices that beat two independent fair prices.', secs:'Plays across NFL, CFB, NBA and CBB', page:'Plays', shot:'Dec 11, 2026',
+      ic:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12l6-6"/><circle cx="12" cy="12" r="1" fill="currentColor"/>' }
   ];
   var TIER = { free:'Free', pass:'Pass', all:'All-Access', admin:'Admin' };
   var LAST = 'vault-last-product';
   var HREF = { football:'/', nba:'/nba/projections.html', sharp:'/sharp-money/' };
   ((window.VaultSwitcher && VaultSwitcher.PRODUCTS) || []).forEach(function(p){ HREF[p.id] = p.href; });
-  var ARROW = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  var LOCK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" stroke="currentColor" stroke-width="1.5"/></svg>';
+  function svg(d, cls){ return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
+  var ARROW = '<path d="M5 12h14M13 6l6 6-6 6"/>', LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+  function $(id){ return document.getElementById(id); }
   function allowed(id){ return window.VaultGate ? VaultGate.allowed(id) : true; }
   function last(){ try { return localStorage.getItem(LAST); } catch(e){ return null; } }
-  function img(id){ return 'assets/products/shot-' + id + '.jpg'; }
 
-  var list = document.getElementById('list'), frame = document.getElementById('frame'), cap = document.getElementById('cap');
-  frame.innerHTML = PRODUCTS.map(function(p, i){
-    return '<img data-id="' + p.id + '" src="' + img(p.id) + '" alt="" width="2000" height="1316" decoding="async"' + (i ? ' loading="lazy"' : '') + '>';
+  var list = $('list'), nav = $('nav'), frame = $('frame');
+  frame.innerHTML = PRODUCTS.map(function(p){
+    return '<img data-id="' + p.id + '" src="assets/products/shot-' + p.id + '.jpg' + (p.v || '') + '" alt="" width="2000" height="1316" decoding="async">';
   }).join('');
   var sel = null;
 
   function show(id){
     if (!id || id === sel) return;
     sel = id;
-    [].forEach.call(list.querySelectorAll('.row'), function(r){ r.classList.toggle('on', r.dataset.id === id); });
-    [].forEach.call(frame.querySelectorAll('img'), function(m){ m.classList.toggle('on', m.dataset.id === id); });
-    var p = PRODUCTS.filter(function(x){ return x.id === id; })[0];
-    cap.innerHTML = '<b>' + p.name + '</b> · ' + p.page;
+    [].forEach.call(document.querySelectorAll('.row, .nav, .frame img'), function(n){ n.classList.toggle('on', n.dataset.id === id); });
+    var p = PRODUCTS.filter(function(x){ return x.id === id; })[0], ok = allowed(id);
+    $('pv-k').textContent = ok && last() === id ? 'Last opened' : 'Preview';
+    $('pv-n').textContent = p.name;
+    $('pv-go').innerHTML = ok
+      ? '<a class="btn pri press" data-id="' + id + '" href="' + HREF[id] + '">Open ' + p.name + svg(ARROW) + '</a>'
+      : '<span class="tag">Not on your plan</span>';
+    $('cap').textContent = p.page + ' page · Screenshot from ' + p.shot;
   }
 
   // Rendered from the gate, so a locked product never carries a live link.
   function render(){
     var l = last();
-    list.innerHTML = PRODUCTS.map(function(p, i){
+    list.innerHTML = PRODUCTS.map(function(p){
       var ok = allowed(p.id);
-      var tag = !ok ? '<span class="note">Not on your plan</span>' : (l === p.id ? '<span class="note">Last opened</span>' : '');
-      var body = '<span class="thumb" style="background-image:url(' + img(p.id) + ')" aria-hidden="true"></span>' +
-        '<h2>' + p.name + ' ' + tag + (ok ? ARROW : LOCK) + '</h2><p>' + p.line + '</p>' +
-        '<div class="secs">' + p.secs + '</div>' +
-        '<span class="go" aria-hidden="true">' + (ok ? 'Open ' + p.name : LOCK + ' Not on your plan') + '</span>';
+      var tag = !ok ? '<span class="tag">Not on your plan</span>' : (l === p.id ? '<span class="tag">Last opened</span>' : '');
+      var body = '<span class="ic">' + svg(p.ic) + '</span><div><h2>' + p.name + tag + '</h2><p>' + p.line + '</p><div class="secs">' + p.secs + '</div></div>' + svg(ok ? ARROW : LOCK, 'go');
       return '<li>' + (ok
-        ? '<a class="row" data-id="' + p.id + '" href="' + HREF[p.id] + '">' + body + '</a>'
-        : '<div class="row locked" data-id="' + p.id + '" tabindex="0" aria-label="' + p.name + ', not on your plan">' + body + '</div>') + '</li>';
+        ? '<a class="card row press" data-id="' + p.id + '" href="' + HREF[p.id] + '">' + body + '</a>'
+        : '<div class="card row locked" data-id="' + p.id + '" tabindex="0" role="group" aria-label="' + p.name + ', not on your plan">' + body + '</div>') + '</li>';
+    }).join('');
+    nav.innerHTML = PRODUCTS.map(function(p){
+      var ok = allowed(p.id), body = svg(p.ic) + '<span>' + p.name + '</span>';
+      return ok ? '<a class="nav press" data-id="' + p.id + '" href="' + HREF[p.id] + '">' + body + '</a>'
+        : '<div class="nav locked" data-id="' + p.id + '" title="Not on your plan">' + body + svg(LOCK, 'lk') + '</div>';
     }).join('');
     var start = sel || ((l && allowed(l) && HREF[l]) ? l : 'football');
     sel = null; show(start);
-    var ent = window.VaultEntitlements && VaultEntitlements.get();
-    var tier = document.getElementById('tier');
-    if (ent){ tier.hidden = false; tier.textContent = TIER[ent.tier] || ent.tier; tier.className = 'badge' + (ent.admin ? ' admin' : ''); }
+    var ent = window.VaultEntitlements && VaultEntitlements.get(), tier = $('tier');
+    if (ent){ tier.hidden = false; tier.textContent = TIER[ent.tier] || ent.tier; }
   }
 
-  function rowOf(e){ return e.target.closest && e.target.closest('.row'); }
-  list.addEventListener('mouseover', function(e){ var r = rowOf(e); if (r) show(r.dataset.id); });
-  list.addEventListener('focusin', function(e){ var r = rowOf(e); if (r) show(r.dataset.id); });
-  list.addEventListener('click', function(e){
-    var r = rowOf(e); if (!r) return;
+  function hit(e){ return e.target.closest && e.target.closest('.row, .nav, .btn.pri'); }
+  ['mouseover', 'focusin'].forEach(function(t){
+    document.addEventListener(t, function(e){ var r = hit(e); if (r) show(r.dataset.id); });
+  });
+  document.addEventListener('click', function(e){
+    var r = hit(e); if (!r) return;
     if (r.tagName === 'A'){ try { localStorage.setItem(LAST, r.dataset.id); } catch(_){} }
     else show(r.dataset.id);
   });
   // 1 / 2 / 3 move to that product; Enter on it opens it.
   addEventListener('keydown', function(e){
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey || e.altKey || (e.target.closest && e.target.closest('#va-root'))) return;
     var n = ['1','2','3'].indexOf(e.key); if (n < 0) return;
     var r = list.querySelectorAll('.row')[n]; if (r){ r.focus(); show(r.dataset.id); }
   });
 
+  function setWho(t){ $('who').textContent = t; $('who-m').textContent = t; }
   render();
   if (window.VaultAuth){
     VaultAuth.ready().then(function(auth){
-      auth.onAuthStateChanged(function(u){ document.getElementById('who').textContent = u ? (u.displayName || u.email || '') : 'Guest'; });
-    }).catch(function(){ document.getElementById('who').textContent = 'Guest'; });
-  } else document.getElementById('who').textContent = 'Guest';
+      auth.onAuthStateChanged(function(u){ setWho(u ? (u.displayName || u.email || '') : 'Guest'); });
+    }).catch(function(){ setWho('Guest'); });
+  } else setWho('Guest');
   if (window.VaultEntitlements) VaultEntitlements.load().then(render, render);
-  document.getElementById('out').addEventListener('click', function(){
+  if (window.VaultAppearance) $('theme').addEventListener('click', function(){ VaultAppearance.open(); });
+  else $('theme').hidden = true;
+  $('out').addEventListener('click', function(){
     var done = function(){ location.href = 'login.html'; };
     if (window.VaultAuth) VaultAuth.signOutUser().then(done, done); else done();
   });
