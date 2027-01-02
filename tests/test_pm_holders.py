@@ -306,5 +306,41 @@ class MarketIndex(unittest.TestCase):
         self.assertEqual(sorted(st.hc), ["c2"])
 
 
+class PushRace(unittest.TestCase):
+    """commit_push against a real bare repo where another job pushes during every sleep."""
+
+    def setUp(self):
+        import subprocess
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        d = self.t.name
+        self.g = lambda *a: subprocess.run(["git", *a], check=True, capture_output=True, text=True)
+        self.g("init", "-q", "--bare", d + "/o")
+        for n in ("rival", "me"):
+            self.g("clone", "-q", d + "/o", f"{d}/{n}")
+            self.g("-C", f"{d}/{n}", "config", "user.name", "t")
+            self.g("-C", f"{d}/{n}", "config", "user.email", "t@example.invalid")
+            if n == "rival":
+                self.rival_push()
+        self.g("-C", d + "/me", "fetch", "-q", "origin", H.BRANCH)
+        self.g("-C", d + "/me", "checkout", "-q", "--detach", "FETCH_HEAD")
+
+    def rival_push(self, *_):
+        r = self.t.name + "/rival"
+        self.g("-C", r, "commit", "-q", "--allow-empty", "-m", "rival")
+        self.g("-C", r, "push", "-q", "origin", f"HEAD:refs/heads/{H.BRANCH}")
+
+    def test_a_push_during_the_wait_does_not_make_our_copy_stale(self):
+        from unittest import mock
+        me = self.t.name + "/me"
+        os.makedirs(me + "/pm_record")
+        with open(me + "/pm_record/a", "w") as f:
+            f.write("x")
+        self.rival_push()                                 # so the first try loses
+        with mock.patch.object(H.time, "sleep", side_effect=self.rival_push):
+            self.assertTrue(H.commit_push(me, "pm_record", ["."], "mine", tries=3))
+        self.assertTrue(H.remote_has_head(me))
+
+
 if __name__ == "__main__":
     unittest.main()

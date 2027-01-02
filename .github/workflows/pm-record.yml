@@ -71,6 +71,6 @@ jobs:
           import os, scan_pm_holders as H, datetime as dt
           if not os.path.isdir(os.path.join("pmdata", "pm_record")):
               sys.exit(0)
-          ok = H.commit_push("pmdata", "pm_record", ["."], "pm record: " + dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC") + " [skip ci]")
+          ok = H.commit_push("pmdata", "pm_record", ["."], "pm record: " + dt.datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC") + " [skip ci]", tries=30)
           sys.exit(0 if ok and H.remote_has_head("pmdata") else 1)
           PY

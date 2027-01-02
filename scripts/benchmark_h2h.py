@@ -23,7 +23,7 @@ Sharp money is context only (CLAUDE.md). This is a record, not a signal.
 
 usage: benchmark_h2h.py --holders DIR --out DIR [--now EPOCH] [--days 10]
 """
-import argparse, datetime as dt, glob, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, glob, http.client, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_pm_ledger import Client, Budget, gamma_facts, jload, jsave  # noqa: E402
@@ -261,7 +261,7 @@ def http_json(url, token=None):
                 time.sleep(5 * (attempt + 1))
                 continue
             return None
-        except (urllib.error.URLError, TimeoutError, ValueError):
+        except (OSError, http.client.HTTPException, ValueError):     # OSError covers URLError, timeouts and a dropped connection
             time.sleep(3 * (attempt + 1))
     return None
 

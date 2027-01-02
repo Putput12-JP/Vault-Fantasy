@@ -37,7 +37,7 @@ changing exits 2 without writing.
 usage: build_pm_ledger.py --out DIR [--sports nba,nfl,cfb,cbb] [--lb-all 1500] [--lb-month 1000] [--wallets N] [--max-req N]
                           [--pace 0.25] [--workers 4] [--rate-probe N] [--today YYYY-MM-DD] [--dry-run]
 """
-import argparse, datetime as dt, json, os, sys, threading, time, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, http.client, json, os, sys, threading, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -127,7 +127,7 @@ class Client:
                 if e.code == 400 or e.code == 404:
                     return None
                 time.sleep(2 ** attempt)
-            except (urllib.error.URLError, TimeoutError, ValueError):
+            except (OSError, http.client.HTTPException, ValueError):     # OSError covers URLError, timeouts and a dropped connection
                 self._log("err", time.time() - t0)
                 time.sleep(2 ** attempt)
         return None

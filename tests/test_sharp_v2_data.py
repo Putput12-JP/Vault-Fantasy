@@ -115,5 +115,32 @@ class Snapshot(unittest.TestCase):
             self.assertEqual(_read(os.path.join(dest, "prop_plays.json")), before)
 
 
+class LockLog(unittest.TestCase):
+    """The NBA T-15 lock rewrites first and firstSeen on purpose; only an exact match with its append-only log may pass."""
+    OLD = {"start": 5000, "firstSeen": 1000, "first": {"price": {"p": 0.5}}, "status": "open"}
+    LOCK = {"start": 5000, "firstSeen": 4100, "first": {"price": {"p": 0.55}}, "status": "open"}
+
+    def bad(self, new, log):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "l.jsonl")
+            with open(p, "w") as f:
+                f.write("".join(json.dumps({"id": "a", "row": r}) + "\n" for r in log))
+            S.LOCKS.update(S.load_locks(p))
+        try:
+            return S.check("v2_watch.json", {"plays": {"a": self.OLD}}, {"plays": {"a": new}}, dt.date(2026, 10, 18))
+        finally:
+            S.LOCKS.clear()
+
+    def test_the_logged_lock_passes_even_after_it_settles(self):
+        self.assertEqual(self.bad(dict(self.LOCK, status="won"), [self.LOCK]), [])
+
+    def test_anything_else_is_still_refused(self):
+        self.assertTrue(self.bad(self.LOCK, []), "not in the log")
+        self.assertTrue(self.bad(dict(self.LOCK, first={"price": {"p": 0.6}}), [self.LOCK]), "price differs from the log")
+        self.assertTrue(self.bad(dict(self.LOCK, firstSeen=4200), [self.LOCK]), "time differs from the log")
+        self.assertTrue(self.bad(dict(self.LOCK, start=6000), [dict(self.LOCK, start=6000)]), "game start moved")
+        self.assertTrue(self.bad(dict(self.LOCK, firstSeen=4200), [self.LOCK, dict(self.LOCK, firstSeen=4200)]), "only the first log line is the lock")
+
+
 if __name__ == "__main__":
     unittest.main()
