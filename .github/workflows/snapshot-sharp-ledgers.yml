@@ -28,6 +28,10 @@ jobs:
           # The V2 play ledger does not exist on the branch until the first refresh after it shipped; a missing file is skipped, not an error.
           if git cat-file -e FETCH_HEAD:v2_plays.json 2>/dev/null; then git show FETCH_HEAD:v2_plays.json > src/v2_plays.json; fi
           for f in v2_watch.json v2_passed.json; do if git cat-file -e FETCH_HEAD:$f 2>/dev/null; then git show FETCH_HEAD:$f > src/$f; fi; done
+          # The NBA T-15 lock rewrites a row's first sight on purpose and logs it here (append-only). The guard accepts only an exact match.
+          # Fetched after sharp-data, so every lock already on the ledger is in the log.
+          git fetch --depth=1 origin nba-data
+          git show FETCH_HEAD:v2_nba_locks.jsonl > src/v2_nba_locks.jsonl
       - name: Check out sharp-history
         run: |
           if git ls-remote --exit-code --heads origin sharp-history >/dev/null 2>&1; then
@@ -39,7 +43,7 @@ jobs:
             cd hist && git checkout -q --orphan sharp-history && git rm -rqf . 2>/dev/null || true
           fi
       - name: Guard and write the snapshot
-        run: python3 scripts/snapshot_sharp_ledgers.py --src src --dest hist
+        run: python3 scripts/snapshot_sharp_ledgers.py --src src --dest hist --lock-log src/v2_nba_locks.jsonl
       - name: Commit and push (never forced)
         run: |
           cd hist

@@ -428,5 +428,19 @@ class FollowOnlyDiscovery(unittest.TestCase):
         self.assertEqual(follow, {})
 
 
+class DroppedConnection(unittest.TestCase):
+    def test_a_dropped_connection_is_retried_not_fatal(self):
+        """2027-01-02: RemoteDisconnected is not a URLError, so one dropped connection ended the whole ledger run."""
+        import http.client, io
+        from unittest import mock
+
+        class Resp(io.BytesIO):
+            status = 200
+
+        seq = [http.client.RemoteDisconnected("closed"), ConnectionResetError(), http.client.IncompleteRead(b""), Resp(b'{"ok": 1}')]
+        with mock.patch.object(L.urllib.request, "urlopen", side_effect=seq), mock.patch.object(L.time, "sleep"):
+            self.assertEqual(L.Client(0, 0).get("https://example.invalid"), {"ok": 1})
+
+
 if __name__ == "__main__":
     unittest.main()

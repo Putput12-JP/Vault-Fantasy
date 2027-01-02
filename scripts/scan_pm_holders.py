@@ -460,17 +460,22 @@ def git(repo, *args):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
 
 
-def commit_push(repo, folder, sports, msg):
+def commit_push(repo, folder, sports, msg, tries=10):
     """Commit this job's own folders and push to the data branch, rebasing on a race. Returns True when the remote has HEAD."""
     git(repo, "add", "-A", *[os.path.join(folder, s) for s in sports])
     if git(repo, "diff", "--cached", "--quiet").returncode != 0:
         if git(repo, "commit", "-q", "-m", msg).returncode != 0:
             return False
-    for attempt in range(10):
+    for attempt in range(tries):
         pushed = git(repo, "push", "-q", "origin", f"HEAD:refs/heads/{BRANCH}")
         if pushed.returncode == 0:
             return True
         print(f"::warning::push to {BRANCH} lost a race (try {attempt + 1}): {(pushed.stderr or '').strip()[-200:]}")
+        if attempt + 1 == tries:
+            break
+        # Jitter BEFORE the fetch, never between the rebase and the push: the cbb poll pushes this branch every ~8 s, so a sleep after the
+        # rebase made our copy stale again and all 10 tries lost on 2027-01-02.
+        time.sleep(1 + random.random() * 4)
         # the other job pushed first: replay our commits on top (the jobs write disjoint folders, so this never conflicts)
         if git(repo, "fetch", "-q", "origin", BRANCH).returncode == 0:
             rb = git(repo, "rebase", "-q", "FETCH_HEAD")
@@ -478,7 +483,6 @@ def commit_push(repo, folder, sports, msg):
                 print(f"::error::rebase onto {BRANCH} failed: {(rb.stderr or rb.stdout or '').strip()[-300:]}")
                 git(repo, "rebase", "--abort")
                 return False
-        time.sleep(1 + random.random() * 4)           # the cbb poll pushes this branch every ~8 s, so jitter the retry
     return False
 
 

@@ -15,7 +15,8 @@ Ledgers:
 Guard (nothing is written if any check fails, exit code 2, and the previous snapshot stays as it was):
   - an id in the previous snapshot must still exist, except tape entries older than the tape's own 150-day prune
   - a settled play/pick (won, lost, push, void, or result 1/-1/0) must not go back to open
-  - a V2 play's first-sight record (`first`, `firstSeen`, `start`) must not change once written
+  - a V2 play's first-sight record (`first`, `firstSeen`, `start`) must not change once written, except to exactly what the append-only NBA
+    T-15 lock log (v2_nba_locks.jsonl on nba-data, passed as --lock-log) holds for that id: the lock rewrites `first` and `firstSeen` by design
 
 usage: snapshot_sharp_ledgers.py --src DIR_WITH_SHARP_DATA_FILES --dest CHECKOUT_OF_sharp-history [--today YYYY-MM-DD]"""
 import argparse, datetime as dt, json, os, sys
@@ -78,6 +79,27 @@ def first_moved(old, new):
     return True
 
 
+LOCKS = {}            # {id: row} from --lock-log; empty means no first-sight change is accepted
+
+
+def load_locks(path):
+    """{id: locked row}. The first line for an id is the lock (same rule as nba/scripts/lock_v2_plays.py load_lock_log)."""
+    out = {}
+    with open(path) as f:
+        for line in f:
+            if line.strip():
+                e = json.loads(line)
+                if e.get('id') and e.get('row'):
+                    out.setdefault(e['id'], e['row'])
+    return out
+
+
+def locked(pid, row):
+    """True when this row's first-sight record is exactly the one in the T-15 lock log."""
+    lock = LOCKS.get(pid)
+    return bool(lock) and all(lock.get(f) is not None and lock.get(f) == row.get(f) for f in ('first', 'firstSeen', 'start'))
+
+
 def check(name, old, new, today):
     """Problems moving from the previous snapshot to this one (empty list = safe to write)."""
     a, b = ids_of(name, old), ids_of(name, new)
@@ -93,7 +115,8 @@ def check(name, old, new, today):
         bad.append(f'{name}: {len(back)} settled rows went back to open, e.g. {back[:3]}')
     if name in V2:
         old_p, new_p = old.get('plays') or {}, new.get('plays') or {}
-        moved = [k for k in old_p if k in new_p and any(first_moved(old_p[k].get(f), new_p[k].get(f)) if f == 'first' else old_p[k].get(f) != new_p[k].get(f) for f in FROZEN)]
+        moved = [k for k in old_p if k in new_p and any(first_moved(old_p[k].get(f), new_p[k].get(f)) if f == 'first' else old_p[k].get(f) != new_p[k].get(f) for f in FROZEN)
+                 and not (old_p[k].get('start') == new_p[k].get('start') and locked(k, new_p[k]))]
         if moved:
             bad.append(f'{name}: {len(moved)} plays changed their first-sight record, e.g. {moved[:3]}')
     return bad
@@ -102,7 +125,10 @@ def check(name, old, new, today):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--src', required=True); ap.add_argument('--dest', required=True); ap.add_argument('--today')
+    ap.add_argument('--lock-log', help='v2_nba_locks.jsonl from nba-data')
     a = ap.parse_args()
+    if a.lock_log:
+        LOCKS.update(load_locks(a.lock_log))
     today = dt.date.fromisoformat(a.today) if a.today else dt.datetime.now(dt.timezone.utc).date()
     docs = {}
     for n in LEDGERS:
