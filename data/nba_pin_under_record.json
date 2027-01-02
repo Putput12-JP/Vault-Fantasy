@@ -1,5 +1,5 @@
 {
- "generated": 1798921755,
+ "generated": 1798922379,
  "logged_counted": 129,
  "logged_not_counted": 0,
  "max_imp_prob": 0.53488,
@@ -9,8 +9,8 @@
  "over_control": {
   "beat_close": 0.6552,
   "clv_ci95": [
-   0.4483,
-   1.1983
+   0.4397,
+   1.2069
   ],
   "clv_mean_pts": 0.819,
   "clv_n": 58,
@@ -23,7 +23,7 @@
   "p": 0,
   "roi": 0.1518,
   "roi_ci95": [
-   -0.0811,
+   -0.0808,
    0.3839
   ],
   "units": 8.803,
@@ -34,60 +34,60 @@
  "prereg": "docs/nba-pin-under-prereg.md",
  "registered_from": 1797019200,
  "under": {
-  "beat_close": 0.5909,
+  "beat_close": 0.597,
   "clv_ci95": [
-   0.5152,
-   1.3258
+   0.5224,
+   1.3209
   ],
-  "clv_mean_pts": 0.909,
-  "clv_n": 66,
-  "decided": 66,
-  "graded": 66,
+  "clv_mean_pts": 0.91,
+  "clv_n": 67,
+  "decided": 67,
+  "graded": 67,
   "h1_roi": 0.0463,
-  "h2_roi": -0.1353,
-  "l": 33,
+  "h2_roi": -0.1607,
+  "l": 34,
   "logged": 69,
   "p": 0,
-  "roi": -0.0445,
+  "roi": -0.0588,
   "roi_ci95": [
-   -0.2767,
-   0.187
+   -0.2875,
+   0.1701
   ],
-  "units": -2.939,
+  "units": -3.939,
   "w": 33,
-  "win_rate": 0.5,
-  "z_vs_price": -0.4
+  "win_rate": 0.4925,
+  "z_vs_price": -0.52
  },
  "under_by_move": {
   "1.5_to_2.0": {
-   "beat_close": 0.6122,
+   "beat_close": 0.62,
    "clv_ci95": [
-    0.5,
-    1.3878
+    0.52,
+    1.38
    ],
-   "clv_mean_pts": 0.939,
-   "clv_n": 49,
-   "decided": 49,
-   "graded": 49,
-   "h1_roi": 0.2006,
+   "clv_mean_pts": 0.94,
+   "clv_n": 50,
+   "decided": 50,
+   "graded": 50,
+   "h1_roi": 0.1526,
    "h2_roi": -0.3143,
-   "l": 25,
+   "l": 26,
    "logged": 52,
    "p": 0,
-   "roi": -0.0621,
+   "roi": -0.0808,
    "roi_ci95": [
-    -0.3347,
-    0.2105
+    -0.3486,
+    0.1876
    ],
-   "units": -3.042,
+   "units": -4.042,
    "w": 24,
-   "win_rate": 0.4898,
-   "z_vs_price": -0.48
+   "win_rate": 0.48,
+   "z_vs_price": -0.62
   },
   "2.5_plus": {
    "beat_close": 0.5294,
    "clv_ci95": [
-    -0.0294,
+    0.0,
     1.7647
    ],
    "clv_mean_pts": 0.824,
@@ -101,8 +101,8 @@
    "p": 0,
    "roi": 0.0061,
    "roi_ci95": [
-    -0.4418,
-    0.4544
+    -0.4422,
+    0.4538
    ],
    "units": 0.103,
    "w": 9,
