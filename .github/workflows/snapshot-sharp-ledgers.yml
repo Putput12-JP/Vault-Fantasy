@@ -21,6 +21,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Fetch the live ledgers
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p src
           git fetch --depth=1 origin sharp-data
@@ -30,8 +32,9 @@ jobs:
           for f in v2_watch.json v2_passed.json; do if git cat-file -e FETCH_HEAD:$f 2>/dev/null; then git show FETCH_HEAD:$f > src/$f; fi; done
           # The NBA T-15 lock rewrites a row's first sight on purpose and logs it here (append-only). The guard accepts only an exact match.
           # Fetched after sharp-data, so every lock already on the ledger is in the log.
-          git fetch --depth=1 origin nba-data
-          git show FETCH_HEAD:v2_nba_locks.jsonl > src/v2_nba_locks.jsonl
+          # One file through the API: nba-data is ~7 GB, and fetching the branch ran past this job's 10-minute limit (run 53326675562).
+          gh api -H "Accept: application/vnd.github.raw" "repos/$GITHUB_REPOSITORY/contents/v2_nba_locks.jsonl?ref=nba-data" > src/v2_nba_locks.jsonl
+          test -s src/v2_nba_locks.jsonl
       - name: Check out sharp-history
         run: |
           if git ls-remote --exit-code --heads origin sharp-history >/dev/null 2>&1; then
