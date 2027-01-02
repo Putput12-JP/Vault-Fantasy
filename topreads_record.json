@@ -1,10 +1,10 @@
 {
  "v": 1,
- "generated": "2027-01-02T17:19:32Z",
- "generated_ct": "Sat Jan 2, 11:19 AM CT",
+ "generated": "2027-01-02T17:30:06Z",
+ "generated_ct": "Sat Jan 2, 11:30 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11986,
- "pending": 637,
+ "ledger_rows": 11989,
+ "pending": 640,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
   "n": 929,
@@ -3123,6 +3123,25 @@
     },
     {
      "rule": "nfl_prop_under_us_book",
+     "key": "nfl:13274|rec|2026w17|under",
+     "game": "Germie Bernard (PIT WR)",
+     "sport": "nfl",
+     "market": "prop",
+     "prop": "rec",
+     "side": "under",
+     "side_label": "Under 3.5 Receptions",
+     "line": 3.5,
+     "book": "BetMGM",
+     "price": -125,
+     "fired_ct": "Sat Jan 2, 11:28 AM CT",
+     "fired_utc": "2027-01-02T17:28:23Z",
+     "hours_before": 24.53,
+     "expires_ct": "Sun Jan 3, 12:00 PM CT",
+     "start_utc": "2027-01-03T18:00:00Z",
+     "price_to_beat": 148
+    },
+    {
+     "rule": "nfl_prop_under_us_book",
      "key": "nfl:13269|pass_td|2026w17|under",
      "game": "Fernando Mendoza (LV QB)",
      "sport": "nfl",
@@ -4583,10 +4602,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Jan 2, 11:18 AM CT",
-   "cfb": "Sat Jan 2, 11:18 AM CT",
-   "nba": "Sat Jan 2, 11:18 AM CT",
-   "nfl": "Sat Jan 2, 11:00 AM CT"
+   "cbb": "Sat Jan 2, 11:29 AM CT",
+   "cfb": "Sat Jan 2, 11:29 AM CT",
+   "nba": "Sat Jan 2, 11:29 AM CT",
+   "nfl": "Sat Jan 2, 11:20 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
