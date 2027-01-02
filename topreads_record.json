@@ -1,16 +1,16 @@
 {
  "v": 1,
- "generated": "2027-01-02T12:10:01Z",
- "generated_ct": "Sat Jan 2, 6:10 AM CT",
+ "generated": "2027-01-02T15:09:45Z",
+ "generated_ct": "Sat Jan 2, 9:09 AM CT",
  "frozen_at": "2026-11-09T12:00:00-06:00",
- "ledger_rows": 11920,
- "pending": 574,
+ "ledger_rows": 11927,
+ "pending": 578,
  "headline_label": "Every signal (reads, alerts, prop calls), mostly before the freeze",
  "headline": {
-  "n": 928,
+  "n": 929,
   "w": 484,
   "l": 414,
-  "p": 30,
+  "p": 31,
   "units": 27.42,
   "roi": 0.0295,
   "breakeven": 0.5269,
@@ -19,7 +19,7 @@
   "wilson_hi": 0.5713,
   "game_days": 83,
   "games": 519,
-  "unpriced_n": 3245,
+  "unpriced_n": 3247,
   "unpriced_w": 1605,
   "unpriced_l": 1521,
   "meter": "Context only"
@@ -45,19 +45,19 @@
    "meter": "Context only"
   },
   "after": {
-   "n": 491,
+   "n": 492,
    "w": 255,
    "l": 217,
-   "p": 19,
+   "p": 20,
    "units": 22.86,
-   "roi": 0.0466,
+   "roi": 0.0465,
    "breakeven": 0.5248,
    "win": 0.5403,
    "wilson_lo": 0.4951,
    "wilson_hi": 0.5847,
    "game_days": 49,
    "games": 296,
-   "unpriced_n": 1770,
+   "unpriced_n": 1772,
    "unpriced_w": 912,
    "unpriced_l": 785,
    "meter": "Leaning"
@@ -65,8 +65,8 @@
  },
  "contested": {
   "label": "Signals split: games where signals took both sides of the same market. Left out of the record above.",
-  "rows": 7388,
-  "markets": 3694,
+  "rows": 7390,
+  "markets": 3695,
   "record": {
    "n": 3494,
    "w": 1789,
@@ -279,10 +279,10 @@
    },
    {
     "key": "prop_call|nfl",
-    "n": 425,
+    "n": 426,
     "w": 201,
     "l": 196,
-    "p": 28,
+    "p": 29,
     "units": -4.14,
     "roi": -0.0097,
     "breakeven": 0.5158,
@@ -291,7 +291,7 @@
     "wilson_hi": 0.5552,
     "game_days": 40,
     "games": 133,
-    "unpriced_n": 2625,
+    "unpriced_n": 2627,
     "unpriced_w": 1256,
     "unpriced_l": 1257,
     "meter": "Coin flip",
@@ -510,10 +510,10 @@
    },
    {
     "key": "fav",
-    "n": 339,
+    "n": 340,
     "w": 178,
     "l": 142,
-    "p": 19,
+    "p": 20,
     "units": 3.56,
     "roi": 0.0105,
     "breakeven": 0.5486,
@@ -522,7 +522,7 @@
     "wilson_hi": 0.6097,
     "game_days": 59,
     "games": 159,
-    "unpriced_n": 662,
+    "unpriced_n": 663,
     "unpriced_w": 369,
     "unpriced_l": 258,
     "meter": "Leaning"
@@ -579,7 +579,7 @@
     "wilson_hi": 0.577,
     "game_days": 73,
     "games": 334,
-    "unpriced_n": 2225,
+    "unpriced_n": 2226,
     "unpriced_w": 1081,
     "unpriced_l": 1071,
     "meter": "Leaning"
@@ -588,19 +588,19 @@
   "timing": [
    {
     "key": "24h+",
-    "n": 524,
+    "n": 525,
     "w": 267,
     "l": 234,
-    "p": 23,
+    "p": 24,
     "units": 27.25,
-    "roi": 0.052,
+    "roi": 0.0519,
     "breakeven": 0.5159,
     "win": 0.5329,
     "wilson_lo": 0.4892,
     "wilson_hi": 0.5762,
     "game_days": 63,
     "games": 288,
-    "unpriced_n": 1842,
+    "unpriced_n": 1843,
     "unpriced_w": 897,
     "unpriced_l": 875,
     "meter": "Leaning"
@@ -638,7 +638,7 @@
     "wilson_hi": 0.6124,
     "game_days": 42,
     "games": 84,
-    "unpriced_n": 452,
+    "unpriced_n": 453,
     "unpriced_w": 219,
     "unpriced_l": 220,
     "meter": "Coin flip"
@@ -666,10 +666,10 @@
    },
    {
     "key": "prop",
-    "n": 425,
+    "n": 426,
     "w": 201,
     "l": 196,
-    "p": 28,
+    "p": 29,
     "units": -4.14,
     "roi": -0.0097,
     "breakeven": 0.5158,
@@ -678,7 +678,7 @@
     "wilson_hi": 0.5552,
     "game_days": 40,
     "games": 133,
-    "unpriced_n": 2625,
+    "unpriced_n": 2627,
     "unpriced_w": 1256,
     "unpriced_l": 1257,
     "meter": "Coin flip"
@@ -740,12 +740,12 @@
     "best_day_share": false
    },
    "forward": {
-    "n": 192,
+    "n": 193,
     "w": 84,
     "l": 92,
-    "p": 16,
+    "p": 17,
     "units": -12.82,
-    "roi": -0.0668,
+    "roi": -0.0664,
     "breakeven": 0.5231,
     "win": 0.4773,
     "wilson_lo": 0.4048,
@@ -778,7 +778,7 @@
     "counts": false
    },
    "progress": {
-    "n": 192,
+    "n": 193,
     "need": 150,
     "game_days": 26,
     "need_days": 8
@@ -4000,7 +4000,7 @@
  "context": {
   "label": "Sharp money (Polymarket sharp accounts, cross alerts, sharp-account whales). Context only: it is not a bet signal and never counts toward any record above.",
   "context_only": true,
-  "rows": 3367,
+  "rows": 3379,
   "record": {
    "n": 1849,
    "w": 917,
@@ -4032,10 +4032,10 @@
   ],
   "tape_max_age_h": 12.0,
   "tape_newest_ct": {
-   "cbb": "Sat Jan 2, 6:09 AM CT",
-   "cfb": "Sat Jan 2, 6:09 AM CT",
-   "nba": "Sat Jan 2, 6:09 AM CT",
-   "nfl": "Sat Jan 2, 6:00 AM CT"
+   "cbb": "Sat Jan 2, 9:09 AM CT",
+   "cfb": "Sat Jan 2, 9:09 AM CT",
+   "nba": "Sat Jan 2, 9:09 AM CT",
+   "nfl": "Sat Jan 2, 9:00 AM CT"
   },
   "note": "Units count only at a real US sportsbook price. A row priced from its own signal uses that one book. A row priced from the book tape takes the best of the whitelisted US books at that moment, which is line shopping and flatters units. A row with no such price keeps its win-loss as unpriced."
  }
