@@ -1,23 +1,23 @@
 {
  "fills_checked": {
-  "01a2bd03-25c1-71a1-8bed-5d4051c7450b": "53307366115",
-  "01a2bd29-9c94-70a2-9481-ce2e34d4d510": "53307366115",
-  "01a2bd29-9c94-70a2-9481-ce39723eecdf": "53307366115",
-  "01a2bd29-9c95-7e02-be1b-a36597ce96b9": "53307366115",
-  "01a2bd29-9c95-7e02-be1b-a3c8104c4b18": "53307366115",
-  "01a2bd29-9c96-74b1-95d7-484be62f20a3": "53307366115",
-  "01a2bd39-3afc-7772-a672-617f58821845": "53307366115",
-  "01a2bd43-10bb-7c81-ad7f-be6b46c0d211": "53307366115",
-  "01a2bd43-7232-7e91-90f3-bbac18374583": "53307366115",
-  "01a2be7e-3b9a-7e91-bbb2-ca803b3bdddd": "53307366115",
-  "01a2be9f-35fd-7083-8335-499ce2e3cccb": "53307366115",
-  "01a2be9f-35fd-7083-8335-49f0ab8ace07": "53307366115",
-  "01a2be9f-35fd-7083-8335-4ab5c570d8ec": "53307366115",
-  "01a2beb1-7738-7792-acfb-debd578e2f67": "53307366115",
-  "01a2beb4-7280-7c83-a0b8-719ec6459e57": "53307366115",
-  "01a2bebe-51a6-71a3-bbfe-dc685341f0f6": "53307366115",
-  "01a2bed1-8d13-7250-86dc-6e64516a1d9e": "53307366115",
-  "01a2bed1-8d13-7250-86dc-6e7b749a6cbc": "53307366115",
+  "01a2bc62-026c-7521-9698-f817aa3f5a91": "53307366115",
+  "01a2bc70-aa86-7dd0-9753-cbbe99d73dd7": "53307366115",
+  "01a2bc70-aa86-7dd0-9753-cc745b614995": "53307366115",
+  "01a2bc74-50e6-7363-9439-4c9581f029ea": "53307366115",
+  "01a2bc7b-a3b4-7401-9961-94eedc14fd66": "53307366115",
+  "01a2bc7b-a3e6-7191-9fc1-3b8b3a8ba97e": "53307366115",
+  "01a2bc7b-a3e7-75c1-9da5-a691ef420ca9": "53307366115",
+  "01a2bc7b-a3e7-75c1-9da5-a6fc7132d307": "53307366115",
+  "01a2bc7b-a3e7-75c1-9da5-a7458a9317f6": "53307366115",
+  "01a2bc7b-a3e7-75c1-9da5-a75b8323495e": "53307366115",
+  "01a2bcc9-3a16-7772-a906-ad03c08740b6": "53307366115",
+  "01a2bcc9-3a17-7172-bcca-2f3c2cba0227": "53307366115",
+  "01a2bd03-259b-7443-bc3c-c828d1f9b508": "53307366115",
+  "01a2beb1-7738-7792-acfb-df1db41be902": "53307366115",
+  "01a2beb8-aac6-7181-8955-c029096ea3cf": "53307366115",
+  "01a2bebe-51a6-71a3-bbfe-dc9ab4d9b6fb": "53307366115",
+  "01a2bec8-8c96-78f2-82f5-051af234c902": "53307366115",
+  "01a2bece-cdf3-7092-9718-5d9bc927e2df": "53307366115",
   "01a2beec-1aaf-75f1-bf14-2be953ae8cbe": "53307366115",
   "01a2c042-71cc-7831-9140-49aa2ce32de1": "53307366115",
   "01a2c049-c1dc-76b3-a6f6-8239319951c9": "53307366115",
@@ -304,15 +304,14 @@
  "geo": {
   "code": null,
   "expiresAt": "2027-01-05T18:16:05.379Z",
-  "read_at": 1798918430
+  "read_at": 1798918606
  },
  "host": "https://api.novig.com",
  "last_mode": "live",
- "last_run": 1798918430,
+ "last_run": 1798918606,
  "last_skips": [
   {
    "action": "skip",
-   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -332,14 +331,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.625,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -359,14 +357,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -386,14 +383,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.69,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -413,14 +409,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -440,14 +435,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.68,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -467,14 +461,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.71,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -494,14 +487,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -521,14 +513,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.7,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -548,14 +539,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -575,14 +565,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -602,14 +591,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -629,14 +617,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -656,14 +643,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.595,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -683,14 +669,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.625,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -710,14 +695,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.64,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -737,10 +721,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TEN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
@@ -759,7 +743,6 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -779,14 +762,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -806,14 +788,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -833,14 +814,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.49,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -860,14 +840,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.485,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -887,14 +866,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -914,14 +892,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.45,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -941,14 +918,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.44,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -968,14 +944,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -995,14 +970,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1022,14 +996,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.515,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1049,14 +1022,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.45,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1076,14 +1048,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1103,14 +1074,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -1130,14 +1100,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1157,14 +1126,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.585,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1184,14 +1152,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1211,14 +1178,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.46,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1238,14 +1204,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.46,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1265,14 +1230,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.485,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1292,14 +1256,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.43,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1319,14 +1282,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.455,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1346,14 +1308,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1373,14 +1334,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.58,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -1400,14 +1360,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.49,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -1427,14 +1386,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1454,14 +1412,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1481,14 +1438,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.615,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -1508,14 +1464,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.625,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1535,14 +1490,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1562,14 +1516,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.63,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1589,14 +1542,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.59,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -1616,14 +1568,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.65,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1643,14 +1594,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1670,14 +1620,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1697,14 +1646,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.525,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1724,14 +1672,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -1751,14 +1698,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1778,14 +1724,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1805,14 +1750,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.635,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -1832,14 +1776,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "KC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1859,14 +1802,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.6,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1886,14 +1828,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.555,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -1913,14 +1854,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.57,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1940,14 +1880,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -1967,14 +1906,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.42,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -1994,14 +1932,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.535,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2021,14 +1958,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.75,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2048,14 +1984,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.47,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2075,14 +2010,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.62,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2102,14 +2036,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CLE",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.565,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2129,14 +2062,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.665,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-53f5-75d0-9de1-21306adabb07",
    "fair_buffer": 0.0,
@@ -2156,14 +2088,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "IND",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.55,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-68eb-7fa1-b08d-8ed90e81a291",
    "fair_buffer": 0.0,
@@ -2183,14 +2114,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798938000,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAC",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2210,14 +2140,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TEN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -2237,10 +2166,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
@@ -2259,7 +2188,6 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.52,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2279,14 +2207,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.56,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2306,14 +2233,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "ATL",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2333,14 +2259,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.495,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2360,14 +2285,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.59,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2387,14 +2311,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2414,14 +2337,13 @@
    "side": "over",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "SEA",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.68,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2441,14 +2363,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2468,14 +2389,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "LAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6952-7540-9bcd-eae2aa9515a2",
    "fair_buffer": 0.0,
@@ -2495,14 +2415,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "TB",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.69,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2522,14 +2441,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.47,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2549,14 +2467,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.575,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-522f-7bf3-91e4-2ca9c2728872",
    "fair_buffer": 0.0,
@@ -2576,14 +2493,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "BUF",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.74,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2603,14 +2519,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -2630,14 +2545,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "JAX",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.705,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2657,14 +2571,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.595,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2684,14 +2597,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYJ",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.5,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2711,14 +2623,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.51,
    "ceiling_src": "fair",
    "event_id": "01a29f7a-6886-7670-b0d3-1b9d332e1726",
    "fair_buffer": 0.0,
@@ -2738,14 +2649,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798925400,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "WAS",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.54,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-538e-75d2-a68d-ba7b0883c085",
    "fair_buffer": 0.0,
@@ -2765,14 +2675,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "CAR",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.465,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2792,14 +2701,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.61,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2819,14 +2727,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.505,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-5289-7ff2-ad21-5e7470571350",
    "fair_buffer": 0.0,
@@ -2846,14 +2753,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NO",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.48,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-52ea-7883-b123-3b9cc4f8da32",
    "fair_buffer": 0.0,
@@ -2873,14 +2779,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "PIT",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.53,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2900,14 +2805,13 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
-   "best_ask": 0.545,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-51c9-74f0-9a2d-6f9bc8a79062",
    "fair_buffer": 0.0,
@@ -2927,10 +2831,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "MIN",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   },
   {
    "action": "skip",
@@ -2949,7 +2853,6 @@
   },
   {
    "action": "skip",
-   "best_ask": 0.515,
    "ceiling_src": "fair",
    "event_id": "01a29fe8-516b-7631-b159-964a06391d4b",
    "fair_buffer": 0.0,
@@ -2969,10 +2872,10 @@
    "side": "under",
    "sport": "nfl",
    "start": 1798999200,
-   "t": 1798918430,
+   "t": 1798918606,
    "team": "NYG",
    "trigger": "nfl_prop",
-   "why": "no ask at least 2.5 pt under fair"
+   "why": "cap reached"
   }
  ],
  "rows": {
@@ -8074,9 +7977,10 @@
    "action": "order",
    "at": "lock",
    "attempts": 1,
-   "avg_fee": 0.0075,
+   "avg_fee": 0.007488,
    "avg_px": 0.52,
    "ceiling_src": "steam",
+   "confirmed": true,
    "cost_usd": 8.85,
    "espnId": 4397020,
    "event_id": "01a2c99a-4bb8-7bb3-9fef-7d1092a37a64",
@@ -8102,6 +8006,7 @@
     "tif": "IOC"
    },
    "order_id": "01a2d7e6-5aae-7fa0-8c23-763a854dba33",
+   "order_status": "FILLED",
    "outcome_id": "01a2d4e9-24e6-7d72-afed-0772482eff19",
    "p_ceiling": 0.5325,
    "p_logged": 0.5238,
@@ -8123,8 +8028,7 @@
    "t": 1798918430,
    "team": "ATL",
    "tif": "IOC",
-   "trigger": "nba_steam",
-   "unconfirmed": true
+   "trigger": "nba_steam"
   },
   "live|2027-01-02|luka doncic|pts|34.5|over": {
    "action": "order",
@@ -12793,7 +12697,7 @@
    "best_ask": 0.515,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 30.5,
    "mkt": "pass_att",
    "name": "Jayden Daniels",
@@ -12801,14 +12705,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|11566|pass_cmp|19.5|under": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "pass_cmp",
    "name": "Jayden Daniels",
@@ -12816,7 +12721,8 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|12490|rec_yd|12.5|under": {
@@ -12883,7 +12789,7 @@
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 14.5,
    "mkt": "rush_att",
    "name": "Bhayshul Tuten",
@@ -12891,7 +12797,8 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|12490|rush_yd|49.5|under": {
@@ -12930,7 +12837,7 @@
    "best_ask": 0.595,
    "fair_buffer": 0.0,
    "first_t": 1798902826,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 0.5,
    "mkt": "rec",
    "name": "Jacory Croskey-Merritt",
@@ -12938,7 +12845,8 @@
    "side": "over",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|12533|rec|0.5|under": {
@@ -12960,7 +12868,7 @@
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 14.5,
    "mkt": "rush_att",
    "name": "Jacory Croskey-Merritt",
@@ -12968,14 +12876,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|13301|rec_yd|49.5|over": {
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 49.5,
    "mkt": "rec_yd",
    "name": "Antonio Williams",
@@ -12983,14 +12892,15 @@
    "side": "over",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|13301|rec|4.5|under": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Antonio Williams",
@@ -12998,14 +12908,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|2449|rec|4.5|under": {
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Stefon Diggs",
@@ -13014,7 +12925,8 @@
    "start": 1798925400,
    "whys": [
     "no ask at least 2.5 pt under fair",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|4663|rec|1.5|under": {
@@ -13051,7 +12963,7 @@
    "best_ask": 0.625,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Jakobi Meyers",
@@ -13059,14 +12971,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|7523|pass_td|1.5|under": {
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Trevor Lawrence",
@@ -13076,7 +12989,8 @@
    "start": 1798925400,
    "whys": [
     "no ask at least 2.5 pt under fair",
-    "2 plays already bought in this game"
+    "2 plays already bought in this game",
+    "cap reached"
    ]
   },
   "p|1798925400|7523|pass_yd|233.5|under": {
@@ -13143,7 +13057,7 @@
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Brenton Strange",
@@ -13151,14 +13065,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|9487|rec_yd|72.5|under": {
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 72.5,
    "mkt": "rec_yd",
    "name": "Parker Washington",
@@ -13166,14 +13081,15 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925400|9487|rec|4.5|under": {
    "best_ask": 0.45,
    "fair_buffer": 0.0,
    "first_t": 1798839033,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Parker Washington",
@@ -13181,12 +13097,13 @@
    "side": "under",
    "start": 1798925400,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798925460|7523|pass_int|0.5|under": {
    "first_t": 1798839109,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 0.5,
    "mkt": "pass_int",
    "name": "Trevor Lawrence",
@@ -13200,7 +13117,7 @@
    "best_ask": 0.49,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Ladd McConkey",
@@ -13208,7 +13125,8 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|12493|rec|1.5|under": {
@@ -13230,7 +13148,7 @@
    "best_ask": 0.45,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Omarion Hampton",
@@ -13238,7 +13156,8 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|12507|rush_att|15.5|under": {
@@ -13275,7 +13194,7 @@
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Emmett Johnson",
@@ -13283,14 +13202,15 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|13337|rush_att|4.5|under": {
    "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rush_att",
    "name": "Emmett Johnson",
@@ -13299,14 +13219,15 @@
    "start": 1798938000,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|13413|rec_yd|18.5|over": {
    "best_ask": 0.635,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 18.5,
    "mkt": "rec_yd",
    "name": "Cyrus Allen",
@@ -13314,14 +13235,15 @@
    "side": "over",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|1466|rec|4.5|under": {
    "best_ask": 0.485,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Travis Kelce",
@@ -13329,14 +13251,15 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|4033|rec|2.5|over": {
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798852463,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 2.5,
    "mkt": "rec",
    "name": "David Njoku",
@@ -13344,7 +13267,8 @@
    "side": "over",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|4033|rec|2.5|under": {
@@ -13379,7 +13303,7 @@
   },
   "p|1798938000|4046|pass_int|0.5|under": {
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 0.5,
    "mkt": "pass_int",
    "name": "Patrick Mahomes",
@@ -13393,7 +13317,7 @@
    "best_ask": 0.44,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Patrick Mahomes",
@@ -13401,7 +13325,8 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|4046|rush_att|3.5|under": {
@@ -13423,7 +13348,7 @@
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 31.5,
    "mkt": "pass_att",
    "name": "Justin Herbert",
@@ -13431,7 +13356,8 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|6797|pass_att|32.5|under": {
@@ -13483,7 +13409,7 @@
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Kenneth Walker III",
@@ -13491,14 +13417,15 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|9500|rec_yd|35.5|over": {
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 35.5,
    "mkt": "rec_yd",
    "name": "Josh Downs",
@@ -13506,14 +13433,15 @@
    "side": "over",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|9500|rec|3.5|under": {
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Josh Downs",
@@ -13521,7 +13449,8 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|9511|rush_yd|5.5|under": {
@@ -13543,7 +13472,7 @@
    "best_ask": 0.625,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 47.5,
    "mkt": "rec_yd",
    "name": "Quentin Johnston",
@@ -13551,14 +13480,15 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798938000|9754|rec|3.5|under": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798851610,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Quentin Johnston",
@@ -13566,14 +13496,15 @@
    "side": "under",
    "start": 1798938000,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11435|rush_att|8.5|under": {
    "best_ask": 0.7,
    "fair_buffer": 0.0,
    "first_t": 1798848346,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 8.5,
    "mkt": "rush_att",
    "name": "Emanuel Wilson",
@@ -13582,14 +13513,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11575|rush_yd|13.5|under": {
    "best_ask": 0.575,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 13.5,
    "mkt": "rush_yd",
    "name": "Ray Davis",
@@ -13597,14 +13529,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11579|rec_yd|7.5|under": {
    "best_ask": 0.65,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 7.5,
    "mkt": "rec_yd",
    "name": "Audric Estime",
@@ -13612,14 +13545,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11579|rec|1.5|under": {
    "best_ask": 0.57,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Audric Estime",
@@ -13627,14 +13561,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11579|rush_att|9.5|under": {
    "best_ask": 0.525,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 9.5,
    "mkt": "rush_att",
    "name": "Audric Estime",
@@ -13642,14 +13577,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11579|rush_yd|38.5|under": {
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 38.5,
    "mkt": "rush_yd",
    "name": "Audric Estime",
@@ -13657,14 +13593,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11586|rec|1.5|under": {
    "best_ask": 0.46,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Blake Corum",
@@ -13672,14 +13609,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11618|rec|1.5|under": {
    "best_ask": 0.625,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Jalen McMillan",
@@ -13688,14 +13626,15 @@
    "start": 1798999200,
    "whys": [
     "no ask at least 2.5 pt under fair",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11632|rec|5.5|under": {
    "best_ask": 0.42,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 5.5,
    "mkt": "rec",
    "name": "Malik Nabers",
@@ -13703,14 +13642,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|11655|rush_att|9.5|under": {
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 9.5,
    "mkt": "rush_att",
    "name": "Tyrone Tracy Jr.",
@@ -13718,14 +13658,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|1166|pass_att|34.5|under": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 34.5,
    "mkt": "pass_att",
    "name": "Kirk Cousins",
@@ -13733,14 +13674,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|1166|pass_cmp|22.5|under": {
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 22.5,
    "mkt": "pass_cmp",
    "name": "Kirk Cousins",
@@ -13748,14 +13690,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|1166|pass_cmp|23.5|under": {
    "best_ask": 0.74,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 23.5,
    "mkt": "pass_cmp",
    "name": "Kirk Cousins",
@@ -13763,14 +13706,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|1166|pass_td|1.5|under": {
    "best_ask": 0.61,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Kirk Cousins",
@@ -13779,14 +13723,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12469|rec|3.5|under": {
    "best_ask": 0.62,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Dylan Sampson",
@@ -13794,14 +13739,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12481|rush_att|12.5|under": {
    "best_ask": 0.515,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 12.5,
    "mkt": "rush_att",
    "name": "Cam Skattebo",
@@ -13809,14 +13755,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12494|pass_td|0.5|under": {
    "best_ask": 0.43,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 0.5,
    "mkt": "pass_td",
    "name": "Kyle McCord",
@@ -13824,14 +13771,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12495|rush_att|13.5|under": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 13.5,
    "mkt": "rush_att",
    "name": "Ollie Gordon II",
@@ -13839,14 +13787,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12498|rec|2.5|under": {
    "best_ask": 0.595,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 2.5,
    "mkt": "rec",
    "name": "Mason Taylor",
@@ -13854,14 +13803,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12514|rec|3.5|under": {
    "best_ask": 0.51,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Emeka Egbuka",
@@ -13869,14 +13819,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12518|rec|4.5|under": {
    "best_ask": 0.47,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Tyler Warren",
@@ -13884,14 +13835,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12524|pass_att|29.5|under": {
    "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 29.5,
    "mkt": "pass_att",
    "name": "Shedeur Sanders",
@@ -13899,14 +13851,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12524|pass_cmp|19.5|under": {
    "best_ask": 0.555,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "pass_cmp",
    "name": "Shedeur Sanders",
@@ -13914,14 +13867,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|12718|rec|4.5|under": {
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Konata Mumpfield",
@@ -13929,14 +13883,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|13274|rec|3.5|under": {
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798911399,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Germie Bernard",
@@ -13945,14 +13900,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|13289|pass_td|1.5|under": {
    "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Drew Allar",
@@ -13960,14 +13916,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|13296|rec|4.5|under": {
    "best_ask": 0.585,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 4.5,
    "mkt": "rec",
    "name": "Caleb Douglas",
@@ -13975,12 +13932,13 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|13298|rec|3.5|under": {
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "KC Concepcion Jr.",
@@ -13994,7 +13952,7 @@
    "best_ask": 0.49,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Jameis Winston",
@@ -14002,14 +13960,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|2306|rush_yd|8.5|under": {
    "best_ask": 0.705,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 8.5,
    "mkt": "rush_yd",
    "name": "Jameis Winston",
@@ -14017,14 +13976,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|3155|rec_yd|21.5|under": {
    "best_ask": 0.665,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 21.5,
    "mkt": "rec_yd",
    "name": "Laquon Treadwell",
@@ -14032,14 +13992,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|3155|rec|1.5|under": {
    "best_ask": 0.455,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Laquon Treadwell",
@@ -14047,14 +14008,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4035|rec|1.5|under": {
    "best_ask": 0.69,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Alvin Kamara",
@@ -14063,14 +14025,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4039|rec_yd|17.5|over": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 17.5,
    "mkt": "rec_yd",
    "name": "Cooper Kupp",
@@ -14078,14 +14041,15 @@
    "side": "over",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4039|rec_yd|17.5|under": {
    "best_ask": 0.495,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 17.5,
    "mkt": "rec_yd",
    "name": "Cooper Kupp",
@@ -14093,14 +14057,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4199|rec|2.5|under": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 2.5,
    "mkt": "rec",
    "name": "Aaron Jones Sr.",
@@ -14108,14 +14073,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4943|pass_td|1.5|under": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Sam Darnold",
@@ -14123,14 +14089,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4981|rec|3.5|under": {
    "best_ask": 0.64,
    "fair_buffer": 0.0,
    "first_t": 1798918428,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Calvin Ridley",
@@ -14138,14 +14105,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4984|pass_td|1.5|under": {
    "best_ask": 0.46,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Josh Allen",
@@ -14153,14 +14121,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4984|rush_att|5.5|under": {
    "best_ask": 0.59,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 5.5,
    "mkt": "rush_att",
    "name": "Josh Allen",
@@ -14168,14 +14137,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|4984|rush_yd|22.5|under": {
    "best_ask": 0.63,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 22.5,
    "mkt": "rush_yd",
    "name": "Josh Allen",
@@ -14183,14 +14153,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5844|rec_yd|45.5|under": {
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 45.5,
    "mkt": "rec_yd",
    "name": "T.J. Hockenson",
@@ -14198,14 +14169,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5844|rec_yd|49.5|under": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 49.5,
    "mkt": "rec_yd",
    "name": "T.J. Hockenson",
@@ -14213,14 +14185,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5846|rec|3.5|under": {
    "best_ask": 0.48,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "DK Metcalf",
@@ -14228,14 +14201,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5870|pass_att|31.5|under": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 31.5,
    "mkt": "pass_att",
    "name": "Daniel Jones",
@@ -14243,14 +14217,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5870|pass_td|1.5|under": {
    "best_ask": 0.6,
    "fair_buffer": 0.0,
    "first_t": 1798848668,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "pass_td",
    "name": "Daniel Jones",
@@ -14259,14 +14234,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|5967|rush_att|19.5|under": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Tony Pollard",
@@ -14274,14 +14250,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6427|rec|1.5|under": {
    "best_ask": 0.55,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Ashton Dulin",
@@ -14289,14 +14266,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6794|rec_yd|80.5|under": {
    "best_ask": 0.545,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 80.5,
    "mkt": "rec_yd",
    "name": "Justin Jefferson",
@@ -14304,14 +14282,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6794|rec|6.5|under": {
    "best_ask": 0.5,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 6.5,
    "mkt": "rec",
    "name": "Justin Jefferson",
@@ -14319,14 +14298,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6813|rec|2.5|under": {
    "best_ask": 0.485,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 2.5,
    "mkt": "rec",
    "name": "Jonathan Taylor",
@@ -14334,14 +14314,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6813|rush_att|13.5|under": {
    "best_ask": 0.52,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 13.5,
    "mkt": "rush_att",
    "name": "Jonathan Taylor",
@@ -14349,14 +14330,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6865|rec_yd|30.5|under": {
    "best_ask": 0.68,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 30.5,
    "mkt": "rec_yd",
    "name": "Colby Parkinson",
@@ -14364,14 +14346,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|6865|rec|3.5|under": {
    "best_ask": 0.53,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Colby Parkinson",
@@ -14379,14 +14362,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|7090|rec|1.5|under": {
    "best_ask": 0.71,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Darnell Mooney",
@@ -14395,14 +14379,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|7543|rush_yd|41.5|under": {
    "best_ask": 0.47,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 41.5,
    "mkt": "rush_yd",
    "name": "Travis Etienne Jr.",
@@ -14410,14 +14395,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|7562|rec|1.5|under": {
    "best_ask": 0.68,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 1.5,
    "mkt": "rec",
    "name": "Tutu Atwell",
@@ -14426,14 +14412,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|7594|rec_yd|19.5|under": {
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "rec_yd",
    "name": "Chuba Hubbard",
@@ -14441,14 +14428,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|7594|rush_yd|70.5|under": {
    "best_ask": 0.59,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 70.5,
    "mkt": "rush_yd",
    "name": "Chuba Hubbard",
@@ -14456,14 +14444,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8112|rec_yd|70.5|over": {
    "best_ask": 0.56,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 70.5,
    "mkt": "rec_yd",
    "name": "Drake London",
@@ -14471,14 +14460,15 @@
    "side": "over",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8112|rec|5.5|under": {
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 5.5,
    "mkt": "rec",
    "name": "Drake London",
@@ -14486,14 +14476,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8150|rec|3.5|under": {
    "best_ask": 0.58,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Kyren Williams",
@@ -14501,14 +14492,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8228|rec|2.5|under": {
    "best_ask": 0.615,
    "fair_buffer": 0.0,
    "first_t": 1798839336,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 2.5,
    "mkt": "rec",
    "name": "Jaylen Warren",
@@ -14517,14 +14509,15 @@
    "start": 1798999200,
    "whys": [
     "outside the time window",
-    "no ask at least 2 pt under fair"
+    "no ask at least 2 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8408|rec|0.5|under": {
    "best_ask": 0.465,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 0.5,
    "mkt": "rec",
    "name": "Jordan Mason",
@@ -14532,14 +14525,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|8408|rush_att|12.5|under": {
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 12.5,
    "mkt": "rush_att",
    "name": "Jordan Mason",
@@ -14547,14 +14541,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9228|pass_cmp|21.5|under": {
    "best_ask": 0.54,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 21.5,
    "mkt": "pass_cmp",
    "name": "Bryce Young",
@@ -14562,14 +14557,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9228|pass_yd|240.5|under": {
    "best_ask": 0.75,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 240.5,
    "mkt": "pass_yd",
    "name": "Bryce Young",
@@ -14577,14 +14573,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9488|rec|7.5|under": {
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 7.5,
    "mkt": "rec",
    "name": "Jaxon Smith-Njigba",
@@ -14592,14 +14589,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9506|rec_yd|7.5|over": {
    "best_ask": 0.535,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 7.5,
    "mkt": "rec_yd",
    "name": "Sean Tucker",
@@ -14607,14 +14605,15 @@
    "side": "over",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9506|rush_att|19.5|under": {
    "best_ask": 0.565,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 19.5,
    "mkt": "rush_att",
    "name": "Sean Tucker",
@@ -14622,14 +14621,15 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1798999200|9756|rec|3.5|under": {
    "best_ask": 0.505,
    "fair_buffer": 0.0,
    "first_t": 1798913046,
-   "last_t": 1798918428,
+   "last_t": 1798918604,
    "line": 3.5,
    "mkt": "rec",
    "name": "Jordan Addison",
@@ -14637,7 +14637,8 @@
    "side": "under",
    "start": 1798999200,
    "whys": [
-    "no ask at least 2.5 pt under fair"
+    "no ask at least 2.5 pt under fair",
+    "cap reached"
    ]
   },
   "p|1799010300|10213|rec|2.5|under": {
@@ -14715,7 +14716,7 @@
  },
  "v": 1,
  "wallet": {
-  "at": 1798918532,
+  "at": 1798918695,
   "cash_usd": 209.58,
   "open_exposure_usd": 86.25,
   "open_positions": 10,
